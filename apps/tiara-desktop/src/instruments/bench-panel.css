@@ -1,0 +1,28 @@
+.bench-window {
+  position: fixed; top: 60px; right: 12px; z-index: 31;
+  width: min(840px, 100vw - 24px); max-height: calc(100vh - 72px); overflow: auto;
+  box-shadow: 0 12px 40px #0007; border-radius: 9px; color-scheme: dark;
+}
+.bench-window[data-device="rf"] { left: 12px; right: auto; width: min(450px, 100vw - 24px); }
+.bench-window:focus-within { z-index: 32; }
+.bench-window .vi-panel > header strong { font-size: 15px; }
+.bench-window .vi-panel > header { border-bottom: 1px solid #536a79; padding-bottom: 6px; }
+.bench-window .vi-panel { gap: 8px; }
+.bench-window .vi-panel label select { font: 13px "Segoe UI", sans-serif; margin-top: 3px; }
+.bench-window .vi-panel :is(input, select):focus-visible { outline-offset: 0; }
+.bench-window .vi-panel .vi-entry input { font: 600 14px Consolas, monospace; }
+.bench-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.bench-keys, .bench-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bench-keys .vi-status { margin-right: auto; }
+.bench-fields > * { flex: 1 1 185px; }
+.bench-window .vi-dial { display: grid; grid-template-columns: minmax(0, 1fr) 82px; gap: 4px; }
+.bench-window .vi-entry { gap: 3px; }
+.bench-window .vi-adjust { gap: 3px; text-align: center; font-size: 11px; }
+.bench-window .vi-knob { width: 40px; height: 40px; }
+.bench-window .vi-knob span { transform-origin: 50% 14px; height: 8px; top: 4px; }
+.bench-window [role="alert"] { overflow-wrap: anywhere; }
+.bench-window .vi-key { padding-inline: 8px; }
+.bench-window:has(> .vi-panel[data-collapsed="true"]) { width: min(300px, 100vw - 24px); }
+.bench-window [data-collapsed="true"] .bench-keys > .vi-key { display: none; }
+.bench-window .vi-screen > output { font-size: 23px; }
+.bench-window .vi-screen > b { grid-column: 1/-1; color: #96f2cc; font: bold 16px Consolas, monospace; }

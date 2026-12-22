@@ -5,6 +5,7 @@ mod generator;
 mod logic;
 mod power;
 mod quick;
+mod rf;
 mod scope;
 use serde_json::{Value, json};
 use std::sync::Mutex;

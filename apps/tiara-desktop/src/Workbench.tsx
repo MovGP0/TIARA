@@ -8,6 +8,7 @@ import { FunctionGenerator } from "./instruments/FunctionGenerator";
 import { Multimeters } from "./instruments/Multimeters";
 import { PowerPanel } from "./instruments/PowerPanel";
 import { DigitalPanel } from "./instruments/DigitalPanel";
+import { RFPanel } from "./instruments/RFPanel";
 import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
 import { ComponentBrowser } from "./ComponentBrowser";
 import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
@@ -138,6 +139,7 @@ export function Workbench()
   const [loadRequest, setLoadRequest] = useState<{ owner: string }>();
   const [patternRequest, setPatternRequest] = useState<{ owner: string }>();
   const [analyzerRequest, setAnalyzerRequest] = useState<{ owner: string }>();
+  const [rfRequest, setRfRequest] = useState<{ owner: string }>();
   useEffect(() =>
   {
     if (scopeRequest && scopeRequest.owner !== document.interactiveOwner) { setScopeRequest(undefined); }
@@ -147,7 +149,8 @@ export function Workbench()
     if (loadRequest && loadRequest.owner !== document.interactiveOwner) { setLoadRequest(undefined); }
     if (patternRequest && patternRequest.owner !== document.interactiveOwner) { setPatternRequest(undefined); }
     if (analyzerRequest && analyzerRequest.owner !== document.interactiveOwner) { setAnalyzerRequest(undefined); }
-  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, document.interactiveOwner]);
+    if (rfRequest && rfRequest.owner !== document.interactiveOwner) { setRfRequest(undefined); }
+  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, rfRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
@@ -1671,6 +1674,8 @@ export function Workbench()
         run: () => { if (document.interactiveOwner) { setTool("select"); setSupplyRequest({ owner: document.interactiveOwner }); } } },
       { id: "draft-load", label: "Electronic load (simulated)", disabled: !available || !document.interactiveOwner || !document.parts.length,
         run: () => { if (document.interactiveOwner) { setTool("select"); setLoadRequest({ owner: document.interactiveOwner }); } } },
+      { id: "draft-rf", label: "RF signal generator (simulated)", disabled: !available || !document.interactiveOwner || !document.parts.length,
+        run: () => { if (document.interactiveOwner) { setTool("select"); setRfRequest({ owner: document.interactiveOwner }); } } },
     ],
     mnFile: [
       { id: "draft-new-tiara-macro", label: "New TIARA macro", disabled: !available, run: () => { setTool("select"); void perform(() => fileAction(() => bridge.newDocument("macro"))); } },
@@ -1938,6 +1943,8 @@ export function Workbench()
       focusRequest={patternRequest} onClose={() => { setPatternRequest(undefined); schematic.current?.focus(); }} />}
     {analyzerRequest && analyzerRequest.owner === document.interactiveOwner && <DigitalPanel sheet={document} device="analyzer"
       focusRequest={analyzerRequest} onClose={() => { setAnalyzerRequest(undefined); schematic.current?.focus(); }} />}
+    {rfRequest && rfRequest.owner === document.interactiveOwner && <RFPanel sheet={document}
+      focusRequest={rfRequest} onClose={() => { setRfRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}

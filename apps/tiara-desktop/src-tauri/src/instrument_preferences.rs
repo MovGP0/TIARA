@@ -10,6 +10,7 @@ use tiara_instrument_multimeter::Settings as Multimeter;
 use tiara_instrument_oscilloscope::Settings as Oscilloscope;
 use tiara_instrument_pattern_generator::Settings as Pattern;
 use tiara_instrument_power_supply::Settings as Supply;
+use tiara_instrument_rf_generator::Settings as Rf;
 use tiara_instrument_voltmeter::Settings as Voltmeter;
 use tiara_instrument_waveform_generator::Settings as Generator;
 
@@ -25,6 +26,7 @@ pub enum Device {
     Oscilloscope,
     Generator,
     Multimeter,
+    Rf,
     Supply,
     Load,
     Pattern,
@@ -53,6 +55,7 @@ pub enum Profile {
     Oscilloscope(Oscilloscope),
     Generator(Box<Generator>),
     Multimeter(Multimeter),
+    Rf(Rf),
     Supply(Supply),
     Load(Load),
     Pattern(Box<Pattern>),
@@ -69,6 +72,7 @@ impl Device {
             Self::Oscilloscope => Profile::Oscilloscope(Oscilloscope::default()),
             Self::Generator => Profile::Generator(Box::default()),
             Self::Multimeter => Profile::Multimeter(Multimeter::default()),
+            Self::Rf => Profile::Rf(Rf::default()),
             Self::Supply => Profile::Supply(Supply::default()),
             Self::Load => Profile::Load(Load::default()),
             Self::Pattern => Profile::Pattern(Box::default()),
@@ -88,6 +92,7 @@ impl Device {
             (Self::Lcr, Profile::Lcr(settings)) => settings.validate().map_err(String::from),
             (Self::Oscilloscope, Profile::Oscilloscope(settings)) => settings.validate(),
             (Self::Generator, Profile::Generator(settings)) => settings.validate(),
+            (Self::Rf, Profile::Rf(settings)) => settings.validate(),
             (Self::Supply, Profile::Supply(settings)) => settings.validate(),
             (Self::Load, Profile::Load(settings)) => settings.validate(),
             (Self::Pattern, Profile::Pattern(settings)) => settings.validate(),
@@ -140,6 +145,7 @@ impl Store {
             Device::Oscilloscope => "oscilloscope",
             Device::Generator => "generator",
             Device::Multimeter => "multimeter",
+            Device::Rf => "rf",
             Device::Supply => "supply",
             Device::Load => "load",
             Device::Pattern => "pattern",

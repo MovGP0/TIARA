@@ -285,7 +285,8 @@ export class InstrumentStream
     this.bound.set(key, { instance, channels: next });
     if (!prior && settings.bench && panel.bench?.running && channels.length)
     {
-      await this.command({ type: settings.bench.device, instance, target: target(result.status), control: "run" });
+      const type = settings.bench.device;
+      await this.command({ type, instance, target: target(result.status), control: type === "rf" ? { output: true } : "run" });
     }
     // Rebuild an existing live circuit after editing its values. A newly
     // opened panel has no live output state to restore.

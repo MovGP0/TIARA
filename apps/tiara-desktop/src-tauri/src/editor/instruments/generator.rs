@@ -35,6 +35,10 @@ impl Device {
     }
 
     pub(super) fn driving(&self) -> bool {
+        #[cfg(feature = "desktop")]
+        if self.rf.as_ref().is_some_and(|source| source.enabled()) {
+            return true;
+        }
         self.generator
             .as_ref()
             .is_some_and(|g| g.enabled().contains(&true))
@@ -50,6 +54,16 @@ impl Rack {
     ) -> Result<AcquisitionJob, String> {
         let mut sources = Vec::new();
         let mut step_ps = LAST_TICK;
+        #[cfg(feature = "desktop")]
+        let carriers: Vec<_> = self.carriers().cloned().collect();
+        #[cfg(feature = "desktop")]
+        for source in &carriers {
+            if let Some(step) = source.max_step_ps()? {
+                // Use two integration steps per carrier sample to limit
+                // backward Euler attenuation through reactive RF loads.
+                step_ps = step_ps.min((step / 2).max(1));
+            }
+        }
         for source in self
             .devices
             .values()
@@ -64,6 +78,10 @@ impl Rack {
         self.clock_mut()?
             .prepare_sampled_batch(ticks, drives, probes, step_ps, move |tick| {
                 let mut outputs = Vec::new();
+                #[cfg(feature = "desktop")]
+                for source in &carriers {
+                    outputs.extend(source.drives(tick)?);
+                }
                 for source in &sources {
                     outputs.extend(source.drives(tick)?);
                 }

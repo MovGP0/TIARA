@@ -21,6 +21,16 @@ pub use readings::{ReadJob, Reply};
     deny_unknown_fields
 )]
 pub enum Action {
+    AddRf {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_rf_generator::Settings,
+    },
+    Rf {
+        target: Target,
+        instance: String,
+        control: super::rf::Control,
+    },
     Status {
         owner: String,
     },
@@ -330,6 +340,8 @@ pub struct Status {
 
 #[derive(Serialize)]
 struct DeviceStatus {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rf: Option<Box<super::rf::Panel>>,
     instance: String,
     channels: Vec<Capability>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -445,6 +457,10 @@ impl Rack {
                 let channels = device.capabilities();
                 DeviceStatus {
                     instance: id.instance.to_string(),
+                    rf: device
+                        .rf
+                        .as_deref()
+                        .map(|source| Box::new(super::rf::Panel::new(source, self.waveform_ps()))),
                     channels,
                     scope: device.scope.as_deref().map(Panel::from).map(Box::new),
                     meter: device.bench.as_ref().map(super::bench::Bench::panel),
@@ -589,12 +605,22 @@ impl Action {
                 channels,
                 settings,
             } => target.bind(workspace, channels, super::Binding::AddAnalyzer(settings)),
+            Self::AddRf {
+                target,
+                channels,
+                settings,
+            } => target.bind(workspace, channels, super::Binding::AddRf(settings)),
             other => other.controls(workspace),
         }
     }
 
     fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
         match self {
+            Self::Rf {
+                target,
+                instance: id,
+                control,
+            } => target.control(workspace, &id, control, Editor::control_rf),
             Self::Analyzer {
                 target,
                 instance: id,

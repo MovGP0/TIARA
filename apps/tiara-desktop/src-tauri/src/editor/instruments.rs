@@ -21,6 +21,8 @@ mod logic;
 #[cfg(feature = "desktop")]
 mod power;
 mod quick;
+#[cfg(feature = "desktop")]
+mod rf;
 mod scope;
 pub(super) use impedance::{MeterInfo, meter_info};
 pub(super) use quick::{QuickInfo, quick_info};
@@ -44,6 +46,8 @@ pub struct InstrumentSession {
 #[derive(Debug, Clone, Default)]
 struct Device {
     #[cfg(feature = "desktop")]
+    rf: Option<Box<rf::DeviceState>>,
+    #[cfg(feature = "desktop")]
     pattern: Option<Box<logic::Pattern>>,
     #[cfg(feature = "desktop")]
     analyzer: Option<Box<logic::analyzer::Analyzer>>,
@@ -62,6 +66,8 @@ struct Device {
 }
 
 enum Binding {
+    #[cfg(feature = "desktop")]
+    AddRf(tiara_instrument_rf_generator::Settings),
     #[cfg(feature = "desktop")]
     AddPattern(Box<tiara_instrument_pattern_generator::Settings>),
     #[cfg(feature = "desktop")]
@@ -201,6 +207,8 @@ impl Editor {
         let mut device = Device::resolve(rack, id, channels)?;
         match binding {
             #[cfg(feature = "desktop")]
+            Binding::AddRf(settings) => device.attach_rf(rack.mode, id, settings)?,
+            #[cfg(feature = "desktop")]
             Binding::AddPattern(settings) => device.attach_pattern(rack, settings)?,
             #[cfg(feature = "desktop")]
             Binding::AddAnalyzer(settings) => device.attach_analyzer(rack, *settings)?,
@@ -211,6 +219,10 @@ impl Editor {
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
             Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
+                #[cfg(feature = "desktop")]
+                if let Some(previous) = &rack.devices[&id].rf {
+                    device.reconnect_rf(id, previous)?;
+                }
                 #[cfg(feature = "desktop")]
                 if let Some(analyzer) = &rack.devices[&id].analyzer {
                     device.attach_analyzer(rack, analyzer.settings.clone())?;
@@ -369,6 +381,10 @@ impl Rack {
         for device in self.devices.values() {
             #[cfg(feature = "desktop")]
             if device.regulated() {
+                continue;
+            }
+            #[cfg(feature = "desktop")]
+            if device.rf.is_some() {
                 continue;
             }
             drives.extend_from_slice(&device.drives);

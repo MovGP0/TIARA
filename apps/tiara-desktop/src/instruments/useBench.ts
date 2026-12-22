@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../types";
 import { useControlledInstrument } from "./InstrumentProvider";
-import type { BenchControl, BenchDevice, Panels } from "./benchTypes";
+import type { BenchKey, BenchDevice, Panels } from "./benchTypes";
 import type { Channel, Mode } from "./types";
 import type { useInstrumentPreferences } from "./useInstrumentPreferences";
 import type { Controls } from "./preferenceTypes";
@@ -22,17 +22,18 @@ export function useBench<D extends BenchDevice>(device: D, sheet: Snapshot, pref
   });
   const panel = view.state === "live" ? view.device[device] as Panels[D] | undefined : undefined;
   const settings = draft ?? (panel?.settings as Controls[D] | undefined) ?? prefs.settings;
-  async function send(command: Exclude<BenchControl, object> | { settings: Controls[D] })
+  async function send(command: BenchKey | { settings: Controls[D] })
   {
-    if (typeof command === "object") { pending.current++; setDraft(command.settings); }
+    const editing = typeof command === "object" && "settings" in command;
+    if (editing) { pending.current++; setDraft(command.settings); }
     try
     {
       const result = await bench(command);
       report("");
-      if (typeof command === "object") { prefs.save(() => result.settings as Controls[D]); }
+      if (editing) { prefs.save(() => result.settings as Controls[D]); }
     }
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
-    finally { if (typeof command === "object" && --pending.current === 0) { setDraft(undefined); } }
+    finally { if (editing && --pending.current === 0) { setDraft(undefined); } }
   }
   return {
     panel, view, settings, send, error: view.state === "error" ? view.message : error,

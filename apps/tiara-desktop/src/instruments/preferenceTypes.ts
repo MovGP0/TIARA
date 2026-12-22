@@ -27,6 +27,7 @@ export interface Controls
   generator: import("./generatorTypes").GeneratorSettings;
   pattern: import("./digitalTypes").PatternSettings;
   analyzer: import("./digitalTypes").LogicSettings;
+  rf: import("./rfTypes").RFSettings;
   supply: import("./powerTypes").SupplySettings;
   load: import("./powerTypes").LoadSettings;
   multimeter: MultimeterSettings;

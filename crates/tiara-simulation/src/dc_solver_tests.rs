@@ -1220,6 +1220,42 @@ fn dc_sweep_refuses_to_solve_a_partial_export() {
 }
 
 #[test]
+fn sampled_drives_interpolate_hidden_steps_but_dc_edits_restart() {
+    let deck = a_netlist(&["R1 out 0 1", "C1 out 0 1"]);
+    let drive = |amps| {
+        vec![super::Part::Current {
+            from: "0".into(),
+            to: "out".into(),
+            amps,
+        }]
+    };
+    let mut live = super::TransientState::with_drives(
+        &deck,
+        TransientInitialState::Zero,
+        Some(TRAPEZOIDAL),
+        Some(1.0),
+        drive(0.0),
+    )
+    .unwrap();
+    // With dt = RC = 1, the first implicit step halves the injected current,
+    // then trapezoidal gives (previous voltage + old and new currents) / 3.
+    let first = live
+        .advance_to(&deck, 2.0, drive(2.0), true, || false)
+        .unwrap();
+    let expected = (0.5 + 1.0 + 2.0) / 3.0;
+    assert!((voltage(first, "out") - expected).abs() < 1e-12);
+    let next = live
+        .advance_to(&deck, 3.0, drive(3.0), true, || false)
+        .unwrap();
+    let expected = (expected + 2.0 + 3.0) / 3.0;
+    assert!((voltage(next, "out") - expected).abs() < 1e-12);
+    let edited = live
+        .advance_to(&deck, 4.0, drive(0.0), false, || false)
+        .unwrap();
+    assert!((voltage(edited, "out") - expected / 2.0).abs() < 1e-12);
+}
+
+#[test]
 fn trapezoidal_rc_and_rl_match_at_waveform_corners_and_report_times() {
     let circuit = a_netlist(&[
         "V1 in 0 DC 0 PWL(0 0 200u 0 300u 10 400u 0)",

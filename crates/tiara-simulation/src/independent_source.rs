@@ -106,6 +106,10 @@ impl Sinusoid {
 }
 
 impl Waveform {
+    pub(crate) fn between(start: (f64, f64), end: (f64, f64)) -> Self {
+        Self::Pwl(LinearPwl::new(vec![start, end]))
+    }
+
     pub fn at(&self, time: f64) -> f64 {
         self.value_at(time, true)
     }

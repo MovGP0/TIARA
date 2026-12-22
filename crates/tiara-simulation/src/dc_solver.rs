@@ -1657,6 +1657,45 @@ fn transient_row(columns: &[String], table: &Table, at: f64) -> Result<Vec<f64>,
     Ok(row)
 }
 
+impl Circuit {
+    // Interpolate only the added instrument samples, including on hidden
+    // substeps. Structural edits and changed loads still require a restart.
+    fn interpolate_drives(&mut self, previous: &Self, first: usize, at: f64, next: f64) -> bool {
+        if self.parts.len() != previous.parts.len()
+            || self.parts[..first] != previous.parts[..first]
+            || self.drives != previous.drives
+            || self.nodesets != previous.nodesets
+            || self.voltage_presets != previous.voltage_presets
+            || self.saved_storage != previous.saved_storage
+        {
+            return false;
+        }
+        let mut samples = Vec::new();
+        for (i, (old, new)) in previous
+            .parts
+            .iter()
+            .zip(&self.parts)
+            .enumerate()
+            .skip(first)
+        {
+            if old == new {
+                continue;
+            }
+            if ends_of(old) != ends_of(new) {
+                return false;
+            }
+            let (start, end) = match (old, new) {
+                (Part::Current { amps: a, .. }, Part::Current { amps: b, .. })
+                | (Part::Voltage { volts: a, .. }, Part::Voltage { volts: b, .. }) => (*a, *b),
+                _ => return false,
+            };
+            samples.push((i, Waveform::between((at, start), (next, end))));
+        }
+        self.drives.extend(samples);
+        true
+    }
+}
+
 /// State retained between continuous Transient updates.
 #[derive(Debug, Clone)]
 pub struct TransientState {
@@ -1717,13 +1756,15 @@ impl TransientState {
         }
         let rule = TransientRule::selected(integration)?;
         let mut circuit = Circuit::read(netlist)?;
+        let retain_circuit =
+            !instruments.is_empty() || !matches!(rule, TransientRule::BackwardEuler);
         circuit.parts.extend(instruments);
         let (history, table) = transient_start(&circuit, initial_state, rule)?;
         let sample = transient_sample(&circuit.parts, &table, 0.0)?;
         Ok(Self {
             topology: transient_topology(netlist),
             history,
-            history_circuit: (!matches!(rule, TransientRule::BackwardEuler)).then_some(circuit),
+            history_circuit: retain_circuit.then_some(circuit),
             sample,
             time: 0.0,
             max_step,
@@ -1746,7 +1787,7 @@ impl TransientState {
         netlist: &crate::spice_netlist::Netlist,
         step: f64,
     ) -> Result<&Table, Error> {
-        self.advance_to(netlist, self.time + step, Vec::new(), || false)
+        self.advance_to(netlist, self.time + step, Vec::new(), false, || false)
     }
 
     pub(crate) fn advance_to(
@@ -1754,6 +1795,7 @@ impl TransientState {
         netlist: &crate::spice_netlist::Netlist,
         next: f64,
         instruments: Vec<Part>,
+        sampled: bool,
         cancelled: impl Fn() -> bool,
     ) -> Result<&Table, Error> {
         if transient_topology(netlist) != self.topology {
@@ -1765,16 +1807,18 @@ impl TransientState {
             return Err(Error::DoesNotSettle);
         }
         let mut circuit = Circuit::read(netlist)?;
+        let first = circuit.parts.len();
+        let native_drives = circuit.drives.len();
         circuit.parts.extend(instruments);
         let mut history = self.history.clone();
-        let changed = self
-            .history_circuit
-            .as_ref()
-            .is_some_and(|previous| *previous != circuit);
-        if changed {
-            // Keep capacitor voltages and inductor currents across the edit.
-            // Rebuild their companion history from the new component values.
-            history.restart();
+        if let Some(previous) = &self.history_circuit {
+            if *previous != circuit
+                && !(sampled && circuit.interpolate_drives(previous, first, self.time, next))
+            {
+                // Keep capacitor voltages and inductor currents across the edit.
+                // Rebuild their companion history from the new component values.
+                history.restart();
+            }
         }
         let mut steps = 0;
         let sample = fixed_grid::Grid {
@@ -1786,7 +1830,8 @@ impl TransientState {
         }
         .advance(self.time, next)?;
         self.history = history;
-        if changed {
+        if self.history_circuit.is_some() || circuit.parts.len() > first {
+            circuit.drives.truncate(native_drives);
             self.history_circuit = Some(circuit);
         }
         self.sample = sample;

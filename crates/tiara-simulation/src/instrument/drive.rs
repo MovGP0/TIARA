@@ -175,7 +175,7 @@ impl DcCircuit {
         };
         if seconds > 0.0 {
             state
-                .advance_to(&self.netlist, seconds, parts, cancelled)
+                .advance_to(&self.netlist, seconds, parts, false, cancelled)
                 .map_err(|why| why.to_string())?;
         }
         let sample = state.sample();

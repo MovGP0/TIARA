@@ -290,7 +290,7 @@ fn interruption_between_substeps_preserves_saved_charge_for_retry() -> Result<()
     .map_err(|why| why.to_string())?;
     let initial = state.sample().rows.clone();
     let count = Cell::new(0);
-    let stopped = state.advance_to(&netlist, 1e-3, vec![], || {
+    let stopped = state.advance_to(&netlist, 1e-3, vec![], false, || {
         count.set(count.get() + 1);
         count.get() == 5
     });

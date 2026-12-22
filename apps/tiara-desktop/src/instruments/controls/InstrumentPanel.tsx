@@ -1,19 +1,22 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import "./panel.css";
 
 /** Shared chassis for TIARA instruments. Device controls live inside it. */
-export function InstrumentPanel({ label, name, model, closeLabel, onClose, children, focusRequest, dismissOnEscape }: {
+export function InstrumentPanel({ label, name, model, closeLabel, onClose, children, focusRequest, dismissOnEscape, collapsible }: {
   label: string; name: string; model: string; closeLabel: string; onClose: () => void; children: ReactNode;
-  focusRequest?: object; dismissOnEscape?: boolean;
+  focusRequest?: object; dismissOnEscape?: boolean; collapsible?: boolean;
 })
 {
   const panel = useRef<HTMLElement>(null);
+  const [collapsed, collapse] = useState(false);
   useLayoutEffect(() =>
   {
-    if (focusRequest) { panel.current?.focus({ preventScroll: true }); }
+    if (focusRequest) { collapse(false); panel.current?.focus({ preventScroll: true }); }
   }, [focusRequest]);
-  return <section ref={panel} tabIndex={-1} className="vi-panel" aria-label={label} onKeyDown={event =>
+  const action = (collapsed ? "Restore " : "Minimize ") + name.toLowerCase();
+  return <section ref={panel} tabIndex={-1} className="vi-panel" data-collapsed={collapsible && collapsed}
+    aria-label={label} onKeyDown={event =>
   {
     if (event.target === event.currentTarget)
     {
@@ -24,6 +27,8 @@ export function InstrumentPanel({ label, name, model, closeLabel, onClose, child
   }}>
     <header>
       <strong>{name}</strong><span>{model}</span>
+      {collapsible && <button type="button" aria-label={action} title={action} aria-expanded={!collapsed}
+        onClick={() => collapse(!collapsed)}>{collapsed ? "□" : "−"}</button>}
       <button type="button" aria-label={closeLabel} title={closeLabel} onClick={onClose}>×</button>
     </header>
     {children}

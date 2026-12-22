@@ -27,6 +27,10 @@
 }
 .vi-panel > header button { color: #d1e4ee; }
 .vi-panel > header span { white-space: nowrap; letter-spacing: .04em; }
+/* Hide controls in place so minimizing cannot detach a device, lose its
+   leads or interrupt the circuit clock. Each panel keeps a live summary. */
+.vi-panel[data-collapsed="true"] > :not(header, .vi-summary, .vi-screen, .vi-status, [role="alert"]) { display: none; }
+.vi-panel[data-collapsed="true"] > header span { display: none; }
 .vi-panel .vi-screen { box-shadow: inset 0 2px 6px #030e17; }
 .vi-leads {
   display: flex; padding: 8px 0 0; border-top: 1px solid #405662;

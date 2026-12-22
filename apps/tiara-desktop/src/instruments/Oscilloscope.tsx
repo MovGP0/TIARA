@@ -22,7 +22,7 @@ export function Oscilloscope({ sheet, focusRequest, onClose }: {
   const [left, dock] = useState(false);
   return <div className="scope-window" data-left={left}>
     <InstrumentPanel name="Oscilloscope" label="Simulated oscilloscope" model="4 CH · Simulated"
-      closeLabel="Close oscilloscope" onClose={onClose} dismissOnEscape focusRequest={focusRequest}>
+      closeLabel="Close oscilloscope" onClose={onClose} dismissOnEscape focusRequest={focusRequest} collapsible>
       {prefs.state === "loading" ? <Indicator state="connecting" /> : prefs.state === "error" ?
         <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></> :
         <Panel sheet={sheet} prefs={prefs} left={left} move={() => dock(!left)} />}
@@ -67,7 +67,7 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
     finally { if (typeof command === "object" && --pending.current === 0) { setDraft(undefined); } }
   }
   return <>
-    <div className="scope-actions">
+    <div className="scope-actions vi-summary">
       {view.state === "error" ? <PanelKey onPress={() => refresh(retry + 1)}>Retry</PanelKey> :
         !panel ? <Indicator state="connecting" /> :
         !connected ? <Indicator state="disconnected" detail="Choose a probe and enable its channel." /> :

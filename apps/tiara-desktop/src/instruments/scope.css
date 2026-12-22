@@ -48,6 +48,8 @@
 .scope-controls .vi-knob span { transform-origin: 50% 14px; height: 8px; top: 4px; }
 .scope-window :is(select, input, button) { overflow-wrap: anywhere; }
 .scope-window .vi-panel select { font: 13px "Segoe UI", sans-serif; padding: 4px; }
+.scope-window:has(> .vi-panel[data-collapsed="true"]) { width: min(350px, 100vw - 24px); }
+.scope-window [data-collapsed="true"] .scope-actions > .vi-key { display: none; }
 @media (min-width: 791px) and (max-height: 850px) {
   .scope-display svg { contain: size; aspect-ratio: auto; }
   .scope-display { contain: size; min-height: 395px; }

@@ -142,6 +142,15 @@ test("independent leads, automatic SI prefixes and Hold on two bench meters", as
   await expect(reading()).toHaveText("750 mV");
   await expect(panel(1).getByLabel("Range")).toHaveCount(0);
   await page.locator(".dmm-bench").screenshot({ path: info.outputPath("meters.png") });
+  await button("Minimize multimeter 1").press("Space");
+  await button("Minimize multimeter 2", 2).press("Enter");
+  update(9.25);
+  await expect(reading()).toHaveText("750 mV");
+  await expect(reading(2)).toHaveText("-9.25 V");
+  await expect(panel(2).getByLabel("HI", { exact: true })).not.toBeVisible();
+  await button("Restore multimeter 1").press("Enter");
+  await button("Restore multimeter 2", 2).press("Space");
+  update(1200);
   await button("Hold").press("Space");
   await expect(reading()).toHaveText("1.2 kV");
   await button("Close multimeter 2", 2).click();

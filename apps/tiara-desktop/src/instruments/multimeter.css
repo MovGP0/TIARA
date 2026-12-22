@@ -8,6 +8,8 @@
 .dmm-bench .vi-panel > header strong { font-size: 15px; }
 .dmm-bench .vi-panel .vi-screen { padding: 10px 12px; }
 .dmm-bench .vi-panel output { color: #b5f6ce; text-align: right; font: 600 clamp(24px, 4vw, 36px)/1.2 Consolas, monospace; }
+.dmm-bench .vi-panel[data-collapsed="true"] { width: min(300px, 100vw - 24px); }
+.dmm-bench [data-collapsed="true"] output { font-size: 24px; }
 .dmm-keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .dmm-keys .vi-key { padding-inline: 3px; }
 .dmm-keys .vi-key .vi-lamp { margin-right: 4px; }

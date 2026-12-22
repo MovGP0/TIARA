@@ -49,3 +49,7 @@
 .gen-samples small { flex: 1 1 180px; }
 .gen-leads { padding-top: 6px; border-top: 1px solid #536a79; }
 .gen-window [role="alert"] { overflow-wrap: anywhere; }
+.gen-window:has(> [data-collapsed="true"]) { width: min(350px, 100vw - 24px); }
+@media (max-width: 720px) {
+  .scope-window:has(> [data-collapsed="true"]) ~ .gen-window:has(> [data-collapsed="true"]) { top: 185px; }
+}

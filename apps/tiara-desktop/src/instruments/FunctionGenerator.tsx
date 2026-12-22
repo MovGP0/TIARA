@@ -18,7 +18,7 @@ export function FunctionGenerator({ sheet, focusRequest, onClose }: {
   const prefs = useInstrumentPreferences("generator", 1);
   return <div className="gen-window">
     <InstrumentPanel name="Function generator" label="Simulated function generator" model="2 CH · Simulated"
-      closeLabel="Close function generator" onClose={onClose} dismissOnEscape focusRequest={focusRequest}>
+      closeLabel="Close function generator" onClose={onClose} dismissOnEscape focusRequest={focusRequest} collapsible>
       {prefs.state === "loading" ? <Indicator state="connecting" /> : prefs.state === "error" ?
         <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></> :
         <Panel sheet={sheet} prefs={prefs} />}
@@ -68,7 +68,7 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
   }
 
   return <>
-    <div className="gen-tabs" role="tablist" aria-label="Generator channels">
+    <div className="gen-tabs vi-summary" role="tablist" aria-label="Generator channels">
       {([0, 1] as const).map(i => <button key={i} type="button" className="vi-key" role="tab"
         data-channel={i ? "ch2" : "ch1"} aria-selected={selected === i} aria-label={"CH" + (i + 1)}
         tabIndex={selected === i ? 0 : -1} onClick={() => select(i)}

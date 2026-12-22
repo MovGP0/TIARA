@@ -23,7 +23,7 @@ export function Multimeters({ sheet, focusRequest, onClose }: {
   const [slots, open] = useState([1]);
   return <div className="dmm-bench">
     {slots.map(slot => <InstrumentPanel key={slot} name={"Multimeter " + slot} label={"Simulated multimeter " + slot}
-      model="Simulated" focusRequest={focusRequest} closeLabel={"Close multimeter " + slot} dismissOnEscape
+      model="Simulated" focusRequest={focusRequest} closeLabel={"Close multimeter " + slot} dismissOnEscape collapsible
       onClose={() => slots.length === 1 ? onClose() : open(slots.filter(id => id !== slot))}>
       <Multimeter slot={slot} sheet={sheet} add={slots.length === 1 ? () => open([slot, slot === 1 ? 2 : 1]) : undefined} />
     </InstrumentPanel>)}

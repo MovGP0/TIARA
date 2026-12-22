@@ -48,6 +48,16 @@ pub enum Action {
         instance: String,
         control: super::power::Control<tiara_instrument_power_supply::Settings>,
     },
+    AddLoad {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_electronic_load::Settings,
+    },
+    Load {
+        target: Target,
+        instance: String,
+        control: super::power::Control<tiara_instrument_electronic_load::Settings>,
+    },
     AddMeter {
         target: Target,
         channels: Vec<Channel>,
@@ -296,6 +306,8 @@ struct DeviceStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
     supply: Option<Box<super::power::SupplyPanel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    load: Option<Box<super::power::LoadPanel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     generator: Option<Box<super::generator::Panel>>,
 }
 
@@ -392,6 +404,11 @@ impl Rack {
                     channels,
                     scope: device.scope.as_deref().map(Panel::from).map(Box::new),
                     meter: device.bench.as_ref().map(super::bench::Bench::panel),
+                    load: device
+                        .load
+                        .as_deref()
+                        .map(super::power::LoadPanel::from)
+                        .map(Box::new),
                     supply: device
                         .supply
                         .as_deref()
@@ -509,12 +526,26 @@ impl Action {
                 channels,
                 settings,
             } => target.bind(workspace, channels, super::Binding::AddSupply(settings)),
+            Self::AddLoad {
+                target,
+                channels,
+                settings,
+            } => target.bind(workspace, channels, super::Binding::AddLoad(settings)),
             other => other.controls(workspace),
         }
     }
 
     fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
         let editor = match self {
+            Self::Load {
+                target,
+                instance: id,
+                control,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.control_load(session, instance(session, &id)?, control)?;
+                editor
+            }
             Self::Supply {
                 target,
                 instance: id,

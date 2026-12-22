@@ -134,13 +134,15 @@ export function Workbench()
   const [generatorRequest, setGeneratorRequest] = useState<{ owner: string }>();
   const [multimeterRequest, setMultimeterRequest] = useState<{ owner: string }>();
   const [supplyRequest, setSupplyRequest] = useState<{ owner: string }>();
+  const [loadRequest, setLoadRequest] = useState<{ owner: string }>();
   useEffect(() =>
   {
     if (scopeRequest && scopeRequest.owner !== document.interactiveOwner) { setScopeRequest(undefined); }
     if (generatorRequest && generatorRequest.owner !== document.interactiveOwner) { setGeneratorRequest(undefined); }
     if (multimeterRequest && multimeterRequest.owner !== document.interactiveOwner) { setMultimeterRequest(undefined); }
     if (supplyRequest && supplyRequest.owner !== document.interactiveOwner) { setSupplyRequest(undefined); }
-  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, document.interactiveOwner]);
+    if (loadRequest && loadRequest.owner !== document.interactiveOwner) { setLoadRequest(undefined); }
+  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
@@ -1654,6 +1656,8 @@ export function Workbench()
     mnTM: [
       { id: "draft-supply", label: "DC power supply (simulated)", disabled: !available || !document.interactiveOwner || !document.parts.length,
         run: () => { if (document.interactiveOwner) { setTool("select"); setSupplyRequest({ owner: document.interactiveOwner }); } } },
+      { id: "draft-load", label: "Electronic load (simulated)", disabled: !available || !document.interactiveOwner || !document.parts.length,
+        run: () => { if (document.interactiveOwner) { setTool("select"); setLoadRequest({ owner: document.interactiveOwner }); } } },
     ],
     mnFile: [
       { id: "draft-new-tiara-macro", label: "New TIARA macro", disabled: !available, run: () => { setTool("select"); void perform(() => fileAction(() => bridge.newDocument("macro"))); } },
@@ -1915,6 +1919,8 @@ export function Workbench()
       focusRequest={multimeterRequest} onClose={() => { setMultimeterRequest(undefined); schematic.current?.focus(); }} />}
     {supplyRequest && supplyRequest.owner === document.interactiveOwner && <PowerPanel sheet={document} device="supply"
       focusRequest={supplyRequest} onClose={() => { setSupplyRequest(undefined); schematic.current?.focus(); }} />}
+    {loadRequest && loadRequest.owner === document.interactiveOwner && <PowerPanel sheet={document} device="load"
+      focusRequest={loadRequest} onClose={() => { setLoadRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}

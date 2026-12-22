@@ -2,6 +2,7 @@
 use serde::{Deserialize, Serialize};
 use std::{fs, io, num::NonZeroU16, path::PathBuf};
 use tiara_instrument_ammeter::Settings as Ammeter;
+use tiara_instrument_electronic_load::Settings as Load;
 use tiara_instrument_impedance_meter::Settings as Impedance;
 use tiara_instrument_lcr_meter::Profile as Lcr;
 use tiara_instrument_multimeter::Settings as Multimeter;
@@ -23,6 +24,7 @@ pub enum Device {
     Generator,
     Multimeter,
     Supply,
+    Load,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,6 +50,7 @@ pub enum Profile {
     Generator(Box<Generator>),
     Multimeter(Multimeter),
     Supply(Supply),
+    Load(Load),
 }
 
 impl Device {
@@ -61,6 +64,7 @@ impl Device {
             Self::Generator => Profile::Generator(Box::default()),
             Self::Multimeter => Profile::Multimeter(Multimeter::default()),
             Self::Supply => Profile::Supply(Supply::default()),
+            Self::Load => Profile::Load(Load::default()),
         }
     }
 
@@ -77,6 +81,7 @@ impl Device {
             (Self::Oscilloscope, Profile::Oscilloscope(settings)) => settings.validate(),
             (Self::Generator, Profile::Generator(settings)) => settings.validate(),
             (Self::Supply, Profile::Supply(settings)) => settings.validate(),
+            (Self::Load, Profile::Load(settings)) => settings.validate(),
             _ => Err("These settings belong to another instrument type".into()),
         }
     }
@@ -126,6 +131,7 @@ impl Store {
             Device::Generator => "generator",
             Device::Multimeter => "multimeter",
             Device::Supply => "supply",
+            Device::Load => "load",
             Device::Impedance => "impedance",
         };
         self.directory.join(format!("{name}-{}.json", key.slot))

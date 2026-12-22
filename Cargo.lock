@@ -6426,6 +6426,7 @@ dependencies = [
  "tiara-core",
  "tiara-formats",
  "tiara-instrument-ammeter",
+ "tiara-instrument-electronic-load",
  "tiara-instrument-impedance-meter",
  "tiara-instrument-lcr-meter",
  "tiara-instrument-multimeter",
@@ -6449,6 +6450,16 @@ dependencies = [
 
 [[package]]
 name = "tiara-instrument-ammeter"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tiara-circuit",
+ "tiara-simulation",
+]
+
+[[package]]
+name = "tiara-instrument-electronic-load"
 version = "0.1.0"
 dependencies = [
  "serde",

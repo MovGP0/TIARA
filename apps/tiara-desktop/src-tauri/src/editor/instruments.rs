@@ -43,6 +43,8 @@ pub struct InstrumentSession {
 struct Device {
     #[cfg(feature = "desktop")]
     supply: Option<Box<tiara_instrument_power_supply::Supply>>,
+    #[cfg(feature = "desktop")]
+    load: Option<Box<tiara_instrument_electronic_load::Load>>,
     bench: Option<bench::Bench>,
     generator: Option<Box<tiara_instrument_waveform_generator::Generator>>,
     scope: Option<Box<tiara_instrument_oscilloscope::Scope>>,
@@ -56,6 +58,8 @@ struct Device {
 enum Binding {
     #[cfg(feature = "desktop")]
     AddSupply(tiara_instrument_power_supply::Settings),
+    #[cfg(feature = "desktop")]
+    AddLoad(tiara_instrument_electronic_load::Settings),
     Add,
     AddGenerator(tiara_instrument_waveform_generator::Settings),
     AddScope(tiara_instrument_oscilloscope::Settings),
@@ -186,12 +190,18 @@ impl Editor {
         match binding {
             #[cfg(feature = "desktop")]
             Binding::AddSupply(settings) => device.attach_supply(rack.mode, id, settings)?,
+            #[cfg(feature = "desktop")]
+            Binding::AddLoad(settings) => device.attach_load(rack.mode, id, settings)?,
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
             Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
                 #[cfg(feature = "desktop")]
                 if let Some(supply) = &rack.devices[&id].supply {
                     device.reconnect_supply(id, supply)?;
+                }
+                #[cfg(feature = "desktop")]
+                if let Some(load) = &rack.devices[&id].load {
+                    device.reconnect_load(id, load)?;
                 }
                 if let Some(scope) = &rack.devices[&id].scope {
                     device.reconnect_scope(id, scope)?;

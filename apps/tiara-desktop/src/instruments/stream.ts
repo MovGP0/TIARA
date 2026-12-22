@@ -252,7 +252,7 @@ export class InstrumentStream
       : prior
       ? { type: "update", target: target(status), instance: prior.instance, channels }
       : settings.power
-      ? { type: "addSupply", target: target(status), channels,
+      ? { type: settings.power.device === "supply" ? "addSupply" : "addLoad", target: target(status), channels,
         settings: panel.power?.settings ?? settings.power.initial }
       : settings.generator
       ? { type: "addGenerator", target: target(status), channels, settings: panel.generator?.settings ?? settings.generator.initial }
@@ -308,7 +308,7 @@ export class InstrumentStream
         if (press) { await this.applyKey(press); continue; }
         const panels = [...this.panels.entries()];
         if (!panels.length) { await this.stop(); continue; }
-        // A DC bench meter can follow a supply on the same solver.
+        // A DC bench meter can follow a supply or a load on the same solver.
         // Preserve AC and resistance analyses in their own modes.
         const dc = panels.some(([, p]) => p.settings.power);
         for (const [, panel] of panels)

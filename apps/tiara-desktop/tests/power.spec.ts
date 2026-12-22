@@ -6,21 +6,31 @@ import type { PowerDevice, PowerReading, PowerSettings } from "../src/instrument
 import type { Controls, PreferenceAction } from "../src/instruments/preferenceTypes";
 import { mockTauri } from "./fixtures/tauri";
 
-const initial: Pick<Controls, "supply" | "multimeter"> = {
+const initial: Pick<Controls, "supply" | "load" | "multimeter"> = {
   supply: { channels: Array.from({ length: 3 }, () => ({ volts: 5, currentLimit: 1, ovpVolts: null, ocpAmperes: null })) },
+  load: { mode: "cc", amperes: 1, volts: 5, watts: 5, ohms: 10, dynamic: false,
+    ovpVolts: null, ocpAmperes: null, oppWatts: null, highAmperes: 2, lowSeconds: 0.001, highSeconds: 0.001,
+    slewAmperesPerSecond: 2500000 },
   multimeter: { mode: "dcVolts" },
 };
 
 // The browser exercises display and IPC routing. Use a 10 Ω resistor for
-// each supply output.
+// each supply output and an independent 5 V fixture for the load.
 function display(settings: PowerSettings, i: number, on: boolean): PowerReading
 {
   if (!on) { return { state: "off", trip: null, volts: 0, amperes: 0, watts: 0, ohms: null }; }
+  if ("channels" in settings)
+  {
     const { volts: set, currentLimit, ovpVolts } = settings.channels[i];
     const volts = Math.min(set, currentLimit * 10);
     const amperes = volts / 10;
     const trip = ovpVolts && volts > ovpVolts ? "ovp" : null;
     return { volts, amperes, watts: volts * amperes, ohms: 10, state: trip ? "tripped" : volts < set ? "cc" : "cv", trip };
+  }
+  const volts = settings.mode === "cv" ? settings.volts : 5;
+  const amperes = settings.mode === "cp" ? settings.watts / volts :
+    settings.mode === "cr" ? volts / settings.ohms : settings.amperes;
+  return { volts, amperes, ohms: volts / amperes, watts: volts * amperes, state: settings.mode, trip: null };
 }
 
 async function open(page: Page, device: PowerDevice)
@@ -63,11 +73,11 @@ async function open(page: Page, device: PowerDevice)
         }];
         break;
       }
-      case "addSupply":
+      case "addSupply": case "addLoad":
       {
         expect(status.mode?.type).toBe("dc");
-        const type = "supply";
-        const enabled = [false, false, false];
+        const type = action.type === "addSupply" ? "supply" : "load";
+        const enabled = type === "supply" ? [false, false, false] : [false];
         added = type;
         status.devices.push({ instance: type, [type]: { enabled, settings: action.settings,
           readings: enabled.map((on, i) => display(action.settings, i, on)) },
@@ -78,11 +88,11 @@ async function open(page: Page, device: PowerDevice)
       {
         const device = status.devices.find(d => d.instance === action.instance)!;
         device.channels = action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: [] }));
-        const panel = device.supply!;
+        const panel = device.supply ?? device.load!;
         panel.enabled = panel.enabled.map((on, i) => on && action.channels.some(c => c.number === i + 1));
         break;
       }
-      case "supply":
+      case "supply": case "load":
       {
         const device = status.devices.find(d => d.instance === action.instance)!;
         const panel = device[action.type]!;
@@ -100,7 +110,7 @@ async function open(page: Page, device: PowerDevice)
     }
     for (const device of status.devices)
     {
-      const panel = device.supply;
+      const panel = device.supply ?? device.load;
       if (panel) { panel.readings = panel.enabled.map((on, i) => display(panel.settings, i, on)); }
       if (device.meter && device.channels.length)
       {
@@ -145,7 +155,7 @@ async function open(page: Page, device: PowerDevice)
     }
   };
   await launch();
-  const panel = page.getByRole("region", { name: "Simulated DC power supply" });
+  const panel = page.getByRole("region", { name: device === "supply" ? "Simulated DC power supply" : "Simulated Electronic load" });
   const button = (name: string) => panel.getByRole("button", { name, exact: true });
   const edit = async (name: string, value: string) =>
   {
@@ -153,7 +163,7 @@ async function open(page: Page, device: PowerDevice)
     await input.fill(value);
     await input.press("Enter");
   };
-  const connect = (index = 1) => panel.getByLabel("CH" + index + " positive")
+  const connect = (index = 1) => panel.getByLabel(device === "supply" ? "CH" + index + " positive" : "Positive")
     .selectOption({ label: "R" + index + " · 1" });
   return { calls, panel, launch, button, connect, edit, monitor: panel.locator(".power-monitor") };
 }
@@ -183,6 +193,35 @@ test("CV and CC, output switches, protection, keyboard and settings restore", as
   await launch();
   await expect(panel.getByRole("textbox", { name: "Current limit" })).toHaveValue("200 mA");
   await expect(button("Out 1")).toBeDisabled();
+});
+
+test("CC, CV, CR, CP, dynamic controls, disconnect and owner switching", async ({ page }, info) =>
+{
+  const { calls, panel, button, connect, edit, monitor } = await open(page, "load");
+  await connect();
+  await button("Input").press("Space");
+  await expect(monitor).toContainText("CC5 V1 A5 W5 Ω");
+  await button("CV").click();
+  await expect(button("Dynamic")).toBeDisabled();
+  await button("CR").click();
+  await expect(monitor).toContainText("CR5 V500 mA2.5 W10 Ω");
+  await button("CP").click();
+  await edit("Power", "10 W");
+  await expect(monitor).toContainText("CP5 V2 A10 W2.5 Ω");
+  await button("CC").click();
+  await button("Dynamic").press("Enter");
+  await edit("High current", "4 A");
+  await edit("High time", "2 ms");
+  await edit("Slew rate", "5 kA/s");
+  await button("OPP").click();
+  await expect(panel.getByRole("textbox", { name: "Slew rate" })).toHaveValue("5 kA/s");
+  await panel.screenshot({ path: info.outputPath("load.png") });
+  await panel.getByLabel("Negative").selectOption("");
+  await expect(button("Input")).toBeDisabled();
+  await expect(monitor).toContainText("OFF");
+  await page.getByRole("tab", { name: "Other" }).press("Enter");
+  await expect(panel).toHaveCount(0);
+  await expect.poll(() => calls.at(-1)?.type).toBe("stop");
 });
 
 test("DC meter follows a subsequently added supply and returns to a waveform session", async ({ page }) =>

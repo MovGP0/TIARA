@@ -151,6 +151,29 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
 }
 
 #[test]
+fn ipc_load_persists_controls_without_input_or_trip_state() -> Result<(), Box<dyn std::error::Error>>
+{
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"load","slot":1});
+    let read = json!({"type":"read","key":key});
+    let initial = send(read.clone())?;
+    let mut profile = initial["profile"].clone();
+    let save =
+        |profile: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":profile}));
+    profile["settings"]["amperes"] = json!(41);
+    assert!(save(&profile).is_err());
+    profile["settings"]["amperes"] = json!(0.5);
+    let mut invalid = profile.clone();
+    invalid["settings"]["enabled"] = json!([true]);
+    assert!(save(&invalid).is_err());
+    let stored = save(&profile)?;
+    drop(send);
+    assert_eq!(client(&dir)?(read)?, stored);
+    Ok(())
+}
+
+#[test]
 fn ipc_supply_saves_rated_setpoints_without_live_outputs() -> Result<(), Box<dyn std::error::Error>>
 {
     let dir = Scratch::new()?;

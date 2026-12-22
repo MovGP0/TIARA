@@ -5,8 +5,9 @@ use super::{
     InstrumentMode, InstrumentSession, Rack,
 };
 use serde::{Deserialize, Serialize};
+use tiara_instrument_electronic_load::{Load, Reading as LoadReading, Settings as LoadSettings};
 use tiara_instrument_power_supply::{Reading, Settings, Supply};
-use tiara_simulation::instrument::DcSolution;
+use tiara_simulation::instrument::{DcSolution, picoseconds};
 
 #[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -34,9 +35,48 @@ impl From<&Supply> for SupplyPanel {
     }
 }
 
+#[derive(Serialize)]
+pub(super) struct LoadPanel {
+    settings: LoadSettings,
+    enabled: [bool; 1],
+    readings: [LoadReading; 1],
+}
+
+impl From<&Load> for LoadPanel {
+    fn from(device: &Load) -> Self {
+        Self {
+            settings: device.settings(),
+            enabled: device.enabled(),
+            readings: device.readings(),
+        }
+    }
+}
+
 impl Device {
     pub(super) const fn regulated(&self) -> bool {
-        self.supply.is_some()
+        self.supply.is_some() || self.load.is_some()
+    }
+
+    pub(super) fn attach_load(
+        &mut self,
+        mode: InstrumentMode,
+        id: InstrumentId,
+        settings: LoadSettings,
+    ) -> Result<(), String> {
+        if !matches!(mode, InstrumentMode::Dc) {
+            return Err("The electronic load needs a DC session".into());
+        }
+        let mut load = Load::new(self.voltage_connections(id)?)?;
+        load.configure(settings)?;
+        self.load = Some(Box::new(load));
+        Ok(())
+    }
+
+    pub(super) fn reconnect_load(&mut self, id: InstrumentId, prior: &Load) -> Result<(), String> {
+        let mut load = prior.clone();
+        load.reconnect(self.voltage_connections(id)?)?;
+        self.load = Some(Box::new(load));
+        Ok(())
     }
 
     pub(super) fn attach_supply(
@@ -67,6 +107,32 @@ impl Device {
 }
 
 impl Editor {
+    pub(super) fn control_load(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+        control: Control<LoadSettings>,
+    ) -> Result<(), String> {
+        let rack = self.rack(session)?;
+        let load = rack
+            .devices
+            .get_mut(&id)
+            .and_then(|d| d.load.as_deref_mut())
+            .ok_or("Unknown electronic load")?;
+        match control {
+            Control::Settings(settings) => load.configure(settings)?,
+            Control::Output { channel, enabled } => {
+                let index = channel.checked_sub(1).ok_or("Use load channel 1")?;
+                load.set_enabled(usize::from(index), enabled)?;
+            }
+            Control::All(enabled) => load.set_all(enabled)?,
+            Control::Reset => load.reset(),
+        }
+        rack.cancel()?;
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+        Ok(())
+    }
+
     pub(super) fn control_supply(
         &mut self,
         session: InstrumentSession,
@@ -99,6 +165,7 @@ impl Editor {
 #[derive(Default)]
 struct Devices {
     supplies: Vec<(InstrumentId, Box<Supply>)>,
+    loads: Vec<(InstrumentId, Box<Load>)>,
 }
 
 pub struct Job {
@@ -127,7 +194,17 @@ impl Rack {
         }
         let (held, mut probes) = self.connections()?;
         let mut devices = Devices::default();
+        let mut step_ps = 1_000_000_000;
         for (&key, d) in &self.devices {
+            if let Some(load) = &d.load {
+                let settings = load.settings();
+                if load.enabled()[0] && settings.dynamic {
+                    step_ps = step_ps.min(picoseconds(
+                        settings.low_seconds.min(settings.high_seconds) / 10.0,
+                    )?);
+                }
+                devices.loads.push((key, load.clone()));
+            }
             if let Some(supply) = &d.supply {
                 devices.supplies.push((key, supply.clone()));
             }
@@ -148,7 +225,7 @@ impl Rack {
         let tick = self
             .clock_mut()?
             .last()
-            .map_or(0, |frame| frame.at_ps() + 1_000_000_000);
+            .map_or(0, |frame| frame.at_ps() + step_ps);
         let drives = devices.drives(tick, &held)?;
         if drives.is_empty() && probes.is_empty() {
             return Err("Connect a DC instrument before acquiring".into());
@@ -169,6 +246,9 @@ impl Devices {
         for (_, supply) in &self.supplies {
             drives.extend(supply.drives(tick)?);
         }
+        for (_, load) in &self.loads {
+            drives.extend(load.drives(tick)?);
+        }
         Ok(drives)
     }
 
@@ -176,6 +256,13 @@ impl Devices {
         let mut retry = false;
         for (_, supply) in &mut self.supplies {
             retry |= supply.observe(tick, |channel| point.terminal(channel))?;
+        }
+        // A supply can move into current limit. Only a settled source
+        // voltage should count towards the load's power protection.
+        if !retry {
+            for (_, load) in &mut self.loads {
+                retry |= load.observe(tick, |channel| point.terminal(channel))?;
+            }
         }
         Ok(retry)
     }
@@ -213,6 +300,12 @@ impl Completed {
                 .get_mut(&id)
                 .ok_or("Power supply removed")?
                 .supply = Some(supply);
+        }
+        for (id, load) in self.devices.loads {
+            rack.devices
+                .get_mut(&id)
+                .ok_or("Electronic load removed")?
+                .load = Some(load);
         }
         Ok(())
     }

@@ -14,6 +14,7 @@ members = [
   "crates/tiara-instrument-waveform-generator",
   "crates/tiara-instrument-multimeter",
   "crates/tiara-instrument-power-supply",
+  "crates/tiara-instrument-electronic-load",
   "crates/tiara-formats",
   "crates/tiara-runtime",
   "apps/tiara-desktop/src-tauri",
@@ -49,6 +50,7 @@ tiara-instrument-waveform-generator = { path = "crates/tiara-instrument-waveform
 tiara-simulation = { path = "crates/tiara-simulation" }
 tiara-instrument-multimeter = { path = "crates/tiara-instrument-multimeter" }
 tiara-instrument-power-supply = { path = "crates/tiara-instrument-power-supply" }
+tiara-instrument-electronic-load = { path = "crates/tiara-instrument-electronic-load" }
 tiara-formats = { path = "crates/tiara-formats" }
 tiara-runtime = { path = "crates/tiara-runtime" }
 csv = "1.4.0"

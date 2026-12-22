@@ -58,6 +58,7 @@ export interface Device {
   generator?: Generator;
   meter?: BenchMeter;
   supply?: Power;
+  load?: Power;
   channels: { number: number; kind: Port["type"]; lcr?: LcrPanel; held?: boolean; units: string[]; frequencyHz: number | null }[];
 }
 
@@ -98,7 +99,7 @@ export type Action =
   | { type: "addMeter"; target: Target; channels: Channel[]; settings: MultimeterSettings }
   | { type: "meter"; target: Target; instance: string; channels: Channel[]; settings: MultimeterSettings }
   | { type: "generator"; target: Target; instance: string; control: GeneratorControl }
-  | { type: "addSupply"; target: Target; channels: Channel[]; settings: PowerSettings }
+  | { type: "addSupply" | "addLoad"; target: Target; channels: Channel[]; settings: PowerSettings }
   | { type: PowerDevice; target: Target; instance: string; control: PowerControl }
   | { type: "acquire"; target: Target; instance: string }
   | { type: "update"; target: Target; instance: string; channels: Channel[] }

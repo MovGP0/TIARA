@@ -20,8 +20,13 @@ use tiara_simulation::{digital_solver::timing, instrument::TransientOptions};
 pub enum InstrumentMode {
     Dc,
     Transient,
+    /// Simulated instruments choose sampling times independently of the plot.
+    Waveform,
     Quick,
-    Digital { end_seconds: f64, ideal: bool },
+    Digital {
+        end_seconds: f64,
+        ideal: bool,
+    },
     Impedance,
 }
 
@@ -71,9 +76,12 @@ impl Editor {
                 .and_then(|path| path.parent())
                 .map(std::path::Path::to_path_buf),
             mode,
-            transient: matches!(mode, InstrumentMode::Transient | InstrumentMode::Quick)
-                .then(|| self.analysis_settings.transient.request())
-                .transpose()?,
+            transient: matches!(
+                mode,
+                InstrumentMode::Transient | InstrumentMode::Quick | InstrumentMode::Waveform
+            )
+            .then(|| self.analysis_settings.transient.request())
+            .transpose()?,
             classes: if digital {
                 library.logic_classes(document)?
             } else {
@@ -165,6 +173,17 @@ impl InstrumentSetup {
         if !limit.is_finite() || limit <= 0.0 || !interval.is_finite() || interval <= 0.0 {
             return Err("Invalid instrument transient step".into());
         }
+        // The thousand intervals across an analysis plot are unrelated to
+        // instrument timebases. Honor explicit integration limits in all modes.
+        let options = TransientOptions {
+            initial_state: *initial_state,
+            integration: *integration,
+            max_step_seconds: if matches!(self.mode, InstrumentMode::Transient) {
+                Some(limit.min(interval))
+            } else {
+                explicit_limit
+            },
+        };
         if matches!(self.mode, InstrumentMode::Quick) {
             // A parallel ammeter would short the load even when the user
             // has only opened a voltmeter on this circuit.
@@ -174,21 +193,9 @@ impl InstrumentSetup {
                 }
             }
             let step_ps = tiara_simulation::instrument::meter_interval_ps(&deck)?;
-            // The waveform plot's display interval is unrelated to the
-            // meter clock. Retain the circuit's explicit integration limit.
-            let options = TransientOptions {
-                initial_state: *initial_state,
-                integration: *integration,
-                max_step_seconds: explicit_limit,
-            };
             return Acquisition::transient(circuit, deck, None, options)
                 .map(|clock| Engine::Quick(clock, step_ps));
         }
-        let options = TransientOptions {
-            initial_state: *initial_state,
-            integration: *integration,
-            max_step_seconds: Some(limit.min(interval)),
-        };
         Acquisition::transient(circuit, deck, None, options).map(Engine::Samples)
     }
 }

@@ -22,6 +22,7 @@ export interface Controls
   ammeter: MeterSettings;
   impedance: ImpedanceSettings;
   lcr: LcrProfile;
+  oscilloscope: import("./scopeTypes").ScopeSettings;
 }
 
 export type Device = keyof Controls;

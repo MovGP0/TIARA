@@ -101,6 +101,33 @@ fn ipc_quick_meter_slots_restore_only_compatible_controls() -> Result<(), Box<dy
 }
 
 #[test]
+fn ipc_scope_persists_controls_without_circuit_or_samples() -> Result<(), Box<dyn std::error::Error>>
+{
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"oscilloscope", "slot":1});
+    let read = json!({"type":"read","key":key});
+    let initial = send(read.clone())?;
+    let mut profile = initial["profile"].clone();
+    assert_eq!(profile["settings"], json!(Oscilloscope::default()));
+    let save =
+        |profile: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":profile}));
+    profile["settings"]["trigger"]["source"] = json!(4);
+    assert!(save(&profile).is_err());
+    profile["settings"]["trigger"]["source"] = json!(3);
+    profile["settings"]["channels"][3]["offsetVolts"] = json!(-6.0);
+    profile["settings"]["cursors"]["enabled"] = json!(true);
+    let mut invalid = profile.clone();
+    invalid["settings"]["capture"] = json!([]);
+    assert!(save(&invalid).is_err());
+    assert_eq!(save(&profile)?["profile"], profile);
+    assert!(save(&profile).is_err());
+    drop(send);
+    assert_eq!(client(&dir)?(read)?["profile"], profile);
+    Ok(())
+}
+
+#[test]
 fn ipc_validates_device_controls_and_slot_before_saving() -> Result<(), Box<dyn std::error::Error>>
 {
     let dir = Scratch::new()?;

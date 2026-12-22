@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import * as bridge from "./bridge";
 import { InstrumentProvider } from "./instruments/InstrumentProvider";
+import { Oscilloscope } from "./instruments/Oscilloscope";
 import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
 import { ComponentBrowser } from "./ComponentBrowser";
 import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
@@ -126,6 +127,11 @@ export function Workbench()
 {
   const [document, setDocument] = useState<Snapshot>(emptySnapshot);
   const [meterRequest, setMeterRequest] = useState<ReturnType<typeof selectedMeter>>();
+  const [scopeRequest, setScopeRequest] = useState<{ owner: string }>();
+  useEffect(() =>
+  {
+    if (scopeRequest && scopeRequest.owner !== document.interactiveOwner) { setScopeRequest(undefined); }
+  }, [scopeRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
@@ -1304,6 +1310,10 @@ export function Workbench()
   const progress = indexMode === "recompile" ? "Recompiling SPICE libraries…"
     : indexMode === "rebuild" ? "Rebuilding SPICE libraries…" : "Working…";
   const actions: MenuActions = {
+    mnSCPVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
+    {
+      if (document.interactiveOwner) { setTool("select"); setScopeRequest({ owner: document.interactiveOwner }); }
+    } },
     mnComponent: { disabled: !editable || !document.parts.length || !document.interactiveOwner, run: () =>
     {
       void rulesOperation(async () =>
@@ -1876,6 +1886,8 @@ export function Workbench()
       </div>
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties} onClick={() => changeLayout({ properties: !properties })}><Icon name="properties" /></button></nav>
     </div>
+    {scopeRequest && scopeRequest.owner === document.interactiveOwner && <Oscilloscope sheet={document}
+      focusRequest={scopeRequest} onClose={() => { setScopeRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}

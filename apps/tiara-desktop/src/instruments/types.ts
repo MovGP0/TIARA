@@ -1,4 +1,5 @@
 import type { LcrControl, LcrPanel } from "./lcrTypes";
+import type { Scope, ScopeControl, ScopeSettings } from "./scopeTypes";
 import type { Controls, ImpedanceSettings, LcrProfile } from "./preferenceTypes";
 
 export interface QuickMeter {
@@ -23,7 +24,7 @@ export interface SchematicMeter {
 }
 
 export type Mode =
-  | { type: "dc" | "transient" | "impedance" | "quick" }
+  | { type: "dc" | "transient" | "waveform" | "impedance" | "quick" }
   | { type: "digital"; endSeconds: number; ideal: boolean };
 
 export type Terminal =
@@ -46,6 +47,7 @@ export interface Channel { number: number; port: Port }
 export interface Target { session: string; revision: string }
 export interface Device {
   instance: string;
+  scope?: Scope;
   channels: { number: number; kind: Port["type"]; lcr?: LcrPanel; held?: boolean; units: string[]; frequencyHz: number | null }[];
 }
 
@@ -80,6 +82,9 @@ export type Action =
   | { type: "start"; owner: string; revision: string; mode: Mode }
   | { type: "stop" | "measure"; target: Target }
   | { type: "add"; target: Target; channels: Channel[] }
+  | { type: "addScope"; target: Target; channels: Channel[]; settings: ScopeSettings }
+  | { type: "scope"; target: Target; instance: string; control: ScopeControl }
+  | { type: "acquire"; target: Target; instance: string }
   | { type: "update"; target: Target; instance: string; channels: Channel[] }
   | { type: "lcr"; target: Target; instance: string; channel: number; control: LcrControl }
   | { type: "hold"; target: Target; instance: string; channel: number; hold: boolean }
@@ -95,6 +100,7 @@ export type InstrumentPort = (action: Action) => Promise<Reply>;
 
 export interface Settings {
   mode: Mode;
+  scope?: { initial: ScopeSettings; circuit: string };
   channels: Channel[];
   paused?: boolean;
   /** Requested maximum spacing between waveform samples. */

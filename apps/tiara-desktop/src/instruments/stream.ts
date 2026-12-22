@@ -1,8 +1,11 @@
 import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, Status, Target, View } from "./types";
 
 import type { LcrControl, LcrPanel } from "./lcrTypes";
+import type { Scope, ScopeControl } from "./scopeTypes";
+import { scopeInputs } from "./scopeTypes";
 
 type KeyAction =
+  | { scope: ScopeControl; resolve: (value: Scope) => void }
   | { control: LcrControl; resolve: (value: LcrPanel) => void }
   | { hold: boolean; resolve: () => void };
 type KeyPress = KeyAction & { key: symbol; panel: Panel; channel: number; reject: (error: unknown) => void };
@@ -12,7 +15,7 @@ function signature(channels: Channel[], settings: Settings)
   return JSON.stringify([channels, settings.stepPs, settings.frames]);
 }
 
-type Panel = { rejected?: boolean; settings: Settings; publish: (view: View) => void };
+type Panel = { rejected?: boolean; settings: Settings; publish: (view: View) => void; scope?: Pick<Scope, "settings" | "mode"> };
 type Bound = { instance: string; channels: string };
 
 function sameMode(a: Mode | null, b: Mode): boolean
@@ -61,6 +64,7 @@ export class InstrumentStream
   private status: Status | null = null;
   private generation = 0;
   private configuring = false;
+  private checkRevision = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(owner: string, port: InstrumentPort, released: () => void)
@@ -72,8 +76,10 @@ export class InstrumentStream
 
   set(key: symbol, settings: Settings, publish: Panel["publish"])
   {
-    this.panels.set(key, { settings, publish });
-    publish({ state: settings.paused ? "paused" : settings.channels.length ? "connecting" : "disconnected" });
+    const previous = this.panels.get(key);
+    if (settings.scope && previous && settings.scope.circuit !== previous.settings.scope?.circuit) { this.checkRevision = true; }
+    this.panels.set(key, { settings, publish, scope: previous?.scope });
+    publish({ state: settings.paused ? "paused" : settings.channels.length || settings.scope ? "connecting" : "disconnected" });
     this.changed();
   }
 
@@ -92,6 +98,11 @@ export class InstrumentStream
     return new Promise((resolve, reject) => this.enqueue(key, channel, { hold, resolve }, reject));
   }
 
+  scope(key: symbol, scope: ScopeControl): Promise<Scope>
+  {
+    return new Promise((resolve, reject) => this.enqueue(key, 0, { scope, resolve }, reject));
+  }
+
   private enqueue(key: symbol, channel: number, action: KeyAction, reject: KeyPress["reject"])
   {
     const panel = this.panels.get(key);
@@ -108,6 +119,15 @@ export class InstrumentStream
     {
       if (!this.status || !bound || panel !== this.panels.get(key)) { throw new Error("Meter disconnected."); }
       const { instance } = bound;
+      if ("scope" in press)
+      {
+        const { status } = await this.command({ type: "scope", target: target(this.status), instance, control: press.scope });
+        const snapshot = status.devices.find(item => item.instance === instance)?.scope;
+        if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Oscilloscope binding changed."); }
+        panel.scope = { settings: snapshot.settings, mode: snapshot.mode };
+        press.resolve(snapshot);
+        return;
+      }
       if ("hold" in press)
       {
         const { status } = await this.command({ type: "hold", target: target(this.status), instance, channel, hold: press.hold });
@@ -169,17 +189,29 @@ export class InstrumentStream
     this.bound.clear();
   }
 
-  private async bind(key: symbol, channels: Channel[], status: Status, settings: Settings)
+  private async bind(key: symbol, channels: Channel[], status: Status, panel: Panel)
   {
+    const { settings } = panel;
     const prior = this.bound.get(key);
     const next = signature(channels, settings);
     if (next === prior?.channels) { return; }
     const result = await this.command(prior
       ? { type: "update", target: target(status), instance: prior.instance, channels }
+      : settings.scope
+      ? { type: "addScope", target: target(status), channels, settings: panel.scope?.settings ?? settings.scope.initial }
       : { type: "add", target: target(status), channels });
     const instance = prior?.instance ?? result.added;
     if (!instance) { throw new Error("Missing instrument identity."); }
     this.bound.set(key, { instance, channels: next });
+    // Continue a running sweep across circuit edits. Never rearm a single shot.
+    if (!prior && panel.scope?.mode === "run")
+    {
+      const { connected, triggered } = scopeInputs(panel.scope.settings, channels);
+      if (connected && (triggered || panel.scope.settings.trigger.auto))
+      {
+        await this.command({ type: "scope", instance, target: target(result.status), control: "run" });
+      }
+    }
   }
 
   private async configure()
@@ -195,6 +227,19 @@ export class InstrumentStream
         if (press) { await this.applyKey(press); continue; }
         const panels = [...this.panels.entries()];
         if (!panels.length) { await this.stop(); continue; }
+        if (this.checkRevision && this.status?.session)
+        {
+          this.checkRevision = false;
+          // A stopped scope has no read loop to detect invalidation after edits.
+          const current = await this.port({ type: "status", owner: this.owner });
+          if (current.type !== "status" || current.status.owner !== this.owner ||
+              (current.status.session && current.status.session !== this.status.session))
+          {
+            throw new Error("The instrument owner changed.");
+          }
+          this.status = current.status;
+          if (!this.status.session) { this.bound.clear(); }
+        }
         if (this.status?.session && !panels.some(([, p]) => sameMode(this.status?.mode ?? null, p.settings.mode)))
         {
           await this.stop();
@@ -223,7 +268,7 @@ export class InstrumentStream
               ? "Close or stop the impedance and LCR panels to measure voltage or current."
               : this.status.mode?.type === "quick" && settings.mode.type === "impedance"
                 ? "Close the voltage and current panels before an impedance test."
-                : "Unsupported instrument simulation mode.";
+                : "Close instruments using another simulation mode on this circuit.";
             panel.publish({ state: "error", message });
             continue;
           }
@@ -231,8 +276,8 @@ export class InstrumentStream
           const channels = unsupported || settings.paused ? [] : settings.channels;
           try
           {
-            await this.bind(key, channels, this.status, settings);
-            panel.rejected = false;
+            await this.bind(key, channels, this.status, panel);
+            panel.rejected = unsupported;
           }
           catch (error)
           {
@@ -276,7 +321,7 @@ export class InstrumentStream
     {
       const instance = this.bound.get(key)?.instance;
       const device = status.devices.find(item => item.instance === instance);
-      if (!panel.rejected && device?.channels.length) { active.push({ panel, device }); }
+      if (!panel.rejected && device && (device.channels.length || panel.settings.scope)) { active.push({ panel, device }); }
     }
     return active;
   }
@@ -290,6 +335,34 @@ export class InstrumentStream
     try
     {
       const request = target(status);
+      const scopes = active.filter(({ panel }) => panel.settings.scope);
+      if (scopes.length)
+      {
+        for (const { panel, device } of scopes)
+        {
+          if (!device.scope) { throw new Error("Missing oscilloscope status."); }
+          panel.scope = { settings: device.scope.settings, mode: device.scope.mode };
+          panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
+        }
+        const running = scopes.find(({ device }) =>
+        {
+          if (!device.scope || device.scope.mode === "stop") { return false; }
+          const { settings, mode } = device.scope;
+          const { connected, triggered } = scopeInputs(settings, device.channels);
+          return connected && (triggered || (mode === "run" && settings.trigger.auto));
+        });
+        if (!running) { return; }
+        const result = await this.port({ type: "acquire", target: request, instance: running.device.instance });
+        if (version !== this.generation) { return; }
+        if (result.type !== "status" || result.status.owner !== this.owner || result.status.session !== request.session ||
+            result.status.revision !== request.revision)
+        {
+          throw new Error("Unexpected oscilloscope session or revision.");
+        }
+        this.status = result.status;
+        this.timer = setTimeout(() => void this.read(version), 100);
+        return;
+      }
       const measured = status.mode?.type === "impedance" || status.mode?.type === "quick";
       const times = measured ? null : ticks(status, active.map(({ panel }) => panel.settings));
       if (times?.length === 0)
@@ -347,7 +420,7 @@ export class InstrumentStream
         this.bound.clear();
         for (const { settings, publish } of this.panels.values())
         {
-          if (!settings.paused && settings.channels.length) { publish({ state: "connecting" }); }
+          if (!settings.paused && (settings.channels.length || settings.scope)) { publish({ state: "connecting" }); }
         }
         this.changed();
         return;
@@ -355,7 +428,7 @@ export class InstrumentStream
     }
     for (const { settings, publish } of this.panels.values())
     {
-      if (!settings.paused && settings.channels.length)
+      if (!settings.paused && (settings.channels.length || settings.scope))
       {
         publish({ state: "error", message: error instanceof Error ? error.message : String(error) });
       }

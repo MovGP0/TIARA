@@ -1,6 +1,7 @@
 use super::*;
 
 mod quick;
+mod scope;
 use serde_json::{Value, json};
 use std::sync::Mutex;
 use tauri::{

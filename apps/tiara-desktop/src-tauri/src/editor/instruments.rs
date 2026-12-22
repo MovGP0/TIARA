@@ -15,6 +15,7 @@ use super::{Editor, context::DocumentContext};
 
 mod impedance;
 mod quick;
+mod scope;
 pub(super) use impedance::{MeterInfo, meter_info};
 pub(super) use quick::{QuickInfo, quick_info};
 #[cfg(feature = "desktop")]
@@ -36,11 +37,19 @@ pub struct InstrumentSession {
 
 #[derive(Debug, Clone, Default)]
 struct Device {
+    scope: Option<Box<tiara_instrument_oscilloscope::Scope>>,
     quick: Vec<quick::Meter>,
     displays: Vec<impedance::Display>,
     drives: Vec<DcDrive>,
     probes: Vec<Connection>,
     tests: Vec<ImpedanceTest>,
+}
+
+#[derive(Clone, Copy)]
+enum Binding {
+    Add,
+    AddScope(tiara_instrument_oscilloscope::Settings),
+    Update(InstrumentId),
 }
 
 #[derive(Debug)]
@@ -107,12 +116,20 @@ impl Editor {
         session: InstrumentSession,
         channels: &[InstrumentChannel],
     ) -> Result<InstrumentId, String> {
-        let id = InstrumentId {
-            circuit: session.circuit,
-            instance: NEXT_INSTANCE.fetch_add(1, Ordering::Relaxed),
-        };
-        self.bind_device(session, id, channels, true)?;
-        Ok(id)
+        self.bind_device(session, channels, Binding::Add)
+    }
+
+    /// Attach differential voltage probes to CH1 through CH4. Omitted probes are open.
+    ///
+    /// # Errors
+    /// Rejects non-waveform sessions, invalid probes or invalid scope settings.
+    pub fn add_scope(
+        &mut self,
+        session: InstrumentSession,
+        channels: &[InstrumentChannel],
+        settings: tiara_instrument_oscilloscope::Settings,
+    ) -> Result<InstrumentId, String> {
+        self.bind_device(session, channels, Binding::AddScope(settings))
     }
 
     /// Replace all connections for one instrument. An empty set disconnects it.
@@ -125,25 +142,42 @@ impl Editor {
         id: InstrumentId,
         channels: &[InstrumentChannel],
     ) -> Result<(), String> {
-        self.bind_device(session, id, channels, false)
+        self.bind_device(session, channels, Binding::Update(id))?;
+        Ok(())
     }
 
     fn bind_device(
         &mut self,
         session: InstrumentSession,
-        id: InstrumentId,
         channels: &[InstrumentChannel],
-        new: bool,
-    ) -> Result<(), String> {
+        binding: Binding,
+    ) -> Result<InstrumentId, String> {
         let rack = self.rack(session)?;
+        let new = !matches!(binding, Binding::Update(_));
+        let id = match binding {
+            Binding::Update(id) => id,
+            _ => InstrumentId {
+                circuit: session.circuit,
+                instance: NEXT_INSTANCE.fetch_add(1, Ordering::Relaxed),
+            },
+        };
         if id.circuit != session.circuit || rack.devices.contains_key(&id) == new {
             return Err("Unknown or duplicate instrument".into());
         }
-        let device = Device::resolve(rack, id, channels)?;
+        let mut device = Device::resolve(rack, id, channels)?;
+        match binding {
+            Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
+            Binding::Update(_) => {
+                if let Some(scope) = &rack.devices[&id].scope {
+                    device.reconnect_scope(id, scope)?;
+                }
+            }
+            Binding::Add => {}
+        }
         rack.cancel()?;
         rack.devices.insert(id, device);
         self.instrument_revision = self.instrument_revision.wrapping_add(1);
-        Ok(())
+        Ok(id)
     }
 
     /// # Errors
@@ -186,7 +220,7 @@ impl Editor {
         let mut probes = Vec::new();
         for device in rack.devices.values() {
             drives.extend_from_slice(&device.drives);
-            probes.extend_from_slice(&device.probes);
+            device.append_probes(&mut probes);
             for meter in &device.quick {
                 match meter {
                     quick::Meter::Voltage(v) => {
@@ -213,6 +247,8 @@ impl Editor {
         let frames = rack.clock_mut()?.finish_batch(reply)?;
         if matches!(rack.mode, InstrumentMode::Quick) {
             rack.update_meters(&frames)?;
+        } else if matches!(rack.mode, InstrumentMode::Waveform) {
+            rack.update_scopes(&frames)?;
         }
         Ok(frames)
     }
@@ -224,7 +260,15 @@ impl Editor {
         session: InstrumentSession,
         reply: AcquisitionReply,
     ) -> Result<&Frame, String> {
-        self.rack(session)?.clock_mut()?.finish(reply)
+        let rack = self.rack(session)?;
+        if !matches!(rack.mode, InstrumentMode::Waveform) {
+            return rack.clock_mut()?.finish(reply);
+        }
+        let frames = rack.clock_mut()?.finish_batch(reply)?;
+        rack.update_scopes(&frames)?;
+        rack.clock_mut()?
+            .last()
+            .ok_or_else(|| "Missing instrument frame".into())
     }
 
     /// # Errors

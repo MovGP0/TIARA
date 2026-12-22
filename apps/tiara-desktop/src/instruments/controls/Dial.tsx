@@ -12,6 +12,8 @@ interface DialProps
   max: number;
   coarse: number;
   fine: number;
+  /** Positive scales can span many decades. Use a ratio per detent. */
+  logarithmic?: boolean;
   disabled?: boolean;
   onChange: (value: number) => void;
 }
@@ -25,7 +27,7 @@ interface Drag
   moved: boolean;
 }
 
-export function Dial({ label, unit, value, min, max, coarse, fine, disabled, onChange }: DialProps)
+export function Dial({ label, unit, value, min, max, coarse, fine, logarithmic, disabled, onChange }: DialProps)
 {
   const id = useId();
   const dial = useRef<HTMLDivElement>(null);
@@ -35,10 +37,13 @@ export function Dial({ label, unit, value, min, max, coarse, fine, disabled, onC
   const [error, setError] = useState(false);
   const step = precise ? fine : coarse;
   const text = quantity(value, unit);
+  const fraction = logarithmic ? (Math.log(value) - Math.log(min)) / (Math.log(max) - Math.log(min))
+    : (value - min) / (max - min);
 
-  function adjust(start: number, delta: number)
+  function adjust(start: number, steps: number, increment = step)
   {
-    const next = Math.min(max, Math.max(min, Number((start + delta).toPrecision(14))));
+    const adjusted = logarithmic ? start * increment ** steps : start + steps * increment;
+    const next = Math.min(max, Math.max(min, Number(adjusted.toPrecision(14))));
     setDraft(null);
     setError(false);
     if (next !== value) { onChange(next); }
@@ -52,7 +57,7 @@ export function Dial({ label, unit, value, min, max, coarse, fine, disabled, onC
     {
       if (document.activeElement !== element || event.ctrlKey || !event.deltaY) { return; }
       event.preventDefault();
-      adjust(value, -Math.sign(event.deltaY) * step);
+      adjust(value, -Math.sign(event.deltaY));
     }
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
@@ -63,10 +68,10 @@ export function Dial({ label, unit, value, min, max, coarse, fine, disabled, onC
     if (disabled) { return; }
     switch (event.key)
     {
-      case "ArrowUp": case "ArrowRight": adjust(value, step); break;
-      case "ArrowDown": case "ArrowLeft": adjust(value, -step); break;
-      case "PageUp": adjust(value, coarse); break;
-      case "PageDown": adjust(value, -coarse); break;
+      case "ArrowUp": case "ArrowRight": adjust(value, 1); break;
+      case "ArrowDown": case "ArrowLeft": adjust(value, -1); break;
+      case "PageUp": adjust(value, 1, coarse); break;
+      case "PageDown": adjust(value, -1, coarse); break;
       case "Home": adjust(min, 0); break;
       case "End": adjust(max, 0); break;
       case " ": case "Enter": if (!event.repeat) { toggle(!precise); } break;
@@ -124,7 +129,7 @@ export function Dial({ label, unit, value, min, max, coarse, fine, disabled, onC
           const steps = Math.trunc((current.y - event.clientY + event.clientX - current.x) / 6);
           if (!steps && !current.moved) { return; }
           current.moved = true;
-          adjust(current.start, steps * step);
+          adjust(current.start, steps);
         }}
         onPointerUp={event =>
         {
@@ -133,9 +138,9 @@ export function Dial({ label, unit, value, min, max, coarse, fine, disabled, onC
           drag.current = null;
         }}
         onLostPointerCapture={() => { drag.current = null; }}>
-        <span style={{ transform: "rotate(" + (270 * (value - min) / (max - min) - 135) + "deg)" }} />
+        <span style={{ transform: "rotate(" + (270 * fraction - 135) + "deg)" }} />
       </div>
-      <span id={id + "-help"}>{precise ? "Fine" : "Coarse"} · {quantity(step, unit)}
+      <span id={id + "-help"}>{precise ? "Fine" : "Coarse"} · {logarithmic ? "×" + step : quantity(step, unit)}
         <span className="vi-sr">. Press Space to switch step size.</span>
       </span>
     </div>

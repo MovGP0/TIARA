@@ -1,0 +1,205 @@
+use super::*;
+use crate::editor::definition;
+use tiara_circuit::schematic_document::WireKind;
+use tiara_instrument_oscilloscope::Settings;
+
+fn signals(mode: &str) -> Result<(Client, Value, Value), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(false);
+    let editor = workspace.active_mut();
+    let sheet = &mut editor.sheet;
+    let mut source = |x, waveform: &str| {
+        sheet.place_pinned_with_value("V", Point::new(x, 20), definition("V").0, waveform);
+        sheet.place_pinned_with_value("R", Point::new(x + 9, 17), definition("R").0, "1k");
+        sheet.place_pinned_with_value("GND", Point::new(x + 12, 23), definition("GND").0, "");
+        sheet.draw_wire(Point::new(x, 23), Point::new(x + 12, 23), WireKind::Wire);
+        sheet.draw_wire(
+            Point::new(x + 12, 17),
+            Point::new(x + 12, 23),
+            WireKind::Wire,
+        );
+        sheet
+            .draw_wire(Point::new(x, 17), Point::new(x + 6, 17), WireKind::Wire)
+            .ok_or("Missing source wire")
+    };
+    let a = source(10, "SIN(0 3 1k 0 0 90)")?;
+    // Repeating pulse with finite rise and fall, using the built-in PWL source.
+    let b = source(30, "PWL(0 0 20u 5 420u 5 440u 0 1m 0) R=0")?;
+    let owner = editor.interactive_owner();
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(&owner, &json!({"type":mode}))?;
+    let g = json!({"type":"ground"});
+    let sine = json!({"type":"wire","value":a});
+    let pulse = json!({"type":"wire","value":b});
+    let channels = json!([
+        {"number":3,"port":{"type":"voltage","leads":[sine,pulse]}},
+        {"number":1,"port":{"type":"voltage","leads":[sine,g]}},
+        {"number":4,"port":{"type":"voltage","leads":[g,sine]}},
+        {"number":2,"port":{"type":"voltage","leads":[pulse,g]}},
+    ]);
+    Ok((client, start, channels))
+}
+
+fn add(client: &Client, status: &Value, channels: &Value) -> Result<Value, String> {
+    client.send(&json!({"type":"addScope","target":target(status),"channels":channels, "settings":Settings::default()}))
+}
+
+fn panel(status: &Value) -> &Value {
+    &status["status"]["devices"][0]["scope"]
+}
+
+fn press(
+    client: &Client,
+    status: &Value,
+    instance: &Value,
+    control: &Value,
+) -> Result<Value, String> {
+    client.send(
+        &json!({"type":"scope","target":target(status),"instance":instance,"control":control}),
+    )
+}
+
+fn acquire(client: &Client, status: &Value, instance: &Value) -> Result<Value, String> {
+    client.send(&json!({"type":"acquire","target":target(status),"instance":instance}))
+}
+
+fn number(value: &Value) -> Result<f64, String> {
+    value
+        .as_f64()
+        .ok_or_else(|| format!("Missing number {value}"))
+}
+
+#[test]
+fn ipc_scope_single_captures_sine_pulse_and_both_differential_polarities() -> Result<(), String> {
+    let (client, start, channels) = signals("waveform")?;
+    let added = add(&client, &start, &channels)?;
+    let id = &added["added"];
+    assert_eq!(panel(&added)["mode"], "stop");
+    assert!(acquire(&client, &added, id).is_err());
+    let armed = press(&client, &added, id, &json!("single"))?;
+    assert_eq!(panel(&armed)["mode"], "single");
+    let captured = acquire(&client, &armed, id)?;
+    assert_eq!(panel(&captured)["mode"], "stop");
+    assert!(acquire(&client, &captured, id).is_err());
+    let capture = &panel(&captured)["capture"];
+    let trigger = number(&capture["triggerSeconds"])?;
+    let start = number(&capture["startSeconds"])?;
+    let step = number(&capture["stepSeconds"])?;
+    assert!((trigger - start - 1e-3).abs() <= step);
+    assert!((trigger.rem_euclid(1e-3) - 0.75e-3).abs() <= step);
+    let traces = &capture["channels"];
+    let count = traces[0]["volts"].as_array().ok_or("Missing sine")?.len();
+    assert!(count > 100);
+    for i in 0..count {
+        let t = f64::from(u32::try_from(i).map_err(|why| why.to_string())?).mul_add(step, start);
+        let sine = 3.0 * (std::f64::consts::TAU * 1e3 * t).cos();
+        let phase = t.rem_euclid(1e-3);
+        let pulse = 5.0 * (phase.min(440e-6 - phase) / 20e-6).clamp(0.0, 1.0);
+        for (channel, expected) in [sine, pulse, sine - pulse, -sine].into_iter().enumerate() {
+            let actual = number(&traces[channel]["volts"][i])?;
+            assert!(
+                (actual - expected).abs() < 1e-7,
+                "CH{} {t}s {actual} vs {expected}",
+                channel + 1
+            );
+        }
+    }
+    let stored = press(&client, &captured, id, &json!("store"))?;
+    let auto = press(&client, &stored, id, &json!("autoSetup"))?;
+    assert_eq!(panel(&auto)["stored"], *capture);
+    assert_eq!(panel(&auto)["capture"], *capture);
+    let running = press(&client, &auto, id, &json!("run"))?;
+    let next = acquire(&client, &running, id)?;
+    assert_eq!(panel(&next)["stored"], *capture);
+    assert!(number(&panel(&next)["capture"]["startSeconds"])? > start);
+    let cleared = press(&client, &next, id, &json!("clearStorage"))?;
+    assert!(panel(&cleared)["stored"].is_null());
+    Ok(())
+}
+
+#[test]
+fn ipc_scope_clock_is_shared_and_only_accepts_current_work() -> Result<(), String> {
+    let (client, start, channels) = signals("waveform")?;
+    let first = add(&client, &start, &channels)?;
+    let second = add(&client, &first, &channels)?;
+    let a = &first["added"];
+    let b = &second["added"];
+    let one = press(&client, &second, a, &json!("run"))?;
+    let both = press(&client, &one, b, &json!("run"))?;
+    let sample = acquire(&client, &both, b)?;
+    let frozen = &panel(&sample)["capture"];
+    assert!(frozen.is_object());
+    assert_eq!(*frozen, sample["status"]["devices"][1]["scope"]["capture"]);
+    let pending = client
+        .edit(|workspace| {
+            let destination =
+                serde_json::from_value(target(&sample)).map_err(|why| why.to_string())?;
+            crate::editor::instrument_ipc::ReadJob::acquire(
+                workspace,
+                destination,
+                a.as_str().ok_or("Missing instance")?,
+            )
+        })?
+        .execute();
+    let stopped = press(&client, &sample, a, &json!("stop"))?;
+    client.edit(|workspace| {
+        assert!(pending.accept(workspace).is_err());
+        Ok(())
+    })?;
+    assert_eq!(sample["status"]["lastPs"], stopped["status"]["lastPs"]);
+    let next = acquire(&client, &stopped, b)?;
+    assert_eq!(*frozen, panel(&next)["capture"]);
+    assert_ne!(*frozen, next["status"]["devices"][1]["scope"]["capture"]);
+    let removed = client.send(&json!({"type":"remove","target":target(&next),"instance":a}))?;
+    assert!(acquire(&client, &removed, a).is_err());
+    let other = acquire(&client, &removed, b)?;
+    assert_eq!(other["status"]["devices"][0]["instance"], *b);
+    client.send(&json!({"type":"stop","target":target(&other)}))?;
+    assert!(acquire(&client, &other, b).is_err());
+    Ok(())
+}
+
+#[test]
+fn ipc_scope_checks_capabilities_connections_and_stale_controls() -> Result<(), String> {
+    let (dc, start, channels) = signals("dc")?;
+    assert!(add(&dc, &start, &channels).is_err());
+    let (client, start, channels) = signals("waveform")?;
+    let added = add(&client, &start, &json!([]))?;
+    let id = &added["added"];
+    for control in ["run", "single", "store", "autoSetup"] {
+        assert!(press(&client, &added, id, &json!(control)).is_err());
+    }
+    let update = |status: &Value, probes: Value| {
+        client
+            .send(&json!({"type":"update","target":target(status),"instance":id,"channels":probes}))
+    };
+    let mut bad = channels[0].clone();
+    bad["number"] = json!(5);
+    assert!(update(&added, json!([bad])).is_err());
+    bad["number"] = json!(1);
+    bad["port"]["type"] = json!("drive");
+    bad["port"]["element"] = json!({"unit":"Ohm","value":1000.0});
+    assert!(update(&added, json!([bad])).is_err());
+    let connected = update(&added, json!([channels[0]]))?;
+    assert!(press(&client, &added, id, &json!("run")).is_err());
+    assert!(press(&client, &connected, id, &json!("single")).is_err());
+    let mut settings = panel(&connected)["settings"].clone();
+    settings["secondsPerDiv"] = json!(0);
+    assert!(press(&client, &connected, id, &json!({"settings":settings})).is_err());
+    settings["secondsPerDiv"] = json!(0.0001);
+    settings["trigger"]["source"] = json!(2);
+    let configured = press(&client, &connected, id, &json!({"settings":settings}))?;
+    let running = press(&client, &configured, id, &json!("run"))?;
+    let read = acquire(&client, &running, id)?;
+    let traces = &panel(&read)["capture"]["channels"];
+    assert!(traces[2].is_object());
+    assert!(traces[0].is_null());
+    let stopped = press(&client, &read, id, &json!("stop"))?;
+    let stored = press(&client, &stopped, id, &json!("store"))?;
+    let open = update(&stored, json!([]))?;
+    assert_eq!(panel(&open)["settings"], settings);
+    assert_eq!(panel(&open)["stored"], panel(&read)["capture"]);
+    assert!(panel(&open)["capture"].is_null());
+    assert!(press(&client, &open, id, &json!("run")).is_err());
+    Ok(())
+}

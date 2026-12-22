@@ -10,6 +10,7 @@ use tiara_circuit::schematic_document::Id;
 use tiara_simulation::instrument::{DcElement, MAX_BATCH_FRAMES, MAX_BATCH_READINGS};
 
 mod readings;
+use super::scope::{Control, Panel};
 pub use readings::{ReadJob, Reply};
 
 #[derive(Deserialize)]
@@ -31,6 +32,20 @@ pub enum Action {
     Add {
         target: Target,
         channels: Vec<Channel>,
+    },
+    AddScope {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_oscilloscope::Settings,
+    },
+    Scope {
+        target: Target,
+        instance: String,
+        control: Control,
+    },
+    Acquire {
+        target: Target,
+        instance: String,
     },
     Update {
         target: Target,
@@ -206,16 +221,18 @@ pub struct Status {
     mode: Option<InstrumentMode>,
     ready: bool,
     last_ps: Option<u64>,
-    devices: Vec<Instance>,
+    devices: Vec<DeviceStatus>,
     max_frames: usize,
     max_readings: usize,
     ports: &'static [&'static str],
 }
 
 #[derive(Serialize)]
-struct Instance {
+struct DeviceStatus {
     instance: String,
     channels: Vec<Capability>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scope: Option<Box<Panel>>,
 }
 
 #[derive(Serialize)]
@@ -232,7 +249,7 @@ struct Capability {
 }
 
 impl Rack {
-    fn instances(&self) -> Vec<Instance> {
+    fn instances(&self) -> Vec<DeviceStatus> {
         self.devices
             .iter()
             .map(|(id, device)| {
@@ -306,9 +323,10 @@ impl Rack {
                     });
                 }
                 channels.sort_by_key(|channel| channel.number);
-                Instance {
+                DeviceStatus {
                     instance: id.instance.to_string(),
                     channels,
+                    scope: device.scope.as_deref().map(Panel::from).map(Box::new),
                 }
             })
             .collect()
@@ -342,7 +360,7 @@ impl Editor {
                 Some(InstrumentMode::Impedance) => {
                     &["impedance", "schematicImpedance", "schematicLcr"]
                 }
-                Some(InstrumentMode::Dc | InstrumentMode::Transient) => {
+                Some(InstrumentMode::Dc | InstrumentMode::Transient | InstrumentMode::Waveform) => {
                     &["voltage", "current", "drive"]
                 }
                 None => &[],
@@ -395,6 +413,25 @@ impl Action {
                 let id = editor.add_instrument(session, &channels)?;
                 (editor, Some(id))
             }
+            Self::AddScope {
+                target,
+                channels,
+                settings,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                let channels: Vec<_> = channels.into_iter().map(InstrumentChannel::from).collect();
+                let id = editor.add_scope(session, &channels, settings)?;
+                (editor, Some(id))
+            }
+            Self::Scope {
+                target,
+                instance: id,
+                control,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.control_scope(session, instance(session, &id)?, control)?;
+                (editor, None)
+            }
             Self::Update {
                 target,
                 instance: id,
@@ -442,7 +479,10 @@ impl Action {
                 editor.stop_instruments(session)?;
                 (editor, None)
             }
-            Self::Start { .. } | Self::Read { .. } | Self::Measure { .. } => {
+            Self::Start { .. }
+            | Self::Read { .. }
+            | Self::Measure { .. }
+            | Self::Acquire { .. } => {
                 return Err("Instrument calculation requires a worker".into());
             }
         };

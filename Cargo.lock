@@ -6428,6 +6428,7 @@ dependencies = [
  "tiara-instrument-ammeter",
  "tiara-instrument-impedance-meter",
  "tiara-instrument-lcr-meter",
+ "tiara-instrument-oscilloscope",
  "tiara-instrument-voltmeter",
  "tiara-simulation",
  "tiara-text",
@@ -6471,6 +6472,15 @@ dependencies = [
  "serde",
  "serde_json",
  "tiara-circuit",
+ "tiara-simulation",
+]
+
+[[package]]
+name = "tiara-instrument-oscilloscope"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
  "tiara-simulation",
 ]
 

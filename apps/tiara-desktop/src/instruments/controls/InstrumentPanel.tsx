@@ -24,7 +24,7 @@ export function InstrumentPanel({ label, name, model, closeLabel, onClose, child
   }}>
     <header>
       <strong>{name}</strong><span>{model}</span>
-      <button type="button" aria-label={closeLabel} title="Close meter" onClick={onClose}>×</button>
+      <button type="button" aria-label={closeLabel} title={closeLabel} onClick={onClose}>×</button>
     </header>
     {children}
   </section>;

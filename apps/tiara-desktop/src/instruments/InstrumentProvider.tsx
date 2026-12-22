@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { LcrControl } from "./lcrTypes";
+import type { ScopeControl } from "./scopeTypes";
 import { InstrumentStream } from "./stream";
 import type { InstrumentPort, Settings, View } from "./types";
 
@@ -70,5 +71,10 @@ export function useControlledInstrument(settings: Settings)
     if (!owner) { throw new Error("Meter disconnected."); }
     return sessions.get(owner).hold(key, channel, value);
   };
-  return { view, press, hold };
+  const scope = (control: ScopeControl) =>
+  {
+    if (!owner) { throw new Error("Oscilloscope disconnected."); }
+    return sessions.get(owner).scope(key, control);
+  };
+  return { view, press, hold, scope };
 }

@@ -110,7 +110,7 @@ impl InstrumentPort {
                     | Self::SchematicImpedance { .. }
                     | Self::SchematicLcr { .. }
             ),
-            InstrumentMode::Dc | InstrumentMode::Transient => matches!(
+            InstrumentMode::Dc | InstrumentMode::Transient | InstrumentMode::Waveform => matches!(
                 self,
                 Self::Voltage(_) | Self::Drive(..) | Self::SeriesMeter(_)
             ),

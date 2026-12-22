@@ -9,11 +9,13 @@ use tiara_simulation::{
 
 pub enum ReadJob {
     Frames(Target, AcquisitionJob),
+    Scope(Target, AcquisitionJob),
     Impedance(Target, ImpedanceJob),
 }
 
 pub enum Completed {
     Frames(Target, AcquisitionReply),
+    Scope(Target, AcquisitionReply),
     Impedance(Target, ImpedanceReply),
 }
 
@@ -123,6 +125,19 @@ fn reading<T: Into<Value>>((channel, value): (ChannelId, T)) -> Reading {
 }
 
 impl ReadJob {
+    pub(crate) fn acquire(
+        workspace: &mut Workspace,
+        target: Target,
+        instance: &str,
+    ) -> Result<Self, String> {
+        let (editor, session) = target.resolve(workspace)?;
+        let id = super::instance(session, instance)?;
+        Ok(Self::Scope(
+            target,
+            editor.prepare_scope_batch(session, id)?,
+        ))
+    }
+
     pub(crate) fn prepare(
         workspace: &mut Workspace,
         target: Target,
@@ -150,12 +165,14 @@ impl ReadJob {
     pub(crate) fn execute(self) -> Completed {
         match self {
             Self::Frames(target, job) => Completed::Frames(target, job.execute()),
+            Self::Scope(target, job) => Completed::Scope(target, job.execute()),
             Self::Impedance(target, job) => Completed::Impedance(target, job.execute()),
         }
     }
 }
 
 pub enum Accepted {
+    Scope(Reply),
     Quick(Target, Vec<Reading>),
     Frames(
         Target,
@@ -171,6 +188,11 @@ pub enum Accepted {
 impl Completed {
     pub(crate) fn accept(self, workspace: &mut Workspace) -> Result<Accepted, String> {
         match self {
+            Self::Scope(target, reply) => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.finish_instrument_batch(session, reply)?;
+                Ok(Accepted::Scope(editor.instrument_report(None)))
+            }
             Self::Frames(target, reply) => {
                 let (editor, session) = target.resolve(workspace)?;
                 let frames = editor.finish_instrument_batch(session, reply)?;
@@ -218,6 +240,7 @@ impl Completed {
 impl Accepted {
     pub(crate) fn report(self) -> Reply {
         match self {
+            Self::Scope(reply) => reply,
             Self::Quick(target, readings) => Reply::Measurements { target, readings },
             Self::Frames(target, frames) => Reply::Frames {
                 target,

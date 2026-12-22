@@ -39,6 +39,9 @@ pub async fn instrument_action(
         Action::Read { target, ticks } => with_workspace(&state, |workspace| {
             ReadJob::prepare(workspace, target, Some(&ticks))
         })?,
+        Action::Acquire { target, instance } => with_workspace(&state, |workspace| {
+            ReadJob::acquire(workspace, target, &instance)
+        })?,
         Action::Measure { target } => with_workspace(&state, |workspace| {
             ReadJob::prepare(workspace, target, None)
         })?,

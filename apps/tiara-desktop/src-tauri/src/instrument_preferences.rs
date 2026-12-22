@@ -4,6 +4,7 @@ use std::{fs, io, num::NonZeroU16, path::PathBuf};
 use tiara_instrument_ammeter::Settings as Ammeter;
 use tiara_instrument_impedance_meter::Settings as Impedance;
 use tiara_instrument_lcr_meter::Profile as Lcr;
+use tiara_instrument_oscilloscope::Settings as Oscilloscope;
 use tiara_instrument_voltmeter::Settings as Voltmeter;
 
 const VERSION: u32 = 1;
@@ -15,6 +16,7 @@ pub enum Device {
     Ammeter,
     Impedance,
     Lcr,
+    Oscilloscope,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,6 +38,7 @@ pub enum Profile {
     Ammeter(Ammeter),
     Impedance(Impedance),
     Lcr(Lcr),
+    Oscilloscope(Oscilloscope),
 }
 
 impl Device {
@@ -45,18 +48,22 @@ impl Device {
             Self::Ammeter => Profile::Ammeter(Ammeter::default()),
             Self::Impedance => Profile::Impedance(Impedance::default()),
             Self::Lcr => Profile::Lcr(Lcr::default()),
+            Self::Oscilloscope => Profile::Oscilloscope(Oscilloscope::default()),
         }
     }
 
-    fn validate(self, profile: &Profile) -> Result<(), &'static str> {
+    fn validate(self, profile: &Profile) -> Result<(), String> {
         match (self, profile) {
             // These devices represent every valid mode and range as enums.
             (Self::Voltmeter, Profile::Voltmeter(_)) | (Self::Ammeter, Profile::Ammeter(_)) => {
                 Ok(())
             }
-            (Self::Impedance, Profile::Impedance(settings)) => settings.validate(),
-            (Self::Lcr, Profile::Lcr(settings)) => settings.validate(),
-            _ => Err("These settings belong to another instrument type"),
+            (Self::Impedance, Profile::Impedance(settings)) => {
+                settings.validate().map_err(String::from)
+            }
+            (Self::Lcr, Profile::Lcr(settings)) => settings.validate().map_err(String::from),
+            (Self::Oscilloscope, Profile::Oscilloscope(settings)) => settings.validate(),
+            _ => Err("These settings belong to another instrument type".into()),
         }
     }
 }
@@ -101,6 +108,7 @@ impl Store {
             Device::Voltmeter => "voltmeter",
             Device::Ammeter => "ammeter",
             Device::Lcr => "lcr",
+            Device::Oscilloscope => "oscilloscope",
             Device::Impedance => "impedance",
         };
         self.directory.join(format!("{name}-{}.json", key.slot))

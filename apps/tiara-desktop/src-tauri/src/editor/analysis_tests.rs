@@ -1,3 +1,7 @@
+#[cfg(feature = "ipc-tests")]
+#[path = "analysis_ipc_tests.rs"]
+mod ipc;
+
 use super::*;
 use crate::Edit;
 use tiara_circuit::schematic_document::{Pin, Point};

@@ -34,6 +34,10 @@ The final sample is one RC time constant after the step, about 3.16 V.
 from supplied capacitor voltages and inductor currents, defaulting the
 others to zero. The first interval uses backward Euler. The caller chooses
 each time and can use `Waveform::next_breakpoint` to include transitions.
+Call `restart()` after a discontinuity to keep charge and flux and restart
+with one backward Euler interval. To resume an accepted step on the same
+circuit, pass `resume_transient` its absolute time and the capacitor
+(voltage, current) and inductor (current, voltage) pairs.
 
 ## Compatibility and test coverage
 
@@ -54,14 +58,31 @@ equations. The comparison runner also evaluates selected circuits in C#.
 Other upstream families outside this implementation include nonlinear
 devices (diodes, BJTs, JFETs and MOSFETs), switches, coupled inductors,
 transmission lines, noise, subcircuits, custom behaviors, parallel groups
-and sampler events. The crate has no netlist parser or TIARA adapter.
+and sampler events.
+
+## TIARA integration
+
+The [simulation adapter](../tiara-simulation/src/linear.rs) binds parsed
+TIARA parts to this crate. It retains schematic node order, source polarity
+and the existing result table columns. DC bias and sweeps use TIARA's
+finite conductance for a DC inductor. AC passes complex source phasors and
+reports magnitude and phase, including voltage-controlled current sources.
+TIARA's direct AC path still handles networks with no DC bias path.
+
+The [transient driver](../tiara-simulation/src/dc_solver_fixed_grid.rs)
+uses the same linear step for fixed reports, adaptive trials and live
+instruments. TIARA selects steps, supplies instantaneous drives and handles
+initial conditions and one-sided discontinuities. Gear integration and
+nonlinear circuits use TIARA's existing solvers. TIARA also keeps its own
+semantics for resistors below the library minimum and nonpositive passives.
 
 ## Reproduce the checks
 
 From the TIARA workspace root, run the analytical tests with Rust alone.
 
 ```sh
-cargo test --locked -p spicesharp
+cargo test --locked -p spicesharp -p tiara-simulation
+cargo test --locked -p tiara-desktop --features ipc-tests --lib ipc_linear_analysis
 ```
 
 One additional test requires PowerShell 7.3+, the .NET 10 SDK and access

@@ -1777,7 +1777,7 @@ async fn result_archive_destination(previous: Option<&Path>, save_as: bool) -> O
 }
 
 #[tauri::command]
-async fn analysis_run(
+pub async fn analysis_run(
     state: EditorState<'_>,
     preferences: PreferenceState<'_>,
     editor_preferences: EditorPreferenceState<'_>,

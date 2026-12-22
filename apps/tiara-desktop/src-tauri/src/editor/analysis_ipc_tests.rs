@@ -1,0 +1,96 @@
+use super::{Pin, Point};
+use crate::{ComponentLibrary, EditorPreferences, ResultPreferences, Workspace};
+use serde_json::{Value, json};
+use std::sync::Mutex;
+use tauri::{
+    WebviewWindowBuilder,
+    ipc::{CallbackFn, InvokeBody},
+    test,
+    webview::InvokeRequest,
+};
+use tiara_simulation::analysis_request::{StartingPoint, TransientSettings};
+
+fn sample(run: &Value, name: &str) -> Result<f64, String> {
+    let table = &run["table"];
+    let column = table["columns"]
+        .as_array()
+        .and_then(|values| values.iter().position(|v| v == name))
+        .ok_or_else(|| format!("Missing {name} in {}", table["columns"]))?;
+    table["rows"]
+        .as_array()
+        .and_then(|rows| rows.last())
+        .and_then(|row| row[column].as_f64())
+        .ok_or_else(|| format!("Missing numeric sample for {name}"))
+}
+
+#[test]
+fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), String> {
+    // The sample divider has two 1k resistors and a 10 V source.
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    workspace.active_mut().sheet.place_pinned_with_value(
+        "C",
+        Point::new(44, 20),
+        vec![
+            Pin::new("1", Point::default()),
+            Pin::new("2", Point::new(0, 6)),
+        ],
+        "1u",
+    );
+    let app = test::mock_builder()
+        .manage(Mutex::new(workspace))
+        .manage(Mutex::new(ComponentLibrary::default()))
+        .manage(Mutex::new(ResultPreferences::new(
+            tiara_core::user_settings::UserSettings::default(),
+        )))
+        .manage(Mutex::new(EditorPreferences::read(std::path::Path::new(
+            "",
+        ))))
+        .invoke_handler(tauri::generate_handler![crate::desktop::analysis_run])
+        .build(test::mock_context(test::noop_assets()))
+        .map_err(|why| why.to_string())?;
+    let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default())
+        .build()
+        .map_err(|why| why.to_string())?;
+    let invoke = |request: Value| -> Result<Value, String> {
+        let response = test::get_ipc_response(
+            &window,
+            InvokeRequest {
+                cmd: "analysis_run".into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
+                body: InvokeBody::Json(json!({"request":request})),
+                headers: tauri::http::HeaderMap::new(),
+                invoke_key: test::INVOKE_KEY.to_owned(),
+            },
+        )
+        .map_err(|why| why.to_string())?;
+        let run: Value = response.deserialize().map_err(|why| why.to_string())?;
+        assert_eq!(run["engine"], "Built-in solver");
+        Ok(run)
+    };
+    let dc = invoke(json!({"type":"operatingPoint"}))?;
+    assert!((sample(&dc, "V(2)")? - 5.0).abs() < 1e-12);
+    assert!((sample(&dc, "I(V1)")? + 10.0 / 2000.0).abs() < 1e-12);
+
+    let ac = invoke(json!({"type":"acNodal", "frequency":"1k"}))?;
+    let tau = 500.0 * 1e-6;
+    let wt = std::f64::consts::TAU * 1000.0 * tau;
+    assert!((sample(&ac, "V(2)")? - 5.0 / wt.hypot(1.0)).abs() < 1e-10);
+    assert!((sample(&ac, "P(2)")? + wt.atan().to_degrees()).abs() < 1e-10);
+
+    let settings = TransientSettings {
+        end_display: "500u".into(),
+        starting_point: StartingPoint::ZeroInitialValues,
+        ..TransientSettings::default()
+    };
+    let transient = invoke(json!({"type":"transient", "settings":settings}))?;
+    assert!((sample(&transient, "time")? - tau).abs() < 1e-14);
+    // Thousand backward Euler intervals over one time constant.
+    let expected = 5.0 * (1.0 - (1.0_f64 + 1.0 / 1000.0).powi(-1000));
+    assert!((sample(&transient, "V(2)")? - expected).abs() < 1e-10);
+    let repeat = invoke(json!({"type":"repeat"}))?;
+    assert_eq!(repeat["table"], transient["table"]);
+    Ok(())
+}

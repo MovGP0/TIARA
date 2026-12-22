@@ -447,8 +447,12 @@ tables for drawing and the paged table retains every returned value. Set
 `TIARA_SPICE` to the absolute path of a separately installed RSpice executable
 to select it explicitly. The adapter can also locate a compatible executable
 beside the application or on PATH. The application builds without RSpice.
-The [MIT Rust port of SpiceSharp](../../crates/spicesharp/README.md) is a
-separate workspace crate under development.
+The built-in solver uses the [MIT Rust port of SpiceSharp](../../crates/spicesharp/README.md)
+for supported linear DC operating points and sweeps, AC analysis, and
+backward Euler or trapezoidal transient steps. Live instruments use the
+same transient step as batch runs. The application supplies the time grid,
+waveform breakpoints and source values. Gear, nonlinear circuits and
+special startup constraints retain their existing TIARA paths.
 
 Help opens the installed CHM file and
 it is disabled when no help file is found.

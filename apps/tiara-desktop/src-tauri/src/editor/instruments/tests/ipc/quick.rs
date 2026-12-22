@@ -125,6 +125,94 @@ fn ipc_quick_dc_offset_and_ac_rms_on_the_same_clock() -> Result<(), String> {
     Ok(())
 }
 
+fn loaded_ratio(kind: &str, value: &str) -> Result<f64, String> {
+    use tiara_circuit::schematic_document::Pin;
+    use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+    let mut workspace = Workspace::default();
+    workspace.new_document(false);
+    let editor = workspace.active_mut();
+    editor.analysis_settings.transient.integration = Some(TransientIntegration {
+        method: TransientIntegrationMethod::Trapezoidal,
+        order: 2,
+    });
+    let sheet = &mut editor.sheet;
+    let mut place = |part, x, y, dx, dy, level: &str| {
+        sheet.place_pinned_with_value(
+            part,
+            Point::new(x, y),
+            vec![
+                Pin::new("+", Point::default()),
+                Pin::new("-", Point::new(dx, dy)),
+            ],
+            level,
+        )
+    };
+    place("V", 10, 10, 0, 20, "SIN(0 1 1k)");
+    let a = place("Ammeter", 14, 10, 6, 0, "");
+    place("R", 25, 10, 0, 8, "220");
+    place(kind, 25, 22, 0, 8, value);
+    let v = place("Voltmeter", 35, 10, 0, 20, "");
+    sheet.place("GND", Point::new(25, 30));
+    for (x, y, end_x, end_y) in [
+        (10, 10, 14, 10),
+        (20, 10, 25, 10),
+        (25, 10, 35, 10),
+        (25, 18, 25, 22),
+        (10, 30, 25, 30),
+        (25, 30, 35, 30),
+    ] {
+        sheet.draw_wire(Point::new(x, y), Point::new(end_x, end_y), WireKind::Wire);
+    }
+    let owner = editor.interactive_owner();
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(&owner, &json!({"type":"quick"}))?;
+    let amp = add(&client, &start, &channel("schematicAmmeter", a, "acRms"))?;
+    let both = add(&client, &amp, &channel("schematicVoltmeter", v, "acRms"))?;
+    // Five 1 kHz cycles settle the RC network for more than 22 time constants.
+    for _ in 0..5 {
+        measure(&client, &both)?;
+    }
+    let last = measure(&client, &both)?;
+    let volts = last[1]["reading"]["volts"]
+        .as_f64()
+        .ok_or("Missing RMS voltage")?;
+    let amps = last[0]["reading"]["amperes"]
+        .as_f64()
+        .ok_or("Missing RMS current")?;
+    assert!((volts - 1.0 / std::f64::consts::SQRT_2).abs() < 1e-8);
+    Ok(volts / amps)
+}
+
+#[test]
+fn ipc_loaded_meter_ratio_matches_isolated_impedance_on_resistive_and_rc_loads()
+-> Result<(), String> {
+    let x = -1.0 / (std::f64::consts::TAU * 1000.0 * 1e-6);
+    for (kind, value, real, reactance) in [("R", "100", 320.0, 0.0), ("C", "1u", 220.0, x)] {
+        let ratio = loaded_ratio(kind, value)?;
+        // Disconnect the active supply and both quick meters before injecting a test signal.
+        let (client, start, id) = series_meter(kind)?;
+        let meter = json!({"number":0,"port":{"type":"schematicImpedance","meter":id,
+            "settings":{"mode":"impedance","frequencyHz":1000.0}}});
+        let connected = add(&client, &start, &meter)?;
+        let reply = measure(&client, &connected)?;
+        let impedance = &reply[0]["impedance"];
+        close_to(&impedance["real"], real)?;
+        close_to(&impedance["imaginary"], reactance)?;
+        let magnitude = impedance["magnitude"].as_f64().ok_or("Missing |Z|")?;
+        close_to(&impedance["magnitude"], real.hypot(reactance))?;
+        let input = tiara_instrument_voltmeter::Mode::AcRms.input_ohms();
+        let loaded = magnitude * input / (real + input).hypot(reactance);
+        // Trapezoidal sampling at 128 points per period warps the AC frequency
+        // by tan(pi/128)/(pi/128) - 1, just over two parts in ten thousand.
+        let tolerance = if kind == "C" { 0.00021 } else { 1e-10 };
+        assert!(
+            (ratio / loaded - 1.0).abs() < tolerance,
+            "{kind}: {ratio} vs {loaded}"
+        );
+    }
+    Ok(())
+}
+
 #[test]
 fn ipc_quick_independent_branches_ignore_legacy_ranges() -> Result<(), String> {
     for (source, volts) in [("0", 0.0), ("6", 6.0), ("7", 7.0), ("11", 11.0)] {

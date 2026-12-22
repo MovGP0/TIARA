@@ -40,6 +40,8 @@ use crate::transient_storage::{
 };
 use crate::transient_timing::{MAX_TRANSIENT_STEPS, TransientOutput, TransientTiming};
 
+#[path = "dc_solver_fixed_grid.rs"]
+mod fixed_grid;
 #[path = "dc_solver_initial_voltage.rs"]
 pub(crate) mod initial_voltage;
 #[path = "dc_solver_transient_adaptive.rs"]
@@ -1172,26 +1174,16 @@ pub fn transient_with_integration(
         return Err(transient_step_limit());
     }
     let circuit = Circuit::read(netlist)?;
-    let (mut history, mut table) = transient_start(&circuit, initial_state, rule)?;
-    let columns = transient_columns(&circuit.parts);
-    let mut rows = Vec::new();
-    let mut at = 0.0_f64;
-    let mut steps = 0;
-    loop {
-        rows.extend(transient_sample(&circuit.parts, &table, at)?.rows);
+    let samples = std::iter::successors(Some(0.0_f64), |&at| {
         if at >= until {
-            break;
-        }
-        let remaining = until - at;
-        let next = if remaining <= step * (1.0 + 1e-9) {
-            until
+            None
+        } else if until - at <= step * (1.0 + 1e-9) {
+            Some(until)
         } else {
-            at + step
-        };
-        table = transient_step(&circuit, &mut history, at, next, None, &mut steps)?;
-        at = next;
-    }
-    Ok(Table { columns, rows })
+            Some(at + step)
+        }
+    });
+    fixed_grid::run(&circuit, initial_state, rule, samples, None)
 }
 
 /// Integrates from time zero with a step ceiling and returns the requested display samples.
@@ -1228,31 +1220,13 @@ pub fn transient_with_ceiling(
         return Err(transient_step_limit());
     }
     let circuit = Circuit::read(netlist)?;
-    let (mut history, mut table) = transient_start(&circuit, initial_state, rule)?;
-    let columns = transient_columns(&circuit.parts);
-    if samples.len().saturating_mul(columns.len()) > crate::run_results::MAX_TABLE_CELLS {
-        return Err(Error::Beyond(
-            "a transient that exceeds the result table size limit".into(),
-        ));
-    }
-    let mut at = 0.0;
-    let mut steps = 0;
-    let mut rows = Vec::with_capacity(samples.len());
-    for next in samples {
-        if next > at {
-            table = transient_step(
-                &circuit,
-                &mut history,
-                at,
-                next,
-                Some(integration_step),
-                &mut steps,
-            )?;
-            at = next;
-        }
-        rows.push(transient_row(&columns, &table, at)?);
-    }
-    Ok(Table { columns, rows })
+    fixed_grid::run(
+        &circuit,
+        initial_state,
+        rule,
+        samples.into_iter(),
+        Some(integration_step),
+    )
 }
 
 const MAX_GEAR_ORDER: usize = 6;
@@ -1493,6 +1467,36 @@ fn transient_boundary(circuit: &Circuit, at: f64, bound: f64, tolerance: f64) ->
     (next_corner.min(next_jump), next_jump <= next_corner)
 }
 
+fn next_step(
+    circuit: &Circuit,
+    at: f64,
+    to: f64,
+    max_step: Option<f64>,
+    steps: &mut u32,
+) -> Result<(f64, bool), Error> {
+    if *steps >= MAX_TRANSIENT_STEPS {
+        return Err(transient_step_limit());
+    }
+    *steps += 1;
+    // Split integration at interior corners without changing the report
+    // times. Suppress slivers when a corner and a report time round to
+    // nearly the same floating-point value.
+    // Repeated additions of the step ceiling can leave a rounding-sized
+    // tail. Its huge companion coefficients would lose branch-current
+    // precision. Snap only the ceiling, never a waveform discontinuity.
+    let bound = match max_step {
+        Some(limit) if to - at > limit * (1.0 + 1e-9) => at + limit,
+        _ => to,
+    };
+    let tolerance = 4.0 * f64::EPSILON * bound;
+    let (next, jump) = transient_boundary(circuit, at, bound, tolerance);
+    let elapsed = next - at;
+    if elapsed <= 0.0 {
+        return Err(Error::DoesNotSettle);
+    }
+    Ok((next, jump))
+}
+
 fn transient_step(
     circuit: &Circuit,
     history: &mut TransientHistory,
@@ -1501,10 +1505,17 @@ fn transient_step(
     max_step: Option<f64>,
     steps: &mut u32,
 ) -> Result<Table, Error> {
-    transient_step_until(circuit, history, at, to, max_step, steps, || false)
+    fixed_grid::Grid {
+        circuit,
+        history,
+        max_step,
+        steps,
+        cancelled: &|| false,
+    }
+    .advance(at, to)
 }
 
-fn transient_step_until(
+fn general_step(
     circuit: &Circuit,
     history: &mut TransientHistory,
     mut at: f64,
@@ -1517,20 +1528,8 @@ fn transient_step_until(
         if cancelled() {
             return Err(Error::Cancelled);
         }
-        if *steps >= MAX_TRANSIENT_STEPS {
-            return Err(transient_step_limit());
-        }
-        *steps += 1;
-        // Split integration at interior corners without changing the report
-        // times. Suppress slivers when a corner and a report time round to
-        // nearly the same floating-point value.
-        let bound = max_step.map_or(to, |limit| (at + limit).min(to));
-        let tolerance = 4.0 * f64::EPSILON * bound;
-        let (next, jump) = transient_boundary(circuit, at, bound, tolerance);
+        let (next, jump) = next_step(circuit, at, to, max_step, steps)?;
         let elapsed = next - at;
-        if elapsed <= 0.0 {
-            return Err(Error::DoesNotSettle);
-        }
         let integration = history.integration(elapsed);
         let table = solve(&companion(circuit, integration, history, next))?;
         remember(&circuit.parts, &table, integration, history)?;
@@ -1778,16 +1777,14 @@ impl TransientState {
             history.restart();
         }
         let mut steps = 0;
-        let table = transient_step_until(
-            &circuit,
-            &mut history,
-            self.time,
-            next,
-            self.max_step,
-            &mut steps,
-            cancelled,
-        )?;
-        let sample = transient_sample(&circuit.parts, &table, next)?;
+        let sample = fixed_grid::Grid {
+            circuit: &circuit,
+            history: &mut history,
+            max_step: self.max_step,
+            steps: &mut steps,
+            cancelled: &cancelled,
+        }
+        .advance(self.time, next)?;
         self.history = history;
         if changed {
             self.history_circuit = Some(circuit);

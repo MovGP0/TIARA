@@ -584,7 +584,17 @@ fn is_source_clause(text: &str) -> bool {
     };
     matches!(
         keyword.to_ascii_uppercase().as_str(),
-        "AC" | "DC" | "PULSE" | "PWL" | "SIN" | "EXP" | "SFFM" | "AM" | "TRNOISE" | "TRRANDOM"
+        "AC" | "DC"
+            | "PULSE"
+            | "PWL"
+            | "SIN"
+            | "SINE"
+            | "EXP"
+            | "SFAM"
+            | "SFFM"
+            | "AM"
+            | "TRNOISE"
+            | "TRRANDOM"
     )
 }
 

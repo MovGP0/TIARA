@@ -61,6 +61,12 @@ impl PeriodicLinear {
         Some(Self::new(shift, period, knots))
     }
 
+    pub(super) fn delayed_cycle(points: &[(f64, f64)], shift: f64) -> Option<Self> {
+        let mut cycle = Self::repeating(points, 0.0)?;
+        cycle.shift = shift;
+        Some(cycle)
+    }
+
     fn new(shift: f64, period: f64, knots: Vec<Knot>) -> Self {
         let last = knots.len() - 1;
         // A loop's seam compares the end of one cycle with the first

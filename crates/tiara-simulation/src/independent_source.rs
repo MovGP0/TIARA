@@ -7,8 +7,11 @@ use crate::spice_netlist::{
     NATIVE_PULSE_CLAUSE, NATIVE_PWL_CLAUSE, NATIVE_TRAPEZOID_CLAUSE, NATIVE_UNIT_STEP_CLAUSE,
 };
 
+#[path = "independent_source_advanced.rs"]
+mod advanced;
 #[path = "independent_source_periodic.rs"]
 mod periodic;
+use advanced::Analytic;
 use periodic::PeriodicLinear;
 
 #[derive(Debug, Clone)]
@@ -28,6 +31,7 @@ pub enum Waveform {
         cycle: PeriodicLinear,
     },
     Sinusoidal(Sinusoid),
+    Analytic(Analytic),
     Periodic(PeriodicLinear),
     TwoLevels {
         start: f64,
@@ -125,6 +129,7 @@ impl Waveform {
             Self::Sinusoidal(tone) if time >= tone.delay && tone.amplitude != 0.0 => {
                 tone.frequency.recip().min(tone.damping.recip()) / 32.0
             }
+            Self::Analytic(shape) => shape.step_limit(time),
             _ => f64::INFINITY,
         }
     }
@@ -143,6 +148,7 @@ impl Waveform {
                 }
             }
             Self::Sinusoidal(tone) => tone.at(time),
+            Self::Analytic(shape) => shape.at(time),
             Self::Periodic(ref shape) => shape.value_at(time, right_limit),
             Self::TwoLevels {
                 start,
@@ -168,6 +174,7 @@ impl Waveform {
                 .or_else(|| cycle.next_breakpoint(time)),
             Self::Sinusoidal(tone) => (tone.delay > time).then_some(tone.delay),
             Self::Periodic(shape) => shape.next_breakpoint(time),
+            Self::Analytic(shape) => shape.next_breakpoint(time),
             Self::TwoLevels { .. } => self.next_jump(time),
         }
     }
@@ -206,7 +213,9 @@ impl Waveform {
 
     fn default_dc(&self) -> f64 {
         match *self {
-            Self::Pwl(_) | Self::RepeatingPwl { .. } | Self::Sinusoidal(_) => self.at(0.0),
+            Self::Pwl(_) | Self::RepeatingPwl { .. } | Self::Sinusoidal(_) | Self::Analytic(_) => {
+                self.at(0.0)
+            }
             Self::Periodic(ref shape) => shape.baseline(),
             Self::TwoLevels { low, .. } => low,
         }
@@ -280,6 +289,14 @@ pub fn read(line: &str) -> Result<Excitation, Error> {
             clause @ ("SIN" | "SINE") if waveform.is_none() => {
                 waveform = Some(read_sinusoid(words[0], clause, word, fields)?);
             }
+            clause @ ("EXP" | "SFAM" | "SFFM") if waveform.is_none() => {
+                waveform = Some(Waveform::Analytic(Analytic::read(
+                    words[0], clause, word, fields,
+                )?));
+            }
+            "PULSE" if waveform.is_none() => {
+                waveform = Some(read_pulse(words[0], word, fields)?);
+            }
             clause @ (NATIVE_UNIT_STEP_CLAUSE | NATIVE_PULSE_CLAUSE) if waveform.is_none() => {
                 waveform = Some(read_two_levels(words[0], clause, word, fields)?);
             }
@@ -290,6 +307,10 @@ pub fn read(line: &str) -> Result<Excitation, Error> {
             | "AC"
             | "PWL"
             | NATIVE_PWL_CLAUSE
+            | "PULSE"
+            | "EXP"
+            | "SFAM"
+            | "SFFM"
             | "SIN"
             | "SINE"
             | NATIVE_UNIT_STEP_CLAUSE
@@ -397,6 +418,67 @@ fn read_pwl(source: &str, word: &str, fields: &[&str]) -> Result<Waveform, Error
     Ok(Waveform::Pwl(LinearPwl::new(points)))
 }
 
+fn read_pulse(source: &str, word: &str, fields: &[&str]) -> Result<Waveform, Error> {
+    let invalid = || {
+        Error::Unreadable(format!(
+            "{source}: expected PULSE(low high delay rise fall width [period]) with nonnegative times and a period covering the pulse"
+        ))
+    };
+    let (values, period) =
+        if let Some([a, b, td, tr, tf, pw, per]) = read_source_values("PULSE", word, fields, 7) {
+            ([a, b, td, tr, tf, pw], Some(per))
+        } else {
+            (
+                read_source_values("PULSE", word, fields, 6).ok_or_else(invalid)?,
+                None,
+            )
+        };
+    let [low, high, delay, rise, fall, width] = values;
+    if delay < 0.0 {
+        return Err(invalid());
+    }
+    // Keep coincident knots for ideal edges. Work in offsets so that the
+    // period stays exact even if the first edge follows a long delay.
+    let mut points = vec![(0.0, low)];
+    let mut elapsed = 0.0;
+    for (duration, level) in [(rise, high), (width, high), (fall, low)] {
+        let next = elapsed + duration;
+        if duration < 0.0
+            || !(delay + next).is_finite()
+            || (duration > 0.0 && delay + next <= delay + elapsed)
+        {
+            return Err(invalid());
+        }
+        points.push((next, level));
+        elapsed = next;
+    }
+    if let Some(period) = period {
+        if period <= 0.0
+            || !(period + delay).is_finite()
+            || period + delay <= delay
+            || elapsed - period > 4.0 * f64::EPSILON * elapsed
+        {
+            return Err(invalid());
+        }
+        if elapsed > period {
+            for (time, _) in &mut points {
+                *time = time.min(period);
+            }
+        }
+        points.push((period, low));
+        if elapsed > 0.0 && (low - high).abs() > 0.0 {
+            return Ok(Waveform::RepeatingPwl {
+                prefix: LinearPwl::new(vec![(0.0, low)]),
+                cycle: PeriodicLinear::delayed_cycle(&points, delay).ok_or_else(invalid)?,
+            });
+        }
+    }
+    for (time, _) in &mut points {
+        *time += delay;
+    }
+    Ok(Waveform::Pwl(LinearPwl::new(points)))
+}
+
 fn read_two_levels(
     source: &str,
     clause: &str,
@@ -486,6 +568,9 @@ fn read_source_values<const COUNT: usize>(
         _ => return None,
     };
     let list = group.strip_prefix('(')?.strip_suffix(')')?;
+    if list.split(',').any(|argument| argument.trim().is_empty()) {
+        return None;
+    }
     let (fields, end) = source_fields(list);
     if end != list.len() || !(minimum..=COUNT).contains(&fields.len()) {
         return None;
@@ -524,6 +609,7 @@ fn time_waveform(name: &str) -> bool {
             | NATIVE_PWL_CLAUSE
             | NATIVE_TRAPEZOID_CLAUSE
             | "AM"
+            | "SFAM"
             | "EXP"
             | "PAT"
             | "PULSE"

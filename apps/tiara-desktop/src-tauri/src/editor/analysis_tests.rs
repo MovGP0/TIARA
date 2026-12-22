@@ -5084,13 +5084,15 @@ fn external_transient_draw_excitation_preserves_response_samples() -> Result<(),
     let source = editor.sheet.part_called("V1").ok_or("Missing source")?;
     editor.sheet.set_value(source, "PULSE(0 1 0 1u 1u 2u 8u)");
     let compute = |editor: &mut Editor, draw_excitation| {
-        let prepared = editor.prepare_analysis(AnalysisRequest::Transient {
+        let mut prepared = editor.prepare_analysis(AnalysisRequest::Transient {
             settings: TransientSettings {
                 end_display: "3u".into(),
                 draw_excitation,
                 ..TransientSettings::default()
             },
         })?;
+        // PULSE now runs internally. Force the external path with an independent probe.
+        prepared.netlist.lines.push("Bprobe 3 0 V=V(2)".into());
         prepared.execute_with_fallback(|deck, why| external_table(deck, why, Some(&simulator)))
     };
     let with = compute(&mut editor, true)?;

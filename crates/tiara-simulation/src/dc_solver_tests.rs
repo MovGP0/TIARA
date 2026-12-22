@@ -1393,6 +1393,127 @@ fn trapezoidal_lossless_lc_preserves_energy_after_a_current_pulse() {
 }
 
 #[test]
+fn advanced_source_cards_match_their_time_domain_equations() {
+    // At 1 s the modulating signal is one, with a quarter-cycle carrier
+    // for AM and a full-cycle carrier for FM.
+    for (shape, expected) in [
+        (
+            "SIN(1 4 0.5 0.5 2 0)",
+            4.0_f64.mul_add((-1.0_f64).exp(), 1.0),
+        ),
+        (
+            "EXP(1 4 0.25 0.5 0.75 0.125)",
+            3.0_f64.mul_add((-2.0_f64).exp() - (-1.5_f64).exp(), 1.0),
+        ),
+        ("SFAM(-2 4 1.25 0.5 0.25)", 4.0),
+        ("SFFM(-2 4 1 1.5707963267948966 0.25)", 2.0),
+    ] {
+        for (drive, scale) in [("V1 out 0", 1.0), ("I1 0 out", 1000.0)] {
+            let line = format!("{drive} DC 7 {shape}");
+            let circuit = a_netlist(&[&line, "R1 out 0 1k"]);
+            let table = transient(&circuit, 0.125, 1.0).unwrap();
+            let at_one = table.column("V(out)").unwrap()[8];
+            assert!(
+                (at_one / scale - expected).abs() < 1e-10,
+                "{line} got {at_one}"
+            );
+            assert!(
+                (voltage(&operating_point(&circuit).unwrap(), "out") / scale - 7.0).abs() < 1e-12
+            );
+            let preview = crate::generator_preview::draft_source("A", shape, "1").unwrap();
+            let [time, value] = *preview.points.last().unwrap();
+            assert!((time - 1.0).abs() < 1e-12 && (value - expected).abs() < 1e-10);
+        }
+    }
+}
+
+#[test]
+fn draft_current_preview_without_transient_keeps_dc_bias() -> Result<(), String> {
+    let curve = crate::generator_preview::draft_source("A", "DC -2m AC 1", "5u")?;
+    assert_eq!(curve.unit, "A");
+    assert_eq!(curve.points.len(), 2);
+    for ([time, value], end) in curve.points.iter().zip([0.0, 5e-6]) {
+        assert!((time - end).abs() < 1e-18 && (value + 0.002).abs() < 1e-15);
+    }
+    Ok(())
+}
+
+#[test]
+fn advanced_source_parameters_and_preview_complexity_are_bounded() {
+    for invalid in [
+        "EXP(0 1 0 0 1 2)",
+        "EXP(0 1 2 1 1 1)",
+        "SFFM(0 1 1 -1 1)",
+        "SFAM(0 1 1 1 0)",
+        "SIN(0 1 1 -1)",
+        "PULSE(0 1 0 0 0 1n 2n)",
+        "SFFM(0 1 1G 1 1)",
+    ] {
+        assert!(
+            crate::generator_preview::draft_source("V", invalid, "1").is_err(),
+            "{invalid}"
+        );
+    }
+}
+
+#[test]
+fn spice_pulse_supports_ramps_signed_currents_and_independent_bias() {
+    let deck = a_netlist(&[
+        "I1 0 out DC 4m pUlSe (-1m, 3m, 1, 2, 1, 2, 8) AC 2m",
+        "R1 out 0 1k",
+    ]);
+    assert!((voltage(&operating_point(&deck).unwrap(), "out") - 4.0).abs() < 1e-10);
+    let response =
+        crate::ac_solver::ac_sweep(&deck, crate::spice_netlist::Sweep::Linear, 1, 100.0, 100.0)
+            .unwrap();
+    assert!((voltage(&response, "out") - 2.0).abs() < 1e-10);
+    let trace = transient(&deck, 0.5, 11.0).unwrap();
+    for (row, value) in trace.rows.iter().zip(trace.column("V(out)").unwrap()) {
+        let t = (row[0] - 1.0).rem_euclid(8.0);
+        let expected = 4.0f64.mul_add((t / 2.0).min(1.0).min((5.0 - t).max(0.0)), -1.0);
+        assert!((value - expected).abs() < 1e-10, "{row:?} vs {expected}");
+    }
+}
+
+#[test]
+fn spice_pulse_preserves_step_limits_and_charges_between_output_samples() {
+    let deck = a_netlist(&["V1 in 0 PULSE(0 1 1 0 0 1)", "R1 in out 1k", "C1 out 0 1m"]);
+    let trace = transient(&deck, 3.0, 3.0).unwrap();
+    // Euler charges for one time constant, then discharges for one.
+    assert!((trace.column("V(out)").unwrap()[1] - 0.25).abs() < 1e-10);
+    let source = crate::independent_source::read("V1 in 0 PULSE(2 -1 1 0 0 1 3)").unwrap();
+    assert!(source.magnitude.abs() < f64::EPSILON);
+    let drive = source.waveform.unwrap();
+    for (time, before, after, next) in [
+        (1.0, 2.0, -1.0, 2.0),
+        (2.0, -1.0, 2.0, 4.0),
+        (4.0, 2.0, -1.0, 5.0),
+    ] {
+        assert!((drive.approaching(time) - before).abs() < f64::EPSILON);
+        assert!((drive.at(time) - after).abs() < f64::EPSILON);
+        assert_eq!(drive.next_breakpoint(time), Some(next));
+        assert_eq!(drive.next_jump(time), Some(next));
+    }
+}
+
+#[test]
+fn spice_pulse_rejects_missing_extra_and_unrepresentable_times() {
+    for values in [
+        "1 2 3 4 5",
+        "0 1 0 0 0 1 2 3",
+        "0 1 0 -1 0 1",
+        "0 1 0 1 1 1 2",
+        "0 1 0 0 0 1 0",
+        "0 1 0 0 0 1,",
+        "0 1 0,,0 0 1",
+        "0 1 1e20 1 1 1",
+    ] {
+        let card = format!("Vtest a 0 PULSE({values})");
+        assert!(crate::independent_source::read(&card).is_err(), "{card}");
+    }
+}
+
+#[test]
 fn narrow_native_pulse_integrates_at_the_falling_edge_between_samples() {
     let circuit = a_netlist(&[
         "V1 in 0 DC 0 AC 0 TIARA_PULSE(50u 0 1)",

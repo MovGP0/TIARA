@@ -47,10 +47,54 @@ pub fn preview_in(
         unit,
         wav_channels,
     } = spice_netlist::native_generator_preview(document, id, bias, signal, source_directory)?;
-    let waveform = independent_source::read(&line)
-        .map_err(|why| why.to_string())?
-        .waveform
-        .ok_or("The generator has no transient waveform.")?;
+    sample(&line, [start, end], unit, wav_channels, None)
+}
+
+/// Preview a draft source card using the same evaluator as the transient solver.
+///
+/// # Errors
+/// Rejects invalid cards, preview spans and excessive sampling requests.
+pub fn draft_source(
+    unit: &'static str,
+    value: &str,
+    duration: &str,
+) -> Result<GeneratorPreview, String> {
+    let source = match unit {
+        "V" => "V1",
+        "A" => "I1",
+        _ => return Err("Select a voltage or current source.".into()),
+    };
+    let end = crate::expression::evaluate(duration)
+        .ok()
+        .filter(|time| time.is_finite() && *time > 0.0)
+        .ok_or("Enter a positive preview duration in seconds.")?;
+    sample(
+        &format!("{source} in 0 {value}"),
+        [0.0, end],
+        unit,
+        None,
+        Some(8192),
+    )
+}
+
+fn sample(
+    line: &str,
+    [start, end]: [f64; 2],
+    unit: &'static str,
+    wav_channels: Option<u16>,
+    limit: Option<usize>,
+) -> Result<GeneratorPreview, String> {
+    let source = independent_source::read(line).map_err(|why| why.to_string())?;
+    let Some(waveform) = source.waveform else {
+        if limit.is_none() {
+            return Err("The generator has no transient waveform.".into());
+        }
+        return Ok(GeneratorPreview {
+            unit,
+            points: vec![[start, source.dc], [end, source.dc]],
+            wav_channels,
+        });
+    };
     let mut times: Vec<_> = (0..128)
         .map(|index| (f64::from(index) / 128.0).mul_add(end - start, start))
         .collect();
@@ -60,8 +104,31 @@ pub fn preview_in(
         .next_breakpoint(after)
         .filter(|time| *time > after && *time <= end)
     {
+        if limit.is_some_and(|maximum| times.len() >= maximum) {
+            return Err("Too many waveform edges. Shorten the preview duration.".into());
+        }
         times.push(time);
         after = time;
+    }
+    if let Some(maximum) = limit {
+        // Resolve short envelopes and high-frequency carriers as well as corners.
+        let mut at = start;
+        loop {
+            if at >= end {
+                break;
+            }
+            let step = waveform.adaptive_step_limit(at);
+            let next = waveform
+                .next_breakpoint(at)
+                .unwrap_or(end)
+                .min(end)
+                .min(at + step);
+            if next <= at || times.len() >= maximum {
+                return Err("Shorten the preview duration to resolve this waveform.".into());
+            }
+            times.push(next);
+            at = next;
+        }
     }
     times.sort_by(f64::total_cmp);
     times.dedup_by(|a, b| a.to_bits() == b.to_bits());

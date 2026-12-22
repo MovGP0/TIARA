@@ -133,7 +133,13 @@ pub(super) fn append(
             let value = model
                 .value_with(&part.value, environment.bindings, stepped)
                 .map_err(|reason| fail(&reason))?;
-            let mut line = format!("{name} {first} {second} {value:e}");
+            let losses =
+                Losses::new(part, model, environment.bindings).map_err(|why| fail(&why))?;
+            losses.reserve(&key, names).map_err(|why| fail(&why))?;
+            // A series loss moves the storage element behind an internal node
+            // so the saved startup value keeps the terminal orientation.
+            let start = losses.start(first);
+            let mut line = format!("{name} {start} {second} {value:e}");
             if matches!(
                 environment.excitation,
                 Excitation::Saved(Some(Analysis::TransientConfigured {
@@ -150,6 +156,7 @@ pub(super) fn append(
                 write!(line, " IC={initial:e}").map_err(|why| fail(&why.to_string()))?;
             }
             lines.push(line);
+            losses.append(first, second, names, lines);
         }
         ('R', NativeLinearModel::Speaker(model)) => {
             let resistance = model
@@ -180,6 +187,82 @@ pub(super) fn append(
     }
     names.insert(key);
     Ok(())
+}
+
+/// The internal resistor that models a passive's saved loss.
+struct LossResistor {
+    name: String,
+    node: String,
+    ohms: f64,
+}
+
+/// Capacitor leakage (`RPar`) across the terminals and inductor winding
+/// resistance (`RSer`) between the first terminal and the storage element.
+/// The original name identifies the storage element. Leakage current
+/// flows through a separate branch and the names derive from the persistent component ID.
+struct Losses {
+    parallel: Option<LossResistor>,
+    series: Option<LossResistor>,
+}
+
+impl Losses {
+    fn new(
+        part: &Part,
+        model: &crate::schematic_file::passives::Model,
+        bindings: &Bindings,
+    ) -> Result<Self, String> {
+        let id = part.id.number();
+        Ok(Self {
+            parallel: model
+                .parallel_resistance(bindings)?
+                .map(|ohms| LossResistor {
+                    name: format!("R_TIARA_RPAR_{id}"),
+                    node: String::new(),
+                    ohms,
+                }),
+            series: model.series_resistance(bindings)?.map(|ohms| LossResistor {
+                name: format!("R_TIARA_RSER_{id}"),
+                node: format!("tiara_rser_{id}"),
+                ohms,
+            }),
+        })
+    }
+
+    fn start<'a>(&'a self, first: &'a str) -> &'a str {
+        self.series
+            .as_ref()
+            .map_or(first, |series| series.node.as_str())
+    }
+
+    fn resistors(&self) -> impl Iterator<Item = &LossResistor> {
+        self.parallel.iter().chain(&self.series)
+    }
+
+    fn reserve(&self, element: &str, names: &BTreeSet<String>) -> Result<(), String> {
+        if self
+            .resistors()
+            .any(|resistor| resistor.name == element || names.contains(&resistor.name))
+        {
+            return Err("its internal loss resistance name is already in use".into());
+        }
+        Ok(())
+    }
+
+    fn append(
+        &self,
+        first: &str,
+        second: &str,
+        names: &mut BTreeSet<String>,
+        lines: &mut Vec<String>,
+    ) {
+        if let Some(LossResistor { name, ohms, .. }) = &self.parallel {
+            lines.push(format!("{name} {first} {second} {ohms:e}"));
+        }
+        if let Some(LossResistor { name, node, ohms }) = &self.series {
+            lines.push(format!("{name} {first} {node} {ohms:e}"));
+        }
+        names.extend(self.resistors().map(|resistor| resistor.name.clone()));
+    }
 }
 
 fn append_startup_voltage(
@@ -647,10 +730,45 @@ pub(super) fn append_shunt(lines: &mut Vec<String>, conductance: f64) {
 #[cfg(test)]
 mod tests {
     use super::{
-        BTreeSet, GeneratorWaveform, ac_excitation, append_shunt, append_source, square_clause,
-        transient_clause, triangle_clause,
+        BTreeSet, GeneratorWaveform, LossResistor, Losses, ac_excitation, append_shunt,
+        append_source, square_clause, transient_clause, triangle_clause,
     };
     use crate::schematic_document::{Point, Sheet};
+
+    #[test]
+    fn loss_resistors_refuse_name_collisions_and_keep_the_terminals() {
+        let losses = Losses {
+            parallel: Some(LossResistor {
+                name: "R_TIARA_RPAR_7".into(),
+                node: String::new(),
+                ohms: 2200.0,
+            }),
+            series: Some(LossResistor {
+                name: "R_TIARA_RSER_7".into(),
+                node: "tiara_rser_7".into(),
+                ohms: 4.7,
+            }),
+        };
+        for taken in ["R_TIARA_RPAR_7", "R_TIARA_RSER_7"] {
+            let names = BTreeSet::from([taken.to_owned()]);
+            assert!(losses.reserve("C1", &names).is_err(), "{taken}");
+            assert!(losses.reserve(taken, &BTreeSet::new()).is_err(), "{taken}");
+        }
+        let mut names = BTreeSet::from(["C1".to_owned()]);
+        assert!(losses.reserve("C1", &names).is_ok());
+        let mut lines = Vec::new();
+        losses.append("3", "0", &mut names, &mut lines);
+        assert_eq!(
+            lines,
+            [
+                "R_TIARA_RPAR_7 3 0 2.2e3",
+                "R_TIARA_RSER_7 3 tiara_rser_7 4.7e0"
+            ]
+        );
+        assert!(names.contains("R_TIARA_RPAR_7") && names.contains("R_TIARA_RSER_7"));
+        // A second element with the same identity cannot reuse the names.
+        assert!(losses.reserve("C2", &names).is_err());
+    }
 
     #[test]
     fn triangle_wave_card_returns_to_its_bias_at_each_period() {

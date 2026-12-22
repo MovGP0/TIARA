@@ -267,36 +267,32 @@ fn native_passive_startup_edits_round_trip_without_changing_other_fields() {
 fn native_passive_startup_round_trips_with_secondary_properties() {
     use crate::schematic_file::StorageStartup;
 
+    // RPar and RSer are simulated; the other secondary properties still refuse.
     for (path, label, tag, unsupported) in [
-        (
-            "1st Steps/TPS40200_TRANS_BUCK.TSC",
-            "C3",
-            0x020b,
-            "parallel resistance (RPar)",
-        ),
+        ("1st Steps/TPS40200_TRANS_BUCK.TSC", "C3", 0x020b, None),
         (
             "Design Tool/Startup TPS61000 EVM-156 Design.TSC",
             "L1",
             0x020c,
-            "series resistance (RSer)",
+            None,
         ),
         (
             "Texas Instruments/SMPS/UC28025/UC28025_AVG.tsc",
             "C18",
             0x020b,
-            "absolute component temperature",
+            Some("absolute component temperature"),
         ),
         (
             "Texas Instruments/SMPS/UC28025/UC28025_AVG.tsc",
             "Linj",
             0x020c,
-            "absolute component temperature",
+            Some("absolute component temperature"),
         ),
         (
             "SubCircuits/voltregn.TSC",
             "C1",
             0x020b,
-            "component fault state",
+            Some("component fault state"),
         ),
     ] {
         let source = example(path);
@@ -311,13 +307,20 @@ fn native_passive_startup_round_trips_with_secondary_properties() {
             })
             .unwrap()
             .clone();
-        let reason = part
-            .native_linear_model
-            .as_ref()
-            .unwrap()
-            .as_ref()
-            .unwrap_err();
-        assert!(reason.contains(unsupported), "{path} {label}: {reason}");
+        let compiled = format!("{:?}", part.native_linear_model);
+        let reason = part.native_linear_model.as_ref().unwrap().as_ref().err();
+        if let Some(unsupported) = unsupported {
+            assert!(
+                reason.is_some_and(|reason| reason.contains(unsupported)),
+                "{path} {label}: {reason:?}"
+            );
+        } else {
+            // Whatever else this record holds, its loss no longer refuses.
+            assert!(
+                reason.is_none_or(|reason| !reason.contains("RPar") && !reason.contains("RSer")),
+                "{path} {label}: {reason:?}"
+            );
+        }
         let preset = StorageStartup {
             enabled: true,
             value: "0.125".into(),
@@ -348,20 +351,16 @@ fn native_passive_startup_round_trips_with_secondary_properties() {
             })
             .unwrap();
         assert_eq!(part.native_storage_startup(), Some(preset));
-        assert_eq!(
-            part.native_linear_model
-                .as_ref()
-                .unwrap()
-                .as_ref()
-                .unwrap_err(),
-            reason
-        );
-        assert!(
-            crate::spice_netlist::of(&reopened, path)
-                .wanting
-                .contains(&format!("{label}: {reason}")),
-            "{path} {label}: missing simulation diagnostic"
-        );
+        // The startup edit leaves the nominal value and losses untouched.
+        assert_eq!(format!("{:?}", part.native_linear_model), compiled);
+        if let Some(reason) = reason {
+            assert!(
+                crate::spice_netlist::of(&reopened, path)
+                    .wanting
+                    .contains(&format!("{label}: {reason}")),
+                "{path} {label}: missing simulation diagnostic"
+            );
+        }
     }
 }
 
@@ -691,7 +690,8 @@ fn native_nondefault_model_fields_report_the_parameter() {
             "linear temperature coefficient",
         ),
         (0x020a, 104, 102, vec![1], "component fault state"),
-        (0x020b, 110, 27, vec![0], "parallel resistance (RPar)"),
+        // Only options 0 (finite) and 1 (infinite) select an RPar mode.
+        (0x020b, 110, 27, vec![2], "native passive model layout"),
     ] {
         let record = container
             .records
@@ -801,4 +801,213 @@ fn native_saved_passive_values_use_the_signed_terminal_order() {
             ["C1 0 1 1e-3", "L1 1 0 1e-3"]
         );
     }
+}
+
+/// A saved scalar property: binary64, optional mode byte, counted expression.
+fn saved_field(number: f64, option: Option<u8>, expression: &[u8]) -> Vec<u8> {
+    let mut field = number.to_le_bytes().to_vec();
+    field.extend(option);
+    field.extend(u16::try_from(expression.len()).unwrap().to_le_bytes());
+    field.extend(expression);
+    field
+}
+
+/// A stock "1m" capacitor or inductor with a replaced `RPar` or `RSer` and,
+/// optionally, an enabled startup value.
+fn lossy(
+    tag: u16,
+    (number, option, expression): (f64, Option<u8>, &[u8]),
+    startup: Option<(f64, &[u8])>,
+) -> Vec<u8> {
+    let mut body = stock::body(tag, "test", 0, false, "1m", |_| Ok(1e-3), None).unwrap();
+    let nominal = passives::nominal_offset(tag, stock::VERSION, &body).unwrap();
+    // The startup field follows the loss field, so patch it first.
+    if let Some((value, text)) = startup {
+        let at = nominal + if tag == 0x020b { 33 } else { 32 };
+        assert_eq!(
+            &body[at..at + 13],
+            &[0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, b'0', 0]
+        );
+        body.splice(at..at + 13, saved_field(value, Some(0), text));
+    }
+    // Nominal "1m" (13 bytes), tolerance, distribution and the state byte.
+    let at = nominal + 19;
+    let default: &[u8] = if tag == 0x020b {
+        &[0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, b'0', 0]
+    } else {
+        &[0, 0, 0, 0, 0, 0, 0, 0, 2, 0, b'0', 0]
+    };
+    assert_eq!(&body[at..at + default.len()], default);
+    body.splice(
+        at..at + default.len(),
+        saved_field(number, option, expression),
+    );
+    body
+}
+
+/// The resolved `RPar` and `RSer`, as bit patterns for exact comparison.
+fn resolved_losses(tag: u16, body: &[u8]) -> [Result<Option<u64>, String>; 2] {
+    let bindings = crate::global_parameters::Bindings::new(&[]).unwrap();
+    let model = passives::read(tag, stock::VERSION, body).0.unwrap();
+    [
+        model.parallel_resistance(&bindings),
+        model.series_resistance(&bindings),
+    ]
+    .map(|ohms| ohms.map(|ohms| ohms.map(f64::to_bits)))
+}
+
+#[test]
+fn native_capacitor_leakage_and_inductor_winding_resistance_resolve_independently() {
+    let ohms = |value: f64| -> Result<Option<u64>, String> { Ok(Some(value.to_bits())) };
+    let resolve = |tag, loss| resolved_losses(tag, &lossy(tag, loss, None));
+    assert_eq!(
+        resolve(0x020b, (2200.0, Some(0), b"2.2k\0".as_slice())),
+        [ohms(2200.0), Ok(None)]
+    );
+    assert_eq!(
+        resolve(0x020c, (4.7, None, b"4.7\0".as_slice())),
+        [Ok(None), ohms(4.7)]
+    );
+    // The infinite mode ignores the stale cached resistance and its text.
+    assert_eq!(
+        resolve(0x020b, (5.0, Some(1), b"5\0".as_slice())),
+        [Ok(None), Ok(None)]
+    );
+    // An explicit resistance of at least 1e30 Ω is the open circuit.
+    assert_eq!(
+        resolve(0x020b, (1e30, Some(0), b"1e30\0".as_slice())),
+        [Ok(None), Ok(None)]
+    );
+    // Stock defaults are ideal: an infinite RPar and a zero RSer.
+    for tag in [0x020a, 0x020b, 0x020c] {
+        let body = stock::body(tag, "test", 0, false, "1m", |_| Ok(1e-3), None).unwrap();
+        assert_eq!(
+            resolved_losses(tag, &body),
+            [Ok(None), Ok(None)],
+            "{tag:#x}"
+        );
+    }
+}
+
+#[test]
+fn invalid_native_loss_fields_are_refused_with_the_parameter() {
+    const RPAR: &str = "parallel resistance (RPar)";
+    const RSER: &str = "series resistance (RSer)";
+    for (tag, loss, field) in [
+        (0x020b, (0.0, Some(0), b"0\0".as_slice()), RPAR),
+        (0x020b, (-1.0, Some(0), b"-1\0".as_slice()), RPAR),
+        (0x020b, (3.0, Some(0), b"missing_rpar\0".as_slice()), RPAR),
+        (0x020c, (-1.0, None, b"-1\0".as_slice()), RSER),
+        (0x020c, (f64::NAN, None, b"\0".as_slice()), RSER),
+        (0x020c, (3.0, None, b"missing_rser\0".as_slice()), RSER),
+    ] {
+        let [parallel, series] = resolved_losses(tag, &lossy(tag, loss, None));
+        let (error, ideal) = if tag == 0x020b {
+            (parallel.unwrap_err(), series)
+        } else {
+            (series.unwrap_err(), parallel)
+        };
+        assert!(error.contains(field), "{tag:#x} {loss:?}: {error}");
+        assert_eq!(ideal, Ok(None));
+    }
+    // Only modes 0 and 1 are defined; anything else is an unknown layout.
+    let body = lossy(0x020b, (2200.0, Some(2), b"2.2k\0".as_slice()), None);
+    let (model, startup) = passives::read(0x020b, stock::VERSION, &body);
+    assert!(model.unwrap_err().contains("model layout"));
+    assert!(startup.is_none());
+}
+
+#[test]
+fn native_lossy_rc_and_rl_keep_their_names_terminals_and_startup_values() {
+    use crate::schematic_document::{Document, Pin, Point};
+    use crate::spice_netlist::{self, Analysis, TransientInitialState};
+
+    let pins = |x| {
+        vec![
+            Pin::new("1", Point::new(x, 0)),
+            Pin::new("2", Point::new(1 - x, 0)),
+        ]
+    };
+    let ground_pins = vec![Pin::new("1", Point::new(0, 0))];
+    let (source, _) = checked::encode(Sheet::default().document()).unwrap();
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let ground = sheet.place_pinned("GND", Point::new(0, 0), ground_pins.clone());
+    sheet.load_native_identity(ground, GROUND_RECORD_TAG, ground_pins, true);
+
+    let mut ids = Vec::new();
+    for (tag, name, first, loss, startup) in [
+        (
+            0x020b,
+            "C",
+            0,
+            (2200.0, Some(0), b"2.2k\0".as_slice()),
+            (-0.75, b"-750m\0".as_slice()),
+        ),
+        (
+            0x020c,
+            "L",
+            1,
+            (4.7, None, b"4.7\0".as_slice()),
+            (-0.0025, b"-2.5m\0".as_slice()),
+        ),
+    ] {
+        let body = lossy(tag, loss, Some(startup));
+        let terminals = pins(first);
+        let id = sheet.place_pinned_with_value(name, Point::new(0, 0), terminals.clone(), "1m");
+        sheet.load_native_identity(id, tag, terminals, true);
+        let (model, startup) = passives::read(tag, stock::VERSION, &body);
+        sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), startup);
+        ids.push(id);
+    }
+    let (c, l) = (ids[0].number(), ids[1].number());
+
+    let run = |document: &Document, initial_state| {
+        spice_netlist::native_transient(
+            document,
+            "Native lossy storage",
+            Analysis::TransientConfigured {
+                step: "1u".into(),
+                start: "0".into(),
+                stop: "1m".into(),
+                max_step: None,
+                initial_state,
+                integration: None,
+            },
+        )
+    };
+    // The leak spans the capacitor terminals. The winding resistance sits
+    // between terminal 1 and the inductor, which keeps its name, its
+    // terminal-ordered startup current and the full terminal current.
+    assert_eq!(
+        run(sheet.document(), TransientInitialState::Saved)
+            .unwrap()
+            .lines,
+        [
+            "C1 0 1 1e-3 IC=-7.5e-1".to_owned(),
+            format!("R_TIARA_RPAR_{c} 0 1 2.2e3"),
+            format!("L1 tiara_rser_{l} 0 1e-3 IC=-2.5e-3"),
+            format!("R_TIARA_RSER_{l} 1 tiara_rser_{l} 4.7e0"),
+        ]
+    );
+    assert_eq!(
+        run(sheet.document(), TransientInitialState::Zero)
+            .unwrap()
+            .lines,
+        [
+            "C1 0 1 1e-3".to_owned(),
+            format!("R_TIARA_RPAR_{c} 0 1 2.2e3"),
+            format!("L1 tiara_rser_{l} 0 1e-3"),
+            format!("R_TIARA_RSER_{l} 1 tiara_rser_{l} 4.7e0"),
+        ]
+    );
+
+    // A nonpositive leak refuses the deck instead of shorting the capacitor.
+    let body = lossy(0x020b, (-5.0, Some(0), b"-5\0".as_slice()), None);
+    let (model, startup) = passives::read(0x020b, stock::VERSION, &body);
+    sheet.load_native_properties(ids[0], model.map(NativeLinearModel::Passive), startup);
+    let error = run(sheet.document(), TransientInitialState::Zero).unwrap_err();
+    assert!(
+        error.contains("C1: its parallel resistance (RPar) must be finite and positive"),
+        "{error}"
+    );
 }

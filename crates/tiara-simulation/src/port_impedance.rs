@@ -401,6 +401,43 @@ mod tests {
     }
 
     #[test]
+    fn native_loss_branches_preserve_terminal_impedance_and_real_power() -> Result<(), Error> {
+        // At omega=1000, Xc=-1000 ohms and Xl=10 ohms. Test both lead
+        // orientations and calculate dissipation independently at 2 V RMS.
+        for (cards, real, imaginary, watts) in [
+            (
+                ["C1 a 0 1u", "R_TIARA_RPAR_7 a 0 1k"],
+                500.0,
+                -500.0,
+                4.0 / 1000.0,
+            ),
+            (
+                ["L1 tiara_rser_7 0 10m", "R_TIARA_RSER_7 a tiara_rser_7 5"],
+                5.0,
+                10.0,
+                4.0 * 5.0 / (25.0 + 100.0),
+            ),
+        ] {
+            let graph =
+                ImpedanceNetwork::for_active_meter(&deck(&cards), 1000.0 / std::f64::consts::TAU)?;
+            for terminals in [[Some("a"), Some("0")], [Some("0"), Some("a")]] {
+                let PortImpedance::Finite {
+                    impedance,
+                    admittance,
+                } = graph.measure(terminals)?
+                else {
+                    panic!("expected finite impedance for {cards:?}");
+                };
+                assert!((impedance.real - real).abs() < 1e-10);
+                assert!((impedance.imaginary - imaginary).abs() < 1e-10);
+                let power = 2.0_f64.powi(2) * admittance.real;
+                assert!((power - watts).abs() < 1e-12);
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
     fn active_meter_rejects_power_and_distinguishes_shared_returns_from_coupling()
     -> Result<(), Error> {
         for source in ["V1 a 0 DC 3", "I1 b 0 DC 1"] {

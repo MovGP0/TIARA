@@ -457,7 +457,7 @@ fn only_verified_native_terminals_create_wire_free_contacts() {
 }
 
 #[test]
-fn native_passives_report_unverified_terminals_and_real_series_loss() {
+fn native_passives_require_verified_terminals_even_with_series_loss() {
     let examples = std::path::Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
     let document = crate::schematic_file::read(&examples.join("1st Steps/RLC_1.TSC")).unwrap();
     let deck = of(&document, "Without installed terminals");
@@ -476,7 +476,7 @@ fn native_passives_report_unverified_terminals_and_real_series_loss() {
     assert!(
         deck.wanting
             .iter()
-            .any(|reason| reason == "L1: series resistance (RSer) needs a lossy inductor model")
+            .any(|reason| reason == "L1: it needs two verified native terminals")
     );
     assert!(deck.lines.iter().all(|line| !line.starts_with('L')));
 }

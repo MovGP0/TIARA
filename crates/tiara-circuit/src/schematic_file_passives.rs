@@ -30,10 +30,21 @@ pub(super) fn nominal_offset(tag: u16, version: u16, header: &[u8]) -> Option<us
 }
 
 /// The nominal value of a passive that the linear solver can represent.
+///
+/// A capacitor may also carry a finite leakage resistance (`RPar`) across its
+/// terminals and an inductor a winding resistance (`RSer`) in series. Absent
+/// losses are `None`: an infinite `RPar` or a zero `RSer`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Model {
     nominal: SavedScalar,
+    parallel: Option<SavedScalar>,
+    series: Option<SavedScalar>,
 }
+
+const PARALLEL_INVALID: &str = "its parallel resistance (RPar) must be finite and positive";
+const SERIES_INVALID: &str = "its series resistance (RSer) must be finite and non-negative";
+/// The property grid treats an `RPar` of at least 1e30 Ω as an open circuit.
+const OPEN_RESISTANCE: f64 = 1e30;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StartupField {
@@ -64,6 +75,34 @@ impl Model {
     ) -> Result<f64, String> {
         let value = stepped.map_or_else(|| self.nominal.value_with(current_text, bindings), Ok)?;
         positive(value).map_err(str::to_owned)
+    }
+
+    /// The finite capacitor leakage resistance, or `None` when `RPar` is open.
+    pub(crate) fn parallel_resistance(&self, bindings: &Bindings) -> Result<Option<f64>, String> {
+        let Some(saved) = &self.parallel else {
+            return Ok(None);
+        };
+        let ohms = saved
+            .resolve(bindings)
+            .map_err(|why| format!("{PARALLEL_INVALID}: {why}"))?;
+        if !ohms.is_finite() || ohms <= 0.0 {
+            return Err(PARALLEL_INVALID.into());
+        }
+        Ok((ohms < OPEN_RESISTANCE).then_some(ohms))
+    }
+
+    /// The inductor winding resistance, or `None` when `RSer` is zero.
+    pub(crate) fn series_resistance(&self, bindings: &Bindings) -> Result<Option<f64>, String> {
+        let Some(saved) = &self.series else {
+            return Ok(None);
+        };
+        let ohms = saved
+            .resolve(bindings)
+            .map_err(|why| format!("{SERIES_INVALID}: {why}"))?;
+        if !ohms.is_finite() || ohms < 0.0 {
+            return Err(SERIES_INVALID.into());
+        }
+        Ok((ohms > 0.0).then_some(ohms))
     }
 }
 
@@ -194,6 +233,8 @@ pub(super) fn read(
         Ok(layout) => (
             layout.simulation.map(|()| Model {
                 nominal: SavedScalar::from_property(&layout.nominal),
+                parallel: layout.parallel,
+                series: layout.series,
             }),
             layout.startup.map(|range| StartupField {
                 tag,
@@ -212,6 +253,8 @@ pub(super) fn startup_range(tag: u16, version: u16, header: &[u8]) -> Option<Ran
 struct Layout<'a> {
     nominal: NominalValue<'a>,
     startup: Option<Range<usize>>,
+    parallel: Option<SavedScalar>,
+    series: Option<SavedScalar>,
     simulation: Result<(), &'static str>,
 }
 
@@ -231,6 +274,8 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
         .ok_or(MODEL_LAYOUT)?;
     let mut fields = Properties {
         version,
+        parallel: None,
+        series: None,
         simulation: Ok(()),
         tail: match distribution {
             0 | 1 => tail,
@@ -256,6 +301,8 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
     Ok(Layout {
         nominal,
         startup,
+        parallel: fields.parallel,
+        series: fields.series,
         simulation: fields.simulation,
     })
 }
@@ -263,6 +310,8 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
 struct Properties<'a> {
     version: u16,
     tail: &'a [u8],
+    parallel: Option<SavedScalar>,
+    series: Option<SavedScalar>,
     simulation: Result<(), &'static str>,
 }
 
@@ -280,16 +329,22 @@ impl<'a> Properties<'a> {
                 }
             }
             0x020b => {
+                // Option 1 selects the infinite RPar; its cached number is
+                // stale and ignored. Option 0 keeps the entered resistance.
                 let (parallel, option) = self.optional_scalar()?;
                 let explicit_infinite = parallel.number.is_finite()
-                    && parallel.number >= 1e30
-                    && numeric_value(&parallel.display_text()).is_some_and(|number| number >= 1e30);
-                if option != 1 && !explicit_infinite {
-                    self.refuse("parallel resistance (RPar) needs a lossy capacitor model");
+                    && parallel.number >= OPEN_RESISTANCE
+                    && numeric_value(&parallel.display_text())
+                        .is_some_and(|number| number >= OPEN_RESISTANCE);
+                if option == 0 && !explicit_infinite {
+                    self.parallel = Some(SavedScalar::from_property(&parallel));
                 }
             }
             0x020c => {
-                self.require_zero("series resistance (RSer) needs a lossy inductor model")?;
+                let series = self.scalar()?;
+                if require_zero(&series, SERIES_INVALID).is_err() {
+                    self.series = Some(SavedScalar::from_property(&series));
+                }
             }
             _ => return Err(MODEL_LAYOUT),
         }

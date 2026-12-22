@@ -21,6 +21,16 @@ pub use readings::{ReadJob, Reply};
     deny_unknown_fields
 )]
 pub enum Action {
+    AddNetwork {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_network_analyzer::Settings,
+    },
+    Network {
+        target: Target,
+        instance: String,
+        control: super::network::Control,
+    },
     AddSpectrum {
         target: Target,
         channels: Vec<Channel>,
@@ -351,6 +361,8 @@ pub struct Status {
 #[derive(Serialize)]
 struct DeviceStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
+    network: Option<Box<super::network::Panel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     spectrum: Option<Box<super::spectrum::Panel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     rf: Option<Box<super::rf::Panel>>,
@@ -469,6 +481,11 @@ impl Rack {
                 let channels = device.capabilities();
                 DeviceStatus {
                     instance: id.instance.to_string(),
+                    network: device
+                        .network
+                        .as_deref()
+                        .map(super::network::Panel::from)
+                        .map(Box::new),
                     spectrum: device
                         .spectrum
                         .as_deref()
@@ -632,12 +649,22 @@ impl Action {
                 channels,
                 settings,
             } => target.bind(workspace, channels, super::Binding::AddSpectrum(settings)),
+            Self::AddNetwork {
+                target,
+                channels,
+                settings,
+            } => target.bind(workspace, channels, super::Binding::AddNetwork(settings)),
             other => other.controls(workspace),
         }
     }
 
     fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
         match self {
+            Self::Network {
+                target,
+                instance: id,
+                control,
+            } => target.control(workspace, &id, control, Editor::control_network),
             Self::Spectrum {
                 target,
                 instance: id,

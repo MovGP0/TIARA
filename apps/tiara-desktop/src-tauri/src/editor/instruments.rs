@@ -21,6 +21,8 @@ mod impedance;
 #[cfg(feature = "desktop")]
 mod logic;
 #[cfg(feature = "desktop")]
+mod network;
+#[cfg(feature = "desktop")]
 mod power;
 mod quick;
 #[cfg(feature = "desktop")]
@@ -50,6 +52,8 @@ pub struct InstrumentSession {
 #[derive(Debug, Clone, Default)]
 struct Device {
     #[cfg(feature = "desktop")]
+    network: Option<Box<network::DeviceState>>,
+    #[cfg(feature = "desktop")]
     spectrum: Option<Box<spectrum::DeviceState>>,
     #[cfg(feature = "desktop")]
     rf: Option<Box<rf::DeviceState>>,
@@ -72,6 +76,8 @@ struct Device {
 }
 
 enum Binding {
+    #[cfg(feature = "desktop")]
+    AddNetwork(tiara_instrument_network_analyzer::Settings),
     #[cfg(feature = "desktop")]
     AddSpectrum(tiara_instrument_spectrum_analyzer::Settings),
     #[cfg(feature = "desktop")]
@@ -222,6 +228,8 @@ impl Editor {
         let mut device = Device::resolve(rack, id, channels)?;
         match binding {
             #[cfg(feature = "desktop")]
+            Binding::AddNetwork(settings) => device.attach_network(rack.mode, id, settings)?,
+            #[cfg(feature = "desktop")]
             Binding::AddSpectrum(settings) => device.attach_spectrum(rack.mode, id, settings)?,
             #[cfg(feature = "desktop")]
             Binding::AddRf(settings) => device.attach_rf(rack.mode, id, settings)?,
@@ -236,6 +244,10 @@ impl Editor {
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
             Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
+                #[cfg(feature = "desktop")]
+                if let Some(previous) = &rack.devices[&id].network {
+                    device.reconnect_network(id, previous)?;
+                }
                 #[cfg(feature = "desktop")]
                 if let Some(previous) = &rack.devices[&id].spectrum {
                     device.reconnect_spectrum(id, previous)?;
@@ -405,7 +417,7 @@ impl Rack {
                 continue;
             }
             #[cfg(feature = "desktop")]
-            if device.rf.is_some() {
+            if device.rf.is_some() || device.network.is_some() {
                 continue;
             }
             #[cfg(feature = "desktop")]

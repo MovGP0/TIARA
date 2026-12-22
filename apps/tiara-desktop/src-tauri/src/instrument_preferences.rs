@@ -7,6 +7,7 @@ use tiara_instrument_impedance_meter::Settings as Impedance;
 use tiara_instrument_lcr_meter::Profile as Lcr;
 use tiara_instrument_logic_analyzer::Settings as Analyzer;
 use tiara_instrument_multimeter::Settings as Multimeter;
+use tiara_instrument_network_analyzer::Settings as Network;
 use tiara_instrument_oscilloscope::Settings as Oscilloscope;
 use tiara_instrument_pattern_generator::Settings as Pattern;
 use tiara_instrument_power_supply::Settings as Supply;
@@ -27,6 +28,7 @@ pub enum Device {
     Oscilloscope,
     Generator,
     Multimeter,
+    Network,
     Spectrum,
     Rf,
     Supply,
@@ -57,6 +59,7 @@ pub enum Profile {
     Oscilloscope(Oscilloscope),
     Generator(Box<Generator>),
     Multimeter(Multimeter),
+    Network(Network),
     Spectrum(Spectrum),
     Rf(Rf),
     Supply(Supply),
@@ -75,6 +78,7 @@ impl Device {
             Self::Oscilloscope => Profile::Oscilloscope(Oscilloscope::default()),
             Self::Generator => Profile::Generator(Box::default()),
             Self::Multimeter => Profile::Multimeter(Multimeter::default()),
+            Self::Network => Profile::Network(Network::default()),
             Self::Spectrum => Profile::Spectrum(Spectrum::default()),
             Self::Rf => Profile::Rf(Rf::default()),
             Self::Supply => Profile::Supply(Supply::default()),
@@ -96,6 +100,7 @@ impl Device {
             (Self::Lcr, Profile::Lcr(settings)) => settings.validate().map_err(String::from),
             (Self::Oscilloscope, Profile::Oscilloscope(settings)) => settings.validate(),
             (Self::Generator, Profile::Generator(settings)) => settings.validate(),
+            (Self::Network, Profile::Network(settings)) => settings.validate(),
             (Self::Spectrum, Profile::Spectrum(settings)) => settings.validate(),
             (Self::Rf, Profile::Rf(settings)) => settings.validate(),
             (Self::Supply, Profile::Supply(settings)) => settings.validate(),
@@ -150,6 +155,7 @@ impl Store {
             Device::Oscilloscope => "oscilloscope",
             Device::Generator => "generator",
             Device::Multimeter => "multimeter",
+            Device::Network => "network",
             Device::Spectrum => "spectrum",
             Device::Rf => "rf",
             Device::Supply => "supply",

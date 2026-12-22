@@ -163,7 +163,9 @@ export class InstrumentStream
       {
         const type = panel.settings.bench?.device;
         if (!type) { throw new Error("Instrument disconnected."); }
-        const { status } = await this.command({ type, target: target(this.status), instance, control: press.bench });
+        const request = target(this.status);
+        const { status } = await this.command(press.bench === "sweep" ?
+          { type: "acquire", target: request, instance } : { type, target: request, instance, control: press.bench });
         const snapshot = status.devices.find(item => item.instance === instance)?.[type];
         if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Instrument binding changed."); }
         panel.bench = { settings: snapshot.settings, running: running(snapshot) };

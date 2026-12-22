@@ -214,6 +214,27 @@ fn ipc_spectrum_saves_only_valid_controls() -> Result<(), Box<dyn std::error::Er
 }
 
 #[test]
+fn ipc_network_saves_only_valid_controls() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"network","slot":2});
+    let read = json!({"type":"read","key":key});
+    let mut profile = send(read.clone())?["profile"].clone();
+    let save =
+        |profile: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":profile}));
+    profile["settings"]["points"] = json!(1);
+    assert!(save(&profile).is_err());
+    profile["settings"]["points"] = json!(301);
+    let mut invalid = profile.clone();
+    invalid["settings"]["running"] = json!(true);
+    assert!(save(&invalid).is_err());
+    let stored = save(&profile)?;
+    drop(send);
+    assert_eq!(client(&dir)?(read)?, stored);
+    Ok(())
+}
+
+#[test]
 fn ipc_pattern_persists_valid_lanes_without_arming() -> Result<(), Box<dyn std::error::Error>> {
     let dir = Scratch::new()?;
     let send = client(&dir)?;

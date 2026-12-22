@@ -30,6 +30,12 @@
 .receiver-row strong { color: #72ddff; }
 .receiver-row em { font-style: normal; color: #ebbaff; }
 .receiver-row b { color: #ffda64; }
+.receiver-grid[data-dual="true"] { height: clamp(95px, 16vh, 132px); }
+.network-smith { width: 100%; height: clamp(230px, 40vh, 320px); }
+.network-smith { stroke: #536a79; stroke-width: 0.6; fill: none; }
+.network-smith polyline { stroke: #ffda64; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.network-marker { color: #72ddff; }
+.network-marker + .network-marker { color: #ebbaff; }
 @media (min-width: 1180px) {
   .bench-window[data-device="rf"] ~ .bench-window[data-device="spectrum"]:has([data-collapsed="false"]) {
     width: min(840px, 100vw - 486px);

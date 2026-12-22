@@ -149,6 +149,9 @@ impl ReadJob {
                 editor.prepare_spectrum_window(session, id)?,
             ));
         }
+        if rack.devices.get(&id).is_some_and(|d| d.network.is_some()) {
+            return Ok(Self::Analysis(target, editor.prepare_network(session, id)?));
+        }
         if matches!(rack.mode, InstrumentMode::Dc) {
             return Ok(Self::Power(target, Box::new(rack.prepare_power(id)?)));
         }

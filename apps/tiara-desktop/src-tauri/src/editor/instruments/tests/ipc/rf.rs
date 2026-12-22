@@ -1,7 +1,82 @@
 use super::*;
 use crate::editor::definition;
 use tiara_circuit::schematic_document::{Pin, WireKind};
+use tiara_instrument_network_analyzer::Settings as Network;
 use tiara_instrument_rf_generator::Settings;
+
+#[test]
+fn ipc_network_sweep_releases_stimulus_before_live_rf_and_rejects_active_sources()
+-> Result<(), String> {
+    let (client, start, input, output) = fixture(true)?;
+    let mut second = output.clone();
+    second["number"] = json!(2);
+    let settings = Network {
+        start_hz: 500e3,
+        stop_hz: 1e6,
+        points: 3,
+        logarithmic: false,
+        markers_hz: [500e3, 1e6],
+        ..Network::default()
+    };
+    let vna=client.send(&json!({"type":"addNetwork","target":target(&start),"settings":settings,"channels":[input,second]}))?;
+    let analyzer = &vna["added"];
+    let sweep = |status: &Value| {
+        client.send(&json!({"type":"acquire","target":target(status),"instance":analyzer}))
+    };
+    let measured = sweep(&vna)?;
+    let trace = &measured["status"]["devices"][0]["network"]["trace"];
+    for (i, hz) in [500e3, 750e3, 1e6].into_iter().enumerate() {
+        level(&trace["points"][i]["db"], gain_db(hz), 1e-6)?;
+    }
+    assert_eq!(trace["markers"][1], trace["points"][2]);
+    let normalized=client.send(&json!({"type":"network","target":target(&measured),"instance":analyzer,"control":"calibrate"}))?;
+    let repeated = sweep(&normalized)?;
+    let calibrated = &repeated["status"]["devices"][0]["network"]["trace"];
+    assert_eq!(calibrated["calibrated"], true);
+    level(&calibrated["markers"][1]["db"], 0.0, 1e-8)?;
+    assert!(repeated["status"]["lastPs"].is_null());
+    // Keep both analyzers attached while switching to the RF source.
+    let receiver = spectrum(&client, &repeated, &json!([output]), Spectrum::default())?;
+    let source = rf(&client, &receiver, &input, Settings::default())?;
+    let started = switch(&client, &source, &source["added"], &json!({"output":true}))?;
+    assert!(sweep(&started).is_err());
+    let mut live = started;
+    for (i, hz) in [500e3, 750e3, 1e6].into_iter().enumerate() {
+        let carrier = Settings {
+            frequency_hz: hz,
+            ..Settings::default()
+        };
+        let tuned = switch(
+            &client,
+            &live,
+            &source["added"],
+            &json!({"settings":carrier}),
+        )?;
+        let display = Spectrum {
+            markers_hz: [hz, 1.1e6],
+            ..Spectrum::default()
+        };
+        let marked = client.send(&json!({
+            "type":"spectrum", "target":target(&tuned), "instance":receiver["added"],
+            "control":{"settings":display}
+        }))?;
+        live = capture(&client, &marked, &receiver["added"])?;
+        let measured_spectrum = &live["status"]["devices"][1]["spectrum"]["trace"];
+        let reference = trace["points"][i]["db"].as_f64().ok_or("Missing S21")?;
+        let expected = carrier.level_dbm + reference;
+        level(&measured_spectrum["peak"]["frequencyHz"], hz, 5.0)?;
+        level(&measured_spectrum["markers"][0]["dbm"], expected, 0.05)?;
+        level(&measured_spectrum["peak"]["dbm"], expected, 0.05)?;
+    }
+    let off = switch(&client, &live, &source["added"], &json!({"output":false}))?;
+    let again = sweep(&off)?;
+    let open = client.send(
+        &json!({"type":"update","target":target(&again),"instance":analyzer,"channels":[input]}),
+    )?;
+    assert!(open["status"]["devices"][0]["network"]["trace"].is_null());
+    assert!(sweep(&open).is_err());
+    Ok(())
+}
 use tiara_instrument_spectrum_analyzer::Settings as Spectrum;
 
 fn spectrum(

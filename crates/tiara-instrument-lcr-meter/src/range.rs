@@ -17,7 +17,7 @@ pub enum Direction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Range {
     function: Function,
-    index: u8,
+    index: i16,
 }
 
 impl Range {
@@ -37,14 +37,22 @@ impl Range {
         indices.map(move |index| Self { function, index })
     }
 
-    #[must_use]
-    pub fn resolution(self) -> f64 {
-        let exponent = match self.function {
+    const fn base(function: Function) -> i16 {
+        match function {
             Function::Capacitance => -15,
             Function::Inductance => -9,
             _ => -4,
-        };
-        10_f64.powi(exponent + i32::from(self.index))
+        }
+    }
+
+    #[must_use]
+    pub fn resolution(self) -> f64 {
+        let exponent = i32::from(Self::base(self.function) + self.index);
+        // Avoid overflowing the reciprocal power for subnormal resolutions.
+        if exponent < -308 {
+            return (1e-308 * 10_f64.powi(exponent + 308)).max(f64::from_bits(1));
+        }
+        10_f64.powi(exponent)
     }
 
     #[cfg(test)]
@@ -114,6 +122,24 @@ pub struct Display {
 }
 
 impl Display {
+    /// Only a count-based operation needs a reference. Keep an existing one
+    /// or derive four significant digits from the SI value, once per lock.
+    pub(super) fn with_reference(mut self) -> Self {
+        let (None, Value::Number(number)) = (self.range, self.primary) else {
+            return self;
+        };
+        if number.is_finite() && number > 0.0 {
+            // Positive finite binary64 values span decimal decades -324..308.
+            #[allow(clippy::cast_possible_truncation)]
+            let exponent = number.log10().floor() as i16 - 3;
+            self.range = Some(Range {
+                function: self.function,
+                index: exponent - Range::base(self.function),
+            });
+        }
+        self
+    }
+
     #[must_use]
     pub fn counts(self) -> Option<u16> {
         let Value::Number(number) = self.primary else {
@@ -182,10 +208,12 @@ impl Meter {
         };
         // Count scales determine the equivalent model and the reference for
         // sorting, recording and calibration. They never clip a virtual reading.
-        for range in Range::available(function, self.settings.frequency) {
-            if self.fixed.is_some_and(|fixed| fixed != range) {
-                continue;
-            }
+        // A locked reference can lie outside the nominal range table.
+        for range in self
+            .fixed
+            .into_iter()
+            .chain(Range::available(function, self.settings.frequency))
+        {
             display.model = self.model_for(range);
             let Some(number) = params.map_or(dc, |p| p.primary(function, display.model)) else {
                 display.primary = Value::Unavailable;

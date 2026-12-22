@@ -128,7 +128,10 @@ impl Meter {
             if let Some(Comparison::Tolerance { reference, percent }) = self.comparison {
                 (reference, percent.next())
             } else {
-                let display = self.display().ok_or("No tolerance reference")?;
+                let display = self
+                    .display()
+                    .ok_or("No tolerance reference")?
+                    .with_reference();
                 let reference = display
                     .reference_counts()
                     .filter(|n| *n != 0)

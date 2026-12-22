@@ -65,7 +65,10 @@ impl Recording {
             RecordView::Present => return current,
         };
         current.primary = match current.range {
-            Some(range) if self.samples > 0 => Value::Number(counts * range.resolution()),
+            Some(range) if self.samples > 0 => {
+                // Rounding the last finite decade can exceed binary64.
+                Value::Number((counts * range.resolution()).min(f64::MAX))
+            }
             _ => Value::Unavailable,
         };
         current.secondary = None;
@@ -128,6 +131,7 @@ impl Meter {
     }
 
     pub(super) fn lock_display(&mut self, display: Display) -> Result<(), &'static str> {
+        let display = display.with_reference();
         let range = display.range.ok_or("No resolved LCR range")?;
         self.settings.function = display.function;
         self.settings.model = display.model;

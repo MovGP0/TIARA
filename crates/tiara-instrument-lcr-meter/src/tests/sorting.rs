@@ -94,7 +94,7 @@ fn invalid_tolerance_reference_preserves_the_display_and_range() -> Result<(), S
         function: Function::Capacitance,
         ..Settings::default()
     });
-    for value in ["0.49p", "50m"] {
+    for value in ["0.49p", "0.01p"] {
         let before = feed(&mut device, &format!("C1 a 0 {value}"), true)?;
         assert!(device.press_tolerance().is_err());
         assert_eq!(device.display(), Some(before));
@@ -102,5 +102,11 @@ fn invalid_tolerance_reference_preserves_the_display_and_range() -> Result<(), S
     }
     feed(&mut device, "C1 a 0 0.5p", true)?;
     device.press_tolerance()?;
+    device.configure(device.settings());
+    feed(&mut device, "C1 a 0 50m", true)?;
+    device.press_tolerance()?;
+    assert_eq!(device.verdict(), Some(Verdict::Go));
+    feed(&mut device, "C1 a 0 50.51m", true)?;
+    assert_eq!(device.verdict(), Some(Verdict::High));
     Ok(())
 }

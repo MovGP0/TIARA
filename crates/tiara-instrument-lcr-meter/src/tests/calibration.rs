@@ -1,5 +1,27 @@
 use super::*;
 
+#[test]
+fn extended_reference_still_requires_valid_passive_standards() -> Result<(), String> {
+    let mut device = meter(1, "a")?;
+    device.press(Control::Dcr)?;
+    feed(&mut device, "R1 a 0 1e12", true)?;
+    device.begin_calibration()?;
+    assert!(capture(&mut device, Standard::Open, &["V1 a 0 1"]).is_err());
+    assert!(capture(&mut device, Standard::Open, &["L1 a 0 1m"]).is_err());
+    assert_eq!(device.calibration_prompt(), Some(Standard::Open));
+    capture(&mut device, Standard::Open, &["C1 a 0 1u"])?;
+    assert!(capture(&mut device, Standard::Short, &["C1 a 0 1u"]).is_err());
+    assert!(!device.panel().calibrated);
+    capture(&mut device, Standard::Short, &["Rlead a 0 1e9"])?;
+    assert!(device.panel().calibrated);
+    let sample = feed(&mut device, "R1 a 0 1e12", true)?;
+    let Value::Number(corrected) = sample.primary else {
+        return Err("Missing corrected reading".into());
+    };
+    check(corrected, 1e12 - 1e9);
+    Ok(())
+}
+
 fn capture(device: &mut Meter, standard: Standard, cards: &[&str]) -> Result<(), String> {
     let test = device.request();
     let results = solve(std::slice::from_ref(&test), cards).map_err(|why| format!("{why:?}"))?;

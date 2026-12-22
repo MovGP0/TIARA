@@ -188,11 +188,18 @@ fn automatic_readings_outside_count_scales_keep_si_values_and_hold() -> Result<(
         check(number / expected, 1.0);
         assert!(first.range.is_none());
         assert!(device.panel().resolution.is_none());
-        assert!(device.start_recording().is_err());
-        assert!(device.press_tolerance().is_err());
         device.press_hold()?;
         device.display_measurement(Measurement::Short);
         assert_eq!(device.panel().display, Some(first));
+        device.press_tolerance()?;
+        assert_eq!(device.verdict(), Some(Verdict::Go));
+        let resolution = device
+            .panel()
+            .resolution
+            .ok_or("Missing precision reference")?;
+        device.display_measurement(measurement);
+        assert_eq!(device.panel().resolution, Some(resolution));
+        assert_eq!(device.verdict(), Some(Verdict::Go));
     }
     Ok(())
 }

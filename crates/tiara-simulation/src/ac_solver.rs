@@ -243,6 +243,9 @@ fn solve_grid(
 ) -> Result<Table, Error> {
     let parts = read_netlist(netlist)?;
     let driving = driving(&netlist.lines)?;
+    let labels = crate::linear::labels(&parts);
+    let linear = crate::linear::Linear::new(&parts, &labels, false)?;
+    let sources = phasors(&parts, &labels, &driving)?;
     let branches: Vec<_> = if include_currents {
         voltage_branches(netlist).collect()
     } else {
@@ -253,7 +256,15 @@ fn solve_grid(
     let mut rows: Vec<Vec<f64>> = Vec::new();
 
     for frequency in grid {
-        let (names, answer) = at_frequency(&parts, &driving, frequency)?;
+        let solution = linear
+            .as_ref()
+            .map(|model| linear_response(model, frequency, &sources))
+            .transpose()?
+            .flatten();
+        let (names, answer) = match solution {
+            Some(values) => values,
+            None => at_frequency(&parts, &driving, frequency)?,
+        };
         if columns.is_empty() {
             columns.push("frequency".to_owned());
             for name in &names {
@@ -369,12 +380,62 @@ fn driving(lines: &[String]) -> Result<Excitations, Error> {
     Ok(found)
 }
 
+// TIARA already supplies RMS values. A linear solve preserves the amplitude
+// convention of its input, so no peak-to-RMS conversion belongs here.
+fn phasors<'a>(
+    parts: &[Part],
+    labels: &'a [String],
+    driving: &Excitations,
+) -> Result<Vec<(&'a str, spicesharp::Complex64)>, Error> {
+    let mut voltages = driving.voltages.iter();
+    let mut currents = driving.currents.iter();
+    let mut sources = Vec::new();
+    for (part, name) in parts.iter().zip(labels) {
+        let value = match part {
+            Part::Voltage { .. } => voltages.next(),
+            Part::Current { .. } => currents.next(),
+            _ => continue,
+        }
+        .ok_or(Error::DoesNotSettle)?;
+        sources.push((
+            name.as_str(),
+            spicesharp::Complex64::new(value.real, value.imaginary),
+        ));
+    }
+    Ok(sources)
+}
+
+type FrequencySolution = (Vec<String>, Vec<Complex>);
+
+fn linear_response(
+    model: &crate::linear::Linear<'_>,
+    frequency: f64,
+    sources: &[(&str, spicesharp::Complex64)],
+) -> Result<Option<FrequencySolution>, Error> {
+    let point = match model.circuit.ac(frequency, sources) {
+        Ok(point) => point,
+        // Small-signal bias checks can reject an AC-only connection, e.g.
+        // a capacitive divider. Let the frequency-domain matrix decide.
+        Err(spicesharp::Error::Singular(_)) => return Ok(None),
+        Err(error) => return Err(error.into()),
+    };
+    let answer = model
+        .values(&point)?
+        .into_iter()
+        .map(|value| Complex {
+            real: value.re,
+            imaginary: value.im,
+        })
+        .collect();
+    Ok(Some((model.nodes.clone(), answer)))
+}
+
 /// One frequency: the nodes in order, and what each answers with.
 fn at_frequency(
     parts: &[Part],
     driving: &Excitations,
     frequency: f64,
-) -> Result<(Vec<String>, Vec<Complex>), Error> {
+) -> Result<FrequencySolution, Error> {
     if !parts.iter().flat_map(ends_of).any(|name| name == GROUND) {
         return Err(Error::NoGround);
     }

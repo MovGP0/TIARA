@@ -11,6 +11,40 @@ fn a_netlist(lines: &[&str]) -> Netlist {
     }
 }
 
+#[test]
+fn controlled_source_uses_differential_input_and_mixed_drive_phasors() {
+    // At out, V/R + gm*(Vhi - Vlo) = Iin. The 1 mA current
+    // leads the real voltage sources by a quarter turn.
+    let circuit = a_netlist(&[
+        "Vhi hi 0 AC 3",
+        "Iin 0 out AC 1m 90",
+        "Vlo lo 0 AC 1",
+        "G1 out 0 hi lo 2m",
+        "R1 out 0 1k",
+        "R2 hi 0 3k",
+    ]);
+    let expected = spicesharp::Complex64::new(-2e-3 * (3.0 - 1.0), 1e-3) * 1000.0;
+    let grid = [1.5, 23.0, 3.125e6];
+    let sweep = super::ac_sweep_at(&circuit, &grid).unwrap();
+    assert_eq!(sweep.column("frequency").unwrap(), grid);
+    for v in sweep.column("V(out)").unwrap() {
+        assert!((v - expected.norm()).abs() < 1e-12);
+    }
+    for phase in sweep.column("P(out)").unwrap() {
+        assert!((phase - expected.arg().to_degrees()).abs() < 1e-10);
+    }
+    let table = super::ac_nodal(&circuit, grid[0]).unwrap();
+    assert!((table.column("Re(I(Vhi))").unwrap()[0] + 3.0 / 3000.0).abs() < 1e-14);
+    assert!(table.column("Im(I(Vlo))").unwrap()[0].abs() < 1e-14);
+}
+
+#[test]
+fn ac_only_capacitive_divider_preserves_its_solution_without_dc_bias() {
+    let circuit = a_netlist(&["V1 in 0 AC 6", "C1 in out 2u", "C2 out 0 1u"]);
+    let table = super::ac_nodal(&circuit, 1000.0).unwrap();
+    assert!((table.column("V(out)").unwrap()[0] - 6.0 * 2.0 / 3.0).abs() < 1e-12);
+}
+
 /// An RC low pass of 1k and 1u: its corner is 1/(2*pi*R*C).
 fn a_low_pass() -> Netlist {
     a_netlist(&["V1 1 0 AC 1", "R1 1 2 1k", "C1 2 0 1u"])

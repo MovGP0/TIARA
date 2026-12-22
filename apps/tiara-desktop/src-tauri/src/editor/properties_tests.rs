@@ -50,6 +50,94 @@ fn impedance_frequency_edits_are_independent_and_survive_reopening() -> Result<(
 }
 
 #[test]
+fn draft_source_cards_preserve_voltage_and_current_units_on_reopen() -> Result<(), String> {
+    let mut editor = Editor::default();
+    let mut cards = Vec::new();
+    for (column, kind, unit) in [(0, "I", "A"), (1, "V", "V")] {
+        for (row, signal) in [
+            (0, "PULSE(0 1 1u 0 0 2u)"),
+            (1, "SIN(1 2 1k 0 5 90)"),
+            (2, "EXP(0 3 1u 2u 5u 1u)"),
+            (3, "SFAM(2 5 1k 0.5 100)"),
+            (4, "SFFM(2 5 1k 0.5 100)"),
+        ] {
+            let placed = editor.edit(Edit::Place {
+                kind: kind.into(),
+                at: Point::new(10 + 20 * column, 10 + 20 * row),
+            })?;
+            let props = editor.component_properties(placed.selected[0])?;
+            assert_eq!(props.draft_source_unit, Some(unit));
+            let card = format!("DC -2 AC 1 {signal}");
+            let curve = editor.preview_draft_source(&props.session, &card, "10u")?;
+            assert_eq!(curve.unit, unit);
+            assert!(curve.points.len() > 2);
+            let name = props.part.label;
+            editor.apply_component_properties(&props.session, name.clone(), card.clone())?;
+            cards.push((name, card));
+        }
+    }
+    // Each voltage source drives the current source on the same row.
+    for row in 0..5 {
+        for y in [7 + row * 20, 13 + row * 20] {
+            editor.edit(Edit::Wire {
+                from: Point::new(10, y),
+                to: Point::new(30, y),
+            })?;
+        }
+    }
+    let path = test_file("all-source-cards.tsm").map_err(|why| why.to_string())?;
+    editor.save(&path)?;
+    let mut reopened = Editor::default();
+    reopened.open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    let deck = tiara_circuit::spice_netlist::of(reopened.sheet.document(), "test");
+    for (name, value) in cards {
+        assert!(
+            deck.lines
+                .iter()
+                .any(|line| line.starts_with(&format!("{name} ")) && line.ends_with(&value)),
+            "{name} {value} in {deck:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn draft_source_preview_is_session_bound_and_edits_round_trip() -> Result<(), String> {
+    let mut editor = Editor::default();
+    let before = editor.example();
+    let source = before.parts.iter().find(|p| p.label == "V1").unwrap();
+    let id = source.id.number();
+    editor.edit(Edit::Select { id: Some(id) })?;
+    let properties = editor.component_properties(id)?;
+    assert_eq!(properties.draft_source_unit, Some("V"));
+    let card = "DC 1 AC 0 PULSE(-2 4 1u 0 0 3u 10u)";
+    let token = &properties.session;
+    let preview = editor.preview_draft_source(token, card, "6u")?;
+    assert_eq!(preview.unit, "V");
+    assert!(
+        preview
+            .points
+            .windows(2)
+            .any(|p| p == [[1e-6, -2.0], [1e-6, 4.0]])
+    );
+    assert!(editor.preview_draft_source(token, card, "0").is_err());
+    assert_eq!(editor.snapshot().parts, before.parts);
+    let edited = editor.apply_component_properties(token, "V1".into(), card.into())?;
+    assert!(editor.preview_draft_source(token, card, "6u").is_err());
+    assert_eq!(editor.edit(Edit::Undo {})?.parts, before.parts);
+    assert_eq!(editor.edit(Edit::Redo {})?.parts, edited.parts);
+    let path = test_file("generator-card.tsm").map_err(|why| why.to_string())?;
+    editor.save(&path)?;
+    let mut reopened = Editor::default();
+    reopened.open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    let deck = tiara_circuit::spice_netlist::of(reopened.sheet.document(), "source");
+    assert!(deck.lines.iter().any(|line| line.ends_with(card)));
+    Ok(())
+}
+
+#[test]
 fn properties_applies_both_fields_as_one_undo_and_round_trips() -> Result<(), String> {
     let mut editor = Editor::default();
     let before = editor.example();

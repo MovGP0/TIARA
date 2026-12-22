@@ -374,6 +374,11 @@ export async function previewComponentSignal(session: string, bias: string, gene
 {
   return requireNative("preview_component_signal", { session, bias, generatorSignal });
 }
+/** Samples a draft source SPICE value for `duration` seconds; the native side validates every field. */
+export async function previewDraftSource(session: string, value: string, duration: string): Promise<GeneratorPreview>
+{
+  return requireNative("preview_draft_source", { session, value, duration });
+}
 export async function openPwlSignal(session: string): Promise<PwlSourceFile | null>
 {
   return requireNative("open_pwl_signal", { session });

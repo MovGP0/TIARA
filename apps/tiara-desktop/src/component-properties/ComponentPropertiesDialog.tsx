@@ -4,6 +4,8 @@ import { openPsgFile, savePsgFile } from "../bridge";
 import type { ComponentProperties, GeneratorSignal, PulseDraft, StorageStartup } from "../types";
 import { PulseSequence } from "./PulseSequence";
 import { SignalEditorDialog, signalShapes } from "./SignalEditorDialog";
+import { DraftSourceEditor } from "./DraftSourceEditor";
+import { draftSummary } from "./draftSource";
 
 interface Props
 {
@@ -26,6 +28,10 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
   const [choosingFile, setChoosingFile] = useState(false);
   const [editingSignal, setEditingSignal] = useState(false);
   const [error, setError] = useState("");
+  const [editingDraft, setEditingDraft] = useState(false);
+  // Draft (.tsm) V/I sources edit their SPICE value text; native .TSC
+  // generators keep their structured signal and never use this path.
+  const draftUnit = signal ? undefined : properties.draft_source_unit;
   const voltageStartup = properties.part.kind === "C" || properties.part.kind === "ChargedCapacitor";
   const valueLabel = startup ? (voltageStartup ? "Capacitance (F)" : "Inductance (H)")
     : properties.impedance_frequency_editable ? "Test frequency (Hz)"
@@ -107,7 +113,13 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
       {signal && <div className="dialog-field">Signal
         <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingSignal(true)}>{signalShapes[signal.kind].label}…</button>
       </div>}
+      {draftUnit && <div className="dialog-field">Signal
+        <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingDraft(true)}>{draftSummary(value)}…</button>
+      </div>}
     </Dialog>
+    {editingDraft && draftUnit && <DraftSourceEditor session={properties.session} value={value} unit={draftUnit}
+      helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setEditingDraft(false)}
+      onAccept={(edited) => { setValue(edited); setEditingDraft(false); setError(""); }} />}
     {editingSignal && signal && <SignalEditorDialog session={properties.session} bias={value} initial={signal}
       unit={properties.part.kind === "IG" ? "A" : "V"} helpAvailable={helpAvailable} onHelp={onHelp}
       onCancel={() => setEditingSignal(false)}

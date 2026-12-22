@@ -66,6 +66,8 @@ export interface ComponentProperties
   digital_pulse?: PulseDraft;
   digital_pulse_error?: string;
   impedance_frequency_editable?: boolean;
+  /** Present only for draft voltage/current sources whose value the native side can preview. */
+  draft_source_unit?: "V" | "A";
 }
 export interface Wire { id: number; from: Point; to: Point; kind: string }
 // Render-only projection. All coordinates and bounds are local grid squares;

@@ -1352,6 +1352,18 @@ fn component_properties(
 }
 
 #[tauri::command]
+pub fn preview_draft_source(
+    state: EditorState<'_>,
+    session: String,
+    value: String,
+    duration: String,
+) -> Result<tiara_simulation::generator_preview::GeneratorPreview, String> {
+    with_editor(&state, |editor| {
+        editor.preview_draft_source(&session, &value, &duration)
+    })
+}
+
+#[tauri::command]
 async fn preview_component_signal(
     app: tauri::AppHandle,
     session: String,
@@ -2941,6 +2953,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     poles_and_zeros,
     component_properties,
     preview_component_signal,
+    preview_draft_source,
     open_psg_file,
     save_psg_file,
     open_pwl_signal,

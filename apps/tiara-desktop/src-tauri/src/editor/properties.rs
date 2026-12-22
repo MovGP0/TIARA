@@ -35,6 +35,8 @@ pub struct ComponentProperties {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub generator_signal: Option<GeneratorSignal>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub draft_source_unit: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub storage_startup: Option<StorageStartup>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub storage_startup_can_disable: Option<bool>,
@@ -165,6 +167,7 @@ impl Editor {
                     self.native_file && tiara_circuit::schematic_file::is_impedance_meter_tag(tag)
                 })
                 .map(|_| !part.value.is_empty()),
+            draft_source_unit: self.draft_source_unit(&part),
             generator_signal: self
                 .native_file
                 .then(|| part.native_generator_signal())
@@ -279,6 +282,36 @@ impl Editor {
         let accepted = self.accept_sheet(candidate, false)?;
         self.properties = None;
         Ok(accepted)
+    }
+
+    fn draft_source_unit(&self, part: &Part) -> Option<&'static str> {
+        if self.native_file || part.registry.is_some() || part.catalogue.is_some() {
+            return None;
+        }
+        match part.kind.as_str() {
+            "V" | "VS" | "VG" => Some("V"),
+            "I" | "IS" | "IG" => Some("A"),
+            _ => None,
+        }
+    }
+
+    /// Preview a draft voltage or current card without accepting the edit.
+    ///
+    /// # Errors
+    /// Rejects stale sessions, incompatible components or invalid parameters.
+    pub fn preview_draft_source(
+        &self,
+        session: &str,
+        value: &str,
+        duration: &str,
+    ) -> Result<GeneratorPreview, String> {
+        let part = self.current_properties_part(session)?;
+        let unit = self
+            .draft_source_unit(part)
+            .ok_or("Select a draft voltage or current source.")?;
+        validate_component_field("value", value)?;
+        validate_component_field("duration", duration)?;
+        generator_preview::draft_source(unit, value, duration)
     }
 
     /// Samples a draft signal without applying any Properties changes.

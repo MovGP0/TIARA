@@ -24,6 +24,54 @@ fn sample(run: &Value, name: &str) -> Result<f64, String> {
 }
 
 #[test]
+fn ipc_draft_source_preview_uses_the_active_properties_session() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    let editor = workspace.active_mut();
+    let id = editor.sheet.part_called("V1").ok_or("Missing V1")?.number();
+    editor.edit(crate::Edit::Select { id: Some(id) })?;
+    let session = editor.component_properties(id)?.session;
+    let app = test::mock_builder()
+        .manage(Mutex::new(workspace))
+        .invoke_handler(tauri::generate_handler![
+            crate::desktop::preview_draft_source
+        ])
+        .build(test::mock_context(test::noop_assets()))
+        .map_err(|why| why.to_string())?;
+    let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default())
+        .build()
+        .map_err(|why| why.to_string())?;
+    let preview = |token: &str, value: &str| -> Result<Value, String> {
+        test::get_ipc_response(
+            &window,
+            InvokeRequest {
+                cmd: "preview_draft_source".into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
+                body: InvokeBody::Json(json!({"session": token, "value": value, "duration": "1m"})),
+                headers: tauri::http::HeaderMap::new(),
+                invoke_key: test::INVOKE_KEY.to_owned(),
+            },
+        )
+        .map_err(|why| why.to_string())?
+        .deserialize()
+        .map_err(|why| why.to_string())
+    };
+    let card = "DC 1 PULSE(-2 4 200u 0 0 2m)";
+    let result = preview(&session, card)?;
+    assert_eq!(result["unit"], "V");
+    let points = result["points"]
+        .as_array()
+        .ok_or("Missing preview points")?;
+    assert_eq!(points.first(), Some(&json!([0.0, -2.0])));
+    assert_eq!(points.last(), Some(&json!([0.001, 4.0])));
+    assert!(preview("stale", card).is_err());
+    assert!(preview(&session, "EXP(0 1 1 0 1 0)").is_err());
+    Ok(())
+}
+
+#[test]
 fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), String> {
     // The sample divider has two 1k resistors and a 10 V source.
     let mut workspace = Workspace::default();

@@ -13,6 +13,49 @@ fn close(value: f64, expected: f64, tolerance: f64) {
 }
 
 #[test]
+fn discontinuity_preserves_charge_and_restarts_at_the_last_accepted_time() -> Result<(), Error> {
+    let circuit = Circuit::new([
+        ("V", "in", "0", Voltage(0.0)),
+        ("R", "in", "out", Resistor(1.0)),
+        ("C", "out", "0", Capacitor(1.0)),
+    ])?;
+    let mut run = circuit.transient(Trapezoidal)?;
+    let first = run.step(1.0, &[("V", 4.0)])?.voltage("out")?;
+    close(first, 4.0 / 2.0, 1e-14);
+    run.restart();
+    assert!(run.step(1.0, &[]).is_err());
+    // Backward Euler for a half-second discharge, then trapezoidal for 1 s.
+    let second = run.step(1.5, &[])?.voltage("out")?;
+    close(second, first / 1.5, 1e-14);
+    close(run.step(2.5, &[])?.voltage("out")?, second / 3.0, 1e-14);
+    Ok(())
+}
+
+#[test]
+fn restored_history_matches_a_continuous_lc_run() -> Result<(), Error> {
+    let circuit = Circuit::new([
+        ("C", "out", "0", Capacitor(0.25)),
+        ("L", "out", "0", Inductor(2.0)),
+    ])?;
+    let mut run = circuit.transient_with_ic(Trapezoidal, &[("C", 1.0)])?;
+    let p = run.step(0.25, &[])?;
+    let v = p.voltage("out")?;
+    let mut resumed = circuit.resume_transient(
+        Trapezoidal,
+        0.25,
+        [("C", v, p.current("C")?), ("L", p.current("L")?, v)],
+    )?;
+    assert_eq!(resumed.step(0.5, &[])?, run.step(0.5, &[])?);
+    assert!(circuit.resume_transient(Trapezoidal, -1.0, []).is_err());
+    assert!(
+        circuit
+            .resume_transient(Trapezoidal, 0.5, [("L", 0.0, f64::NAN)])
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
 fn rc_step_converges_to_exponential_and_conserves_current() -> Result<(), Error> {
     let circuit = Circuit::new([
         ("V", "in", "0", Voltage(0.0)),

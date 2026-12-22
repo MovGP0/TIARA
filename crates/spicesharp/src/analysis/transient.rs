@@ -14,6 +14,7 @@ pub struct Transient<'c, 'a> {
     circuit: &'c Circuit<'a>,
     method: Integration,
     time: f64,
+    restart: bool,
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,
 }
@@ -29,6 +30,7 @@ impl<'a> Circuit<'a> {
             circuit: self,
             method,
             time: 0.0,
+            restart: true,
             memory: BTreeMap::new(),
         };
         simulation.remember(&initial)?;
@@ -45,8 +47,33 @@ impl<'a> Circuit<'a> {
         method: Integration,
         values: &[(&str, f64)],
     ) -> Result<Transient<'_, 'a>, Error> {
+        self.resume_transient(
+            method,
+            0.0,
+            values.iter().map(|&(name, value)| (name, value, 0.0)),
+        )
+    }
+
+    /// Restore an accepted point at an absolute time in seconds. Entries are
+    /// (name, voltage, current) for capacitors or (name, current, voltage)
+    /// for inductors. Unspecified storage starts at zero. At time zero the
+    /// first step always uses backward Euler. Call [`Transient::restart`] if
+    /// the circuit changed since the point was accepted.
+    ///
+    /// # Errors
+    /// Rejects negative or nonfinite times, duplicate or invalid storage
+    /// names, and nonfinite history values.
+    pub fn resume_transient<'s>(
+        &self,
+        method: Integration,
+        time: f64,
+        values: impl IntoIterator<Item = (&'s str, f64, f64)>,
+    ) -> Result<Transient<'_, 'a>, Error> {
+        if !time.is_finite() || time < 0.0 {
+            return Err(Error::InvalidValue("time".into()));
+        }
         let mut memory = BTreeMap::new();
-        for &(name, value) in values {
+        for (name, value, derivative) in values {
             let device = self
                 .devices
                 .iter()
@@ -57,17 +84,18 @@ impl<'a> Circuit<'a> {
                 Element::Inductor(l) => l * value,
                 _ => return Err(Error::InvalidValue(name.into())),
             };
-            if !quantity.is_finite() {
+            if !quantity.is_finite() || !derivative.is_finite() {
                 return Err(Error::InvalidValue(name.into()));
             }
-            if memory.insert(device.name, (quantity, 0.0)).is_some() {
+            if memory.insert(device.name, (quantity, derivative)).is_some() {
                 return Err(Error::Duplicate(name.into()));
             }
         }
         Ok(Transient {
             circuit: self,
             method,
-            time: 0.0,
+            time,
+            restart: time == 0.0,
             memory,
         })
     }
@@ -95,6 +123,12 @@ impl<'a> Transient<'_, 'a> {
         Ok(())
     }
 
+    /// Discard derivative history at a discontinuity. Stored charge, flux and
+    /// absolute time are preserved. The next accepted step uses backward Euler.
+    pub const fn restart(&mut self) {
+        self.restart = true;
+    }
+
     /// Advance to an absolute time in seconds. Overrides are instantaneous
     /// independent source values. Omitted sources use their DC values.
     ///
@@ -102,7 +136,7 @@ impl<'a> Transient<'_, 'a> {
     /// Rejects nonincreasing or nonfinite times, invalid source overrides
     /// and unsolvable steps. An unsuccessful step leaves history unchanged.
     pub fn step(&mut self, time: f64, overrides: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
-        let trap = self.time > 0.0 && self.method == Integration::Trapezoidal;
+        let trap = !self.restart && self.method == Integration::Trapezoidal;
         let slope = if trap { 2.0 } else { 1.0 } / (time - self.time);
         if !time.is_finite() || time <= self.time || !slope.is_finite() {
             return Err(Error::InvalidValue("time".into()));
@@ -134,6 +168,7 @@ impl<'a> Transient<'_, 'a> {
         let point = Circuit::real(solution);
         self.remember(&point)?;
         self.time = time;
+        self.restart = false;
         Ok(point)
     }
 }

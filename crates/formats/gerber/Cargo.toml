@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Gerber PCB artwork export adapter for TIARA"
+description = "Gerber PCB artwork import and export adapter for TIARA"
 publish = false
 
 [lints]
@@ -13,3 +13,5 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+tiara-artwork.workspace = true
+gerber_parser.workspace = true

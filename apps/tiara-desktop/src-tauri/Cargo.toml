@@ -15,6 +15,9 @@ custom-protocol = ["tauri?/custom-protocol"]
 
 [dependencies]
 tiara-circuit.workspace = true
+tiara-artwork.workspace = true
+tiara-format-gerber.workspace = true
+tiara-format-ports.workspace = true
 tiara-formats.workspace = true
 tiara-instrument-electronic-load.workspace = true
 tiara-instrument-impedance-meter.workspace = true

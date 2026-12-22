@@ -11,6 +11,7 @@ use tauri::{Emitter, Manager, State};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tiara_circuit::schematic_document::PasteLabels;
 mod analysis_mode;
+mod gerber;
 pub mod instruments;
 mod interactive;
 mod netlist_clipboard;
@@ -2954,6 +2955,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     component_properties,
     preview_component_signal,
     preview_draft_source,
+    gerber::open_gerber_layers,
     open_psg_file,
     save_psg_file,
     open_pwl_signal,

@@ -85,6 +85,8 @@ import type { FinderChoice, FinderInfo } from "./find-component/types";
 import { PageSetupDialog } from "./page-setup/PageSetupDialog";
 import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
+import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
+import type { GerberLayer } from "./gerber/types";
 import type { PrintPreviewInfo } from "./print-preview/types";
 import { SpiceExportDialog } from "./spice-export/SpiceExportDialog";
 import { DrawingPreferencesDialog } from "./drawing-preferences/DrawingPreferencesDialog";
@@ -254,6 +256,19 @@ export function Workbench()
   const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
   const [pageSetupVisible, setPageSetupVisible] = useState(false);
   const [printPreview, setPrintPreview] = useState<PrintPreviewInfo | null>(null);
+  const [gerberLayers, setGerberLayers] = useState<GerberLayer[] | null>(null);
+  const [gerberOpening, setGerberOpening] = useState(false);
+  async function openGerber()
+  {
+    setError(""); setGerberOpening(true);
+    try
+    {
+      const layers = await bridge.openGerberLayers();
+      if (layers) { setGerberLayers(layers); }
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { setGerberOpening(false); }
+  }
   const [spiceExport, setSpiceExport] = useState<SpiceExportInfo | null>(null);
   const [automaticPrint, setAutomaticPrint] = useState(false);
   const [equationActivation, setEquationActivation] = useState(0);
@@ -1871,6 +1886,7 @@ export function Workbench()
             <button title="Rotate (Space)" aria-label="Rotate clockwise" disabled={!transformable} onClick={() => edit({ type: "rotate" })}><Icon name="rotate" /></button>
             <span className="toolbar-spacer" />
             <button title="Open circuit" aria-label="Open circuit" disabled={!available} onClick={() => { setTool("select"); void perform(() => fileAction(bridge.openDocument)); }}><Icon name="open" /></button>
+            <button title="Open Gerber (read-only artwork viewer)" aria-label="Open Gerber" disabled={!available || gerberOpening} onClick={() => { void openGerber(); }}><GerberIcon /></button>
             <button title="Save circuit (Ctrl+S)" aria-label="Save circuit" disabled={!available} onClick={() => { void perform(bridge.saveDocument); }}><Icon name="save" /></button>
             <span className="separator" />
             <button className="run-button" title="DC operating point (Ctrl+Alt+D)" disabled={!canRunDc} onClick={() => { void runAnalysis({ type: "operatingPoint" }); }}><Icon name="run" /><span>Run DC</span></button>
@@ -2060,6 +2076,7 @@ export function Workbench()
     {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
+    {gerberLayers && <GerberViewer layers={gerberLayers} onClose={() => { setGerberLayers(null); schematic.current?.focus(); }} />}
     {spiceExport && <SpiceExportDialog key={spiceExport.session} initial={spiceExport} onClose={() => { setSpiceExport(null); schematic.current?.focus(); }} />}
     {drawingPreferences && <DrawingPreferencesDialog key={drawingPreferences.session} initial={drawingPreferences} onClose={() => { setDrawingPreferences(null); schematic.current?.focus(); }} />}
     {editorOptions && <EditorOptionsDialog initial={editorOptions} helpAvailable={analysis.helpAvailable} onClose={() => { setEditorOptions(null); schematic.current?.focus(); }} />}

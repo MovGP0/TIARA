@@ -24,6 +24,7 @@ members = [
   "crates/tiara-instrument-xy-recorder",
   "crates/tiara-formats",
   "crates/tiara-format-ports",
+  "crates/tiara-artwork",
   "crates/formats/*",
   "crates/tiara-runtime",
   "apps/tiara-desktop/src-tauri",
@@ -47,6 +48,9 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+gerber_parser = "=0.5.0"
+tiara-artwork = { path = "crates/tiara-artwork" }
+tiara-format-gerber = { path = "crates/formats/gerber" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
 tiara-format-hex-text = { path = "crates/formats/hex-text" }
 spicesharp = { path = "crates/spicesharp" }

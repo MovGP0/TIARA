@@ -14,7 +14,7 @@ pub use tiara_circuit::pulse_level::PulseLevel;
 mod schematic;
 mod stimulus;
 pub(crate) use schematic::LAST_TICK;
-pub use schematic::{Lane, TimingResult, analyze, picoseconds, step_sequence};
+pub use schematic::{Lane, TimingResult, analyze, analyze_with_inputs, picoseconds, step_sequence};
 use stimulus::Driver;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

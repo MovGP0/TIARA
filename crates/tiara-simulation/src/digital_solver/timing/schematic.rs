@@ -245,11 +245,42 @@ pub fn analyze(
     end_seconds: f64,
     ideal: bool,
 ) -> Result<TimingResult, String> {
+    analyze_with_inputs(document, class_of, end_seconds, ideal, &Waveforms::new())
+}
+
+/// Run a bounded acquisition with virtual pattern-generator inputs.
+///
+/// On each selected pulse input the first supplied edge takes over from the
+/// schematic stimulus. The schematic itself is unchanged. The generator and
+/// analyzer share the exact same picosecond event times, including the end tick.
+///
+/// # Errors
+/// In addition to [`analyze`] failures, rejects unordered or empty
+/// overrides, edges beyond the acquisition window, shared drivers and
+/// changes to nets outside [`TimingResult::inputs`].
+pub fn analyze_with_inputs(
+    document: &Document,
+    class_of: &impl Fn(&str) -> Option<String>,
+    end_seconds: f64,
+    ideal: bool,
+    changes: &Waveforms,
+) -> Result<TimingResult, String> {
     let end_ps = picoseconds(end_seconds)?;
     if end_ps == 0 {
         return Err("Digital end time must be at least one picosecond".into());
     }
-    run(document, class_of, end_ps, ideal, &Waveforms::new(), None)
+    let mut budget = super::MAX_TRANSITIONS;
+    for (net, edges) in changes {
+        budget = budget
+            .checked_sub(edges.len())
+            .ok_or("Too many digital pattern transitions")?;
+        if edges.iter().any(|edge| edge.at_ps > end_ps) {
+            return Err(format!(
+                "N{net} has a pattern transition after the acquisition window"
+            ));
+        }
+    }
+    run(document, class_of, end_ps, ideal, changes, None)
 }
 
 /// Simulate a page of digital steps from the specified tick (inclusive).
@@ -615,6 +646,72 @@ mod tests {
                     .contains("time")
             );
         }
+    }
+
+    #[test]
+    fn pattern_capture_rejects_late_or_unknown_inputs() {
+        let doc = Document::default();
+        for (tick, message) in [
+            (1001, "after the acquisition window"),
+            (1000, "not a digital pulse input"),
+        ] {
+            let changes = Waveforms::from([(
+                71,
+                vec![Transition {
+                    at_ps: tick,
+                    level: super::super::High,
+                }],
+            )]);
+            let error = analyze_with_inputs(&doc, &|_| None, 1e-9, true, &changes).unwrap_err();
+            assert!(error.contains("N71") && error.contains(message), "{error}");
+        }
+    }
+
+    #[test]
+    fn pattern_capture_drives_the_installed_half_adder_without_editing_it() {
+        use super::super::{High, Low, X, Z};
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let mut library = SymbolLibrary::at(Some(home.into()));
+        let path = Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC");
+        let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
+        let original = analyze(&doc, &|_| None, 1e-6, true).unwrap();
+        let [a, b, sum, carry] = original.lanes.as_slice() else {
+            panic!("Expected a half adder")
+        };
+        let edge = |at_ps, level| Transition { at_ps, level };
+        let inputs = Waveforms::from([
+            (
+                a.net,
+                vec![
+                    edge(0, Low),
+                    edge(100_000, High),
+                    edge(700_000, Z),
+                    edge(1_000_000, X),
+                ],
+            ),
+            (b.net, vec![edge(0, Low), edge(300_000, High)]),
+        ]);
+        let actual = analyze_with_inputs(&doc, &|_| None, 1e-6, true, &inputs).unwrap();
+        assert_eq!(actual.nets[&a.net], inputs[&a.net]);
+        assert_eq!(actual.nets[&b.net], inputs[&b.net]);
+        assert_eq!(
+            actual.nets[&sum.net][..3],
+            [edge(0, Low), edge(100_000, High), edge(300_000, Low)]
+        );
+        assert_eq!(
+            actual.nets[&carry.net][..2],
+            [edge(0, Low), edge(300_000, High)]
+        );
+        let delayed = analyze_with_inputs(&doc, &|_| None, 1e-6, false, &inputs).unwrap();
+        assert_eq!(delayed.nets[&carry.net][1], edge(327_000, High));
+        let invalid = Waveforms::from([(sum.net, vec![edge(0, Low)])]);
+        assert!(analyze_with_inputs(&doc, &|_| None, 1e-6, true, &invalid).is_err());
+        assert_eq!(
+            analyze(&doc, &|_| None, 1e-6, true).unwrap().nets,
+            original.nets
+        );
     }
 
     #[test]

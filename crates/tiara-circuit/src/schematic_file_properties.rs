@@ -1,0 +1,275 @@
+//! Shared native component property layout from `FUN_01cf7770` and `FUN_01cf5c20`.
+
+use std::mem::size_of;
+use std::ops::Range;
+
+use super::{Error, latin1, read_u16, read_u32};
+use crate::global_parameters::Bindings;
+
+pub(super) const EXPRESSION_VERSION: u16 = 0x43;
+// Cached zero followed by a one-byte counted expression containing only NUL.
+pub(super) const EMPTY_EXPRESSION_FIELD: [u8; 11] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0];
+
+pub(super) fn scalar_offset(version: u16, header: &[u8]) -> Option<usize> {
+    let (remaining, _) = property_header(version, header)?;
+    Some(header.len() - remaining.len())
+}
+
+/// The byte loaded into component field 0xAC is set by the native Deactivate action.
+pub(super) fn inactive(version: u16, header: &[u8]) -> bool {
+    version >= 0x47 && property_header(version, header).is_some_and(|(_, inactive)| inactive)
+}
+
+fn property_header(version: u16, mut remaining: &[u8]) -> Option<(&[u8], bool)> {
+    remaining = remaining.get(if version < 0x36 { 3 } else { 6 }..)?;
+    if version >= 0x34 {
+        remaining = after_short_string(remaining)?;
+    }
+    remaining = after_short_string(remaining)?;
+    if version >= 0x35 {
+        remaining = remaining.get(1..)?;
+    }
+
+    // Five fixed flag/index bytes and either eleven legacy entries or a
+    // counted list of two-byte entries.
+    remaining = remaining.get(5..)?;
+    remaining = if version < 0x2a {
+        remaining.get(22..)?
+    } else {
+        after_counted_entries(remaining, 2)?
+    };
+    if version >= 0x24 {
+        remaining = after_name_index_table(remaining)?;
+        if version >= 0x35 {
+            remaining = remaining.get(1..)?;
+        }
+    }
+    if version >= 0x25 {
+        remaining = remaining.get(4..)?;
+    }
+    if version >= 0x34 {
+        remaining = after_name_index_table(remaining.get(1..)?)?;
+    }
+    if version >= 0x27 {
+        remaining = remaining.get(21..)?;
+    }
+    if version >= 0x28 {
+        remaining = after_short_string(remaining)?;
+    }
+    if version >= 0x2b {
+        remaining = remaining.get(4..)?;
+    }
+    if version >= 0x2c {
+        remaining = after_counted_entries(remaining, 24)?;
+    }
+    if version >= 0x40 {
+        remaining = after_short_string(remaining)?;
+    }
+    if version >= 0x46 {
+        remaining = remaining.get(1..)?;
+    }
+    let inactive = if version >= 0x47 {
+        let (&inactive, tail) = remaining.split_first()?;
+        // FUN_01cf76f0 reads the length in UTF-16 code units.
+        let length = usize::try_from(read_u32(tail, 0)?).ok()?;
+        remaining = tail.get(4..)?.get(length.checked_mul(2)?..)?;
+        inactive != 0
+    } else {
+        false
+    };
+    Some((remaining.get(usize::from(version >= 0x35)..)?, inactive))
+}
+
+fn after_short_string(data: &[u8]) -> Option<&[u8]> {
+    let (length, rest) = data.split_first()?;
+    let (text, rest) = rest.split_at_checked(usize::from(*length))?;
+    text.strip_suffix(&[0])?;
+    Some(rest)
+}
+
+fn after_counted_entries(data: &[u8], entry_size: usize) -> Option<&[u8]> {
+    let count = usize::try_from(super::read_i16(data, 0)?).ok()?;
+    data.get(2..)?.get(count.checked_mul(entry_size)?..)
+}
+
+fn after_name_index_table(data: &[u8]) -> Option<&[u8]> {
+    let count = usize::try_from(read_u32(data, 0)?).ok()?;
+    let mut remaining = data.get(4..)?;
+    for _ in 0..count {
+        remaining = after_short_string(remaining)?.get(4..)?;
+    }
+    Some(remaining)
+}
+
+pub(super) struct NominalValue<'a> {
+    pub(super) number: f64,
+    expression: Option<&'a [u8]>,
+}
+
+impl<'a> NominalValue<'a> {
+    /// `FUN_01cf5c20` at 0x01CF5C20 reads the little-endian binary64
+    /// property, then its counted ANSI expression beginning at 0x43.
+    pub(super) fn read(version: u16, data: &'a [u8]) -> Option<Self> {
+        Self::read_scalar(version, data, false).map(|(value, _, _)| value)
+    }
+
+    pub(super) fn read_scalar(
+        version: u16,
+        data: &'a [u8],
+        has_option: bool,
+    ) -> Option<(Self, Option<u8>, &'a [u8])> {
+        let (number, suffix) = data.split_at_checked(size_of::<f64>())?;
+        let number = f64::from_le_bytes(number.try_into().ok()?);
+        let (option, suffix) = if has_option {
+            let (option, tail) = suffix.split_first()?;
+            (Some(*option), tail)
+        } else {
+            (None, suffix)
+        };
+        let (expression, tail) = if version >= EXPRESSION_VERSION {
+            let length = usize::from(read_u16(suffix, 0)?);
+            let (text, tail) = suffix.get(2..)?.split_at_checked(length)?;
+            if !text.is_empty() {
+                text.strip_suffix(&[0])?;
+            }
+            (Some(text), tail)
+        } else {
+            (None, suffix)
+        };
+        Some((Self { number, expression }, option, tail))
+    }
+
+    pub(super) fn display_text(&self) -> String {
+        self.expression
+            .and_then(|text| text.strip_suffix(&[0]))
+            .filter(|text| !text.is_empty())
+            .map_or_else(|| self.number.to_string(), latin1)
+    }
+
+    pub(super) const fn has_explicit_empty_expression(&self) -> bool {
+        matches!(self.expression, Some([0]))
+    }
+
+    fn span(&self, start: usize) -> Range<usize> {
+        let end = start + size_of::<f64>() + self.expression.map_or(0, |text| 2 + text.len());
+        start..end
+    }
+}
+
+/// The cached number paired with the original editable text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SavedScalar {
+    number: [u8; 8],
+    text: String,
+}
+
+impl SavedScalar {
+    pub(super) fn from_property(property: &NominalValue<'_>) -> Self {
+        Self {
+            number: property.number.to_le_bytes(),
+            text: property.display_text(),
+        }
+    }
+
+    pub(super) fn from_saved_parts(number: [u8; 8], expression: &[u8]) -> Self {
+        Self {
+            number,
+            text: latin1(expression),
+        }
+    }
+
+    pub(super) fn editable_text(&self) -> String {
+        if self.text.is_empty() {
+            f64::from_le_bytes(self.number).to_string()
+        } else {
+            self.text.clone()
+        }
+    }
+
+    pub(super) fn resolve(&self, bindings: &Bindings) -> Result<f64, String> {
+        if self.text.is_empty() {
+            let number = f64::from_le_bytes(self.number);
+            if number.is_finite() {
+                Ok(number)
+            } else {
+                Err("its saved value must be finite".into())
+            }
+        } else {
+            self.value_with(&self.text, bindings)
+        }
+    }
+
+    pub(super) fn value(&self, current_text: &str) -> Result<f64, &'static str> {
+        let entered = numeric_value(current_text)
+            .ok_or("its nominal value needs a supported numeric expression")?;
+        let number = if current_text == self.text {
+            f64::from_le_bytes(self.number)
+        } else {
+            entered
+        };
+        if number.is_finite() {
+            Ok(number)
+        } else {
+            Err("its nominal value must be finite")
+        }
+    }
+
+    pub(super) fn value_with(
+        &self,
+        current_text: &str,
+        bindings: &Bindings,
+    ) -> Result<f64, String> {
+        if numeric_value(current_text).is_some() {
+            return self.value(current_text).map_err(str::to_owned);
+        }
+        bindings.evaluate(current_text)
+    }
+}
+
+pub(super) fn numeric_value(value: &str) -> Option<f64> {
+    tiara_formats::numeric_format::parse_engineering_number(value)
+        .ok()
+        .filter(|number| number.is_finite())
+}
+
+pub(super) fn clear_expression(version: u16, data: &mut Vec<u8>, at: usize) -> Result<(), Error> {
+    let original = NominalValue::read(version, &data[at..]).ok_or(Error::NativeWriteUnsupported)?;
+    if original.expression.is_none() {
+        return Err(Error::NativeWriteUnsupported);
+    }
+    data.splice(original.span(at), EMPTY_EXPRESSION_FIELD);
+    Ok(())
+}
+
+pub(super) fn replace(
+    version: u16,
+    data: &mut Vec<u8>,
+    at: usize,
+    value: &str,
+    evaluate: impl FnOnce(&str) -> Result<f64, String>,
+) -> Result<(), Error> {
+    let original = NominalValue::read(version, &data[at..]).ok_or(Error::NativeWriteUnsupported)?;
+    if value.contains(['\0', '\r', '\n']) {
+        return Err(Error::NativePassiveValueUnsupported);
+    }
+    let number = match numeric_value(value) {
+        Some(number) => number,
+        None if original.expression.is_some() => {
+            evaluate(value).map_err(Error::NativeValueExpression)?
+        }
+        None => return Err(Error::NativePassiveValueUnsupported),
+    };
+    if original.expression.is_none() && value != number.to_string() {
+        return Err(Error::NativePassiveDecimalRequired);
+    }
+    let mut replacement = number.to_le_bytes().to_vec();
+    if original.expression.is_some() {
+        let length = u16::try_from(value.len().saturating_add(1))
+            .map_err(|_| Error::NativePassiveValueUnsupported)?;
+        replacement.extend(length.to_le_bytes());
+        replacement.extend(value.bytes());
+        replacement.push(0);
+    }
+    data.splice(original.span(at), replacement);
+    Ok(())
+}

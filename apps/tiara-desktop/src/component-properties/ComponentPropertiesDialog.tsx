@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { Dialog } from "../shared/Dialog";
+import { openPsgFile, savePsgFile } from "../bridge";
+import type { ComponentProperties, GeneratorSignal, PulseDraft, StorageStartup } from "../types";
+import { PulseSequence } from "./PulseSequence";
+import { SignalEditorDialog, signalShapes } from "./SignalEditorDialog";
+
+interface Props
+{
+  properties: ComponentProperties; busy: boolean; helpAvailable: boolean;
+  onSubmit: (label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft) => Promise<string | null>;
+  onCancel: () => void; onHelp: () => void;
+}
+
+export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onSubmit, onCancel, onHelp }: Props)
+{
+  const [label, setLabel] = useState(properties.part.label);
+  const [value, setValue] = useState(properties.part.value);
+  const [signal, setSignal] = useState(properties.generator_signal);
+  const [startup, setStartup] = useState(properties.storage_startup);
+  const original = properties.digital_pulse;
+  const [pulse, setPulse] = useState(original?.rows);
+  const [repeat, setRepeat] = useState(!!original?.repeatFrom);
+  const [rowText, setRowText] = useState(String(original?.repeatFrom || 1));
+  const [pulseFile, setPulseFile] = useState("");
+  const [choosingFile, setChoosingFile] = useState(false);
+  const [editingSignal, setEditingSignal] = useState(false);
+  const [error, setError] = useState("");
+  const voltageStartup = properties.part.kind === "C" || properties.part.kind === "ChargedCapacitor";
+  const valueLabel = startup ? (voltageStartup ? "Capacitance (F)" : "Inductance (H)")
+    : properties.impedance_frequency_editable ? "Test frequency (Hz)"
+    : signal ? "DC level" : properties.part.kind === "D" ? "Model"
+    : properties.part.kind === "Nodeset1" ? "Voltage (V)" : "Value";
+  const initial = properties.generator_signal;
+  const changedSignal = signal && initial && (signal.kind !== initial.kind
+    || signal.values.length !== initial.values.length
+    || signal.values.some((text, index) => text !== initial.values[index])) ? signal : undefined;
+  const changedStartup = startup && (startup.enabled !== properties.storage_startup?.enabled
+    || startup.value !== properties.storage_startup?.value) ? startup : undefined;
+  // PsgForm Repeat (FUN_013f8f20). Initialize from the draft without firing
+  // the change handler. Disabling writes zero while retaining the typed row.
+  const repeatFrom = repeat ? Number(rowText) : 0;
+  function toggleRepeat(enabled: boolean)
+  {
+    setRepeat(enabled);
+    setError("");
+  }
+
+  async function submit()
+  {
+    if (pulse && repeat && (!/^\d+$/.test(rowText) || !Number.isSafeInteger(repeatFrom)
+      || repeatFrom < 1 || repeatFrom >= pulse.length))
+    {
+      setError("Repeat from row must be a whole row number before the last row.");
+      return;
+    }
+    const changedPulse = pulse && original && (repeatFrom !== original.repeatFrom || pulse.length !== original.rows.length
+      || pulse.some((row, i) => row.time !== original.rows[i].time || row.level !== original.rows[i].level))
+      ? { rows: pulse, repeatFrom } : undefined;
+    const why = await onSubmit(label, value, changedSignal, changedStartup, changedPulse);
+    if (why) { setError(why); }
+  }
+
+  async function choosePulseFile(action: "load" | "save")
+  {
+    if (!pulse || choosingFile || busy) { return; }
+    setChoosingFile(true);
+    try
+    {
+      if (action === "load")
+      {
+        const loaded = await openPsgFile(properties.session);
+        if (!loaded) { return; }
+        setPulse(loaded.rows);
+        setPulseFile(loaded.name);
+      }
+      else
+      {
+        const saved = await savePsgFile(properties.session, pulse);
+        if (!saved) { return; }
+        setPulseFile(saved);
+      }
+      setError("");
+    }
+    catch (why) { setError(String(why)); }
+    finally { setChoosingFile(false); }
+  }
+
+  return <>
+    <Dialog title={`Properties of ${properties.part.kind}`} busy={busy || choosingFile} error={error} onCancel={onCancel} onHelp={onHelp} helpAvailable={helpAvailable}
+      onSubmit={() => void submit()}>
+      <label className="dialog-field">Label<input value={label} maxLength={256} onChange={(event) => { setLabel(event.target.value); setError(""); }} /></label>
+      {pulse ? <PulseSequence rows={pulse} fileName={pulseFile} onFile={(action) => void choosePulseFile(action)}
+        repeat={repeat} rowText={rowText} onRepeat={toggleRepeat} onRowText={(text) => { setRowText(text); setError(""); }}
+        onChange={(rows) => { setPulse(rows); setError(""); }} />
+        : properties.digital_pulse_error ? <p role="status">Pulse sequence unavailable ({properties.digital_pulse_error}). You can still edit the label.</p>
+        : properties.impedance_frequency_editable === false ? <p role="status">Test frequency unavailable for this meter format. You can still edit the label.</p>
+        : <label className="dialog-field">{valueLabel}<input value={value} maxLength={256} onChange={(event) => { setValue(event.target.value); setError(""); }} /></label>}
+      {startup && <>
+        {properties.storage_startup_can_disable !== false &&
+          <label><input type="checkbox" checked={startup.enabled}
+            onChange={(event) => { setStartup({ ...startup, enabled: event.target.checked }); setError(""); }} /> Use saved initial condition</label>}
+        <label className="dialog-field">{voltageStartup ? "Initial voltage (V)" : "Initial current (A)"}
+          <input value={startup.value} maxLength={256} disabled={!startup.enabled}
+            onChange={(event) => { setStartup({ ...startup, value: event.target.value }); setError(""); }} /></label>
+      </>}
+      {signal && <div className="dialog-field">Signal
+        <button className="signal-property" type="button" aria-label="Edit signal" onClick={() => setEditingSignal(true)}>{signalShapes[signal.kind].label}…</button>
+      </div>}
+    </Dialog>
+    {editingSignal && signal && <SignalEditorDialog session={properties.session} bias={value} initial={signal}
+      unit={properties.part.kind === "IG" ? "A" : "V"} helpAvailable={helpAvailable} onHelp={onHelp}
+      onCancel={() => setEditingSignal(false)}
+      onAccept={(edited) => { setSignal(edited); setEditingSignal(false); setError(""); }} />}
+  </>;
+}

@@ -1,0 +1,20 @@
+[package]
+name = "tiara-circuit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Circuit documents, native circuit files, connectivity and symbol libraries"
+
+[dependencies]
+flate2.workspace = true
+glob.workspace = true
+roxmltree.workspace = true
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+tiara-formats.workspace = true
+tiara-text.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,1035 @@
+use crate::global_parameters::Bindings;
+use crate::schematic_document::{Part, Point, Rotation};
+use crate::schematic_file::properties::NominalValue;
+use crate::schematic_file::{
+    GeneratorSignal, GeneratorSignalKind, GeneratorWaveform, NativeLinearModel, checked,
+    component_label, encode_container, sources,
+};
+
+use super::{Error, Path, Sheet, decode, decode_container};
+
+const DIVIDER: &str = "Python/nodal-solver-res-series.TSC";
+const POWER: &str = "POWER.TSC";
+
+fn example(relative: &str) -> Vec<u8> {
+    std::fs::read(
+        Path::new(env!("TIARA_EXAMPLES"))
+            .to_path_buf()
+            .join(relative),
+    )
+    .unwrap()
+}
+
+#[test]
+fn v16_noise_fixture_keeps_original_rms_bandwidth_and_smoothing_on_save() {
+    let bytes = example("Noise analysis/Color noise.TSC");
+    let document = decode(&bytes).unwrap();
+    let signals: Vec<_> = document
+        .parts()
+        .iter()
+        .filter_map(Part::native_generator_signal)
+        .filter(|signal| signal.kind == GeneratorSignalKind::Noise)
+        .collect();
+    assert_eq!(signals.len(), 1);
+    assert_eq!(signals[0].values, ["0", "1", "10", "5000"]);
+    assert_eq!(checked::encode(&document).unwrap().0, bytes);
+}
+
+#[test]
+fn v16_oscillator_noise_envelopes_remain_aligned_before_the_extended_setting() {
+    let bytes = example("Noise analysis/Relaxation Oscillator Noise.TSC");
+    let container = decode_container(&bytes).unwrap();
+    let mut generators = 0;
+    for record in container
+        .records
+        .iter()
+        .filter(|record| record.tag == 0x0210)
+    {
+        generators += 1;
+        let (_, after_label) = component_label(record.version, &record.data).unwrap();
+        let body = &record.data[after_label..];
+        let range = sources::editable_signal_range(record.tag, record.version, body).unwrap();
+        let expected = [11, 0, 1]
+            .into_iter()
+            .chain(8.628e-7_f64.to_le_bytes())
+            .chain(1e9_f64.to_le_bytes())
+            .collect::<Vec<_>>();
+        assert_eq!(&body[range], expected);
+    }
+    assert_eq!(generators, 2);
+    assert_eq!(checked::encode(&decode(&bytes).unwrap()).unwrap().0, bytes);
+}
+
+#[test]
+fn native_generator_cards_decode_dc_fields_without_evaluating_the_signal() {
+    for (name, label, expected, direction) in [
+        ("Interpreter/EULER.TSC", "U", 0.0, Rotation::Quarter),
+        ("IDIVIDE.TSC", "Ig, ", 0.03, Rotation::Quarter),
+        (
+            "Bipolar Transistor Characteristics Nested.TSC",
+            "IB",
+            100e-6,
+            Rotation::ThreeQuarters,
+        ),
+        ("Interpreter/TIMEDIAG.TSC", "U", 0.0, Rotation::None),
+    ] {
+        let bytes = example(name);
+        let document = decode(&bytes).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.label == label)
+            .unwrap();
+        let NativeLinearModel::Generator(model) =
+            part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+        else {
+            panic!("expected a generator model for {name}");
+        };
+        assert_eq!(part.rotation, direction, "{name}");
+        assert!((model.value(&part.value).unwrap() - expected).abs() < 1e-14);
+        assert_eq!(model.resistance(), None);
+        assert_eq!(checked::encode(&document).unwrap().0, bytes);
+    }
+}
+
+#[test]
+fn euler_reads_a_native_unit_step_and_keeps_bad_signal_values_separate_from_dc() {
+    let bytes = example("Interpreter/EULER.TSC");
+    let container = decode_container(&bytes).unwrap();
+    let record = container
+        .records
+        .iter()
+        .find(|record| record.tag == 0x0211)
+        .unwrap();
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    let body = &record.data[after_label..];
+    let at = body.len() - generator_tail(&bytes).len() + 2;
+    let model = sources::read_model(record.tag, record.version, body).unwrap();
+    let GeneratorWaveform::UnitStep { amplitude, shift } =
+        model.waveform(&Bindings::default()).unwrap()
+    else {
+        panic!("expected EULER's unit step");
+    };
+    assert!((amplitude - 1.0).abs() < f64::EPSILON);
+    assert!(shift.abs() < f64::EPSILON);
+    for (field, name) in [(0, "amplitude"), (1, "time shift")] {
+        let mut changed = body.to_vec();
+        let start = at + field * 8;
+        changed[start..start + 8].copy_from_slice(&f64::NAN.to_le_bytes());
+        let model = sources::read_model(record.tag, record.version, &changed).unwrap();
+        assert!(
+            model
+                .waveform(&Bindings::default())
+                .unwrap_err()
+                .contains(name)
+        );
+        assert!(model.value("0").unwrap().abs() < f64::EPSILON);
+    }
+}
+
+#[test]
+fn original_native_pulse_records_decode_voltage_and_current_parameters() {
+    for (name, label, amplitude, width) in [
+        ("FOUREX1.TSC", "", 1.0, 1e-9),
+        ("RL Integrator.TSC", "Source:1", 1.0, 10e-6),
+        ("Global parameters/RC_LINE.tsc", "Vin", 0.0, 0.0),
+        (
+            "Texas Instruments/Misc/Laser Energy Meter.TSC",
+            "Is",
+            0.01,
+            1e-8,
+        ),
+        (
+            "Texas Instruments/Misc/Laser Energy Meter.TSC",
+            "Vsw2",
+            -4.0,
+            10e-6,
+        ),
+    ] {
+        let bytes = example(name);
+        let document = decode(&bytes).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.label == label && matches!(part.kind.as_str(), "VG" | "IG"))
+            .unwrap();
+        let NativeLinearModel::Generator(model) =
+            part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+        else {
+            panic!("expected a generator in {name}");
+        };
+        let GeneratorWaveform::Pulse {
+            amplitude: actual,
+            width: seconds,
+        } = model.waveform(&Bindings::default()).unwrap()
+        else {
+            panic!("expected a pulse in {name}");
+        };
+        assert!((actual - amplitude).abs() < 1e-14, "{name}");
+        assert!((seconds - width).abs() < 1e-15, "{name}");
+        assert_eq!(checked::encode(&document).unwrap().0, bytes);
+    }
+}
+
+#[test]
+fn pulse_reports_invalid_saved_parameters_and_keeps_dc_readable() {
+    let bytes = example("RL Integrator.TSC");
+    let container = decode_container(&bytes).unwrap();
+    let record = container
+        .records
+        .iter()
+        .find(|record| record.tag == 0x0211)
+        .unwrap();
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    let body = &record.data[after_label..];
+    let values = body.len() - generator_tail(&bytes).len() + 2;
+    for (offset, field) in [(0, "pulse amplitude"), (8, "pulse width")] {
+        let mut bad = body.to_vec();
+        bad[values + offset..values + offset + 8].copy_from_slice(&f64::NAN.to_le_bytes());
+        let model = sources::read_model(record.tag, record.version, &bad).unwrap();
+        assert!(
+            model
+                .waveform(&Bindings::default())
+                .unwrap_err()
+                .contains(field)
+        );
+        assert!(model.value("0").unwrap().abs() < f64::EPSILON);
+    }
+    let mut negative = body.to_vec();
+    negative[values + 8..values + 16].copy_from_slice(&(-2e-6_f64).to_le_bytes());
+    let model = sources::read_model(record.tag, record.version, &negative).unwrap();
+    let GeneratorWaveform::Pulse { width, .. } = model.waveform(&Bindings::default()).unwrap()
+    else {
+        panic!("expected pulse");
+    };
+    assert!((width - 2e-6).abs() < 1e-15);
+
+    let mut symbolic = body.to_vec();
+    let first_expression = values + 16;
+    let width_expression = first_expression
+        + 2
+        + usize::from(u16::from_le_bytes(
+            body[first_expression..first_expression + 2]
+                .try_into()
+                .unwrap(),
+        ));
+    assert_ne!(&body[width_expression..width_expression + 2], &[0, 0]);
+    symbolic[width_expression + 2] = b'x';
+    let model = sources::read_model(record.tag, record.version, &symbolic).unwrap();
+    assert!(
+        model
+            .waveform(&Bindings::default())
+            .unwrap_err()
+            .contains("pulse width")
+    );
+}
+
+#[test]
+fn smps_tutorial_general_waveforms_keep_their_saved_values_and_dc_bias() {
+    let folder = "Texas Instruments/SMPS/QS Manual Circuits";
+    for (name, label, dc, a1, intervals, shift) in [
+        (
+            "Input Step Transient TPS61000.TSC",
+            "VG1",
+            1.2,
+            -0.4,
+            [10e-9, 1e-3, 10e-9, 10e-9, 2e-3, 10e-9],
+            0.5e-3,
+        ),
+        (
+            "Load Step Transient TPS61000.TSC",
+            "ILoad",
+            5e-3,
+            45e-3,
+            [1e-6, 1e-3, 1e-6, 1e-6, 5e-3, 1e-6],
+            1e-3,
+        ),
+    ] {
+        let bytes = example(&format!("{folder}/{name}"));
+        let document = decode(&bytes).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.label == label)
+            .unwrap();
+        let NativeLinearModel::Generator(model) =
+            part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+        else {
+            panic!("expected a generator in {name}");
+        };
+        let GeneratorWaveform::Trapezoidal {
+            amplitudes,
+            intervals: durations,
+            shift: delay,
+        } = model.waveform(&Bindings::default()).unwrap()
+        else {
+            panic!("expected the General waveform in {name}");
+        };
+        assert!(
+            (model.value(&part.value).unwrap() - dc).abs() < 1e-15,
+            "{name}"
+        );
+        for (actual, expected) in amplitudes.into_iter().zip([a1, 0.0]) {
+            assert!((actual - expected).abs() < 1e-15, "{name}");
+        }
+        for (actual, expected) in durations.into_iter().zip(intervals) {
+            assert!((actual - expected).abs() < 1e-15, "{name}");
+        }
+        assert!((delay - shift).abs() < 1e-15, "{name}");
+        assert_eq!(checked::encode(&document).unwrap().0, bytes);
+    }
+}
+
+#[test]
+fn general_waveform_reports_the_exact_saved_field_and_preserves_dc() {
+    let bytes = example("HDL/Verilog-A/Language Examples/transition.TSC");
+    let container = decode_container(&bytes).unwrap();
+    let record = container
+        .records
+        .iter()
+        .find(|record| record.tag == 0x0211)
+        .unwrap();
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    let body = &record.data[after_label..];
+    let values = body.len() - generator_tail(&bytes).len() + 2;
+    for (parameter, field) in [
+        (1, "amplitude #2"),
+        (6, "time interval #5"),
+        (8, "time shift"),
+    ] {
+        let mut bad = body.to_vec();
+        let at = values + parameter * 8;
+        bad[at..at + 8].copy_from_slice(&f64::NAN.to_le_bytes());
+        let model = sources::read_model(record.tag, record.version, &bad).unwrap();
+        assert!(
+            model
+                .waveform(&Bindings::default())
+                .unwrap_err()
+                .contains(field)
+        );
+        assert!(model.value("0").unwrap().abs() < f64::EPSILON);
+    }
+}
+
+#[test]
+fn native_passive_body_pose_controls_pins_and_preserves_caption_direction() {
+    let bytes = example("Python/RC filter p.TSC");
+    let imported = decode(&bytes).unwrap();
+    let capacitor = imported
+        .parts()
+        .iter()
+        .find(|part| part.label == "C1")
+        .unwrap();
+    assert_eq!(capacitor.rotation, Rotation::ThreeQuarters);
+    assert!(!capacitor.mirrored);
+    assert_eq!(checked::encode(&imported).unwrap().0, bytes);
+
+    if let Some(home) = std::env::var_os("TIARA_TINA_HOME") {
+        let mut symbols = crate::symbol_library::SymbolLibrary::at(Some(home.into()));
+        let document =
+            crate::schematic_file::decode_with_symbols(&bytes, Some(&mut symbols)).unwrap();
+        let capacitor = document
+            .parts()
+            .iter()
+            .find(|part| part.label == "C1")
+            .unwrap();
+        assert_eq!(
+            capacitor.pin_places(),
+            vec![("1", Point::new(21, 34)), ("2", Point::new(21, 29))]
+        );
+    }
+
+    let id = capacitor.id;
+    let mut sheet = Sheet::holding(imported);
+    sheet.select(id, false);
+    sheet.rotate_selection(true);
+    sheet.mirror_selection();
+    let saved = checked::encode(sheet.document()).unwrap().0;
+    let container = decode_container(&saved).unwrap();
+    let record = container
+        .records
+        .iter()
+        .find(|record| record.tag == 0x020b)
+        .unwrap();
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    assert_eq!(record.data[8], 0, "caption orientation");
+    assert_eq!(&record.data[after_label..after_label + 2], &[0, 1]);
+    let reopened = decode(&saved).unwrap();
+    let capacitor = reopened
+        .parts()
+        .iter()
+        .find(|part| part.label == "C1")
+        .unwrap();
+    assert_eq!(capacitor.rotation, Rotation::None);
+    assert!(capacitor.mirrored);
+}
+
+#[test]
+fn tiara_created_passive_keeps_the_legacy_outer_pose() {
+    let mut sheet = Sheet::default();
+    let capacitor = sheet.place("C", Point::new(10, 10));
+    sheet.select(capacitor, false);
+    sheet.rotate_selection(true);
+    sheet.mirror_selection();
+    let saved = checked::encode(sheet.document()).unwrap().0;
+    let reopened = decode(&saved).unwrap();
+    assert_eq!(reopened.parts()[0].rotation, Rotation::Quarter);
+    assert!(reopened.parts()[0].mirrored);
+}
+
+#[test]
+fn native_sinusoid_reads_legacy_and_expression_records_and_names_bad_values() {
+    for (name, label, expected, cosine_basis) in [
+        ("ACTFILT.TSC", "U1(IN)", [0.5_f64, 1000.0, -90.0], false),
+        ("Python/RC filter p.TSC", "Vin", [1.0, 200.0, -90.0], false),
+        ("Interpreter/TIMEDIAG.TSC", "U", [5.0, 1000.0, 0.0], true),
+        ("RC.TSC", "VG1", [1.0, 50.0, 0.0], true),
+    ] {
+        let bytes = example(name);
+        let document = decode(&bytes).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.label == label)
+            .unwrap();
+        let NativeLinearModel::Generator(model) =
+            part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+        else {
+            panic!("expected a generator in {name}");
+        };
+        let GeneratorWaveform::Sinusoidal {
+            amplitude,
+            frequency,
+            phase,
+            cosine,
+        } = model.waveform(&Bindings::default()).unwrap()
+        else {
+            panic!("expected a sinusoid in {name}");
+        };
+        assert_eq!(
+            [amplitude, frequency, phase].map(f64::to_bits),
+            expected.map(f64::to_bits)
+        );
+        assert_eq!(cosine, cosine_basis, "{name}");
+        assert_eq!(checked::encode(&document).unwrap().0, bytes);
+
+        let container = decode_container(&bytes).unwrap();
+        let record = container
+            .records
+            .iter()
+            .find(|record| record.tag == 0x0211)
+            .unwrap();
+        let (_, after_label) = component_label(record.version, &record.data).unwrap();
+        let body = &record.data[after_label..];
+        let values =
+            body.len() - generator_tail(&bytes).len() + 1 + usize::from(record.version >= 0x35);
+        for (index, field) in ["amplitude", "frequency", "phase"].into_iter().enumerate() {
+            let mut bad = body.to_vec();
+            let at = values + 8 * index;
+            bad[at..at + 8].copy_from_slice(&f64::NAN.to_le_bytes());
+            let model = sources::read_model(record.tag, record.version, &bad).unwrap();
+            assert!(
+                model
+                    .waveform(&Bindings::default())
+                    .unwrap_err()
+                    .contains(field),
+                "{name}"
+            );
+            assert_eq!(model.value("0").unwrap().to_bits(), 0.0_f64.to_bits());
+        }
+
+        for (saved, wanted) in [(0.0_f64, 1.0_f64), (-60.0, 60.0)] {
+            let mut changed = body.to_vec();
+            changed[values + 8..values + 16].copy_from_slice(&saved.to_le_bytes());
+            let changed = sources::read_model(record.tag, record.version, &changed).unwrap();
+            let GeneratorWaveform::Sinusoidal { frequency, .. } =
+                changed.waveform(&Bindings::default()).unwrap()
+            else {
+                panic!("expected a normalized frequency in {name}");
+            };
+            assert_eq!(frequency.to_bits(), wanted.to_bits());
+        }
+    }
+}
+
+#[test]
+fn native_triangle_reads_amplitude_and_frequency_independently_of_dc_bias() {
+    let bytes = example("Hysteresis Gate.tsc");
+    let document = decode(&bytes).unwrap();
+    let generator = document
+        .parts()
+        .iter()
+        .find(|part| part.label == "IN")
+        .unwrap();
+    let NativeLinearModel::Generator(model) = generator
+        .native_linear_model
+        .as_ref()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+    else {
+        panic!("expected a generator");
+    };
+    let GeneratorWaveform::Triangle {
+        amplitude,
+        frequency,
+    } = model.waveform(&Bindings::default()).unwrap()
+    else {
+        panic!("expected a triangle waveform");
+    };
+    let bias = model.value(&generator.value).unwrap();
+    assert_eq!(
+        [bias, amplitude, frequency].map(f64::to_bits),
+        [2.0_f64, 2.0, 50.0].map(f64::to_bits)
+    );
+    assert_eq!(checked::encode(&document).unwrap().0, bytes);
+
+    let container = decode_container(&bytes).unwrap();
+    let record = container
+        .records
+        .iter()
+        .find(|record| record.tag == 0x0211)
+        .unwrap();
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    let body = &record.data[after_label..];
+    let values = body.len() - generator_tail(&bytes).len() + 2;
+    for (index, field) in ["amplitude", "frequency"].into_iter().enumerate() {
+        let mut bad = body.to_vec();
+        let at = values + 8 * index;
+        bad[at..at + 8].copy_from_slice(&f64::NAN.to_le_bytes());
+        let model = sources::read_model(record.tag, record.version, &bad).unwrap();
+        assert!(
+            model
+                .waveform(&Bindings::default())
+                .unwrap_err()
+                .contains(field)
+        );
+        assert_eq!(
+            model.value(&generator.value).unwrap().to_bits(),
+            bias.to_bits()
+        );
+    }
+}
+
+#[test]
+fn native_square_wave_reads_bipolar_amplitude_frequency_and_edge() {
+    for (name, label, expected) in [
+        ("FOUREX2.TSC", "", [0.0_f64, 1.0, 1000.0, 0.0]),
+        (
+            "MEAS/Analog/05 - BJT oscillator/Phase shift network.TSC",
+            "VG",
+            [2.5, 2.5, 10.0, 0.001],
+        ),
+    ] {
+        let bytes = example(name);
+        let document = decode(&bytes).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.kind == "VG" && part.label == label)
+            .unwrap();
+        let NativeLinearModel::Generator(model) =
+            part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+        else {
+            panic!("expected a generator in {name}");
+        };
+        let GeneratorWaveform::Square {
+            amplitude,
+            frequency,
+            edge,
+        } = model.waveform(&Bindings::default()).unwrap()
+        else {
+            panic!("expected a square wave in {name}");
+        };
+        let dc = model.value(&part.value).unwrap();
+        assert_eq!(
+            [dc, amplitude, frequency, edge].map(f64::to_bits),
+            expected.map(f64::to_bits)
+        );
+        assert_eq!(checked::encode(&document).unwrap().0, bytes);
+
+        let container = decode_container(&bytes).unwrap();
+        let record = container
+            .records
+            .iter()
+            .find(|record| record.tag == 0x0211)
+            .unwrap();
+        let (_, after_label) = component_label(record.version, &record.data).unwrap();
+        let body = &record.data[after_label..];
+        let values = body.len() - generator_tail(&bytes).len() + 2;
+        for (index, field) in ["amplitude", "frequency", "rise/fall time"]
+            .into_iter()
+            .enumerate()
+        {
+            let mut bad = body.to_vec();
+            let at = values + 8 * index;
+            bad[at..at + 8].copy_from_slice(&f64::NAN.to_le_bytes());
+            let model = sources::read_model(record.tag, record.version, &bad).unwrap();
+            assert!(
+                model
+                    .waveform(&Bindings::default())
+                    .unwrap_err()
+                    .contains(field),
+                "{name}"
+            );
+            assert_eq!(model.value(&part.value).unwrap().to_bits(), dc.to_bits());
+        }
+        let mut changed = body.to_vec();
+        changed[values + 8..values + 16].copy_from_slice(&0.0_f64.to_le_bytes());
+        changed[values + 16..values + 24].copy_from_slice(&(-0.25_f64).to_le_bytes());
+        let model = sources::read_model(record.tag, record.version, &changed).unwrap();
+        let GeneratorWaveform::Square {
+            frequency, edge, ..
+        } = model.waveform(&Bindings::default()).unwrap()
+        else {
+            panic!("expected a normalized square wave in {name}");
+        };
+        assert_eq!(
+            [frequency, edge].map(f64::to_bits),
+            [1.0_f64, 0.25].map(f64::to_bits)
+        );
+    }
+}
+
+#[test]
+fn native_generator_signal_envelopes_keep_following_dc_fields_aligned() {
+    for (name, label, expected) in [
+        ("FOUREX1.TSC", "", None),
+        ("555_MON.TSC", "Trigger", None),
+        ("ACTFILT.TSC", "U1(IN)", None),
+        ("DIO INV VCC.TSC", "VG1", Some(100.0)),
+        ("Form Factor.TSC", "Triangle", None),
+        ("ACPOWER.TSC", "1V,1kHz", None),
+        ("Periodic waveform.TSC", "Vg", None),
+        (
+            "User Excitations/Triangle Signal Generator with PWL.TSC",
+            "VG1",
+            None,
+        ),
+        (
+            "WAV file examples/Bass Treble Tone Control.TSC",
+            "Vin",
+            None,
+        ),
+        ("Noise Filtering in Diagram Wndow.TSC", "VG2", None),
+    ] {
+        let document = decode(&example(name)).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.kind == "VG" && part.label == label)
+            .unwrap();
+        let native_model = part
+            .native_linear_model
+            .as_ref()
+            .unwrap()
+            .as_ref()
+            .unwrap_or_else(|error| panic!("{name} / {label}: {error}"));
+        let NativeLinearModel::Generator(model) = native_model else {
+            panic!("expected a generator model for {name}");
+        };
+        assert_eq!(model.resistance(), expected, "{name}");
+    }
+}
+
+#[test]
+fn native_pwl_generator_reads_scaled_table_without_changing_the_container() {
+    let bytes = example("User Excitations/Real time signal smoothing.TSC");
+    let document = decode(&bytes).unwrap();
+    let part = document
+        .parts()
+        .iter()
+        .find(|part| part.label == "VG1:1")
+        .unwrap();
+    let Some(Ok(NativeLinearModel::Generator(model))) = &part.native_linear_model else {
+        panic!("missing PWL generator");
+    };
+    let GeneratorWaveform::PiecewiseLinear(pwl) = model.waveform(&Bindings::default()).unwrap()
+    else {
+        panic!("expected embedded PWL");
+    };
+    let knots = pwl.program(None).unwrap().knots(0.01).unwrap();
+    assert_eq!(knots.repeat_at, None);
+    let points = knots.points;
+    assert_eq!(points.len(), 3990);
+    for (point, expected) in points
+        .iter()
+        .zip([(0.0, 0.366), (500e-9, 0.171), (1e-6, 0.244)])
+    {
+        assert!((point.0 - expected.0).abs() < 1e-15);
+        assert!((point.1 - expected.1).abs() < 1e-12);
+    }
+    assert!(
+        points
+            .windows(2)
+            .any(|pair| pair[0].0.to_bits() == pair[1].0.to_bits())
+    );
+    assert_eq!(checked::encode(&document).unwrap().0, bytes);
+}
+
+#[test]
+fn native_generator_invalid_signal_and_fault_are_reported_separately() {
+    let container = decode_container(&example("Interpreter/EULER.TSC")).unwrap();
+    let record = container
+        .records
+        .iter()
+        .find(|record| record.tag == 0x0211)
+        .unwrap();
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    let body = &record.data[after_label..];
+    let signal_at = body.len() - generator_tail(&example("Interpreter/EULER.TSC")).len() + 1;
+
+    for (at, value, reason) in [
+        (signal_at, 0xff, "waveform code is unsupported"),
+        (
+            body.len() - 3,
+            1,
+            "extended generator setting is unsupported",
+        ),
+        (body.len() - 1, 1, "component fault state is unsupported"),
+    ] {
+        let mut changed = body.to_vec();
+        changed[at] = value;
+        let error = sources::read_model(record.tag, record.version, &changed).unwrap_err();
+        assert!(error.contains(reason), "{error}");
+    }
+    let error = sources::read_model(record.tag, record.version, &body[..=signal_at]).unwrap_err();
+    assert!(error.contains("signal payload is incomplete"), "{error}");
+}
+
+#[test]
+fn editing_native_generator_bias_preserves_the_signal_and_resistance_bytes() {
+    let bytes = example("Interpreter/EULER.TSC");
+    let mut sheet = Sheet::holding(decode(&bytes).unwrap());
+    let id = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|part| part.kind == "VG")
+        .unwrap()
+        .id;
+    sheet.set_value(id, "-2.5e-1");
+    let (saved, _) = checked::encode(sheet.document()).unwrap();
+    let original_tail = generator_tail(&bytes);
+    let changed_tail = generator_tail(&saved);
+    assert_eq!(changed_tail, original_tail);
+    let reopened = decode(&saved).unwrap();
+    let part = reopened
+        .parts()
+        .iter()
+        .find(|part| part.kind == "VG")
+        .unwrap();
+    assert_eq!(part.value, "-2.5e-1");
+}
+
+fn generator_tail(bytes: &[u8]) -> Vec<u8> {
+    let container = decode_container(bytes).unwrap();
+    let record = container
+        .records
+        .iter()
+        .find(|record| record.tag == 0x0211)
+        .unwrap();
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    let body = &record.data[after_label..];
+    let bias_at = sources::nominal_offset(record.tag, record.version, body).unwrap();
+    let (_, _, tail) = NominalValue::read_scalar(record.version, &body[bias_at..], false).unwrap();
+    tail.to_vec()
+}
+
+#[test]
+fn native_generator_signal_writes_all_modes_in_legacy_and_modern_cards() {
+    use GeneratorSignalKind::{Cosine, Pulse, Sine, Square, Trapezoidal, Triangle, UnitStep};
+
+    let amplitude = "1.2345678901234567";
+    let cases: [(GeneratorSignalKind, &[&str]); 7] = [
+        (Pulse, &[amplitude, "0.001"]),
+        (UnitStep, &[amplitude, "-0.001"]),
+        (
+            Trapezoidal,
+            &[
+                amplitude, "2", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7",
+            ],
+        ),
+        (Sine, &[amplitude, "500", "-45"]),
+        (Square, &[amplitude, "50", "0.001"]),
+        (Triangle, &[amplitude, "50"]),
+        (Cosine, &[amplitude, "55", "45"]),
+    ];
+    for (name, tag, label, modern) in [
+        ("IDIVIDE.TSC", 0x0210, "Ig, ", Some(false)),
+        ("Python/RC filter p.TSC", 0x0211, "Vin", Some(true)),
+        ("DIO INV VCC.TSC", 0x0211, "VG1", None),
+    ] {
+        let bytes = example(name);
+        let document = decode(&bytes).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.label == label)
+            .unwrap();
+        let id = part.id;
+        let bias = part.value.clone();
+        let initial = part.native_generator_signal().unwrap();
+        let original_records = decode_container(&bytes).unwrap().records;
+        let (index, record) = original_records
+            .iter()
+            .enumerate()
+            .find(|(_, record)| {
+                record.tag == tag
+                    && component_label(record.version, &record.data).unwrap().0 == label
+            })
+            .unwrap();
+        if let Some(modern) = modern {
+            assert_eq!(record.version >= 0x43, modern, "{name}");
+        }
+        let mut sheet = Sheet::holding(document);
+        assert!(
+            sheet
+                .set_properties_with_signal(id, label.into(), bias.clone(), Some(&initial))
+                .unwrap()
+        );
+        assert!(!sheet.can_undo());
+        assert_eq!(checked::encode(sheet.document()).unwrap().0, bytes);
+
+        for (kind, fields) in cases {
+            let signal = GeneratorSignal {
+                kind,
+                values: fields.iter().copied().map(str::to_owned).collect(),
+            };
+            assert!(
+                sheet
+                    .set_properties_with_signal(id, label.into(), bias.clone(), Some(&signal))
+                    .unwrap()
+            );
+            let (encoded, _) = checked::encode(sheet.document()).unwrap();
+            let reopened = decode(&encoded).unwrap();
+            let part = reopened
+                .parts()
+                .iter()
+                .find(|part| part.label == label)
+                .unwrap();
+            assert_eq!(part.native_generator_signal(), Some(signal), "{name}");
+            assert_eq!(part.value, bias, "{name}");
+            let records = decode_container(&encoded).unwrap().records;
+            assert_signal_record_edit(record, &records[index], amplitude.parse().unwrap());
+            if name == "DIO INV VCC.TSC" {
+                let Some(Ok(NativeLinearModel::Generator(model))) = &part.native_linear_model
+                else {
+                    panic!("expected voltage generator model");
+                };
+                assert_eq!(
+                    model.resistance().map(f64::to_bits),
+                    Some(100.0_f64.to_bits()),
+                );
+            }
+            sheet.undo();
+            assert_eq!(checked::encode(sheet.document()).unwrap().0, bytes);
+            sheet.redo();
+            assert_eq!(checked::encode(sheet.document()).unwrap().0, encoded);
+            sheet.undo();
+        }
+    }
+}
+
+fn assert_signal_record_edit(
+    original: &super::NativeRecord,
+    changed: &super::NativeRecord,
+    amplitude: f64,
+) {
+    let before = generator_record_signal_range(original);
+    let after = generator_record_signal_range(changed);
+    assert_eq!(after.start, before.start);
+    assert_eq!(&changed.data[..after.start], &original.data[..before.start]);
+    assert_eq!(&changed.data[after.end..], &original.data[before.end..]);
+    assert_eq!(
+        &changed.data[after.start + 1..after.start + 9],
+        &amplitude.to_le_bytes()
+    );
+}
+
+fn generator_record_signal_range(record: &super::NativeRecord) -> std::ops::Range<usize> {
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    let range =
+        sources::editable_signal_range(record.tag, record.version, &record.data[after_label..])
+            .unwrap();
+    after_label + range.start..after_label + range.end
+}
+
+#[test]
+fn shipped_dc_sources_read_their_binary_value_and_body_direction() {
+    for (name, kind, value, rotation) in [
+        ("Interpreter/LINSYS.TSC", "VS", "5", Rotation::Half),
+        (DIVIDER, "VS", "10", Rotation::Quarter),
+        (POWER, "IS", "2", Rotation::ThreeQuarters),
+    ] {
+        let document = decode(&example(name)).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.kind == kind)
+            .unwrap();
+        assert_eq!(part.rotation, rotation, "{name}");
+        assert_eq!(part.value, value, "{name}");
+        let NativeLinearModel::DcSource(model) =
+            part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+        else {
+            panic!("expected a DC model for {name}");
+        };
+        assert_eq!(
+            model.value(value).unwrap().to_bits(),
+            value.parse::<f64>().unwrap().to_bits()
+        );
+        assert_eq!(model.value("0").unwrap().to_bits(), 0.0_f64.to_bits());
+        assert!(model.value("Gain").is_err());
+        assert!(model.resistance().is_none());
+    }
+}
+
+#[test]
+fn native_dc_source_without_installed_pins_reports_missing_polarity() {
+    let document = decode(&example(DIVIDER)).unwrap();
+    let deck = crate::spice_netlist::of(&document, "DC source without pins");
+    assert!(
+        deck.wanting
+            .iter()
+            .any(|reason| reason.starts_with("VS1:") && reason.contains("polarity"))
+    );
+    assert!(deck.lines.iter().all(|line| !line.starts_with("VS1 ")));
+}
+
+#[test]
+fn native_disabled_sources_and_passives_are_refused_by_component_name() {
+    let bytes = example("VDIVIDE.TSC");
+    let active = decode(&bytes).unwrap();
+    assert!(
+        active
+            .parts()
+            .iter()
+            .filter_map(|part| part.native_linear_model.as_ref())
+            .all(Result::is_ok)
+    );
+
+    let mut container = decode_container(&bytes).unwrap();
+    for (tag, activation_at) in [(0x020f, 100), (0x020a, 104)] {
+        let record = container
+            .records
+            .iter_mut()
+            .find(|record| record.tag == tag)
+            .unwrap();
+        assert_eq!(record.version, 0x47);
+        let (_, label_end) = component_label(record.version, &record.data).unwrap();
+        let at = label_end + activation_at;
+        // The activation flag precedes the empty UTF-16 metadata field.
+        assert_eq!(&record.data[at..at + 6], &[0, 0, 0, 0, 0, 1]);
+        record.data[at] = 1;
+    }
+
+    let inactive = decode(&encode_container(&container).unwrap()).unwrap();
+    let deck = crate::spice_netlist::of(&inactive, "Deactivated components");
+    for name in ["Vs", "R2"] {
+        assert!(deck.wanting.contains(&format!(
+            "{name}: its saved component activation is disabled"
+        )));
+    }
+}
+
+#[test]
+fn native_dc_value_and_pose_save_in_their_own_fields() {
+    let bytes = example(DIVIDER);
+    let original = decode_container(&bytes).unwrap();
+    let before = original
+        .records
+        .iter()
+        .find(|record| record.tag == 0x020f)
+        .unwrap();
+    let mut sheet = Sheet::holding(decode(&bytes).unwrap());
+    let source = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|part| part.kind == "VS")
+        .unwrap()
+        .id;
+    sheet.select(source, false);
+    sheet.move_selection(2, -3);
+    sheet.rotate_selection(true);
+    sheet.mirror_selection();
+    sheet.set_value(source, "-2.25");
+    let (encoded, _) = checked::encode(sheet.document()).unwrap();
+    let saved = decode_container(&encoded).unwrap();
+    let after = saved
+        .records
+        .iter()
+        .find(|record| record.tag == 0x020f)
+        .unwrap();
+    let (_, label_end) = component_label(before.version, &before.data).unwrap();
+    assert_eq!(before.data[8], 3);
+    assert_eq!(after.data[8], before.data[8]);
+    assert_eq!(&before.data[label_end..label_end + 2], &[3, 0]);
+    assert_eq!(&after.data[label_end..label_end + 2], &[2, 1]);
+    let value_at = label_end + 97;
+    assert_eq!(
+        &before.data[value_at..value_at + 8],
+        &10.0_f64.to_le_bytes()
+    );
+    assert_eq!(
+        &after.data[value_at..value_at + 8],
+        &(-2.25_f64).to_le_bytes()
+    );
+    assert_eq!(&after.data[value_at + 8..value_at + 16], b"\x06\0-2.25\0");
+    assert_eq!(&before.data[value_at + 13..], &after.data[value_at + 16..]);
+
+    let reopened = decode(&encoded).unwrap();
+    let part = reopened
+        .parts()
+        .iter()
+        .find(|part| part.kind == "VS")
+        .unwrap();
+    assert_eq!(part.at, Point::new(12, 12));
+    assert_eq!(part.rotation, Rotation::Half);
+    assert!(part.mirrored);
+    assert_eq!(part.value, "-2.25");
+
+    sheet.set_value(source, "MyDcGain");
+    assert!(
+        matches!(crate::schematic_file::validate_write(&sheet), Err(Error::NativeValueExpression(reason)) if reason.contains("MyDcGain"))
+    );
+}
+
+#[test]
+fn native_internal_resistance_and_fault_are_recognized_from_separate_fields() {
+    let voltage = decode_container(&example(DIVIDER)).unwrap();
+    let voltage = voltage
+        .records
+        .iter()
+        .find(|record| record.tag == 0x020f)
+        .unwrap();
+    let (_, after_label) = component_label(voltage.version, &voltage.data).unwrap();
+    let data = &voltage.data[after_label..];
+    let mut changed = data.to_vec();
+    let resistance_at = 97 + 8 + 5 + 1;
+    changed[resistance_at..resistance_at + 8].copy_from_slice(&1.0_f64.to_le_bytes());
+    changed[resistance_at + 10] = b'1';
+    let model = sources::read_model(voltage.tag, voltage.version, &changed).unwrap();
+    assert_eq!(model.resistance(), Some(1.0));
+    *changed.last_mut().unwrap() = 1;
+    assert!(
+        sources::read_model(voltage.tag, voltage.version, &changed)
+            .unwrap_err()
+            .contains("fault state")
+    );
+
+    let current = decode_container(&example(POWER)).unwrap();
+    let current = current
+        .records
+        .iter()
+        .find(|record| record.tag == 0x020e)
+        .unwrap();
+    let (_, after_label) = component_label(current.version, &current.data).unwrap();
+    let mut changed = current.data[after_label..].to_vec();
+    let resistance_at = 98 + 8 + 1;
+    changed[resistance_at..resistance_at + 8].copy_from_slice(&20.0_f64.to_le_bytes());
+    changed[resistance_at + 8] = 0;
+    let model = sources::read_model(current.tag, current.version, &changed).unwrap();
+    assert_eq!(model.resistance(), Some(20.0));
+}

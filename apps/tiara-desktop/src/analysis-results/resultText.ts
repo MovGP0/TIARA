@@ -1,0 +1,43 @@
+import type { EquationText, TextFormat } from "../formatted-text/types";
+import type { AxisFont } from "./axes";
+
+export type ResultTextPoint = readonly [number, number];
+
+export interface ResultTextDraft
+{
+  body: string;
+  format: TextFormat;
+  font: AxisFont;
+  background: string | null;
+  border: boolean;
+}
+
+export interface ResultTextContent extends ResultTextDraft { content: EquationText }
+export interface ResultTextAnnotation extends ResultTextContent
+{
+  row?: number;
+  anchor?: number;
+  id: number;
+  position: ResultTextPoint;
+}
+
+export const initialResultText: ResultTextDraft = {
+  body: "", format: "Plain", background: null, border: false,
+  font: { family: "Arial", sizePoints: 10, bold: false, italic: false, underline: false, strikeout: false, color: null },
+};
+
+export interface ResultTextTools
+{
+  pending?: ResultTextContent;
+  place: (point: ResultTextPoint, row?: number) => void;
+  edit: (annotation: ResultTextAnnotation) => void;
+  move: (id: number, point: ResultTextPoint) => void;
+  remove: (id: number) => void;
+  open?: () => void;
+}
+
+export interface DiagramText
+{
+  annotations: readonly ResultTextAnnotation[];
+  tools?: ResultTextTools;
+}

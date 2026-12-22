@@ -1,0 +1,1420 @@
+import { expect, test } from "@playwright/test";
+import { mockTauri } from "./fixtures/tauri";
+import type { Locator, Page } from "@playwright/test";
+import { emptySnapshot } from "../src/types";
+import type { AnalysisRun } from "../src/analysis";
+import type { ArchiveLayout } from "../src/analysis-results/resultPlot";
+
+test.beforeEach(async ({ page }) =>
+{
+  await mockTauri(page, (empty) =>
+  {
+    const snapshot = { ...empty, documentId: "result-document", interactiveOwner: "result-owner" };
+    const fixture = new URLSearchParams(location.search).get("resultFixture");
+    const point = fixture === "point"; const ac = fixture === "ac"; const audio = fixture === "audio";
+    let generation = 1; const defaults = { curveWidth: 0, vectorStyle: 0 };
+    let result = { id: "owned-result-1", curveWidth: 0, title: point ? "DC operating point" : ac ? "AC Transfer Characteristic" : "DC Transfer Characteristic", domain: point ? "point" : ac ? "frequency" : "sweep",
+      engine: "Built-in solver", summary: "Owned result fixture", table: point ? { columns: Array.from({ length: 10 }, (_, index) => `V(${index + 1})`), rows: [[10, 5, 1, 2, 3, 4, 6, 7, 8, 9]] }
+        : ac ? { columns: ["frequency", "V(out)", "P(out)"], rows: [[10, 2, -170], [100, 0, 0], [1000, 1, 170]] }
+          : { columns: ["V1", "V(out)", "I(out)"], rows: fixture === "mixed" ? [[0, 1, 0.01], [1, -1, 0.02], [2, 10, 0.04], [3, 100, 0.08], [4, 0, 0.16]] : [[0, 1, 0.01], [1, 2, 0.02], [2, 4, 0.04], [3, 8, 0.08], [4, 16, 0.16]] },
+      ...(fixture === "indexed" || fixture === "families" ? {
+        ...(fixture === "indexed" ? { curveGroups: [[1, 3], [0, 2]] } : {}),
+        outputGroups: [[1, 3], [0, 2]],
+        table: { columns: fixture === "families" ? ["V1", "Z [I1=1]", "A [I1=1]", "Z [I1=2]", "A [I1=2]"]
+          : ["V1", "High::2 [I1=1]", "Low::1 [I1=1]", "High::2 [I1=2]", "Low::1 [I1=2]"],
+          rows: [[0, 100, 1, 200, 2], [1, 200, 2, 400, 4], [2, 300, 3, 600, 6]] },
+      } : {}),
+      ...(fixture === "diagrams" ? { plots: ["Gain", "Phase"].map(title => ({
+        title, xLabel: "Hz", yLabel: title, logarithmic: true,
+        curves: ["A", "B"].map((name, i) => ({ name, points: [[10, i], [100, i + 1]] })),
+      })) } : {}),
+      ...(audio ? { title: "Transient Analysis", domain: "time", sampleRevision: "speaker-samples",
+        table: { columns: ["time", "V(out)", "SP1", "SP2"], rows: [[0.25, 1, 0, 0], [1, 2, 0.5, 0.2], [3, 0, 0.1, -0.5], [5, -1, 0, 0]] },
+        speakerAudio: { sampleRate: 44100, curves: [{ column: 2, channel: "left" }, { column: 3, channel: "right" }] },
+      } : {}), ...(ac ? { plots: [
+        { title: "Nyquist", xLabel: "Real [V]", yLabel: "Imaginary [V]", logarithmic: false, curves: [{ name: "V(out)", points: [[-2, 0], null, [-1, 1]] }] },
+        { title: "Phase", xLabel: "Frequency [Hz]", yLabel: "Phase [deg]", logarithmic: true, curves: [{ name: "V(out)", points: [[10, -170], null, [1000, 170]] }] },
+      ] } : {}) };
+    const stored: { name: string; run: typeof result & Pick<AnalysisRun, "archive"> }[] = [{ name: result.title, run: structuredClone(result) }]; let active: string | null = result.id;
+    const status = () => ({ sources: [], canRepeat: true, result: stored.find((page) => page.run.id === active)?.run ?? null, pages: stored.map((page) => ({ id: page.run.id, name: page.name, title: page.run.title, summary: page.run.summary })), helpAvailable: true });
+    const calls: { command: string; args: unknown }[] = [];
+    Object.assign(window, { isTauri: true, __calls: calls, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      calls.push({ command, args });
+      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+      if (command === "analysis_status") { return structuredClone(status()); }
+      if (command === "export_result_wav")
+      {
+        const cancel = (window as unknown as { __cancelWavExport?: boolean }).__cancelWavExport;
+        if (cancel) { return null; }
+        const selected = args.selectedColumns as number[] | undefined;
+        if (!audio || (selected && !selected.some((column) => column === 2 || column === 3)))
+        {
+          throw new Error(selected ? "The selected curves have no speaker audio." : "The first curve group has no speaker audio.");
+        }
+        return "tcurve.wav";
+      }
+      if (command === "analysis_result_wav")
+      {
+        const playback = window as unknown as { __deferWav?: boolean; __failWav?: boolean };
+        if (playback.__failWav) { throw new Error("Owned result audio refused"); }
+        if (playback.__deferWav) { await new Promise<void>((resolve) => Object.assign(window, { __finishWav: resolve })); }
+        const size = 44100 * 5 * 4;
+        const bytes = new ArrayBuffer(44 + size);
+        const header = new DataView(bytes);
+        for (const [at, text] of [[0, "RIFF"], [8, "WAVE"], [12, "fmt "], [36, "data"]] as const)
+        {
+          for (let i = 0; i < text.length; i++) { header.setUint8(at + i, text.charCodeAt(i)); }
+        }
+        for (const [at, value] of [[4, size + 36], [16, 16], [24, 44100], [28, 44100 * 4], [40, size]]) { header.setUint32(at, value, true); }
+        for (const [at, value] of [[20, 1], [22, 2], [32, 4], [34, 16]]) { header.setUint16(at, value, true); }
+        return bytes;
+      }
+      if (command === "open_result_archive")
+      {
+        const choice = (window as unknown as { __archiveChoice?: string }).__archiveChoice;
+        if (choice === "invalid") { throw new Error("Malformed diagram archive"); }
+        if (choice !== "fixture" && choice !== "speaker" && choice !== "rows") { return null; }
+        const buildPage = (title: string, plots: AnalysisRun["plots"]) => ({
+          ...result, id: `owned-result-${++generation}`, title, domain: "archive", engine: "TINA diagram archive",
+          summary: "Fixture.tdr", plots: undefined, table: { columns: [], rows: [] }, archive: { plots: plots ?? [] },
+        });
+        if (choice === "rows")
+        {
+          const axes = { xLabel: "Input", yLabel: "Top", logarithmic: false, xRange: [1, 3] as [number, number] };
+          const saved = buildPage("Saved rows", [{ title: "Voltage", ...axes,
+            savedRows: [{ ...axes, indexes: [1], yRange: [0, 3] }, { ...axes, indexes: [0], yLabel: "Bottom", yRange: [0, 6] }],
+            curves: [{ name: "V(1)", points: [[1, 1], [3, 3]] }, { name: "V(2)", points: [[1, 0.5], [3, 1.5]] }],
+          }]);
+          stored.push({ name: saved.title, run: saved });
+          active = saved.id;
+          return structuredClone(status());
+        }
+        if (choice === "speaker")
+        {
+          const first = { title: "Signals", xLabel: "Time [s]", yLabel: "Voltage", logarithmic: false, curves: [{ name: "V(out)", points: [[0, 0], [5, 1]] as [number, number][] }] };
+          const speaker = buildPage("Saved speakers", [first, {
+            ...first, title: "Speakers",
+            curves: [
+              ...first.curves,
+              { name: "SP2", speakerAudio: { channel: "right", sampleRate: 44100 }, points: [[0, 0], [1, -0.5], [5, 1]] },
+            ],
+          }]);
+          delete speaker.sampleRevision;
+          delete speaker.speakerAudio;
+          stored.push({ name: speaker.title, run: speaker });
+          active = speaker.id;
+          return structuredClone(status());
+        }
+        const captionFont = { family: "Verdana", sizePoints: 11, bold: true, italic: false, underline: false, strikeout: false, color: "#802020" };
+        const numberFont = { family: "Consolas", sizePoints: 9, bold: false, italic: true, underline: false, strikeout: false, color: "#345678" };
+        const analog = buildPage("Saved transfer", [{ title: "Voltage", xLabel: "Input [V]", yLabel: "Output [V]", logarithmic: false,
+          xRange: [-1, 5], yRange: [-2, 6], xFormatting: { divisions: 3, precision: 1, numberFormat: "engineering", divideByFactor: 0.001, axisFont: captionFont, numberFont },
+          yFormatting: { divisions: 2, precision: 0, numberFormat: "decimal", divideByFactor: 1, axisFont: captionFont, numberFont },
+          curves: [{ name: "V(out)", points: [[0, 0], [1, 2]], pen: { color: "#b21737", lineStyle: "dash", lineWidth: 2 } }] }]);
+        const digital = buildPage("Saved digital", [{ title: "Waveforms", xLabel: "Time [s]", yLabel: "Logic state", logarithmic: false,
+          xRange: [0, 1], xFormatting: { divisions: 2, precision: 2, numberFormat: "archiveScientific", divideByFactor: 0.001, axisFont: captionFont, numberFont }, curves: [], digital: [
+            { name: "Clock", members: [], events: [{ time: 0, value: "0" }, { time: 0.2, value: "1" }, { time: 0.4, value: "0" }, { time: 0.6, value: "1" }], pen: { color: "#254fcb", lineStyle: "dot", lineWidth: 2 } },
+            { name: "Constant", members: [], events: [{ time: 0.3, value: "1" }] },
+            { name: "Probe", members: [], events: [{ time: 0, value: "X" }, { time: 0.25, value: "Z" }, { time: 0.25, value: "?" }, { time: 0.5, value: "1" }] },
+            { name: "Bus", members: ["MSB", "LSB"], events: [{ time: 0, value: "10" }, { time: 0.25, value: "ZX" }, { time: 0.25, value: "?1" }] },
+          ] }]);
+        stored.push({ name: analog.title, run: analog }, { name: digital.title, run: digital });
+        active = digital.id;
+        return structuredClone(status());
+      }
+      if (command === "stage_result_archive_layout")
+      {
+        if (Reflect.get(window, "__rejectLayout")) { throw new Error("Cannot combine these axes."); }
+        const archive = status().result!.archive!;
+        for (const { plot, rows } of args.layouts as ArchiveLayout[])
+        {
+          archive.plots[plot].savedRows = rows.length === 1 ? undefined : rows.map(({ indexes, x, y }) => ({
+            indexes, xLabel: x.title, yLabel: y.title, logarithmic: x.scale === "logarithmic",
+            xRange: [x.lower, x.upper], yRange: [y.lower, y.upper],
+          }));
+        }
+        return structuredClone(status());
+      }
+      if (command === "stage_result_archive_axis" || command === "stage_result_archive_pens") { return; }
+      if (command === "save_result_archive")
+      {
+        const outcome = (window as unknown as { __archiveSave?: string }).__archiveSave;
+        if (outcome === "cancel") { return null; }
+        if (outcome === "error") { throw new Error("The diagram archive could not be saved."); }
+        if (args.pageId !== active) { throw new Error("The result archive is no longer active."); }
+        return structuredClone(status());
+      }
+      if (command === "interactive_status")
+      {
+        return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc", page: null,
+          running: false, busy: false, session: null, notice: null, analysis: structuredClone(status()) };
+      }
+      if (command === "change_result_page")
+      {
+        const action = args.action as { type: string; id?: string; name?: string };
+        if ((window as unknown as { __failPage?: boolean }).__failPage) { throw new Error("Owned page refusal"); }
+        if (action.type === "activate") { if (!stored.some((page) => page.run.id === action.id)) { throw new Error("Missing page"); } active = action.id!; }
+        if (action.type === "rename") { stored.find((page) => page.run.id === active)!.name = action.name!; }
+        if (action.type === "delete")
+        {
+          const index = stored.findIndex((page) => page.run.id === action.id); stored.splice(index, 1);
+          if (active === action.id) { active = stored[Math.min(index, stored.length - 1)]?.run.id ?? null; }
+        }
+        if (action.type === "clear") { stored.length = 0; active = null; }
+        return structuredClone(status());
+      }
+      if (command === "result_defaults") { return { ...defaults }; }
+      if (command === "prepare_result_text")
+      {
+        const draft = args.draft as { body: string; format: string };
+        const lines = draft.body.split("\n").map((value) => draft.format === "Tina" && value === "\\f(n,d)"
+          ? [{ type: "fraction", numerator: [{ type: "text", value: "n" }], denominator: [{ type: "text", value: "d" }] }]
+          : [{ type: "text", value }]);
+        return { lines, fractionDistance: 1, lineHeight: 1.2, exponentSize: 0.65, exponentOverlap: 0.4,
+          indexSize: 0.65, indexOverlap: 0.4, specialOverlap: 0.4 };
+      }
+      if (command === "change_result_defaults")
+      {
+        const change = args.change as { type: string; value: number };
+        if (change.type === "width") { defaults.curveWidth = change.value; } else { defaults.vectorStyle = change.value; }
+        return { ...defaults };
+      }
+      if (command === "validate_curve_presentation")
+      {
+        if ((window as unknown as { __delayValidation?: boolean }).__delayValidation) { await new Promise((resolve) => Object.assign(window, { __finishValidation: resolve })); }
+        if ((args.presentation as { title: string }).title === "Reject") { throw new Error("Owned validation refusal"); }
+        return structuredClone(args.presentation);
+      }
+      if (command === "validate_axis_presentation")
+      {
+        const axis = structuredClone(args.presentation) as { lower: number; upper: number; scale: string };
+        if (!Number.isFinite(axis.upper - axis.lower) || axis.lower > axis.upper || (axis.scale === "logarithmic" && axis.lower <= 0)) { throw new Error("Axis range must be ordered and positive for logarithmic display"); }
+        if (axis.lower === axis.upper) { axis.upper += 1e-9; }
+        return axis;
+      }
+      if (command === "analysis_run")
+      {
+        if ((window as unknown as { __failNextRun?: boolean }).__failNextRun) { throw new Error("Owned run refusal"); }
+        result = { ...result, id: `owned-result-${++generation}`, curveWidth: defaults.curveWidth };
+        if (fixture === "history") { result = { ...result, table: { ...result.table, rows: result.table.rows.map((row) => [row[0], row[1] * 2, row[2]]) } }; }
+        stored.push({ name: result.title, run: structuredClone(result) }); active = result.id; return structuredClone(result);
+      }
+      if (command === "help_contents") { return; }
+      return structuredClone(snapshot);
+    } } });
+  }, emptySnapshot);
+});
+
+async function open(page: Page, fixture = "sweep")
+{
+  await page.goto(`/?resultFixture=${fixture}`);
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Analysis results", exact: true });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+async function viewCommand(dialog: Locator, name: string)
+{
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+  await dialog.getByRole("menuitem", { name, exact: true }).click();
+}
+
+test("Separate curves splits every diagram and preserves selection, visibility and samples", async function separatePageCurves({ page })
+{
+  const dialog = await open(page, "diagrams");
+  await dialog.getByLabel("Select A", { exact: true }).check();
+  await dialog.getByLabel("Show B", { exact: true }).uncheck();
+  await viewCommand(dialog, "Separate curves");
+  const rows = dialog.locator("[data-curve-row]");
+  await expect(rows.getByRole("heading")).toHaveText(["A", "B"]);
+  await expect(rows.nth(1).locator("[data-result-curve]")).toHaveCount(0);
+  await expect(dialog.getByLabel("Select A", { exact: true })).toBeChecked();
+  await dialog.getByLabel("Result diagram").selectOption("1");
+  await expect(rows.getByRole("heading")).toHaveText(["A", "B"]);
+  await expect(rows.nth(1).locator('[data-result-curve="1"]')).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(page.locator(".run-results .ac-plot h3")).toHaveText(["Gain", "Gain", "Phase", "Phase"]);
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(dialog.getByLabel("Show B", { exact: true })).not.toBeChecked();
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(dialog.getByRole("table").getByRole("row").nth(2).getByRole("cell")).toHaveText(["1.000000", "2.000000", "0.02000000"]);
+});
+
+test("Separate outputs groups unindexed stepped traces by source after a title edit", async function separatePageOutputs({ page })
+{
+  const dialog = await open(page, "families");
+  const rows = dialog.locator("[data-curve-row]");
+  await expect(rows).toHaveCount(0);
+  await dialog.getByLabel("Select Z [I1=2]", { exact: true }).check();
+  await dialog.getByRole("button", { name: "Properties...", exact: true }).click();
+  const properties = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  await properties.getByLabel("Title", { exact: true }).fill("A · Case 3");
+  await properties.getByLabel("Line style", { exact: true }).selectOption("dot");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await viewCommand(dialog, "Separate outputs");
+  await expect(rows.getByRole("heading")).toHaveText(["A [I1=1], A [I1=2]", "Z [I1=1], A · Case 3"]);
+  await expect(rows.nth(1).locator('[data-result-curve="2"] polyline.curve-line')).toHaveAttribute("stroke-dasharray", "2 3");
+  await viewCommand(dialog, "Separate curves");
+  await expect(rows.getByRole("heading")).toHaveText(["A [I1=1]", "A [I1=2]", "Z [I1=1]", "A · Case 3"]);
+  await dialog.getByLabel("Result row").selectOption({ label: "4" });
+  await viewCommand(dialog, "Separate outputs");
+  await expect(dialog.getByLabel("Result row")).toHaveValue("0");
+  await expect(rows.nth(1).locator('[data-result-curve="2"]')).toHaveCount(1);
+  await viewCommand(dialog, "Collect curves");
+  await expect(dialog.getByLabel("Select A · Case 3", { exact: true })).toBeChecked();
+  await expect(dialog.locator('[data-result-curve="2"] polyline.curve-line')).toHaveAttribute("stroke-dasharray", "2 3");
+});
+
+test("Collect curves restores a common axis pair over automatic rows without losing cursors", async function collectPageCurves({ page })
+{
+  const dialog = await open(page, "indexed");
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
+  const at = await screenPoint(dialog.locator('[data-curve-row="0"] svg.result-canvas'), 448, 278);
+  await page.mouse.click(at.x, at.y);
+  await dialog.getByLabel("Show High::2 [I1=2]", { exact: true }).uncheck();
+  await viewCommand(dialog, "Collect curves");
+  await expect(dialog.locator("svg.result-canvas")).toHaveCount(1);
+  await expect(dialog.locator("[data-result-curve]")).toHaveCount(3);
+  await expect(dialog.locator('[data-result-cursor="A"]')).toHaveCount(1);
+  await expect(dialog.getByRole("region", { name: "Cursor A readout" })).toContainText("Low::1 [I1=1]");
+  await expect(dialog.getByLabel("Result row")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(page.locator(".run-results svg")).toHaveCount(1);
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(dialog.locator("[data-curve-row]")).toHaveCount(0);
+  await viewCommand(dialog, "Separate curves");
+  await expect(dialog.locator("[data-curve-row]")).toHaveCount(4);
+  await expect(dialog.locator('[data-curve-row="0"] [data-result-cursor="A"]')).toHaveCount(1);
+  await expect(dialog.locator('[data-curve-row="3"] [data-result-curve]')).toHaveCount(0);
+});
+
+test("indexed outputs retain their sample columns and curve IDs in separate rows", async function indexedOutputRows({ page })
+{
+  const dialog = await open(page, "indexed");
+  const rows = dialog.locator("[data-curve-row]");
+  await expect(rows).toHaveCount(2);
+  const upper = rows.nth(0); const lower = rows.nth(1);
+  await expect(upper.getByRole("heading")).toHaveText("Low::1 [I1=1], Low::1 [I1=2]");
+  await expect(lower.getByRole("heading")).toHaveText("High::2 [I1=1], High::2 [I1=2]");
+  await expect(upper.locator("[data-result-curve]")).toHaveCount(2);
+  await expect(upper.locator('[data-result-curve="1"]')).toHaveCount(1);
+  await expect(lower.locator('[data-result-curve="0"]')).toHaveCount(1);
+  // The two groups have identical shape but differ in voltage by a factor of 100.
+  const points = (row: Locator, index: number) => row.locator(`[data-result-curve="${index}"] polyline.curve-line`).getAttribute("points");
+  expect(await points(upper, 1)).toEqual(await points(lower, 0));
+  const at = await screenPoint(upper.locator("svg.result-canvas"), 448, 278);
+  await page.mouse.click(at.x, at.y);
+  await expect(dialog.getByRole("checkbox", { name: "Select Low::1 [I1=1]" })).toBeChecked();
+  await dialog.getByRole("checkbox", { name: "Show Low::1 [I1=2]" }).uncheck();
+  await expect(upper.locator("[data-result-curve]")).toHaveCount(1);
+  await expect(lower.locator("[data-result-curve]")).toHaveCount(2);
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  const table = dialog.getByRole("table", { name: "Analysis values" });
+  await expect(table.getByRole("columnheader")).toHaveText(["V1", "High::2 [I1=1]", "Low::1 [I1=1]", "High::2 [I1=2]", "Low::1 [I1=2]"]);
+  await expect(table.getByRole("row").nth(2).getByRole("cell")).toHaveText(["1.000000", "200.0000", "2.000000", "400.0000", "4.000000"]);
+  await dialog.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(upper.locator('[data-result-curve="3"]')).toHaveCount(0);
+  await expect(lower.locator("[data-result-curve]")).toHaveCount(2);
+});
+
+test("separated rows retain independent axis edits and zoom in both views", async ({ page }) =>
+{
+  const dialog = await open(page, "indexed");
+  const upper = dialog.locator('[data-curve-row="0"]'); const lower = dialog.locator('[data-curve-row="1"]');
+  const lines = (row: Locator) => row.locator("polyline.curve-line").first();
+  const original = await lines(upper).getAttribute("points");
+  await dialog.getByLabel("Result row").selectOption({ label: "2" });
+  await expect(dialog.getByLabel("Result row")).toHaveValue("1");
+  await dialog.getByLabel("Result axis", { exact: true }).selectOption("y");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  const properties = page.getByRole("dialog", { name: "Y axis properties" });
+  await properties.getByLabel("Title", { exact: true }).fill("High voltage");
+  await properties.getByLabel("Manual scale", { exact: true }).check();
+  await properties.getByLabel("Lower limit", { exact: true }).fill("0");
+  await properties.getByLabel("Upper limit", { exact: true }).fill("1000");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(lower.locator('[data-axis-title="y"]')).toHaveText("High voltage");
+  await expect(upper.locator('[data-axis-title="y"]')).toHaveText("Value");
+  expect(await lines(upper).getAttribute("points")).toEqual(original);
+  const changed = await lines(lower).getAttribute("points");
+  expect(changed).not.toEqual(original);
+  const svg = upper.locator("svg.result-canvas");
+  await dialog.getByRole("button", { name: "Zoom in", exact: true }).click();
+  const start = await screenPoint(svg, 130, 70); const end = await screenPoint(svg, 710, 300);
+  await page.mouse.move(start.x, start.y); await page.mouse.down();
+  await page.mouse.move(end.x, end.y); await page.mouse.up();
+  await expect(dialog.getByLabel("Result row")).toHaveValue("0");
+  expect(await lines(upper).getAttribute("points")).not.toEqual(original);
+  expect(await lines(lower).getAttribute("points")).toEqual(changed);
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(page.locator('.run-results [data-axis-title="y"]')).toHaveText(["Value", "High voltage"]);
+  await expect(page.locator(".ac-plot").first().getByRole("checkbox")).toHaveCount(2);
+});
+
+async function screenPoint(svg: Locator, x: number, y: number)
+{
+  return svg.evaluate((element, at) =>
+  {
+    const point = new DOMPoint(at[0], at[1]).matrixTransform((element as SVGSVGElement).getScreenCTM()!);
+    return { x: point.x, y: point.y };
+  }, [x, y]);
+}
+
+async function observeAudio(page: Page)
+{
+  await page.addInitScript(() =>
+  {
+    const starts: { offset?: number; duration?: number }[] = [];
+    const contexts: BaseAudioContext[] = [];
+    Object.assign(window, { __audioStarts: starts, __audioContexts: contexts });
+    const { start } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function (when?: number, offset?: number, duration?: number)
+    {
+      start.call(this, when, offset, duration);
+      starts.push({ offset, duration });
+      contexts.push(this.context);
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { __audioStarts: { offset: number; duration: number }[] }).__audioStarts);
+}
+
+function audioContextStates(page: Page)
+{
+  return page.evaluate(() => (window as unknown as { __audioContexts: BaseAudioContext[] }).__audioContexts.map(({ state }) => state));
+}
+
+async function setAudioRange(page: Page, results: Locator, lower: string, upper: string)
+{
+  await results.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  const axis = page.getByRole("dialog", { name: "X axis properties", exact: true });
+  await axis.getByLabel("Manual scale", { exact: true }).check();
+  await axis.getByLabel("Lower limit", { exact: true }).fill(lower);
+  await axis.getByLabel("Upper limit", { exact: true }).fill(upper);
+  await axis.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(axis).not.toBeVisible();
+}
+
+async function exportWav(results: Locator)
+{
+  await results.getByRole("menuitem", { name: "File", exact: true }).click();
+  await results.getByRole("menuitem", { name: "Export", exact: true }).click();
+  await results.getByRole("menuitem", { name: "WAV...", exact: true }).click();
+}
+
+test("WAV export sends only selected curves or falls back to the first group", async ({ page }) =>
+{
+  const results = await open(page, "audio");
+  await setAudioRange(page, results, "1.25", "4.25");
+  await results.getByRole("checkbox", { name: "Select SP2", exact: true }).check();
+  await exportWav(results);
+  await results.getByRole("checkbox", { name: "Select SP2", exact: true }).uncheck();
+  await exportWav(results);
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
+  expect(calls.filter(({ command }) => command === "export_result_wav")).toEqual([
+    { command: "export_result_wav", args: { pageId: "owned-result-1", sampleRevision: "speaker-samples", selectedColumns: [3] } },
+    { command: "export_result_wav", args: { pageId: "owned-result-1", sampleRevision: "speaker-samples", selectedColumns: undefined } },
+  ]);
+  await expect(results.getByRole("alert")).toHaveCount(0);
+});
+
+test("WAV export can cancel before checking for audio and reports the relevant missing curves", async ({ page }) =>
+{
+  const results = await open(page);
+  const curve = results.getByRole("checkbox", { name: "Select V(out)", exact: true });
+  await curve.check();
+  await page.evaluate(() => Object.assign(window, { __cancelWavExport: true }));
+  await exportWav(results);
+  await expect(results.getByRole("alert")).toHaveCount(0);
+  await expect(curve).toBeChecked();
+  await page.evaluate(() => Object.assign(window, { __cancelWavExport: false }));
+  await exportWav(results);
+  await expect(results.getByRole("alert")).toContainText("The selected curves have no speaker audio.");
+  await curve.uncheck();
+  await exportWav(results);
+  await expect(results.getByRole("alert")).toContainText("The first curve group has no speaker audio.");
+});
+
+test("reopened speaker diagrams play and export the selected archive plot", async ({ page }) =>
+{
+  const starts = await observeAudio(page);
+  const results = await open(page, "audio");
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "speaker" }));
+  await results.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  await expect(results.getByRole("tab", { name: "Saved speakers", exact: true, selected: true })).toBeVisible();
+  const play = results.getByRole("button", { name: "Play sound", exact: true });
+  await expect(play).toBeDisabled();
+  await results.getByLabel("Result diagram", { exact: true }).selectOption({ label: "Speakers" });
+  await results.getByRole("checkbox", { name: "Select SP2", exact: true }).check();
+  await expect(play).toBeEnabled();
+  await play.click();
+  await expect.poll(starts).toEqual([{ offset: 0, duration: 5 }]);
+  await play.click();
+  await exportWav(results);
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
+  const args = { pageId: "owned-result-2", sampleRevision: undefined, selectedColumns: [2], plotIndex: 1 };
+  expect(calls.filter(({ command }) => ["analysis_result_wav", "export_result_wav"].includes(command))).toEqual([
+    { command: "analysis_result_wav", args },
+    { command: "export_result_wav", args },
+  ]);
+  await expect(results.getByRole("alert")).toHaveCount(0);
+});
+
+test("plays only the visible interval of selected speakers and clears its moving marker on stop", async ({ page }) =>
+{
+  const starts = await observeAudio(page);
+  const results = await open(page, "audio");
+  const play = results.getByRole("button", { name: "Play sound", exact: true });
+  const marker = results.locator("[data-result-playback-position]");
+  await expect(play).toBeDisabled();
+  await results.getByRole("checkbox", { name: "Select V(out)", exact: true }).check();
+  await expect(play).toBeDisabled();
+  await results.getByRole("checkbox", { name: "Select SP2", exact: true }).check();
+  await results.getByRole("checkbox", { name: "Select SP1", exact: true }).check();
+  await expect(play).toBeEnabled();
+  await setAudioRange(page, results, "1.25", "4.25");
+  await play.click();
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(starts).toEqual([{ offset: 1.25, duration: 3 }]);
+  await expect(marker).toBeVisible();
+  const firstPosition = await marker.getAttribute("x");
+  await expect.poll(() => marker.getAttribute("x")).not.toBe(firstPosition);
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls);
+  expect(calls.filter(({ command }) => command === "analysis_result_wav")).toEqual([{
+    command: "analysis_result_wav",
+    args: { pageId: "owned-result-1", sampleRevision: "speaker-samples", selectedColumns: [1, 3, 2] },
+  }]);
+  await play.click();
+  await expect(play).toHaveAttribute("aria-pressed", "false");
+  await expect(marker).toHaveCount(0);
+  await expect.poll(() => audioContextStates(page)).toEqual(["closed"]);
+});
+
+test("the playhead tracks whole milliseconds and clips to each split plot", async function splitPlayhead({ page })
+{
+  await page.addInitScript(() =>
+  {
+    // Keep the clock stationary between assertions, independent of host load.
+    AudioBufferSourceNode.prototype.start = function (when = 0)
+    {
+      Object.defineProperty(this.context, "currentTime", {
+        get: () => when + ((window as unknown as { __elapsed?: number }).__elapsed ?? 0),
+      });
+    };
+  });
+  const results = await open(page, "audio");
+  await results.getByRole("checkbox", { name: "Select SP1", exact: true }).check();
+  await viewCommand(results, "Separate curves");
+  await setAudioRange(page, results, "0.5", "4.5");
+  const play = results.getByRole("button", { name: "Play sound", exact: true });
+  const markers = results.locator("[data-result-playback-position]");
+  const advance = (elapsed: number) => page.evaluate((seconds) =>
+    { Object.assign(window, { __elapsed: seconds }); }, elapsed);
+  const positions = () => markers.evaluateAll(elements => elements.map(marker => Number(marker.getAttribute("x")) + 0.75));
+  // Only the active row uses the manual range. The other plots keep the
+  // original 0.25 to 5 second range and track the same audio instant.
+  const automatic = (seconds: number) => 78 + (seconds - 0.25) / (5 - 0.25) * 740;
+  const expected = (seconds: number, first?: number) =>
+    [...(first === undefined ? [] : [first]), automatic(seconds), automatic(seconds)];
+  await play.click();
+  await expect.poll(positions).toEqual(expected(0.5, 78));
+  await expect(markers.first()).toHaveAttribute("y", "30");
+  await expect(markers.first()).toHaveAttribute("height", "310");
+  await advance(2.0009);
+  await expect.poll(positions).toEqual(expected(2.5, 448));
+  await setAudioRange(page, results, "3", "4");
+  await expect.poll(positions).toEqual(expected(2.5));
+  await advance(2.5001);
+  await expect.poll(positions).toEqual(expected(3, 78));
+  await advance(3.5001);
+  await expect.poll(positions).toEqual(expected(4, 818));
+  await advance(3.7);
+  await expect.poll(positions).toEqual(expected(4.2));
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  await play.click();
+  await expect(play).toHaveAttribute("aria-pressed", "false");
+  await expect(markers).toHaveCount(0);
+});
+
+for (const kind of ["computed", "reopened"])
+{
+  test(`playback completion releases the timer, marker and audio for ${kind} speakers`, async function playbackCompletion({ page })
+  {
+    await observeAudio(page);
+    await page.addInitScript(() =>
+    {
+      const timers = new Set<number>();
+      const browser: Window = window;
+      const schedule = browser.setInterval.bind(browser);
+      const clear = browser.clearInterval.bind(browser);
+      browser.setInterval = (callback: TimerHandler, delay?: number, ...args: unknown[]) =>
+      {
+        const timer = schedule(callback, delay, ...args);
+        if (delay === 200) { timers.add(timer); }
+        return timer;
+      };
+      browser.clearInterval = (timer?: number) =>
+      {
+        if (timer !== undefined) { timers.delete(timer); }
+        clear(timer);
+      };
+      Object.assign(window, { __positionTimers: timers });
+    });
+    const results = await open(page, "audio");
+    if (kind === "reopened")
+    {
+      await page.evaluate(() => Object.assign(window, { __archiveChoice: "speaker" }));
+      await results.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+      await expect(results.getByRole("tab", { name: "Saved speakers", exact: true, selected: true })).toBeVisible();
+      await results.getByLabel("Result diagram", { exact: true }).selectOption({ label: "Speakers" });
+    }
+    await results.getByRole("checkbox", { name: "Select SP2", exact: true }).check();
+    await setAudioRange(page, results, "0.5", "1.75");
+    const play = results.getByRole("button", { name: "Play sound", exact: true });
+    const marker = results.locator("[data-result-playback-position]");
+    const timers = () => page.evaluate(() => (window as unknown as { __positionTimers: Set<number> }).__positionTimers.size);
+    await play.click();
+    await expect(play).toHaveAttribute("aria-pressed", "true");
+    await expect(marker).toBeVisible();
+    expect(await timers()).toBe(1);
+    await expect(play).toHaveAttribute("aria-pressed", "false");
+    await expect(play).toBeEnabled();
+    await expect(marker).toHaveCount(0);
+    expect(await timers()).toBe(0);
+    await expect.poll(() => audioContextStates(page)).toEqual(["closed"]);
+  });
+}
+
+test("cleans up after completion, backend errors, and closing with audio still loading", async ({ page }) =>
+{
+  const starts = await observeAudio(page);
+  const results = await open(page, "audio");
+  const play = results.getByRole("button", { name: "Play sound", exact: true });
+  await results.getByRole("checkbox", { name: "Select SP1", exact: true }).check();
+  await setAudioRange(page, results, "0.5", "1.25");
+  await play.click();
+  await expect.poll(starts).toEqual([{ offset: 0.5, duration: 0.75 }]);
+  await expect(results.locator("[data-result-playback-position]")).toBeVisible();
+  await expect(play).toHaveAttribute("aria-pressed", "false");
+  await expect(results.locator("[data-result-playback-position]")).toHaveCount(0);
+  await expect.poll(() => audioContextStates(page)).toEqual(["closed"]);
+
+  await page.evaluate(() => Object.assign(window, { __failWav: true }));
+  await play.click();
+  await expect(results.getByRole("alert")).toContainText("Owned result audio refused");
+  await expect(play).toHaveAttribute("aria-pressed", "false");
+
+  await page.evaluate(() => Object.assign(window, { __failWav: false, __deferWav: true }));
+  await play.click();
+  await expect(play).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => page.evaluate(() => "__finishWav" in window)).toBe(true);
+  await results.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await expect(results).not.toBeVisible();
+  await page.evaluate(() => (window as unknown as { __finishWav: () => void }).__finishWav());
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(play).toHaveAttribute("aria-pressed", "false");
+  expect(await starts()).toEqual([{ offset: 0.5, duration: 0.75 }]);
+});
+
+test("diagram text previews equations, stages placement, and keeps edits scoped to its curve or digital diagram", async ({ page }) =>
+{
+  const results = await open(page, "ac");
+  const editor = page.getByRole("dialog", { name: "Diagram text", exact: true });
+  const toolbar = results.getByRole("toolbar", { name: "Results tools" });
+  const textTool = toolbar.getByRole("button", { name: "Text", exact: true });
+  const figures = results.locator('[aria-label="Text annotation"]');
+  await textTool.click();
+  await editor.getByRole("button", { name: "Fraction", exact: true }).click();
+  await expect(editor.getByRole("textbox", { name: "Text", exact: true })).toHaveValue("\\f(n,d)");
+  await editor.getByRole("button", { name: "Preview", exact: true }).click();
+  const preview = editor.getByRole("region", { name: "Text preview" });
+  await expect(preview.getByText("n", { exact: true })).toBeVisible();
+  await expect(preview.getByText("d", { exact: true })).toBeVisible();
+  await expect(preview.locator("[data-equation-text] line").first()).toHaveAttribute("x2", /[1-9]/);
+  await editor.getByLabel("Text font family").fill("Consolas");
+  await editor.getByLabel("Text font size").fill("16");
+  await editor.getByLabel("Text font bold").check();
+  await editor.getByLabel("Background", { exact: true }).check();
+  await editor.getByLabel("Background color", { exact: true }).fill("#123456");
+  await editor.getByLabel("Border", { exact: true }).check();
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(figures).toHaveCount(0);
+  const plot = results.getByRole("img", { name: "Nyquist interactive plot", exact: true });
+  const start = await screenPoint(plot, 220, 100);
+  await page.mouse.move(start.x, start.y);
+  await expect(plot.locator("[data-result-text-preview] [data-result-text-frame]")).toBeVisible();
+  await page.keyboard.down("Shift"); await page.mouse.click(start.x, start.y); await page.keyboard.up("Shift");
+  await expect(figures).toHaveCount(0);
+  await page.mouse.click(start.x, start.y);
+  await expect(figures).toHaveCount(1);
+  await expect(textTool).toHaveAttribute("aria-pressed", "false");
+  await expect(figures.locator("[data-result-text-frame]")).toHaveAttribute("fill", "#123456");
+  await expect(figures.getByText("n", { exact: true })).toHaveCSS("font-family", "Consolas");
+  await expect(figures.getByText("n", { exact: true })).toHaveCSS("font-weight", "700");
+  const save = toolbar.getByRole("button", { name: "Save", exact: true });
+  await expect(save).toBeDisabled();
+  await results.press("Control+s");
+  await expect(results.getByRole("alert")).toContainText("Native archive saving for diagram text is pending");
+  expect(await page.evaluate(() => (window as unknown as { __calls: { command: string }[] }).__calls.filter((call) => call.command === "save_result_archive"))).toEqual([]);
+
+  await figures.press("Enter");
+  const properties = page.getByRole("dialog", { name: "Text properties", exact: true });
+  const body = properties.getByRole("textbox", { name: "Text", exact: true });
+  await body.fill("Cancelled");
+  await properties.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(figures.getByText("n", { exact: true })).toBeVisible();
+  await figures.press("Enter");
+  await expect(body).toHaveValue("\\f(n,d)");
+  await body.fill("AC response");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(figures.locator("[data-equation-text]").getByText("AC response", { exact: true })).toBeVisible();
+  const before = await screenPoint(plot, 226, 106);
+  const after = await screenPoint(plot, 316, 171);
+  await page.mouse.move(before.x, before.y);
+  await page.mouse.down(); await page.mouse.move(after.x, after.y, { steps: 4 }); await page.mouse.up();
+  const moved = await figures.evaluate((node) =>
+  {
+    const matrix = (node as SVGGElement).transform.baseVal.consolidate()!.matrix;
+    return [Math.round(matrix.e), Math.round(matrix.f)];
+  });
+  expect(moved).toEqual([310, 165]);
+
+  await results.getByLabel("Result diagram").selectOption("1");
+  await expect(figures).toHaveCount(0);
+  await results.getByLabel("Result diagram").selectOption("0");
+  await expect(figures.locator("[data-equation-text]").getByText("AC response", { exact: true })).toBeVisible();
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await toolbar.getByRole("button", { name: "Open", exact: true }).click();
+  const digital = results.getByRole("img", { name: "Digital waveforms", exact: true });
+  await expect(digital).toBeVisible();
+  await textTool.click();
+  await editor.getByRole("textbox", { name: "Text", exact: true }).fill("Clock edges");
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  const location = await screenPoint(digital, 375, 60);
+  await page.mouse.click(location.x, location.y);
+  await expect(figures.locator("[data-equation-text]").getByText("Clock edges", { exact: true })).toBeVisible();
+  const tabs = results.getByRole("tablist", { name: "Result pages" });
+  await tabs.getByRole("tab", { name: "AC Transfer Characteristic", exact: true }).click();
+  await expect(figures.locator("[data-equation-text]").getByText("AC response", { exact: true })).toBeVisible();
+  await figures.press("Delete");
+  await expect(figures).toHaveCount(0);
+  await expect(save).toBeEnabled();
+  await tabs.getByRole("tab", { name: "Saved digital", exact: true }).click();
+  await expect(figures.locator("[data-equation-text]").getByText("Clock edges", { exact: true })).toBeVisible();
+});
+
+test("archive Save commands use the edited page and keep edits after a cancelled or refused write", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const tabs = dialog.getByRole("tablist", { name: "Result pages" });
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  await tabs.getByRole("tab", { name: "Saved transfer" }).click();
+  await dialog.getByRole("button", { name: "Page name...", exact: true }).click();
+  const rename = page.getByRole("dialog", { name: "Page name", exact: true });
+  await rename.getByLabel("Page name", { exact: true }).fill("Edited transfer");
+  await rename.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Edited transfer");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  const axis = page.getByRole("dialog", { name: "X axis properties", exact: true });
+  await axis.getByLabel("Title", { exact: true }).fill("Trial input");
+  await axis.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveText("Trial input");
+  await dialog.getByLabel("Select V(out)", { exact: true }).check();
+  await dialog.getByRole("button", { name: "Properties...", exact: true }).click();
+  const properties = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  await expect(properties.getByLabel("Title", { exact: true })).toHaveAttribute("readonly", "");
+  await properties.getByLabel("Line width", { exact: true }).selectOption("4");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.locator(".curve-line")).toHaveCSS("stroke-width", "4px");
+  const calls = () => page.evaluate(() => (window as unknown as { __calls: { command: string; args: Record<string, unknown> }[] }).__calls);
+
+  await page.evaluate(() => Object.assign(window, { __archiveSave: "cancel" }));
+  await page.keyboard.press("Control+Shift+s");
+  await expect.poll(async () => (await calls()).filter((call) => call.command === "save_result_archive").length).toBe(1);
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Edited transfer");
+  await page.evaluate(() => Object.assign(window, { __archiveSave: "error" }));
+  await dialog.getByRole("menuitem", { name: "File", exact: true }).click();
+  await dialog.getByRole("menuitem", { name: "Save Ctrl+S", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("could not be saved");
+  await expect(dialog.locator(".curve-line")).toHaveCSS("stroke-width", "4px");
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveText("Trial input");
+  await page.evaluate(() => Object.assign(window, { __archiveSave: "success" }));
+  await page.keyboard.press("Control+Shift+s");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Save", exact: true }).click();
+  await expect.poll(async () => (await calls()).filter((call) => call.command === "save_result_archive").length).toBe(4);
+  const archiveCalls = (await calls()).filter(({ command }) => command.startsWith("stage_result_archive_") || command === "save_result_archive");
+  expect(archiveCalls.map(({ command }) => command)).toEqual([
+    "stage_result_archive_axis", "stage_result_archive_pens", "save_result_archive", "save_result_archive", "save_result_archive", "save_result_archive",
+  ]);
+  expect(new Set(archiveCalls.map(({ args }) => args.pageId)).size).toBe(1);
+  expect(archiveCalls.slice(2).map(({ args }) => args.saveAs)).toEqual([true, false, true, false]);
+});
+
+test("computed Save sends independent axes and collects without stale row bindings", async ({ page }) =>
+{
+  const dialog = await open(page, "indexed");
+  const saves = () => page.evaluate(() => (window as unknown as { __calls: { command: string; args: { plots: { rows?: unknown }[] } }[] }).__calls.filter(call => call.command === "save_result_archive"));
+  await page.keyboard.press("Control+s");
+  await expect.poll(saves).toMatchObject([{ args: { plots: [{
+    rows: [
+      { indexes: [1, 3], y: { lower: 1, upper: 6 }, unzoomedY: [1, 6] },
+      { indexes: [0, 2], y: { lower: 100, upper: 600 }, unzoomedY: [100, 600] },
+    ],
+  }] } }]);
+  await viewCommand(dialog, "Separate curves");
+  await page.keyboard.press("Control+s");
+  await expect.poll(async () => (await saves())[1]?.args.plots[0].rows).toMatchObject([1, 3, 0, 2].map(index => ({ indexes: [index] })));
+  await viewCommand(dialog, "Collect curves");
+  await page.keyboard.press("Control+s");
+  await expect.poll(saves).toHaveLength(3);
+  expect((await saves())[2].args.plots[0].rows).toBeUndefined();
+});
+
+test("saved TDR rows reopen in grid order and target the correct native axis", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "rows" }) && true);
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const rows = dialog.locator("[data-curve-row]");
+  await expect(rows.getByRole("heading")).toHaveText(["V(2)", "V(1)"]);
+  const lines = rows.locator("polyline.curve-line");
+  expect(await lines.nth(1).getAttribute("points")).toEqual(await lines.nth(0).getAttribute("points"));
+  await dialog.getByLabel("Result row").selectOption({ label: "2" });
+  await dialog.getByLabel("Result axis", { exact: true }).selectOption("y");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  const axis = page.getByRole("dialog", { name: "Y axis properties" });
+  await axis.getByLabel("Title", { exact: true }).fill("Changed");
+  await axis.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(rows.locator('[data-axis-title="y"]')).toHaveText(["Top", "Changed"]);
+  expect(await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls.find(call => call.command === "stage_result_archive_axis")?.args)).toMatchObject({ plot: 0, axis: { rowY: 1 } });
+  await page.evaluate(() => Reflect.set(window, "__rejectLayout", true));
+  await viewCommand(dialog, "Collect curves");
+  await expect(dialog.getByText(/Cannot combine these axes/)).toBeVisible();
+  await expect(rows.locator('[data-axis-title="y"]')).toHaveText(["Top", "Changed"]);
+  await page.evaluate(() => Reflect.set(window, "__rejectLayout", false));
+  await viewCommand(dialog, "Collect curves");
+  await expect(rows).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
+  await viewCommand(dialog, "Separate outputs");
+  await expect(rows.locator('[data-axis-title="y"]')).toHaveText(["Top", "Changed"]);
+  const stages = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls
+    .filter(call => call.command === "stage_result_archive_layout").map(call => call.args));
+  expect(stages.slice(1)).toMatchObject([
+    { layouts: [{ plot: 0, rows: [{ indexes: [0, 1] }] }] },
+    { layouts: [{ plot: 0, rows: [{ indexes: [1], y: { title: "Top" } }, { indexes: [0], y: { title: "Changed" } }] }] },
+  ]);
+  await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(page.locator('.run-results [data-axis-title="y"]')).toHaveText(["Top", "Changed"]);
+});
+
+test("computed AC Save As sends every chart and retains the computed result", async ({ page }) =>
+{
+  const dialog = await open(page, "ac");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  const axis = page.getByRole("dialog", { name: "X axis properties", exact: true });
+  await axis.getByLabel("Title", { exact: true }).fill("Edited real axis");
+  await axis.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveText("Edited real axis");
+  await page.keyboard.press("Control+Shift+s");
+  const saves = () => page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls.filter((call) => call.command === "save_result_archive"));
+  await expect.poll(saves).toMatchObject([{ args: { pageId: "owned-result-1", saveAs: true, plots: [
+    { x: { title: "Edited real axis", scale: "linear" }, curves: [{ title: "V(out)" }] },
+    { x: { title: "Frequency [Hz]", scale: "logarithmic", lower: 10, upper: 1000 }, curves: [{ title: "V(out)" }] },
+  ] } }]);
+  await expect(dialog.getByRole("tab", { name: "AC Transfer Characteristic", selected: true })).toBeVisible();
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveText("Edited real axis");
+});
+
+test("saved analog and digital axis formatting survives acceptance without edits", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const tabs = dialog.getByRole("tablist", { name: "Result pages" });
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Saved digital");
+  const ticks = dialog.locator('[data-axis-tick="x"]');
+  await expect(ticks).toHaveText(["0.00", "5.00E2", "1.00E3"]);
+  await expect(ticks.first()).toHaveCSS("font-style", "italic");
+  await expect(ticks.first()).toHaveCSS("fill", "rgb(52, 86, 120)");
+  await dialog.locator('[data-axis-title="x"]').dblclick();
+  const editor = page.getByRole("dialog", { name: "X axis properties", exact: true });
+  await expect(editor.getByLabel("Number format")).toHaveValue("archiveScientific");
+  await expect(editor.getByLabel("Divide labels by")).toHaveValue("0.001");
+  await expect(editor.getByLabel("Title font family")).toHaveValue("Verdana");
+  await expect(editor.getByLabel("Number font family")).toHaveValue("Consolas");
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(ticks).toHaveText(["0.00", "5.00E2", "1.00E3"]);
+  expect(await page.evaluate(() => (window as unknown as { __calls: { command: string }[] }).__calls.filter((call) => call.command === "validate_axis_presentation").length)).toBe(0);
+
+  await dialog.locator('[data-axis-title="x"]').dblclick();
+  await editor.getByLabel("Number format").selectOption("engineering");
+  await editor.getByLabel("Divide labels by").fill("0");
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(ticks).toHaveText(["0.00", "500.00m", "1.00"]);
+
+  await tabs.getByRole("tab", { name: "Saved transfer" }).click();
+  await expect(ticks).toHaveText(["-1.0k", "1.0k", "3.0k", "5.0k"]);
+  await expect(dialog.locator('[data-axis-tick="y"]')).toHaveText(["-2", "2", "6"]);
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveCSS("font-weight", "700");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  await expect(editor.getByLabel("Divisions")).toHaveValue("3");
+  await expect(editor.getByLabel("Precision")).toHaveValue("1");
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(ticks).toHaveText(["-1.0k", "1.0k", "3.0k", "5.0k"]);
+});
+
+test("archive Open appends pages, displays stored waveforms and preserves results on cancellation or refusal", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const toolbar = dialog.getByRole("toolbar", { name: "Results tools" });
+  const tabs = dialog.getByRole("tablist", { name: "Result pages" });
+  await toolbar.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("DC Transfer Characteristic");
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "invalid" }));
+  await page.keyboard.press("Control+o");
+  await expect(dialog.getByRole("alert")).toHaveText("Error: Malformed diagram archive");
+  await expect(tabs.getByRole("tab")).toHaveCount(1);
+
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await page.keyboard.press("Alt+f");
+  await dialog.getByRole("menuitem", { name: /^Open\.\.\./ }).click();
+  await expect(tabs.getByRole("tab")).toHaveCount(3);
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Saved digital");
+  const canvas = dialog.getByRole("img", { name: "Digital waveforms" });
+  const clock = canvas.locator('g[aria-label="Clock"] > path').first();
+  await expect(clock).toHaveAttribute("d", /M144,46 H286\.8 V24.*H858/);
+  await expect(clock).toHaveAttribute("stroke-dasharray", "2 3");
+  await expect(clock).toHaveCSS("stroke", "rgb(37, 79, 203)");
+  await expect(clock).toHaveCSS("stroke-width", "2px");
+  await expect(canvas.locator('g[aria-label="Constant"] path')).toHaveAttribute("d", /^M358\.2,66 H858$/);
+  await expect(canvas.getByText("X", { exact: true })).toBeVisible();
+  await expect(canvas.getByText("?", { exact: true })).toBeVisible();
+  await expect(canvas.getByText("10", { exact: true })).toBeVisible();
+  await dialog.getByLabel("Select Clock", { exact: true }).check();
+  await dialog.getByRole("button", { name: "Properties...", exact: true }).click();
+  const pen = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  await expect(pen.getByLabel("Line style", { exact: true })).toHaveValue("dot");
+  await pen.getByLabel("Line style", { exact: true }).selectOption("dashDot");
+  await pen.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(clock).toHaveAttribute("stroke-dasharray", "8 3 2 3");
+  await expect(clock).toHaveAttribute("d", /M144,46 H286\.8 V24.*H858/);
+
+  await toolbar.getByRole("button", { name: "Cursor", exact: true }).click();
+  await canvas.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  const cursor = dialog.getByRole("region", { name: "Cursor A readout" });
+  await expect(cursor.getByText("0.25", { exact: true })).toBeVisible();
+  await expect(cursor.getByText("MSB = ?, LSB = 1", { exact: true })).toBeVisible();
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await dialog.getByLabel("Curve", { exact: true }).selectOption({ label: "Probe" });
+  const table = dialog.getByRole("table", { name: "Digital transitions" });
+  expect(await table.locator("tbody tr").allTextContents()).toEqual(["0X", "0.25Z", "0.25?", "0.51"]);
+  await dialog.getByLabel("Curve", { exact: true }).selectOption({ label: "Bus" });
+  expect(await table.getByRole("columnheader").allTextContents()).toEqual(["Time [s]", "MSB", "LSB"]);
+  await dialog.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(cursor.getByText("0.25", { exact: true })).toBeVisible();
+
+  await tabs.getByRole("tab", { name: "Saved transfer" }).click();
+  await expect(dialog.getByRole("img")).toBeVisible();
+  const transfer = dialog.locator(".curve-line");
+  await expect(transfer).toHaveCSS("stroke", "rgb(178, 23, 55)");
+  await expect(transfer).toHaveCSS("stroke-width", "2px");
+  await expect(transfer).toHaveAttribute("stroke-dasharray", "8 4");
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(dialog.getByRole("table", { name: "Archived analysis values" })).toContainText("Output [V]");
+});
+
+test("result pages retain independent presentation, exact names and active raw data", async ({ page }) =>
+{
+  let dialog = await open(page, "history");
+  await dialog.getByLabel("Show I(out)", { exact: true }).uncheck();
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  const axis = page.getByRole("dialog", { name: "X axis properties", exact: true });
+  await axis.getByLabel("Title", { exact: true }).fill("Retained X");
+  await axis.getByRole("button", { name: "OK", exact: true }).click();
+  const canvas = dialog.getByRole("img");
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
+  const sample = await screenPoint(canvas, 448, 278); await page.mouse.click(sample.x, sample.y);
+  await dialog.getByLabel("Select V(out)", { exact: true }).check();
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Zoom in", exact: true }).click();
+  const from = await screenPoint(canvas, 263, 107.5); const to = await screenPoint(canvas, 633, 262.5);
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y); await page.mouse.up();
+  const retainedPoints = await canvas.locator('[data-result-curve="0"] .curve-line').getAttribute("points");
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+  await dialog.getByRole("menuitemcheckbox", { name: "Display grid", exact: true }).click();
+  await dialog.getByRole("button", { name: "Page name...", exact: true }).click();
+  let rename = page.getByRole("dialog", { name: "Page name", exact: true });
+  await rename.getByLabel("Page name", { exact: true }).fill("  First page  ");
+  await rename.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.getByRole("tablist", { name: "Result pages", exact: true }).getByRole("tab")).toHaveText(["  First page  "]);
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.keyboard.press("Control+Alt+l");
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  dialog = page.getByRole("dialog", { name: "Analysis results", exact: true });
+  const tabs = dialog.getByRole("tablist", { name: "Result pages", exact: true }).getByRole("tab");
+  await expect(tabs).toHaveCount(2);
+  await expect(dialog.getByLabel("Show I(out)", { exact: true })).toBeChecked();
+  await tabs.first().click();
+  await expect(dialog.getByLabel("Show I(out)", { exact: true })).not.toBeChecked();
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveText("Retained X");
+  await expect(canvas.locator('[data-result-curve="0"] .curve-line')).toHaveAttribute("points", retainedPoints!);
+  await expect(dialog.getByLabel("Select V(out)", { exact: true })).toBeChecked();
+  await expect(canvas.locator('[data-result-cursor="A"]')).toHaveCount(1);
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await expect(dialog.getByRole("region", { name: "Cursor A readout", exact: true })).toContainText("4.000000000");
+  await expect(canvas.locator(".result-grid")).toHaveCount(0);
+  await tabs.first().focus();
+  await page.keyboard.press("End");
+  await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.last()).toBeFocused();
+  await expect(dialog.getByLabel("Show I(out)", { exact: true })).toBeChecked();
+  await expect(canvas.locator(".result-grid")).toHaveCount(1);
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(dialog.getByRole("table").locator('td[title="32"]')).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Page name...", exact: true }).click();
+  rename = page.getByRole("dialog", { name: "Page name", exact: true });
+  await rename.getByLabel("Page name", { exact: true }).fill("");
+  await rename.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(tabs.last()).toHaveText("");
+  await expect(tabs.last()).toHaveAccessibleName("Unnamed result page 2");
+  await dialog.getByRole("button", { name: "Page name...", exact: true }).click();
+  await rename.getByLabel("Page name", { exact: true }).fill("  ");
+  await rename.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(tabs.last()).toHaveText("  ", { useInnerText: true });
+  await expect(tabs.last()).toHaveAccessibleName("Unnamed result page 2");
+  await dialog.getByRole("button", { name: "Page name...", exact: true }).click();
+  await rename.getByLabel("Page name", { exact: true }).fill("Discard");
+  await rename.getByRole("button", { name: "Cancel", exact: true }).click();
+  expect(await tabs.last().textContent()).toBe("  ");
+  await tabs.first().click();
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(dialog.getByRole("table").locator('td[title="32"]')).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(page.locator('.run-results [data-axis-title="x"]')).toHaveText("Retained X");
+});
+
+test("page deletion and confirmed clearing preserve the empty window and repeat request", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await dialog.getByRole("button", { name: "Page name...", exact: true }).click();
+  const rename = page.getByRole("dialog", { name: "Page name", exact: true });
+  await rename.getByLabel("Page name", { exact: true }).fill("Rejected");
+  await page.evaluate(() => Object.assign(window, { __failPage: true }));
+  await rename.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(rename.getByRole("alert")).toContainText("Owned page refusal");
+  await rename.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.evaluate(() => Object.assign(window, { __failPage: false }));
+  await dialog.getByRole("button", { name: "Clear all...", exact: true }).click();
+  const clear = page.getByRole("dialog", { name: "Clear all result pages", exact: true });
+  await expect(clear.getByRole("button", { name: "Save...", exact: true })).toBeDisabled();
+  await clear.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog.getByRole("tablist", { name: "Result pages", exact: true }).getByRole("tab")).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Delete page", exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("No result pages.", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Page name...", exact: true })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.keyboard.press("Control+Alt+l");
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(dialog.getByRole("tablist", { name: "Result pages", exact: true }).getByRole("tab")).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Clear all...", exact: true }).click();
+  await clear.getByRole("button", { name: "Discard", exact: true }).click();
+  await expect(dialog.getByText("No result pages.", { exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Close Analysis results", exact: true })).toBeFocused();
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Output", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(dialog.getByText("No result pages.", { exact: true })).toBeVisible();
+});
+
+test("axis properties stage manual geometry, labels and fonts in both result views", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const line = dialog.locator('[data-result-curve="0"] .curve-line');
+  const original = await line.getAttribute("points");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  let properties = page.getByRole("dialog", { name: "X axis properties", exact: true });
+  await properties.getByLabel("Title", { exact: true }).fill("Input voltage");
+  await properties.getByLabel("Manual scale", { exact: true }).check();
+  await properties.getByLabel("Lower limit", { exact: true }).fill("-4");
+  await properties.getByLabel("Upper limit", { exact: true }).fill("8");
+  await properties.getByLabel("Divisions", { exact: true }).fill("4");
+  await properties.getByLabel("Precision", { exact: true }).fill("2");
+  await properties.getByLabel("Number format", { exact: true }).selectOption("fixed");
+  await properties.getByLabel("Title font family", { exact: true }).fill("Courier New");
+  await properties.getByLabel("Title font bold", { exact: true }).check();
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(properties).not.toBeVisible();
+  const points = (await line.getAttribute("points"))!.split(" ").map((point) => point.split(",").map(Number));
+  expect(points[0][0]).toBeCloseTo(78 + 740 / 3);
+  expect(points[4][0]).toBeCloseTo(78 + 740 * 2 / 3);
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveText("Input voltage");
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveCSS("font-family", '"Courier New"');
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveCSS("font-weight", "700");
+  await expect(dialog.locator('[data-axis-tick="x"]')).toHaveCount(5);
+  await expect(dialog.locator('[data-axis-tick="x"]').first()).toHaveText("-4.00");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  properties = page.getByRole("dialog", { name: "X axis properties", exact: true });
+  await properties.getByLabel("Title", { exact: true }).fill("Discard");
+  await page.keyboard.press("Escape");
+  await expect(dialog.locator('[data-axis-title="x"]')).toHaveText("Input voltage");
+  await dialog.getByRole("button", { name: "Automatic axis range", exact: true }).click();
+  await expect(line).toHaveAttribute("points", original!);
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  await expect(page.locator('.run-results [data-axis-title="x"]')).toHaveText("Input voltage");
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  await expect(properties.getByLabel("Title", { exact: true })).toHaveValue("Input voltage");
+});
+
+test("logarithmic Y geometry keeps gaps and original source values", async ({ page }) =>
+{
+  const dialog = await open(page, "mixed");
+  await dialog.getByLabel("Show I(out)", { exact: true }).uncheck();
+  await dialog.getByLabel("Result axis", { exact: true }).selectOption("y");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  const properties = page.getByRole("dialog", { name: "Y axis properties", exact: true });
+  await properties.getByLabel("Manual scale", { exact: true }).check();
+  await properties.getByLabel("Lower limit", { exact: true }).fill("1");
+  await properties.getByLabel("Upper limit", { exact: true }).fill("100");
+  await properties.getByLabel("Scale", { exact: true }).selectOption("logarithmic");
+  await properties.getByLabel("Divisions", { exact: true }).fill("2");
+  await properties.getByLabel("Precision", { exact: true }).fill("1");
+  await properties.getByLabel("Number format", { exact: true }).selectOption("scientific");
+  await properties.getByLabel("Divide labels by", { exact: true }).fill("10");
+  await properties.getByLabel("Number font italic", { exact: true }).check();
+  await properties.getByLabel("Number font theme color", { exact: true }).uncheck();
+  await properties.getByLabel("Number font color", { exact: true }).fill("#abcdef");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  const curve = dialog.locator('[data-result-curve="0"]');
+  await expect(curve.locator("circle")).toHaveCount(1);
+  await expect(curve.locator(".curve-line")).toHaveCount(1);
+  const points = (await curve.locator(".curve-line").getAttribute("points"))!.split(" ").map((point) => point.split(",").map(Number));
+  expect(points[0][0]).toBeCloseTo(78 + 740 * 2 / 3);
+  expect(points[1][0]).toBeCloseTo(78 + 740);
+  expect(points.map((point) => point[1])).toEqual([185, 30]);
+  await expect(curve.locator("circle")).toHaveAttribute("cy", "340");
+  await expect(dialog.locator('[data-axis-tick="y"]')).toHaveText(["1.0e-1", "1.0e+0", "1.0e+1"]);
+  await expect(dialog.locator('[data-axis-tick="y"]').first()).toHaveCSS("font-style", "italic");
+  await expect(dialog.locator('[data-axis-tick="y"]').first()).toHaveCSS("fill", "rgb(171, 205, 239)");
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  const compact = page.getByRole("img", { name: "Analysis curves", exact: true });
+  await expect(compact.locator("circle")).toHaveCount(1);
+  await expect(compact.locator(".curve-line")).toHaveCount(1);
+  await page.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(page.getByRole("table", { name: "Analysis values", exact: true }).locator('td[title="-1"]')).toHaveCount(1);
+});
+
+test("invalid axis edits preserve live state and automatic range resets only the selected axis", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const line = dialog.locator('[data-result-curve="0"] .curve-line'); const original = await line.getAttribute("points");
+  await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+  const properties = page.getByRole("dialog", { name: "X axis properties", exact: true });
+  await properties.getByLabel("Lower limit", { exact: true }).fill("9");
+  await properties.getByLabel("Upper limit", { exact: true }).fill("2");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(properties.getByRole("alert")).toContainText("ordered");
+  await expect(line).toHaveAttribute("points", original!);
+  await properties.getByLabel("Lower limit", { exact: true }).fill("");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(properties.getByRole("alert")).toContainText("finite");
+  await properties.getByLabel("Manual scale", { exact: true }).check();
+  await properties.getByLabel("Lower limit", { exact: true }).fill("0");
+  await properties.getByLabel("Upper limit", { exact: true }).fill("1e-320");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(properties.getByRole("alert")).toContainText("plot coordinates");
+  await expect(line).toHaveAttribute("points", original!);
+  await properties.getByRole("button", { name: "Cancel", exact: true }).click();
+  for (const [axis, lower, upper] of [["x", "-4", "8"], ["y", "0", "32"]])
+  {
+    await dialog.getByLabel("Result axis", { exact: true }).selectOption(axis);
+    await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
+    const editor = page.getByRole("dialog", { name: `${axis.toUpperCase()} axis properties`, exact: true });
+    await editor.getByLabel("Manual scale", { exact: true }).check();
+    await editor.getByLabel("Lower limit", { exact: true }).fill(lower);
+    await editor.getByLabel("Upper limit", { exact: true }).fill(upper);
+    await editor.getByRole("button", { name: "OK", exact: true }).click();
+  }
+  await dialog.getByRole("button", { name: "Automatic axis range", exact: true }).click();
+  const current = (await line.getAttribute("points"))!.split(" ").map((point) => point.split(",").map(Number));
+  const before = original!.split(" ").map((point) => point.split(",").map(Number));
+  expect(current.map((point) => point[1])).toEqual(before.map((point) => point[1]));
+  expect(current[0][0]).toBeCloseTo(78 + 740 / 3);
+  await dialog.getByRole("toolbar").getByRole("button", { name: "100%", exact: true }).click();
+  await expect(line).toHaveAttribute("points", original!);
+});
+
+test("results surface preserves reference controls, scopes menu focus and separates selection from visibility", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const menu = dialog.getByRole("menubar", { name: "Results menu" });
+  expect(await menu.getByRole("menuitem").allTextContents()).toEqual(["File", "Edit", "View", "Process", "Help"]);
+  expect(await dialog.getByRole("toolbar").getByRole("button").allTextContents()).toEqual(["Open", "Save", "Copy", "Select", "Zoom in", "Zoom out", "100%", "Grid", "Text", "Curve", "Cursor", "Play sound"]);
+  await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Play sound", exact: true })).toBeDisabled();
+  await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("title", "Grid axis rebinding is not connected yet.");
+  await page.keyboard.press("Alt+f");
+  await expect(dialog.getByRole("menu", { name: "File", exact: true })).toBeVisible();
+  expect(await dialog.getByRole("menu", { name: "File", exact: true }).getByRole("menuitem").allTextContents()).toEqual(["Open...Ctrl+O", "SaveCtrl+S", "Save As...Ctrl+Shift+S", "Export›", "Print...", "Close"]);
+  await page.keyboard.press("Escape");
+  await dialog.getByLabel("Show I(out)", { exact: true }).uncheck();
+  await dialog.getByRole("img").focus(); await page.keyboard.press("Control+a");
+  await expect(dialog.getByLabel("Select V(out)", { exact: true })).toBeChecked();
+  await expect(dialog.getByLabel("Select I(out)", { exact: true })).toBeChecked();
+  await expect(dialog.getByLabel("Show I(out)", { exact: true })).not.toBeChecked();
+  await expect(dialog.locator('[data-result-curve="0"] .result-selection')).toHaveCSS("stroke-width", "3px");
+  await expect(dialog.locator('[data-result-curve="0"] .curve-line')).toHaveCSS("stroke-width", "1px");
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Select", exact: true }).click();
+  await expect(dialog.getByLabel("Select V(out)", { exact: true })).not.toBeChecked();
+  await page.keyboard.press("Control+n"); await page.keyboard.press("Control+Alt+d");
+  await page.keyboard.press("Escape"); await expect(dialog).toBeVisible();
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string }[] }).__calls);
+  expect(calls.some((call) => ["analysis_run", "new_document", "edit"].includes(call.command))).toBe(false);
+  await dialog.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Open Analysis results", exact: true })).toBeFocused();
+});
+
+test("one-shot rectangle zoom changes real geometry, cancels and restores automatic ranges", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const canvas = dialog.getByRole("img");
+  const line = canvas.locator('[data-result-curve="0"] polyline');
+  const original = await line.getAttribute("points");
+  const tools = dialog.getByRole("toolbar");
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  const start = await screenPoint(canvas, 263, 107.5); const end = await screenPoint(canvas, 633, 262.5);
+  await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y); await page.mouse.up();
+  await expect(tools.getByRole("button", { name: "Select", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect((await line.getAttribute("points"))!.split(" ")[0].split(",").map(Number)[0]).toBeCloseTo(78 - 740 / 2);
+  const zoomed = await line.getAttribute("points");
+  await canvas.focus(); await page.keyboard.press("Shift+ArrowRight");
+  expect(await line.getAttribute("points")).not.toBe(zoomed);
+  await tools.getByRole("button", { name: "100%", exact: true }).click();
+  await expect(line).toHaveAttribute("points", original!);
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y);
+  await expect(canvas.locator(".result-zoom-box")).toHaveCount(1);
+  await page.keyboard.press("Escape"); await page.mouse.up();
+  await expect(canvas.locator(".result-zoom-box")).toHaveCount(0);
+  await expect(line).toHaveAttribute("points", original!);
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y); await page.mouse.up();
+  await tools.getByRole("button", { name: "Zoom out", exact: true }).click();
+  expect((await line.getAttribute("points"))!.split(" ")[0].split(",").map(Number)[0]).toBeCloseTo(78 - 740 / 6);
+});
+
+test("sample cursors read original data, navigate independently and skip AC gaps", async ({ page }) =>
+{
+  const dialog = await open(page, "ac");
+  const canvas = dialog.getByRole("img");
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
+  const at = await screenPoint(canvas, 78, 340); await page.mouse.click(at.x, at.y);
+  const a = dialog.getByRole("region", { name: "Cursor A readout", exact: true });
+  await expect(a).toContainText("-2.000000000"); await expect(a).toContainText("10.00000000");
+  await canvas.focus(); await page.keyboard.press("ArrowRight");
+  await expect(a).toContainText("1000.000000"); await expect(a).toContainText("-1.000000000");
+  await dialog.getByRole("button", { name: "Cursor B", exact: true }).click();
+  const other = await screenPoint(canvas, 78, 340); await page.mouse.click(other.x, other.y);
+  const b = dialog.getByRole("region", { name: "Cursor B readout", exact: true });
+  await canvas.focus(); await page.keyboard.press("Control+ArrowRight");
+  await expect(b).toContainText("1000.000000");
+  await page.keyboard.press("ArrowLeft");
+  await expect(a).toContainText("10.00000000"); await expect(b).toContainText("1000.000000");
+  await expect(dialog.getByRole("region", { name: "Cursor differences", exact: true })).toContainText("1.000000000");
+  await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
+  await expect(canvas.locator('[data-result-cursor="A"]')).toHaveCount(0);
+  await dialog.getByLabel("Result diagram").selectOption("1");
+  await expect(dialog.getByRole("img")).toContainText("logarithmic");
+  await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
+  const log = await screenPoint(dialog.getByRole("img"), 818, 30); await page.mouse.click(log.x, log.y);
+  await expect(a).toContainText("1000.000000");
+});
+
+test("point results draw all measured columns and preserve values in table and cursor readouts", async ({ page }) =>
+{
+  const dialog = await open(page, "point");
+  const canvas = dialog.getByRole("img");
+  await expect(canvas.locator("[data-result-curve] circle")).toHaveCount(10);
+  await expect(dialog.getByLabel("Show V(1)", { exact: true })).toBeChecked();
+  await expect(dialog.getByLabel("Show V(2)", { exact: true })).toBeChecked();
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await dialog.getByRole("button", { name: "Cursor A", exact: true }).click();
+  const at = await screenPoint(canvas, 448, 30); await page.mouse.click(at.x, at.y);
+  await expect(dialog.getByRole("region", { name: "Cursor A readout", exact: true })).toContainText("10.00000000");
+  await canvas.focus(); await page.keyboard.press("ArrowDown");
+  await expect(dialog.getByRole("region", { name: "Cursor A readout", exact: true })).toContainText("5.000000000");
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(dialog.getByRole("table")).toContainText("V(1)");
+  await expect(dialog.getByRole("table")).toContainText("10.00000");
+});
+
+test("results menus change live axes and grid, consume outside clicks and trap focus after resize", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const canvas = dialog.getByRole("img");
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+  await dialog.getByRole("menuitemcheckbox", { name: "Display axes", exact: true }).click();
+  await expect(canvas.locator(".result-axes")).toHaveCount(0);
+  await page.keyboard.press("Alt+v");
+  await dialog.getByRole("menuitemcheckbox", { name: "Display grid", exact: true }).click();
+  await expect(canvas.locator(".result-grid")).toHaveCount(0);
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true }).click();
+  await dialog.getByLabel("Select V(out)", { exact: true }).click();
+  await expect(dialog.getByRole("menu")).toHaveCount(0);
+  await expect(dialog.getByLabel("Select V(out)", { exact: true })).not.toBeChecked();
+  await page.setViewportSize({ width: 900, height: 620 });
+  const box = (await dialog.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0); expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(900); expect(box.y + box.height).toBeLessThanOrEqual(620);
+  await dialog.getByLabel("Select I(out)", { exact: true }).focus(); await page.keyboard.press("Tab");
+  expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Alt+h");
+  await dialog.getByRole("menuitem", { name: "Contents", exact: true }).click();
+  expect(await page.evaluate(() => (window as unknown as { __calls: { command: string }[] }).__calls.some((call) => call.command === "help_contents"))).toBe(true);
+});
+
+test("default width and vector style persist without changing old curves, and a later result uses the new width", async ({ page }) =>
+{
+  const window = await open(page);
+  const line = window.locator('[data-result-curve="0"] .curve-line');
+  await expect(line).toHaveCSS("stroke-width", "1px");
+  await window.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+  await window.getByRole("menuitem", { name: "Default curve width...", exact: true }).click();
+  const width = page.getByRole("dialog", { name: "Default curve width", exact: true });
+  await expect(width.getByRole("radio")).toHaveCount(7);
+  await expect(width.getByLabel("Hairline", { exact: true })).toBeChecked();
+  await expect(width.getByLabel("Hairline", { exact: true })).toBeFocused();
+  await width.getByLabel("4", { exact: true }).check();
+  await width.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(width).toHaveCount(0); await expect(line).toHaveCSS("stroke-width", "1px");
+  await window.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+  await window.getByRole("menuitem", { name: "Vector label style...", exact: true }).click();
+  const vector = page.getByRole("dialog", { name: "Vector label style", exact: true });
+  await expect(vector.getByRole("radio")).toHaveCount(3);
+  await vector.getByLabel("Real + Imaginary", { exact: true }).check(); await vector.getByRole("button", { name: "Cancel", exact: true }).click();
+  await window.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+  await window.getByRole("menuitem", { name: "Vector label style...", exact: true }).click();
+  await expect(vector.getByRole("radio", { checked: true })).toHaveCount(0);
+  await vector.getByLabel("Amplitude + Phase", { exact: true }).check(); await vector.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(window.locator("footer")).toContainText("New vector labels: Amplitude + Phase");
+  await window.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(line).toHaveCSS("stroke-width", "1px");
+  await expect(window.locator("footer")).toContainText("New curves: 4");
+  await window.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.keyboard.press("Control+Alt+l");
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(line).toHaveCSS("stroke-width", "4px");
+  expect(await page.evaluate(() => (globalThis as unknown as { __calls: unknown[] }).__calls)).toContainEqual({ command: "change_result_defaults", args: { change: { type: "width", value: 4 } } });
+});
+
+test("curve properties stage the first selection and apply actual SVG styling to the shared selection", async ({ page }) =>
+{
+  const window = await open(page);
+  await window.getByLabel("Select I(out)", { exact: true }).check();
+  await window.getByRole("button", { name: "Properties...", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  await expect(dialog.getByLabel("Title", { exact: true })).toHaveValue("I(out)");
+  await dialog.getByLabel("Title", { exact: true }).fill("Second");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await window.getByLabel("Select V(out)", { exact: true }).check();
+  await window.getByRole("button", { name: "Properties...", exact: true }).click();
+  await expect(dialog.getByLabel("Title", { exact: true })).toHaveValue("Second");
+  await expect(dialog.getByLabel("Range offset", { exact: true })).toBeDisabled();
+  await expect(dialog.getByLabel("Selected channels", { exact: true })).toBeDisabled();
+  await dialog.getByLabel("Title", { exact: true }).fill("Shared");
+  await dialog.getByLabel("Use theme color", { exact: true }).uncheck();
+  await dialog.getByLabel("Color", { exact: true }).fill("#123abc");
+  await dialog.getByLabel("Line style", { exact: true }).selectOption("dashDotDot");
+  await dialog.getByLabel("Line width", { exact: true }).selectOption("5");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  for (const index of [0, 1])
+  {
+    const curve = window.locator(`[data-result-curve="${index}"]`);
+    await expect(curve.locator("title")).toHaveText("Shared");
+    await expect(curve.locator(".curve-line")).toHaveCSS("stroke-width", "5px");
+    await expect(curve.locator(".curve-line")).toHaveAttribute("stroke-dasharray", "8 3 2 3 2 3");
+    await expect(curve).toHaveCSS("color", "rgb(18, 58, 188)");
+  }
+  await window.getByRole("button", { name: "Close Analysis results", exact: true }).click();
+  await page.getByRole("tab", { name: "Curves", exact: true }).click();
+  const compact = page.getByRole("img", { name: "Analysis curves", exact: true });
+  await expect(compact.locator("title")).toHaveText(["Shared", "Shared"]);
+  await expect(compact.locator(".curve-line").first()).toHaveCSS("stroke-width", "5px");
+  await page.getByLabel("Shared", { exact: true }).first().uncheck();
+  await page.evaluate(() => Object.assign(globalThis, { __failNextRun: true }));
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).focus(); await page.keyboard.press("Control+Alt+l");
+  await expect(page.getByRole("alert")).toContainText("Owned run refusal");
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(window.locator('[data-result-curve="0"]')).toHaveCount(0);
+  await expect(window.locator('[data-result-curve="1"] title')).toHaveText("Shared");
+  await window.getByRole("tab", { name: "Table", exact: true }).click();
+  await expect(window.getByRole("table")).toContainText("V(out)"); await expect(window.getByRole("table")).not.toContainText("Shared");
+});
+
+test("curve errors and Cancel preserve live styling and hiding a selected curve removes its cursors", async ({ page }) =>
+{
+  const window = await open(page);
+  await window.getByLabel("Select V(out)", { exact: true }).check();
+  await window.getByRole("button", { name: "Properties...", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  await expect(dialog.getByLabel("Color", { exact: true })).toHaveValue("#ba83d9");
+  await dialog.getByLabel("Title", { exact: true }).fill("Reject"); await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Owned validation refusal");
+  await page.keyboard.press("Control+a"); await page.keyboard.press("Alt+v");
+  await expect(window.getByRole("menu")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(window.locator('[data-result-curve="0"] title')).toHaveText("V(out)");
+  await window.getByRole("toolbar").getByRole("button", { name: "Cursor", exact: true }).click();
+  await window.getByRole("button", { name: "Cursor A", exact: true }).click();
+  const at = await screenPoint(window.getByRole("img"), 78, 321); await page.mouse.click(at.x, at.y);
+  await expect(window.locator('[data-result-cursor="A"]')).toHaveCount(1);
+  await window.getByRole("button", { name: "Properties...", exact: true }).click();
+  await dialog.getByLabel("Visible", { exact: true }).uncheck(); await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(window.locator('[data-result-curve="0"]')).toHaveCount(0);
+  await expect(window.locator('[data-result-cursor="A"]')).toHaveCount(0);
+  await expect(window.locator('[data-result-curve="1"]')).toHaveCount(1);
+});
+
+test("a busy property modal blocks schematic commands even if disabled controls lose focus", async ({ page }) =>
+{
+  const window = await open(page);
+  await window.getByLabel("Select V(out)", { exact: true }).check(); await window.getByRole("button", { name: "Properties...", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  await page.evaluate(() =>
+  {
+    Object.assign(globalThis, { __delayValidation: true, __f5Event: null });
+    globalThis.addEventListener("keydown", (event) => { if (event.key === "F5") { Object.assign(globalThis, { __f5Event: event }); } }, true);
+  });
+  await dialog.getByLabel("Title", { exact: true }).focus(); await page.keyboard.press("F5");
+  expect(await page.evaluate(() => (globalThis as unknown as { __f5Event: KeyboardEvent | null }).__f5Event?.defaultPrevented)).toBe(true);
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "Running…", exact: true })).toBeDisabled();
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  await page.keyboard.press("Control+n"); await page.keyboard.press("Control+Alt+d");
+  const calls = await page.evaluate(() => (globalThis as unknown as { __calls: { command: string }[] }).__calls);
+  expect(calls.some((call) => ["new_document", "analysis_run", "edit"].includes(call.command))).toBe(false);
+  await page.evaluate(() => (globalThis as unknown as { __finishValidation: () => void }).__finishValidation());
+  await expect(dialog).toHaveCount(0);
+});

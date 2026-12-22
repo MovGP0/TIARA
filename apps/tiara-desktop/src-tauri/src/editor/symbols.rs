@@ -1,0 +1,416 @@
+//! Render projection only. Coordinates are local grid squares, before the
+//! part's rotation, mirroring, placement, and camera transform.
+
+use serde::Serialize;
+use tiara_circuit::ddb_device::{Figure, Place, UNITS_PER_SQUARE};
+use tiara_circuit::ddb_graphics::{ShapeMode, TextRange};
+use tiara_circuit::schematic_document::{Document, Part, Pin};
+use tiara_circuit::symbol_library::{SymbolDrawing, SymbolLibrary, stock_symbol_for_native_tag};
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct LocalPoint {
+    pub x: f64,
+    pub y: f64,
+}
+
+impl From<Place> for LocalPoint {
+    fn from(place: Place) -> Self {
+        Self {
+            x: f64::from(place.x) / f64::from(UNITS_PER_SQUARE),
+            y: f64::from(place.y) / f64::from(UNITS_PER_SQUARE),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct Bounds {
+    pub left: f64,
+    pub top: f64,
+    pub right: f64,
+    pub bottom: f64,
+}
+
+impl Bounds {
+    const fn include(&mut self, at: LocalPoint) {
+        self.left = self.left.min(at.x);
+        self.top = self.top.min(at.y);
+        self.right = self.right.max(at.x);
+        self.bottom = self.bottom.max(at.y);
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct PixelRun {
+    pub x: u32,
+    pub y: u32,
+    pub width: u32,
+    pub height: u32,
+    pub rgb: [u8; 3],
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum Primitive {
+    Line {
+        from: LocalPoint,
+        to: LocalPoint,
+    },
+    Shape {
+        mode: ShapeMode,
+        from: LocalPoint,
+        to: LocalPoint,
+        stroke: [u8; 3],
+        fill: Option<[u8; 3]>,
+        width: f64,
+    },
+    Text {
+        at: LocalPoint,
+        text: String,
+        font: String,
+        em_size: f64,
+        metric_unit: f64,
+        bold: bool,
+        italic: bool,
+        color: [u8; 3],
+        overbars: Vec<TextRange>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        right_center: Option<bool>,
+    },
+    Polyline {
+        points: Vec<LocalPoint>,
+    },
+    Polygon {
+        points: Vec<LocalPoint>,
+        stroke: [u8; 3],
+        fill: Option<[u8; 3]>,
+        width: f64,
+    },
+    Picture {
+        at: LocalPoint,
+        pixel_size: f64,
+        width: u32,
+        height: u32,
+        monochrome: bool,
+        runs: Vec<PixelRun>,
+    },
+}
+
+impl Primitive {
+    fn points(&self) -> Vec<LocalPoint> {
+        match self {
+            Self::Line { from, to } => vec![*from, *to],
+            Self::Shape {
+                from, to, width, ..
+            } => vec![
+                LocalPoint {
+                    x: from.x.min(to.x) - width / 2.0,
+                    y: from.y.min(to.y) - width / 2.0,
+                },
+                LocalPoint {
+                    x: from.x.max(to.x) + width / 2.0,
+                    y: from.y.max(to.y) + width / 2.0,
+                },
+            ],
+            Self::Text { at, .. } => vec![*at],
+            Self::Polyline { points } => points.clone(),
+            Self::Polygon { points, width, .. } => points
+                .iter()
+                .flat_map(|point| {
+                    [
+                        LocalPoint {
+                            x: point.x - width / 2.0,
+                            y: point.y - width / 2.0,
+                        },
+                        LocalPoint {
+                            x: point.x + width / 2.0,
+                            y: point.y + width / 2.0,
+                        },
+                    ]
+                })
+                .collect(),
+            Self::Picture {
+                at,
+                pixel_size,
+                width,
+                height,
+                ..
+            } => vec![
+                *at,
+                LocalPoint {
+                    x: at.x + f64::from(*width) * pixel_size,
+                    y: at.y + f64::from(*height) * pixel_size,
+                },
+            ],
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PartSymbol {
+    pub id: u32,
+    pub class: Option<u16>,
+    pub name: String,
+    pub available: bool,
+    pub bounds: Bounds,
+    pub primitives: Vec<Primitive>,
+    pub notices: Vec<String>,
+}
+
+pub(super) fn project(document: &Document, symbols: &SymbolLibrary) -> Vec<PartSymbol> {
+    document
+        .parts()
+        .iter()
+        .map(|part| project_native_part(part, document.native_component_class(part.id), symbols))
+        .collect()
+}
+
+pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) -> Vec<PartSymbol> {
+    document
+        .parts()
+        .iter()
+        .filter_map(|part| {
+            if let Some(class) = document.native_component_class(part.id) {
+                return Some(project_native_part(part, Some(class), symbols));
+            }
+            let (name, symbol) = if let Some(identity) = &part.catalogue {
+                (&identity.name, &identity.symbol)
+            } else {
+                let identity = part.registry.as_ref()?;
+                (&identity.name, &identity.symbol)
+            };
+            let drawing = symbols.cached_drawing_of(symbol);
+            let matching = drawing.filter(|drawing| drawing.pins == part.pins);
+            let mut result = project_part(part.id.number(), None, matching, &part.pins);
+            result.name.clone_from(name);
+            if matches!(symbol, tiara_circuit::device_catalogue::Symbol::Automatic(_)) {
+                result
+                    .notices
+                    .push("TIARA automatic symbol. Terminals follow catalogue order.".into());
+            }
+            if matching.is_none() {
+                result.notices = vec![if drawing.is_some() {
+                    format!(
+                        "{name}: saved pins differ from the installed symbol. Saved pins are retained."
+                    )
+                } else {
+                    format!(
+                        "{name}: installed symbol unavailable. Saved pins are retained."
+                    )
+                }];
+            }
+            Some(result)
+        })
+        .collect()
+}
+
+pub(super) fn warm_catalogue(document: &Document, symbols: &mut SymbolLibrary) {
+    for part in document.parts() {
+        let native = document
+            .native_component_class(part.id)
+            .and_then(stock_symbol_for_native_tag);
+        for symbol in [
+            native.as_ref(),
+            part.catalogue.as_ref().map(|identity| &identity.symbol),
+            part.registry.as_ref().map(|identity| &identity.symbol),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            if symbols.cached_drawing_of(symbol).is_none() {
+                let _ = symbols.drawing_of(symbol);
+            }
+        }
+    }
+}
+
+fn project_native_part(part: &Part, class: Option<u16>, symbols: &SymbolLibrary) -> PartSymbol {
+    let drawing = class
+        .and_then(stock_symbol_for_native_tag)
+        .and_then(|symbol| symbols.cached_drawing_of(&symbol));
+    let matching = drawing.filter(|drawing| drawing.pins == part.pins);
+    let mut result = project_part(part.id.number(), class, matching, &part.pins);
+    if drawing.is_some() && matching.is_none() {
+        result.notices = vec![format!(
+            "{}: saved pins differ from the installed symbol. Saved pins are retained.",
+            part.label
+        )];
+    }
+    result
+}
+
+fn project_part(
+    id: u32,
+    class: Option<u16>,
+    drawing: Option<&SymbolDrawing>,
+    pins: &[Pin],
+) -> PartSymbol {
+    let mut result = PartSymbol {
+        id,
+        class,
+        name: class
+            .and_then(tiara_circuit::stock_components::kind_for_native_tag)
+            .unwrap_or("Unknown native symbol")
+            .to_owned(),
+        available: false,
+        bounds: Bounds {
+            left: -3.5,
+            top: -3.5,
+            right: 3.5,
+            bottom: 3.5,
+        },
+        primitives: Vec::new(),
+        notices: Vec::new(),
+    };
+    if let Some(drawing) = drawing {
+        for figure in &drawing.figures {
+            project_figure(figure, &mut result);
+        }
+        result.available = !result.primitives.is_empty() || !pins.is_empty();
+    } else {
+        result.notices.push(
+            class
+                .and_then(tiara_circuit::stock_components::kind_for_native_tag)
+                .map_or_else(
+                    || {
+                        class.map_or_else(
+                            || "Native symbol class unavailable.".into(),
+                            |class| {
+                                format!("Native class 0x{class:04X} has no verified stock symbol.")
+                            },
+                        )
+                    },
+                    |kind| format!("Installed {kind} symbol unavailable."),
+                ),
+        );
+    }
+    let mut points = result
+        .primitives
+        .iter()
+        .flat_map(Primitive::points)
+        .collect::<Vec<_>>();
+    points.extend(pins.iter().map(|pin| LocalPoint {
+        x: f64::from(pin.offset.x),
+        y: f64::from(pin.offset.y),
+    }));
+    if !result.available {
+        points.extend([
+            LocalPoint {
+                x: result.bounds.left,
+                y: result.bounds.top,
+            },
+            LocalPoint {
+                x: result.bounds.right,
+                y: result.bounds.bottom,
+            },
+        ]);
+    }
+    if let Some(first) = points.first() {
+        result.bounds = Bounds {
+            left: first.x,
+            top: first.y,
+            right: first.x,
+            bottom: first.y,
+        };
+        for point in points {
+            result.bounds.include(point);
+        }
+    }
+    result.notices.sort();
+    result.notices.dedup();
+    result
+}
+
+fn project_figure(figure: &Figure, result: &mut PartSymbol) {
+    match figure {
+        Figure::Line { from, to } => result.primitives.push(Primitive::Line {
+            from: (*from).into(),
+            to: (*to).into(),
+        }),
+        Figure::Shape(shape) => result.primitives.push(Primitive::Shape {
+            mode: shape.mode,
+            from: shape.from.into(),
+            to: shape.to.into(),
+            stroke: shape.stroke,
+            fill: shape.fill,
+            width: f64::from(shape.width) / f64::from(UNITS_PER_SQUARE),
+        }),
+        Figure::Polyline { points } => result.primitives.push(Primitive::Polyline {
+            points: points.iter().copied().map(LocalPoint::from).collect(),
+        }),
+        Figure::Polygon(polygon) => result.primitives.push(Primitive::Polygon {
+            points: polygon
+                .points
+                .iter()
+                .copied()
+                .map(LocalPoint::from)
+                .collect(),
+            stroke: polygon.stroke,
+            fill: polygon.fill,
+            width: f64::from(polygon.width) / f64::from(UNITS_PER_SQUARE),
+        }),
+        Figure::Picture(picture) => {
+            let unit = f64::from(picture.pixels_per_unit()).recip();
+            result.primitives.push(Primitive::Picture {
+                at: picture.at.into(),
+                pixel_size: unit / f64::from(UNITS_PER_SQUARE),
+                width: picture.width,
+                height: picture.height,
+                monochrome: picture.monochrome,
+                runs: picture
+                    .runs
+                    .iter()
+                    .map(|run| PixelRun {
+                        x: run.x,
+                        y: run.y,
+                        width: run.width,
+                        height: run.height,
+                        rgb: run.rgb,
+                    })
+                    .collect(),
+            });
+            if (f64::from(picture.width) * unit).fract().abs() > f64::EPSILON
+                || (f64::from(picture.height) * unit).fract().abs() > f64::EPSILON
+            {
+                result
+                    .notices
+                    .push("Native picture extent conversion is pending verification.".into());
+            }
+        }
+        Figure::Pin { .. } => {}
+        Figure::Text(text) => match text.formatted() {
+            Ok(formatted) => result.primitives.push(Primitive::Text {
+                at: text.at.into(),
+                text: formatted.text,
+                font: text.font.clone(),
+                em_size: text.em_size() / f64::from(UNITS_PER_SQUARE),
+                metric_unit: f64::from(UNITS_PER_SQUARE).recip(),
+                bold: text.bold,
+                italic: text.italic,
+                color: text.color,
+                overbars: formatted.overbars,
+                right_center: text.right_center(),
+            }),
+            Err(reason) => result.notices.push(reason.into()),
+        },
+        Figure::Unknown { kind: 102 } => result
+            .notices
+            .push("Native shape mode or paint is not supported.".into()),
+        Figure::Unknown { kind: 103 } => result
+            .notices
+            .push("Native text layout is not supported.".into()),
+        Figure::Unknown { kind: 106 } => result
+            .notices
+            .push("Native picture encoding unavailable.".into()),
+        Figure::Unknown { kind } => result
+            .notices
+            .push(format!("Native figure {kind} unavailable.")),
+    }
+}
+
+#[cfg(test)]
+#[path = "symbols_tests.rs"]
+mod symbols_tests;

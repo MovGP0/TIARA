@@ -1,0 +1,74 @@
+// A reference runner for the upstream NuGet package. No TIARA API is involved.
+using System.Globalization;
+using SpiceSharp;
+using SpiceSharp.Components;
+using SpiceSharp.Simulations;
+using SpiceSharp.Simulations.IntegrationMethods;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+using var writer = new StreamWriter(args.Single(), false, new System.Text.UTF8Encoding(false));
+
+var amplifier = new Circuit(
+    new VoltageSource("V1", "in", "0", 9.0),
+    new Resistor("R1", "in", "out", 1000),
+    new Resistor("R2", "out", "0", 2000),
+    new VoltageControlledVoltageSource("E1", "amp", "0", "out", "0", 1.5),
+    new VoltageControlledCurrentSource("G1", "0", "drive", "amp", "out", 0.002),
+    new VoltageSource("sense", "drive", "0", 0.0),
+    new CurrentControlledCurrentSource("F1", "0", "fan", "sense", 0.85),
+    new Resistor("load", "fan", "0", 1000),
+    new CurrentControlledVoltageSource("H1", "monitor", "0", "sense", 12));
+
+void WriteBias(ISimulation sim, double input) =>
+    writer.WriteLine($"{input:R} {sim.GetVoltage("out"):R} {sim.GetCurrent("V1"):R} {sim.GetVoltage("fan"):R} {sim.GetVoltage("monitor"):R}");
+
+var op = new OP("op");
+foreach (int _ in op.Run(amplifier))
+    WriteBias(op, 9.0);
+var dc = new DC("dc", "V1", -5.0, 5.0, 0.01);
+foreach (int _ in dc.Run(amplifier))
+    WriteBias(dc, dc.GetCurrentSweepValue()[0]);
+
+var filter = new Circuit(
+    new VoltageSource("V1", "in", "0", 5.0).SetParameter("acmag", 2.0).SetParameter("acphase", 30.0),
+    new Resistor("R1", "in", "a", 220),
+    new Inductor("L1", "a", "out", 1e-3),
+    new Capacitor("C1", "out", "0", 1e-7));
+var ac = new AC("ac", new DecadeSweep(1, 1e7, 10));
+foreach (int _ in ac.Run(filter, AC.ExportSmallSignal))
+{
+    var v = ac.GetComplexVoltage("out");
+    var i = ac.GetComplexCurrent("V1");
+    writer.WriteLine($"{ac.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
+}
+
+const double step = 1.0 / 65536;
+foreach (var tran in new[] {
+    new Transient("euler", new FixedEuler { Step = step, StopTime = 256 * step }),
+    new Transient("trap", new FixedTrapezoidal { Step = step, StopTime = 256 * step })
+})
+{
+    var network = new Circuit(
+        new VoltageSource("V", "in", "0", new Sine(0, 1, 256)),
+        new Resistor("R", "in", "mid", 100),
+        new Inductor("L", "mid", "out", 0.01),
+        new Capacitor("C", "out", "0", 1e-6));
+    foreach (int _ in tran.Run(network, Transient.ExportTransient))
+    {
+        if (tran.Time <= 0.0) continue;
+        writer.WriteLine($"{tran.Time:R} {tran.GetVoltage("in"):R} {tran.GetVoltage("mid"):R} {tran.GetVoltage("out"):R} {tran.GetCurrent("V"):R}");
+    }
+}
+
+var waves = new Circuit(
+    new VoltageSource("Vsin", "a", "0", new Sine(2, 1, 4, 0.125, 3, 30)),
+    new VoltageSource("Vpulse", "b", "0", new Pulse(-1, 2, 0.125, 0.0625, 0.03125, 0.125, 0.25)),
+    new VoltageSource("Vpwl", "c", "0", new Pwl { Points = [new Point(-1, 1), new Point(0.25, 3), new Point(0.75, -2)] }),
+    new VoltageSource("Vam", "d", "0", new AM(3, -1, 2, 7, 0.125, 10, 25)),
+    new VoltageSource("Vfm", "e", "0", new SFFM(1, 2, 7, 0.5, 2, 10, 25)));
+var waveRun = new Transient("sources", new FixedEuler { Step = 1.0 / 128, StopTime = 1.0 });
+foreach (int _ in waveRun.Run(waves, Transient.ExportTransient))
+{
+    if (waveRun.Time <= 0.0) continue;
+    writer.WriteLine($"{waveRun.GetVoltage("a"):R} {waveRun.GetVoltage("b"):R} {waveRun.GetVoltage("c"):R} {waveRun.GetVoltage("d"):R} {waveRun.GetVoltage("e"):R}");
+}

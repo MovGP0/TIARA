@@ -1,0 +1,2014 @@
+//! Working out where a linear circuit sits with nothing changing.
+//!
+//! The port hands a netlist to a simulator when it has one
+//! ([`crate::simulator`]). It does not need one for the simplest and most
+//! useful question of all - what voltage is at each node of a circuit of
+//! resistors and sources - and answering that here means a divider can be
+//! drawn and solved with nothing installed.
+//!
+//! This is **modified nodal analysis**, which is how every SPICE has done
+//! it since Berkeley. One unknown per node, one more per voltage source:
+//!
+//! ```text
+//!   a resistor between two nodes adds its conductance to both diagonals
+//!   and subtracts it from the two crossings
+//!   a current source adds its current to one side and takes it from the
+//!   other
+//!   a voltage source adds a row and a column saying the two nodes differ
+//!   by its value, and its own unknown is the current through it
+//! ```
+//!
+//! Then the matrix is solved by elimination with partial pivoting.
+//!
+//! **What it does and does not do.** Resistors, independent voltage and
+//! current sources, and node 0 as ground: those exactly. Anything else in
+//! the netlist - a diode, a subcircuit, a capacitor - is refused by name
+//! rather than quietly left out, because a wrong answer is worse than no
+//! answer. A circuit beyond it wants the simulator, which is why both
+//! exist.
+
+use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
+
+use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+
+use crate::expression;
+use crate::independent_source::{self, Waveform};
+use crate::simulator::Table;
+use crate::spice_netlist::{GROUND, NATIVE_INITIAL_VOLTAGE, NATIVE_NODESET};
+use crate::transient_storage::{
+    check_parallel_presets, initial_condition, oriented_pair, preset_value,
+};
+use crate::transient_timing::{MAX_TRANSIENT_STEPS, TransientOutput, TransientTiming};
+
+#[path = "dc_solver_initial_voltage.rs"]
+pub(crate) mod initial_voltage;
+#[path = "dc_solver_transient_adaptive.rs"]
+mod transient_adaptive;
+use initial_voltage::{VoltageForest, VoltagePreset};
+
+/// What a diode does, with SPICE's own defaults.
+///
+/// `I = IS * (exp(V / (N * VT)) - 1)`, where `IS` is the saturation
+/// current, `N` the emission coefficient and `VT` the thermal voltage. The
+/// numbers are SPICE's defaults: a `.MODEL` card would give its own, and
+/// the port has nowhere to read one from yet - most of the installed model
+/// libraries are encrypted - so a diode is the default diode and says so.
+pub mod diode {
+    /// The saturation current SPICE assumes.
+    pub const SATURATION: f64 = 1e-14;
+
+    /// The emission coefficient SPICE assumes.
+    pub const EMISSION: f64 = 1.0;
+
+    /// The thermal voltage at 27 C, which is the temperature Analysis
+    /// Parameters ships.
+    pub const THERMAL: f64 = 0.025_852;
+
+    /// Beyond this the exponential is taken as a straight line, so that a
+    /// step of the search cannot overflow to infinity and lose the answer.
+    const STRAIGHT_ABOVE: f64 = 0.8;
+
+    /// The current through a diode at a voltage across it.
+    #[must_use]
+    pub fn current(across: f64) -> f64 {
+        let scale = EMISSION * THERMAL;
+        if across > STRAIGHT_ABOVE {
+            // Carried on as the tangent at the limit, which keeps the
+            // search finite without changing the answer where it settles.
+            let at = SATURATION * (STRAIGHT_ABOVE / scale).exp_m1();
+            let slope = conductance(STRAIGHT_ABOVE);
+            return slope.mul_add(across - STRAIGHT_ABOVE, at);
+        }
+        SATURATION * (across / scale).exp_m1()
+    }
+
+    /// How the current changes with the voltage, which is what the search
+    /// linearises around.
+    #[must_use]
+    pub fn conductance(across: f64) -> f64 {
+        let scale = EMISSION * THERMAL;
+        let at = across.min(STRAIGHT_ABOVE);
+        // Never nothing: a conductance of zero leaves a node joined to
+        // nothing and the matrix unsolvable.
+        (SATURATION / scale * (at / scale).exp()).max(1e-12)
+    }
+}
+
+/// What a bipolar transistor does, with SPICE's own defaults.
+///
+/// The transport model: two junctions, and what goes in at one comes out
+/// at the other less what the gain loses.
+///
+/// ```text
+///   If = IS * (exp(Vbe / VT) - 1)      forward, through the base-emitter
+///   Ir = IS * (exp(Vbc / VT) - 1)      reverse, through the base-collector
+///   Ic = If - Ir * (1 + 1/BR)
+///   Ib = If / BF + Ir / BR
+/// ```
+///
+/// `IS`, `BF` and `BR` are SPICE's defaults, for the same reason the
+/// diode's are: a `.MODEL` card would give its own and most of the
+/// installed libraries are encrypted, so a transistor is the default
+/// transistor and says so.
+pub mod transistor {
+    /// The saturation current SPICE assumes.
+    pub const SATURATION: f64 = 1e-16;
+
+    /// The forward current gain SPICE assumes.
+    pub const FORWARD_GAIN: f64 = 100.0;
+
+    /// The reverse current gain SPICE assumes.
+    pub const REVERSE_GAIN: f64 = 1.0;
+
+    /// The current through one junction at a voltage across it.
+    #[must_use]
+    pub fn junction(across: f64) -> f64 {
+        SATURATION * limited(across).exp_m1()
+    }
+
+    /// How that current changes with the voltage.
+    #[must_use]
+    pub fn slope(across: f64) -> f64 {
+        (SATURATION / super::diode::THERMAL * limited(across).exp()).max(1e-14)
+    }
+
+    /// The exponent, held below where it would overflow.
+    ///
+    /// Past this the junction is carried on as its tangent, exactly as the
+    /// diode's is and for the same reason: one wide step of the search
+    /// must not lose the answer.
+    fn limited(across: f64) -> f64 {
+        (across / super::diode::THERMAL).min(40.0)
+    }
+}
+
+/// What can go wrong working a circuit out.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Error {
+    /// The caller stopped a continuous solve between integration steps.
+    Cancelled,
+    /// A part this cannot do. The text names it.
+    Beyond(String),
+    /// A value that could not be read. The text is the line.
+    Unreadable(String),
+    /// Two capacitors constrain the same voltage to incompatible values.
+    ConflictingPresets(String),
+    /// The circuit has no ground, so nothing is measured against anything.
+    NoGround,
+    /// The circuit does not settle anywhere - two sources fighting, or a
+    /// node joined to nothing.
+    DoesNotSettle,
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Cancelled => f.write_str("transient solve cancelled"),
+            Self::Beyond(what) => write!(f, "{what} is beyond the built-in solver"),
+            Self::Unreadable(line) => write!(f, "this cannot be read: {line}"),
+            Self::ConflictingPresets(what) => f.write_str(what),
+            Self::NoGround => write!(f, "the circuit has no ground"),
+            Self::DoesNotSettle => write!(f, "the circuit does not settle"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// One part of a circuit this can solve.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Part {
+    Resistor {
+        from: String,
+        to: String,
+        ohms: f64,
+    },
+    Voltage {
+        from: String,
+        to: String,
+        volts: f64,
+    },
+    Current {
+        from: String,
+        to: String,
+        amps: f64,
+    },
+    /// Storage, which only a run over time can do anything with.
+    Capacitor {
+        from: String,
+        to: String,
+        farads: f64,
+    },
+    /// The same, the other way round.
+    Inductor {
+        from: String,
+        to: String,
+        henries: f64,
+    },
+    /// The first part here that is not a straight line.
+    Diode {
+        from: String,
+        to: String,
+    },
+    /// A current that follows a voltage somewhere else.
+    ///
+    /// SPICE's `G` element, and what a transistor's gain becomes once it
+    /// has been linearised.
+    Vccs {
+        from: String,
+        to: String,
+        sense_from: String,
+        sense_to: String,
+        gain: f64,
+    },
+    /// Three terminals and two junctions.
+    Transistor {
+        collector: String,
+        base: String,
+        emitter: String,
+        /// Whether it is an NPN. A PNP is the same with the signs turned
+        /// round.
+        npn: bool,
+    },
+}
+
+/// Works out the operating point of a netlist.
+///
+/// The answer is a [`Table`] of one row, in the same shape an external
+/// simulator's is, so whatever draws one draws the other.
+///
+/// # Errors
+///
+/// [`Error::Beyond`] for a part this cannot do, [`Error::Unreadable`] for a
+/// value it cannot read, [`Error::NoGround`] where nothing is node 0, and
+/// [`Error::DoesNotSettle`] where the circuit has no single answer.
+pub fn operating_point(netlist: &crate::spice_netlist::Netlist) -> Result<Table, Error> {
+    operating_point_with(netlist, Vec::new())
+}
+
+/// Append temporary instrument branches after the schematic's own branches.
+/// This preserves the ordinal current columns of the original voltage sources.
+pub(crate) fn operating_point_with(
+    netlist: &crate::spice_netlist::Netlist,
+    instruments: Vec<Part>,
+) -> Result<Table, Error> {
+    let mut circuit = Circuit::read(netlist)?;
+    circuit.parts.extend(instruments);
+    solve_with_nodesets(&circuit.parts, &circuit.nodesets, false)
+}
+
+/// Reads a complete netlist without discarding its preflight diagnostics.
+///
+/// # Errors
+/// Refuses the first named missing capability, or a malformed component line.
+pub(crate) fn read_netlist(netlist: &crate::spice_netlist::Netlist) -> Result<Vec<Part>, Error> {
+    Ok(Circuit::read(netlist)?.parts)
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct Circuit {
+    parts: Vec<Part>,
+    drives: Vec<(usize, Waveform)>,
+    saved_storage: Vec<StoragePreset>,
+    voltage_presets: Vec<VoltagePreset>,
+    nodesets: Vec<VoltagePreset>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct StoragePreset {
+    part: usize,
+    name: String,
+    value: f64,
+}
+
+impl StoragePreset {
+    fn read(part: usize, name: &str, line: &str) -> Result<Option<Self>, Error> {
+        let Some(preset) = initial_condition(line, name).map_err(Error::Unreadable)? else {
+            return Ok(None);
+        };
+        Ok(Some(Self {
+            part,
+            name: name.to_owned(),
+            value: preset_value(name, preset.value).map_err(Error::Unreadable)?,
+        }))
+    }
+}
+
+impl Circuit {
+    fn read(netlist: &crate::spice_netlist::Netlist) -> Result<Self, Error> {
+        if let Some(missing) = netlist.wanting.first() {
+            return Err(Error::Beyond(missing.clone()));
+        }
+        read_cards(&netlist.lines)
+    }
+}
+
+fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
+    let mut parts = Vec::with_capacity(lines.len());
+    let mut drives = Vec::new();
+    let mut saved_storage = Vec::new();
+    let mut voltage_presets = Vec::new();
+    let mut nodesets = Vec::new();
+    for line in lines {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        if let Some(preset) = VoltagePreset::read(&words, line, NATIVE_INITIAL_VOLTAGE)? {
+            voltage_presets.push(preset);
+            continue;
+        }
+        if let Some(hint) = VoltagePreset::read(&words, line, NATIVE_NODESET)? {
+            nodesets.push(hint);
+            continue;
+        }
+        let (Some(name), Some(from), Some(to)) = (words.first(), words.get(1), words.get(2)) else {
+            return Err(Error::Unreadable(line.clone()));
+        };
+        // What kind of part it is comes first. A diode's value is a model
+        // name, which is not a number and never will be, so asking whether
+        // the value reads before asking what the part is would call every
+        // unknown part unreadable instead of naming it.
+        let first = name.chars().next().unwrap_or(' ').to_ascii_uppercase();
+        if !matches!(first, 'R' | 'V' | 'I' | 'C' | 'L' | 'D' | 'Q' | 'G') {
+            return Err(Error::Beyond((*name).to_owned()));
+        }
+
+        // A controlled source names four nodes and then its gain.
+        if first == 'G' {
+            parts.push(read_vccs(&words, line)?);
+            continue;
+        }
+
+        // A transistor has three terminals and a model name, so it is
+        // read before anything that expects two and a number. Whether it
+        // is a PNP is taken from the model's name, which is all the port
+        // has to go on until it reads model cards.
+        if first == 'Q' {
+            parts.push(read_transistor(&words, line)?);
+            continue;
+        }
+
+        // A diode's value is a model name rather than a number, and the
+        // port reads no model cards yet, so it is the default diode.
+        if first == 'D' {
+            parts.push(Part::Diode {
+                from: (*from).to_owned(),
+                to: (*to).to_owned(),
+            });
+            continue;
+        }
+
+        let number = if matches!(first, 'V' | 'I') {
+            let source = independent_source::read(line)?;
+            if let Some(waveform) = source.waveform {
+                drives.push((parts.len(), waveform));
+            }
+            source.dc
+        } else {
+            steady_value(&words[3..])
+                .ok_or_else(|| Error::Unreadable(line.clone()))
+                .and_then(|value| {
+                    expression::evaluate(&value).map_err(|_| Error::Unreadable(line.clone()))
+                })?
+        };
+        if matches!(first, 'C' | 'L') {
+            saved_storage.extend(StoragePreset::read(parts.len(), name, line)?);
+        }
+        let (from, to) = ((*from).to_owned(), (*to).to_owned());
+        parts.push(match first {
+            'R' => Part::Resistor {
+                from,
+                to,
+                ohms: number,
+            },
+            'V' => Part::Voltage {
+                from,
+                to,
+                volts: number,
+            },
+            'I' => Part::Current {
+                from,
+                to,
+                amps: number,
+            },
+            'C' => Part::Capacitor {
+                from,
+                to,
+                farads: number,
+            },
+            'L' => Part::Inductor {
+                from,
+                to,
+                henries: number,
+            },
+            // Nothing else reaches here: the kind was checked above.
+            _ => return Err(Error::Beyond((*name).to_owned())),
+        });
+    }
+    Ok(Circuit {
+        parts,
+        drives,
+        saved_storage,
+        voltage_presets,
+        nodesets,
+    })
+}
+
+fn read_transistor(words: &[&str], line: &str) -> Result<Part, Error> {
+    let [_, collector, base, emitter, model @ ..] = words else {
+        return Err(Error::Unreadable(line.to_owned()));
+    };
+    let model = model.first().copied().unwrap_or_default();
+    Ok(Part::Transistor {
+        collector: (*collector).to_owned(),
+        base: (*base).to_owned(),
+        emitter: (*emitter).to_owned(),
+        npn: !model.to_ascii_uppercase().contains("PNP"),
+    })
+}
+
+fn read_vccs(words: &[&str], line: &str) -> Result<Part, Error> {
+    let [_, from, to, sense_from, sense_to, gain, ..] = words else {
+        return Err(Error::Unreadable(line.to_owned()));
+    };
+    Ok(Part::Vccs {
+        from: (*from).to_owned(),
+        to: (*to).to_owned(),
+        sense_from: (*sense_from).to_owned(),
+        sense_to: (*sense_to).to_owned(),
+        gain: expression::evaluate(gain).map_err(|_| Error::Unreadable(line.to_owned()))?,
+    })
+}
+
+/// Legacy value-token handling retained for passive cards.
+///
+/// Independent sources use the shared source reader, which keeps an AC phase
+/// separate from the DC value.
+fn steady_value(words: &[&str]) -> Option<String> {
+    let mut at = 0;
+    let mut bare = None;
+    while at < words.len() {
+        let word = words[at];
+        if word.eq_ignore_ascii_case("DC") {
+            return words.get(at + 1).map(|it| (*it).to_owned());
+        }
+        if word.eq_ignore_ascii_case("AC") {
+            at += 2;
+            continue;
+        }
+        if bare.is_none() {
+            bare = Some(word.to_owned());
+        }
+        at += 1;
+    }
+    // Nothing but an AC magnitude means nothing steady, which is a source
+    // of zero rather than a line that cannot be read.
+    Some(bare.unwrap_or_else(|| "0".to_owned()))
+}
+
+/// The two nodes a part is joined to.
+pub(crate) fn ends_of(part: &Part) -> [&str; 2] {
+    match part {
+        Part::Resistor { from, to, .. }
+        | Part::Voltage { from, to, .. }
+        | Part::Current { from, to, .. }
+        | Part::Capacitor { from, to, .. }
+        | Part::Inductor { from, to, .. }
+        | Part::Diode { from, to }
+        | Part::Vccs { from, to, .. } => [from.as_str(), to.as_str()],
+        // A transistor has three, and the search wants the two junctions
+        // rather than one pair, so this is not the way to ask about one.
+        Part::Transistor {
+            collector, emitter, ..
+        } => [collector.as_str(), emitter.as_str()],
+    }
+}
+
+/// The nodes a circuit has, ground apart, numbered from zero.
+pub(crate) fn nodes_of(parts: &[Part]) -> BTreeMap<String, usize> {
+    let mut found: Vec<&str> = Vec::new();
+    for part in parts {
+        for name in ends_of(part) {
+            if name == crate::spice_netlist::GROUND || found.contains(&name) {
+                continue;
+            }
+            found.push(name);
+        }
+    }
+    found
+        .into_iter()
+        .enumerate()
+        .map(|(at, name)| (name.to_owned(), at))
+        .collect()
+}
+
+/// How many goes the search gets before it is called a failure.
+const TRIES: usize = 200;
+
+/// How close two goes must be for the answer to be settled, in volts.
+const CLOSE_ENOUGH: f64 = 1e-9;
+
+/// Solves a circuit, whether or not anything in it is a straight line.
+///
+/// With nothing but resistors and sources one matrix answers it. With a
+/// diode in it the answer is searched for: the diode is replaced by the
+/// straight line that touches its curve at the present guess, that circuit
+/// is solved, and the guess is moved to what came out. That is
+/// **Newton-Raphson**, and it is how every SPICE handles a part that bends.
+///
+/// The search stops when two goes running agree to within
+/// [`CLOSE_ENOUGH`]; it gives up after [`TRIES`] and says the circuit does
+/// not settle rather than returning whatever it had reached.
+fn solve(parts: &[Part]) -> Result<Table, Error> {
+    solve_with_inductor_currents(parts, false)
+}
+
+fn solve_with_inductor_currents(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
+    solve_from(parts, measure_inductors, None)
+}
+
+fn solve_with_nodesets(
+    parts: &[Part],
+    nodesets: &[VoltagePreset],
+    measure_inductors: bool,
+) -> Result<Table, Error> {
+    let clamped = nodeset_operating_point(parts, nodesets, measure_inductors)?;
+    solve_from(parts, measure_inductors, clamped.as_ref())
+}
+
+fn nodeset_operating_point(
+    parts: &[Part],
+    nodesets: &[VoltagePreset],
+    measure_inductors: bool,
+) -> Result<Option<Table>, Error> {
+    if nodesets.is_empty() {
+        return Ok(None);
+    }
+    let nodes = nodes_of(parts);
+    for hint in nodesets {
+        for node in [&hint.from, &hint.to] {
+            if node != GROUND && !nodes.contains_key(node) {
+                return Err(Error::Unreadable(format!(
+                    "{}: unknown Nodeset terminal {node}",
+                    hint.name
+                )));
+            }
+        }
+    }
+    let mut forest = VoltageForest::default();
+    forest.include_circuit_sources(parts, measure_inductors)?;
+    let mut clamped = parts.to_vec();
+    for hint in VoltageForest::independent(nodesets)? {
+        match forest.add(&hint.from, &hint.to, hint.volts, &hint.name) {
+            Ok(true) => clamped.push(Part::Voltage {
+                from: hint.from.clone(),
+                to: hint.to.clone(),
+                volts: hint.volts,
+            }),
+            // A physical source takes precedence over a temporary guess.
+            Ok(false) | Err(Error::ConflictingPresets(_)) => {}
+            Err(error) => return Err(error),
+        }
+    }
+    if clamped.len() == parts.len() {
+        return Ok(None);
+    }
+    solve_with_inductor_currents(&clamped, measure_inductors).map(Some)
+}
+
+fn solve_from(
+    parts: &[Part],
+    measure_inductors: bool,
+    initial: Option<&Table>,
+) -> Result<Table, Error> {
+    let bends = parts
+        .iter()
+        .any(|part| matches!(part, Part::Diode { .. } | Part::Transistor { .. }));
+    if !bends {
+        return solve_once(parts, measure_inductors);
+    }
+
+    let mut guess = initial.map_or_else(
+        || vec![[0.0; 2]; parts.len()],
+        |table| across_each(parts, table),
+    );
+    for _ in 0..TRIES {
+        let standing = linearised(parts, &guess);
+        let table = solve_once(&standing, measure_inductors)?;
+
+        let now = held_back(parts, &guess, &across_each(parts, &table));
+        // Only the junctions decide whether the search has settled: the
+        // straight lines are right from the first go.
+        let moved = guess
+            .iter()
+            .zip(now.iter())
+            .enumerate()
+            .filter(|(which, _)| is_a_junction(parts.get(*which)))
+            .flat_map(|(_, (before, after))| {
+                [(before[0] - after[0]).abs(), (before[1] - after[1]).abs()]
+            })
+            .fold(0.0_f64, f64::max);
+        guess = now;
+
+        if moved < CLOSE_ENOUGH {
+            return Ok(table);
+        }
+    }
+    Err(Error::DoesNotSettle)
+}
+
+/// How far a junction may move in one go of the search, in volts.
+///
+/// Newton-Raphson on an exponential overshoots: a step worked out where the
+/// curve is nearly flat lands far up where it is nearly vertical, and the
+/// next step throws it back further still. Holding each move to half a volt
+/// is the simplest of the limiters every SPICE carries, and it costs only
+/// goes of the search, never accuracy - the answer it settles on is the
+/// same one.
+const FURTHEST: f64 = 0.5;
+
+/// The next guess, with each junction held to [`FURTHEST`] of the last.
+///
+/// Only the parts that bend are held back and only they are watched for the
+/// search settling. Everything else is a straight line whose voltage the
+/// matrix gets right in one go, and holding those back would make a
+/// hundred-volt source walk up half a volt at a time.
+fn held_back(parts: &[Part], was: &[[f64; 2]], now: &[[f64; 2]]) -> Vec<[f64; 2]> {
+    now.iter()
+        .enumerate()
+        .map(|(which, after)| {
+            if !is_a_junction(parts.get(which)) {
+                return *after;
+            }
+            let before = was.get(which).copied().unwrap_or([0.0; 2]);
+            [
+                before[0] + (after[0] - before[0]).clamp(-FURTHEST, FURTHEST),
+                before[1] + (after[1] - before[1]).clamp(-FURTHEST, FURTHEST),
+            ]
+        })
+        .collect()
+}
+
+/// Whether a part is one the search is actually searching for.
+const fn is_a_junction(part: Option<&Part>) -> bool {
+    matches!(part, Some(Part::Diode { .. } | Part::Transistor { .. }))
+}
+
+/// The circuit with each diode replaced by the straight line that touches
+/// its curve at the present guess.
+fn linearised(parts: &[Part], guess: &[[f64; 2]]) -> Vec<Part> {
+    let mut standing = Vec::with_capacity(parts.len() + 1);
+    for (which, part) in parts.iter().enumerate() {
+        match part {
+            Part::Diode { from, to } => {
+                let across = guess.get(which).map_or(0.0, |it| it[0]);
+                let conductance = diode::conductance(across);
+                // The line through the curve at this point: a conductance,
+                // and whatever current is left over at zero volts.
+                let leftover = conductance.mul_add(-across, diode::current(across));
+                standing.push(Part::Resistor {
+                    from: from.clone(),
+                    to: to.clone(),
+                    ohms: 1.0 / conductance,
+                });
+                standing.push(Part::Current {
+                    from: from.clone(),
+                    to: to.clone(),
+                    amps: leftover,
+                });
+            }
+            Part::Transistor {
+                collector,
+                base,
+                emitter,
+                npn,
+            } => standing.extend(as_straight_lines(
+                collector,
+                base,
+                emitter,
+                *npn,
+                guess.get(which).copied().unwrap_or([0.0, 0.0]),
+            )),
+            other => standing.push(other.clone()),
+        }
+    }
+    standing
+}
+
+/// A transistor as the straight lines that touch it where it sits.
+///
+/// Two junctions, each a conductance and whatever current is left over at
+/// no volts across it, and the gain as a current that follows the
+/// base-emitter voltage. A PNP is an NPN with the signs turned round, so
+/// one lot of arithmetic serves both.
+fn as_straight_lines(
+    collector: &str,
+    base: &str,
+    emitter: &str,
+    npn: bool,
+    guess: [f64; 2],
+) -> Vec<Part> {
+    let mut standing = Vec::with_capacity(6);
+    let sign = if npn { 1.0 } else { -1.0 };
+    let [emitter_side, collector_side] = guess;
+    let (be, bc) = (sign * emitter_side, sign * collector_side);
+
+    let forward = transistor::junction(be);
+    let reverse = transistor::junction(bc);
+    let gpi = transistor::slope(be) / transistor::FORWARD_GAIN;
+    let gmu = transistor::slope(bc) / transistor::REVERSE_GAIN;
+    let gm = transistor::slope(be);
+
+    for (a, b, conductance, current, across) in [
+        (base, emitter, gpi, forward / transistor::FORWARD_GAIN, be),
+        (base, collector, gmu, reverse / transistor::REVERSE_GAIN, bc),
+    ] {
+        standing.push(Part::Resistor {
+            from: a.to_owned(),
+            to: b.to_owned(),
+            ohms: 1.0 / conductance.max(1e-14),
+        });
+        standing.push(Part::Current {
+            from: a.to_owned(),
+            to: b.to_owned(),
+            amps: sign * conductance.mul_add(-across, current),
+        });
+    }
+
+    standing.push(Part::Vccs {
+        from: collector.to_owned(),
+        to: emitter.to_owned(),
+        sense_from: base.to_owned(),
+        sense_to: emitter.to_owned(),
+        // Not signed: this multiplies the voltage between two nodes, which
+        // already carries the sign, and signing both would cancel them.
+        gain: gm,
+    });
+    standing.push(Part::Current {
+        from: collector.to_owned(),
+        to: emitter.to_owned(),
+        amps: sign * gm.mul_add(-be, forward - reverse),
+    });
+    standing
+}
+
+/// What stands across each part, for the next go of the search.
+fn across_each(parts: &[Part], table: &Table) -> Vec<[f64; 2]> {
+    let voltage = |name: &str| -> f64 {
+        if name == crate::spice_netlist::GROUND {
+            return 0.0;
+        }
+        table
+            .column(&format!("V({name})"))
+            .and_then(|it| it.first().copied())
+            .unwrap_or_default()
+    };
+    parts
+        .iter()
+        .map(|part| {
+            // A transistor is guessed at by its two junctions; everything
+            // else by the one pair it spans.
+            if let Part::Transistor {
+                collector,
+                base,
+                emitter,
+                ..
+            } = part
+            {
+                return [
+                    voltage(base) - voltage(emitter),
+                    voltage(base) - voltage(collector),
+                ];
+            }
+            let [from, to] = ends_of(part);
+            [voltage(from) - voltage(to), 0.0]
+        })
+        .collect()
+}
+
+/// Puts every conductance into the matrix.
+///
+/// Each of these is a straight line by the time it reaches here: the search
+/// has already replaced anything that bends.
+fn stamp(
+    parts: &[Part],
+    nodes: &BTreeMap<String, usize>,
+    size: usize,
+    matrix: &mut [Vec<f64>],
+    measure_inductors: bool,
+) -> Result<(), Error> {
+    for part in parts {
+        match part {
+            Part::Resistor { from, to, ohms } => {
+                if *ohms == 0.0 {
+                    return Err(Error::DoesNotSettle);
+                }
+                stamp_conductance(from, to, 1.0 / ohms, nodes, matrix);
+            }
+            Part::Current { from, to, amps } => {
+                stamp_current_source(from, to, *amps, nodes, size, matrix);
+            }
+            Part::Vccs {
+                from,
+                to,
+                sense_from,
+                sense_to,
+                gain,
+            } => {
+                stamp_vccs(from, to, sense_from, sense_to, *gain, nodes, matrix);
+            }
+            Part::Inductor { from, to, .. } if !measure_inductors => {
+                // A wire is a very small resistance, which keeps the
+                // matrix solvable rather than leaving two nodes joined by
+                // nothing.
+                stamp_conductance(from, to, DC_INDUCTOR_CONDUCTANCE, nodes, matrix);
+            }
+            // Voltage sources and measured inductors get branch equations.
+            // Capacitors are open and nonlinear parts have been linearized.
+            Part::Voltage { .. }
+            | Part::Capacitor { .. }
+            | Part::Diode { .. }
+            | Part::Transistor { .. }
+            | Part::Inductor { .. } => {}
+        }
+    }
+    Ok(())
+}
+
+fn stamp_conductance(
+    from: &str,
+    to: &str,
+    conductance: f64,
+    nodes: &BTreeMap<String, usize>,
+    matrix: &mut [Vec<f64>],
+) {
+    let (a, b) = (nodes.get(from).copied(), nodes.get(to).copied());
+    if let Some(a) = a {
+        matrix[a][a] += conductance;
+    }
+    if let Some(b) = b {
+        matrix[b][b] += conductance;
+    }
+    if let (Some(a), Some(b)) = (a, b) {
+        matrix[a][b] -= conductance;
+        matrix[b][a] -= conductance;
+    }
+}
+
+fn stamp_current_source(
+    from: &str,
+    to: &str,
+    amps: f64,
+    nodes: &BTreeMap<String, usize>,
+    size: usize,
+    matrix: &mut [Vec<f64>],
+) {
+    // Current is taken to flow from the first node to the second inside the source.
+    if let Some(a) = nodes.get(from).copied() {
+        matrix[a][size] -= amps;
+    }
+    if let Some(b) = nodes.get(to).copied() {
+        matrix[b][size] += amps;
+    }
+}
+
+fn stamp_vccs(
+    from: &str,
+    to: &str,
+    sense_from: &str,
+    sense_to: &str,
+    gain: f64,
+    nodes: &BTreeMap<String, usize>,
+    matrix: &mut [Vec<f64>],
+) {
+    // A current out of `from` and into `to`, following the sensed voltage.
+    for (node, sign) in [(from, 1.0_f64), (to, -1.0_f64)] {
+        let Some(row) = nodes.get(node).copied() else {
+            continue;
+        };
+        if let Some(column) = nodes.get(sense_from).copied() {
+            matrix[row][column] = sign.mul_add(gain, matrix[row][column]);
+        }
+        if let Some(column) = nodes.get(sense_to).copied() {
+            matrix[row][column] = sign.mul_add(-gain, matrix[row][column]);
+        }
+    }
+}
+
+const DC_INDUCTOR_CONDUCTANCE: f64 = 1e9;
+
+/// Builds the linear circuit equations and solves for voltages and branch currents.
+fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
+    let touches_ground = parts
+        .iter()
+        .flat_map(ends_of)
+        .any(|name| name == crate::spice_netlist::GROUND);
+    if !touches_ground {
+        return Err(Error::NoGround);
+    }
+
+    let nodes = nodes_of(parts);
+    let sources: Vec<&Part> = parts
+        .iter()
+        .filter(|part| matches!(part, Part::Voltage { .. }))
+        .collect();
+    let inductors: Vec<&Part> = parts
+        .iter()
+        .filter(|part| measure_inductors && matches!(part, Part::Inductor { .. }))
+        .collect();
+    let size = nodes.len() + sources.len() + inductors.len();
+    if size == 0 {
+        return Err(Error::DoesNotSettle);
+    }
+
+    let mut matrix = vec![vec![0.0_f64; size + 1]; size];
+    let at = |name: &str| -> Option<usize> { nodes.get(name).copied() };
+
+    stamp(parts, &nodes, size, &mut matrix, measure_inductors)?;
+
+    for (which, branch) in sources.iter().chain(&inductors).enumerate() {
+        let (voltage, resistance) = match branch {
+            Part::Voltage { volts, .. } => (*volts, 0.0),
+            // Stamp the same regularization as a branch equation so a small
+            // current does not depend on subtracting two nearly equal voltages.
+            Part::Inductor { .. } => (0.0, DC_INDUCTOR_CONDUCTANCE.recip()),
+            _ => unreachable!("only voltage sources and inductors have branch equations"),
+        };
+        let [from, to] = ends_of(branch);
+        let row = nodes.len() + which;
+        if let Some(a) = at(from) {
+            matrix[row][a] += 1.0;
+            matrix[a][row] += 1.0;
+        }
+        if let Some(b) = at(to) {
+            matrix[row][b] -= 1.0;
+            matrix[b][row] -= 1.0;
+        }
+        matrix[row][row] = -resistance;
+        matrix[row][size] = voltage;
+    }
+
+    let answer = eliminate(matrix, size)?;
+
+    let mut columns = Vec::with_capacity(size);
+    let mut row = Vec::with_capacity(size);
+    let mut by_number: Vec<(&String, &usize)> = nodes.iter().collect();
+    by_number.sort_by_key(|(_, at)| **at);
+    for (name, at) in by_number {
+        columns.push(format!("V({name})"));
+        row.push(answer[*at]);
+    }
+    for which in 0..sources.len() {
+        columns.push(format!("I(V{})", which + 1));
+        row.push(answer[nodes.len() + which]);
+    }
+    for which in 0..inductors.len() {
+        columns.push(format!("I(L{})", which + 1));
+        row.push(answer[nodes.len() + sources.len() + which]);
+    }
+
+    Ok(Table {
+        columns,
+        rows: vec![row],
+    })
+}
+
+/// Solves the matrix by elimination with partial pivoting.
+fn eliminate(mut matrix: Vec<Vec<f64>>, size: usize) -> Result<Vec<f64>, Error> {
+    for column in 0..size {
+        // The biggest remaining entry in this column is the pivot, which is
+        // what keeps the arithmetic honest when values differ by orders.
+        let mut biggest = column;
+        for row in column + 1..size {
+            if matrix[row][column].abs() > matrix[biggest][column].abs() {
+                biggest = row;
+            }
+        }
+        matrix.swap(column, biggest);
+
+        let pivot = matrix[column][column];
+        if pivot.abs() < 1e-14 {
+            return Err(Error::DoesNotSettle);
+        }
+        for row in column + 1..size {
+            let factor = matrix[row][column] / pivot;
+            if factor == 0.0 {
+                continue;
+            }
+            // The pivot row is read while this one is written, so the two
+            // are split apart rather than borrowed at once.
+            let (above, below) = matrix.split_at_mut(row);
+            let pivot_row = &above[column];
+            for (taken, cell) in below[0].iter_mut().enumerate().skip(column) {
+                *cell = factor.mul_add(-pivot_row[taken], *cell);
+            }
+        }
+    }
+
+    let mut answer = vec![0.0_f64; size];
+    for row in (0..size).rev() {
+        let mut left = matrix[row][size];
+        for column in row + 1..size {
+            left = matrix[row][column].mul_add(-answer[column], left);
+        }
+        answer[row] = left / matrix[row][row];
+        if !answer[row].is_finite() {
+            return Err(Error::DoesNotSettle);
+        }
+    }
+    Ok(answer)
+}
+
+/// Works out where a circuit sits as one source is swept.
+///
+/// This is [`operating_point`] over and over with one value changed, which
+/// is exactly what `.DC` means. The swept source's own name is the first
+/// column, so a transfer characteristic reads as a curve against its input
+/// the way [`crate::run_results`] expects.
+///
+/// Sweeping `TEMP` is refused rather than silently doing nothing: the
+/// built-in solver has no temperature in it, so a temperature sweep is a
+/// question for a real engine.
+///
+/// # Errors
+///
+/// The same as [`operating_point`], and [`Error::Beyond`] where the source
+/// swept is not one the netlist has, or is the temperature.
+pub fn dc_sweep(
+    netlist: &crate::spice_netlist::Netlist,
+    source: &str,
+    from: f64,
+    to: f64,
+    step: f64,
+) -> Result<Table, Error> {
+    if source.eq_ignore_ascii_case(crate::temperature::SWEPT) {
+        return Err(Error::Beyond(source.to_owned()));
+    }
+    // Equal bounds with a positive increment request one DC point, the
+    // same directive used by the external backend for explicit lists.
+    let values = if (to - from) == 0.0 && step.is_finite() && step > 0.0 {
+        vec![from]
+    } else {
+        crate::dc_sweep::linear_values(from, to, step).map_err(|_| Error::DoesNotSettle)?
+    };
+
+    // Which line names the source, so its value can be changed.
+    let which = netlist
+        .lines
+        .iter()
+        .position(|line| {
+            line.split_whitespace()
+                .next()
+                .is_some_and(|name| name.eq_ignore_ascii_case(source))
+        })
+        .ok_or_else(|| Error::Beyond(source.to_owned()))?;
+
+    let mut columns: Vec<String> = Vec::new();
+    let mut rows: Vec<Vec<f64>> = Vec::new();
+
+    for value in values {
+        let mut lines = netlist.lines.clone();
+        lines[which] = swept(&netlist.lines[which], value)?;
+        let circuit = read_cards(&lines)?;
+        let table = solve_with_nodesets(&circuit.parts, &circuit.nodesets, false)?;
+
+        if columns.is_empty() {
+            columns.push(source.to_owned());
+            columns.extend(table.columns.iter().cloned());
+        }
+        let mut row = Vec::with_capacity(columns.len());
+        row.push(value);
+        row.extend(table.rows.first().cloned().unwrap_or_default());
+        rows.push(row);
+    }
+
+    Ok(Table { columns, rows })
+}
+
+/// One line of a netlist with its value changed.
+fn swept(line: &str, value: f64) -> Result<String, Error> {
+    let words: Vec<&str> = line.split_whitespace().collect();
+    let (Some(name), Some(from), Some(to)) = (words.first(), words.get(1), words.get(2)) else {
+        return Err(Error::Unreadable(line.to_owned()));
+    };
+    Ok(format!("{name} {from} {to} {value}"))
+}
+
+/// Works out how a circuit behaves over time.
+///
+/// Storage is turned into resistance and a source at each step - the
+/// **companion model** every SPICE uses - and then each step is the same
+/// linear problem [`operating_point`] already solves. This entry point
+/// uses backward Euler.
+///
+/// At each step a capacitor of `C` farads over a step of `h` seconds is a
+/// conductance of `C/h` with a current source of `C/h` times the voltage it
+/// held last step; an inductor of `L` henries is a conductance of `h/L`
+/// with a source of the current it carried.
+///
+/// # Errors
+///
+/// The same as [`operating_point`], and the first step is an operating
+/// point with the storage held at whatever it starts from - zero.
+pub fn transient(
+    netlist: &crate::spice_netlist::Netlist,
+    step: f64,
+    until: f64,
+) -> Result<Table, Error> {
+    transient_with_initial_state(
+        netlist,
+        step,
+        until,
+        crate::spice_netlist::TransientInitialState::Zero,
+    )
+}
+
+/// Runs a transient with the selected initial storage state.
+///
+/// # Errors
+///
+/// Returns the solver error for an invalid circuit or range. Runs that need
+/// more than one million steps are refused before allocation.
+pub fn transient_with_initial_state(
+    netlist: &crate::spice_netlist::Netlist,
+    step: f64,
+    until: f64,
+    initial_state: crate::spice_netlist::TransientInitialState,
+) -> Result<Table, Error> {
+    transient_with_integration(netlist, step, until, initial_state, None)
+}
+
+/// Runs a transient with the requested initial state and integration settings.
+///
+/// Trapezoidal order two and Gear start with backward Euler. Gear increases
+/// the order up to the requested maximum as usable step history accumulates.
+///
+/// # Errors
+/// Refuses unsupported integration settings, circuits and time ranges.
+pub fn transient_with_integration(
+    netlist: &crate::spice_netlist::Netlist,
+    step: f64,
+    until: f64,
+    initial_state: crate::spice_netlist::TransientInitialState,
+    integration: Option<TransientIntegration>,
+) -> Result<Table, Error> {
+    let rule = TransientRule::selected(integration)?;
+    // A step or a window that is not a positive number - nothing, a
+    // negative, or a step longer than the window - is no run at all.
+    let sensible =
+        step.is_finite() && until.is_finite() && step > 0.0 && until > 0.0 && step <= until;
+    if !sensible {
+        return Err(Error::DoesNotSettle);
+    }
+    if until / step > f64::from(MAX_TRANSIENT_STEPS) {
+        return Err(transient_step_limit());
+    }
+    let circuit = Circuit::read(netlist)?;
+    let (mut history, mut table) = transient_start(&circuit, initial_state, rule)?;
+    let columns = transient_columns(&circuit.parts);
+    let mut rows = Vec::new();
+    let mut at = 0.0_f64;
+    let mut steps = 0;
+    loop {
+        rows.extend(transient_sample(&circuit.parts, &table, at)?.rows);
+        if at >= until {
+            break;
+        }
+        let remaining = until - at;
+        let next = if remaining <= step * (1.0 + 1e-9) {
+            until
+        } else {
+            at + step
+        };
+        table = transient_step(&circuit, &mut history, at, next, None, &mut steps)?;
+        at = next;
+    }
+    Ok(Table { columns, rows })
+}
+
+/// Integrates from time zero with a step ceiling and returns the requested display samples.
+/// An interval of zero returns accepted integration steps.
+///
+/// # Errors
+/// Refuses invalid timing, excessive sample counts and unsupported circuits.
+pub fn transient_with_ceiling(
+    netlist: &crate::spice_netlist::Netlist,
+    interval: f64,
+    start: f64,
+    stop: f64,
+    max_step: f64,
+    initial_state: crate::spice_netlist::TransientInitialState,
+    integration: Option<TransientIntegration>,
+) -> Result<Table, Error> {
+    let rule = TransientRule::selected(integration)?;
+    let timing = TransientTiming::new(interval, start, stop, max_step).map_err(Error::Beyond)?;
+    let samples = match timing.output {
+        TransientOutput::AcceptedSteps { start, stop } => {
+            return transient_adaptive::run(
+                &Circuit::read(netlist)?,
+                initial_state,
+                rule,
+                start,
+                stop,
+                timing.max_step,
+            );
+        }
+        TransientOutput::FixedGrid(samples) => samples,
+    };
+    let integration_step = timing.max_step.min(interval);
+    if stop / integration_step > f64::from(MAX_TRANSIENT_STEPS) {
+        return Err(transient_step_limit());
+    }
+    let circuit = Circuit::read(netlist)?;
+    let (mut history, mut table) = transient_start(&circuit, initial_state, rule)?;
+    let columns = transient_columns(&circuit.parts);
+    if samples.len().saturating_mul(columns.len()) > crate::run_results::MAX_TABLE_CELLS {
+        return Err(Error::Beyond(
+            "a transient that exceeds the result table size limit".into(),
+        ));
+    }
+    let mut at = 0.0;
+    let mut steps = 0;
+    let mut rows = Vec::with_capacity(samples.len());
+    for next in samples {
+        if next > at {
+            table = transient_step(
+                &circuit,
+                &mut history,
+                at,
+                next,
+                Some(integration_step),
+                &mut steps,
+            )?;
+            at = next;
+        }
+        rows.push(transient_row(&columns, &table, at)?);
+    }
+    Ok(Table { columns, rows })
+}
+
+const MAX_GEAR_ORDER: usize = 6;
+
+#[derive(Debug, Clone, Copy)]
+enum TransientRule {
+    BackwardEuler,
+    Trapezoidal,
+    Gear(u8),
+}
+
+impl TransientRule {
+    fn selected(integration: Option<TransientIntegration>) -> Result<Self, Error> {
+        let Some(integration) = integration else {
+            return Ok(Self::BackwardEuler);
+        };
+        integration.validate().map_err(Error::Unreadable)?;
+        match (integration.method, integration.order) {
+            (_, 1) => Ok(Self::BackwardEuler),
+            (TransientIntegrationMethod::Trapezoidal, 2) => Ok(Self::Trapezoidal),
+            (TransientIntegrationMethod::Gear, order) => Ok(Self::Gear(order)),
+            _ => Err(Error::Beyond(integration.to_string())),
+        }
+    }
+}
+
+#[derive(Debug, Default, Clone, Copy)]
+struct StoredEnergy {
+    /// Capacitor voltage or inductor current.
+    value: f64,
+    /// Capacitor current or inductor voltage.
+    conjugate: f64,
+}
+
+#[derive(Debug, Clone)]
+struct TransientHistory {
+    rule: TransientRule,
+    has_step: bool,
+    held: BTreeMap<usize, StoredEnergy>,
+    gear: GearHistory,
+}
+
+impl TransientHistory {
+    fn at(&self, part: usize) -> StoredEnergy {
+        self.held.get(&part).copied().unwrap_or_default()
+    }
+
+    fn seed(&mut self, part: usize, value: f64) {
+        self.held.insert(
+            part,
+            StoredEnergy {
+                value,
+                conjugate: 0.0,
+            },
+        );
+    }
+
+    fn integration(&self, elapsed: f64) -> IntegrationStep {
+        match self.rule {
+            TransientRule::Gear(order) => self.gear.integration(elapsed, order),
+            // The first step establishes a consistent current and voltage history.
+            TransientRule::Trapezoidal if self.has_step => IntegrationStep {
+                interval: elapsed * 0.5,
+                history: StepHistory::Trapezoidal,
+            },
+            TransientRule::BackwardEuler | TransientRule::Trapezoidal => {
+                IntegrationStep::backward_euler(elapsed)
+            }
+        }
+    }
+
+    fn restart(&mut self) {
+        self.has_step = false;
+        self.gear.intervals.fill(0.0);
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+struct GearHistory {
+    /// Previous interval lengths, most recent first. Zero marks unused entries.
+    intervals: [f64; MAX_GEAR_ORDER - 1],
+    /// Storage values preceding the latest value in `TransientHistory::held`.
+    earlier: BTreeMap<usize, [f64; MAX_GEAR_ORDER - 1]>,
+}
+
+impl GearHistory {
+    fn integration(&self, elapsed: f64, requested: u8) -> IntegrationStep {
+        // Use the classical bound for BDF2 and Skelboe's practical swing limits
+        // for higher orders. Any shorter stencil must include the newest step.
+        // This lets the order fall temporarily on recovery from a short corner step.
+        const MAX_GROWTH: [f64; MAX_GEAR_ORDER - 1] =
+            [1.0 + std::f64::consts::SQRT_2, 1.9, 1.5, 1.2, 1.05];
+        let mut ages = [1.0; MAX_GEAR_ORDER];
+        let mut order = 1;
+        let mut growth = 1.0_f64;
+        let mut newer = elapsed;
+        for (&older, limit) in self
+            .intervals
+            .iter()
+            .zip(MAX_GROWTH)
+            .take(usize::from(requested) - 1)
+        {
+            if older == 0.0 {
+                break;
+            }
+            growth = growth.max(newer / older);
+            let age = ages[order - 1] + older / elapsed;
+            if growth > limit || !age.is_finite() {
+                break;
+            }
+            ages[order] = age;
+            order += 1;
+            newer = older;
+        }
+        if order == 1 {
+            return IntegrationStep::backward_euler(elapsed);
+        }
+        let ages = &ages[..order];
+        // Differentiate the Lagrange interpolant at the new point (age zero).
+        // The ages are in units of the current time step.
+        let leading: f64 = ages.iter().map(|age| age.recip()).sum();
+        let mut weights = [0.0; MAX_GEAR_ORDER - 1];
+        for (index, &age) in ages.iter().enumerate().skip(1) {
+            let weight = ages
+                .iter()
+                .enumerate()
+                .filter(|(other, _)| *other != index)
+                .fold(-age.recip() / leading, |value, (_, &other)| {
+                    value * (other / (other - age))
+                });
+            if !weight.is_finite() {
+                return IntegrationStep::backward_euler(elapsed);
+            }
+            weights[index - 1] = weight;
+        }
+        IntegrationStep {
+            interval: elapsed / leading,
+            history: StepHistory::Gear(weights),
+        }
+    }
+
+    fn record_value(&mut self, part: usize, value: f64) {
+        let earlier = self.earlier.entry(part).or_default();
+        earlier.rotate_right(1);
+        earlier[0] = value;
+    }
+
+    fn record_interval(&mut self, elapsed: f64) {
+        self.intervals.rotate_right(1);
+        self.intervals[0] = elapsed;
+    }
+}
+
+#[derive(Clone, Copy)]
+enum StepHistory {
+    Latest,
+    Trapezoidal,
+    Gear([f64; MAX_GEAR_ORDER - 1]),
+}
+
+#[derive(Clone, Copy)]
+struct IntegrationStep {
+    interval: f64,
+    history: StepHistory,
+}
+
+impl IntegrationStep {
+    const fn backward_euler(interval: f64) -> Self {
+        Self {
+            interval,
+            history: StepHistory::Latest,
+        }
+    }
+
+    fn held(self, history: &TransientHistory, part: usize) -> StoredEnergy {
+        let mut held = history.at(part);
+        let StepHistory::Gear(weights) = self.history else {
+            return held;
+        };
+        let Some(earlier) = history.gear.earlier.get(&part) else {
+            return held;
+        };
+        // Sum differences from the latest value so a constant history remains exact.
+        held.value = weights
+            .iter()
+            .zip(earlier)
+            .fold(held.value, |carry, (&weight, &older)| {
+                if weight == 0.0 {
+                    carry
+                } else {
+                    weight.mul_add(held.value - older, carry)
+                }
+            });
+        held
+    }
+
+    /// The conductance and history current of the capacitor companion.
+    fn capacitor(self, farads: f64, held: StoredEnergy) -> (f64, f64) {
+        let conductance = farads / self.interval;
+        // The history source is oriented opposite to the capacitor voltage.
+        let current = if matches!(self.history, StepHistory::Trapezoidal) {
+            conductance.mul_add(held.value, held.conjugate)
+        } else {
+            conductance * held.value
+        };
+        (conductance, current)
+    }
+
+    /// The conductance and history current of the inductor companion.
+    fn inductor(self, henries: f64, held: StoredEnergy) -> (f64, f64) {
+        let conductance = self.interval / henries;
+        let current = if matches!(self.history, StepHistory::Trapezoidal) {
+            conductance.mul_add(held.conjugate, held.value)
+        } else {
+            held.value
+        };
+        (conductance, current)
+    }
+}
+
+fn transient_step_limit() -> Error {
+    Error::Beyond("a transient with more than one million steps".to_owned())
+}
+
+fn transient_boundary(circuit: &Circuit, at: f64, bound: f64, tolerance: f64) -> (f64, bool) {
+    let next_corner = circuit
+        .drives
+        .iter()
+        .filter_map(|(_, wave)| wave.next_breakpoint(at))
+        .filter(|corner| bound - corner > tolerance)
+        .fold(bound, f64::min);
+    // A discontinuity must still be honored when close to a report time.
+    let next_jump = circuit
+        .drives
+        .iter()
+        .filter_map(|(_, wave)| wave.next_jump(at))
+        .fold(f64::INFINITY, f64::min);
+    (next_corner.min(next_jump), next_jump <= next_corner)
+}
+
+fn transient_step(
+    circuit: &Circuit,
+    history: &mut TransientHistory,
+    at: f64,
+    to: f64,
+    max_step: Option<f64>,
+    steps: &mut u32,
+) -> Result<Table, Error> {
+    transient_step_until(circuit, history, at, to, max_step, steps, || false)
+}
+
+fn transient_step_until(
+    circuit: &Circuit,
+    history: &mut TransientHistory,
+    mut at: f64,
+    to: f64,
+    max_step: Option<f64>,
+    steps: &mut u32,
+    cancelled: impl Fn() -> bool,
+) -> Result<Table, Error> {
+    loop {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        if *steps >= MAX_TRANSIENT_STEPS {
+            return Err(transient_step_limit());
+        }
+        *steps += 1;
+        // Split integration at interior corners without changing the report
+        // times. Suppress slivers when a corner and a report time round to
+        // nearly the same floating-point value.
+        let bound = max_step.map_or(to, |limit| (at + limit).min(to));
+        let tolerance = 4.0 * f64::EPSILON * bound;
+        let (next, jump) = transient_boundary(circuit, at, bound, tolerance);
+        let elapsed = next - at;
+        if elapsed <= 0.0 {
+            return Err(Error::DoesNotSettle);
+        }
+        let integration = history.integration(elapsed);
+        let table = solve(&companion(circuit, integration, history, next))?;
+        remember(&circuit.parts, &table, integration, history)?;
+        if matches!(history.rule, TransientRule::Gear(_)) {
+            history.gear.record_interval(elapsed);
+        }
+        history.has_step = true;
+        if jump {
+            // Advance storage using the drive's left limit. At the edge the
+            // drive changes immediately, while stored voltages and currents
+            // carry over into the new integration history.
+            history.restart();
+            if next >= to {
+                return solve_at_fixed_storage(circuit, history, next, &[]);
+            }
+        }
+        if next >= to {
+            return Ok(table);
+        }
+        at = next;
+    }
+}
+
+fn transient_start(
+    circuit: &Circuit,
+    initial_state: crate::spice_netlist::TransientInitialState,
+    rule: TransientRule,
+) -> Result<(TransientHistory, Table), Error> {
+    let mut history = TransientHistory {
+        rule,
+        has_step: false,
+        held: BTreeMap::new(),
+        gear: GearHistory::default(),
+    };
+    let parts = &circuit.parts;
+    let table = if initial_state == crate::spice_netlist::TransientInitialState::OperatingPoint {
+        let table = if circuit.voltage_presets.is_empty() {
+            solve_with_nodesets(parts, &circuit.nodesets, true)?
+        } else {
+            let mut initial_parts = parts.clone();
+            let mut forest = VoltageForest::default();
+            forest.include_circuit_sources(parts, true)?;
+            forest.append_presets(&circuit.voltage_presets, &mut initial_parts)?;
+            solve_with_nodesets(&initial_parts, &circuit.nodesets, true)?
+        };
+        let mut inductor = 0;
+        for (which, (part, across)) in parts.iter().zip(across_each(parts, &table)).enumerate() {
+            let value = match part {
+                Part::Capacitor { .. } => across[0],
+                Part::Inductor { .. } => {
+                    inductor += 1;
+                    table
+                        .column(&format!("I(L{inductor})"))
+                        .and_then(|current| current.first().copied())
+                        .ok_or(Error::DoesNotSettle)?
+                }
+                _ => continue,
+            };
+            history.seed(which, value);
+        }
+        table
+    } else {
+        let presets = if initial_state == crate::spice_netlist::TransientInitialState::Saved {
+            apply_saved_storage(circuit, &mut history)?;
+            initial_voltage::seed_marked_capacitors(circuit, &mut history)?;
+            circuit.voltage_presets.as_slice()
+        } else {
+            &[]
+        };
+        solve_at_fixed_storage(circuit, &history, 0.0, presets)?
+    };
+    Ok((history, table))
+}
+
+fn apply_saved_storage(circuit: &Circuit, history: &mut TransientHistory) -> Result<(), Error> {
+    let mut voltages = BTreeMap::new();
+    for preset in &circuit.saved_storage {
+        let part = &circuit.parts[preset.part];
+        if matches!(part, Part::Capacitor { .. }) {
+            let (pair, polarity) = oriented_pair(ends_of(part));
+            let incoming = (preset.name.as_str(), preset.value * polarity);
+            match voltages.entry(pair) {
+                Entry::Vacant(entry) => {
+                    entry.insert(incoming);
+                }
+                Entry::Occupied(entry) => {
+                    check_parallel_presets(pair, *entry.get(), incoming)
+                        .map_err(Error::ConflictingPresets)?;
+                }
+            }
+        } else {
+            history.seed(preset.part, preset.value);
+        }
+    }
+    for (index, part) in circuit.parts.iter().enumerate() {
+        if matches!(part, Part::Capacitor { .. }) {
+            let (pair, polarity) = oriented_pair(ends_of(part));
+            if let Some((_, voltage)) = voltages.get(&pair) {
+                history.seed(index, voltage * polarity);
+            }
+        }
+    }
+    Ok(())
+}
+
+fn transient_sample(parts: &[Part], table: &Table, at: f64) -> Result<Table, Error> {
+    let columns = transient_columns(parts);
+    let row = transient_row(&columns, table, at)?;
+    Ok(Table {
+        columns,
+        rows: vec![row],
+    })
+}
+
+fn transient_row(columns: &[String], table: &Table, at: f64) -> Result<Vec<f64>, Error> {
+    let mut row = vec![at];
+    for name in columns.iter().skip(1) {
+        let value = table
+            .column(name)
+            .and_then(|values| values.first().copied())
+            .filter(|value| value.is_finite())
+            .ok_or(Error::DoesNotSettle)?;
+        row.push(value);
+    }
+    Ok(row)
+}
+
+/// State retained between continuous Transient updates.
+#[derive(Debug, Clone)]
+pub struct TransientState {
+    topology: Vec<String>,
+    history: TransientHistory,
+    history_circuit: Option<Circuit>,
+    sample: Table,
+    time: f64,
+    max_step: Option<f64>,
+}
+
+impl TransientState {
+    /// Initialize stored energy once, using the selected initial-state policy.
+    ///
+    /// # Errors
+    /// Returns the built-in solver's named refusal for an unsupported circuit.
+    pub fn new(
+        netlist: &crate::spice_netlist::Netlist,
+        initial_state: crate::spice_netlist::TransientInitialState,
+    ) -> Result<Self, Error> {
+        Self::with_integration(netlist, initial_state, None)
+    }
+
+    /// Initializes a continuous transient with the requested integration settings.
+    ///
+    /// # Errors
+    /// Refuses unsupported integration settings and circuits.
+    pub fn with_integration(
+        netlist: &crate::spice_netlist::Netlist,
+        initial_state: crate::spice_netlist::TransientInitialState,
+        integration: Option<TransientIntegration>,
+    ) -> Result<Self, Error> {
+        Self::with_step_limit(netlist, initial_state, integration, None)
+    }
+
+    pub(crate) fn with_step_limit(
+        netlist: &crate::spice_netlist::Netlist,
+        initial_state: crate::spice_netlist::TransientInitialState,
+        integration: Option<TransientIntegration>,
+        max_step: Option<f64>,
+    ) -> Result<Self, Error> {
+        Self::with_drives(netlist, initial_state, integration, max_step, Vec::new())
+    }
+
+    // Instrument branches follow the original parts, keeping every storage
+    // index and schematic source ordinal stable as devices come and go.
+    pub(crate) fn with_drives(
+        netlist: &crate::spice_netlist::Netlist,
+        initial_state: crate::spice_netlist::TransientInitialState,
+        integration: Option<TransientIntegration>,
+        max_step: Option<f64>,
+        instruments: Vec<Part>,
+    ) -> Result<Self, Error> {
+        if max_step.is_some_and(|step| !step.is_finite() || step <= 0.0) {
+            return Err(Error::Beyond(
+                "a nonpositive or nonfinite transient maximum timestep".into(),
+            ));
+        }
+        let rule = TransientRule::selected(integration)?;
+        let mut circuit = Circuit::read(netlist)?;
+        circuit.parts.extend(instruments);
+        let (history, table) = transient_start(&circuit, initial_state, rule)?;
+        let sample = transient_sample(&circuit.parts, &table, 0.0)?;
+        Ok(Self {
+            topology: transient_topology(netlist),
+            history,
+            history_circuit: (!matches!(rule, TransientRule::BackwardEuler)).then_some(circuit),
+            sample,
+            time: 0.0,
+            max_step,
+        })
+    }
+
+    /// The most recent sample, including absolute simulation time.
+    #[must_use]
+    pub const fn sample(&self) -> &Table {
+        &self.sample
+    }
+
+    /// Advance without resetting storage. Value changes apply at this step.
+    ///
+    /// # Errors
+    /// Refuses topology changes, invalid steps and failed solves. A failed
+    /// advance leaves the previous time and stored energy intact.
+    pub fn advance(
+        &mut self,
+        netlist: &crate::spice_netlist::Netlist,
+        step: f64,
+    ) -> Result<&Table, Error> {
+        self.advance_to(netlist, self.time + step, Vec::new(), || false)
+    }
+
+    pub(crate) fn advance_to(
+        &mut self,
+        netlist: &crate::spice_netlist::Netlist,
+        next: f64,
+        instruments: Vec<Part>,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<&Table, Error> {
+        if transient_topology(netlist) != self.topology {
+            return Err(Error::Beyond(
+                "changed circuit topology; stop and start Transient again".to_owned(),
+            ));
+        }
+        if !next.is_finite() || next <= self.time {
+            return Err(Error::DoesNotSettle);
+        }
+        let mut circuit = Circuit::read(netlist)?;
+        circuit.parts.extend(instruments);
+        let mut history = self.history.clone();
+        let changed = self
+            .history_circuit
+            .as_ref()
+            .is_some_and(|previous| *previous != circuit);
+        if changed {
+            // Keep capacitor voltages and inductor currents across the edit.
+            // Rebuild their companion history from the new component values.
+            history.restart();
+        }
+        let mut steps = 0;
+        let table = transient_step_until(
+            &circuit,
+            &mut history,
+            self.time,
+            next,
+            self.max_step,
+            &mut steps,
+            cancelled,
+        )?;
+        let sample = transient_sample(&circuit.parts, &table, next)?;
+        self.history = history;
+        if changed {
+            self.history_circuit = Some(circuit);
+        }
+        self.sample = sample;
+        self.time = next;
+        Ok(&self.sample)
+    }
+}
+
+fn transient_topology(netlist: &crate::spice_netlist::Netlist) -> Vec<String> {
+    netlist
+        .lines
+        .iter()
+        .map(|line| {
+            let first = line
+                .trim_start()
+                .as_bytes()
+                .first()
+                .map(u8::to_ascii_uppercase);
+            if matches!(first, Some(b'R' | b'V' | b'I' | b'C' | b'L')) {
+                line.split_whitespace()
+                    .take(3)
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            } else {
+                line.clone()
+            }
+        })
+        .collect()
+}
+
+fn transient_columns(parts: &[Part]) -> Vec<String> {
+    let mut nodes: Vec<(String, usize)> = nodes_of(parts).into_iter().collect();
+    nodes.sort_by_key(|(_, index)| *index);
+    let mut columns = vec!["time".to_owned()];
+    columns.extend(nodes.into_iter().map(|(name, _)| format!("V({name})")));
+    let sources = parts
+        .iter()
+        .filter(|part| matches!(part, Part::Voltage { .. }))
+        .count();
+    columns.extend((1..=sources).map(|index| format!("I(V{index})")));
+    columns
+}
+
+/// Lists the actual transient table columns without running a simulation.
+/// # Errors
+/// Returns the normal netlist reader's named unsupported/unreadable error.
+pub fn transient_output_columns(
+    netlist: &crate::spice_netlist::Netlist,
+) -> Result<Vec<String>, Error> {
+    Ok(transient_columns(&read_netlist(netlist)?))
+}
+
+fn solve_at_fixed_storage(
+    circuit: &Circuit,
+    history: &TransientHistory,
+    at: f64,
+    presets: &[VoltagePreset],
+) -> Result<Table, Error> {
+    let mut parts = circuit.parts.clone();
+    for (index, wave) in &circuit.drives {
+        set_source_value(&mut parts[*index], wave.at(at));
+    }
+    solve(&fixed_storage(&parts, history, presets)?)
+}
+
+/// Hold capacitor voltages and inductor currents while an independent drive changes.
+fn fixed_storage(
+    parts: &[Part],
+    history: &TransientHistory,
+    presets: &[VoltagePreset],
+) -> Result<Vec<Part>, Error> {
+    // Keep real source currents before temporary capacitor source currents.
+    let mut standing: Vec<Part> = parts
+        .iter()
+        .filter(|part| matches!(part, Part::Voltage { .. }))
+        .cloned()
+        .collect();
+    let mut forest = VoltageForest::default();
+    if !presets.is_empty() {
+        forest.include_circuit_sources(parts, false)?;
+        forest.append_presets(presets, &mut standing)?;
+    }
+    let mut capacitor_pairs = BTreeSet::new();
+    for (which, part) in parts.iter().enumerate() {
+        match part {
+            Part::Capacitor { from, to, .. } => {
+                let (pair, _) = oriented_pair(ends_of(part));
+                let volts = history.at(which).value;
+                if capacitor_pairs.insert(pair)
+                    && (presets.is_empty() || forest.add(from, to, volts, "capacitor voltage")?)
+                {
+                    standing.push(Part::Voltage {
+                        from: from.clone(),
+                        to: to.clone(),
+                        volts,
+                    });
+                }
+            }
+            Part::Inductor { from, to, .. } => standing.push(Part::Current {
+                from: from.clone(),
+                to: to.clone(),
+                amps: history.at(which).value,
+            }),
+            Part::Voltage { .. } => {}
+            other => standing.push(other.clone()),
+        }
+    }
+    Ok(standing)
+}
+
+/// The circuit as it stands this step, with storage turned into parts the
+/// linear solver already knows.
+fn companion(
+    circuit: &Circuit,
+    integration: IntegrationStep,
+    history: &TransientHistory,
+    at: f64,
+) -> Vec<Part> {
+    let mut standing = Vec::with_capacity(circuit.parts.len());
+    let mut drives = circuit.drives.iter().peekable();
+    for (which, part) in circuit.parts.iter().enumerate() {
+        if let Some((_, wave)) = drives.next_if(|(index, _)| *index == which) {
+            let mut active = part.clone();
+            set_source_value(&mut active, wave.approaching(at));
+            standing.push(active);
+            continue;
+        }
+        match part {
+            Part::Capacitor { from, to, farads } => {
+                let (conductance, carried) =
+                    integration.capacitor(*farads, integration.held(history, which));
+                standing.push(Part::Resistor {
+                    from: from.clone(),
+                    to: to.clone(),
+                    ohms: 1.0 / conductance,
+                });
+                // The source carries what the capacitor held, so that it
+                // starts this step where it left off.
+                standing.push(Part::Current {
+                    from: to.clone(),
+                    to: from.clone(),
+                    amps: carried,
+                });
+            }
+            Part::Inductor { from, to, henries } => {
+                let (conductance, carried) =
+                    integration.inductor(*henries, integration.held(history, which));
+                standing.push(Part::Resistor {
+                    from: from.clone(),
+                    to: to.clone(),
+                    ohms: 1.0 / conductance,
+                });
+                standing.push(Part::Current {
+                    from: from.clone(),
+                    to: to.clone(),
+                    amps: carried,
+                });
+            }
+            other => standing.push(other.clone()),
+        }
+    }
+    standing
+}
+
+fn set_source_value(part: &mut Part, value: f64) {
+    match part {
+        Part::Voltage { volts, .. } => *volts = value,
+        Part::Current { amps, .. } => *amps = value,
+        _ => unreachable!("only independent source cards carry transient drives"),
+    }
+}
+
+/// Keeps the voltage and current computed using the same companions as the solve.
+fn remember(
+    parts: &[Part],
+    table: &Table,
+    integration: IntegrationStep,
+    history: &mut TransientHistory,
+) -> Result<(), Error> {
+    let voltage = |name: &str| -> f64 {
+        if name == crate::spice_netlist::GROUND {
+            return 0.0;
+        }
+        table
+            .column(&format!("V({name})"))
+            .and_then(|it| it.first().copied())
+            .unwrap_or_default()
+    };
+
+    let keep_conjugate = matches!(history.rule, TransientRule::Trapezoidal);
+    for (which, part) in parts.iter().enumerate() {
+        let stored = match part {
+            Part::Capacitor { from, to, farads } => {
+                let value = voltage(from) - voltage(to);
+                let previous = history.at(which);
+                let conjugate = if keep_conjugate {
+                    let past_current = if matches!(integration.history, StepHistory::Trapezoidal) {
+                        previous.conjugate
+                    } else {
+                        0.0
+                    };
+                    (farads / integration.interval).mul_add(value - previous.value, -past_current)
+                } else {
+                    0.0
+                };
+                StoredEnergy { value, conjugate }
+            }
+            Part::Inductor { from, to, henries } => {
+                let across = voltage(from) - voltage(to);
+                let (conductance, carried) =
+                    integration.inductor(*henries, integration.held(history, which));
+                StoredEnergy {
+                    value: conductance.mul_add(across, carried),
+                    conjugate: across,
+                }
+            }
+            _ => continue,
+        };
+        if !stored.value.is_finite() || !stored.conjugate.is_finite() {
+            return Err(Error::DoesNotSettle);
+        }
+        if matches!(history.rule, TransientRule::Gear(_)) {
+            history.gear.record_value(which, history.at(which).value);
+        }
+        history.held.insert(which, stored);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[path = "dc_solver_tests.rs"]
+mod dc_solver_tests;

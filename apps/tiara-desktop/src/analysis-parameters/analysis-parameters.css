@@ -1,0 +1,6 @@
+.analysis-parameters-grid { max-height: min(52vh, 500px); overflow-y: auto; padding-inline: 2px 6px; }
+.analysis-parameters-grid .dialog-field :is(input, select) { width: 30%; flex-shrink: 0; }
+.analysis-parameters-description { display: grid; gap: 6px; font-size: 12px; margin-top: 14px; }
+.analysis-parameters-description textarea { box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: var(--sheet); color: var(--text); font: inherit; }
+.analysis-parameters-menu { border: 0; padding: 0; margin: 0; min-width: 0; }
+.workbench-dialog footer .analysis-parameters-menu .menu-popup button { border: 0; padding: 7px 6px; }

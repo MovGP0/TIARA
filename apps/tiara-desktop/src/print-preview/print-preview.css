@@ -1,0 +1,23 @@
+.workbench-dialog.print-preview-dialog { width: min(760px, calc(100vw - 48px)); }
+.print-preview-caption { margin: 0; padding: 0 20px 14px; color: var(--muted); font-size: 12px; }
+.print-preview-paper { margin: 0 20px 16px; padding: 12px; overflow: auto; background: var(--sheet); border: 1px solid var(--line); }
+.print-preview-paper svg { display: block; width: 100%; height: auto; max-height: 65vh; background: white; }
+.print-preview-paper { --symbol: black; --symbol-paper: white; --sheet: white; --wire: black; --muted: black; --warning: black; color: black; }
+.print-preview-paper .part { --symbol-paper: white; cursor: default; }
+.print-preview-paper .part .pin { fill: black; stroke: black; }
+.print-preview-paper .hidden-part { opacity: 1; }
+.print-preview-paper .sheet-annotation { cursor: default; }
+.print-preview-paper [data-annotation-hit]:not(text) { display: none; }
+.print-preview-paper text[data-annotation-hit] { fill: black; }
+.print-symbol-notice { fill: black; stroke: none; font-size: 10px; }
+@media print
+{
+  html:has(.print-preview-dialog[open]), body:has(.print-preview-dialog[open]), body:has(.print-preview-dialog[open]) #root { height: auto; overflow: visible; color: black; background: white; }
+  .workbench:has(.print-preview-dialog[open]) { display: block; height: auto; background: white; }
+  .workbench:has(.print-preview-dialog[open]) > :not(.print-preview-dialog) { display: none !important; }
+  .workbench-dialog.print-preview-dialog[open] { position: static; display: block; width: var(--print-page-width); height: var(--print-page-height); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; box-shadow: none; background: white; }
+  .print-preview-dialog[open]::backdrop { display: none; }
+  .print-preview-dialog[open] > :not(.print-preview-paper) { display: none; }
+  .print-preview-dialog[open] .print-preview-paper { width: var(--print-page-width); height: var(--print-page-height); margin: 0; padding: 0; overflow: hidden; border: 0; background: white; }
+  .print-preview-dialog[open] .print-preview-paper svg { width: var(--print-page-width); height: var(--print-page-height); max-width: none; max-height: none; }
+}

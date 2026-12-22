@@ -1,0 +1,2397 @@
+//! Iced state for the recovered Edit Component Bar dialog.
+//!
+//! The recovered form edits one component-bar registry through a navigator tree
+//! and a property panel. The handlers ported here cover the property edits, the
+//! navigator selection gate, the navigator icon toggle, the help command, and
+//! the new-file panel.
+
+use iced::widget::{
+    button, checkbox, column, container, horizontal_space, radio, row, scrollable, text, text_input,
+};
+use iced::{Element, Length};
+use std::path::{Path, PathBuf};
+
+pub const TITLE: &str = "Edit Component Bar";
+pub const FORM_RESOURCE: &str = "frmEditCompRack";
+pub const HELP_FILE: &str = "TINA.CHM";
+pub const HELP_CONTEXT: u32 = 0x047c;
+
+/// The tree indent the recovered handler assigns when the navigator icons are
+/// switched off.
+pub const ICONLESS_TREE_INDENT: u32 = 1;
+
+/// An opaque handle to one navigator item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct NavigatorItem(pub u64);
+
+/// An opaque handle to the navigator image list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ImageList(pub u64);
+
+pub trait ComponentBarEditHost {
+    /// The navigator item the tree currently shows as selected.
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    /// Applies the property panel to one navigator item, validating the values.
+    fn apply_properties(&mut self, item: NavigatorItem, validate: bool);
+}
+
+/// Implements Ghidra functions `FUN_01b994a0` at `0x01B994A0` and
+/// `FUN_01b994d0` at `0x01B994D0`.
+///
+/// Applies the property panel to the selected navigator item on every keystroke
+/// in the name or help-identifier edit, with validation enabled.
+///
+/// The two recovered handlers have identical bodies, so both edits commit the
+/// same way and through the same validation. With nothing selected the shared
+/// applier receives no item, which is the recovered no-op. Neither handler
+/// writes a file or changes the navigator structure.
+pub fn apply_edited_properties(host: &mut impl ComponentBarEditHost) -> bool {
+    let Some(item) = host.selected_item() else {
+        return false;
+    };
+    host.apply_properties(item, true);
+    true
+}
+
+/// The width the recovered tab-change handler forces on the property control.
+pub const PROPERTY_CONTROL_WIDTH: u32 = 0x96;
+
+/// The hint timing value the recovered navigator hint handler assigns.
+pub const NAVIGATOR_HINT_TIMING: u32 = 100;
+
+/// The number of leading and trailing characters the recovered group handler
+/// removes from a library-group entry before storing it.
+pub const GROUP_DELIMITER_LENGTH: usize = 1;
+
+pub trait IconChoiceHost: ComponentBarEditHost {
+    fn icon_choice_index(&mut self) -> i32;
+
+    fn set_stored_icon_index(&mut self, index: i32);
+}
+
+/// Implements Ghidra function `FUN_01b98a30` at `0x01B98A30`.
+///
+/// Stores the icon combo's selected index on the form and then applies the
+/// property panel to the selected navigator item, exactly like the name and
+/// help-identifier edits.
+///
+/// The index is stored before the apply runs, so the applier already sees the
+/// new icon. The handler reads no bitmap and copies no file.
+pub fn choose_navigator_icon(host: &mut impl IconChoiceHost) -> bool {
+    let index = host.icon_choice_index();
+    host.set_stored_icon_index(index);
+    apply_edited_properties(host)
+}
+
+pub trait ItemNameHost: ComponentBarEditHost {
+    fn set_item_name(&mut self, name: &str);
+}
+
+/// Implements Ghidra function `FUN_01b99500` at `0x01B99500`.
+///
+/// Copies the chosen library part into the item name and then applies the
+/// property panel.
+///
+/// The recovered guard trims the combo text only to decide whether to copy; the
+/// value it stores is the untrimmed text. A blank choice therefore leaves the
+/// current name alone, and the property apply still runs either way.
+pub fn choose_library_macro_part(part_text: &str, host: &mut impl ItemNameHost) -> bool {
+    if !part_text.trim().is_empty() {
+        host.set_item_name(part_text);
+    }
+    apply_edited_properties(host)
+}
+
+/// Strips the recovered single-character delimiters from a library-group entry.
+#[must_use]
+pub fn undelimited_group_name(entry: &str) -> String {
+    let characters: Vec<char> = entry.chars().collect();
+    if characters.len() <= GROUP_DELIMITER_LENGTH * 2 {
+        return String::new();
+    }
+    characters[GROUP_DELIMITER_LENGTH..characters.len() - GROUP_DELIMITER_LENGTH]
+        .iter()
+        .collect()
+}
+
+/// Implements Ghidra function `FUN_01b995f0` at `0x01B995F0`.
+///
+/// Copies the chosen library-macro group into the item name without its
+/// surrounding delimiters, then applies the property panel.
+///
+/// The recovered copy drops exactly one leading and one trailing character,
+/// which is how the visible bracketed group entry becomes the stored group
+/// identifier. A blank choice leaves the current name alone, and the property
+/// apply still runs either way.
+pub fn choose_library_macro_group(group_entry: &str, host: &mut impl ItemNameHost) -> bool {
+    if !group_entry.trim().is_empty() {
+        let name = undelimited_group_name(group_entry);
+        host.set_item_name(&name);
+    }
+    apply_edited_properties(host)
+}
+
+pub trait PropertyTabHost {
+    fn set_property_control_width(&mut self, width: u32);
+}
+
+/// Implements Ghidra function `FUN_01b9b010` at `0x01B9B010`.
+///
+/// Forces the shared property control back to its fixed width whenever the
+/// property tab changes. The recovered handler reads no tab index, so every tab
+/// gets the same width, and it neither loads nor commits any property value.
+pub fn resize_property_control(host: &mut impl PropertyTabHost) {
+    host.set_property_control_width(PROPERTY_CONTROL_WIDTH);
+}
+
+pub trait NavigatorLoadHost {
+    /// Loads one navigator item into the property panel.
+    fn load_item_properties(&mut self, item: Option<NavigatorItem>);
+}
+
+/// Implements Ghidra function `FUN_01b98100` at `0x01B98100`.
+///
+/// Loads the newly selected navigator item into the property panel. The
+/// recovered handler forwards the node the tree reports, including no node at
+/// all, and performs no validation of its own; the changing handler already
+/// decided whether the move was allowed.
+pub fn load_selected_navigator_item(
+    item: Option<NavigatorItem>,
+    host: &mut impl NavigatorLoadHost,
+) {
+    host.load_item_properties(item);
+}
+
+/// The direction the recovered auto-scroll timer steps in.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ScrollDirection(pub u8);
+
+pub trait NavigatorScrollHost {
+    fn set_scroll_timer_enabled(&mut self, enabled: bool);
+
+    /// Performs one auto-scroll step in the stored direction.
+    fn scroll_step(&mut self, direction: ScrollDirection);
+}
+
+/// Implements Ghidra function `FUN_01b98b40` at `0x01B98B40`.
+///
+/// Stops the drag auto-scroll timer when the navigator drag ends. The recovered
+/// handler does not clear the stored direction or move any item; the drop
+/// handler owns the move.
+pub fn end_navigator_drag(host: &mut impl NavigatorScrollHost) {
+    host.set_scroll_timer_enabled(false);
+}
+
+/// Implements Ghidra function `FUN_01b98a80` at `0x01B98A80`.
+///
+/// Performs one auto-scroll step in the direction the drag-over handler stored.
+/// The recovered tick reads only that stored byte, so the timer keeps scrolling
+/// the same way until the drag-over handler changes it or the drag ends.
+pub fn tick_navigator_scroll(direction: ScrollDirection, host: &mut impl NavigatorScrollHost) {
+    host.scroll_step(direction);
+}
+
+/// One hint request the application routes through the form.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HintRequest {
+    /// True when the hint belongs to the navigator tree.
+    pub over_navigator: bool,
+    pub text: String,
+    pub timing: u32,
+}
+
+pub trait NavigatorHintHost {
+    /// Resolves the navigator item under the current cursor position.
+    fn navigator_item_at_cursor(&mut self) -> Option<usize>;
+
+    /// Reads the registry line one navigator item was built from.
+    fn registry_line(&mut self, index: usize) -> String;
+}
+
+/// Implements Ghidra function `FUN_01b9aef0` at `0x01B9AEF0`.
+///
+/// Replaces the navigator's hint with the registry line of the item under the
+/// cursor and assigns the recovered hint timing value.
+///
+/// A hint for any other control is left untouched. Over the navigator but not
+/// over an item, the handler reports that no hint should be shown and keeps the
+/// previous text, which is how the tree's designed hint stays hidden between
+/// items.
+pub fn resolve_navigator_hint(
+    request: &mut HintRequest,
+    host: &mut impl NavigatorHintHost,
+) -> bool {
+    if !request.over_navigator {
+        return false;
+    }
+
+    let Some(index) = host.navigator_item_at_cursor() else {
+        return false;
+    };
+
+    request.text = host.registry_line(index);
+    request.timing = NAVIGATOR_HINT_TIMING;
+    true
+}
+
+/// The recovered drag auto-scroll margin at each edge of the navigator.
+pub const DRAG_SCROLL_MARGIN: i32 = 0x1e;
+
+/// The recovered scroll directions the drag-over handler stores.
+pub const SCROLL_UP: ScrollDirection = ScrollDirection(1);
+pub const SCROLL_DOWN: ScrollDirection = ScrollDirection(0);
+
+/// The localized confirmation the close query shows for an unaccepted close.
+pub const DISCARD_CHANGES_MESSAGE_ID: u16 = 0x083b;
+
+/// The recovered mouse buttons the navigator reports.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MouseButton {
+    Left,
+    Right,
+    Middle,
+}
+
+/// A pointer position in navigator client coordinates.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ClientPoint {
+    pub x: i32,
+    pub y: i32,
+}
+
+/// A pointer position in screen coordinates.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ScreenPoint {
+    pub x: i32,
+    pub y: i32,
+}
+
+pub trait NavigatorMenuHost {
+    fn item_at(&mut self, point: ClientPoint) -> Option<NavigatorItem>;
+
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    fn client_to_screen(&mut self, point: ClientPoint) -> ScreenPoint;
+
+    fn show_navigator_menu(&mut self, at: ScreenPoint);
+}
+
+/// Implements Ghidra function `FUN_01b9a250` at `0x01B9A250`.
+///
+/// Opens the navigator popup menu for a right-click, but only when the click
+/// lands on the item that is already selected.
+///
+/// Right-clicking a different item, or empty space, opens nothing and does not
+/// move the selection, so the popup always acts on the item the property panel
+/// is showing. Every other button is ignored.
+pub fn open_navigator_menu(
+    button: MouseButton,
+    point: ClientPoint,
+    host: &mut impl NavigatorMenuHost,
+) -> bool {
+    if button != MouseButton::Right {
+        return false;
+    }
+
+    let clicked = host.item_at(point);
+    let selected = host.selected_item();
+    if clicked.is_none() || clicked != selected {
+        return false;
+    }
+
+    let at = host.client_to_screen(point);
+    host.show_navigator_menu(at);
+    true
+}
+
+pub trait NavigatorEditHost {
+    fn is_editing_label(&mut self) -> bool;
+
+    fn cancel_label_edit(&mut self);
+}
+
+/// Implements Ghidra function `FUN_01b9a300` at `0x01B9A300`.
+///
+/// Cancels an in-progress navigator label edit when Escape is pressed. The
+/// recovered handler reacts to no other key and does nothing when no label is
+/// being edited, so Escape outside label editing falls through to the form's
+/// normal handling instead of closing the navigator.
+pub fn cancel_navigator_label_edit(
+    escape_pressed: bool,
+    host: &mut impl NavigatorEditHost,
+) -> bool {
+    if !escape_pressed || !host.is_editing_label() {
+        return false;
+    }
+    host.cancel_label_edit();
+    true
+}
+
+/// The client size of the navigator the drag-over handler measures against.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NavigatorClientSize {
+    pub width: i32,
+    pub height: i32,
+}
+
+/// What the drag-over handler does with the auto-scroll timer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DragScrollDecision {
+    Stop,
+    /// The timer is already running, so the recovered handler leaves it alone.
+    Continue,
+    Start(ScrollDirection),
+}
+
+/// Implements Ghidra function `FUN_01b98b60` at `0x01B98B60`.
+///
+/// Accepts every navigator drag and decides what the auto-scroll timer does
+/// next. A point inside the top margin starts scrolling one way, a point inside
+/// the bottom margin starts scrolling the other way, and anything between them
+/// stops the timer. A timer that is already running is left alone so its
+/// direction does not restart.
+///
+/// The recovered bounds test compares the client height against the horizontal
+/// coordinate rather than the vertical one. This port keeps that comparison so
+/// the same drags are treated as out of bounds; it is a recovered defect, not
+/// an omission here.
+#[must_use]
+pub const fn decide_drag_scroll(
+    point: ClientPoint,
+    size: NavigatorClientSize,
+    timer_running: bool,
+) -> DragScrollDecision {
+    let out_of_bounds = point.x < 1
+        || size.width <= point.x
+        || point.y < 1
+        // The recovered comparison uses the horizontal coordinate here.
+        || size.height <= point.x;
+    if out_of_bounds {
+        return DragScrollDecision::Stop;
+    }
+
+    if point.y < DRAG_SCROLL_MARGIN {
+        return if timer_running {
+            DragScrollDecision::Continue
+        } else {
+            DragScrollDecision::Start(SCROLL_UP)
+        };
+    }
+
+    if point.y <= size.height - DRAG_SCROLL_MARGIN {
+        return DragScrollDecision::Stop;
+    }
+
+    if timer_running {
+        DragScrollDecision::Continue
+    } else {
+        DragScrollDecision::Start(SCROLL_DOWN)
+    }
+}
+
+/// The recovered modal result the accept path stores.
+pub const ACCEPTED_MODAL_RESULT: i32 = 1;
+
+pub trait ComponentBarCommitHost {
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    /// Reports whether the pending property values of one item are acceptable.
+    fn accepts_selection_change(&mut self, item: NavigatorItem) -> bool;
+
+    /// Saves the edited registry. `false` is the recovered failure branch.
+    fn save_registry(&mut self) -> bool;
+}
+
+/// Implements Ghidra function `FUN_01b98120` at `0x01B98120`.
+///
+/// Validates the selected item, saves the registry, and only then stores the
+/// accepted modal result.
+///
+/// Each step gates the next, so a rejected property value or a failed save
+/// leaves the modal result untouched and the dialog open. The recovered handler
+/// shows no message of its own; the validator and the saver own any reporting.
+pub fn accept_component_bar(host: &mut impl ComponentBarCommitHost) -> bool {
+    let Some(item) = host.selected_item() else {
+        return false;
+    };
+    if !host.accepts_selection_change(item) {
+        return false;
+    }
+    host.save_registry()
+}
+
+pub trait ComponentBarCloseHost {
+    fn localize(&mut self, message_id: u16) -> String;
+
+    /// Shows the discard confirmation. `true` is the recovered yes answer.
+    fn confirm_discard(&mut self, message: &str) -> bool;
+}
+
+/// Implements Ghidra function `FUN_01b9a340` at `0x01B9A340`.
+///
+/// Confirms an unaccepted close. A dialog whose modal result is already the
+/// accepted value closes without asking, because the accept handler has already
+/// saved. Every other close shows the localized discard confirmation and closes
+/// only on a yes answer.
+///
+/// The handler saves nothing itself, so answering yes discards every pending
+/// edit.
+pub fn query_component_bar_close(modal_result: i32, host: &mut impl ComponentBarCloseHost) -> bool {
+    if modal_result == ACCEPTED_MODAL_RESULT {
+        return true;
+    }
+    let message = host.localize(DISCARD_CHANGES_MESSAGE_ID);
+    host.confirm_discard(&message)
+}
+
+/// An opaque handle to the icon image list the reset path reloads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct IconImageList(pub u64);
+
+pub trait ComponentBarResetHost {
+    fn set_new_file_panel_visible(&mut self, visible: bool);
+
+    fn set_busy_cursor(&mut self, busy: bool);
+
+    /// Reloads the icon image list for the active symbol set.
+    fn reload_icon_images(&mut self) -> Option<IconImageList>;
+
+    fn icon_count(&mut self, images: IconImageList) -> usize;
+
+    fn set_icon_choices(&mut self, choices: Vec<String>);
+
+    /// Runs the extra rebuild the recovered flag guards.
+    fn rebuild_pending_state(&mut self);
+
+    /// The registry files the browser currently lists.
+    fn registry_file_count(&mut self) -> usize;
+
+    /// The file the browser has selected.
+    fn selected_registry_file(&mut self) -> usize;
+
+    /// Reloads one registry file into the editor.
+    fn reload_registry_file(&mut self, index: usize);
+
+    /// Rebuilds the navigator from the reloaded registry.
+    fn rebuild_navigator(&mut self);
+}
+
+/// Implements Ghidra function `FUN_01b979d0` at `0x01B979D0`.
+///
+/// Discards the current edits and reloads the component bar from disk.
+///
+/// The handler hides the new-file panel, shows the busy cursor for the whole
+/// reload, reloads the icon image list for the active symbol set, and refills
+/// the icon combo with one entry per image, numbered from zero. A missing image
+/// list leaves the combo empty rather than failing. The pending-state rebuild
+/// runs only behind its recovered flag, the current registry file is reloaded
+/// only while the browser lists at least one file, and the navigator is rebuilt
+/// last. The busy cursor is always restored.
+///
+/// Nothing is written: reset is the discard path, so unsaved edits are lost.
+pub fn reset_component_bar(rebuild_pending: bool, host: &mut impl ComponentBarResetHost) {
+    host.set_new_file_panel_visible(false);
+    host.set_busy_cursor(true);
+
+    let images = host.reload_icon_images();
+    let choices = images.map_or_else(Vec::new, |images| {
+        (0..host.icon_count(images))
+            .map(|index| index.to_string())
+            .collect()
+    });
+    host.set_icon_choices(choices);
+
+    if rebuild_pending {
+        host.rebuild_pending_state();
+    }
+
+    if host.registry_file_count() > 0 {
+        let selected = host.selected_registry_file();
+        host.reload_registry_file(selected);
+    }
+
+    host.rebuild_navigator();
+    host.set_busy_cursor(false);
+}
+
+/// The recovered hit-test bit that marks a drop to the right of an item.
+pub const HIT_TEST_RIGHT_OF_ITEM: u32 = 0x100;
+
+/// Where a navigator drop inserts the dragged item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DropPlacement {
+    Before,
+    After,
+}
+
+pub trait NavigatorDropHost {
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    fn item_at(&mut self, point: ClientPoint) -> Option<NavigatorItem>;
+
+    /// The recovered hit-test flags for one point.
+    fn hit_test_flags(&mut self, point: ClientPoint) -> u32;
+
+    fn move_item(
+        &mut self,
+        source: NavigatorItem,
+        target: Option<NavigatorItem>,
+        placement: DropPlacement,
+    );
+}
+
+/// Implements Ghidra function `FUN_01b99010` at `0x01B99010`.
+///
+/// Moves the dragged navigator item to the drop position. The recovered
+/// hit-test bit for the right-hand strip of a row selects insertion after the
+/// target; every other position inserts before it, which matches the
+/// navigator's own hint.
+///
+/// A drag with no selected item does nothing. A drop on empty space still runs
+/// the move with no target, so the shared mover decides what that means.
+pub fn drop_navigator_item(point: ClientPoint, host: &mut impl NavigatorDropHost) -> bool {
+    let Some(source) = host.selected_item() else {
+        return false;
+    };
+
+    let flags = host.hit_test_flags(point);
+    let target = host.item_at(point);
+    let placement = if flags & HIT_TEST_RIGHT_OF_ITEM == 0 {
+        DropPlacement::Before
+    } else {
+        DropPlacement::After
+    };
+    host.move_item(source, target, placement);
+    true
+}
+
+/// The control states the recovered idle handler recomputes on every tick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IdleControlStates {
+    /// The create-file command, enabled only while the new-file panel is open
+    /// and its name has content.
+    pub create_file_enabled: bool,
+    /// The command the recovered handler enables only for the first registry
+    /// file.
+    pub first_file_command_enabled: bool,
+    /// The command the recovered handler enables only past the first registry
+    /// file.
+    pub later_file_command_enabled: bool,
+}
+
+/// Implements Ghidra function `FUN_01b9a910` at `0x01B9A910`.
+///
+/// Recomputes the three command states the form keeps in sync on idle.
+///
+/// The create-file command needs both an open new-file panel and a file name
+/// with content after trimming, so a panel full of spaces keeps it disabled.
+/// The remaining two commands are driven only by which registry file the
+/// browser has selected, and the recovered conditions are complementary: one is
+/// enabled exactly for the first file and the other exactly past it.
+///
+/// The handler reads no navigator item, so the selection never changes these
+/// states, and it writes nothing.
+#[must_use]
+pub fn refresh_idle_commands(
+    new_file_panel_visible: bool,
+    typed_file_name: &str,
+    selected_registry_file: i32,
+) -> IdleControlStates {
+    IdleControlStates {
+        create_file_enabled: new_file_panel_visible && !typed_file_name.trim().is_empty(),
+        first_file_command_enabled: selected_registry_file == 0,
+        later_file_command_enabled: selected_registry_file > 0,
+    }
+}
+
+pub trait AddGroupHost {
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    fn accepts_selection_change(&mut self, item: NavigatorItem) -> bool;
+
+    fn set_new_file_panel_visible(&mut self, visible: bool);
+
+    /// Appends one new group entry to the registry and reports its identifier.
+    fn append_group_entry(&mut self) -> NavigatorItem;
+
+    /// Rebuilds the navigator and selects one entry.
+    fn rebuild_navigator_selecting(&mut self, item: NavigatorItem);
+
+    fn selected_registry_file(&mut self) -> i32;
+
+    fn mark_registry_file_modified(&mut self, index: i32);
+}
+
+/// Implements Ghidra function `FUN_01b98650` at `0x01B98650`.
+///
+/// Appends a new group to the component bar.
+///
+/// A selected item whose pending property values are rejected stops the command
+/// before anything changes, so an invalid edit cannot be escaped by adding a
+/// group. With nothing selected the validation is skipped entirely and the
+/// group is added.
+///
+/// On success the handler hides the new-file panel, appends the group entry,
+/// rebuilds the navigator with the new group selected, and marks the current
+/// registry file modified. Nothing is written to disk; saving belongs to OK.
+pub fn add_component_group(host: &mut impl AddGroupHost) -> bool {
+    if let Some(item) = host.selected_item()
+        && !host.accepts_selection_change(item)
+    {
+        return false;
+    }
+
+    host.set_new_file_panel_visible(false);
+    let group = host.append_group_entry();
+    host.rebuild_navigator_selecting(group);
+    let file = host.selected_registry_file();
+    if file >= 0 {
+        host.mark_registry_file_modified(file);
+    }
+    true
+}
+
+pub trait FileMacroBrowseHost: ComponentBarEditHost {
+    /// Opens the macro file chooser. `None` is the recovered cancel result.
+    fn choose_macro_file(&mut self) -> Option<PathBuf>;
+
+    fn set_macro_file_text(&mut self, path: &Path);
+
+    /// Opens the chosen macro and reads the name stored inside it.
+    fn read_macro_name(&mut self, path: &Path) -> String;
+
+    fn set_item_name(&mut self, name: &str);
+}
+
+/// Implements Ghidra function `FUN_01b99090` at `0x01B99090`.
+///
+/// Browses for a file macro and adopts it.
+///
+/// Cancelling the chooser changes nothing. An accepted file is written to the
+/// macro-file edit, then opened so its stored name can be read; a name with
+/// content replaces the item name, while a blank name leaves the current one.
+/// The property panel is applied afterwards either way, and the opened macro is
+/// released.
+pub fn browse_file_macro(host: &mut impl FileMacroBrowseHost) -> bool {
+    let Some(path) = host.choose_macro_file() else {
+        return false;
+    };
+
+    host.set_macro_file_text(&path);
+    let name = host.read_macro_name(&path);
+    if !name.trim().is_empty() {
+        host.set_item_name(&name);
+    }
+    apply_edited_properties(host);
+    true
+}
+
+/// Implements Ghidra function `FUN_01b9a3e0` at `0x01B9A3E0`.
+///
+/// Shows the new-component-file panel. The recovered handler neither clears the
+/// typed name nor resets the private/shared radio choice, so the panel reopens
+/// exactly as it was left.
+pub fn open_new_file_panel(host: &mut impl NewFilePanelHost) {
+    host.set_new_file_panel_visible(true);
+}
+
+pub trait FileNameHintHost {
+    /// Hides the balloon hint the key-press handler showed.
+    fn hide_file_name_hint(&mut self);
+}
+
+/// Implements Ghidra function `FUN_01b9a400` at `0x01B9A400`.
+///
+/// Hides the invalid-character balloon on the next key press in the new-file
+/// name edit. The recovered handler inspects no key and changes no text, so any
+/// further typing clears the balloon whether or not the new key is valid.
+pub fn hide_new_file_name_hint(host: &mut impl FileNameHintHost) {
+    host.hide_file_name_hint();
+}
+
+/// The localized confirmation the delete command shows.
+pub const DELETE_ITEM_MESSAGE_ID: u16 = 0x083c;
+
+/// The recovered factory-defaults backup the default command restores from.
+pub const FACTORY_BACKUP_STEM: &str = "COMPREGY";
+pub const FACTORY_BACKUP_EXTENSION: &str = "bak";
+
+/// The recovered delete-file confirmation template.
+pub const DELETE_FILE_MESSAGE_TEMPLATE: &str = "{} will be deleted. Continue?";
+
+/// Builds the recovered delete-file confirmation.
+#[must_use]
+pub fn delete_file_message(file_name: &str) -> String {
+    DELETE_FILE_MESSAGE_TEMPLATE.replace("{}", file_name)
+}
+
+pub trait DeleteItemHost {
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    /// Reports whether one item is protected from deletion.
+    fn is_protected(&mut self, item: NavigatorItem) -> bool;
+
+    fn set_new_file_panel_visible(&mut self, visible: bool);
+
+    fn localize(&mut self, message_id: u16) -> String;
+
+    fn confirm(&mut self, message: &str) -> bool;
+
+    fn delete_item(&mut self, item: NavigatorItem);
+}
+
+/// Implements Ghidra function `FUN_01b98570` at `0x01B98570`.
+///
+/// Deletes the selected navigator item after a localized confirmation.
+///
+/// A protected item is a silent no-op: the recovered handler shows no message
+/// and does not even hide the new-file panel, so the command simply does
+/// nothing. For a deletable item the panel is hidden first, the confirmation is
+/// shown, and only a yes answer reaches the shared remover, which also removes
+/// a group's contents.
+pub fn delete_navigator_item(host: &mut impl DeleteItemHost) -> bool {
+    let Some(item) = host.selected_item() else {
+        return false;
+    };
+    if host.is_protected(item) {
+        return false;
+    }
+
+    host.set_new_file_panel_visible(false);
+    let message = host.localize(DELETE_ITEM_MESSAGE_ID);
+    if !host.confirm(&message) {
+        return false;
+    }
+    host.delete_item(item);
+    true
+}
+
+pub trait FactoryDefaultsHost {
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    fn accepts_selection_change(&mut self, item: NavigatorItem) -> bool;
+
+    /// Restores the first registry file from the factory backup.
+    fn restore_factory_registry(&mut self, backup: &Path);
+
+    /// Runs the shared reset path with the pending-state rebuild suppressed.
+    fn reset_without_pending_rebuild(&mut self);
+}
+
+/// Builds the recovered factory-backup path.
+#[must_use]
+pub fn factory_backup_path(settings_directory: &Path) -> PathBuf {
+    settings_directory
+        .join(FACTORY_BACKUP_STEM)
+        .with_extension(FACTORY_BACKUP_EXTENSION)
+}
+
+/// Implements Ghidra function `FUN_01b99360` at `0x01B99360`.
+///
+/// Restores the factory component bar.
+///
+/// A selected item whose pending property values are rejected stops the command
+/// before anything changes; with nothing selected the validation is skipped.
+/// Otherwise the first registry file is restored from the recovered backup in
+/// the settings directory and the shared reset path runs with its pending-state
+/// rebuild suppressed, so the freshly restored registry is not immediately
+/// rebuilt from stale state. The suppression flag is restored afterwards.
+pub fn restore_factory_defaults(
+    settings_directory: &Path,
+    host: &mut impl FactoryDefaultsHost,
+) -> bool {
+    if let Some(item) = host.selected_item()
+        && !host.accepts_selection_change(item)
+    {
+        return false;
+    }
+
+    host.restore_factory_registry(&factory_backup_path(settings_directory));
+    host.reset_without_pending_rebuild();
+    true
+}
+
+pub trait RegistryFileHost {
+    fn selected_registry_file(&mut self) -> i32;
+
+    fn registry_file_name(&mut self, index: i32) -> String;
+
+    fn confirm(&mut self, message: &str) -> bool;
+
+    /// Deletes the registry file from disk and releases its loaded object.
+    fn delete_registry_file(&mut self, index: i32);
+
+    /// Removes the file from the browser tabs and the loaded list.
+    fn remove_registry_file_entry(&mut self, index: i32);
+
+    fn select_registry_file(&mut self, index: i32);
+
+    /// Runs the shared reset path.
+    fn reset(&mut self);
+}
+
+/// Implements Ghidra function `FUN_01b9ad00` at `0x01B9AD00`.
+///
+/// Deletes the selected registry file after a confirmation that names it.
+///
+/// The recovered guard only allows this past the first file, so the first
+/// registry file can never be deleted here. A no answer changes nothing. A yes
+/// deletes the file, releases its loaded object, removes it from the browser
+/// tabs and the loaded list, selects the file before it, and runs the shared
+/// reset path so the navigator matches the remaining files.
+pub fn delete_registry_file(host: &mut impl RegistryFileHost) -> bool {
+    let index = host.selected_registry_file();
+    if index <= 0 {
+        return false;
+    }
+
+    let name = host.registry_file_name(index);
+    if !host.confirm(&delete_file_message(&name)) {
+        return false;
+    }
+
+    host.delete_registry_file(index);
+    host.remove_registry_file_entry(index);
+    host.select_registry_file(index - 1);
+    host.reset();
+    true
+}
+
+/// Implements Ghidra function `FUN_01b9aa30` at `0x01B9AA30`.
+///
+/// Reloads the editor for the newly selected registry file by running the
+/// shared reset path. Switching files therefore discards unsaved edits exactly
+/// like the Reset command, and the changing handler has already written the
+/// outgoing file's contents back.
+pub fn change_registry_file(host: &mut impl RegistryFileHost) {
+    host.reset();
+}
+
+pub trait ComponentBarTeardownHost {
+    fn hide_file_name_hint(&mut self);
+
+    fn release_hint_window(&mut self);
+
+    /// Releases every loaded registry object and the three private lists.
+    fn release_registry_objects(&mut self);
+
+    fn set_busy_cursor(&mut self, busy: bool);
+
+    /// Runs the shared rebuild the recovered destroy path ends with.
+    fn rebuild_component_bar(&mut self);
+}
+
+/// Implements Ghidra function `FUN_01b987c0` at `0x01B987C0`.
+///
+/// Tears the dialog down: it hides and releases the balloon hint window,
+/// releases every loaded registry object and the three private lists, and then
+/// rebuilds the live component bar behind the busy cursor.
+///
+/// The rebuild runs on every close, accepted or not, because the live bar has
+/// to match whatever is now on disk. The handler itself saves nothing, so a
+/// cancelled dialog rebuilds from the unchanged files.
+pub fn destroy_component_bar_editor(host: &mut impl ComponentBarTeardownHost) {
+    host.hide_file_name_hint();
+    host.release_hint_window();
+    host.release_registry_objects();
+    host.set_busy_cursor(true);
+    host.rebuild_component_bar();
+    host.set_busy_cursor(false);
+}
+
+/// The recovered file extension of a component registry file.
+pub const REGISTRY_FILE_EXTENSION: &str = "tcr";
+
+/// Which control raised the add command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AddCommandSource {
+    /// The toolbar's Add component button.
+    ToolbarButton,
+    /// The navigator popup's Duplicate command.
+    DuplicateMenuItem,
+}
+
+/// What the recovered add command does with the current selection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AddPlan {
+    /// Nothing happens and no control changes.
+    Blocked,
+    /// The new entry goes inside the selected group with default values.
+    IntoGroup(NavigatorItem),
+    /// The new entry goes beside the selected item with default values.
+    BesideWithDefaults(NavigatorItem),
+    /// The new entry goes beside the selected item, copying its values.
+    BesideAsCopy(NavigatorItem),
+}
+
+/// Implements the decision part of Ghidra function `FUN_01b98160` at
+/// `0x01B98160`.
+///
+/// Nothing happens without a selected item or when its pending property values
+/// are rejected. The Duplicate command refuses a group outright, before the
+/// new-file panel is even hidden, because a group has nothing to duplicate.
+///
+/// Duplication is requested by the Duplicate command itself, and by the toolbar
+/// button only while Shift is held, which is what the button's own hint
+/// describes. A selected group always receives a fresh default entry inside it;
+/// duplication only applies to a selected component.
+#[must_use]
+pub const fn plan_component_add(
+    source: AddCommandSource,
+    selected: Option<NavigatorItem>,
+    selected_is_group: bool,
+    selection_accepted: bool,
+    shift_held: bool,
+) -> AddPlan {
+    let Some(item) = selected else {
+        return AddPlan::Blocked;
+    };
+    if !selection_accepted {
+        return AddPlan::Blocked;
+    }
+
+    let duplicate = match source {
+        AddCommandSource::DuplicateMenuItem => {
+            if selected_is_group {
+                return AddPlan::Blocked;
+            }
+            true
+        }
+        AddCommandSource::ToolbarButton => shift_held,
+    };
+
+    if selected_is_group {
+        AddPlan::IntoGroup(item)
+    } else if duplicate {
+        AddPlan::BesideAsCopy(item)
+    } else {
+        AddPlan::BesideWithDefaults(item)
+    }
+}
+
+/// One registry entry the add command creates.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ComponentEntry {
+    pub name: String,
+    pub value: String,
+    pub flag: bool,
+}
+
+pub trait AddComponentHost {
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    fn accepts_selection_change(&mut self, item: NavigatorItem) -> bool;
+
+    fn is_group(&mut self, item: NavigatorItem) -> bool;
+
+    /// Reports whether the Shift key is down, which the toolbar button reads.
+    fn shift_held(&mut self) -> bool;
+
+    fn set_new_file_panel_visible(&mut self, visible: bool);
+
+    /// Reads one item's stored registry entry.
+    fn entry_of(&mut self, item: NavigatorItem) -> ComponentEntry;
+
+    /// The default name the recovered handler gives a fresh component.
+    fn default_component_entry(&mut self) -> ComponentEntry;
+
+    /// Inserts one entry beside or inside the anchor and reports the new item.
+    fn insert_entry(
+        &mut self,
+        anchor: NavigatorItem,
+        inside: bool,
+        entry: ComponentEntry,
+    ) -> NavigatorItem;
+
+    /// Resolves and assigns the entry's icon from its name.
+    fn assign_icon(&mut self, item: NavigatorItem, name: &str);
+
+    fn rebuild_navigator_selecting(&mut self, item: NavigatorItem);
+
+    fn selected_registry_file(&mut self) -> i32;
+
+    fn mark_registry_file_modified(&mut self, index: i32);
+}
+
+/// Implements Ghidra function `FUN_01b98160` at `0x01B98160`.
+///
+/// Adds or duplicates a component-bar entry.
+///
+/// The decision is made by [`plan_component_add`]. A blocked plan changes
+/// nothing at all, not even the new-file panel. Otherwise the panel is hidden,
+/// the entry is inserted, its icon is resolved from the entry name, the
+/// navigator is rebuilt with the new entry selected, and the current registry
+/// file is marked modified. Nothing is written to disk; saving belongs to OK.
+pub fn add_component(source: AddCommandSource, host: &mut impl AddComponentHost) -> bool {
+    let selected = host.selected_item();
+    let selected_is_group = selected.is_some_and(|item| host.is_group(item));
+    let selection_accepted = selected.is_some_and(|item| host.accepts_selection_change(item));
+    let shift_held = host.shift_held();
+
+    let plan = plan_component_add(
+        source,
+        selected,
+        selected_is_group,
+        selection_accepted,
+        shift_held,
+    );
+
+    let (anchor, inside, entry) = match plan {
+        AddPlan::Blocked => return false,
+        AddPlan::IntoGroup(item) => (item, true, host.default_component_entry()),
+        AddPlan::BesideWithDefaults(item) => (item, false, host.default_component_entry()),
+        AddPlan::BesideAsCopy(item) => (item, false, host.entry_of(item)),
+    };
+
+    host.set_new_file_panel_visible(false);
+    let name = entry.name.clone();
+    let created = host.insert_entry(anchor, inside, entry);
+    host.assign_icon(created, &name);
+    host.rebuild_navigator_selecting(created);
+    let file = host.selected_registry_file();
+    if file >= 0 {
+        host.mark_registry_file_modified(file);
+    }
+    true
+}
+
+pub trait CreateRegistryFileHost {
+    fn set_new_file_panel_visible(&mut self, visible: bool);
+
+    fn typed_file_name(&mut self) -> String;
+
+    /// Reports the tab index of an existing file with this name.
+    fn registry_file_index(&mut self, name: &str) -> Option<i32>;
+
+    /// Adds a browser tab and reports its index.
+    fn add_registry_file_tab(&mut self, name: &str) -> i32;
+
+    fn select_registry_file(&mut self, index: i32);
+
+    /// Reports whether the private radio is selected.
+    fn private_selected(&mut self) -> bool;
+
+    /// Registers a new empty registry under one path.
+    fn register_empty_registry(&mut self, path: &Path);
+
+    fn mark_registry_file_modified(&mut self, index: i32);
+
+    fn clear_typed_file_name(&mut self);
+
+    fn set_registry_tabs_visible(&mut self, visible: bool);
+
+    /// Runs the shared reset path through the file-change handler.
+    fn reset(&mut self);
+}
+
+/// Builds the recovered path of one new registry file.
+#[must_use]
+pub fn registry_file_path(catalog_directory: &Path, name: &str) -> PathBuf {
+    catalog_directory
+        .join(name)
+        .with_extension(REGISTRY_FILE_EXTENSION)
+}
+
+/// Implements Ghidra function `FUN_01b9a640` at `0x01B9A640`.
+///
+/// Creates a new component registry file.
+///
+/// The recovered handler hides the new-file panel first, so the panel closes
+/// whether or not a file is created. A name that already names a tab is
+/// silently skipped: nothing is added, nothing is registered, and no message is
+/// shown. A new name adds a browser tab, selects it, registers an empty
+/// registry under the private or shared catalog directory according to the
+/// radio choice, and marks it modified.
+///
+/// Either way the typed name is cleared, the tab strip is shown, and the shared
+/// reset path runs.
+pub fn create_registry_file(
+    private_directory: &Path,
+    shared_directory: &Path,
+    host: &mut impl CreateRegistryFileHost,
+) -> bool {
+    host.set_new_file_panel_visible(false);
+
+    let name = host.typed_file_name();
+    let created = if host.registry_file_index(&name).is_none() {
+        let index = host.add_registry_file_tab(&name);
+        host.select_registry_file(index);
+        let directory = if host.private_selected() {
+            private_directory
+        } else {
+            shared_directory
+        };
+        host.register_empty_registry(&registry_file_path(directory, &name));
+        host.mark_registry_file_modified(index);
+        true
+    } else {
+        false
+    };
+
+    host.clear_typed_file_name();
+    host.set_registry_tabs_visible(true);
+    host.reset();
+    created
+}
+
+/// A rectangle the owner-draw handler paints into.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DrawRect {
+    pub left: i32,
+    pub top: i32,
+    pub right: i32,
+    pub bottom: i32,
+}
+
+pub trait IconDrawHost {
+    /// Paints the item background for the supplied rectangle.
+    fn fill_background(&mut self, rect: DrawRect);
+
+    /// Draws one image list entry at a position.
+    fn draw_icon(&mut self, index: i32, x: i32, y: i32, transparent: bool);
+}
+
+/// Implements Ghidra function `FUN_01b989b0` at `0x01B989B0`.
+///
+/// Paints one icon-combo row: the background first, then the image-list entry
+/// inset by one pixel from the row's top-left corner and drawn transparently.
+///
+/// The recovered handler draws no text, so the numeric item strings the reset
+/// path stores never appear; the row shows only its icon.
+pub fn draw_icon_combo_item(index: i32, rect: DrawRect, host: &mut impl IconDrawHost) {
+    host.fill_background(rect);
+    host.draw_icon(index, rect.left + 1, rect.top + 1, true);
+}
+
+/// The header the recovered serializer writes before every registry file.
+pub const REGISTRY_HEADER_LINES: [&str; 3] = [
+    "; TINA Component Registry V2.0",
+    "; Copyright (c) 1993-2017 DesignSoft, Inc.",
+    "",
+];
+
+/// The recovered section-header marker that earns a blank line before it.
+pub const SECTION_HEADER_MARKER: char = '[';
+
+/// The recovered entry tags whose stored value can replace the raw line.
+pub const GROUP_TAG: &str = "id_group";
+pub const COMPONENT_TAG: &str = "id_component";
+
+/// One entry of the working component registry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegistryEntry {
+    /// The line exactly as it was read or built.
+    pub raw: String,
+    /// The edited value the serializer can write instead of `raw`.
+    pub value: String,
+    /// The recovered flag that keeps the raw line instead of the value.
+    pub keep_raw: bool,
+    /// The entry tag the serializer matches against.
+    pub tag: String,
+}
+
+/// Implements Ghidra function `FUN_01b9aa40` at `0x01B9AA40`.
+///
+/// Serializes the working registry back into the outgoing file before the
+/// browser switches tabs, so the edits survive the switch that the change
+/// handler then reloads.
+///
+/// The recovered writer replaces the file's lines with the fixed header and
+/// then one line per entry. An entry whose raw line opens a section gets a
+/// blank line before it. Group and component entries write their edited value
+/// unless the recovered keep-raw flag is set; every other entry writes its raw
+/// line unchanged, which is how comments and unknown keys survive a round trip.
+#[must_use]
+pub fn serialize_registry(entries: &[RegistryEntry]) -> Vec<String> {
+    let mut lines: Vec<String> = REGISTRY_HEADER_LINES
+        .iter()
+        .map(|line| (*line).to_owned())
+        .collect();
+
+    for entry in entries {
+        if entry.raw.starts_with(SECTION_HEADER_MARKER) {
+            lines.push(String::new());
+        }
+
+        let tagged = entry.tag.contains(GROUP_TAG) || entry.tag.contains(COMPONENT_TAG);
+        if tagged && !entry.keep_raw {
+            lines.push(entry.value.clone());
+        } else {
+            lines.push(entry.raw.clone());
+        }
+    }
+
+    lines
+}
+
+/// The literal character list the recovered balloon appends to its localized
+/// message.
+pub const INVALID_FILE_NAME_CHARACTER_LIST: &str = " \\ / ? \" < > |";
+
+/// The localized message identifier the recovered balloon resolves.
+pub const INVALID_FILE_NAME_MESSAGE_ID: u16 = 0x080e;
+
+pub trait FileNameKeyHost {
+    fn localize(&mut self, message_id: u16) -> String;
+
+    /// Shows the invalid-character balloon next to the file-name edit.
+    fn show_file_name_hint(&mut self, message: &str);
+}
+
+/// Builds the recovered invalid-character balloon text.
+pub fn invalid_file_name_message(host: &mut impl FileNameKeyHost) -> String {
+    let mut message = host.localize(INVALID_FILE_NAME_MESSAGE_ID);
+    message.push_str(INVALID_FILE_NAME_CHARACTER_LIST);
+    message
+}
+
+/// Implements Ghidra function `FUN_01b9a420` at `0x01B9A420`.
+///
+/// Rejects a character that cannot appear in a file name: the key is swallowed
+/// so the edit never receives it, and a balloon naming the forbidden characters
+/// appears beside the edit. An accepted character is passed through untouched
+/// and shows nothing.
+///
+/// The recovered test reads a lookup table the decompiler did not recover as
+/// literals, so the rejected set is supplied by the caller. The message text is
+/// recovered: a localized sentence followed by
+/// [`INVALID_FILE_NAME_CHARACTER_LIST`].
+pub fn reject_invalid_file_name_key(
+    typed: char,
+    rejected: &str,
+    host: &mut impl FileNameKeyHost,
+) -> bool {
+    if !rejected.contains(typed) {
+        return false;
+    }
+    let message = invalid_file_name_message(host);
+    host.show_file_name_hint(&message);
+    true
+}
+
+/// The fixed tail the create handler appends to the localized default
+/// component name.
+pub const NEW_COMPONENT_SUFFIX: &str =
+    r",57,TMacroHandler,$tina\MacroLib\NewMacro.tsm,120,$tina\Help\NewMacro.htm";
+
+/// The fixed tail the create handler appends to the localized default group
+/// name.
+pub const NEW_GROUP_SUFFIX: &str = ":{new_group}";
+
+pub const NEW_COMPONENT_MESSAGE_ID: u16 = 0x083f;
+pub const NEW_GROUP_MESSAGE_ID: u16 = 0x083e;
+pub const SHARED_CAPTION_MESSAGE_ID: u16 = 0x083d;
+
+/// The blend weight the create handler mixes the two form colors with.
+pub const FORM_COLOR_BLEND_WEIGHT: u8 = 0x60;
+
+/// The catch-all entry the create handler puts in front of the library parts.
+pub const ALL_PARTS_ENTRY: &str = "[All]";
+
+/// The three templates the create handler builds once per dialog.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ComponentBarTemplates {
+    /// The default entry a new component starts from.
+    pub new_component: String,
+    /// The default entry a new group starts from.
+    pub new_group: String,
+    /// The caption the navigator popup builder reuses.
+    pub shared_caption: String,
+}
+
+pub trait ComponentBarCreateHost {
+    fn localize(&mut self, message_id: u16) -> String;
+
+    /// Blends the two designed form colors toward the system colour.
+    fn blend_form_colors(&mut self, weight: u8);
+
+    fn create_hint_window(&mut self);
+
+    fn set_help_context(&mut self, context: u32);
+
+    /// Creates the three private lists the dialog owns.
+    fn create_private_lists(&mut self);
+
+    /// Reports the registry files the editor should offer.
+    fn registry_files(&mut self) -> Vec<PathBuf>;
+
+    /// Loads one registry file and attaches it to its list entry.
+    fn load_registry_file(&mut self, index: usize, path: &Path);
+
+    fn add_registry_file_tab(&mut self, name: &str);
+
+    fn set_registry_tabs_visible(&mut self, visible: bool);
+
+    fn select_registry_file(&mut self, index: i32);
+
+    /// Runs the shared reset path.
+    fn reset(&mut self);
+
+    /// Applies the navigator icon check box to the tree.
+    fn apply_navigator_icon_setting(&mut self);
+
+    fn fill_library_part_choices(&mut self, all_entry: &str);
+
+    fn fill_library_group_choices(&mut self);
+
+    fn select_library_group(&mut self, index: i32);
+
+    /// Clears double buffering on the four recovered controls.
+    fn disable_double_buffering(&mut self);
+}
+
+/// The browser tab name the create handler derives from a registry file path.
+#[must_use]
+pub fn registry_tab_name(path: &Path) -> String {
+    path.file_stem()
+        .map(|stem| stem.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+/// Implements Ghidra function `FUN_01b97ba0` at `0x01B97BA0`.
+///
+/// Builds one Edit Component Bar session.
+///
+/// The handler first builds the three templates the rest of the dialog reuses:
+/// the localized default component and group names each get a fixed recovered
+/// tail, and a third localized caption is kept for the navigator popup builder.
+/// It then blends the two designed form colours, creates the balloon hint
+/// window, assigns the help context, and creates the three private lists.
+///
+/// Every known registry file is loaded and gets a browser tab named after the
+/// file's stem. The tab strip only appears once more than one file exists,
+/// which is why a single-file installation never shows it. The first file is
+/// selected, then the shared reset path and the navigator icon setting run, the
+/// library part and group choices are filled with the catch-all entry in front,
+/// the first group is selected, and double buffering is cleared on the four
+/// recovered controls.
+///
+/// The handler writes nothing to disk.
+pub fn create_component_bar_editor(
+    host: &mut impl ComponentBarCreateHost,
+) -> ComponentBarTemplates {
+    let mut templates = ComponentBarTemplates {
+        new_component: host.localize(NEW_COMPONENT_MESSAGE_ID),
+        new_group: host.localize(NEW_GROUP_MESSAGE_ID),
+        shared_caption: host.localize(SHARED_CAPTION_MESSAGE_ID),
+    };
+    templates.new_component.push_str(NEW_COMPONENT_SUFFIX);
+    templates.new_group.push_str(NEW_GROUP_SUFFIX);
+
+    host.blend_form_colors(FORM_COLOR_BLEND_WEIGHT);
+    host.create_hint_window();
+    host.set_help_context(HELP_CONTEXT);
+    host.create_private_lists();
+
+    let files = host.registry_files();
+    for (index, path) in files.iter().enumerate() {
+        host.load_registry_file(index, path);
+        host.add_registry_file_tab(&registry_tab_name(path));
+    }
+    if files.len() > 1 {
+        host.set_registry_tabs_visible(true);
+    }
+    host.select_registry_file(0);
+
+    host.reset();
+    host.apply_navigator_icon_setting();
+
+    host.fill_library_part_choices(ALL_PARTS_ENTRY);
+    host.fill_library_group_choices();
+    host.select_library_group(0);
+    host.disable_double_buffering();
+
+    templates
+}
+
+/// The designed navigator popup items the builder never removes.
+pub const FIXED_MENU_ITEM_COUNT: usize = 3;
+
+/// The recovered pattern that selects a cross-file group header.
+pub const CROSS_FILE_GROUP_PATTERN: &str = r"^\[\!.+\]";
+
+const CROSS_FILE_GROUP_PREFIX: &str = "[!";
+const CROSS_FILE_GROUP_SUFFIX: char = ']';
+
+/// Extracts the cross-file group headers of one registry file's text.
+///
+/// The recovered builder matches `^\[\!.+\]` line by line and then copies the
+/// text between the two-character opener and the closing bracket. This port
+/// implements that exact shape directly rather than adding a regular-expression
+/// dependency for one fixed pattern.
+#[must_use]
+pub fn cross_file_group_headers(text: &str) -> Vec<String> {
+    text.lines()
+        .filter_map(|line| {
+            let line = line.strip_suffix('\r').unwrap_or(line);
+            let inner = line
+                .strip_prefix(CROSS_FILE_GROUP_PREFIX)?
+                .strip_suffix(CROSS_FILE_GROUP_SUFFIX)?;
+            (!inner.is_empty()).then(|| inner.to_owned())
+        })
+        .collect()
+}
+
+/// One move-to-group command in the navigator popup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MenuGroupCommand {
+    pub caption: String,
+    /// False for the group the selection already belongs to.
+    pub enabled: bool,
+    pub entry_index: usize,
+}
+
+/// One per-file submenu of the navigator popup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MenuFileSubmenu {
+    pub caption: String,
+    pub groups: Vec<String>,
+}
+
+/// The dynamic part of the navigator popup.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NavigatorMenuModel {
+    pub groups: Vec<MenuGroupCommand>,
+    pub files: Vec<MenuFileSubmenu>,
+    pub duplicate_enabled: bool,
+    pub separator_visible: bool,
+}
+
+/// One group of the current registry file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RegistryGroup {
+    pub name: String,
+    pub entry_index: usize,
+}
+
+pub trait NavigatorPopupHost {
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    fn is_group(&mut self, item: NavigatorItem) -> bool;
+
+    /// The name stored on one item's own entry.
+    fn item_name(&mut self, item: NavigatorItem) -> String;
+
+    /// The item's parent group.
+    fn parent_of(&mut self, item: NavigatorItem) -> Option<NavigatorItem>;
+
+    /// The groups of the current registry file, in registry order.
+    fn current_file_groups(&mut self) -> Vec<RegistryGroup>;
+
+    /// The browser tab names of every registry file.
+    fn registry_file_names(&mut self) -> Vec<String>;
+
+    fn selected_registry_file(&mut self) -> usize;
+
+    /// The raw text of one registry file.
+    fn registry_file_text(&mut self, index: usize) -> String;
+
+    /// Resolves a translated caption for a group identifier.
+    fn translate_group_id(&mut self, id: &str) -> String;
+}
+
+/// Implements Ghidra function `FUN_01b99870` at `0x01B99870`.
+///
+/// Rebuilds the dynamic part of the navigator popup every time it opens.
+///
+/// Nothing at all happens without a selected item, so the popup keeps whatever
+/// it showed last. Otherwise the builder works out the group the selection
+/// currently lives in — the selected group itself, or the parent of a selected
+/// component — and offers every group of the current file as a move target,
+/// disabling only the group the selection is already in.
+///
+/// A selected component additionally gets one submenu per other registry file,
+/// listing that file's cross-file group headers; a header naming a group
+/// identifier is translated, every other header is offered verbatim. A selected
+/// group gets no file submenus, because a group cannot move into another file
+/// here.
+///
+/// Duplicate is enabled only for a component, and the designed separator only
+/// becomes visible once the builder actually added something.
+pub fn build_navigator_menu(host: &mut impl NavigatorPopupHost) -> Option<NavigatorMenuModel> {
+    let selected = host.selected_item()?;
+    let selected_is_group = host.is_group(selected);
+
+    let current_group_name = if selected_is_group {
+        host.item_name(selected)
+    } else {
+        host.parent_of(selected)
+            .map(|parent| host.item_name(parent))
+            .unwrap_or_default()
+    };
+
+    let groups = host
+        .current_file_groups()
+        .into_iter()
+        .map(|group| MenuGroupCommand {
+            enabled: group.name != current_group_name,
+            caption: group.name,
+            entry_index: group.entry_index,
+        })
+        .collect::<Vec<_>>();
+
+    let mut files = Vec::new();
+    if !selected_is_group {
+        let names = host.registry_file_names();
+        let current = host.selected_registry_file();
+        for (index, name) in names.into_iter().enumerate() {
+            if index == current {
+                continue;
+            }
+            let text = host.registry_file_text(index);
+            let groups = cross_file_group_headers(&text)
+                .into_iter()
+                .map(|header| {
+                    if header.contains(GROUP_TAG) {
+                        host.translate_group_id(&header)
+                    } else {
+                        header
+                    }
+                })
+                .collect();
+            files.push(MenuFileSubmenu {
+                caption: name,
+                groups,
+            });
+        }
+    }
+
+    let added = groups.len() + files.len();
+    Some(NavigatorMenuModel {
+        groups,
+        files,
+        duplicate_enabled: !selected_is_group,
+        separator_visible: added > 0,
+    })
+}
+
+pub trait NavigatorSelectionHost {
+    fn selected_item(&mut self) -> Option<NavigatorItem>;
+
+    /// Reports whether the pending property values of one item are acceptable.
+    fn accepts_selection_change(&mut self, item: NavigatorItem) -> bool;
+}
+
+/// Implements Ghidra function `FUN_01b980d0` at `0x01B980D0`.
+///
+/// Answers the navigator's selection-changing question from the shared
+/// validation check for the item being left, so an item with rejected property
+/// values keeps the selection. The handler shows no message of its own and
+/// changes no property value.
+pub fn allow_navigator_selection_change(host: &mut impl NavigatorSelectionHost) -> bool {
+    let Some(item) = host.selected_item() else {
+        return false;
+    };
+    host.accepts_selection_change(item)
+}
+
+pub trait NavigatorIconHost {
+    /// Assigns the navigator image list. `None` detaches it.
+    fn set_tree_images(&mut self, images: Option<ImageList>);
+
+    fn set_tree_indent(&mut self, indent: u32);
+}
+
+/// Implements Ghidra function `FUN_01b99300` at `0x01B99300`.
+///
+/// Toggles the navigator icons. Clearing the check box detaches the image list
+/// and also narrows the tree indent, while checking it only re-attaches the
+/// stored list.
+///
+/// That asymmetry is recovered, not an omission here: the handler never
+/// restores the original indent, so a navigator whose icons are switched off
+/// and back on keeps the narrow indent for the rest of the session.
+pub fn toggle_navigator_icons(
+    show_icons: bool,
+    images: ImageList,
+    host: &mut impl NavigatorIconHost,
+) {
+    if show_icons {
+        host.set_tree_images(Some(images));
+    } else {
+        host.set_tree_images(None);
+        host.set_tree_indent(ICONLESS_TREE_INDENT);
+    }
+}
+
+pub trait ComponentBarHelpHost {
+    /// Resolves the localized variant of a help file.
+    fn resolve_localized_help(&mut self, base_path: &Path) -> PathBuf;
+
+    fn show_help_context(&mut self, context: u32, help_file: &Path);
+}
+
+/// Implements Ghidra function `FUN_01b99790` at `0x01B99790`.
+///
+/// Opens the Edit Component Bar help topic. The handler builds the help path
+/// from the help directory and the shared file name, resolves its localized
+/// variant, and shows the fixed context. It reads no dialog state, so the
+/// current selection and pending edits never change the topic.
+pub fn open_component_bar_help(
+    help_directory: &Path,
+    host: &mut impl ComponentBarHelpHost,
+) -> PathBuf {
+    let base_path = help_directory.join(HELP_FILE);
+    let resolved = host.resolve_localized_help(&base_path);
+    host.show_help_context(HELP_CONTEXT, &resolved);
+    resolved
+}
+
+pub trait NewFilePanelHost {
+    fn set_new_file_panel_visible(&mut self, visible: bool);
+}
+
+/// Implements Ghidra function `FUN_01b9ace0` at `0x01B9ACE0`.
+///
+/// Hides the new-component-file panel. The recovered handler does nothing else:
+/// it neither clears the typed file name nor restores the private/shared radio
+/// choice, so reopening the panel shows whatever was last typed.
+pub fn close_new_file_panel(host: &mut impl NewFilePanelHost) {
+    host.set_new_file_panel_visible(false);
+}
+
+/// What the window is called and where it came from.
+pub const SCREENSHOT: &str = "screenshots/Edit_Component_Bar.png";
+
+/// `TfrmEditCompRack.FormCreate`, which is what the original runs when the
+/// window is made.
+pub const ORIGINAL_FUNCTION: Option<&str> = Some("01b97ba0");
+
+/// What a line with no name of its own is shown as.
+const UNNAMED_ITEM: &str = "(unnamed)";
+
+/// The three pages the item properties are shown on, as the form names them.
+pub const PROPERTY_PAGES: [&str; 3] = ["File Macro", "Library Macro", "Library Macro Group"];
+
+/// Where a new registry file goes: beside the program, or beside the user.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum FileScope {
+    /// The file belongs to whoever is logged in.
+    #[default]
+    Private,
+    /// The file belongs to the machine, and everyone sees it.
+    Shared,
+}
+
+/// One line of the navigator: a component, or a group holding components.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RackItem {
+    /// What the tree calls it.
+    pub id: NavigatorItem,
+    /// The group it sits in, if it sits in one.
+    pub parent: Option<NavigatorItem>,
+    /// Whether it holds other items rather than standing for a part.
+    pub is_group: bool,
+    /// What it is called, and what it stands for.
+    pub entry: ComponentEntry,
+}
+
+impl RackItem {
+    /// A component.
+    #[must_use]
+    pub const fn component(
+        id: NavigatorItem,
+        parent: Option<NavigatorItem>,
+        entry: ComponentEntry,
+    ) -> Self {
+        Self {
+            id,
+            parent,
+            is_group: false,
+            entry,
+        }
+    }
+
+    /// A group.
+    #[must_use]
+    pub fn group(id: NavigatorItem, name: impl Into<String>) -> Self {
+        Self {
+            id,
+            parent: None,
+            is_group: true,
+            entry: ComponentEntry {
+                name: name.into(),
+                value: String::new(),
+                flag: false,
+            },
+        }
+    }
+}
+
+/// What was pressed or typed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Message {
+    /// A line of the navigator was chosen.
+    ItemChosen(NavigatorItem),
+    /// One of the item's properties was typed into.
+    NameChanged(String),
+    HelpChanged(String),
+    HotkeyChanged(String),
+    IconChanged(String),
+    /// One of the three property pages was chosen.
+    PageChosen(usize),
+    FileMacroNameChanged(String),
+    LibraryPartChanged(String),
+    LibraryGroupChanged(String),
+    /// A registry file tab was chosen.
+    FileChosen(usize),
+    /// Whether the navigator draws icons beside its lines.
+    ShowIconsToggled(bool),
+    /// The toolbar.
+    AddComponent,
+    AddGroup,
+    Delete,
+    Reset,
+    Default,
+    /// The new-file panel.
+    NewFilePressed,
+    NewFileNameChanged(String),
+    ScopeChosen(FileScope),
+    CreateFile,
+    ClosePanel,
+    /// The buttons along the bottom.
+    Ok,
+    Cancel,
+    Help,
+}
+
+/// The Edit Component Bar window.
+///
+/// The form is large - a navigator tree, a strip of registry files, the
+/// item's properties on one of three pages, a panel for making a new file,
+/// and a toolbar - and the decisions behind it were recovered long ago and
+/// had nowhere to live. This is where they live: every command that has a
+/// recovered rule asks that rule rather than making one up.
+#[derive(Debug, Clone)]
+pub struct Window {
+    /// The registry files the navigator can show, as its tab strip lists
+    /// them.
+    files: Vec<String>,
+    /// Which of them is showing.
+    selected_file: usize,
+    /// The lines of the navigator, in the order they are drawn.
+    items: Vec<RackItem>,
+    /// Which line is chosen, if any.
+    selected: Option<NavigatorItem>,
+    /// What the next line made will be called.
+    next_item: u64,
+    /// The item's properties, as typed.
+    name: String,
+    help_id: String,
+    hotkey: String,
+    icon: String,
+    /// Which of the three property pages is showing.
+    page: usize,
+    file_macro_name: String,
+    library_part: String,
+    library_group: String,
+    /// Whether the navigator draws icons.
+    show_icons: bool,
+    /// The new-file panel, which is hidden until it is asked for.
+    new_file_panel_visible: bool,
+    new_file_name: String,
+    scope: FileScope,
+    /// Whether anything has been changed since the window opened.
+    modified: bool,
+    /// What was answered, once the window has been answered.
+    modal_result: Option<i32>,
+}
+
+impl Default for Window {
+    fn default() -> Self {
+        Self {
+            files: vec![FACTORY_BACKUP_STEM.to_owned()],
+            selected_file: 0,
+            items: Vec::new(),
+            selected: None,
+            next_item: 1,
+            name: String::new(),
+            help_id: String::new(),
+            hotkey: String::new(),
+            icon: String::new(),
+            page: 0,
+            file_macro_name: String::new(),
+            library_part: String::new(),
+            library_group: String::new(),
+            // The form's own check box starts ticked.
+            show_icons: true,
+            new_file_panel_visible: false,
+            new_file_name: String::new(),
+            scope: FileScope::default(),
+            modified: false,
+            modal_result: None,
+        }
+    }
+}
+
+impl Window {
+    /// A window over the lines given, which is what a test uses and what the
+    /// shell will use once the component bar is read from the installation.
+    #[must_use]
+    pub fn holding(items: Vec<RackItem>) -> Self {
+        let next_item = items.iter().map(|item| item.id.0 + 1).max().unwrap_or(1);
+        Self {
+            items,
+            next_item,
+            ..Self::default()
+        }
+    }
+
+    /// The lines of the navigator.
+    #[must_use]
+    pub fn items(&self) -> &[RackItem] {
+        &self.items
+    }
+
+    /// Which line is chosen.
+    #[must_use]
+    pub const fn selected(&self) -> Option<NavigatorItem> {
+        self.selected
+    }
+
+    /// Whether anything has been changed since the window opened.
+    #[must_use]
+    pub const fn is_modified(&self) -> bool {
+        self.modified
+    }
+
+    /// What the window was answered with, once it has been.
+    #[must_use]
+    pub const fn modal_result(&self) -> Option<i32> {
+        self.modal_result
+    }
+
+    /// The three commands the recovered idle handler keeps in step.
+    #[must_use]
+    pub fn idle_commands(&self) -> IdleControlStates {
+        refresh_idle_commands(
+            self.new_file_panel_visible,
+            &self.new_file_name,
+            i32::try_from(self.selected_file).unwrap_or(i32::MAX),
+        )
+    }
+
+    /// Whether a line is a group.
+    fn is_group(&self, item: NavigatorItem) -> bool {
+        self.items
+            .iter()
+            .find(|line| line.id == item)
+            .is_some_and(|line| line.is_group)
+    }
+
+    /// One line, as it stands.
+    fn entry_of(&self, item: NavigatorItem) -> Option<ComponentEntry> {
+        self.items
+            .iter()
+            .find(|line| line.id == item)
+            .map(|line| line.entry.clone())
+    }
+
+    /// Where a line sits in the list.
+    fn place_of(&self, item: NavigatorItem) -> Option<usize> {
+        self.items.iter().position(|line| line.id == item)
+    }
+
+    /// Adds a line, following the recovered rule about where it goes.
+    ///
+    /// The rule is [`plan_component_add`]: nothing without a selection, a
+    /// group takes a fresh default inside it, and a component takes one
+    /// beside it - copied from it where the command asks for a copy.
+    pub fn add(&mut self, source: AddCommandSource, shift_held: bool) -> AddPlan {
+        let plan = plan_component_add(
+            source,
+            self.selected,
+            self.selected.is_some_and(|item| self.is_group(item)),
+            true,
+            shift_held,
+        );
+
+        let (anchor, entry, inside) = match plan {
+            AddPlan::Blocked => return plan,
+            AddPlan::IntoGroup(item) => (item, Self::default_entry(), true),
+            AddPlan::BesideWithDefaults(item) => (item, Self::default_entry(), false),
+            AddPlan::BesideAsCopy(item) => (
+                item,
+                self.entry_of(item).unwrap_or_else(Self::default_entry),
+                false,
+            ),
+        };
+
+        let id = self.take_item();
+        let parent = if inside {
+            Some(anchor)
+        } else {
+            self.items
+                .iter()
+                .find(|line| line.id == anchor)
+                .and_then(|line| line.parent)
+        };
+        let at = self.place_of(anchor).map_or(self.items.len(), |at| at + 1);
+        self.items
+            .insert(at, RackItem::component(id, parent, entry));
+        self.choose(id);
+        self.new_file_panel_visible = false;
+        self.modified = true;
+        plan
+    }
+
+    /// Adds a group, which the form's own button does beside the selection.
+    pub fn add_group(&mut self) {
+        let id = self.take_item();
+        let at = self
+            .selected
+            .and_then(|item| self.place_of(item))
+            .map_or(self.items.len(), |at| at + 1);
+        // Nameless for the same reason a fresh component is.
+        self.items.insert(at, RackItem::group(id, String::new()));
+        self.choose(id);
+        self.modified = true;
+    }
+
+    /// Takes the chosen line away, and everything inside it where it is a
+    /// group.
+    pub fn delete_chosen(&mut self) {
+        let Some(item) = self.selected else {
+            return;
+        };
+        self.items
+            .retain(|line| line.id != item && line.parent != Some(item));
+        self.selected = None;
+        self.clear_properties();
+        self.modified = true;
+    }
+
+    /// A fresh line's values.
+    ///
+    /// The original's default name is a global string - `DAT_02110dc8`,
+    /// read twice by the add handler at 01b98160 - and its content is not in
+    /// the recovered code. Rather than invent one, a fresh line is nameless
+    /// and the Name box beside the tree is where it gets a name, which is
+    /// where someone would type it anyway.
+    const fn default_entry() -> ComponentEntry {
+        ComponentEntry {
+            name: String::new(),
+            value: String::new(),
+            flag: false,
+        }
+    }
+
+    /// The next name for a line.
+    const fn take_item(&mut self) -> NavigatorItem {
+        let id = NavigatorItem(self.next_item);
+        self.next_item += 1;
+        id
+    }
+
+    /// Chooses a line, and shows its properties.
+    fn choose(&mut self, item: NavigatorItem) {
+        self.selected = Some(item);
+        if let Some(entry) = self.entry_of(item) {
+            self.name = entry.name;
+            self.file_macro_name = entry.value;
+        }
+    }
+
+    /// Empties the property fields, which is what having nothing chosen
+    /// leaves them as.
+    fn clear_properties(&mut self) {
+        self.name.clear();
+        self.help_id.clear();
+        self.hotkey.clear();
+        self.icon.clear();
+        self.file_macro_name.clear();
+        self.library_part.clear();
+        self.library_group.clear();
+    }
+
+    /// Answers a message.
+    pub fn update(&mut self, message: Message) {
+        match message {
+            message @ (Message::NameChanged(_)
+            | Message::HelpChanged(_)
+            | Message::HotkeyChanged(_)
+            | Message::IconChanged(_)
+            | Message::FileMacroNameChanged(_)
+            | Message::LibraryPartChanged(_)
+            | Message::LibraryGroupChanged(_)) => self.update_properties(message),
+            message @ (Message::ItemChosen(_)
+            | Message::PageChosen(_)
+            | Message::FileChosen(_)
+            | Message::ShowIconsToggled(_)) => self.update_selection(&message),
+            message @ (Message::AddComponent
+            | Message::AddGroup
+            | Message::Delete
+            | Message::Reset
+            | Message::Default) => self.update_item_commands(&message),
+            message @ (Message::NewFilePressed
+            | Message::NewFileNameChanged(_)
+            | Message::ScopeChosen(_)
+            | Message::CreateFile
+            | Message::ClosePanel) => self.update_file_panel(message),
+            message @ (Message::Ok | Message::Cancel | Message::Help) => {
+                self.update_dialog_commands(&message);
+            }
+        }
+    }
+
+    fn update_properties(&mut self, message: Message) {
+        match message {
+            Message::NameChanged(value) => {
+                if let Some(item) = self.selected
+                    && let Some(at) = self.place_of(item)
+                {
+                    self.items[at].entry.name.clone_from(&value);
+                }
+                self.name = value;
+                self.modified = true;
+            }
+            Message::HelpChanged(value) => {
+                self.help_id = value;
+                self.modified = true;
+            }
+            Message::HotkeyChanged(value) => {
+                self.hotkey = value;
+                self.modified = true;
+            }
+            Message::IconChanged(value) => {
+                self.icon = value;
+                self.modified = true;
+            }
+            Message::FileMacroNameChanged(value) => {
+                self.file_macro_name = value;
+                self.modified = true;
+            }
+            Message::LibraryPartChanged(value) => {
+                self.library_part = value;
+                self.modified = true;
+            }
+            Message::LibraryGroupChanged(value) => {
+                self.library_group = value;
+                self.modified = true;
+            }
+            _ => unreachable!("only property messages reach the property route"),
+        }
+    }
+
+    fn update_selection(&mut self, message: &Message) {
+        match message {
+            Message::ItemChosen(item) => self.choose(*item),
+            Message::PageChosen(page) => {
+                if *page < PROPERTY_PAGES.len() {
+                    self.page = *page;
+                }
+            }
+            Message::FileChosen(index) => {
+                if *index < self.files.len() {
+                    self.selected_file = *index;
+                }
+            }
+            Message::ShowIconsToggled(on) => self.show_icons = *on,
+            _ => unreachable!("only selection messages reach the selection route"),
+        }
+    }
+
+    fn update_item_commands(&mut self, message: &Message) {
+        match message {
+            Message::AddComponent => {
+                self.add(AddCommandSource::ToolbarButton, false);
+            }
+            Message::AddGroup => self.add_group(),
+            Message::Delete => self.delete_chosen(),
+            Message::Reset | Message::Default => {
+                // Both put the bar back: Reset to what was last saved and
+                // Default to what shipped. The port has neither to put back
+                // until the component bar is read from the installation, so
+                // both empty it rather than pretend.
+                self.items.clear();
+                self.selected = None;
+                self.clear_properties();
+                self.modified = true;
+            }
+            _ => unreachable!("only item commands reach the item-command route"),
+        }
+    }
+
+    fn update_file_panel(&mut self, message: Message) {
+        match message {
+            Message::NewFilePressed => {
+                self.new_file_panel_visible = true;
+                self.new_file_name.clear();
+            }
+            Message::NewFileNameChanged(value) => self.new_file_name = value,
+            Message::ScopeChosen(scope) => self.scope = scope,
+            Message::CreateFile => {
+                // The recovered idle handler is what says whether this can
+                // be pressed at all, and it is asked rather than guessed.
+                if self.idle_commands().create_file_enabled {
+                    let named = self.new_file_name.trim().to_owned();
+                    self.files.push(named);
+                    self.selected_file = self.files.len() - 1;
+                    self.new_file_panel_visible = false;
+                    self.new_file_name.clear();
+                    self.modified = true;
+                }
+            }
+            Message::ClosePanel => {
+                self.new_file_panel_visible = false;
+                self.new_file_name.clear();
+            }
+            _ => unreachable!("only file-panel messages reach the file-panel route"),
+        }
+    }
+
+    fn update_dialog_commands(&mut self, message: &Message) {
+        match message {
+            Message::Ok => self.modal_result = Some(ACCEPTED_MODAL_RESULT),
+            Message::Cancel => self.modal_result = Some(0),
+            Message::Help => {}
+            _ => unreachable!("only dialog commands reach the dialog route"),
+        }
+    }
+}
+
+impl Window {
+    /// The window as the form lays it out.
+    ///
+    /// The navigator on the left with its file tabs and toolbar above it, the
+    /// item's properties on the right on one of three pages, the new-file
+    /// panel below when it is asked for, and the three buttons at the foot.
+    #[must_use]
+    pub fn view(&self) -> Element<'_, Message> {
+        let body = row![self.navigator(), self.properties()]
+            .spacing(10)
+            .height(Length::Fill);
+
+        let buttons = row![
+            horizontal_space(),
+            button(text("OK").size(12)).on_press(Message::Ok),
+            button(text("Cancel").size(12)).on_press(Message::Cancel),
+            button(text("Help").size(12)).on_press(Message::Help),
+        ]
+        .spacing(6);
+
+        container(column![body, buttons].spacing(8).padding(8))
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .into()
+    }
+
+    /// The left half: the toolbar, the file tabs, the tree, and the panel
+    /// for making a new file.
+    fn navigator(&self) -> Element<'_, Message> {
+        let toolbar = row![
+            button(text("Add component").size(11)).on_press(Message::AddComponent),
+            button(text("Add group").size(11)).on_press(Message::AddGroup),
+            button(text("Delete").size(11)).on_press(Message::Delete),
+            button(text("Reset").size(11)).on_press(Message::Reset),
+            button(text("Default").size(11)).on_press(Message::Default),
+            button(text("New file").size(11)).on_press(Message::NewFilePressed),
+        ]
+        .spacing(4);
+
+        let mut tabs = row![].spacing(2);
+        for (index, file) in self.files.iter().enumerate() {
+            let here = index == self.selected_file;
+            let face = if here {
+                format!("[{file}]")
+            } else {
+                file.clone()
+            };
+            tabs = tabs.push(
+                button(text(face).size(11))
+                    .padding([2, 8])
+                    .on_press(Message::FileChosen(index)),
+            );
+        }
+
+        let mut tree = column![].spacing(1);
+        for item in &self.items {
+            let chosen = self.selected == Some(item.id);
+            let mut face = String::new();
+            if self.show_icons {
+                // The form draws an icon here; until the icons are read from
+                // the installation, what kind of line it is stands in for
+                // one - which is what the check box is really choosing.
+                face.push_str(if item.is_group { "[+] " } else { "[ ] " });
+            }
+            if item.entry.name.is_empty() {
+                face.push_str(UNNAMED_ITEM);
+            } else {
+                face.push_str(&item.entry.name);
+            }
+            let indent = f32::from(u8::from(item.parent.is_some())) * 14.0;
+            tree = tree.push(
+                button(text(face).size(12))
+                    .padding(iced::Padding {
+                        top: 2.0,
+                        right: 6.0,
+                        bottom: 2.0,
+                        left: 6.0 + indent,
+                    })
+                    .width(Length::Fill)
+                    .on_press(Message::ItemChosen(item.id))
+                    .style(if chosen {
+                        button::primary
+                    } else {
+                        button::text
+                    }),
+            );
+        }
+
+        let mut left = column![
+            text("Navigator").size(12),
+            toolbar,
+            tabs,
+            checkbox("Show icons", self.show_icons).on_toggle(Message::ShowIconsToggled),
+            scrollable(tree).height(Length::Fill),
+        ]
+        .spacing(6);
+
+        if self.new_file_panel_visible {
+            left = left.push(self.new_file_panel());
+        }
+
+        container(left)
+            .width(Length::FillPortion(3))
+            .height(Length::Fill)
+            .into()
+    }
+
+    /// The panel that makes a new registry file.
+    fn new_file_panel(&self) -> Element<'_, Message> {
+        let create = button(text("Create").size(11));
+        // The recovered idle handler decides whether this can be pressed:
+        // the panel has to be open and the name has to have something in it
+        // after trimming.
+        let create = if self.idle_commands().create_file_enabled {
+            create.on_press(Message::CreateFile)
+        } else {
+            create
+        };
+
+        column![
+            text("Enter file name:").size(11),
+            text_input("", &self.new_file_name)
+                .on_input(Message::NewFileNameChanged)
+                .size(12)
+                .padding(4),
+            row![
+                radio(
+                    "Private",
+                    FileScope::Private,
+                    Some(self.scope),
+                    Message::ScopeChosen
+                ),
+                radio(
+                    "Shared",
+                    FileScope::Shared,
+                    Some(self.scope),
+                    Message::ScopeChosen
+                ),
+            ]
+            .spacing(10),
+            row![
+                create,
+                button(text("Close").size(11)).on_press(Message::ClosePanel)
+            ]
+            .spacing(6),
+        ]
+        .spacing(4)
+        .into()
+    }
+
+    /// The right half: what the chosen line is called and what it stands
+    /// for.
+    fn properties(&self) -> Element<'_, Message> {
+        let head = column![
+            text("Properties").size(12),
+            row![
+                text("Name").size(11).width(Length::Fixed(56.0)),
+                text_input("", &self.name)
+                    .on_input(Message::NameChanged)
+                    .size(12)
+                    .padding(4),
+            ]
+            .spacing(6),
+            row![
+                text("Help ID").size(11).width(Length::Fixed(56.0)),
+                text_input("", &self.help_id)
+                    .on_input(Message::HelpChanged)
+                    .size(12)
+                    .padding(4),
+            ]
+            .spacing(6),
+            row![
+                text("Hotkey").size(11).width(Length::Fixed(56.0)),
+                text_input("", &self.hotkey)
+                    .on_input(Message::HotkeyChanged)
+                    .size(12)
+                    .padding(4),
+            ]
+            .spacing(6),
+            row![
+                text("Icon").size(11).width(Length::Fixed(56.0)),
+                text_input("", &self.icon)
+                    .on_input(Message::IconChanged)
+                    .size(12)
+                    .padding(4),
+            ]
+            .spacing(6),
+        ]
+        .spacing(4);
+
+        let mut pages = row![].spacing(2);
+        for (index, page) in PROPERTY_PAGES.iter().enumerate() {
+            let here = index == self.page;
+            let face = if here {
+                format!("[{page}]")
+            } else {
+                (*page).to_owned()
+            };
+            pages = pages.push(
+                button(text(face).size(11))
+                    .padding([2, 8])
+                    .on_press(Message::PageChosen(index)),
+            );
+        }
+
+        let page: Element<'_, Message> = match self.page {
+            1 => row![
+                text("Part").size(11).width(Length::Fixed(56.0)),
+                text_input("", &self.library_part)
+                    .on_input(Message::LibraryPartChanged)
+                    .size(12)
+                    .padding(4),
+            ]
+            .spacing(6)
+            .into(),
+            2 => row![
+                text("Group ID").size(11).width(Length::Fixed(56.0)),
+                text_input("", &self.library_group)
+                    .on_input(Message::LibraryGroupChanged)
+                    .size(12)
+                    .padding(4),
+            ]
+            .spacing(6)
+            .into(),
+            _ => row![
+                text("File").size(11).width(Length::Fixed(56.0)),
+                text_input("", &self.file_macro_name)
+                    .on_input(Message::FileMacroNameChanged)
+                    .size(12)
+                    .padding(4),
+            ]
+            .spacing(6)
+            .into(),
+        };
+
+        container(column![head, pages, page].spacing(8))
+            .width(Length::FillPortion(2))
+            .height(Length::Fill)
+            .into()
+    }
+}
+
+#[cfg(test)]
+mod component_bar_editor_tests;

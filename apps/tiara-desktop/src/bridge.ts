@@ -1,0 +1,638 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import type { InstrumentPort } from "./instruments/types";
+import type { PreferencesPort } from "./instruments/preferenceTypes";
+import type { InteractiveMode, InteractiveOwner, InteractivePort, InteractiveStatus } from "./interactive/types";
+import type { PictureProperties, PicturePropertyInfo, PulseDraft, PulseLevel, PulseRow, StorageStartup } from "./types";
+
+export const instrumentPort: InstrumentPort = action => requireNative("instrument_action", { action });
+export const instrumentPreferences: PreferencesPort = action => requireNative("instrument_preferences", { action });
+
+export const interactivePort: InteractivePort =
+{
+  read: () => requireNative<InteractiveStatus>("interactive_status"),
+  start: (owner: InteractiveOwner) => requireNative<InteractiveStatus>("interactive_start", { ...owner }),
+  stop: (owner: InteractiveOwner) => requireNative<InteractiveStatus>("interactive_stop", { ...owner }),
+  mode: (mode: InteractiveMode, owner: InteractiveOwner) => requireNative<InteractiveStatus>("interactive_mode", { mode, ...owner }),
+  tick: (session: string) => requireNative<InteractiveStatus>("interactive_tick", { session }),
+};
+import type { MaterialsReport, MaterialsSettings } from "./bill-of-materials/types";
+import type { FinderChoice, FinderInfo, FinderSelection, MatchPosition } from "./find-component/types";
+import type { PageChange, PageInfo } from "./page-setup/types";
+import type { PrintLayout, PrintMeasurement, PrintPreviewInfo } from "./print-preview/types";
+import type { SpiceExportInfo, SpiceExportOptions } from "./spice-export/types";
+import type { SpiceCommandAction, SpiceCommandInfo, SpiceCommandRow, SpiceExecutionReport } from "./spice-command-editor/types";
+import type { DrawingPreferencesAction, DrawingPreferencesInfo, DrawingPreferencesReply } from "./drawing-preferences/types";
+import type { SchematicEditorOptions } from "./editor-options/EditorOptionsDialog";
+import type { AnalysisParameterAction, AnalysisParametersInfo } from "./analysis-parameters/types";
+import type { ExplorerAction, ExplorerReply } from "./component-explorer/types";
+import type { ConverterAction, ConverterReply } from "./converters/types";
+import type { GlobalParameterAction, GlobalParameterInfo, GlobalParameterReply } from "./global-parameters/types";
+import type { TextInsertionAction, TextInsertionInfo } from "./insert-text/types";
+import type { EquationText, TextFormat } from "./formatted-text/types";
+import { ensureEquationFonts } from "./formatted-text/font-runtime";
+import { prepareTextPreview } from "./insert-text/preview";
+import type { AnalysisOptionsAction, AnalysisOptionsReply } from "./analysis-options/types";
+import type { BatchDialogInfo, BatchIssue, BatchReport, BatchSettings } from "./batch-simulation/types";
+import type { NoiseDialogInfo, NoiseSettings } from "./noise-analysis/types";
+import type { NetlistEditorAction, NetlistEditorInfo, NetlistPrinterSetupRequest } from "./netlist-editor/types";
+
+export async function openSpiceCommands(owner: string, at: Point): Promise<SpiceCommandInfo>
+{
+  return requireNative("open_spice_commands", { owner, at });
+}
+
+export async function changeSpiceCommands(session: string, action: SpiceCommandAction): Promise<Snapshot | null>
+{
+  return requireNative("change_spice_commands", { session, action });
+}
+
+export async function executeSpiceCommands(session: string, rows: SpiceCommandRow[]): Promise<SpiceExecutionReport>
+{
+  return requireNative("execute_spice_commands", { session, rows });
+}
+
+export async function netlistPrinterSetup(request: NetlistPrinterSetupRequest): Promise<void>
+{
+  return requireNative("netlist_printer_setup", { request });
+}
+export async function netlistPrint(request: import("./netlist-editor/types").NetlistPrintRequest): Promise<void>
+{
+  await requireNative<"cancelled" | "submitted">("netlist_print", { request });
+}
+
+export async function netlistEditorDialog(action: NetlistEditorAction): Promise<NetlistEditorInfo | null>
+{
+  return requireNative("netlist_editor_dialog", { action });
+}
+export async function onNetlistExitRequested(callback: (info: NetlistEditorInfo) => void): Promise<() => void>
+{
+  return native ? listen<NetlistEditorInfo>("tiara:netlist-close-before-exit", (event) => callback(event.payload)) : () => {};
+}
+
+export async function analysisOptionsDialog(action: AnalysisOptionsAction): Promise<AnalysisOptionsReply>
+{
+  return requireNative("analysis_options_dialog", { action });
+}
+export async function helpAnalysisOptions(session: string): Promise<void>
+{
+  return requireNative("help_analysis_options", { session });
+}
+export async function selectAtmelStudioFolder(session: string): Promise<AnalysisOptionsReply>
+{
+  return requireNative("select_atmel_studio_folder", { session });
+}
+
+export async function openInsertText(owner: string, at: Point): Promise<TextInsertionInfo>
+{
+  return requireNative("open_insert_text", { owner, at });
+}
+export async function openEditText(owner: string, id: number): Promise<TextInsertionInfo>
+{
+  return requireNative("open_edit_text", { owner, id });
+}
+/** Returns the menu command for an internal action, or null after opening a web link. */
+export async function openSchematicLink(owner: string, id: number, destination: string): Promise<string | null>
+{
+  return requireNative("open_schematic_link", { owner, id, destination });
+}
+export async function openTextEquation(session: string): Promise<string | null>
+{
+  return requireNative("open_text_equation", { session });
+}
+export async function selectTextSaveAs(session: string, body: string): Promise<string | null>
+{
+  return requireNative("select_text_save_as", { session, body });
+}
+export async function writeTextEquation(session: string, handle: string): Promise<void>
+{
+  return requireNative("write_text_equation", { session, handle });
+}
+export async function changeInsertText(session: string, action: TextInsertionAction): Promise<Snapshot | null>
+{
+  if (action.type === "acceptEquation")
+  {
+    await previewInsertText(session, action.body, "Tina");
+  }
+  return requireNative("change_insert_text", { session, action });
+}
+export async function previewInsertText(session: string, body: string, format: TextFormat): Promise<EquationText>
+{
+  return prepareTextPreview(() => requireNative("preview_insert_text", { session, body, format }), ensureEquationFonts);
+}
+export async function helpInsertText(session: string): Promise<void>
+{
+  return requireNative("help_insert_text", { session });
+}
+export async function copyInsertText(session: string, text: string): Promise<void>
+{
+  return requireNative("copy_insert_text", { session, text });
+}
+export async function pasteInsertText(session: string): Promise<string | null>
+{
+  return requireNative("paste_insert_text", { session });
+}
+
+export async function openGlobalParameters(): Promise<GlobalParameterInfo> { return requireNative("open_global_parameters"); }
+export async function changeGlobalParameters(session: string, action: GlobalParameterAction): Promise<GlobalParameterReply>
+{
+  return requireNative("change_global_parameters", { session, action });
+}
+
+export async function converterDialog(action: ConverterAction): Promise<ConverterReply> { return requireNative("converter_dialog", { action }); }
+export async function backAnnotate(): Promise<{ document: Snapshot; message: string | null; changed: boolean }> { return requireNative("back_annotate"); }
+import type { LtspiceImportAction, LtspiceImportReply } from "./ltspice-import/types";
+
+export async function ltspiceImport(action: LtspiceImportAction): Promise<LtspiceImportReply> { return requireNative("ltspice_import", { action }); }
+export async function tinaLibraryImport(action: import("./tina-import/types").TinaImportAction): Promise<import("./tina-import/types").TinaImportReply>
+{
+  return requireNative("tina_library_import", { action });
+}
+
+export async function componentExplorer(action: ExplorerAction): Promise<ExplorerReply> { return requireNative("component_explorer", { action }); }
+
+export async function openAnalysisParameters(): Promise<AnalysisParametersInfo> { return requireNative("open_analysis_parameters"); }
+export async function changeAnalysisParameters(session: string, action: AnalysisParameterAction): Promise<Snapshot>
+{
+  return requireNative("change_analysis_parameters", { session, action });
+}
+
+export async function openDrawingPreferences(): Promise<DrawingPreferencesInfo> { return requireNative("open_drawing_preferences"); }
+export async function changeDrawingPreferences(session: string, action: DrawingPreferencesAction): Promise<DrawingPreferencesReply>
+{
+  return requireNative("change_drawing_preferences", { session, action });
+}
+
+export async function openSpiceExport(): Promise<SpiceExportInfo>
+{
+  return requireNative("open_spice_export");
+}
+export async function closeSpiceExport(session: string): Promise<void>
+{
+  return requireNative("close_spice_export", { session });
+}
+export async function exportSpice(session: string, options: SpiceExportOptions, onProgress: (caption: string | null) => void): Promise<string | null>
+{
+  let active = true;
+  const stop = await listen<{ session: string; caption: string | null }>("tiara:spice-export-progress", (event) =>
+  {
+    if (active && event.payload.session === session) { onProgress(event.payload.caption); }
+  });
+  try { return await requireNative("export_spice", { session, options }); }
+  finally { active = false; stop(); }
+}
+
+export async function readAutoWire(): Promise<boolean>
+{
+  return requireNative("auto_wire");
+}
+export async function toggleAutoWire(): Promise<boolean>
+{
+  return requireNative("toggle_auto_wire");
+}
+
+export async function readPageLayout(): Promise<boolean> { return requireNative("page_layout"); }
+export type PcbLibraryCommand =
+  "TINAPCB1" | "AltiumPCBProject1" | "ORCADPCB1" | "PCADPCB1" |
+  "PROTELPCB1" | "REDACPCB1" | "TANGOPCB1" | "EDSPCB1";
+export async function readPcbLibrary(): Promise<string> { return requireNative("pcb_library"); }
+export async function selectPcbLibrary(command: PcbLibraryCommand): Promise<string> { return requireNative("select_pcb_library", { command }); }
+export async function readWireIds(): Promise<boolean> { return requireNative("wire_ids"); }
+export async function steadyStateDialog(action: import("./steady-state-analysis/types").SteadyStateAction): Promise<import("./steady-state-analysis/types").SteadyStateReply>
+{
+  return requireNative("steady_state_dialog", { action });
+}
+export async function interactiveOptionsDialog(action: import("./interactive-options/types").InteractiveOptionsAction): Promise<import("./interactive-options/types").InteractiveOptionsReply>
+{
+  return requireNative("interactive_options_dialog", { action });
+}
+export async function helpInteractiveOptions(session: string): Promise<void>
+{
+  return requireNative("help_interactive_options", { session });
+}
+export async function analysisModeDialog(action: import("./analysis-mode/types").AnalysisModeAction): Promise<import("./analysis-mode/types").AnalysisModeInfo | null>
+{
+  return requireNative("analysis_mode_dialog", { action });
+}
+export async function helpAnalysisMode(session: string, revision: number): Promise<void>
+{
+  return requireNative("help_analysis_mode", { session, revision });
+}
+export async function lastComponent(owner: string): Promise<import("./lastComponent").LastComponentChoice>
+{
+  return requireNative("last_component", { owner });
+}
+export type AnalysisSwitch = "faults" | "stress" | "powerDissipation" | "mcuDebugger" | "hdlDebugger" | "fastAnalytic";
+export async function analysisSwitch(switchName: AnalysisSwitch, toggle = false): Promise<boolean>
+{
+  return requireNative("analysis_switch", { switch: switchName, toggle });
+}
+export async function toggleWireIds(): Promise<boolean> { return requireNative("toggle_wire_ids"); }
+export async function readLanguage(): Promise<string> { return requireNative("editor_language"); }
+export async function readSchematicEditorOptions(): Promise<SchematicEditorOptions> { return requireNative("schematic_editor_options"); }
+export async function setSchematicEditorOptions(options: SchematicEditorOptions): Promise<void> { return requireNative("set_schematic_editor_options", { options }); }
+export async function helpEditorOptions(): Promise<void> { return requireNative("help_editor_options"); }
+export type LanguageCommand =
+  "mnNative" | "mnLanguage.zh-Hans" | "mnLanguage.zh-Hant" |
+  "mnLanguage.fr" | "mnLanguage.de" | "mnLanguage.hu" | "mnLanguage.ja" |
+  "mnLanguage.pt" | "mnLanguage.ru" | "mnLanguage.es";
+export async function selectLanguage(command: LanguageCommand): Promise<string> { return requireNative("select_editor_language", { command }); }
+export async function selectNormalView(): Promise<boolean> { return requireNative("select_normal_view"); }
+export async function selectPageLayoutView(): Promise<boolean> { return requireNative("select_page_layout_view"); }
+
+export async function openPrintPreview(): Promise<PrintPreviewInfo>
+{
+  return requireNative("open_print_preview");
+}
+export async function layoutPrintPreview(session: string, measured: PrintMeasurement[]): Promise<PrintLayout>
+{
+  return requireNative("layout_print_preview", { session, measured });
+}
+export async function validatePrintPreview(session: string, revision: string): Promise<void>
+{
+  return requireNative("validate_print_preview", { session, revision });
+}
+export async function closePrintPreview(session: string): Promise<void>
+{
+  return requireNative("close_print_preview", { session });
+}
+
+export async function readPageSetup(): Promise<PageInfo>
+{
+  return requireNative("page_setup");
+}
+export async function changePageSetup(change: PageChange): Promise<PageInfo>
+{
+  return requireNative("change_page_setup", { change });
+}
+
+import type { CataloguePage, CatalogueQuery, ComponentProperties, Edit, GeneratorPreview, GeneratorSignal, LibrarySnapshot, ModelPreview, Point, PwlSourceFile, Snapshot, WavSourceFile } from "./types";
+import { emptySnapshot } from "./types";
+import type { AnalysisRequest, AnalysisRun, AnalysisStatus, ResultPageAction } from "./analysis";
+import type { NodalProbeTarget, NodalVoltageReading } from "./nodal-probe";
+import { emptyAnalysis } from "./analysis";
+import type { CurvePresentation, DefaultChange, DrawingKind, PlotPen, ResultDefaults } from "./analysis-results/presentation";
+import type { AxisFont, AxisPresentation } from "./analysis-results/axes";
+import type { ResultTextDraft } from "./analysis-results/resultText";
+import type { SeriesCalculation, SeriesDialogInfo, SeriesSettings, SeriesSource } from "./fourier-series/types";
+import type { SpectrumDialogInfo, SpectrumSettings } from "./fourier-spectrum/FrequencySpectrumDialog";
+import type { RulesOptions, RulesReport } from "./electrical-rules-check/types";
+import type { SymbolicReport } from "./symbolic-analysis/types";
+import type { AcOptimizationDraft, AcOptimizationInfo, AcOptimizationReport, OptimizationReport } from "./optimization/types";
+import type { ApplicationInfo } from "./about-box/types";
+
+export async function openMaterials(): Promise<MaterialsReport>
+{
+  return requireNative("open_materials");
+}
+export async function createMaterials(session: string, settings: MaterialsSettings): Promise<MaterialsReport>
+{
+  return requireNative("create_materials", { session, settings });
+}
+export async function closeMaterials(session: string): Promise<void>
+{
+  return requireNative("close_materials", { session });
+}
+export async function exportMaterials(session: string, revision: string): Promise<string | null>
+{
+  return requireNative("export_materials", { session, revision });
+}
+export async function validateMaterialsPrint(session: string, revision: string): Promise<void>
+{
+  return requireNative("validate_materials_print", { session, revision });
+}
+export async function materialsHelp(): Promise<void>
+{
+  return requireNative("help_materials");
+}
+
+export async function openFinder(): Promise<FinderInfo>
+{
+  return requireNative("open_finder");
+}
+export async function changeFinderInput(session: string, query: string, position: MatchPosition | null): Promise<FinderInfo>
+{
+  return requireNative("change_finder_input", { session, query, position });
+}
+export async function searchFinder(session: string): Promise<FinderInfo>
+{
+  return requireNative("search_finder", { session });
+}
+export async function selectFinder(session: string, revision: string, action: FinderSelection): Promise<FinderInfo>
+{
+  return requireNative("select_finder", { session, revision, action });
+}
+export async function finderKey(session: string, revision: string, key: string, nowMs: number): Promise<FinderInfo>
+{
+  return requireNative("finder_key", { session, revision, key, nowMs });
+}
+export async function insertFinder(session: string, revision: string): Promise<FinderChoice>
+{
+  return requireNative("insert_finder", { session, revision });
+}
+export async function closeFinder(session: string): Promise<void>
+{
+  return requireNative("close_finder", { session });
+}
+export async function exportFinder(session: string): Promise<string | null>
+{
+  return requireNative("export_finder", { session });
+}
+export async function finderHelp(): Promise<void>
+{
+  return requireNative("help_finder");
+}
+
+export async function readApplicationInfo(): Promise<ApplicationInfo> { return requireNative("application_info"); }
+export async function openSourceRepository(): Promise<void> { return requireNative("open_source_repository"); }
+
+export async function dcOptimization(): Promise<OptimizationReport> { return requireNative("dc_optimization"); }
+export async function openAcOptimization(): Promise<AcOptimizationInfo> { return requireNative("open_ac_optimization"); }
+export async function cancelAcOptimization(session: string): Promise<void> { return requireNative("cancel_ac_optimization", { session }); }
+export async function acOptimization(session: string, draft: AcOptimizationDraft): Promise<AcOptimizationReport> { return requireNative("ac_optimization", { session, draft }); }
+
+export async function checkElectricalRules(): Promise<RulesReport> { return requireNative("check_electrical_rules"); }
+export async function changeRulesOptions(options: RulesOptions): Promise<void> { return requireNative("change_rules_options", { options }); }
+export async function closeElectricalRules(): Promise<void> { return requireNative("close_electrical_rules"); }
+export async function selectRulesResult(session: string, index: number): Promise<Snapshot> { return requireNative("select_rules_result", { session, index }); }
+export async function leaveMacroScope(): Promise<Snapshot> { return requireNative("leave_macro_scope"); }
+export async function enterMacroScope(): Promise<Snapshot> { return requireNative("enter_macro_scope"); }
+export async function exportMacro(): Promise<string | null> { return requireNative("export_macro"); }
+export async function symbolicTransfer(): Promise<SymbolicReport>
+{
+  return requireNative("symbolic_transfer");
+}
+export async function polesAndZeros(): Promise<SymbolicReport> { return requireNative("poles_and_zeros"); }
+export async function algebraicTransfer(): Promise<SymbolicReport> { return requireNative("algebraic_transfer"); }
+export async function currentSymbolicExpression(): Promise<string | null> { return requireNative("current_symbolic_expression"); }
+export async function openEquationDocument(): Promise<string | null> { return requireNative("open_equation_document"); }
+export async function saveEquationDocument(source: string): Promise<boolean> { return requireNative("save_equation_document", { source }); }
+export async function rulesHelp(): Promise<void> { return requireNative("help_rules"); }
+
+export async function readComponentProperties(id: number): Promise<ComponentProperties> { return requireNative("component_properties", { id }); }
+export async function previewComponentSignal(session: string, bias: string, generatorSignal: GeneratorSignal): Promise<GeneratorPreview>
+{
+  return requireNative("preview_component_signal", { session, bias, generatorSignal });
+}
+export async function openPwlSignal(session: string): Promise<PwlSourceFile | null>
+{
+  return requireNative("open_pwl_signal", { session });
+}
+export async function openPsgFile(session: string): Promise<{ name: string; rows: PulseRow[] } | null>
+{
+  return requireNative("open_psg_file", { session });
+}
+export async function savePsgFile(session: string, rows: PulseRow[]): Promise<string | null>
+{
+  return requireNative("save_psg_file", { session, rows });
+}
+export async function openWavSignal(session: string, absolute: boolean): Promise<WavSourceFile | null>
+{
+  return requireNative("open_wav_signal", { session, absolute });
+}
+export async function convertWavSignalPath(session: string, path: string, absolute: boolean): Promise<string>
+{
+  return requireNative("convert_wav_signal_path", { session, path, absolute });
+}
+export async function readWavSignalAudio(session: string, path: string, absolute: boolean): Promise<ArrayBuffer>
+{
+  return requireNative("read_wav_signal_audio", { session, path, absolute });
+}
+export async function savePwlSignal(session: string, text: string, saveAs: boolean, repeatEntire: boolean): Promise<string | null>
+{
+  return requireNative("save_pwl_signal", { session, text, saveAs, repeatEntire });
+}
+export async function applyComponentProperties(session: string, label: string, value: string,
+  generatorSignal?: GeneratorSignal, storageStartup?: StorageStartup, digitalPulse?: PulseDraft): Promise<Snapshot>
+{
+  return requireNative("apply_component_properties", { session, label, value,
+    ...(generatorSignal && { generatorSignal }), ...(storageStartup && { storageStartup }), ...(digitalPulse && { digitalPulse }) });
+}
+export async function cancelComponentProperties(session: string): Promise<void> { return requireNative("cancel_component_properties", { session }); }
+
+export async function openFourierSeries(source?: SeriesSource): Promise<SeriesDialogInfo> { return requireNative("open_fourier_series", { source: source ?? null }); }
+export async function calculateFourierSeries(session: string, settings: SeriesSettings): Promise<SeriesCalculation> { return requireNative("calculate_fourier_series", { session, settings }); }
+export async function drawFourierSeries(session: string, calculation: string): Promise<AnalysisStatus> { return requireNative("draw_fourier_series", { session, calculation }); }
+export async function cancelFourierSeries(session: string): Promise<void> { return requireNative("cancel_fourier_series", { session }); }
+export async function openFourierSpectrum(source?: SeriesSource): Promise<SpectrumDialogInfo> { return requireNative("open_fourier_spectrum", { source: source ?? null }); }
+export async function runFourierSpectrum(session: string, settings: SpectrumSettings): Promise<AnalysisStatus> { return requireNative("run_fourier_spectrum", { session, settings }); }
+export async function cancelFourierSpectrum(session: string): Promise<void> { return requireNative("cancel_fourier_spectrum", { session }); }
+
+export async function validateAxisPresentation(presentation: AxisPresentation): Promise<AxisPresentation> { return requireNative("validate_axis_presentation", { presentation }); }
+export async function chooseAxisFont(font: AxisFont, themeColor: string): Promise<AxisFont | null> { return requireNative("choose_axis_font", { font, themeColor }); }
+
+export async function readResultDefaults(): Promise<ResultDefaults> { return requireNative("result_defaults"); }
+export async function changeResultDefaults(change: DefaultChange): Promise<ResultDefaults> { return requireNative("change_result_defaults", { change }); }
+export async function validateCurvePresentation(presentation: CurvePresentation): Promise<CurvePresentation> { return requireNative("validate_curve_presentation", { presentation }); }
+export async function readResultDrawingPen(kind: DrawingKind): Promise<PlotPen> { return requireNative("result_drawing_pen", { kind }); }
+export async function changeResultDrawingPen(kind: DrawingKind, pen: PlotPen): Promise<PlotPen> { return requireNative("change_result_drawing_pen", { kind, pen }); }
+
+export async function readAnalysisStatus(): Promise<AnalysisStatus> { return native ? invoke("analysis_status") : structuredClone(emptyAnalysis); }
+export async function changeResultPage(action: ResultPageAction): Promise<AnalysisStatus> { return requireNative("change_result_page", { action }); }
+export async function openResultArchive(): Promise<AnalysisStatus | null> { return requireNative("open_result_archive"); }
+export async function saveResultArchive(pageId: string, saveAs: boolean, plots?: import("./analysis-results/resultPlot").ComputedArchivePlot[], sampleRevision?: string): Promise<AnalysisStatus | null>
+{
+  return requireNative("save_result_archive", plots ? { pageId, saveAs, plots, sampleRevision } : { pageId, saveAs });
+}
+export async function stageResultArchiveLayout(pageId: string, layouts: import("./analysis-results/resultPlot").ArchiveLayout[]): Promise<AnalysisStatus>
+{
+  return requireNative("stage_result_archive_layout", { pageId, layouts });
+}
+export async function stageResultArchiveAxis(pageId: string, plot: number, axis: "x" | "y" | { rowX: number } | { rowY: number }, previous: AxisPresentation, presentation: AxisPresentation): Promise<void>
+{
+  return requireNative("stage_result_archive_axis", { pageId, plot, axis, previous, presentation });
+}
+export async function stageResultArchivePens(pageId: string, plot: number, curves: number[], previous: CurvePresentation, presentation: CurvePresentation): Promise<void>
+{
+  return requireNative("stage_result_archive_pens", { pageId, plot, curves, previous, presentation });
+}
+export async function runAnalysis(request: AnalysisRequest): Promise<AnalysisRun> { return requireNative("analysis_run", { request }); }
+export async function readResultWavAudio(pageId: string, selectedColumns: number[], sampleRevision?: string, plotIndex?: number): Promise<ArrayBuffer>
+{
+  return requireNative("analysis_result_wav", { pageId, selectedColumns, sampleRevision, ...(plotIndex === undefined ? {} : { plotIndex }) });
+}
+export async function exportResultWav(pageId: string, selectedColumns?: number[], sampleRevision?: string, plotIndex?: number): Promise<string | null>
+{
+  return requireNative("export_result_wav", { pageId, selectedColumns, sampleRevision, ...(plotIndex === undefined ? {} : { plotIndex }) });
+}
+export async function probeNodalVoltage(target: NodalProbeTarget): Promise<NodalVoltageReading | null> { return requireNative("probe_nodal_voltage", { target }); }
+export async function openNoiseAnalysis(): Promise<NoiseDialogInfo> { return requireNative("open_noise_analysis"); }
+export async function acceptNoiseAnalysis(session: string, settings: NoiseSettings): Promise<void> { return requireNative("accept_noise_analysis", { session, settings }); }
+export async function cancelNoiseAnalysis(session: string): Promise<void> { return requireNative("cancel_noise_analysis", { session }); }
+export async function runNoiseAnalysis(session: string | null): Promise<AnalysisStatus> { return requireNative("run_noise_analysis", { session }); }
+export async function helpNoiseAnalysis(): Promise<void> { return requireNative("help_noise_analysis"); }
+export async function openBatchSimulation(): Promise<BatchDialogInfo> { return requireNative("open_batch_simulation"); }
+export async function acceptBatchSimulation(session: string, settings: BatchSettings): Promise<BatchIssue[]> { return requireNative("accept_batch_simulation", { session, settings }); }
+export async function cancelBatchSimulation(session: string): Promise<void> { return requireNative("cancel_batch_simulation", { session }); }
+export async function runBatchSimulation(session: string): Promise<BatchReport> { return requireNative("run_batch_simulation", { session }); }
+export async function helpBatchSimulation(): Promise<void> { return requireNative("help_batch_simulation"); }
+export async function openHelp(): Promise<void> { return requireNative("help_contents"); }
+export async function helpPhasorVector(): Promise<void> { return requireNative("help_phasor_vector"); }
+export async function helpResultDrawingPen(): Promise<void> { return requireNative("help_result_drawing_pen"); }
+export async function helpResultText(): Promise<void> { return requireNative("help_result_text"); }
+export async function prepareResultText(draft: ResultTextDraft): Promise<EquationText>
+{
+  return prepareTextPreview(() => requireNative("prepare_result_text", { draft }), ensureEquationFonts);
+}
+export async function helpDigitalTiming(): Promise<void> { return requireNative("help_digital_timing"); }
+export async function openDigitalTiming(): Promise<string> { return requireNative("open_digital_timing"); }
+export async function runDigitalTiming(endTime: string, ideal: boolean): Promise<AnalysisStatus>
+{
+  return requireNative("run_digital_timing", { endTime, ideal });
+}
+interface DigitalEdge { atPs: number; level: PulseLevel }
+export interface DigitalNode { net: number; at: Point; name: string; input: boolean; edges: DigitalEdge[] }
+export type DigitalChanges = Record<number, DigitalEdge[]>;
+export interface DigitalPage { nodes: DigitalNode[]; nextPs: number | null }
+export async function digitalSteps(owner: string, changes: DigitalChanges, startPs: number): Promise<DigitalPage>
+{
+  return requireNative("digital_steps", { owner, changes, startPs });
+}
+export async function openWebsite(website: "designSoft" | "tina" | "tinaCloud" | "edisonLab"): Promise<void> { return requireNative("open_website", { website }); }
+
+export const native = isTauri();
+export async function watchWorkspaceChanges(changed: () => void): Promise<() => void>
+{
+  return native ? listen("tiara:workspace-refresh", changed) : () => {};
+}
+export async function watchSchematicClipboard(changed: () => void): Promise<() => void>
+{
+  return native ? listen("tiara:schematic-clipboard", changed) : () => {};
+}
+export const emptyLibrary: LibrarySnapshot = { revision: "", installed: false, totalModels: 0, categories: [], groups: [] };
+
+export async function readLibrary(): Promise<LibrarySnapshot>
+{
+  return native ? invoke("library_snapshot") : structuredClone(emptyLibrary);
+}
+export type LibraryIndexMode = "recompile" | "rebuild";
+export async function reloadLibrary(mode?: LibraryIndexMode): Promise<{ library: LibrarySnapshot; document: Snapshot; message: string }>
+{
+  return requireNative("reload_library", { mode: mode ?? null });
+}
+export async function rereadSymbolDatabase(): Promise<Snapshot>
+{
+  return requireNative("reread_symbol_database");
+}
+export async function searchCatalogue(query: CatalogueQuery): Promise<CataloguePage>
+{
+  return requireNative("catalogue_search", { query });
+}
+export async function previewModel(id: number): Promise<ModelPreview>
+{
+  return requireNative("model_preview", { id });
+}
+export async function previewComponent(id: string): Promise<ModelPreview>
+{
+  return requireNative("component_preview", { id });
+}
+
+// Browser preview is deliberately read-only. It never substitutes a JS document
+// editor or solver for the Rust backend. Tests mock the IPC boundary explicitly.
+export async function readSnapshot(): Promise<Snapshot>
+{
+  return native ? invoke("snapshot") : structuredClone(emptySnapshot);
+}
+export async function editDocument(edit: Edit): Promise<Snapshot>
+{
+  if (edit.type === "optimizationTarget") { return requireNative("set_optimization_target", { id: edit.id }); }
+  if (edit.type === "controlObject") { return requireNative("set_control_object", { id: edit.id }); }
+  if (edit.type === "placeModel") { return requireNative("place_model", { id: edit.id, at: edit.at }); }
+  if (edit.type === "placeComponent") { return requireNative("place_component", { id: edit.id, at: edit.at }); }
+  if (edit.type === "placePicture") { return requireNative("place_schematic_picture", { owner: edit.owner, id: edit.id, at: edit.at }); }
+  if (edit.type === "placeSelection")
+  {
+    const { owner, id, at, renameDuplicateWireIds } = edit;
+    return requireNative("place_schematic_selection", { owner, id, at, ...(renameDuplicateWireIds == null ? {} : { renameDuplicateWireIds }) });
+  }
+  return requireNative("edit", { edit });
+}
+export async function newDocument(kind: "native" | "macro" | "example" = "native"): Promise<Snapshot>
+{
+  return requireNative("new_document", { kind });
+}
+export async function activateDocument(id: string): Promise<Snapshot>
+{
+  return requireNative("activate_document", { id });
+}
+export async function saveAllDocuments(): Promise<Snapshot>
+{
+  return requireNative("save_all_documents");
+}
+export async function closeDocument(): Promise<Snapshot>
+{
+  return requireNative("close_document");
+}
+export async function closeAllDocuments(): Promise<Snapshot>
+{
+  return requireNative("close_all_documents");
+}
+export async function closeApplication(): Promise<void>
+{
+  return requireNative("close_application");
+}
+export async function openDocument(): Promise<Snapshot>
+{
+  return requireNative("open_document");
+}
+export async function openExamples(): Promise<Snapshot>
+{
+  return requireNative("open_examples");
+}
+export async function saveDocument(saveAs = false): Promise<Snapshot>
+{
+  return requireNative("save_document", { saveAs });
+}
+export async function readNetlist(): Promise<string>
+{
+  return requireNative("netlist");
+}
+export async function operatingPoint(): Promise<string>
+{
+  return requireNative("operating_point");
+}
+export async function copyResultImage(frame: Uint8Array): Promise<void>
+{
+  return requireNative("copy_result_image", frame);
+}
+export async function copySchematicArtwork(cut: boolean, source: string, image: Uint8Array): Promise<Snapshot>
+{
+  const metadata = new TextEncoder().encode(JSON.stringify({ cut, source }));
+  const frame = new Uint8Array(4 + metadata.length + image.length);
+  new DataView(frame.buffer).setUint32(0, metadata.length, true);
+  frame.set(metadata, 4);
+  frame.set(image, 4 + metadata.length);
+  return requireNative("copy_schematic_artwork", frame);
+}
+export async function readSchematicPicture(owner: string, id: number, pending = false, selection?: number): Promise<ArrayBuffer>
+{
+  return requireNative("schematic_picture_preview", { owner, id, pending, selection });
+}
+export async function readPictureProperties(owner: string, id: number): Promise<PicturePropertyInfo>
+{
+  return requireNative("schematic_picture_properties", { owner, id });
+}
+export async function applyPictureProperties(owner: string, id: number, original: PictureProperties, properties: PictureProperties): Promise<Snapshot>
+{
+  return requireNative("apply_schematic_picture_properties", { owner, id, original, properties });
+}
+export async function helpPictureProperties(): Promise<void>
+{
+  return requireNative("help_picture_properties");
+}
+export async function discardSchematicPicture(owner: string, id: number): Promise<void>
+{
+  return requireNative("discard_schematic_picture", { owner, id });
+}
+export async function discardSchematicSelection(owner: string, id: number): Promise<void>
+{
+  return requireNative("discard_schematic_selection", { owner, id });
+}
+function requireNative<T>(command: string, args?: Record<string, unknown> | Uint8Array): Promise<T>
+{
+  if (!native)
+  {
+    return Promise.reject(new Error("Start the desktop draft with npm run desktop to edit or solve a circuit."));
+  }
+  return invoke<T>(command, args);
+}

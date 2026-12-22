@@ -1,0 +1,164 @@
+use spicesharp::{Circuit, Complex64 as C, Element::*, Error, Point, Sweep};
+
+fn amplifier() -> Result<Circuit<'static>, Error> {
+    Circuit::new([
+        ("V1", "in", "0", Voltage(9.0)),
+        ("R1", "in", "out", Resistor(1000.0)),
+        ("R2", "out", "0", Resistor(2000.0)),
+        ("E1", "amp", "0", Vcvs("out", "0", 1.5)),
+        ("G1", "0", "drive", Vccs("amp", "out", 0.002)),
+        ("F1", "0", "fan", Cccs("sense", 0.85)),
+        ("load", "fan", "0", Resistor(1000.0)),
+        ("H1", "monitor", "0", Ccvs("sense", 12.0)),
+        ("sense", "drive", "0", Voltage(0.0)),
+    ])
+}
+
+fn filter() -> Result<Circuit<'static>, Error> {
+    Circuit::new([
+        ("V1", "in", "0", Voltage(5.0)),
+        ("R1", "in", "a", Resistor(220.0)),
+        ("L1", "a", "out", Inductor(1e-3)),
+        ("C1", "out", "0", Capacitor(1e-7)),
+    ])
+}
+
+fn close(got: f64, want: f64) {
+    assert!(
+        (got - want).abs() <= 1e-10_f64.mul_add(want.abs(), 1e-13),
+        "expected {want:e}, got {got:e}"
+    );
+}
+
+fn bias_values(input: f64, p: &Point<'_, f64>) -> Result<[f64; 5], Error> {
+    Ok([
+        input,
+        p.voltage("out")?,
+        p.current("V1")?,
+        p.voltage("fan")?,
+        p.voltage("monitor")?,
+    ])
+}
+
+#[test]
+fn controlled_sources_follow_forward_references_and_branch_orientation() -> Result<(), Error> {
+    let c = amplifier()?;
+    for sample in c.dc("V1", Sweep::linear(-5.0, 5.0, 0.01)?)? {
+        let (input, p) = sample?;
+        let i = input / 3000.0;
+        let tap = i * 2000.0;
+        let sense = (tap * 1.5 - tap) * 0.002;
+        close(p.current("V1")?, -i);
+        close(p.voltage("out")?, tap);
+        close(p.current("G1")?, sense);
+        close(p.current("sense")?, sense);
+        close(p.voltage("fan")?, sense * 0.85 * 1000.0);
+        close(p.voltage("monitor")?, sense * 12.0);
+    }
+    close(c.op()?.voltage("in")?, 9.0);
+    let point = c.ac(200.0, &[("V1", C::I)])?;
+    close(point.voltage("fan")?.im, 2.0 / 3.0 * 0.85);
+    close(point.voltage("monitor")?.im, 2.0 / 3.0 * 0.001 * 12.0);
+    Ok(())
+}
+
+#[test]
+fn series_rlc_phasors_follow_kvl_and_kcl() -> Result<(), Error> {
+    let c = filter()?;
+    let drive = C::from_polar(2.0, 30_f64.to_radians());
+    for sample in c.ac_sweep(Sweep::decade(1.0, 1e7, 10)?, &[("V1", drive)]) {
+        let (f, point) = sample?;
+        let s = C::new(0.0, std::f64::consts::TAU * f);
+        let zc = C::ONE / (s * 1e-7);
+        let current = drive / (220.0 + s * 1e-3 + zc);
+        for name in ["C1", "L1", "R1"] {
+            close((point.current(name)? - current).norm(), 0.0);
+        }
+        close((point.current("V1")? + current).norm(), 0.0);
+        close((point.voltage("out")? - current * zc).norm(), 0.0);
+    }
+    Ok(())
+}
+
+// The reference comes from validation/Program.cs using the pinned upstream
+// package. No captured output is stored as a substitute for running it.
+#[test]
+#[ignore = "Run validation/Compare.ps1 to generate results from SpiceSharp 3.2.3"]
+fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
+    let path = std::env::var("SPICESHARP_REFERENCE")?;
+    let file = std::fs::read_to_string(path)?;
+    let mut lines = file.lines();
+    let mut checked = 0;
+    let mut compare = |values: [f64; 5]| -> Result<(), Box<dyn std::error::Error>> {
+        let line = lines.next().ok_or("short reference file")?;
+        let fields = line
+            .split_whitespace()
+            .map(str::parse::<f64>)
+            .collect::<Result<Vec<_>, _>>()?;
+        assert_eq!(fields.len(), values.len());
+        for (got, want) in values.into_iter().zip(fields) {
+            close(got, want);
+        }
+        checked += 1;
+        Ok(())
+    };
+    let dc = amplifier()?;
+    compare(bias_values(9.0, &dc.op()?)?)?;
+    for sample in dc.dc("V1", Sweep::linear(-5.0, 5.0, 0.01)?)? {
+        let (input, p) = sample?;
+        compare(bias_values(input, &p)?)?;
+    }
+    let ac = filter()?;
+    let drive = C::from_polar(2.0, 30_f64.to_radians());
+    for sample in ac.ac_sweep(Sweep::decade(1.0, 1e7, 10)?, &[("V1", drive)]) {
+        let (hz, p) = sample?;
+        let v = p.voltage("out")?;
+        let i = p.current("V1")?;
+        compare([hz, v.re, v.im, i.re, i.im])?;
+    }
+    let circuit = Circuit::new([
+        ("V", "in", "0", Voltage(0.0)),
+        ("R", "in", "mid", Resistor(100.0)),
+        ("L", "mid", "out", Inductor(0.01)),
+        ("C", "out", "0", Capacitor(1e-6)),
+    ])?;
+    for method in [
+        spicesharp::Integration::BackwardEuler,
+        spicesharp::Integration::Trapezoidal,
+    ] {
+        let mut sim = circuit.transient(method)?;
+        for index in 1..=256 {
+            let time = f64::from(index) / 65536.0;
+            let sine = (std::f64::consts::TAU * 256.0 * time).sin();
+            let p = sim.step(time, &[("V", sine)])?;
+            compare([
+                time,
+                p.voltage("in")?,
+                p.voltage("mid")?,
+                p.voltage("out")?,
+                p.current("V")?,
+            ])?;
+        }
+    }
+    for row in waveform_samples()? {
+        compare(row)?;
+    }
+    assert_eq!(checked, 1713);
+    assert_eq!(lines.next(), None);
+    Ok(())
+}
+
+fn waveform_samples() -> Result<Vec<[f64; 5]>, Error> {
+    use spicesharp::Waveform;
+    let sine = Waveform::sine(2.0, 1.0, 4.0, 0.125, 3.0, 30.0)?;
+    let pulse = Waveform::pulse(-1.0, 2.0, 0.125, 0.0625, 0.03125, 0.125, 0.25)?;
+    let line = Waveform::pwl([(-1.0, 1.0), (0.25, 3.0), (0.75, -2.0)])?;
+    let am = Waveform::am(3.0, -1.0, 2.0, 7.0, 0.125, 10.0, 25.0)?;
+    let fm = Waveform::sffm(1.0, 2.0, 7.0, 0.5, 2.0, 10.0, 25.0)?;
+    (1..=128)
+        .map(|k| {
+            let t = f64::from(k) / 128.0;
+            Ok([sine.at(t)?, pulse.at(t)?, line.at(t)?, am.at(t)?, fm.at(t)?])
+        })
+        .collect()
+}

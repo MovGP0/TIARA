@@ -1,0 +1,141 @@
+//! Validate clipboard artwork before opening the system clipboard.
+
+#[cfg(all(windows, any(feature = "desktop", test)))]
+mod windows;
+#[cfg(all(windows, feature = "desktop"))]
+pub use windows::{
+    SchematicClipboardContents, read_schematic_clipboard, schematic_sequence,
+    write_schematic_clipboard,
+};
+
+pub struct ResultImage<'a> {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: &'a [u8],
+    #[cfg(any(windows, test))]
+    pub svg: &'a str,
+}
+
+impl<'a> ResultImage<'a> {
+    pub fn decode(frame: &'a [u8]) -> Result<Self, String> {
+        Self::decode_frame(frame, false)
+    }
+
+    fn decode_frame(frame: &'a [u8], allow_bitmap_only: bool) -> Result<Self, String> {
+        let Some((header, body)) = frame.split_first_chunk::<8>() else {
+            return Err("The diagram image has no dimensions.".into());
+        };
+        let &[w0, w1, w2, w3, h0, h1, h2, h3] = header;
+        let width = u32::from_le_bytes([w0, w1, w2, w3]);
+        let height = u32::from_le_bytes([h0, h1, h2, h3]);
+        if !(1..=2048).contains(&width) || !(1..=2048).contains(&height) {
+            return Err("The diagram image dimensions are out of range.".into());
+        }
+        let length = usize::try_from(width * height * 4).map_err(|error| error.to_string())?;
+        let (rgba, artwork) = body
+            .split_at_checked(length)
+            .ok_or("The diagram image pixel data does not match its dimensions.")?;
+        if artwork.len() > 4 * 1024 * 1024 || (artwork.is_empty() && !allow_bitmap_only) {
+            return Err("The diagram vector artwork size is out of range.".into());
+        }
+        let svg =
+            std::str::from_utf8(artwork).map_err(|_| "The diagram vector artwork is not UTF-8.")?;
+        if !svg.is_empty() && !svg.starts_with("<svg ") {
+            return Err("The diagram vector artwork is not SVG.".into());
+        }
+        Ok(Self {
+            width,
+            height,
+            rgba,
+            #[cfg(any(windows, test))]
+            svg,
+        })
+    }
+
+    #[cfg(all(windows, feature = "desktop"))]
+    pub fn copy_windows(&self, owner: usize) -> Result<(), String> {
+        windows::write(owner, self)
+    }
+}
+
+#[cfg(any(all(windows, feature = "desktop"), test))]
+pub struct SchematicArtwork<'a> {
+    pub cut: bool,
+    pub source: String,
+    pub image: ResultImage<'a>,
+}
+
+#[cfg(any(all(windows, feature = "desktop"), test))]
+impl<'a> SchematicArtwork<'a> {
+    pub fn decode(frame: &'a [u8]) -> Result<Self, String> {
+        #[derive(serde::Deserialize)]
+        struct Selection {
+            cut: bool,
+            source: String,
+        }
+
+        let (header, body) = frame
+            .split_first_chunk::<4>()
+            .ok_or("Missing schematic clipboard header.")?;
+        let length =
+            usize::try_from(u32::from_le_bytes(*header)).map_err(|error| error.to_string())?;
+        let (metadata, artwork) = body
+            .split_at_checked(length)
+            .filter(|_| (1..=512).contains(&length))
+            .ok_or("Invalid schematic clipboard header size.")?;
+        let Selection { cut, source } =
+            serde_json::from_slice(metadata).map_err(|error| error.to_string())?;
+        if source.len() != 16 || !source.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return Err("Invalid schematic clipboard selection identity.".into());
+        }
+        Ok(Self {
+            cut,
+            source,
+            image: ResultImage::decode_frame(artwork, true)?,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn schematic_artwork_requires_selection_metadata_and_accepts_complete_bitmap_only()
+    -> Result<(), String> {
+        let metadata = br#"{"cut":true,"source":"1234567890abcdef"}"#;
+        let length = u32::try_from(metadata.len()).map_err(|error| error.to_string())?;
+        let pixels = [1_u8, 0, 0, 0, 1, 0, 0, 0, 255, 0, 0, 255];
+        let frame = [length.to_le_bytes().as_slice(), metadata, &pixels].concat();
+        let decoded = SchematicArtwork::decode(&frame)?;
+        assert!(decoded.cut);
+        assert_eq!(decoded.source, "1234567890abcdef");
+        assert_eq!(decoded.image.rgba, &[255, 0, 0, 255]);
+        assert!(decoded.image.svg.is_empty());
+        assert!(ResultImage::decode(&pixels).is_err());
+        assert!(SchematicArtwork::decode(&frame[..frame.len() - 1]).is_err());
+        assert!(SchematicArtwork::decode(&frame[4..]).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn image_clipboard_frame_checks_dimensions_and_a_complete_rgba_payload() -> Result<(), String> {
+        let pixels = [2, 0, 0, 0, 1, 0, 0, 0, 255, 0, 0, 255, 0, 0, 255, 255];
+        let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 2 1\"/>";
+        let frame = [pixels.as_slice(), svg.as_bytes()].concat();
+        let image = ResultImage::decode(&frame)?;
+        assert_eq!((image.width, image.height), (2, 1));
+        assert_eq!(image.rgba, &pixels[8..]);
+        assert_eq!(image.svg, svg);
+        assert!(ResultImage::decode(&frame[..7]).is_err());
+        assert!(ResultImage::decode(&frame[..15]).is_err());
+        assert!(ResultImage::decode(&pixels).is_err());
+        assert!(ResultImage::decode(&[pixels.as_slice(), &[255]].concat()).is_err());
+        for width in [0_u32, 2049, u32::MAX] {
+            let mut bad = frame.clone();
+            bad[..4].copy_from_slice(&width.to_le_bytes());
+            assert!(ResultImage::decode(&bad).is_err());
+        }
+        Ok(())
+    }
+}

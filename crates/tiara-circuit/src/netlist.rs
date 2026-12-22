@@ -1,0 +1,430 @@
+//! What is joined to what.
+//!
+//! A circuit is not a picture of parts and lines: it is a set of nets, each
+//! one everything that is electrically the same point. Nothing electrical
+//! can be said about a sheet until that is worked out - not a simulation,
+//! not a rules check, not a netlist to export - so this is the first of it.
+//!
+//! Two wires are the same net when they touch. Touching means sharing an
+//! end, or one ending where another ends: the sheet draws wires between
+//! whole grid squares, so touching is two places being the same place, and
+//! there is no question of nearly.
+//!
+//! A part joins a net at each of its pins. Where the symbol is not known
+//! the part carries none, and then it joins at its own place - which is all
+//! that could be said before [`crate::ddb_device`] worked out where a pin
+//! sits.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::schematic_document::{Document, Id, Part, Point, Wire, WireKind};
+
+/// One net: everything that is electrically the same point.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Net {
+    /// What the net is called. Numbered from one, in the order the nets
+    /// are found, which follows the order the wires were drawn.
+    pub number: u32,
+    /// Every place on the sheet that is this net.
+    pub places: Vec<Point>,
+    /// The parts that join it, each named once however many of its pins
+    /// land on this net.
+    pub parts: Vec<Id>,
+    /// Which pin of which part joins it, for the parts that carry pins.
+    ///
+    /// This is what a netlist for a simulator is written from: a part on a
+    /// net is not enough, it has to say which of its pins.
+    pub pins: Vec<(Id, String)>,
+    /// Whether any of the lines making it up is a bus rather than a wire.
+    pub is_a_bus: bool,
+    // Direct native pin contacts stay restricted to verified terminals
+    // even when a jumper also connects them to a wire elsewhere.
+    contacts: Vec<Point>,
+}
+
+impl Net {
+    /// What the net is called on the sheet.
+    #[must_use]
+    pub fn name(&self) -> String {
+        format!("N{}", self.number)
+    }
+
+    /// Whether a place is on this net.
+    #[must_use]
+    pub fn holds(&self, place: Point) -> bool {
+        self.places.contains(&place)
+    }
+
+    /// True if every connection is a direct pin contact without wire segments.
+    #[must_use]
+    pub fn terminal_only(&self) -> bool {
+        self.contacts.len() == self.places.len()
+    }
+
+    pub(crate) fn is_contact(&self, at: Point) -> bool {
+        self.contacts.contains(&at)
+    }
+
+    pub(crate) fn holds_pin(&self, at: Point, id: Id, pin: &str) -> bool {
+        self.holds(at)
+            && (!self.is_contact(at)
+                || self
+                    .pins
+                    .iter()
+                    .any(|(part, name)| *part == id && name == pin))
+    }
+}
+
+/// Wire connectivity, without component pin attachment or pin arithmetic.
+/// This preserves drawing order before [`nets`] resolves jumper labels.
+#[must_use]
+pub fn wire_nets(wires: &[Wire]) -> Vec<Net> {
+    // Every wire joins its two ends. Places are given a number and the
+    // numbers are merged until nothing more merges, which is the whole of
+    // working out what is joined to what.
+    let mut of_place: BTreeMap<Point, usize> = BTreeMap::new();
+    let mut joined: Vec<usize> = Vec::new();
+    let mut buses: Vec<bool> = Vec::new();
+
+    for wire in wires {
+        let from = number_of(wire.from, &mut of_place, &mut joined, &mut buses);
+        let to = number_of(wire.to, &mut of_place, &mut joined, &mut buses);
+        merge(&mut joined, from, to);
+        if wire.kind == WireKind::Bus {
+            let root = root_of(&joined, from);
+            if let Some(flag) = buses.get_mut(root) {
+                *flag = true;
+            }
+        }
+    }
+
+    // Gather the places under the number each ended up with, keeping the
+    // order they were first seen so the numbering follows the drawing.
+    let mut order: Vec<usize> = Vec::new();
+    let mut places: BTreeMap<usize, Vec<Point>> = BTreeMap::new();
+    let mut bus: BTreeMap<usize, bool> = BTreeMap::new();
+    let mut seen: Vec<(Point, usize)> = of_place.into_iter().collect();
+    seen.sort_by_key(|(_, number)| *number);
+
+    for (place, number) in seen {
+        let root = root_of(&joined, number);
+        if !order.contains(&root) {
+            order.push(root);
+        }
+        places.entry(root).or_default().push(place);
+        let is_a_bus = buses.get(number).copied().unwrap_or_default()
+            || buses.get(root).copied().unwrap_or_default();
+        let flag = bus.entry(root).or_default();
+        *flag = *flag || is_a_bus;
+    }
+
+    order
+        .into_iter()
+        .enumerate()
+        .map(|(at, root)| Net {
+            #[allow(
+                clippy::cast_possible_truncation,
+                reason = "a sheet does not hold four thousand million nets"
+            )]
+            number: at as u32 + 1,
+            places: places.remove(&root).unwrap_or_default(),
+            parts: Vec::new(),
+            pins: Vec::new(),
+            is_a_bus: bus.remove(&root).unwrap_or_default(),
+            contacts: Vec::new(),
+        })
+        .collect()
+}
+
+/// The nets of a sheet, with attached component pins, in the order found.
+#[must_use]
+pub fn nets(document: &Document) -> Vec<Net> {
+    connected(document, document.parts().iter())
+}
+
+/// Wire segments joined by jumpers, in the same order as the wired
+/// portion of [`nets`]. Display and selection need no other part geometry.
+#[must_use]
+pub fn connected_wires(document: &Document) -> Vec<Net> {
+    let jumpers = document.parts().iter().filter(|part| {
+        let [pin] = part.pins.as_slice() else {
+            return false;
+        };
+        if !document.is_jumper(part) || part.hidden {
+            return false;
+        }
+        // Rotation can negate either coordinate. A malformed terminal
+        // outside the grid cannot belong to a drawn wire.
+        if pin.offset.x == i32::MIN || pin.offset.y == i32::MIN {
+            return false;
+        }
+        let offset = pin.at(Point::default(), part.rotation, part.mirrored);
+        part.at.x.checked_add(offset.x).is_some() && part.at.y.checked_add(offset.y).is_some()
+    });
+    if jumpers.clone().next().is_none() {
+        return wire_nets(document.wires());
+    }
+    let mut found = connected(document, jumpers);
+    found.retain(|net| !net.terminal_only());
+    found
+}
+
+fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Clone) -> Vec<Net> {
+    let mut found = wire_nets(document.wires());
+    add_native_contacts(document, parts.clone(), &mut found);
+
+    // A part joins a net at each of its pins, or at its own place where it
+    // has none.
+    for part in parts {
+        if part.hidden {
+            continue;
+        }
+        if part.pins.is_empty() {
+            if let Some(net) = found
+                .iter_mut()
+                .find(|net| !net.terminal_only() && net.holds(part.at))
+            {
+                net.parts.push(part.id);
+            }
+            continue;
+        }
+        for (name, at) in part.pin_places() {
+            let Some(net) = found.iter_mut().find(|net| {
+                net.holds(at) && (!net.terminal_only() || part.has_verified_grid_origin())
+            }) else {
+                continue;
+            };
+            if !net.parts.contains(&part.id) {
+                net.parts.push(part.id);
+            }
+            net.pins.push((part.id, name.to_owned()));
+        }
+    }
+
+    join_jumpers(document, found)
+}
+
+// TINA 17 manual, p. 98 (PDF). A jumper connects all occurrences
+// of the same label. Different labels can also share a physical net.
+fn join_jumpers(document: &Document, physical: Vec<Net>) -> Vec<Net> {
+    let labels: BTreeMap<_, _> = document
+        .parts()
+        .iter()
+        .filter(|part| {
+            !part.hidden
+                && part.pins.len() == 1
+                && !part.label.trim().is_empty()
+                && document.is_jumper(part)
+        })
+        .map(|part| (part.id, part.label.as_str()))
+        .collect();
+    if labels.len() < 2 {
+        return physical;
+    }
+    let mut joined: Vec<_> = (0..physical.len()).collect();
+    let mut first = BTreeMap::new();
+    for (index, net) in physical.iter().enumerate().filter(|(_, net)| !net.is_a_bus) {
+        for label in net.parts.iter().filter_map(|id| labels.get(id)) {
+            let other = *first.entry(*label).or_insert(index);
+            merge(&mut joined, other, index);
+        }
+    }
+    // Roots always precede the nets that join them. Assign numbers in
+    // drawing order so the first place of each surviving net is stable.
+    let mut result: Vec<Net> = Vec::new();
+    let mut positions = vec![0; physical.len()];
+    for (index, mut net) in physical.into_iter().enumerate() {
+        let root = root_of(&joined, index);
+        if root == index {
+            positions[root] = result.len();
+            net.number = u32::try_from(result.len() + 1).unwrap_or(net.number);
+            result.push(net);
+        } else {
+            let target = &mut result[positions[root]];
+            target.places.append(&mut net.places);
+            target.contacts.append(&mut net.contacts);
+            target.pins.append(&mut net.pins);
+            for id in net.parts {
+                if !target.parts.contains(&id) {
+                    target.parts.push(id);
+                }
+            }
+        }
+    }
+    result
+}
+
+/// Check the electrical connection of a scalar jumper before omitting it
+/// from the list of simulated devices.
+///
+/// # Errors
+/// Reports an invalid pin count, a disconnected jumper or a bus connection.
+pub fn validate_jumper(part: &crate::schematic_document::Part, nets: &[Net]) -> Result<(), String> {
+    let [pin] = part.pins.as_slice() else {
+        return Err(format!("Jumper {} needs one terminal", part.label));
+    };
+    let Some(net) = nets.iter().find(|net| {
+        net.pins
+            .iter()
+            .any(|(id, name)| *id == part.id && *name == pin.name)
+    }) else {
+        return Err(format!("Jumper {} is not connected", part.label));
+    };
+    if net.is_a_bus {
+        return Err(format!("Jumper {} needs a scalar wire", part.label));
+    }
+    Ok(())
+}
+
+fn add_native_contacts<'a>(
+    document: &Document,
+    parts: impl Iterator<Item = &'a Part>,
+    nets: &mut Vec<Net>,
+) {
+    let marker_points: BTreeSet<_> = document
+        .notes()
+        .iter()
+        .filter(|note| !note.rounded_native_terminals)
+        .filter_map(|note| note.marker.map(|marker| [note.at, marker.reference]))
+        .flatten()
+        .collect();
+    let mut places: BTreeMap<Point, BTreeSet<Id>> = BTreeMap::new();
+    for part in parts.filter(|part| part.has_verified_grid_origin() && !part.hidden) {
+        for (_, at) in part.pin_places() {
+            places.entry(at).or_default().insert(part.id);
+        }
+    }
+    // FUN_01997220 registers ordinary component and analysis terminals.
+    // A marker can name a single pin. It cannot join two coordinates or
+    // create a node on its own. Wired nets keep their original numbers.
+    for (place, parts) in places {
+        if parts.len() < 2 && !marker_points.contains(&place) {
+            continue;
+        }
+        if document
+            .wires()
+            .iter()
+            .any(|wire| on_segment(place, wire.from, wire.to))
+        {
+            continue;
+        }
+        #[allow(
+            clippy::cast_possible_truncation,
+            reason = "a sheet does not hold four thousand million nets"
+        )]
+        let number = nets.len() as u32 + 1;
+        nets.push(Net {
+            number,
+            places: vec![place],
+            parts: Vec::new(),
+            pins: Vec::new(),
+            is_a_bus: false,
+            contacts: vec![place],
+        });
+    }
+}
+
+pub(crate) fn on_segment(at: Point, from: Point, to: Point) -> bool {
+    if !(from.x.min(to.x)..=from.x.max(to.x)).contains(&at.x)
+        || !(from.y.min(to.y)..=from.y.max(to.y)).contains(&at.y)
+    {
+        return false;
+    }
+    let dx = i128::from(to.x) - i128::from(from.x);
+    let dy = i128::from(to.y) - i128::from(from.y);
+    let x = i128::from(at.x) - i128::from(from.x);
+    let y = i128::from(at.y) - i128::from(from.y);
+    x * dy == y * dx
+}
+
+/// The net at a place, if there is one.
+#[must_use]
+pub fn net_at(document: &Document, place: Point) -> Option<Net> {
+    nets(document).into_iter().find(|net| net.holds(place))
+}
+
+/// The parts that join no net at all.
+///
+/// A part on its own is what a rules check complains about first, and what
+/// tells a circuit that has been drawn from one that has only been laid
+/// out. A part that carries pins counts as joined once any one of them is,
+/// so a chip with one pin left loose is reported by [`loose_pins`] rather
+/// than here.
+#[must_use]
+pub fn unjoined(document: &Document) -> Vec<Id> {
+    let found = nets(document);
+    document
+        .parts()
+        .iter()
+        .filter(|part| !part.hidden)
+        .filter(|part| !found.iter().any(|net| net.parts.contains(&part.id)))
+        .map(|part| part.id)
+        .collect()
+}
+
+/// The pins that are on no net, as part and pin name.
+///
+/// A rules check wants these: a chip whose other pins are wired but whose
+/// reset is loose is a mistake that a part-level check cannot see.
+#[must_use]
+pub fn loose_pins(document: &Document) -> Vec<(Id, String)> {
+    let found = nets(document);
+    let mut loose = Vec::new();
+    for part in document.parts() {
+        if part.hidden {
+            continue;
+        }
+        for (name, at) in part.pin_places() {
+            if !found.iter().any(|net| net.holds_pin(at, part.id, name)) {
+                loose.push((part.id, name.to_owned()));
+            }
+        }
+    }
+    loose
+}
+
+/// The number a place goes by, giving it one if it has none yet.
+fn number_of(
+    place: Point,
+    of_place: &mut BTreeMap<Point, usize>,
+    joined: &mut Vec<usize>,
+    buses: &mut Vec<bool>,
+) -> usize {
+    let next = joined.len();
+    *of_place.entry(place).or_insert_with(|| {
+        joined.push(next);
+        buses.push(false);
+        next
+    })
+}
+
+/// Which net a number has ended up merged into.
+fn root_of(joined: &[usize], mut number: usize) -> usize {
+    while joined.get(number).copied().unwrap_or(number) != number {
+        number = joined[number];
+    }
+    number
+}
+
+/// Puts two numbers on the same net.
+fn merge(joined: &mut [usize], left: usize, right: usize) {
+    let left = root_of(joined, left);
+    let right = root_of(joined, right);
+    if left == right {
+        return;
+    }
+    // The earlier one wins, so the numbering follows the order things were
+    // drawn rather than the order they happened to merge.
+    let (keep, drop) = if left < right {
+        (left, right)
+    } else {
+        (right, left)
+    };
+    if let Some(slot) = joined.get_mut(drop) {
+        *slot = keep;
+    }
+}
+
+#[cfg(test)]
+#[path = "netlist_tests.rs"]
+mod netlist_tests;

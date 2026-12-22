@@ -1,0 +1,13 @@
+.vi-panel .lcr-screen .lcr-coordinates { font-size: 19px; }
+.lcr-screen small, .lcr-screen > strong { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.lcr-screen b { color: #e4f2f8; font: 600 13px Consolas, monospace; }
+.lcr-screen [data-verdict] { color: #ffaaa1; letter-spacing: .1em; }
+.lcr-screen [data-verdict="go"] { color: #63e0b3; }
+.lcr-row, .lcr-keys, .lcr-options { display: grid; gap: 7px; grid-template-columns: minmax(0, 1fr); }
+.lcr-row { align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lcr-keys { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lcr-keys .vi-key { padding-inline: 1px; }
+.lcr-keys .vi-key .vi-lamp { height: 6px; width: 6px; margin-right: 4px; }
+.lcr-setup summary { color: #a7dbff; font-size: 12px; cursor: pointer; padding: 3px; }
+.lcr-row label, .lcr-options label { display: grid; min-width: 0; gap: 4px; }
+.lcr-setup form { margin-top: 6px; }

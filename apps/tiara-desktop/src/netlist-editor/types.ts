@@ -1,0 +1,38 @@
+export type NetlistModalKind = "options" | "mode" | "printerSetup" | "print";
+export type NetlistPrintRequest = NetlistPrinterSetupRequest;
+export interface NetlistPrinterSetupRequest { session: string; revision: number; generation: number; request: string }
+export interface NetlistModalRequest { kind: NetlistModalKind; request: string; generation: number }
+/** UTF-8 byte offsets in the associated backend source. */
+export interface NetlistSelection { start: number; end: number }
+export interface NetlistSelectionSource { text: string; generation: number; selection: NetlistSelection }
+export interface NetlistFindOptions { query: string; direction: "forward" | "backward"; caseSensitive: boolean; wholeWord: boolean }
+export interface NetlistReplaceOptions { query: string; replacement: string; caseSensitive: boolean; wholeWord: boolean }
+export interface NetlistFindInfo { open: boolean; replaceOpen: boolean; againEnabled: boolean; options: NetlistFindOptions; replaceOptions: NetlistReplaceOptions; outcome: "found" | "notFound" | "replaced" | null; replacementCount: number | null }
+
+export interface NetlistEditorInfo
+{
+  session: string;
+  revision: number;
+  text: string;
+  fileName: string;
+  modified: boolean;
+  readOnly: boolean;
+  canUndo: boolean;
+  pasteAvailable: boolean | null;
+  selection: NetlistSelection;
+  selectionMode: "normal" | "line" | "column";
+  pendingAction: "close" | "new" | "open" | null;
+  openReady: boolean;
+  generation: number;
+  fileOutcome: "saved" | "opened" | "cancelled" | "failed" | null;
+  fileError: string | null;
+  search: NetlistFindInfo;
+  optionsRequest: string | null;
+  modalRequest: NetlistModalRequest | null;
+  helpAvailable: boolean;
+  printerSetupAvailable?: boolean;
+  printAvailable?: boolean;
+  warningsVisible: boolean;
+}
+export type NetlistEditorCommand = { type: "text"; text: string; selection?: NetlistSelection } | { type: "selectAll"; text: string; generation: number } | { type: "find"; source: NetlistSelectionSource; options: NetlistFindOptions } | { type: "findReplacement"; source: NetlistSelectionSource; options: NetlistReplaceOptions } | { type: "replace"; source: NetlistSelectionSource; options: NetlistReplaceOptions; mode: "one" | "all" } | { type: "cut" | "copy" | "paste" | "delete" | "searchAgain"; source: NetlistSelectionSource } | { type: "requestClose" | "cancelQuestion" | "discardQuestion" | "saveAs" | "save" | "new" | "openFile" | "readOpen" | "undo" | "openFind" | "openReplace" | "closeFind" | "beginOptions" | "beginMode" | "beginPrinterSetup" | "beginPrint" | "help" | "toggleWarnings" };
+export type NetlistEditorAction = { type: "open" } | { type: "finishOptions"; session: string; revision: number; request: string } | { type: "finishModal"; session: string; revision: number; generation: number; kind: NetlistModalKind; request: string } | { type: "clipboardStatus"; session: string; revision: number } | { type: "change"; session: string; revision: number; command: NetlistEditorCommand };

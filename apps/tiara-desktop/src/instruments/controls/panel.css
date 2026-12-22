@@ -1,0 +1,45 @@
+.vi-panel {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px; min-width: 0;
+  font: 500 13px/1.35 "Segoe UI", sans-serif; color: #e8eff4; background: #25343f; border: 1px solid #536a79; border-radius: 9px;
+  box-shadow: inset 0 2px #4e6574, 0 2px 6px #0002;
+}
+.vi-panel > header { display: flex; align-items: center; gap: 8px; }
+.vi-panel > header strong { flex: 1; overflow-wrap: anywhere; }
+.vi-panel > header span, .vi-panel label, .vi-panel small { font-size: 12px; color: #bed0da; }
+.vi-panel > header button { font-size: 19px; line-height: 1; padding: 3px 6px; }
+.vi-panel .vi-screen {
+  background: #0c1820; padding: 9px; border-radius: 6px; border: 1px solid #536a79;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px;
+}
+.vi-panel output {
+  grid-column: 1/-1; overflow-wrap: anywhere; font: 600 22px/1.2 Consolas, monospace; color: #ffda64;
+}
+.vi-screen > span { grid-column: 1/-1; font: 14px Consolas, monospace; color: #cce4ed; }
+.vi-panel .vi-key { padding: 5px 8px; font-size: 12px; min-height: 32px; }
+.vi-panel .vi-key[aria-pressed="true"] { color: #96f2cc; background: #132d35; }
+.vi-panel .vi-status { font-size: 12px; }
+.vi-panel [role="alert"] { color: #ffaaa1; }
+.vi-panel :is(button,input,select,summary):focus-visible { outline: 2px solid #94ddff; outline-offset: 2px; }
+
+.vi-panel :is(input, select) {
+  box-sizing: border-box; width: 100%; min-width: 0; height: 32px; padding: 6px; border-radius: 4px;
+  border: 1px solid #536a79; color: #dbf6ff; font: 14px Consolas, monospace; background: #0c1820;
+}
+.vi-panel > header button { color: #d1e4ee; }
+.vi-panel > header span { white-space: nowrap; letter-spacing: .04em; }
+.vi-panel .vi-screen { box-shadow: inset 0 2px 6px #030e17; }
+.vi-leads {
+  display: flex; padding: 8px 0 0; border-top: 1px solid #405662;
+  justify-content: space-evenly; gap: 8px;
+}
+.vi-leads span {
+  display: flex; align-items: center; gap: 7px; color: var(--vi-color);
+  min-width: 0; overflow-wrap: anywhere;
+  font: 600 11px/1.2 "Segoe UI", sans-serif; letter-spacing: .08em;
+}
+.vi-leads span::before {
+  flex-shrink: 0;
+  content: ""; width: 10px; height: 10px; border: 4px solid; border-radius: 50%;
+  box-shadow: 0 1px 3px #0008; background: #071018;
+}
+.vi-leads [data-connected="true"]::before { box-shadow: inset 0 0 0 3px #071018, 0 1px 3px #0008; background: currentColor; }

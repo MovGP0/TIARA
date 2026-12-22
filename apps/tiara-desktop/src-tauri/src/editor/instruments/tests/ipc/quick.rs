@@ -1,0 +1,220 @@
+use super::*;
+use crate::editor::definition;
+use tiara_circuit::schematic_document::WireKind;
+
+fn divider(source: &str, reversed: bool) -> (Workspace, Id, Id) {
+    let mut workspace = Workspace::default();
+    workspace.new_document(false);
+    let sheet = &mut workspace.active_mut().sheet;
+    let mut place = |kind, x, y, value: &str| {
+        sheet.place_pinned_with_value(kind, Point::new(x, y), definition(kind).0, value)
+    };
+    place("V", 10, 20, source);
+    place("R", 30, 17, "1k");
+    place("R", 40, 17, "1k");
+    place("GND", 50, 23, "");
+    let v = place("Voltmeter", 30, 10, "");
+    let a = place("Ammeter", 20, 17, "");
+    let (a1, a2, v1, v2) = if reversed {
+        (23, 17, 33, 27)
+    } else {
+        (17, 23, 27, 33)
+    };
+    for ((x, y), (x2, y2)) in [
+        ((10, 17), (a1, 17)),
+        ((a2, 17), (27, 17)),
+        ((33, 17), (37, 17)),
+        ((43, 17), (50, 23)),
+        ((10, 23), (50, 23)),
+        ((v1, 10), (27, 17)),
+        ((v2, 10), (33, 17)),
+    ] {
+        sheet.draw_wire(Point::new(x, y), Point::new(x2, y2), WireKind::Wire);
+    }
+    (workspace, v, a)
+}
+
+fn channel(kind: &str, id: Id, mode: &str) -> Value {
+    json!({"number":0,"port":{"type":kind,"meter":id,"settings":{"mode":mode}}})
+}
+
+fn add(client: &Client, status: &Value, meter: &Value) -> Result<Value, String> {
+    client.send(&json!({"type":"add","target":target(status),"channels":[meter]}))
+}
+
+fn measure(client: &Client, status: &Value) -> Result<Value, String> {
+    let reply = client.send(&json!({"type":"measure","target":target(status)}))?;
+    assert_eq!(reply["type"], "measurements");
+    Ok(reply["readings"].clone())
+}
+
+fn close_to(actual: &Value, expected: f64) -> Result<(), String> {
+    let n = actual
+        .as_f64()
+        .ok_or_else(|| format!("Missing number {actual}"))?;
+    assert!((n - expected).abs() < 1e-8, "{n} expected {expected}");
+    Ok(())
+}
+
+#[test]
+fn ipc_quick_differential_load_and_series_polarity() -> Result<(), String> {
+    for reversed in [false, true] {
+        let (mut workspace, v, a) = divider("10", reversed);
+        let owner = workspace.active_mut().interactive_owner();
+        let snapshot = serde_json::to_value(workspace.snapshot()).map_err(|why| why.to_string())?;
+        let meters = &snapshot["quickMeters"];
+        assert_eq!(meters[0]["device"], "voltmeter");
+        assert_ne!(meters[0]["positive"], "0");
+        assert_ne!(meters[0]["reference"], "0");
+        assert_eq!(meters[1]["device"], "ammeter");
+        assert!(meters[1]["branch"].is_string());
+        let client = Client::new(workspace, ComponentLibrary::at(None))?;
+        let started = client.start(&owner, &json!({"type":"quick"}))?;
+        let amp = add(&client, &started, &channel("schematicAmmeter", a, "dc"))?;
+        let sign = if reversed { -1.0 } else { 1.0 };
+        close_to(
+            &measure(&client, &amp)?[0]["reading"]["amperes"],
+            sign * 10.0 / 2000.0,
+        )?;
+        let volt = add(&client, &amp, &channel("schematicVoltmeter", v, "dc"))?;
+        let pair = measure(&client, &volt)?;
+        let parallel = (0.001 + tiara_instrument_voltmeter::Mode::Dc.input_ohms().recip()).recip();
+        let i = sign * 10.0 / (1000.0 + parallel);
+        close_to(&pair[0]["reading"]["amperes"], i)?;
+        close_to(&pair[1]["reading"]["volts"], i * parallel)?;
+        assert_eq!(pair[1]["reading"].get("range"), None);
+        let hold = client.send(&json!({"type":"hold","target":target(&volt),"instance":amp["added"],"channel":0,"hold":true}))?;
+        assert_eq!(hold["status"]["devices"][0]["channels"][0]["held"], true);
+        let removed = client
+            .send(&json!({"type":"remove","target":target(&hold),"instance":volt["added"]}))?;
+        let frozen = measure(&client, &removed)?;
+        assert_eq!(frozen[0]["held"], true);
+        close_to(&frozen[0]["reading"]["amperes"], i)?;
+        let release = client.send(&json!({"type":"hold","target":target(&removed),"instance":amp["added"],"channel":0,"hold":false}))?;
+        close_to(
+            &measure(&client, &release)?[0]["reading"]["amperes"],
+            sign * 10.0 / 2000.0,
+        )?;
+        let after =
+            client.edit(|w| serde_json::to_value(w.snapshot()).map_err(|why| why.to_string()))?;
+        assert_eq!(snapshot["wires"], after["wires"]);
+    }
+    Ok(())
+}
+
+#[test]
+fn ipc_quick_dc_offset_and_ac_rms_on_the_same_clock() -> Result<(), String> {
+    for hz in ["50", "1k"] {
+        let (mut workspace, v, a) = divider(&format!("SIN(4 3 {hz})"), false);
+        let owner = workspace.active_mut().interactive_owner();
+        let client = Client::new(workspace, ComponentLibrary::at(None))?;
+        let start = client.start(&owner, &json!({"type":"quick"}))?;
+        let amp = add(&client, &start, &channel("schematicAmmeter", a, "dc"))?;
+        let volt = add(&client, &amp, &channel("schematicVoltmeter", v, "acRms"))?;
+        let pair = measure(&client, &volt)?;
+        let parallel =
+            (0.001 + tiara_instrument_voltmeter::Mode::AcRms.input_ohms().recip()).recip();
+        let rms = 3.0 / std::f64::consts::SQRT_2 / (1000.0 + parallel);
+        close_to(&pair[0]["reading"]["amperes"], 4.0 / (1000.0 + parallel))?;
+        close_to(&pair[1]["reading"]["volts"], rms * parallel)?;
+        let updated = client.send(&json!({"type":"update","target":target(&volt),"instance":amp["added"],"channels":[channel("schematicAmmeter",a,"acRms")]}))?;
+        let pair = measure(&client, &updated)?;
+        close_to(&pair[0]["reading"]["amperes"], rms)?;
+        close_to(&pair[1]["reading"]["volts"], rms * parallel)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn ipc_quick_independent_branches_ignore_legacy_ranges() -> Result<(), String> {
+    for (source, volts) in [("0", 0.0), ("6", 6.0), ("7", 7.0), ("11", 11.0)] {
+        let (mut workspace, v, a) = divider(source, false);
+        let sheet = &mut workspace.active_mut().sheet;
+        let second = sheet.place_pinned("Ammeter", Point::new(20, 30), definition("Ammeter").0);
+        sheet.place_pinned_with_value("R", Point::new(30, 30), definition("R").0, "1");
+        for ((x, y), (x2, y2)) in [
+            ((10, 17), (17, 30)),
+            ((23, 30), (27, 30)),
+            ((33, 30), (50, 23)),
+        ] {
+            sheet.draw_wire(Point::new(x, y), Point::new(x2, y2), WireKind::Wire);
+        }
+        let owner = workspace.active_mut().interactive_owner();
+        let client = Client::new(workspace, ComponentLibrary::at(None))?;
+        let start = client.start(&owner, &json!({"type":"quick"}))?;
+        let first = add(&client, &start, &channel("schematicAmmeter", a, "dc"))?;
+        let mut current = channel("schematicAmmeter", second, "dc");
+        current["port"]["settings"]["range"] = json!("a6");
+        let both = add(&client, &first, &current)?;
+        let pair = measure(&client, &both)?;
+        close_to(&pair[0]["reading"]["amperes"], volts / 2000.0)?;
+        close_to(&pair[1]["reading"]["amperes"], volts)?;
+        let mut voltage = channel("schematicVoltmeter", v, "dc");
+        voltage["port"]["settings"]["range"] = json!("mv600");
+        let all = add(&client, &both, &voltage)?;
+        let readings = measure(&client, &all)?;
+        assert_eq!(readings[1]["reading"].get("range"), None);
+        close_to(&readings[1]["reading"]["amperes"], volts)?;
+        let loaded = (0.001 + tiara_instrument_voltmeter::Mode::Dc.input_ohms().recip()).recip();
+        close_to(
+            &readings[2]["reading"]["volts"],
+            volts * loaded / (1000.0 + loaded),
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn ipc_quick_autorange_keeps_large_and_tiny_signed_si_values() -> Result<(), String> {
+    for (source, volts) in [("1e6", 1e6), ("1e-12", 1e-12)] {
+        let (mut workspace, v, a) = divider(source, true);
+        let owner = workspace.active_mut().interactive_owner();
+        let client = Client::new(workspace, ComponentLibrary::at(None))?;
+        let start = client.start(&owner, &json!({"type":"quick"}))?;
+        let amp = add(&client, &start, &channel("schematicAmmeter", a, "dc"))?;
+        let volt = add(&client, &amp, &channel("schematicVoltmeter", v, "dc"))?;
+        let pair = measure(&client, &volt)?;
+        let parallel = (0.001 + tiara_instrument_voltmeter::Mode::Dc.input_ohms().recip()).recip();
+        let current = -volts / (1000.0 + parallel);
+        for (index, key, expected) in [(0, "amperes", current), (1, "volts", current * parallel)] {
+            let reading = &pair[index]["reading"];
+            assert_eq!(reading.get("range"), None);
+            let actual = reading[key].as_f64().ok_or("Missing SI value")?;
+            assert!(
+                (actual / expected - 1.0).abs() < 1e-9,
+                "{actual} expected {expected}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn ipc_quick_rejects_dangling_voltage_and_parallel_current() -> Result<(), String> {
+    let (mut workspace, v, _) = divider("10", false);
+    let sheet = &mut workspace.active_mut().sheet;
+    let loose = sheet.place_pinned("Voltmeter", Point::new(30, 5), definition("Voltmeter").0);
+    sheet.draw_wire(Point::new(27, 5), Point::new(27, 17), WireKind::Wire);
+    sheet.draw_wire(Point::new(33, 5), Point::new(35, 5), WireKind::Wire);
+    let owner = workspace.active_mut().interactive_owner();
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(&owner, &json!({"type":"quick"}))?;
+    assert!(add(&client, &start, &channel("schematicVoltmeter", loose, "dc")).is_err());
+    assert!(add(&client, &start, &channel("schematicAmmeter", v, "dc")).is_err());
+    assert!(
+        client
+            .send(&json!({"type":"measure","target":target(&start)}))
+            .is_err()
+    );
+
+    let (mut workspace, _, _) = divider("10", false);
+    let sheet = &mut workspace.active_mut().sheet;
+    sheet.place_pinned("Ammeter", Point::new(30, 5), definition("Ammeter").0);
+    sheet.draw_wire(Point::new(27, 5), Point::new(27, 17), WireKind::Wire);
+    sheet.draw_wire(Point::new(33, 5), Point::new(33, 17), WireKind::Wire);
+    let owner = workspace.active_mut().interactive_owner();
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let result = client.start(&owner, &json!({"type":"quick"}));
+    assert!(result.is_err_and(|why| why.contains("parallel")));
+    Ok(())
+}

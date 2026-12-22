@@ -1,0 +1,19 @@
+[package]
+name = "tiara-instrument-ammeter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TIARA quick series DC and AC RMS ammeter"
+
+[dependencies]
+serde.workspace = true
+tiara-simulation.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tiara-circuit.workspace = true
+
+[lints]
+workspace = true

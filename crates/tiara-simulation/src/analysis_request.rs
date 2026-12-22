@@ -1,0 +1,501 @@
+//! Typed run settings shared by desktop adapters. Solvers stay independent of UI.
+
+use crate::dc_sweep::{LogarithmicRange, NestedSweep, Request};
+use crate::spice_netlist::{Analysis, DcSweepRange, TransientInitialState};
+use serde::{Deserialize, Serialize};
+
+/// Independent retained settings for the analysis dialogs.
+/// Keeping one group must not replace another group.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields, default)]
+pub struct AnalysisSettings {
+    pub dc_transfer: DcTransferSettings,
+    pub transient: TransientSettings,
+    pub ac_transfer: AcTransferSettings,
+    pub temperature: TemperatureSettings,
+    pub noise: crate::noise::NoiseSettings,
+}
+
+/// The three Celsius sweep fields in the reference Temperature Analysis dialog.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TemperatureSettings {
+    pub start: String,
+    pub end: String,
+    pub points: String,
+}
+
+impl Default for TemperatureSettings {
+    fn default() -> Self {
+        Self {
+            start: "27".into(),
+            end: "100".into(),
+            points: "10".into(),
+        }
+    }
+}
+
+impl TemperatureSettings {
+    /// Produces the reference `.DC TEMP` directive, with both endpoints included.
+    /// # Errors
+    /// Rejects invalid fields instead of emitting the reference's invalid-input fallback.
+    pub fn request(&self) -> Result<Analysis, String> {
+        let from = number("Start temperature", &self.start)?;
+        let to = number("End temperature", &self.end)?;
+        if to <= from {
+            return Err("End temperature must be greater than Start temperature".into());
+        }
+        let intervals = self
+            .points
+            .trim()
+            .parse::<u32>()
+            .ok()
+            .filter(|count| (2..=100_000).contains(count))
+            .ok_or("Number of points must be an integer between 2 and 100000")?
+            - 1;
+        let step = (to - from) / f64::from(intervals);
+        if !step.is_finite() || step <= 0.0 || from + step <= from {
+            return Err("Temperature increment cannot be represented".into());
+        }
+        Ok(Analysis::DcSweep {
+            source: crate::temperature::SWEPT.into(),
+            from: from.to_string(),
+            to: to.to_string(),
+            step: step.to_string(),
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Spacing {
+    #[default]
+    Linear,
+    Logarithmic,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SweepSettings {
+    pub start: String,
+    pub end: String,
+    pub points: String,
+    pub input: String,
+    pub sweep_type: Spacing,
+}
+
+impl Default for SweepSettings {
+    fn default() -> Self {
+        Self {
+            start: "0".into(),
+            end: "5".into(),
+            points: "100".into(),
+            input: String::new(),
+            sweep_type: Spacing::Linear,
+        }
+    }
+}
+
+fn number(field: &str, text: &str) -> Result<f64, String> {
+    if text.len() > 256 {
+        return Err(format!("{field} is too long"));
+    }
+    crate::expression::evaluate(text)
+        .ok()
+        .filter(|value| value.is_finite())
+        .ok_or_else(|| format!("{field} must be a finite number"))
+}
+
+/// Builds the single test frequency request used by AC nodal analysis.
+///
+/// # Errors
+/// Requires a finite, positive frequency.
+pub fn ac_nodal_request(text: &str) -> Result<Analysis, String> {
+    let frequency = number("Frequency", text)?;
+    if frequency <= 0.0 {
+        return Err("Frequency must be greater than zero".into());
+    }
+    let frequency = frequency.to_string();
+    Ok(Analysis::Ac {
+        sweep: crate::spice_netlist::Sweep::Linear,
+        points: 1,
+        from: frequency.clone(),
+        to: frequency,
+    })
+}
+
+impl SweepSettings {
+    fn fields(&self, name: &str, sources: &[String]) -> Result<(String, f64, f64, usize), String> {
+        let matching: Vec<_> = sources
+            .iter()
+            .filter(|source| source.eq_ignore_ascii_case(self.input.trim()))
+            .collect();
+        if matching.len() != 1 {
+            return Err(format!(
+                "{name} input must name one available voltage or current source"
+            ));
+        }
+        let from = number(&format!("{name} Start value"), &self.start)?;
+        let to = number(&format!("{name} End value"), &self.end)?;
+        if from.partial_cmp(&to) == Some(std::cmp::Ordering::Equal) {
+            return Err(format!(
+                "{name} Start value and End value must be different"
+            ));
+        }
+        let count = self
+            .points
+            .trim()
+            .parse::<usize>()
+            .ok()
+            .filter(|count| (2..=crate::dc_sweep::MAX_CASES).contains(count))
+            .ok_or_else(|| {
+                format!(
+                    "{name} Number of points must be an integer between 2 and {}",
+                    crate::dc_sweep::MAX_CASES
+                )
+            })?;
+        Ok((matching[0].clone(), from, to, count))
+    }
+
+    fn linear(&self, name: &str, sources: &[String]) -> Result<(DcSweepRange, usize), String> {
+        if self.sweep_type != Spacing::Linear {
+            return Err(format!(
+                "{name}: logarithmic DC spacing is not supported yet"
+            ));
+        }
+        let (source, from, to, count) = self.fields(name, sources)?;
+        let intervals =
+            u32::try_from(count - 1).map_err(|_| format!("{name} has too many points"))?;
+        let step = (to - from) / f64::from(intervals);
+        if !step.is_finite() || step.abs() <= 0.0 {
+            return Err(format!("{name} increment cannot be represented"));
+        }
+        Ok((
+            DcSweepRange {
+                source,
+                from: from.to_string(),
+                to: to.to_string(),
+                step: step.to_string(),
+            },
+            count,
+        ))
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DcTransferSettings {
+    pub main: SweepSettings,
+    pub nested: SweepSettings,
+    pub hysteresis: bool,
+    pub fine_dc: bool,
+}
+
+impl DcTransferSettings {
+    /// A complete logical DC request, including nested logarithmic spacing.
+    /// # Errors
+    /// Names invalid fields, source choices, unsupported options and excessive runs.
+    pub fn request(&self, sources: &[String]) -> Result<Request, String> {
+        let (main, main_count) = self.main.linear("Main sweep", sources)?;
+        if self.hysteresis {
+            return Err("Hysteresis DC runs are not supported yet".into());
+        }
+        if self.fine_dc {
+            return Err("Fine DC is not supported yet".into());
+        }
+        let nested = if self.nested.input.is_empty() {
+            None
+        } else {
+            let (nested, count) = if self.nested.sweep_type == Spacing::Linear {
+                let (range, count) = self.nested.linear("Nested sweep", sources)?;
+                (NestedSweep::Linear(range), count)
+            } else {
+                let (source, from, to, count) = self.nested.fields("Nested sweep", sources)?;
+                (
+                    NestedSweep::Logarithmic(LogarithmicRange {
+                        source,
+                        from: from.to_string(),
+                        to: to.to_string(),
+                        points: count,
+                    }),
+                    count,
+                )
+            };
+            if main_count
+                .checked_mul(count)
+                .is_none_or(|cases| cases > crate::dc_sweep::MAX_CASES)
+            {
+                return Err(format!(
+                    "The combined sweep must not exceed {} cases",
+                    crate::dc_sweep::MAX_CASES
+                ));
+            }
+            Some(nested)
+        };
+        let request = Request { main, nested };
+        request.validate()?;
+        Ok(request)
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum StartingPoint {
+    #[default]
+    CalculateOperatingPoint,
+    UseInitialConditions,
+    ZeroInitialValues,
+}
+
+impl StartingPoint {
+    /// Maps the dialog selection to the transient solver's startup state.
+    #[must_use]
+    pub const fn transient_initial_state(self) -> TransientInitialState {
+        match self {
+            Self::CalculateOperatingPoint => TransientInitialState::OperatingPoint,
+            Self::UseInitialConditions => TransientInitialState::Saved,
+            Self::ZeroInitialValues => TransientInitialState::Zero,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TransientSettings {
+    pub start_display: String,
+    pub end_display: String,
+    pub starting_point: StartingPoint,
+    pub draw_excitation: bool,
+    pub use_switch_model: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub integration: Option<tiara_circuit::schematic_file::TransientIntegration>,
+}
+
+impl Default for TransientSettings {
+    fn default() -> Self {
+        Self {
+            start_display: "0".into(),
+            end_display: "1u".into(),
+            starting_point: StartingPoint::default(),
+            draw_excitation: true,
+            use_switch_model: false,
+            integration: None,
+        }
+    }
+}
+
+impl TransientSettings {
+    /// A transient with the reference's thousand intervals across the display window.
+    /// # Errors
+    /// Names invalid times, integration settings, and unsupported switch options.
+    pub fn request(&self) -> Result<Analysis, String> {
+        let start = number("Start display", &self.start_display)?;
+        let stop = number("End display", &self.end_display)?;
+        if start < 0.0 {
+            return Err("Start display must be a finite, non-negative time".into());
+        }
+        if stop < 0.0 {
+            return Err("End display must be a finite, non-negative time".into());
+        }
+        if stop <= start {
+            return Err("End display must be greater than Start display".into());
+        }
+        if self.use_switch_model {
+            return Err("Use switch model is not supported by the simulation adapter".into());
+        }
+        if let Some(integration) = self.integration {
+            integration.validate()?;
+        }
+        Ok(Analysis::TransientConfigured {
+            max_step: None,
+            integration: self.integration,
+            step: ((stop - start) / 1000.0).to_string(),
+            stop: self.end_display.clone(),
+            start: self.start_display.clone(),
+            initial_state: self.starting_point.transient_initial_state(),
+        })
+    }
+}
+
+/// Builds the transient request for a parsed SPICE command.
+///
+/// A zero print step or a rounded count at most two selects accepted-step
+/// output in TINA. The configured step is zero in that mode.
+///
+/// # Errors
+/// Refuses a grid or integration range that exceeds the transient step budget.
+pub fn spice_transient_request(
+    arguments: tiara_circuit::spice_commands::transient::Arguments,
+) -> Result<Analysis, String> {
+    use crate::transient_timing::MAX_TRANSIENT_STEPS;
+
+    let duration = arguments.final_time - arguments.no_print_until;
+    // FUN_014e45d0 stores the rounded count. FUN_01342880 uses the full
+    // display duration divided by that count when it is larger than two.
+    let intervals = if arguments.print_step > 0.0 {
+        (duration / arguments.print_step).round_ties_even()
+    } else {
+        0.0
+    };
+    // The .TRAN handler restores the built-in ceiling when no TMAX was supplied.
+    let ceiling = arguments.step_ceiling.unwrap_or(1e10);
+    let (interval, integration_step) = if intervals > 2.0 {
+        let interval = duration / intervals;
+        (interval, interval.min(ceiling))
+    } else {
+        (0.0, ceiling)
+    };
+    if intervals > f64::from(MAX_TRANSIENT_STEPS)
+        || arguments.final_time / integration_step > f64::from(MAX_TRANSIENT_STEPS)
+    {
+        return Err(
+            "The .tran request exceeds one million integration steps or output intervals.".into(),
+        );
+    }
+    Ok(Analysis::TransientConfigured {
+        step: interval.to_string(),
+        start: arguments.no_print_until.to_string(),
+        stop: arguments.final_time.to_string(),
+        max_step: Some(ceiling.to_string()),
+        initial_state: if arguments.startup_requested {
+            TransientInitialState::Saved
+        } else {
+            TransientInitialState::OperatingPoint
+        },
+        integration: None,
+    })
+}
+
+pub use tiara_circuit::schematic_file::AcDiagram;
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AcTransferSettings {
+    pub start_frequency: String,
+    pub end_frequency: String,
+    pub points: String,
+    pub sweep_type: Spacing,
+    pub diagrams: Vec<AcDiagram>,
+    pub loop_gain_only: bool,
+}
+
+/// A checked native sweep request and the corresponding circuit settings.
+pub struct NativeAcTransferRequest {
+    pub setup: tiara_circuit::schematic_file::AcTransferSetup,
+    pub analysis: Analysis,
+    pub logarithmic_grid: Option<Vec<f64>>,
+}
+
+impl Default for AcTransferSettings {
+    fn default() -> Self {
+        Self {
+            start_frequency: "10".into(),
+            end_frequency: "1meg".into(),
+            points: "100".into(),
+            sweep_type: Spacing::Logarithmic,
+            diagrams: vec![AcDiagram::Bode],
+            loop_gain_only: false,
+        }
+    }
+}
+
+impl AcTransferSettings {
+    /// The reference AC sweep, bounded before the solver allocates frequencies.
+    /// Invalid integer text uses 100, as the reference's integer editor does.
+    /// # Errors
+    /// Names invalid frequencies, excessive runs and unavailable loop-gain mapping.
+    pub fn request(&self) -> Result<Analysis, String> {
+        use crate::spice_netlist::Sweep;
+
+        let (points, from, to) = self.validated_sweep()?;
+        let sweep = match self.sweep_type {
+            Spacing::Linear => Sweep::Linear,
+            Spacing::Logarithmic => Sweep::Decade,
+        };
+        if matches!(sweep, Sweep::Decade) {
+            let samples = ((to / from).log10() * f64::from(points)).round().max(1.0) + 1.0;
+            if !samples.is_finite() || samples > 100_000.0 {
+                return Err("The AC sweep must not exceed 100000 frequency samples".into());
+            }
+        }
+        Ok(self.sweep_request(sweep, points))
+    }
+
+    /// Validates a native sweep and returns its exact logarithmic grid when requested.
+    /// Both endpoints count toward TINA's sample count.
+    /// # Errors
+    /// Names unsupported settings and a grid with indistinguishable frequencies.
+    pub fn native_request(&self) -> Result<NativeAcTransferRequest, String> {
+        use crate::spice_netlist::Sweep;
+
+        let (points, from, to) = self.validated_sweep()?;
+        let setup = tiara_circuit::schematic_file::AcTransferSetup {
+            start: from,
+            stop: to,
+            points: u16::try_from(points)
+                .map_err(|_| "Native AC Transfer Number of points must be at most 65535.")?,
+            logarithmic: self.sweep_type == Spacing::Logarithmic,
+        };
+        setup.validate()?;
+        let frequencies = if self.sweep_type == Spacing::Linear {
+            None
+        } else if points == 1 {
+            Some(vec![from])
+        } else {
+            let start = from.ln();
+            let intervals = points - 1;
+            let step = (to.ln() - start) / f64::from(intervals);
+            let grid: Vec<_> = std::iter::once(from)
+                .chain((1..intervals).map(|index| f64::from(index).mul_add(step, start).exp()))
+                .chain(std::iter::once(to))
+                .collect();
+            if grid
+                .windows(2)
+                .any(|pair| pair[0] >= pair[1] || !pair[1].is_finite())
+            {
+                return Err("The requested AC frequencies cannot be distinguished.".into());
+            }
+            Some(grid)
+        };
+        Ok(NativeAcTransferRequest {
+            setup,
+            analysis: self.sweep_request(Sweep::Linear, points),
+            logarithmic_grid: frequencies,
+        })
+    }
+
+    fn validated_sweep(&self) -> Result<(u32, f64, f64), String> {
+        let from = number("Start frequency", &self.start_frequency)?;
+        let to = number("End frequency", &self.end_frequency)?;
+        if from <= 0.0 {
+            return Err("Start frequency must be greater than zero".into());
+        }
+        if to <= from {
+            return Err("End frequency must be greater than Start frequency".into());
+        }
+        if self.points.len() > 256 {
+            return Err("Number of points is too long".into());
+        }
+        let points = self.points.trim().parse::<u32>().unwrap_or(100);
+        if points == 0 || points > 100_000 {
+            return Err("Number of points must be between 1 and 100000".into());
+        }
+        if self.loop_gain_only {
+            return Err("Show Loop Gain output only needs a loop-gain probe mapping, which is not supported yet".into());
+        }
+        Ok((points, from, to))
+    }
+
+    fn sweep_request(&self, sweep: crate::spice_netlist::Sweep, points: u32) -> Analysis {
+        Analysis::Ac {
+            sweep,
+            points,
+            from: self.start_frequency.clone(),
+            to: self.end_frequency.clone(),
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "analysis_request_tests.rs"]
+mod analysis_request_tests;

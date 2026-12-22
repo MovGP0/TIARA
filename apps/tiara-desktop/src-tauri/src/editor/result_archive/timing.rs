@@ -1,0 +1,171 @@
+//! Computed and reopened timing diagrams share one representation, including
+//! independent, nonuniform transition times and editable display ranges.
+use std::collections::BTreeMap;
+
+use tiara_circuit::pulse_level::PulseLevel;
+use tiara_circuit::schematic_document::Document;
+use tiara_core::diagram_axis::AxisRange;
+use tiara_core::diagram_persistence::tdr::{
+    self, AxisMode, ChartAxisFormatting, ChartFont, ChartPen, CoordinateMode, CurveView,
+    DigitalState, DigitalTransition, NewChartAxis, NewChartCoordinates, NewChartCurve,
+    NewChartPage, NewDigitalChannel, NewDigitalSamples,
+};
+use tiara_core::digital_timing_dialog::{Message, TimingForm};
+use tiara_simulation::digital_solver::timing::{self, TimingResult};
+
+use super::{AnalysisRun, Editor, PreparedResultArchive, project_pages};
+use crate::ComponentLibrary;
+
+pub struct PreparedTiming {
+    owner: PreparedResultArchive,
+    document: Document,
+    classes: BTreeMap<String, String>,
+    end: f64,
+    ideal: bool,
+}
+
+impl Editor {
+    pub(crate) fn digital_timing_form(&self) -> TimingForm {
+        TimingForm::new(self.digital_settings)
+    }
+
+    pub(crate) fn prepare_digital_timing(
+        &mut self,
+        library: &ComponentLibrary,
+        end_time: &str,
+        ideal: bool,
+    ) -> Result<PreparedTiming, String> {
+        let mut form = self.digital_timing_form();
+        form.update(Message::EndTimeChanged(end_time.trim().to_owned()));
+        form.update(Message::IdealComponentsToggled(ideal));
+        form.update(Message::Accept);
+        let error = form.first_error().map(ToString::to_string);
+        if !form.query_close() {
+            return Err(error.unwrap_or_else(|| "Enter a valid end time.".into()));
+        }
+        self.digital_settings = form.committed();
+        let document = self.sheet.document();
+        Ok(PreparedTiming {
+            owner: self.prepare_result_archive(),
+            classes: library.logic_classes(document)?,
+            document: document.clone(),
+            end: self.digital_settings.end_time_seconds,
+            ideal: self.digital_settings.ideal_components,
+        })
+    }
+}
+
+impl PreparedTiming {
+    pub(crate) fn execute(self) -> Result<(PreparedResultArchive, Vec<AnalysisRun>), String> {
+        let result = timing::analyze(
+            &self.document,
+            &|kind| self.classes.get(kind).cloned(),
+            self.end,
+            self.ideal,
+        )?;
+        let bytes = encode(&result).map_err(|error| error.to_string())?;
+        let mut pages = project_pages(None, bytes)?;
+        for page in &mut pages {
+            page.engine = "Built-in digital timing solver";
+            let mode = if self.ideal {
+                "ideal components"
+            } else {
+                "TTL propagation delays"
+            };
+            page.summary = format!("{} signals, {mode}", result.lanes.len());
+        }
+        Ok((self.owner, pages))
+    }
+}
+
+#[allow(clippy::cast_precision_loss)] // Input is bounded to 53 bits by the timing adapter.
+fn seconds(ps: u64) -> f64 {
+    ps as f64 / 1e12
+}
+
+const fn axis(caption: &str, orientation: u8, upper: f64) -> NewChartAxis<'_> {
+    let font = ChartFont {
+        family: b"Arial",
+        color: 0,
+        size_points: 10,
+        style_flags: 0,
+    };
+    NewChartAxis {
+        caption,
+        unit_suffix: if orientation == 0 { b"s)" } else { b"" },
+        orientation,
+        mode: AxisMode::Linear,
+        current_range: AxisRange::new(0.0, upper),
+        saved_range: AxisRange::new(0.0, upper),
+        formatting: ChartAxisFormatting {
+            divisions: 10,
+            number_format: 1,
+            divide_by_factor: 1.0,
+            precision: 3,
+            caption_font: font,
+            number_font: font,
+        },
+    }
+}
+
+fn encode(result: &TimingResult) -> std::io::Result<Vec<u8>> {
+    let traces: Vec<Vec<_>> = result
+        .lanes
+        .iter()
+        .map(|lane| {
+            result.nets[&lane.net]
+                .iter()
+                .map(|edge| DigitalTransition {
+                    time: seconds(edge.at_ps),
+                    state: match edge.level {
+                        PulseLevel::Low => DigitalState::Low,
+                        PulseLevel::High => DigitalState::High,
+                        PulseLevel::DontCare => DigitalState::Indeterminate,
+                        PulseLevel::HighImpedance => DigitalState::HighImpedance,
+                    },
+                })
+                .collect()
+        })
+        .collect();
+    let mut axes = vec![axis("Time (", 0, seconds(result.end_ps))];
+    let mut channels = Vec::new();
+    let mut curves = Vec::new();
+    let mut grids = Vec::new();
+    for (lane, trace) in result.lanes.iter().zip(&traces) {
+        let signal_id = u16::try_from(axes.len())
+            .map_err(|_| std::io::Error::other("Too many digital lanes"))?;
+        let pair = [0, axes.len()];
+        axes.push(axis(&lane.name, 3, 1.0));
+        grids.push(pair);
+        channels.push(NewDigitalChannel {
+            name: &lane.name,
+            signal_id,
+            samples: NewDigitalSamples::Scalar(trace),
+        });
+        curves.push(NewChartCurve {
+            provider_id: 1,
+            signal_id,
+            axes: pair,
+            view: CurveView::Digital,
+            pen: ChartPen {
+                color: 0x00a0_4800,
+                style: 0,
+                width: 1,
+            },
+            member_selector: None,
+        });
+    }
+    let provider = tdr::new_digital_provider(1, &channels)?;
+    let page = NewChartPage {
+        title: b"Digital Timing Analysis",
+        coordinates: vec![NewChartCoordinates {
+            mode: CoordinateMode::DigitalLanes,
+            axes,
+            curves,
+            grids,
+        }],
+        adjust_x: false,
+        adjust_y: false,
+    };
+    tdr::encode_charts(&[provider.as_object()], &[page])
+}

@@ -1,0 +1,506 @@
+//! The main-reference label/value dialog, with a Rust-owned edit session.
+
+use std::path::Path;
+#[cfg(any(feature = "desktop", test))]
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use serde::{Deserialize, Serialize};
+use tiara_circuit::schematic_file::digital::{PulseLevel, PulseSequence};
+use tiara_circuit::schematic_file::{GeneratorSignal, StorageStartup};
+use tiara_formats::numeric_format::{format_display_value, parse_engineering_number};
+use tiara_simulation::digital_solver::timing::picoseconds;
+use tiara_simulation::generator_preview::{self, GeneratorPreview};
+
+use super::{Editor, Part, Snapshot, selected_unlocked_component};
+
+#[cfg(any(feature = "desktop", test))]
+mod pulse_files;
+#[cfg(feature = "desktop")]
+pub use pulse_files::PsgSourceFile;
+
+static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
+
+pub(super) fn validate_component_field(field: &str, text: &str) -> Result<(), String> {
+    if text.len() > 256 || text.contains(['\r', '\n', '\0']) {
+        return Err(format!("Use one component {field} of at most 256 bytes."));
+    }
+    Ok(())
+}
+
+#[derive(Debug, Serialize)]
+pub struct ComponentProperties {
+    pub session: String,
+    pub part: Part,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generator_signal: Option<GeneratorSignal>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub storage_startup: Option<StorageStartup>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub storage_startup_can_disable: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub digital_pulse: Option<PulseDraft>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub digital_pulse_error: Option<&'static str>,
+    /// Only present for native impedance meters. False means an unknown layout.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub impedance_frequency_editable: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PulseRow {
+    pub time: String,
+    pub level: PulseLevel,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PulseDraft {
+    pub rows: Vec<PulseRow>,
+    pub repeat_from: u32,
+}
+
+fn display_pulse(rows: &[(f64, PulseLevel)]) -> Vec<PulseRow> {
+    rows.iter()
+        .map(|&(seconds, level)| {
+            let display = format_display_value(seconds, 9);
+            // Editing another row must not quantize this one through the display.
+            let time = if parse_engineering_number(&display)
+                .is_ok_and(|value| value.to_bits() == seconds.to_bits())
+            {
+                display
+            } else {
+                seconds.to_string()
+            };
+            PulseRow { time, level }
+        })
+        .collect()
+}
+
+fn parse_pulse(rows: &[PulseRow]) -> Result<Vec<(f64, PulseLevel)>, String> {
+    if rows.is_empty() {
+        return Err("The pulse sequence needs an initial level at zero.".into());
+    }
+    let mut previous = None;
+    let mut values = Vec::with_capacity(rows.len());
+    for (index, row) in rows.iter().enumerate() {
+        let number = index + 1;
+        validate_component_field("time", &row.time)
+            .map_err(|why| format!("Row {number}: {why}"))?;
+        let time = parse_engineering_number(&row.time)
+            .map_err(|_| format!("Row {number}: enter a time in seconds, such as 200u."))?;
+        let tick = picoseconds(time).map_err(|why| format!("Row {number}: {why}"))?;
+        if index == 0 && time != 0.0 {
+            return Err("Row 1: the initial level must start at zero.".into());
+        }
+        if previous.is_some_and(|last| last >= tick) && !(index == 1 && time == 0.0) {
+            return Err(format!(
+                "Row {number}: enter a later time, distinct at picosecond precision."
+            ));
+        }
+        values.push((time, row.level));
+        previous = Some(tick);
+    }
+    Ok(values)
+}
+
+#[derive(Debug, Serialize)]
+#[cfg(any(feature = "desktop", test))]
+pub struct PwlSourceFile {
+    pub name: String,
+    pub text: String,
+}
+
+#[cfg(any(feature = "desktop", test))]
+#[derive(Debug, Serialize)]
+pub struct WavSourceFile {
+    pub path: String,
+    pub absolute: bool,
+}
+
+#[derive(Debug)]
+pub(super) struct Session {
+    token: String,
+    part: Part,
+    #[cfg(any(feature = "desktop", test))]
+    waveform_file: Option<PathBuf>,
+}
+
+impl Editor {
+    /// Opens the reference Properties dialog for one selected component.
+    ///
+    /// # Errors
+    /// Refuses missing, locked and multiple selections without changing history.
+    pub fn component_properties(&mut self, id: u32) -> Result<ComponentProperties, String> {
+        let part = selected_unlocked_component(self.sheet.document(), id)?.clone();
+        let token = format!(
+            "properties:{}",
+            NEXT_SESSION.fetch_add(1, Ordering::Relaxed)
+        );
+        self.properties = Some(Session {
+            token: token.clone(),
+            part: part.clone(),
+            #[cfg(any(feature = "desktop", test))]
+            waveform_file: None,
+        });
+        let storage_startup = self
+            .native_file
+            .then(|| part.native_storage_startup())
+            .flatten();
+        Ok(ComponentProperties {
+            session: token,
+            digital_pulse: part
+                .native_pulse_sequence()
+                .filter(|_| self.native_file)
+                .map(|sequence| PulseDraft {
+                    rows: display_pulse(&sequence.rows),
+                    repeat_from: sequence.repeat_from,
+                }),
+            digital_pulse_error: part.native_pulse_error().filter(|_| self.native_file),
+            impedance_frequency_editable: self
+                .sheet
+                .document()
+                .native_component_class(part.id)
+                .filter(|&tag| {
+                    self.native_file && tiara_circuit::schematic_file::is_impedance_meter_tag(tag)
+                })
+                .map(|_| !part.value.is_empty()),
+            generator_signal: self
+                .native_file
+                .then(|| part.native_generator_signal())
+                .flatten(),
+            storage_startup_can_disable: storage_startup
+                .as_ref()
+                .map(|_| part.native_storage_startup_can_disable()),
+            storage_startup,
+            part,
+        })
+    }
+
+    /// Applies label and value together, using the native writer's checks.
+    ///
+    /// # Errors
+    /// Keeps the document and session unchanged on stale state or invalid input.
+    pub fn apply_component_properties(
+        &mut self,
+        session: &str,
+        label: String,
+        value: String,
+    ) -> Result<Snapshot, String> {
+        self.apply_component_properties_with_signal(session, label, value, None)
+    }
+
+    /// Applies a component edit including the optional native generator signal.
+    ///
+    /// # Errors
+    /// Keeps the session open and the document intact when any field is invalid.
+    pub fn apply_component_properties_with_signal(
+        &mut self,
+        session: &str,
+        label: String,
+        value: String,
+        generator_signal: Option<&GeneratorSignal>,
+    ) -> Result<Snapshot, String> {
+        self.apply_component_properties_with_parameters(
+            session,
+            label,
+            value,
+            generator_signal,
+            None,
+        )
+    }
+
+    /// Applies changes to Properties, including an optional native startup field.
+    ///
+    /// # Errors
+    /// Keeps the session open and the document intact when any field is invalid.
+    pub fn apply_component_properties_with_parameters(
+        &mut self,
+        session: &str,
+        label: String,
+        value: String,
+        generator_signal: Option<&GeneratorSignal>,
+        storage_startup: Option<&StorageStartup>,
+    ) -> Result<Snapshot, String> {
+        let current = self.current_properties_part(session)?;
+        for (field, text) in [("label", &label), ("value", &value)] {
+            validate_component_field(field, text)?;
+        }
+        if generator_signal.is_some() && !self.native_file {
+            return Err("Edit native generator signals in a .TSC circuit.".into());
+        }
+        if storage_startup.is_some() && !self.native_file {
+            return Err("Edit native startup values in a .TSC circuit.".into());
+        }
+        let mut candidate = self.sheet.clone();
+        let directory = self.path.as_deref().and_then(Path::parent);
+        if !candidate.set_properties_with_parameters_in(
+            current.id,
+            label,
+            value,
+            generator_signal,
+            storage_startup,
+            directory,
+        )? {
+            return Err("The component properties cannot be changed.".into());
+        }
+        let accepted = self.accept_sheet(candidate, false)?;
+        self.properties = None;
+        Ok(accepted)
+    }
+
+    /// Accept an edited digital stimulus and caption as one undoable change.
+    ///
+    /// # Errors
+    /// Keeps the session open on a stale selection, invalid time or unsupported record.
+    pub fn apply_pulse_properties(
+        &mut self,
+        session: &str,
+        label: String,
+        value: &str,
+        draft: &PulseDraft,
+    ) -> Result<Snapshot, String> {
+        let part = self.current_properties_part(session)?;
+        selected_unlocked_component(self.sheet.document(), part.id.number())?;
+        if !self.native_file || part.native_pulse().is_none() || value != part.value {
+            return Err("Select an editable native digital pulse generator.".into());
+        }
+        validate_component_field("label", &label)?;
+        let rows = parse_pulse(&draft.rows)?;
+        let mut candidate = self.sheet.clone();
+        candidate.set_pulse_sequence(
+            part.id,
+            label,
+            PulseSequence {
+                rows,
+                repeat_from: draft.repeat_from,
+            },
+        )?;
+        let accepted = self.accept_sheet(candidate, false)?;
+        self.properties = None;
+        Ok(accepted)
+    }
+
+    /// Samples a draft signal without applying any Properties changes.
+    ///
+    /// # Errors
+    /// Rejects stale sessions, invalid fields or signals unavailable in this circuit.
+    pub fn preview_component_signal(
+        &self,
+        session: &str,
+        bias: &str,
+        signal: &GeneratorSignal,
+    ) -> Result<GeneratorPreview, String> {
+        let part = self.current_properties_part(session)?;
+        if !self.native_file {
+            return Err("Edit native generator signals in a .TSC circuit.".into());
+        }
+        let directory = self.path.as_deref().and_then(Path::parent);
+        generator_preview::preview_in(self.sheet.document(), part.id, bias, signal, directory)
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn wav_source_directory(&self, session: &str) -> Result<Option<&Path>, String> {
+        let part = self.current_properties_part(session)?;
+        if !self.native_file || part.native_generator_signal().is_none() {
+            return Err("Select an editable native generator to open a WAV file.".into());
+        }
+        Ok(self.path.as_deref().and_then(Path::parent))
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn read_wav_audio(
+        &self,
+        session: &str,
+        path: &str,
+        absolute: bool,
+    ) -> Result<Vec<u8>, String> {
+        let part = self.current_properties_part(session)?;
+        if !self.native_file {
+            return Err("Play native WAV sources in a .TSC circuit.".into());
+        }
+        let directory = self.path.as_deref().and_then(Path::parent);
+        part.native_generator_wav_audio(path, absolute, directory)
+            .map_err(|why| format!("{}: {why}", part.label))
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn load_wav_file(
+        &self,
+        session: &str,
+        path: &Path,
+        absolute: bool,
+    ) -> Result<WavSourceFile, String> {
+        let directory = self.wav_source_directory(session)?;
+        let bytes = std::fs::read(path)
+            .map_err(|why| format!("Cannot open WAV file {}: {why}", path.display()))?;
+        tiara_formats::wav_audio::PcmWave::read(&bytes)
+            .map_err(|why| format!("Cannot open WAV file {}: {why}", path.display()))?;
+        let full = std::path::absolute(path).map_err(|why| why.to_string())?;
+        let relative = if absolute {
+            None
+        } else {
+            directory
+                .and_then(|directory| std::path::absolute(directory).ok())
+                .and_then(|directory| relative_wav_path(&directory, &full))
+        };
+        Ok(WavSourceFile {
+            absolute: relative.is_none(),
+            path: wav_path_text(relative.unwrap_or(full))?,
+        })
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn convert_wav_path(
+        &self,
+        session: &str,
+        path: &str,
+        absolute: bool,
+    ) -> Result<String, String> {
+        let directory = self.wav_source_directory(session)?;
+        let path = Path::new(path);
+        let directory = directory.ok_or("A relative WAV path needs the circuit directory.")?;
+        let directory = std::path::absolute(directory).map_err(|why| why.to_string())?;
+        if absolute {
+            return wav_path_text(
+                std::path::absolute(directory.join(path)).map_err(|why| why.to_string())?,
+            );
+        }
+        let full = std::path::absolute(path).map_err(|why| why.to_string())?;
+        let relative = relative_wav_path(&directory, &full).ok_or(
+            "The WAV file and the circuit must be on the same drive to use a relative path.",
+        )?;
+        wav_path_text(relative)
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn pwl_file_paths(
+        &self,
+        session: &str,
+    ) -> Result<(Option<PathBuf>, Option<PathBuf>), String> {
+        let part = self.current_properties_part(session)?;
+        if !self.native_file || part.native_generator_signal().is_none() {
+            return Err("Select an editable native generator to open a PWL file.".into());
+        }
+        Ok(self.waveform_paths())
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    fn waveform_paths(&self) -> (Option<PathBuf>, Option<PathBuf>) {
+        let file = self
+            .properties
+            .as_ref()
+            .and_then(|pending| pending.waveform_file.clone());
+        let directory = file
+            .as_deref()
+            .or(self.path.as_deref())
+            .and_then(Path::parent)
+            .map(Path::to_path_buf);
+        (file, directory)
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn load_pwl_file(
+        &mut self,
+        session: &str,
+        path: &Path,
+    ) -> Result<PwlSourceFile, String> {
+        self.pwl_file_paths(session)?;
+        let bytes = std::fs::read(path)
+            .map_err(|why| format!("Cannot open PWL file {}: {why}", path.display()))?;
+        let name = self.remember_waveform_file(path.to_path_buf());
+        let text = tiara_circuit::schematic_file::decode_pwl_text(&bytes).into_owned();
+        Ok(PwlSourceFile { name, text })
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    pub(crate) fn save_pwl_file(
+        &mut self,
+        session: &str,
+        path: &Path,
+        text: &str,
+        repeat_entire: bool,
+    ) -> Result<String, String> {
+        self.pwl_file_paths(session)?;
+        let path = if path.extension().is_none() {
+            path.with_extension("pwl")
+        } else if super::has_extension(path, "pwl") {
+            path.to_path_buf()
+        } else {
+            return Err("Choose a .pwl waveform filename.".into());
+        };
+        let bytes = tiara_circuit::schematic_file::encode_pwl_text(text, repeat_entire)?;
+        tiara_formats::atomic_file::write(&path, &bytes)
+            .map_err(|why| format!("Cannot save PWL file {}: {why}", path.display()))?;
+        Ok(self.remember_waveform_file(path))
+    }
+
+    #[cfg(any(feature = "desktop", test))]
+    fn remember_waveform_file(&mut self, path: PathBuf) -> String {
+        let name = path
+            .file_name()
+            .unwrap_or(path.as_os_str())
+            .to_string_lossy()
+            .into_owned();
+        if let Some(pending) = &mut self.properties {
+            pending.waveform_file = Some(path);
+        }
+        name
+    }
+
+    fn current_properties_part(&self, session: &str) -> Result<&Part, String> {
+        let pending = self
+            .properties
+            .as_ref()
+            .filter(|pending| pending.token == session)
+            .ok_or("This Properties session is no longer active.")?;
+        self.sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|part| *part == &pending.part)
+            .filter(|part| !part.locked)
+            .ok_or_else(|| {
+                "The component changed while Properties was open. Close and reopen Properties."
+                    .into()
+            })
+    }
+
+    /// Cancels this session only. A late cancellation cannot close a newer one.
+    pub fn cancel_component_properties(&mut self, session: &str) {
+        if self
+            .properties
+            .as_ref()
+            .is_some_and(|pending| pending.token == session)
+        {
+            self.properties = None;
+        }
+    }
+}
+
+#[cfg(any(feature = "desktop", test))]
+fn wav_path_text(path: PathBuf) -> Result<String, String> {
+    path.into_os_string()
+        .into_string()
+        .map_err(|_| "The WAV path contains invalid text.".into())
+}
+
+#[cfg(any(feature = "desktop", test))]
+fn relative_wav_path(directory: &Path, file: &Path) -> Option<PathBuf> {
+    use std::path::Component;
+
+    let shared = directory
+        .components()
+        .zip(file.components())
+        .take_while(|(a, b)| a == b)
+        .count();
+    let mut result = PathBuf::new();
+    for component in directory.components().skip(shared) {
+        match component {
+            Component::Normal(_) => result.push(".."),
+            _ => return None,
+        }
+    }
+    result.extend(file.components().skip(shared));
+    result.is_relative().then_some(result)
+}

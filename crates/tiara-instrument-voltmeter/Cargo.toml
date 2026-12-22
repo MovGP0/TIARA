@@ -1,0 +1,19 @@
+[package]
+name = "tiara-instrument-voltmeter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TIARA quick differential DC and AC RMS voltmeter"
+
+[dependencies]
+serde.workspace = true
+tiara-simulation.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tiara-circuit.workspace = true
+
+[lints]
+workspace = true

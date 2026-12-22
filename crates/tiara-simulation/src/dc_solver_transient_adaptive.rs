@@ -1,0 +1,137 @@
+use crate::run_results::MAX_TABLE_CELLS;
+use crate::simulator::Table;
+use crate::spice_netlist::TransientInitialState;
+
+use super::{
+    Circuit, Error, TransientRule, transient_boundary, transient_columns, transient_row,
+    transient_start, transient_step,
+};
+
+const ABSOLUTE_TOLERANCE: f64 = 1e-9;
+
+pub(super) fn run(
+    circuit: &Circuit,
+    initial_state: TransientInitialState,
+    rule: TransientRule,
+    start: f64,
+    stop: f64,
+    max_step: f64,
+) -> Result<Table, Error> {
+    let (mut history, initial) = transient_start(circuit, initial_state, rule)?;
+    let mut output = Table {
+        columns: transient_columns(&circuit.parts),
+        rows: Vec::new(),
+    };
+    if start == 0.0 {
+        output
+            .rows
+            .push(transient_row(&output.columns, &initial, 0.0)?);
+    }
+
+    let mut at = 0.0;
+    let mut steps = 0;
+    let mut trial_interval = max_step.min((stop / 128.0).max(f64::from_bits(1)));
+    loop {
+        if at >= stop {
+            return Ok(output);
+        }
+        let drive_limit = circuit
+            .drives
+            .iter()
+            .map(|(_, wave)| wave.adaptive_step_limit(at))
+            .fold(max_step, f64::min);
+        let bound = (at + trial_interval.min(drive_limit)).min(stop);
+        let (next, _) = transient_boundary(circuit, at, bound, 0.0);
+        if next <= at {
+            return Err(Error::DoesNotSettle);
+        }
+        let middle = at.midpoint(next);
+        let elapsed = next - at;
+        if middle <= at || middle >= next {
+            let table = transient_step(circuit, &mut history, at, next, None, &mut steps)?;
+            emit(&mut output, &table, next, start)?;
+            at = next;
+            continue;
+        }
+
+        // Estimate local error by comparing one step against two half steps
+        // from the same history. Only accepted half steps advance the state.
+        let mut coarse_history = history.clone();
+        let mut fine_history = history.clone();
+        let attempt = (|| {
+            let coarse = transient_step(circuit, &mut coarse_history, at, next, None, &mut steps)?;
+            let first = transient_step(circuit, &mut fine_history, at, middle, None, &mut steps)?;
+            let last = transient_step(circuit, &mut fine_history, middle, next, None, &mut steps)?;
+            Ok((
+                first,
+                transient_row(&output.columns, &coarse, next)?,
+                transient_row(&output.columns, &last, next)?,
+            ))
+        })();
+        let (first, coarse_row, fine_row) = match attempt {
+            Err(Error::DoesNotSettle) => {
+                trial_interval = elapsed * 0.5;
+                continue;
+            }
+            other => other?,
+        };
+        let error = coarse_row[1..]
+            .iter()
+            .zip(&fine_row[1..])
+            .map(|(&coarse, &fine)| normalized_error(coarse, fine))
+            .chain(fine_history.held.iter().map(|(&part, fine)| {
+                let coarse = coarse_history.at(part).value;
+                let initial = history.at(part).value;
+                storage_error(initial, coarse, fine.value)
+            }))
+            .fold(0.0_f64, f64::max);
+        if error > 1.0 {
+            trial_interval = elapsed * 0.5;
+            continue;
+        }
+        emit(&mut output, &first, middle, start)?;
+        if next >= start {
+            append(&mut output, fine_row)?;
+        }
+        history = fine_history;
+        at = next;
+        trial_interval = if error < 0.25 {
+            (2.0 * trial_interval).min(max_step)
+        } else {
+            elapsed
+        };
+    }
+}
+
+fn normalized_error(coarse: f64, fine: f64) -> f64 {
+    let tolerance = coarse
+        .abs()
+        .max(fine.abs())
+        .mul_add(1e-5, ABSOLUTE_TOLERANCE);
+    (coarse - fine).abs() / tolerance
+}
+
+fn storage_error(initial: f64, coarse: f64, fine: f64) -> f64 {
+    // Both trials can settle to the same value after stepping over a fast
+    // transition. Limit the storage change even when their estimates agree.
+    let scale = initial.abs().max(fine.abs()).max(ABSOLUTE_TOLERANCE);
+    let change = (fine - initial).abs() / (0.875 * scale);
+    normalized_error(coarse, fine).max(change)
+}
+
+fn emit(output: &mut Table, table: &Table, at: f64, start: f64) -> Result<(), Error> {
+    if at >= start {
+        append(output, transient_row(&output.columns, table, at)?)?;
+    }
+    Ok(())
+}
+
+fn append(output: &mut Table, row: Vec<f64>) -> Result<(), Error> {
+    if output.rows.len() >= MAX_TABLE_CELLS / output.columns.len() {
+        return Err(Error::Beyond(
+            "a transient that exceeds the result table size limit".into(),
+        ));
+    }
+    output.rows.push(row);
+    Ok(())
+}

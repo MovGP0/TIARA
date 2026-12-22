@@ -1,0 +1,326 @@
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+use tiara_circuit::page_setup::{Orientation, PageSetup, Paper};
+use tiara_core::editor_settings::{AcBaseFunction, EditorSettings};
+
+pub struct EditorPreferences {
+    settings: EditorSettings,
+    path: PathBuf,
+}
+
+/// The values accepted together by schematic Editor Options.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct SchematicEditorOptions {
+    pub ac_base_function: AcBaseFunction,
+    pub renumber_on_paste: bool,
+}
+
+/// Analysis menu preferences retained by the reference editor.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum AnalysisSwitch {
+    Faults,
+    Stress,
+    PowerDissipation,
+    McuDebugger,
+    HdlDebugger,
+    FastAnalytic,
+}
+
+impl AnalysisSwitch {
+    const fn command(self) -> &'static str {
+        match self {
+            Self::Faults => "ErrorInsertion1",
+            Self::Stress => "StressReportEnabled",
+            Self::PowerDissipation => "PowerDissipationCalculation",
+            Self::McuDebugger => "EnableMCUCodedebugger",
+            Self::HdlDebugger => "EnableHDLDebugger",
+            Self::FastAnalytic => "mnFastAnalyticSimulation",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PaperChoice {
+    pub paper: Paper,
+    pub width_mm: f32,
+    pub height_mm: f32,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PageInfo {
+    pub setup: PageSetup,
+    pub papers: Vec<PaperChoice>,
+    pub orientations: [Orientation; 2],
+    pub width_mm: f32,
+    pub height_mm: f32,
+    pub width_units: f32,
+    pub height_units: f32,
+    pub printable_width_mm: f32,
+    pub printable_height_mm: f32,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum MarginEdge {
+    Left,
+    Top,
+    Right,
+    Bottom,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
+pub enum PageChange {
+    Paper { value: Paper },
+    Orientation { value: Orientation },
+    Margin { edge: MarginEdge, value: String },
+}
+
+impl EditorPreferences {
+    #[must_use]
+    pub const fn ac_base_function(&self) -> AcBaseFunction {
+        self.settings.ac_base_function
+    }
+
+    /// Saves the base function chosen in Editor Options.
+    ///
+    /// # Errors
+    /// A failed save keeps the previously accepted settings active.
+    pub fn set_ac_base_function(&mut self, value: AcBaseFunction) -> Result<(), String> {
+        self.set_schematic_options(SchematicEditorOptions {
+            ac_base_function: value,
+            ..self.schematic_options()
+        })
+    }
+
+    #[must_use]
+    pub const fn schematic_options(&self) -> SchematicEditorOptions {
+        SchematicEditorOptions {
+            ac_base_function: self.settings.ac_base_function,
+            renumber_on_paste: self.settings.renumber_on_paste,
+        }
+    }
+
+    /// Saves the accepted Editor Options together.
+    ///
+    /// # Errors
+    /// A failed save keeps the previously accepted settings active.
+    pub fn set_schematic_options(&mut self, options: SchematicEditorOptions) -> Result<(), String> {
+        if self.schematic_options() == options {
+            return Ok(());
+        }
+        let settings = EditorSettings {
+            ac_base_function: options.ac_base_function,
+            renumber_on_paste: options.renumber_on_paste,
+            ..self.settings.clone()
+        };
+        settings
+            .write(&self.path)
+            .map_err(|why| format!("Could not save Editor Options: {why}"))?;
+        self.settings = settings;
+        Ok(())
+    }
+
+    #[must_use]
+    pub const fn netlist_warnings_visible(&self) -> bool {
+        self.settings.netlist_warnings_visible
+    }
+
+    /// Retains the live display choice even when best-effort storage fails.
+    pub fn set_netlist_warnings_visible(&mut self, visible: bool) {
+        self.settings.netlist_warnings_visible = visible;
+        let _ = self.settings.write(&self.path);
+    }
+
+    #[must_use]
+    pub const fn analysis_switch(&self, switch: AnalysisSwitch) -> bool {
+        match switch {
+            AnalysisSwitch::Faults => self.settings.faults_enabled,
+            AnalysisSwitch::Stress => self.settings.stress_analysis,
+            AnalysisSwitch::PowerDissipation => self.settings.power_dissipation,
+            AnalysisSwitch::McuDebugger => self.settings.mcu_debugger,
+            AnalysisSwitch::HdlDebugger => self.settings.hdl_debugger,
+            AnalysisSwitch::FastAnalytic => self.settings.fast_analytic,
+        }
+    }
+
+    /// Toggles the live preference, retaining it if best-effort storage fails.
+    pub fn toggle_analysis_switch(&mut self, switch: AnalysisSwitch) -> bool {
+        self.settings.apply(switch.command());
+        let _ = self.settings.write(&self.path);
+        self.analysis_switch(switch)
+    }
+
+    #[must_use]
+    pub fn pcb_library(&self) -> &str {
+        &self.settings.pcb_library
+    }
+
+    /// Selects a known PCB library without toggling or replacing other settings.
+    /// # Errors
+    /// Rejects commands outside the reference PCB library table.
+    pub fn select_pcb_library(&mut self, command: &str) -> Result<String, String> {
+        if !tiara_core::editor_settings::PCB_LIBRARIES
+            .iter()
+            .any(|(known, _)| *known == command)
+        {
+            return Err("Unknown PCB library command.".into());
+        }
+        self.settings.apply(command);
+        let _ = self.settings.write(&self.path);
+        Ok(self.settings.pcb_library.clone())
+    }
+
+    #[must_use]
+    pub const fn wire_ids(&self) -> bool {
+        self.settings.wire_ids
+    }
+
+    pub fn toggle_wire_ids(&mut self) -> bool {
+        self.settings.apply("mnShowWireIDs");
+        let _ = self.settings.write(&self.path);
+        self.wire_ids()
+    }
+
+    #[must_use]
+    pub fn language(&self) -> &str {
+        &self.settings.language
+    }
+
+    /// Selects a known language and retains the live value if storage fails.
+    /// # Errors
+    /// Rejects commands that are not language selections.
+    pub fn select_language(&mut self, command: &str) -> Result<String, String> {
+        if !tiara_core::editor_settings::LANGUAGES
+            .iter()
+            .any(|(known, _)| *known == command)
+        {
+            return Err("Unknown language command.".into());
+        }
+        self.settings.apply(command);
+        let _ = self.settings.write(&self.path);
+        Ok(self.settings.language.clone())
+    }
+
+    #[must_use]
+    pub const fn page_layout(&self) -> bool {
+        self.settings.page_layout
+    }
+
+    /// Selects the reference radio value; repeated selection does not toggle it.
+    pub fn select_normal_view(&mut self) -> bool {
+        self.settings.apply("mnNormalView");
+        let _ = self.settings.write(&self.path);
+        self.page_layout()
+    }
+
+    pub fn select_page_layout_view(&mut self) -> bool {
+        self.settings.apply("mnPageLayoutView");
+        let _ = self.settings.write(&self.path);
+        self.page_layout()
+    }
+
+    #[must_use]
+    pub const fn extended_spice_export(&self) -> bool {
+        self.settings.extended_spice_export
+    }
+
+    #[must_use]
+    pub const fn auto_wire(&self) -> bool {
+        self.settings.auto_wire
+    }
+
+    pub fn toggle_auto_wire(&mut self) -> bool {
+        self.settings.apply("mnAutoReWire");
+        let _ = self.settings.write(&self.path);
+        self.auto_wire()
+    }
+
+    #[must_use]
+    pub fn read(path: &Path) -> Self {
+        let mut settings = EditorSettings::read(path);
+        // Malformed persisted margins must not enter camera or SVG arithmetic.
+        for margin in [
+            &mut settings.page.margins.left,
+            &mut settings.page.margins.top,
+            &mut settings.page.margins.right,
+            &mut settings.page.margins.bottom,
+        ] {
+            *margin = if margin.is_finite() {
+                margin.max(0.0)
+            } else {
+                10.0
+            };
+        }
+        Self {
+            settings,
+            path: path.to_path_buf(),
+        }
+    }
+
+    #[must_use]
+    pub fn page(&self) -> PageInfo {
+        let setup = self.settings.page;
+        let (width_mm, height_mm) = setup.size();
+        let (width_units, height_units) = setup.size_in_units();
+        let (_, _, printable_width_mm, printable_height_mm) = setup.printable();
+        PageInfo {
+            setup,
+            papers: Paper::ALL
+                .into_iter()
+                .map(|paper| {
+                    let (width_mm, height_mm) = paper.size();
+                    PaperChoice {
+                        paper,
+                        width_mm,
+                        height_mm,
+                    }
+                })
+                .collect(),
+            orientations: Orientation::ALL,
+            width_mm,
+            height_mm,
+            width_units,
+            height_units,
+            printable_width_mm,
+            printable_height_mm,
+        }
+    }
+
+    /// Applies a page control immediately, as in the reference Page Setup panel.
+    /// Storage is best-effort and never changes the circuit's saved checkpoint.
+    /// # Errors
+    /// Invalid or nonfinite margin input leaves all settings unchanged.
+    pub fn change_page(&mut self, change: PageChange) -> Result<PageInfo, String> {
+        match change {
+            PageChange::Paper { value } => self.settings.page.paper = value,
+            PageChange::Orientation { value } => self.settings.page.orientation = value,
+            PageChange::Margin { edge, value } => {
+                let margin = value
+                    .trim()
+                    .parse::<f32>()
+                    .ok()
+                    .filter(|value| value.is_finite())
+                    .ok_or("Enter a finite margin in millimetres.")?
+                    .max(0.0);
+                match edge {
+                    MarginEdge::Left => self.settings.page.margins.left = margin,
+                    MarginEdge::Top => self.settings.page.margins.top = margin,
+                    MarginEdge::Right => self.settings.page.margins.right = margin,
+                    MarginEdge::Bottom => self.settings.page.margins.bottom = margin,
+                }
+            }
+        }
+        let _ = self.settings.write(&self.path);
+        Ok(self.page())
+    }
+}
+
+#[cfg(test)]
+#[path = "editor_preferences_tests.rs"]
+mod tests;

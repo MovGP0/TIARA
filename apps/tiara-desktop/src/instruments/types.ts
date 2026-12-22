@@ -1,0 +1,108 @@
+import type { LcrControl, LcrPanel } from "./lcrTypes";
+import type { Controls, ImpedanceSettings, LcrProfile } from "./preferenceTypes";
+
+export interface QuickMeter {
+  id: number;
+  device: "voltmeter" | "ammeter";
+  positive: string | null;
+  reference: string | null;
+  branch: string | null;
+  error: string | null;
+}
+
+export type MeterReading =
+  | { type: "open" | "waiting" }
+  | { type: "value"; volts: number }
+  | { type: "value"; amperes: number };
+
+export interface SchematicMeter {
+  id: number;
+  supportsDc: boolean;
+  connected: boolean;
+  settings: ImpedanceSettings | null;
+}
+
+export type Mode =
+  | { type: "dc" | "transient" | "impedance" | "quick" }
+  | { type: "digital"; endSeconds: number; ideal: boolean };
+
+export type Terminal =
+  | { type: "wire"; value: number }
+  | { type: "pin"; value: { part: number; name: string } }
+  | { type: "ground" };
+
+export type Port =
+  | { type: "voltage"; leads: [Terminal, Terminal] }
+  | { type: "current"; meter: number }
+  | { type: "schematicVoltmeter"; meter: number; settings: Controls["voltmeter"] }
+  | { type: "schematicAmmeter"; meter: number; settings: Controls["ammeter"] }
+  | { type: "schematicLcr"; meter: number; profile: LcrProfile }
+  | { type: "schematicImpedance"; meter: number; settings: ImpedanceSettings | null }
+  | { type: "drive"; leads: [Terminal, Terminal]; element: { unit: "V" | "A" | "Ohm"; value: number } }
+  | { type: "logic"; terminal: Terminal }
+  | { type: "impedance"; leads: [Terminal | null, Terminal | null]; frequencyHz: number | null };
+
+export interface Channel { number: number; port: Port }
+export interface Target { session: string; revision: string }
+export interface Device {
+  instance: string;
+  channels: { number: number; kind: Port["type"]; lcr?: LcrPanel; held?: boolean; units: string[]; frequencyHz: number | null }[];
+}
+
+export interface Status {
+  owner: string;
+  revision: string;
+  session: string | null;
+  mode: Mode | null;
+  ready: boolean;
+  lastPs: number | null;
+  devices: Device[];
+  maxFrames: number;
+  maxReadings: number;
+  ports: Port["type"][];
+}
+
+export type Reading = { instance: string; channel: number } & (
+  | { type: "voltage"; volts: number }
+  | { type: "current"; amperes: number }
+  | { type: "voltmeter" | "ammeter"; held: boolean; reading: MeterReading }
+  | { type: "drive"; volts: number; amperes: number }
+  | { type: "logic"; level: "low" | "high" | "dontCare" | "highImpedance" }
+  | { type: "lcr"; panel: LcrPanel }
+  | { type: "open" | "short" }
+  | { type: "finite"; impedance: Quantity; admittance: Quantity }
+);
+interface Quantity { real: number; imaginary: number; magnitude: number; phase: number }
+export interface Frame { atPs: number; readings: Reading[] }
+
+export type Action =
+  | { type: "status"; owner: string }
+  | { type: "start"; owner: string; revision: string; mode: Mode }
+  | { type: "stop" | "measure"; target: Target }
+  | { type: "add"; target: Target; channels: Channel[] }
+  | { type: "update"; target: Target; instance: string; channels: Channel[] }
+  | { type: "lcr"; target: Target; instance: string; channel: number; control: LcrControl }
+  | { type: "hold"; target: Target; instance: string; channel: number; hold: boolean }
+  | { type: "remove"; target: Target; instance: string }
+  | { type: "read"; target: Target; ticks: number[] };
+
+export type Reply =
+  | { type: "status"; status: Status; added: string | null }
+  | { type: "frames"; target: Target; frames: Frame[] }
+  | { type: "measurements"; target: Target; readings: Reading[] };
+
+export type InstrumentPort = (action: Action) => Promise<Reply>;
+
+export interface Settings {
+  mode: Mode;
+  channels: Channel[];
+  paused?: boolean;
+  /** Requested maximum spacing between waveform samples. */
+  stepPs: number;
+  frames: number;
+}
+
+export type View =
+  | { state: "connecting" | "disconnected" | "paused" | "ended" }
+  | { state: "error"; message: string }
+  | { state: "live"; device: Device; frames: Frame[]; measurements: Reading[]; ended: boolean };

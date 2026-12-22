@@ -1,0 +1,674 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use tiara_circuit::ddb_device::Facing;
+use tiara_circuit::logic_gate::{self, Gate, Logic};
+use tiara_circuit::schematic_document::{Document, Id, Part};
+use tiara_circuit::schematic_file::digital::{self, Device, GateModel};
+
+use super::{Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_drivers};
+
+#[derive(Debug)]
+pub struct Lane {
+    pub name: String,
+    pub net: u32,
+}
+
+#[derive(Debug)]
+pub struct TimingResult {
+    pub end_ps: u64,
+    pub nets: Waveforms,
+    pub lanes: Vec<Lane>,
+    /// External pulse drivers that may be changed during stepping.
+    pub inputs: BTreeMap<u32, String>,
+    /// First undisplayed event time, only present in step-by-step mode.
+    pub next_ps: Option<u64>,
+}
+
+pub const LAST_TICK: u64 = (1 << 53) - 1;
+
+/// Convert a time in seconds to the nearest digital simulation tick.
+///
+/// # Errors
+/// Rejects negative or nonfinite times and ticks beyond exact diagram precision.
+pub fn picoseconds(seconds: f64) -> Result<u64, String> {
+    let ticks = (seconds * 1e12).round();
+    // Bound the conversion to the exact integer range of binary64 so that
+    // adjacent ticks remain distinguishable on export to the diagram.
+    if !(0.0..=9_007_199_254_740_991.0).contains(&ticks) || seconds < 0.0 {
+        return Err("Time exceeds the digital simulator's picosecond range".into());
+    }
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    Ok(ticks as u64)
+}
+
+// The two General propagation fields in clcf.cat correspond to UGATE
+// TPLHTY and TPHLTY in examples/Spice/HALF_ADD.CIR and 74190.CIR.
+// These are the saved digital model defaults, including the fixed 4082
+// delay in 74190.CIR. There is no analog supply input to these gates.
+const fn model(kind: GateModel) -> (Gate, Delay) {
+    let (logic, inputs, rise_ps, fall_ps) = match kind {
+        GateModel::Sn7400 => (Logic::Nand, 2, 22_000, 15_000),
+        GateModel::Sn7402 => (Logic::Nor, 2, 22_000, 15_000),
+        GateModel::Sn7404 => (Logic::Not, 1, 22_000, 15_000),
+        GateModel::Sn7408 => (Logic::And, 2, 27_000, 19_000),
+        GateModel::Sn7410 => (Logic::Nand, 3, 22_000, 15_000),
+        GateModel::Sn7411 => (Logic::And, 3, 27_000, 19_000),
+        GateModel::Sn7420 => (Logic::Nand, 4, 22_000, 15_000),
+        GateModel::Sn7486 => (Logic::Xor, 2, 30_000, 22_000),
+        GateModel::Cmos4082 => (Logic::And, 4, 210_000, 210_000),
+        GateModel::Sn7432 => (Logic::Or, 2, 15_000, 22_000),
+    };
+    (Gate { logic, inputs }, Delay { rise_ps, fall_ps })
+}
+
+fn title(part: &Part) -> String {
+    if part.label.is_empty() {
+        format!("{} #{}", part.kind, part.id.number())
+    } else {
+        part.label.clone()
+    }
+}
+
+struct Connections {
+    pins: BTreeMap<(Id, String), u32>,
+    grounds: BTreeSet<u32>,
+}
+
+impl Connections {
+    fn new(document: &Document) -> Result<Self, String> {
+        let mut pins = BTreeMap::new();
+        for net in crate::netlist::nets(document) {
+            if net.is_a_bus {
+                return Err(format!(
+                    "N{} is a bus. Digital timing requires scalar pins.",
+                    net.number
+                ));
+            }
+            for (id, name) in net.pins {
+                if pins.insert((id, name.clone()), net.number).is_some() {
+                    return Err(format!("Part #{} has ambiguous pin {name}", id.number()));
+                }
+            }
+        }
+        let mut result = Self {
+            pins,
+            grounds: BTreeSet::new(),
+        };
+        for part in document
+            .parts()
+            .iter()
+            .filter(|part| !part.hidden && is_ground(document, part))
+        {
+            let net = result.single(part)?;
+            result.grounds.insert(net);
+        }
+        Ok(result)
+    }
+
+    fn net(&self, part: &Part, pin: &str) -> Result<u32, String> {
+        self.pins
+            .get(&(part.id, pin.to_owned()))
+            .copied()
+            .ok_or_else(|| format!("{} has unconnected pin {pin}", title(part)))
+    }
+
+    fn single(&self, part: &Part) -> Result<u32, String> {
+        let [pin] = part.pins.as_slice() else {
+            return Err(format!("{} needs a single terminal", title(part)));
+        };
+        self.net(part, &pin.name)
+    }
+
+    fn gate(&self, part: &Part, gate: Gate, delay: Delay) -> Result<TimedGate, String> {
+        let facings: Vec<_> = part.pins.iter().map(|pin| pin.facing).collect();
+        let which = match facings.as_slice() {
+            [Facing::Left, Facing::Right] => Some(1),
+            [Facing::Right, Facing::Left] => Some(0),
+            _ => logic_gate::output_pin(&facings),
+        }
+        .filter(|_| facings.len() == gate.inputs + 1)
+        .ok_or_else(|| format!("{} has missing or ambiguous gate pins", title(part)))?;
+        let mut inputs = part
+            .pins
+            .iter()
+            .map(|pin| self.net(part, &pin.name))
+            .collect::<Result<Vec<_>, _>>()?;
+        let output = inputs.remove(which);
+        Ok(TimedGate {
+            wired: Wired {
+                part: part.id,
+                gate,
+                inputs,
+                output,
+            },
+            delay,
+        })
+    }
+
+    fn ground_sources(&self) -> Result<Vec<Driver>, String> {
+        self.grounds
+            .iter()
+            .map(|&net| {
+                Driver::new(
+                    Signal {
+                        net,
+                        edges: vec![Transition {
+                            at_ps: 0,
+                            level: digital::PulseLevel::Low,
+                        }],
+                    },
+                    0,
+                    None,
+                )
+            })
+            .collect()
+    }
+
+    fn source_net(&self, part: &Part) -> Result<u32, String> {
+        let reference = self.net(part, "1")?;
+        if !self.grounds.contains(&reference) {
+            return Err(format!("{} needs a ground reference at pin 1", title(part)));
+        }
+        let net = self.net(part, "2")?;
+        if self.grounds.contains(&net) {
+            return Err(format!("{} drives a grounded net N{net}", title(part)));
+        }
+        Ok(net)
+    }
+
+    fn pulse(
+        &self,
+        part: &Part,
+        pulse: &digital::PulseSequence,
+        changes: &Waveforms,
+    ) -> Result<Driver, String> {
+        let net = self.source_net(part)?;
+        let mut repeat_from = pulse.repeat_from;
+        // The default applies before any real time-zero point. The solver
+        // settles once with the final level at zero.
+        let mut rows = pulse.rows.as_slice();
+        if rows.get(1).is_some_and(|row| row.0 == 0.0) {
+            rows = &rows[1..];
+            if repeat_from > 1 {
+                repeat_from -= 1;
+            }
+        }
+        let edges = rows
+            .iter()
+            .map(|&(time, level)| {
+                let at_ps = picoseconds(time).map_err(|why| format!("{}: {why}", title(part)))?;
+                Ok(Transition { at_ps, level })
+            })
+            .collect::<Result<_, String>>()?;
+        Driver::new(
+            Signal { net, edges },
+            repeat_from,
+            changes.get(&net).map(Vec::as_slice),
+        )
+        .map_err(|why| format!("{}: {why}", title(part)))
+    }
+}
+
+fn is_ground(document: &Document, part: &Part) -> bool {
+    part.kind.eq_ignore_ascii_case("GND")
+        && part.registry.is_none()
+        && part.catalogue.is_none()
+        && !document.is_jumper(part)
+}
+
+fn probe(part: &Part, net: u32) -> (u32, Lane) {
+    let label = title(part);
+    let (index, name) = label
+        .rsplit_once(':')
+        .and_then(|(name, number)| {
+            (!name.is_empty()).then_some((number.parse::<u32>().ok()?, name))
+        })
+        .unwrap_or((u32::MAX, &label));
+    (
+        index,
+        Lane {
+            name: name.to_owned(),
+            net,
+        },
+    )
+}
+
+/// Resolve a schematic and plot its numbered Output probes in channel order.
+/// Without probes, show each gate output in schematic order.
+///
+/// # Errors
+/// Returns the responsible part or net for an unknown digital model, invalid
+/// time, disconnected pin, unsupported bus, missing stimulus or conflict.
+pub fn analyze(
+    document: &Document,
+    class_of: &impl Fn(&str) -> Option<String>,
+    end_seconds: f64,
+    ideal: bool,
+) -> Result<TimingResult, String> {
+    let end_ps = picoseconds(end_seconds)?;
+    if end_ps == 0 {
+        return Err("Digital end time must be at least one picosecond".into());
+    }
+    run(document, class_of, end_ps, ideal, &Waveforms::new(), None)
+}
+
+/// Simulate a page of digital steps from the specified tick (inclusive).
+///
+/// The first manual level replaces the scheduled stimulus from that tick on.
+/// Replaying the prefix preserves in-flight and cancelled gate transitions.
+///
+/// # Errors
+/// Rejects changes to internal nets, out-of-order manual changes and the
+/// same unsupported circuit states as [`analyze`].
+pub fn step_sequence(
+    document: &Document,
+    class_of: &impl Fn(&str) -> Option<String>,
+    changes: &Waveforms,
+    start_ps: u64,
+) -> Result<TimingResult, String> {
+    if start_ps > LAST_TICK {
+        return Err("The digital step time is out of range.".into());
+    }
+    run(
+        document,
+        class_of,
+        LAST_TICK,
+        false,
+        changes,
+        Some(start_ps),
+    )
+}
+
+fn run(
+    document: &Document,
+    class_of: &impl Fn(&str) -> Option<String>,
+    end_ps: u64,
+    ideal: bool,
+    changes: &Waveforms,
+    after: Option<u64>,
+) -> Result<TimingResult, String> {
+    let devices = digital::devices(document)?;
+    let connections = Connections::new(document)?;
+    let mut gates = Vec::new();
+    let mut sources = connections.ground_sources()?;
+    let mut probes = Vec::new();
+    let mut inputs = BTreeMap::new();
+    let mut shared = BTreeSet::new();
+    for part in document
+        .parts()
+        .iter()
+        .filter(|part| !part.hidden && !is_ground(document, part))
+    {
+        // Jumpers have already joined their nets. Like a test point,
+        // they neither drive the net nor add a duplicate Output trace.
+        if document.is_jumper(part)
+            || document.native_component_class(part.id)
+                == Some(tiara_circuit::stock_components::TEST_POINT_TAG)
+        {
+            connections.single(part)?;
+            continue;
+        }
+        if part.kind.eq_ignore_ascii_case("Output")
+            && part.catalogue.is_none()
+            && part.registry.is_none()
+        {
+            probes.push(probe(part, connections.single(part)?));
+            continue;
+        }
+        let (gate, delay) = match devices.get(&part.id) {
+            Some(Device::Clock(clock)) => {
+                let net = connections.source_net(part)?;
+                sources.push(
+                    Driver::clock(net, *clock).map_err(|why| format!("{}: {why}", title(part)))?,
+                );
+                // Manual edits identify pulse generators by their net.
+                // A clock cannot be edited as if it were a pulse table.
+                shared.insert(net);
+                continue;
+            }
+            Some(Device::Pulse(pulse)) => {
+                let signal = connections.pulse(part, pulse, changes)?;
+                if inputs.insert(signal.net, title(part)).is_some() {
+                    shared.insert(signal.net);
+                }
+                sources.push(signal);
+                continue;
+            }
+            Some(Device::Gate(kind)) => model(*kind),
+            None => {
+                let gate = class_of(&part.kind)
+                    .and_then(|name| logic_gate::of_class(&name))
+                    .ok_or_else(|| format!("{} is unsupported in digital timing", title(part)))?;
+                if !ideal {
+                    return Err(format!(
+                        "{} has no known propagation delay. Select ideal components.",
+                        title(part)
+                    ));
+                }
+                (gate, Delay::default())
+            }
+        };
+        gates.push(connections.gate(part, gate, if ideal { Delay::default() } else { delay })?);
+    }
+    // A net-level override cannot identify one driver on a shared line.
+    for net in shared {
+        inputs.remove(&net);
+    }
+    if let Some(net) = changes.keys().find(|net| !inputs.contains_key(net)) {
+        return Err(format!("N{net} is not a digital pulse input"));
+    }
+    let (nets, next_ps) = run_drivers(&gates, sources, end_ps, after)?;
+    if probes.is_empty() {
+        for gate in gates {
+            let net = gate.wired.output;
+            probes.push((
+                net,
+                Lane {
+                    name: format!("N{net}"),
+                    net,
+                },
+            ));
+        }
+    } else {
+        probes.sort_by_key(|(index, _)| *index);
+    }
+    let mut lanes = Vec::new();
+    for (_, lane) in probes {
+        if !nets.contains_key(&lane.net) {
+            return Err(format!(
+                "{} probes an undriven net N{}",
+                lane.name, lane.net
+            ));
+        }
+        lanes.push(lane);
+    }
+    Ok(TimingResult {
+        end_ps,
+        nets,
+        lanes,
+        inputs,
+        next_ps,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+    use tiara_circuit::{schematic_file, symbol_library::SymbolLibrary};
+
+    #[test]
+    fn gate_delays_match_installed_general_models() {
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let catalogue = std::fs::read(Path::new(&home).join("clcf.cat")).unwrap();
+        let mut verified = BTreeSet::new();
+        let models = [
+            ("SN7408", GateModel::Sn7408),
+            ("SN7432", GateModel::Sn7432),
+            ("SN7420", GateModel::Sn7420),
+            ("SN7486", GateModel::Sn7486),
+            ("4082", GateModel::Cmos4082),
+        ];
+        // The catalogue index stores a length-prefixed name and a pointer
+        // at byte 22. Check every matching General record, including aliases.
+        for (i, &length) in catalogue.iter().enumerate() {
+            if !matches!(length, 4 | 6) {
+                continue;
+            }
+            let Some(entry) = catalogue.get(i..i + 26) else {
+                break;
+            };
+            let name = &entry[1..=usize::from(length)];
+            let Some(&(label, kind)) = models.iter().find(|(s, _)| s.as_bytes() == name) else {
+                continue;
+            };
+            let offset = u32::from_le_bytes(entry[22..26].try_into().unwrap()) as usize;
+            let Some(record) = catalogue.get(offset..).and_then(|tail| tail.get(..47)) else {
+                continue;
+            };
+            if !record.starts_with(b"\x07General") {
+                continue;
+            }
+            let ticks = |start: usize| {
+                picoseconds(f64::from_le_bytes(
+                    record[start..start + 8].try_into().unwrap(),
+                ))
+                .unwrap()
+            };
+            let (_, delay) = model(kind);
+            assert_eq!(delay.rise_ps, ticks(31), "{label} low to high");
+            assert_eq!(delay.fall_ps, ticks(39), "{label} high to low");
+            verified.insert(label);
+        }
+        for (label, _) in models {
+            assert!(verified.contains(label), "missing model {label}");
+        }
+    }
+
+    #[test]
+    fn gate_delays_follow_the_output_direction_for_each_input() {
+        use super::super::simulate;
+        // Independently drive each pin while the other inputs are at
+        // their non-controlling levels. Also exercise both XOR parities.
+        for (kind, count, other, initial, rise, fall) in [
+            (GateModel::Sn7400, 2, true, true, 22_000, 15_000),
+            (GateModel::Sn7402, 2, false, true, 22_000, 15_000),
+            (GateModel::Sn7410, 3, true, true, 22_000, 15_000),
+            (GateModel::Sn7411, 3, true, false, 27_000, 19_000),
+            (GateModel::Sn7420, 4, true, true, 22_000, 15_000),
+            (GateModel::Sn7486, 2, false, false, 30_000, 22_000),
+            (GateModel::Sn7486, 2, true, true, 30_000, 22_000),
+            (GateModel::Cmos4082, 4, true, false, 210_000, 210_000),
+        ] {
+            let (gate, delay) = model(kind);
+            let wired = Wired {
+                part: Id::none(),
+                gate,
+                inputs: (1..=count).collect(),
+                output: count + 1,
+            };
+            let event = |at_ps, high: bool| Transition {
+                at_ps,
+                level: high.into(),
+            };
+            for input in 1..=count {
+                let sources: Vec<_> = (1..=count)
+                    .map(|net| Signal {
+                        net,
+                        edges: if net == input {
+                            vec![event(0, false), event(300_000, true), event(600_000, false)]
+                        } else {
+                            vec![event(0, other)]
+                        },
+                    })
+                    .collect();
+                for ideal in [true, false] {
+                    let stage = TimedGate {
+                        wired: wired.clone(),
+                        delay: if ideal { Delay::default() } else { delay },
+                    };
+                    let waves = simulate(&[stage], &sources, 900_000).unwrap();
+                    let lag = |high| {
+                        if ideal {
+                            0
+                        } else if high {
+                            rise
+                        } else {
+                            fall
+                        }
+                    };
+                    assert_eq!(
+                        waves[&(count + 1)],
+                        [
+                            event(0, initial),
+                            event(300_000 + lag(!initial), !initial),
+                            event(600_000 + lag(initial), initial),
+                        ],
+                        "{kind:?}, input {input}, ideal {ideal}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn installed_gate_pins_keep_their_roles_when_turned_or_mirrored() {
+        use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let mut library = SymbolLibrary::at(Some(home.into()));
+        for (tag, kind, output) in [
+            (0x05ee, GateModel::Sn7400, "2"),
+            (0x05f2, GateModel::Sn7402, "2"),
+            (0x05f4, GateModel::Sn7410, "3"),
+            (0x05f3, GateModel::Sn7411, "3"),
+            (0x05f9, GateModel::Sn7420, "4"),
+            (0x05fa, GateModel::Sn7486, "2"),
+            (0x0aee, GateModel::Cmos4082, "4"),
+        ] {
+            let symbol = tiara_circuit::symbol_library::stock_symbol_for_native_tag(tag).unwrap();
+            for turns in 0..4 {
+                for mirror in [false, true] {
+                    let mut sheet = Sheet::default();
+                    let id = sheet.place_pinned("U", Point::new(30, 30), library.pins_of(&symbol));
+                    sheet.select(id, false);
+                    for _ in 0..turns {
+                        sheet.rotate_selection(true);
+                    }
+                    if mirror {
+                        sheet.mirror_selection();
+                    }
+                    for at in sheet.document().parts()[0].joins() {
+                        let end = if turns % 2 == 0 {
+                            Point::new(at.x + 1, at.y)
+                        } else {
+                            Point::new(at.x, at.y + 1)
+                        };
+                        sheet.draw_wire(at, end, WireKind::Wire);
+                    }
+                    let connections = Connections::new(sheet.document()).unwrap();
+                    let part = &sheet.document().parts()[0];
+                    let (gate, delay) = model(kind);
+                    let bound = connections.gate(part, gate, delay).unwrap();
+                    assert_eq!(bound.wired.output, connections.net(part, output).unwrap());
+                    assert_eq!(bound.wired.inputs.len(), gate.inputs);
+                    for i in 0..gate.inputs {
+                        assert_eq!(
+                            bound.wired.inputs[i],
+                            connections.net(part, &i.to_string()).unwrap()
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn native_clocks_connect_to_the_reference_pin_and_drive_the_signal_pin() {
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let mut library = SymbolLibrary::at(Some(home.into()));
+        let examples = Path::new(env!("TIARA_EXAMPLES")).join("MEAS");
+        for file in ["TC-0500.TSC", "TC-0530.TSC"] {
+            let path = examples.join(file);
+            let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
+            let clock = doc
+                .parts()
+                .iter()
+                .find(|p| doc.native_component_class(p.id) == Some(0x05ff))
+                .unwrap();
+            let connections = Connections::new(&doc).unwrap();
+            assert!(
+                connections
+                    .grounds
+                    .contains(&connections.net(clock, "1").unwrap())
+            );
+            assert!(
+                !connections
+                    .grounds
+                    .contains(&connections.net(clock, "2").unwrap())
+            );
+            let Device::Clock(model) = digital::devices(&doc).unwrap()[&clock.id] else {
+                panic!("missing clock")
+            };
+            let mut source = Driver::clock(connections.source_net(clock).unwrap(), model).unwrap();
+            let frequency = if file == "TC-0500.TSC" { 53.0 } else { 103.0 };
+            assert_eq!(
+                source.next_change(0).unwrap().unwrap().at_ps,
+                picoseconds(0.5 / frequency).unwrap()
+            );
+            assert!(!doc.is_modified());
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_time_or_sub_tick_run() {
+        for time in [-1.0, 0.0, 1e-14, f64::INFINITY, f64::NAN, 1e10] {
+            assert!(
+                analyze(&Document::default(), &|_| None, time, true)
+                    .unwrap_err()
+                    .to_lowercase()
+                    .contains("time")
+            );
+        }
+    }
+
+    #[test]
+    fn native_half_adder_probes_match_the_companion_deck() {
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let mut library = SymbolLibrary::at(Some(home.into()));
+        let examples = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
+        for path in ["HALF_ADD.TSC", "1st Steps/HALF_ADD.TSC"] {
+            let doc =
+                schematic_file::read_with_symbols(&examples.join(path), &mut library).unwrap();
+            check_half_adder(&doc);
+        }
+    }
+
+    fn check_half_adder(doc: &tiara_circuit::schematic_document::Document) {
+        for ideal in [true, false] {
+            let result = analyze(doc, &|_| None, 0.001, ideal).unwrap();
+            assert_eq!(result.end_ps, 1_000_000_000);
+            let delay = |ns| if ideal { 0 } else { ns * 1000_u64 };
+            let a = 200_000_000;
+            let b = 400_000_000;
+            let c = 600_000_000;
+            let expected = [
+                ("Input_A", vec![0, a, c]),
+                ("Input_B", vec![0, b]),
+                (
+                    "Sum",
+                    vec![
+                        0,
+                        a + delay(15 + 27),
+                        b + delay(27 + 15 + 19),
+                        c + delay(19 + 22 + 27),
+                    ],
+                ),
+                ("Carry", vec![0, b + delay(27), c + delay(19)]),
+            ];
+            assert_eq!(result.lanes.len(), expected.len());
+            for (lane, (name, times)) in result.lanes.iter().zip(expected) {
+                assert_eq!(lane.name, name);
+                let edges = &result.nets[&lane.net];
+                assert_eq!(edges.len(), times.len(), "{name}");
+                for (i, (edge, at_ps)) in edges.iter().zip(times).enumerate() {
+                    assert_eq!(
+                        *edge,
+                        Transition {
+                            at_ps,
+                            level: (i % 2 == 1).into()
+                        },
+                        "{name}"
+                    );
+                }
+            }
+        }
+    }
+}

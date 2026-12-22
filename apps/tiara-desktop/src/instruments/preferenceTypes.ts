@@ -1,0 +1,36 @@
+/** Matches the device-owned settings accepted by instrument_preferences. */
+export type ImpedanceSettings = { mode: "resistance" } | { mode: "impedance"; frequencyHz: number };
+export type MeterSettings = { mode: "dc" | "acRms" };
+
+export interface LcrProfile
+{
+  settings: {
+    function: "auto" | "impedance" | "inductance" | "capacitance" | "resistance" | "esr" | "dcr";
+    frequency: "hz100" | "hz120" | "khz1" | "khz10" | "khz100";
+    model: "series" | "parallel";
+    secondary: "dissipation" | "quality" | "phase";
+  };
+  representation: "component" | "rectangular" | "polar";
+  angle: "deg" | "rad" | "gon";
+  threshold: number;
+  limits: readonly { low: number; high: number }[];
+}
+
+export interface Controls
+{
+  voltmeter: MeterSettings;
+  ammeter: MeterSettings;
+  impedance: ImpedanceSettings;
+  lcr: LcrProfile;
+}
+
+export type Device = keyof Controls;
+export type PreferenceKey<D extends Device> = { device: D; slot: number };
+export type Profile<D extends Device> = { device: D; settings: Controls[D] };
+export type PreferenceRecord<D extends Device> = { version: 1; slot: number; revision: number; profile: Profile<D> };
+export type PreferenceAction<D extends Device> =
+  | { type: "read"; key: PreferenceKey<D> }
+  | { type: "save"; key: PreferenceKey<D>; revision: number; profile: Profile<D> }
+  | { type: "reset"; key: PreferenceKey<D>; revision: number };
+
+export type PreferencesPort = <D extends Device>(action: PreferenceAction<D>) => Promise<PreferenceRecord<D>>;

@@ -1,0 +1,7 @@
+.insert-text-dialog { width: min(850px, calc(100vw - 48px)); }
+.text-entry-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.text-entry-tools [aria-pressed="true"] { border-color: var(--accent); }
+.text-entry-body { display: grid; gap: 6px; }
+.text-entry-preview { min-height: 240px; max-height: 55vh; overflow: auto; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: var(--sheet); color: var(--text); --symbol: var(--text); }
+.text-entry-popup { border: 0; padding: 0; margin: 0; min-width: 0; }
+.text-entry-body textarea { min-height: 240px; max-height: 55vh; resize: vertical; width: 100%; box-sizing: border-box; white-space: pre; border: 1px solid var(--line); border-radius: 5px; padding: 8px; background: var(--sheet); color: var(--text); font: inherit; }

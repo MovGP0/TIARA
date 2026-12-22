@@ -1,0 +1,87 @@
+# SpiceSharp in Rust
+
+This crate ports the linear circuit analyses of
+[SpiceSharp v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/34484fa6c66d636f6983626a0a770f75c0484553)
+to Rust. It has no dependency on TIARA or a .NET runtime. The upstream MIT
+copyright and permission notice is included in [LICENSE](LICENSE).
+
+Build circuits in Rust using SI units, case-sensitive names and ground node
+`"0"`. Each element has a name, positive terminal, negative terminal and
+model. Positive current flows from the positive to the negative terminal.
+The [crate example](src/lib.rs) sweeps a voltage divider from 0 to 5 V.
+
+```rust
+use spicesharp::{Circuit, Element::*, Integration};
+
+fn main() -> Result<(), spicesharp::Error> {
+    let circuit = Circuit::new([
+        ("V", "in", "0", Voltage(0.0)),
+        ("R", "in", "out", Resistor(1_000.0)),
+        ("C", "out", "0", Capacitor(1e-6)),
+    ])?;
+    let mut run = circuit.transient(Integration::Trapezoidal)?;
+    for k in 1..=1_000 {
+        let t = f64::from(k) * 1e-6;
+        let point = run.step(t, &[("V", 5.0)])?;
+        println!("{t} {}", point.voltage("out")?);
+    }
+    Ok(())
+}
+```
+
+The final sample is one RC time constant after the step, about 3.16 V.
+`transient` starts at the DC operating point. `transient_with_ic` starts
+from supplied capacitor voltages and inductor currents, defaulting the
+others to zero. The first interval uses backward Euler. The caller chooses
+each time and can use `Waveform::next_breakpoint` to include transitions.
+
+## Compatibility and test coverage
+
+The baseline is [SpiceSharpTest at v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/v3.2.3/SpiceSharpTest).
+The Rust tests use original circuits and expected values derived from circuit
+equations. The comparison runner also evaluates selected circuits in C#.
+
+| Upstream behavior | Rust checks | Current boundary |
+| --- | --- | --- |
+| Circuit binding and validation | [Topology checks](tests/linear.rs) exercise duplicate names, missing ground, floating islands and voltage loops. | Flat circuits. Bias and AC require DC paths. |
+| Algebra | [Series RLC](tests/reference.rs) checks branch current and complex node voltages against impedance. | Dense modified nodal analysis with partial pivoting, limited to 2,048 unknowns. No sparse factorization. |
+| OP and passive elements | [Bias tests](tests/linear.rs) check an open capacitor, shorted inductor and minimum resistance. | Ideal elements with a resistance floor of 1e-12 ohm. No temperature or geometry models. |
+| Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
+| DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | One independent source per DC sweep. AC uses complex peak phasors in a linear circuit. |
+| Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
+| Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
+
+Other upstream families outside this implementation include nonlinear
+devices (diodes, BJTs, JFETs and MOSFETs), switches, coupled inductors,
+transmission lines, noise, subcircuits, custom behaviors, parallel groups
+and sampler events. The crate has no netlist parser or TIARA adapter.
+
+## Reproduce the checks
+
+From the TIARA workspace root, run the analytical tests with Rust alone.
+
+```sh
+cargo test --locked -p spicesharp
+```
+
+One additional test requires PowerShell 7.3+, the .NET 10 SDK and access
+to NuGet on first restore. Run it from the same directory.
+
+```powershell
+pwsh -NoProfile -File crates/spicesharp/validation/Compare.ps1
+```
+
+[Program.cs](validation/Program.cs) runs the pinned SpiceSharp 3.2.3 package
+and writes fresh output under `.temp/spicesharp-dotnet`. The
+[Rust comparison](tests/reference.rs) checks all five fields of each row,
+including the independent variable where present. It rejects missing and
+extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
+
+| Circuit or signal | Rows |
+| --- | ---: |
+| Controlled-source amplifier at its 9 V bias | 1 |
+| Amplifier swept from −5 V to +5 V in 10 mV increments | 1,001 |
+| Series RLC response from 1 Hz to 10 MHz at 2 V and 30° | 71 |
+| Sine-driven RLC network, 256 steps per integration method | 512 |
+| Sine, pulse, piecewise-linear, AM and SFFM at common sample times | 128 |
+| **Total** | **1,713** |

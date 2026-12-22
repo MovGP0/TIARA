@@ -1,0 +1,535 @@
+use super::PulseLevel::{self, DontCare as X, High, HighImpedance as Z, Low};
+use super::{Delay, Driver, Signal, TimedGate, Transition, run_drivers, simulate};
+use crate::digital_solver::Wired;
+use crate::logic_gate::{Gate, Logic};
+use crate::schematic_document::Id;
+
+fn gate(logic: Logic, inputs: &[u32], output: u32, rise_ps: u64, fall_ps: u64) -> TimedGate {
+    TimedGate {
+        wired: Wired {
+            part: Id::none(),
+            gate: Gate {
+                logic,
+                inputs: inputs.len(),
+            },
+            inputs: inputs.to_vec(),
+            output,
+        },
+        delay: Delay { rise_ps, fall_ps },
+    }
+}
+
+fn signal(net: u32, states: &[(u64, bool)]) -> Signal {
+    Signal {
+        net,
+        edges: states
+            .iter()
+            .map(|&(at_ps, high)| Transition {
+                at_ps,
+                level: high.into(),
+            })
+            .collect(),
+    }
+}
+
+fn levels(net: u32, values: &[(u64, PulseLevel)]) -> Signal {
+    Signal {
+        net,
+        edges: values
+            .iter()
+            .map(|&(at_ps, level)| Transition { at_ps, level })
+            .collect(),
+    }
+}
+
+#[test]
+fn clock_observes_duty_and_applies_stop_instead_of_a_coincident_edge() {
+    use tiara_circuit::schematic_file::digital::Clock;
+
+    let clock = Clock {
+        frequency_hz: 2.0,
+        duty: 0.25,
+        start_seconds: 0.125,
+        stop_seconds: 0.75,
+        before: Z,
+        odd: High,
+        even: Low,
+        after: X,
+    };
+    let sample = |model| {
+        let (waves, next) = run_drivers(
+            &[gate(Logic::Not, &[1], 2, 0, 0)],
+            vec![Driver::clock(1, model).unwrap()],
+            1_000_000_000_000,
+            None,
+        )
+        .unwrap();
+        assert_eq!(next, None);
+        Signal {
+            net: 1,
+            edges: waves[&1].clone(),
+        }
+    };
+    let tick = 125_000_000_000;
+    assert_eq!(
+        sample(clock),
+        levels(
+            1,
+            &[
+                (0, Z),
+                (tick, High),
+                (2 * tick, Low),
+                (5 * tick, High),
+                (6 * tick, X)
+            ]
+        )
+    );
+    assert_eq!(
+        sample(Clock {
+            before: High,
+            even: High,
+            ..clock
+        }),
+        levels(1, &[(0, High), (6 * tick, X)])
+    );
+    assert_eq!(
+        sample(Clock {
+            start_seconds: 0.0,
+            stop_seconds: 0.25,
+            after: Low,
+            ..clock
+        }),
+        levels(1, &[(0, High), (tick, Low)])
+    );
+    assert!(
+        Driver::clock(
+            1,
+            Clock {
+                frequency_hz: 1e12,
+                ..clock
+            }
+        )
+        .is_err()
+    );
+    assert!(
+        Driver::clock(
+            1,
+            Clock {
+                stop_seconds: clock.start_seconds + 1e-14,
+                ..clock
+            }
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn four_state_truth_tables_cover_controlling_inputs_and_released_lines() {
+    let order = [Low, High, X, Z];
+    let symbol = |state| match state {
+        Low => '0',
+        High => '1',
+        X => 'X',
+        Z => 'Z',
+    };
+    for (logic, rows) in [
+        (Logic::And, ["0000", "01XX", "0XXX", "0XXX"]),
+        (Logic::Or, ["01XX", "1111", "X1XX", "X1XX"]),
+        (Logic::Xor, ["01XX", "10XX", "XXXX", "XXXX"]),
+        (Logic::Nand, ["1111", "10XX", "1XXX", "1XXX"]),
+        (Logic::Nor, ["10XX", "0000", "X0XX", "X0XX"]),
+    ] {
+        for (a, row) in order.into_iter().zip(rows) {
+            let actual: String = order
+                .map(|b| symbol(super::gate_level(logic, [a, b].into_iter())))
+                .into_iter()
+                .collect();
+            assert_eq!(actual, row, "{logic:?} input {a:?}");
+        }
+    }
+    for (a, row) in order.into_iter().zip(["0XX0", "X1X1", "XXXX", "01XZ"]) {
+        let actual: String = order
+            .map(|b| symbol(super::resolve(a, b)))
+            .into_iter()
+            .collect();
+        assert_eq!(actual, row);
+    }
+    for (logic, expected) in [(Logic::Not, "10XX"), (Logic::Buffer, "01XX")] {
+        let actual: String = order
+            .map(|a| symbol(super::gate_level(logic, [a].into_iter())))
+            .into_iter()
+            .collect();
+        assert_eq!(actual, expected);
+    }
+}
+
+#[test]
+fn shared_line_handoffs_resolve_before_logic_and_do_not_create_phantom_steps() {
+    let a = levels(1, &[(0, Z), (2, High), (4, Z), (6, Low), (8, Z)]);
+    let b = levels(1, &[(0, Z), (4, High), (10, Z)]);
+    let gates = [gate(Logic::Not, &[1], 2, 0, 0)];
+    for sources in [[a.clone(), b.clone()], [b, a]] {
+        let waves = simulate(&gates, &sources, 10).unwrap();
+        assert_eq!(
+            waves[&1],
+            levels(1, &[(0, Z), (2, High), (6, X), (8, High), (10, Z)]).edges
+        );
+        assert_eq!(
+            waves[&2],
+            levels(2, &[(0, X), (2, Low), (6, X), (8, Low), (10, X)]).edges
+        );
+    }
+}
+
+#[test]
+fn pending_unknown_and_known_gate_targets_can_replace_one_another() {
+    let gates = [gate(Logic::Buffer, &[1], 2, 5, 3)];
+    let input = levels(
+        1,
+        &[(0, Low), (2, High), (4, Z), (10, High), (16, X), (20, Low)],
+    );
+    let waves = simulate(&gates, &[input], 30).unwrap();
+    assert_eq!(
+        waves[&2],
+        levels(2, &[(0, Low), (9, X), (15, High), (19, X), (23, Low)]).edges
+    );
+}
+
+#[test]
+fn four_state_repeat_can_be_released_manually_while_gate_events_are_pending() {
+    let input = levels(1, &[(0, Low), (4, X), (8, Z), (12, High), (16, Low)]);
+    let edits = levels(1, &[(29, Z), (36, High)]);
+    let driver = Driver::new(input, 1, Some(&edits.edges)).unwrap();
+    let (waves, next) = run_drivers(
+        &[gate(Logic::Not, &[1], 2, 2, 2)],
+        vec![driver],
+        100,
+        Some(0),
+    )
+    .unwrap();
+    assert_eq!(next, None);
+    assert_eq!(
+        waves[&1],
+        levels(
+            1,
+            &[
+                (0, Low),
+                (4, X),
+                (8, Z),
+                (12, High),
+                (16, Low),
+                (20, X),
+                (24, Z),
+                (28, High),
+                (29, Z),
+                (36, High)
+            ]
+        )
+        .edges
+    );
+    assert_eq!(
+        waves[&2],
+        levels(
+            2,
+            &[(0, High), (6, X), (14, Low), (18, High), (22, X), (38, Low)]
+        )
+        .edges
+    );
+}
+
+#[test]
+fn repeated_inputs_match_direct_sampling_of_every_five_point_pattern() {
+    let gates = [gate(Logic::Not, &[1], 2, 0, 0)];
+    for bits in 0..32 {
+        let rows: Vec<_> = [0, 1, 4, 7, 9]
+            .into_iter()
+            .enumerate()
+            .map(|(i, at)| (at, bits & (1 << i) != 0))
+            .collect();
+        for repeat in 1..5 {
+            let start = rows[repeat as usize - 1].0;
+            let last = rows[4].0;
+            let driver = Driver::new(signal(1, &rows), repeat, None).unwrap();
+            let (waves, more) = run_drivers(&gates, vec![driver], 60, None).unwrap();
+            assert!(more.is_none());
+            for tick in 0..=60 {
+                let at = if tick <= last {
+                    tick
+                } else {
+                    start + (tick - start) % (last - start)
+                };
+                let expected = rows.iter().rev().find(|row| row.0 <= at).unwrap().1;
+                let level = |net| {
+                    waves[&net]
+                        .iter()
+                        .rev()
+                        .find(|edge| edge.at_ps <= tick)
+                        .unwrap()
+                        .level
+                };
+                assert_eq!(
+                    level(1),
+                    expected.into(),
+                    "bits={bits} repeat={repeat} tick={tick}"
+                );
+                assert_eq!(level(2), (!expected).into());
+            }
+        }
+    }
+}
+
+#[test]
+fn manual_override_cuts_off_the_periodic_tail_even_when_it_matches_the_last_saved_level() {
+    let gates = [gate(Logic::Buffer, &[1], 2, 2, 2)];
+    let input = signal(1, &[(0, false), (4, true), (8, false)]);
+    let edits = signal(1, &[(13, false), (30, true)]);
+    let driver = Driver::new(input.clone(), 1, Some(&edits.edges)).unwrap();
+    let (waves, next) = run_drivers(&gates, vec![driver], u64::MAX, Some(0)).unwrap();
+    assert_eq!(next, None);
+    assert_eq!(
+        waves[&1],
+        signal(
+            1,
+            &[
+                (0, false),
+                (4, true),
+                (8, false),
+                (12, true),
+                (13, false),
+                (30, true)
+            ]
+        )
+        .edges
+    );
+    assert_eq!(
+        waves[&2],
+        signal(2, &[(0, false), (6, true), (10, false), (32, true)]).edges
+    );
+    let early = signal(1, &[(4, false)]);
+    let driver = Driver::new(input, 1, Some(&early.edges)).unwrap();
+    let (waves, next) = run_drivers(&gates, vec![driver], u64::MAX, Some(0)).unwrap();
+    assert!(next.is_none());
+    assert_eq!(waves[&1].len(), 1);
+}
+
+#[test]
+fn step_pages_retain_the_level_and_in_flight_delays_at_the_next_boundary() {
+    let gates = [gate(Logic::Buffer, &[1], 2, 2, 2)];
+    let input = signal(1, &[(0, false), (5, true), (10, false)]);
+    let page = |start| {
+        run_drivers(
+            &gates,
+            vec![Driver::new(input.clone(), 1, None).unwrap()],
+            u64::MAX,
+            Some(start),
+        )
+        .unwrap()
+    };
+    let (first, next) = page(0);
+    assert_eq!(first[&1].len(), 129);
+    assert_eq!(first[&2].last().unwrap().at_ps, 642);
+    assert_eq!(next, Some(645));
+    let (second, more) = page(next.unwrap());
+    assert_eq!(
+        second[&1][0],
+        Transition {
+            at_ps: 645,
+            level: High
+        }
+    );
+    assert_eq!(
+        second[&2][0],
+        Transition {
+            at_ps: 642,
+            level: Low
+        }
+    );
+    assert_eq!(
+        second[&2][1],
+        Transition {
+            at_ps: 647,
+            level: High
+        }
+    );
+    assert!(more.is_some());
+    let constant = signal(1, &[(0, true), (1, true)]);
+    let (waves, next) = run_drivers(
+        &gates,
+        vec![Driver::new(constant, 1, None).unwrap()],
+        u64::MAX,
+        Some(0),
+    )
+    .unwrap();
+    assert_eq!(waves[&1].len(), 1);
+    assert!(next.is_none());
+}
+
+#[test]
+fn half_adder_separates_sum_and_carry_delays() {
+    // v16 section 4.6.7 and examples/Spice/HALF_ADD.CIR.
+    // Sum is (A OR B) AND NOT (A AND B), not a single XOR gate.
+    let gates = [
+        gate(Logic::And, &[5, 6], 2, 27_000, 19_000),
+        gate(Logic::Not, &[1], 6, 22_000, 15_000),
+        gate(Logic::And, &[4, 3], 1, 27_000, 19_000),
+        gate(Logic::Or, &[4, 3], 5, 15_000, 22_000),
+    ];
+    let a = 200_000_000;
+    let b = 400_000_000;
+    let c = 600_000_000;
+    let inputs = [
+        signal(3, &[(0, false), (b, true)]),
+        signal(4, &[(0, false), (a, true), (c, false)]),
+    ];
+    let traces = simulate(&gates, &inputs, 1_000_000_000).unwrap();
+    assert_eq!(
+        traces[&1],
+        signal(1, &[(0, false), (b + 27_000, true), (c + 19_000, false)]).edges
+    );
+    assert_eq!(
+        traces[&2],
+        signal(
+            2,
+            &[
+                (0, false),
+                (a + 15_000 + 27_000, true),
+                (b + 27_000 + 15_000 + 19_000, false),
+                (c + 19_000 + 22_000 + 27_000, true),
+            ]
+        )
+        .edges
+    );
+    assert_eq!(traces[&3], inputs[0].edges);
+    assert_eq!(traces[&4], inputs[1].edges);
+    assert_eq!(traces[&6][0].level, High);
+}
+
+#[test]
+fn batched_and_reconvergent_ideal_inputs_never_publish_glitches() {
+    let gates = [
+        gate(Logic::Xor, &[1, 3], 5, 0, 0),
+        gate(Logic::Buffer, &[4], 3, 0, 0),
+        gate(Logic::Buffer, &[1], 4, 0, 0),
+        gate(Logic::Xor, &[1, 2], 6, 0, 0),
+    ];
+    let inputs = [
+        signal(1, &[(0, false), (10, true), (20, false)]),
+        signal(2, &[(0, true), (10, false), (20, true)]),
+    ];
+    let result = simulate(&gates, &inputs, 20).unwrap();
+    assert_eq!(result[&5], signal(5, &[(0, false)]).edges);
+    assert_eq!(result[&6], signal(6, &[(0, true)]).edges);
+    assert_eq!(result[&3], inputs[0].edges);
+}
+
+#[test]
+fn short_pulses_cancel_but_a_second_asserted_input_does_not_restart_the_timer() {
+    let gates = [gate(Logic::Or, &[1, 2], 3, 10, 5)];
+    let inputs = [
+        signal(
+            1,
+            &[
+                (0, false),
+                (1, true),
+                (9, false),
+                (11, true),
+                (12, true),
+                (17, false),
+                (32, true),
+            ],
+        ),
+        signal(2, &[(0, false), (13, true), (22, false)]),
+    ];
+    let result = simulate(&gates, &inputs, 27).unwrap();
+    assert_eq!(
+        result[&3],
+        signal(3, &[(0, false), (21, true), (27, false)]).edges
+    );
+    assert_eq!(result[&1].len(), 5);
+    assert_eq!(simulate(&gates, &inputs, 26).unwrap()[&3].len(), 2);
+}
+
+#[test]
+fn a_pulse_exactly_one_delay_wide_propagates_and_late_edges_do_not_wrap() {
+    let gates = [gate(Logic::Buffer, &[1], 2, 10, 5)];
+    let input = signal(
+        1,
+        &[(0, false), (1, true), (11, false), (u64::MAX - 1, true)],
+    );
+    let result = simulate(&gates, &[input], u64::MAX).unwrap();
+    assert_eq!(
+        result[&2],
+        signal(2, &[(0, false), (11, true), (16, false)]).edges
+    );
+}
+
+#[test]
+fn wrong_or_ambiguous_stimuli_name_the_responsible_net() {
+    let gate = gate(Logic::Not, &[1], 2, 5, 8);
+    let source = signal(1, &[(0, false)]);
+    let bad = |inputs: &[Signal]| simulate(std::slice::from_ref(&gate), inputs, 10).unwrap_err();
+    assert!(bad(&[]).contains("N1"));
+    assert!(bad(&[signal(1, &[])]).contains("N1"));
+    assert!(bad(&[signal(1, &[(1, true)])]).contains("undefined"));
+    for time in [2, 3] {
+        assert!(bad(&[signal(1, &[(0, false), (3, true), (time, false)])]).contains("N1"));
+    }
+    assert!(bad(&[source.clone(), source.clone()]).contains("conflicting"));
+    assert!(bad(&[source.clone(), signal(2, &[(0, false)])]).contains("N2"));
+    assert!(
+        simulate(&[gate.clone(), gate], &[source], 10)
+            .unwrap_err()
+            .contains("N2")
+    );
+}
+
+#[test]
+fn feedback_holds_and_releases_independently_of_gate_order() {
+    let sources = [
+        levels(1, &[(0, High), (10, Low), (20, High)]),
+        levels(2, &[(0, High), (30, Low), (40, High)]),
+    ];
+    for delay in [0, 2] {
+        let mut latch = [
+            gate(Logic::Nand, &[1, 4], 3, delay, delay),
+            gate(Logic::Nand, &[2, 3], 4, delay, delay),
+        ];
+        let answer = simulate(&latch, &sources, 50).unwrap();
+        assert_eq!(
+            answer[&3],
+            levels(3, &[(0, X), (10 + delay, High), (30 + 2 * delay, Low)]).edges
+        );
+        assert_eq!(
+            answer[&4],
+            levels(4, &[(0, X), (10 + 2 * delay, Low), (30 + delay, High)]).edges
+        );
+        latch.reverse();
+        assert_eq!(simulate(&latch, &sources, 50).unwrap(), answer);
+    }
+}
+
+#[test]
+fn instantaneous_oscillation_is_diagnosed_and_delayed_edges_advance_time() {
+    // A held-low enable forces the NAND output high. Enabling feedback
+    // turns this circuit into a single inverting ring.
+    let source = [levels(1, &[(0, Low), (1, High)])];
+    let ring = |delay| [gate(Logic::Nand, &[1, 2], 2, delay, delay)];
+    let error = simulate(&ring(0), &source, 10).unwrap_err();
+    assert!(error.contains("oscillation") && error.contains("1 ps") && error.contains("N2"));
+    let actual = simulate(&ring(2), &source, 10).unwrap();
+    assert_eq!(
+        actual[&2],
+        levels(2, &[(0, High), (3, Low), (5, High), (7, Low), (9, High)]).edges
+    );
+}
+
+#[test]
+fn feedback_and_incomplete_gates_are_never_guessed() {
+    let mut broken = gate(Logic::Not, &[2], 2, 0, 0);
+    let fail = |g| simulate(&[g], &[], 10).unwrap_err();
+    assert!(fail(broken.clone()).contains("N2"));
+    broken.wired.inputs.clear();
+    assert!(fail(broken).contains("N2"));
+    assert!(simulate(&[], &[], 10).is_err());
+    assert!(simulate(&[], &[], 0).is_err());
+}

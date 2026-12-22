@@ -1,0 +1,141 @@
+use super::{
+    Analysis, Document, Netlist, Part, VoltageOutput, compile_native_deck, native, native_deck,
+    netlist, nodes_of, number_the_nodes, voltage_outputs,
+};
+use crate::schematic_file::{NativeLinearModel, parameter_steps};
+
+/// A native sweep and the terminal voltages used to calculate its transfer ratios.
+#[derive(Debug)]
+pub struct NativeVoltageTransfer {
+    pub netlist: Netlist,
+    pub input: VoltageOutput,
+    pub outputs: Vec<VoltageOutput>,
+}
+
+/// A saved Parameter stepping transfer, with one labelled deck per case.
+#[derive(Debug)]
+pub struct NativeSteppedTransfer {
+    pub cases: Vec<(String, Netlist)>,
+    pub separate: bool,
+    pub input: VoltageOutput,
+    pub outputs: Vec<VoltageOutput>,
+}
+
+/// Apply a unit AC excitation at the explicitly selected native voltage source.
+/// # Errors
+/// Names unsupported input selections, missing probe connections and invalid native decks.
+pub fn native_voltage_transfer(
+    document: &Document,
+    title: &str,
+    analysis: Analysis,
+) -> Result<NativeVoltageTransfer, String> {
+    if !matches!(analysis, Analysis::Ac { .. }) {
+        return Err("A native transfer deck requires an AC sweep.".into());
+    }
+    let part = selected_input(document)?;
+    let deck = native_deck(document, title, analysis, Some(part.id))?;
+    let (input, outputs) = probe_layout(document, part)?;
+    Ok(NativeVoltageTransfer {
+        netlist: deck,
+        input,
+        outputs,
+    })
+}
+
+/// Prepares all saved nominal component and global parameter cases without editing the circuit.
+/// # Errors
+/// Reports unresolved axes, unsupported native models, invalid probes and oversized runs.
+pub fn native_stepped_transfer(
+    document: &Document,
+    title: &str,
+    analysis: &Analysis,
+) -> Result<Option<NativeSteppedTransfer>, String> {
+    let Some(steps) = parameter_steps::read(document)? else {
+        return Ok(None);
+    };
+    let Analysis::Ac { points, .. } = analysis else {
+        return Err("A native stepped transfer requires an AC sweep.".into());
+    };
+    let part = selected_input(document)?;
+    let (input, outputs) = probe_layout(document, part)?;
+    let per_case = document
+        .parts()
+        .len()
+        .max((*points as usize).saturating_mul(outputs.len()));
+    if steps.count.saturating_mul(per_case) > 1_000_000 {
+        return Err("Saved Parameter stepping exceeds 1000000 component cards or output samples; reduce the number of cases or frequency points.".into());
+    }
+    let cases = (0..steps.count)
+        .map(|index| {
+            let case = steps.case(index)?;
+            let deck = compile_native_deck(
+                document,
+                title,
+                analysis.clone(),
+                Some(part.id),
+                steps.settings.shunt_conductance,
+                Some(&case),
+                None,
+            )
+            .map_err(|why| format!("{}: {why}", case.label))?;
+            Ok((case.label, deck))
+        })
+        .collect::<Result<_, String>>()?;
+    Ok(Some(NativeSteppedTransfer {
+        cases,
+        separate: steps.separate,
+        input,
+        outputs,
+    }))
+}
+
+fn probe_layout(
+    document: &Document,
+    part: &Part,
+) -> Result<(VoltageOutput, Vec<VoltageOutput>), String> {
+    let nets = netlist::nets(document);
+    let numbers = number_the_nodes(document, &nets);
+    let (nodes, _) = nodes_of(part, &nets, &numbers);
+    let [first, second] = nodes.as_slice() else {
+        return Err(format!(
+            "{}: the AC input needs two connected terminals.",
+            part.label
+        ));
+    };
+    let (positive, negative) = native::source_terminals('V', part, first, second)
+        .ok_or_else(|| format!("{}: its AC input polarity is unresolved.", part.label))?;
+    let input = VoltageOutput::named(&part.label, positive.to_owned(), negative.to_owned());
+    let outputs = voltage_outputs(document)?;
+    if outputs.is_empty() {
+        return Err(
+            "AC Transfer Characteristic needs an output marker, voltage pin, or voltmeter.".into(),
+        );
+    }
+    Ok((input, outputs))
+}
+
+fn selected_input(document: &Document) -> Result<&Part, String> {
+    let mut explicit = document.parts().iter().filter(|part| {
+        !part.hidden && matches!(part.native_linear_model.as_ref(),
+            Some(Ok(NativeLinearModel::DcSource(model) | NativeLinearModel::Generator(model))) if model.analysis_input())
+    });
+    let part = explicit
+        .next()
+        .ok_or("AC Transfer Characteristic needs a native voltage source with I/O state Input.")?;
+    if let Some(other) = explicit.next() {
+        return Err(format!(
+            "{} and {} are both AC inputs. Select one input source.",
+            part.label, other.label
+        ));
+    }
+    if !matches!(
+        document.native_component_class(part.id),
+        Some(0x020f | 0x0211)
+    ) {
+        return Err(format!(
+            "{}: native AC transfer from a current input is unavailable.",
+            part.label
+        ));
+    }
+    Ok(part)
+}

@@ -1,0 +1,131 @@
+use super::*;
+use serde_json::{Value, json};
+use tauri::{
+    Manager, WebviewWindowBuilder,
+    ipc::{CallbackFn, InvokeBody},
+    test,
+    webview::InvokeRequest,
+};
+
+fn client(dir: &Scratch) -> Result<impl Fn(Value) -> Result<Value, String> + use<>, String> {
+    let app = test::mock_builder()
+        .manage(Shared::new(std::sync::Mutex::new(dir.store())))
+        .invoke_handler(tauri::generate_handler![
+            crate::instrument_preferences::instrument_preferences
+        ])
+        .build(test::mock_context(test::noop_assets()))
+        .map_err(|why| why.to_string())?;
+    WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default())
+        .build()
+        .map_err(|why| why.to_string())?;
+    Ok(move |action| {
+        let window = app
+            .get_webview_window("main")
+            .ok_or("Missing preferences window")?;
+        test::get_ipc_response(
+            &window,
+            InvokeRequest {
+                cmd: "instrument_preferences".into(),
+                callback: CallbackFn(0),
+                error: CallbackFn(1),
+                url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
+                body: InvokeBody::Json(json!({"action":action})),
+                headers: tauri::http::HeaderMap::new(),
+                invoke_key: test::INVOKE_KEY.to_owned(),
+            },
+        )
+        .map_err(|why| why.to_string())?
+        .deserialize()
+        .map_err(|why| why.to_string())
+    })
+}
+
+#[test]
+fn ipc_restores_resets_and_rejects_stale_saves_without_a_circuit()
+-> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let read = json!({"type":"read","key":FIRST});
+    let initial = send(read.clone())?;
+    assert_eq!(
+        initial["profile"]["settings"],
+        json!({"mode":"impedance","frequencyHz":1000.0})
+    );
+    let save = json!({"type":"save","key":FIRST,"profile":DC,"revision":0});
+    let stored = send(save.clone())?;
+    assert_eq!(stored["revision"], 1);
+    assert_eq!(stored["profile"]["settings"]["mode"], "resistance");
+    assert!(send(save).is_err());
+    drop(send);
+    let reopened = client(&dir)?;
+    assert_eq!(reopened(read.clone())?, stored);
+    assert_eq!(
+        reopened(json!({"type":"read","key":{"slot":2,"device":"impedance"}}))?["revision"],
+        0
+    );
+    let reset = reopened(json!({"type":"reset","key":FIRST,"revision":1}))?;
+    assert_eq!(reset["profile"], initial["profile"]);
+    assert_eq!(reset["revision"], 2);
+    assert_eq!(reopened(read)?, reset);
+    Ok(())
+}
+
+#[test]
+fn ipc_quick_meter_slots_restore_only_compatible_controls() -> Result<(), Box<dyn std::error::Error>>
+{
+    let dir = Scratch::new()?;
+    for (device, range) in [("voltmeter", "mv600"), ("ammeter", "a6")] {
+        let send = client(&dir)?;
+        let key = json!({"device":device,"slot":1});
+        let read = json!({"type":"read","key":key});
+        let initial = send(read.clone())?;
+        assert_eq!(initial["profile"]["settings"], json!({"mode":"dc"}));
+        let save = |settings: Value| {
+            send(
+                json!({"type":"save","key":key,"revision":0,"profile":{"device":device,"settings":settings}}),
+            )
+        };
+        assert!(save(json!({"mode":"acRms","range":"unsupported"})).is_err());
+        assert!(save(json!({"mode":"acRms","range":range,"held":true})).is_err());
+        let stored = save(json!({"mode":"acRms","range":range}))?;
+        assert_eq!(stored["profile"]["settings"], json!({"mode":"acRms"}));
+        drop(send);
+        let reopened = client(&dir)?;
+        assert_eq!(reopened(read)?, stored);
+        assert_eq!(
+            reopened(json!({"type":"read","key":{"slot":2,"device":device}}))?["revision"],
+            0
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn ipc_validates_device_controls_and_slot_before_saving() -> Result<(), Box<dyn std::error::Error>>
+{
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let read = json!({"type":"read","key":LCR});
+    let initial = send(read.clone())?;
+    let mut profile = initial["profile"].clone();
+    assert_eq!(profile["settings"]["settings"]["frequency"], "khz1");
+    assert_eq!(
+        profile["settings"]["limits"].as_array().map(Vec::len),
+        Some(16)
+    );
+    let save =
+        |profile: &Value| send(json!({"type":"save","key":LCR,"revision":0,"profile":profile}));
+    profile["settings"]["threshold"] = json!(46);
+    assert!(save(&profile).is_err());
+    assert!(save(&json!(DC)).is_err());
+    for slot in [0, -1, 65_536] {
+        assert!(send(json!({"type":"read","key":{"device":"lcr","slot":slot}})).is_err());
+    }
+    assert!(send(json!({"type":"read","key":{"device":"../unknown","slot":1}})).is_err());
+    assert_eq!(send(read.clone())?, initial);
+    profile["settings"]["threshold"] = json!(25);
+    let result = save(&profile)?;
+    assert_eq!(result["profile"], profile);
+    assert_eq!(send(read)?, result);
+    Ok(())
+}

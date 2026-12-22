@@ -1,0 +1,163 @@
+import { useId, useMemo, useRef, useState } from "react";
+import type { AnalysisPlot, DigitalEvent, DigitalLane } from "../analysis";
+import { ArchiveTable } from "./ArchiveTable";
+import { axisTicks, defaultAxes, digitalDomain, fontStyle, forward, inverse } from "./axes";
+import { curveStyle, dashes } from "./presentation";
+import type { CurveStyle } from "./presentation";
+import type { PlotState } from "./resultPlot";
+import { ResultTextLayer } from "./ResultTextLayer";
+import type { DiagramText } from "./resultText";
+
+const width = 880;
+const left = 144;
+const right = 858;
+const top = 14;
+const laneHeight = 42;
+type Cursor = "a" | "b";
+
+function eventIndex(events: DigitalEvent[], time: number): number
+{
+  let low = 0;
+  let high = events.length;
+  while (low < high)
+  {
+    const middle = Math.floor((low + high) / 2);
+    if (events[middle].time <= time) { low = middle + 1; }
+    else { high = middle; }
+  }
+  return low - 1;
+}
+
+function Waveform({ lane, style, selected, y, lower, upper, x }: { lane: DigitalLane; style: CurveStyle; selected: boolean; y: number; lower: number; upper: number; x: (time: number) => number })
+{
+  const commands: string[] = [];
+  const labels: { position: number; value: string }[] = [];
+  const bus = lane.members.length > 0;
+  const level = (value: string) => y + (value === "1" ? -11 : value === "0" ? 11 : 0);
+  const first = Math.max(0, eventIndex(lane.events, lower));
+  // Include all coincident events at the lower edge when they are in view.
+  let start = first;
+  while (start > 0 && lane.events[start].time === lower) { start--; }
+  for (let index = start; index < lane.events.length; index++)
+  {
+    const { time, value } = lane.events[index];
+    if (time > upper) { break; }
+    const next = lane.events[index + 1];
+    if (next && next.time < lower) { continue; }
+    const from = x(Math.max(time, lower));
+    const to = x(Math.min(next?.time ?? upper, upper));
+    if (bus)
+    {
+      const tip = Math.min(4, (to - from) / 2);
+      commands.push(`M${from},${y} L${from + tip},${y - 11} H${to - tip} L${to},${y} L${to - tip},${y + 11} H${from + tip} Z`);
+    }
+    else
+    {
+      commands.push(`M${from},${level(value)} H${to}`);
+      if (next && next.time <= upper) { commands.push(`V${level(next.value)}`); }
+    }
+    if ((bus || (value !== "0" && value !== "1")) && to - from > value.length * 7 + 4)
+    {
+      labels.push({ position: (from + to) / 2, value });
+    }
+  }
+  const path = commands.join(" ");
+  const width = style.lineWidth || 1 / window.devicePixelRatio;
+  return <g className="digital-waveform" aria-label={lane.members.length ? `${style.title} (${lane.members.join(", ")})` : style.title} style={{ color: style.color ?? undefined }}>
+    <path d={path} fill="none" stroke={style.lineStyle === "clear" ? "none" : "currentColor"} strokeWidth={width} strokeDasharray={dashes[style.lineStyle]} vectorEffect={style.lineWidth === 0 ? "non-scaling-stroke" : undefined} />
+    {selected && style.lineStyle !== "clear" && <path d={path} className="result-selection" strokeWidth={width + 2} />}
+    {labels.map(({ position, value }, index) => <text key={index} x={position} y={bus ? y + 4 : y - 4} textAnchor="middle">{value}</text>)}
+  </g>;
+}
+
+export function DigitalResults({ plot, mode, state, cursors = false, focusable = false, onEditAxis, text }: { plot: AnalysisPlot; mode: "Curves" | "Table"; state?: PlotState; cursors?: boolean; focusable?: boolean; onEditAxis?: () => void; text?: DiagramText })
+{
+  const lanes = plot.digital ?? [];
+  const axes = state?.showAxes ?? true;
+  const grid = state?.showGrid ?? true;
+  const styleAt = (index: number) => state?.styles[index] ?? curveStyle(lanes[index].name, state?.birthWidth ?? 1, lanes[index].pen);
+  const axis = state?.axes.x ?? defaultAxes(plot).x;
+  const [lower, upper] = digitalDomain(plot, axis);
+  const first = forward(lower, axis);
+  const span = forward(upper, axis) - first;
+  const [cursor, setCursor] = useState<Cursor>("a");
+  const [positions, setPositions] = useState<Partial<Record<Cursor, number>>>({});
+  const svg = useRef<SVGSVGElement>(null);
+  const clip = useId();
+  const bottom = top + lanes.length * laneHeight;
+  const timeTicks = useMemo(() => [...new Set(lanes.flatMap((lane) => lane.events.map(({ time }) => time)).filter((time) => time >= lower && time <= upper))].sort((a, b) => a - b), [lanes, lower, upper]);
+  const x = (time: number) => left + (forward(time, axis) - first) / span * (right - left);
+  const place = (time: number) => setPositions((previous) => ({ ...previous, [cursor]: time }));
+  if (mode === "Table") { return <ArchiveTable plot={plot} />; }
+  return <div className="digital-results">
+    <svg ref={svg} aria-label="Digital waveforms" role="img" viewBox={`0 0 ${width} ${bottom + 44}`} data-result-canvas={focusable || undefined}
+      tabIndex={focusable ? 0 : undefined} onPointerDown={(event) =>
+      {
+        if (!cursors) { return; }
+        const transform = event.currentTarget.getScreenCTM();
+        if (!transform) { return; }
+        const { x: position, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
+        if (position >= left && position <= right && y >= top && y <= bottom) { place(inverse(first + span * (position - left) / (right - left), axis)); }
+      }} onKeyDown={(event) =>
+      {
+        if (event.defaultPrevented || !cursors || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) { return; }
+        event.preventDefault();
+        const current = positions[cursor];
+        if (event.key === "Home") { place(lower); }
+        else if (event.key === "End") { place(upper); }
+        else if (event.key === "ArrowRight") { place(timeTicks.find((time) => current === undefined || time > current) ?? upper); }
+        else
+        {
+          let previous = lower;
+          for (const time of timeTicks)
+          {
+            if (current !== undefined && time >= current) { break; }
+            previous = time;
+          }
+          place(previous);
+        }
+      }}>
+      <defs><clipPath id={clip}><rect x={left} y={top} width={right - left} height={bottom - top} /></clipPath></defs>
+      {axisTicks(first, forward(upper, axis), axis).map(({ fraction, label }, index) =>
+      {
+        const position = left + fraction * (right - left);
+        return <g key={index}>{grid && <line className="digital-grid" x1={position} x2={position} y1={top} y2={bottom} />}
+          {axes && <text data-axis-tick="x" x={position} y={bottom + 16} textAnchor="middle" style={fontStyle(axis.numberFont)}>{label}</text>}</g>;
+      })}
+      {axes && <><line className="digital-grid" x1={left} x2={right} y1={bottom} y2={bottom} />
+        <text data-axis-title="x" x={(left + right) / 2} y={bottom + 34} textAnchor="middle" style={fontStyle(axis.axisFont)} onDoubleClick={onEditAxis}>{axis.title || "Time"}</text></>}
+      {lanes.map((lane, index) =>
+      {
+        const y = top + (index + 0.5) * laneHeight;
+        const style = styleAt(index);
+        return <g key={index} className={`color-${index % 8}`}>
+          <text x={left - 8} y={y + 4} textAnchor="end" style={lane.captionFont && fontStyle(lane.captionFont)}><title>{style.title}</title>{style.title.length > 18 ? `${style.title.slice(0, 17)}…` : style.title}</text>
+          {(!state || state.visible.has(index)) && <g clipPath={`url(#${clip})`}><Waveform lane={lane} style={style} selected={state?.selected.has(index) ?? false} y={y} lower={lower} upper={upper} x={x} /></g>}
+        </g>;
+      })}
+      {cursors && (["a", "b"] as const).map((kind) =>
+      {
+        const time = positions[kind];
+        if (time === undefined || time < lower || time > upper) { return null; }
+        return <g key={kind}><line className="digital-cursor" x1={x(time)} x2={x(time)} y1={top} y2={bottom} />
+          <text x={x(time) + 4} y={top + 8}>{kind.toUpperCase()}</text></g>;
+      })}
+      {text && <ResultTextLayer {...text} width={width} height={bottom + 44} />}
+    </svg>
+    {cursors && <div className="result-cursors" aria-label="Cursor controls">{(["a", "b"] as const).map((kind) =>
+    {
+      const time = positions[kind];
+      return <section className="result-readout" aria-label={`Cursor ${kind.toUpperCase()} readout`} key={kind}>
+        <button aria-pressed={cursor === kind} onClick={() => { setCursor(kind); svg.current?.focus(); }}>Cursor {kind.toUpperCase()}</button>
+        {time === undefined ? <p>Click the waveform or use the arrow keys to place the cursor.</p> : <dl>
+          <dt>{axis.title || "Time"}</dt><dd>{Number(time.toPrecision(10))}</dd>
+          {lanes.map((lane, index) =>
+          {
+            const value = lane.events[eventIndex(lane.events, time)]?.value;
+            return <div key={index}><dt>{styleAt(index).title}</dt><dd>{value && lane.members.length ? lane.members.map((name, bit) => `${name} = ${value[bit]}`).join(", ") : value || "—"}</dd></div>;
+          })}
+        </dl>}
+      </section>;
+    })}</div>}
+  </div>;
+}

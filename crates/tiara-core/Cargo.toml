@@ -1,0 +1,25 @@
+[package]
+name = "tiara-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Core types and behavior for TIARA"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+glob.workspace = true
+tiara-text.workspace = true
+tiara-circuit.workspace = true
+tiara-simulation.workspace = true
+tiara-formats.workspace = true
+tiara-runtime.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+xmltree.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winreg.workspace = true
+
+[lints]
+workspace = true

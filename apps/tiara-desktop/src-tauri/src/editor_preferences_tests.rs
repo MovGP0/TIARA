@@ -1,0 +1,786 @@
+use super::*;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static NEXT_FILE: AtomicU64 = AtomicU64::new(1);
+
+struct SettingsFile(PathBuf);
+
+impl SettingsFile {
+    fn new() -> std::io::Result<Self> {
+        let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.temp");
+        std::fs::create_dir_all(&directory)?;
+        Ok(Self(directory.join(format!(
+            "page-settings-{}-{}.json",
+            std::process::id(),
+            NEXT_FILE.fetch_add(1, Ordering::Relaxed)
+        ))))
+    }
+}
+
+impl Drop for SettingsFile {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+#[test]
+fn schematic_options_default_and_persist_together() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|why| why.to_string())?;
+    std::fs::write(&file.0, r#"{"language":"German","auto_wire":false}"#)
+        .map_err(|why| why.to_string())?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    let defaults = SchematicEditorOptions {
+        ac_base_function: AcBaseFunction::Cosine,
+        renumber_on_paste: true,
+    };
+    assert_eq!(preferences.schematic_options(), defaults);
+    let original = preferences.settings.clone();
+    let changed = SchematicEditorOptions {
+        ac_base_function: AcBaseFunction::Sine,
+        renumber_on_paste: false,
+    };
+    for options in [changed, defaults] {
+        preferences.set_schematic_options(options)?;
+        let expected = EditorSettings {
+            ac_base_function: options.ac_base_function,
+            renumber_on_paste: options.renumber_on_paste,
+            ..original.clone()
+        };
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+    let mut blocked = EditorPreferences::read(&file.0.join("settings.json"));
+    blocked.set_schematic_options(defaults)?;
+    assert!(blocked.set_schematic_options(changed).is_err());
+    assert_eq!(blocked.schematic_options(), defaults);
+    Ok(())
+}
+
+#[test]
+fn netlist_warning_visibility_defaults_visible_and_round_trips_without_other_changes() {
+    let file = SettingsFile::new().unwrap();
+    // Older settings files have no Netlist Editor display field.
+    std::fs::write(&file.0, r#"{"language":"German","auto_wire":false}"#).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert!(preferences.netlist_warnings_visible());
+    let initial = preferences.settings.clone();
+    for visible in [false, true, false] {
+        preferences.set_netlist_warnings_visible(visible);
+        let mut expected = initial.clone();
+        expected.netlist_warnings_visible = visible;
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+}
+
+#[test]
+fn netlist_warning_visibility_retains_the_live_value_if_storage_is_unavailable() {
+    let file = SettingsFile::new().unwrap();
+    std::fs::write(&file.0, "not a directory").unwrap();
+    let mut preferences = EditorPreferences::read(&file.0.join("settings.json"));
+    let mut expected = preferences.settings.clone();
+    preferences.set_netlist_warnings_visible(false);
+    expected.netlist_warnings_visible = false;
+    assert!(!preferences.netlist_warnings_visible());
+    assert_eq!(preferences.settings, expected);
+    assert_eq!(std::fs::read_to_string(&file.0).unwrap(), "not a directory");
+}
+
+#[test]
+fn pcb_library_choices_select_explicitly_and_preserve_all_other_settings() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        language: "French".into(),
+        page_layout: true,
+        auto_wire: false,
+        ..EditorSettings::default()
+    };
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert_eq!(preferences.pcb_library(), "ALTIUM");
+    for (command, library) in tiara_core::editor_settings::PCB_LIBRARIES {
+        for _ in 0..2 {
+            assert_eq!(preferences.select_pcb_library(command).unwrap(), library);
+            let mut expected = initial.clone();
+            expected.pcb_library = library.into();
+            assert_eq!(preferences.settings, expected);
+            assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+        }
+    }
+}
+
+#[test]
+fn faults_switch_defaults_off_and_round_trips_without_changing_other_preferences() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        language: "German".into(),
+        auto_wire: false,
+        stress_analysis: true,
+        power_dissipation: true,
+        mcu_debugger: true,
+        hdl_debugger: true,
+        fast_analytic: true,
+        ..EditorSettings::default()
+    };
+    assert!(!EditorPreferences::read(&file.0).analysis_switch(AnalysisSwitch::Faults));
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    for enabled in [true, false, true] {
+        assert_eq!(
+            preferences.toggle_analysis_switch(AnalysisSwitch::Faults),
+            enabled
+        );
+        let mut expected = initial.clone();
+        expected.faults_enabled = enabled;
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+    assert_eq!(AnalysisSwitch::Faults.command(), "ErrorInsertion1");
+    assert_eq!(
+        preferences.settings.is_checked("ErrorInsertion1"),
+        Some(true)
+    );
+}
+
+#[test]
+fn faults_switch_keeps_the_live_choice_when_storage_fails() {
+    let file = SettingsFile::new().unwrap();
+    std::fs::write(&file.0, "blocking file").unwrap();
+    let mut preferences = EditorPreferences::read(&file.0.join("settings.json"));
+    assert!(preferences.toggle_analysis_switch(AnalysisSwitch::Faults));
+    assert!(preferences.analysis_switch(AnalysisSwitch::Faults));
+    assert!(!preferences.toggle_analysis_switch(AnalysisSwitch::Faults));
+    assert_eq!(std::fs::read_to_string(&file.0).unwrap(), "blocking file");
+}
+
+#[test]
+fn analysis_switch_transport_accepts_only_migrated_preferences() {
+    assert!(matches!(
+        serde_json::from_value::<AnalysisSwitch>(serde_json::json!("fastAnalytic")).unwrap(),
+        AnalysisSwitch::FastAnalytic
+    ));
+    assert!(matches!(
+        serde_json::from_value::<AnalysisSwitch>(serde_json::json!("hdlDebugger")).unwrap(),
+        AnalysisSwitch::HdlDebugger
+    ));
+    assert!(matches!(
+        serde_json::from_value::<AnalysisSwitch>(serde_json::json!("mcuDebugger")).unwrap(),
+        AnalysisSwitch::McuDebugger
+    ));
+    assert!(matches!(
+        serde_json::from_value::<AnalysisSwitch>(serde_json::json!("powerDissipation")).unwrap(),
+        AnalysisSwitch::PowerDissipation
+    ));
+    assert!(matches!(
+        serde_json::from_value::<AnalysisSwitch>(serde_json::json!("faults")).unwrap(),
+        AnalysisSwitch::Faults
+    ));
+    assert!(matches!(
+        serde_json::from_value::<AnalysisSwitch>(serde_json::json!("stress")).unwrap(),
+        AnalysisSwitch::Stress
+    ));
+    for value in [
+        "mnGrid",
+        "ErrorInsertion1",
+        "StressReportEnabled",
+        "unknown",
+        "",
+        "power",
+    ] {
+        assert!(serde_json::from_value::<AnalysisSwitch>(serde_json::json!(value)).is_err());
+    }
+    assert!(
+        serde_json::from_value::<AnalysisSwitch>(serde_json::json!({"command":"faults"})).is_err()
+    );
+}
+
+#[test]
+fn stress_switch_defaults_off_and_preserves_the_other_settings_on_success_or_write_failure() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        faults_enabled: true,
+        power_dissipation: true,
+        language: "French".into(),
+        page_layout: true,
+        ..EditorSettings::default()
+    };
+    assert!(!EditorPreferences::read(&file.0).analysis_switch(AnalysisSwitch::Stress));
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    for enabled in [true, false, true] {
+        assert_eq!(
+            preferences.toggle_analysis_switch(AnalysisSwitch::Stress),
+            enabled
+        );
+        let mut expected = initial.clone();
+        expected.stress_analysis = enabled;
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+    assert_eq!(AnalysisSwitch::Stress.command(), "StressReportEnabled");
+    assert_eq!(
+        preferences.settings.is_checked("StressReportEnabled"),
+        Some(true)
+    );
+    let bytes = std::fs::read(&file.0).unwrap();
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert!(blocked.toggle_analysis_switch(AnalysisSwitch::Stress));
+    assert!(blocked.analysis_switch(AnalysisSwitch::Stress));
+    assert!(!blocked.toggle_analysis_switch(AnalysisSwitch::Stress));
+    assert_eq!(std::fs::read(&file.0).unwrap(), bytes);
+}
+
+#[test]
+fn power_dissipation_switch_preserves_other_preferences_and_keeps_live_state_on_write_failure() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        faults_enabled: true,
+        stress_analysis: true,
+        mcu_debugger: true,
+        hdl_debugger: true,
+        language: "German".into(),
+        ..EditorSettings::default()
+    };
+    assert!(!EditorPreferences::read(&file.0).analysis_switch(AnalysisSwitch::PowerDissipation));
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    for enabled in [true, false, true] {
+        assert_eq!(
+            preferences.toggle_analysis_switch(AnalysisSwitch::PowerDissipation),
+            enabled
+        );
+        let mut expected = initial.clone();
+        expected.power_dissipation = enabled;
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+    assert_eq!(
+        AnalysisSwitch::PowerDissipation.command(),
+        "PowerDissipationCalculation"
+    );
+    assert_eq!(
+        preferences
+            .settings
+            .is_checked("PowerDissipationCalculation"),
+        Some(true)
+    );
+    let bytes = std::fs::read(&file.0).unwrap();
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert!(blocked.toggle_analysis_switch(AnalysisSwitch::PowerDissipation));
+    assert!(blocked.analysis_switch(AnalysisSwitch::PowerDissipation));
+    assert!(!blocked.toggle_analysis_switch(AnalysisSwitch::PowerDissipation));
+    assert_eq!(std::fs::read(&file.0).unwrap(), bytes);
+}
+
+#[test]
+fn mcu_debugger_switch_is_independent_and_retains_live_changes_if_storage_fails() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        faults_enabled: true,
+        stress_analysis: true,
+        power_dissipation: true,
+        hdl_debugger: true,
+        fast_analytic: true,
+        language: "German".into(),
+        ..EditorSettings::default()
+    };
+    assert!(!EditorPreferences::read(&file.0).analysis_switch(AnalysisSwitch::McuDebugger));
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    for enabled in [true, false, true] {
+        assert_eq!(
+            preferences.toggle_analysis_switch(AnalysisSwitch::McuDebugger),
+            enabled
+        );
+        let mut expected = initial.clone();
+        expected.mcu_debugger = enabled;
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+    assert_eq!(
+        AnalysisSwitch::McuDebugger.command(),
+        "EnableMCUCodedebugger"
+    );
+    assert_eq!(
+        preferences.settings.is_checked("EnableMCUCodedebugger"),
+        Some(true)
+    );
+    let bytes = std::fs::read(&file.0).unwrap();
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert!(blocked.toggle_analysis_switch(AnalysisSwitch::McuDebugger));
+    assert!(blocked.analysis_switch(AnalysisSwitch::McuDebugger));
+    assert!(!blocked.toggle_analysis_switch(AnalysisSwitch::McuDebugger));
+    assert_eq!(std::fs::read(&file.0).unwrap(), bytes);
+}
+
+#[test]
+fn hdl_debugger_switch_is_independent_and_retains_live_changes_if_storage_fails() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        faults_enabled: true,
+        stress_analysis: true,
+        power_dissipation: true,
+        mcu_debugger: true,
+        fast_analytic: true,
+        language: "French".into(),
+        ..EditorSettings::default()
+    };
+    assert!(!EditorPreferences::read(&file.0).analysis_switch(AnalysisSwitch::HdlDebugger));
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    for enabled in [true, false, true] {
+        assert_eq!(
+            preferences.toggle_analysis_switch(AnalysisSwitch::HdlDebugger),
+            enabled
+        );
+        let mut expected = initial.clone();
+        expected.hdl_debugger = enabled;
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+    assert_eq!(AnalysisSwitch::HdlDebugger.command(), "EnableHDLDebugger");
+    assert_eq!(
+        preferences.settings.is_checked("EnableHDLDebugger"),
+        Some(true)
+    );
+    let bytes = std::fs::read(&file.0).unwrap();
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert!(blocked.toggle_analysis_switch(AnalysisSwitch::HdlDebugger));
+    assert!(blocked.analysis_switch(AnalysisSwitch::HdlDebugger));
+    assert!(!blocked.toggle_analysis_switch(AnalysisSwitch::HdlDebugger));
+    assert_eq!(std::fs::read(&file.0).unwrap(), bytes);
+}
+
+#[test]
+fn fast_analytic_switch_is_independent_and_retains_live_changes_if_storage_fails() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        faults_enabled: true,
+        stress_analysis: true,
+        power_dissipation: true,
+        mcu_debugger: true,
+        hdl_debugger: true,
+        language: "French".into(),
+        ..EditorSettings::default()
+    };
+    assert!(!EditorPreferences::read(&file.0).analysis_switch(AnalysisSwitch::FastAnalytic));
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    for enabled in [true, false, true] {
+        assert_eq!(
+            preferences.toggle_analysis_switch(AnalysisSwitch::FastAnalytic),
+            enabled
+        );
+        let mut expected = initial.clone();
+        expected.fast_analytic = enabled;
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+    assert_eq!(
+        AnalysisSwitch::FastAnalytic.command(),
+        "mnFastAnalyticSimulation"
+    );
+    assert_eq!(
+        preferences.settings.is_checked("mnFastAnalyticSimulation"),
+        Some(true)
+    );
+    let bytes = std::fs::read(&file.0).unwrap();
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert!(blocked.toggle_analysis_switch(AnalysisSwitch::FastAnalytic));
+    assert!(blocked.analysis_switch(AnalysisSwitch::FastAnalytic));
+    assert!(!blocked.toggle_analysis_switch(AnalysisSwitch::FastAnalytic));
+    assert_eq!(std::fs::read(&file.0).unwrap(), bytes);
+}
+
+#[test]
+fn invalid_pcb_library_commands_preserve_unknown_stored_values_and_disk_bytes() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        pcb_library: "legacy library".into(),
+        ..EditorSettings::default()
+    };
+    initial.write(&file.0).unwrap();
+    let bytes = std::fs::read(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert_eq!(preferences.pcb_library(), "legacy library");
+    for command in ["mnGrid", "mnNative", "TINA", "unknown", ""] {
+        assert!(preferences.select_pcb_library(command).is_err());
+        assert_eq!(preferences.settings, initial);
+        assert_eq!(std::fs::read(&file.0).unwrap(), bytes);
+    }
+    assert_eq!(preferences.select_pcb_library("TINAPCB1").unwrap(), "TINA");
+}
+
+#[test]
+fn failed_pcb_library_storage_keeps_live_selection_without_modifying_parent_file() {
+    let file = SettingsFile::new().unwrap();
+    std::fs::write(&file.0, "owned blocking file").unwrap();
+    let mut preferences = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert_eq!(preferences.pcb_library(), "ALTIUM");
+    assert_eq!(preferences.select_pcb_library("TINAPCB1").unwrap(), "TINA");
+    assert_eq!(preferences.pcb_library(), "TINA");
+    assert_eq!(
+        std::fs::read_to_string(&file.0).unwrap(),
+        "owned blocking file"
+    );
+}
+
+#[test]
+fn wire_ids_toggle_persists_and_preserves_all_other_settings() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        language: "French".into(),
+        page_layout: true,
+        auto_wire: false,
+        ..EditorSettings::default()
+    };
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert!(!preferences.wire_ids());
+    assert!(preferences.toggle_wire_ids());
+    let mut expected = initial.clone();
+    expected.wire_ids = true;
+    assert_eq!(preferences.settings, expected);
+    assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    assert!(!preferences.toggle_wire_ids());
+    assert_eq!(EditorPreferences::read(&file.0).settings, initial);
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert!(blocked.toggle_wire_ids());
+    assert!(blocked.wire_ids());
+    assert_eq!(EditorPreferences::read(&file.0).settings, initial);
+}
+
+#[test]
+fn all_language_commands_select_explicitly_and_preserve_other_settings() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        page_layout: true,
+        extended_spice_export: true,
+        auto_wire: false,
+        grid: false,
+        ..EditorSettings::default()
+    };
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    for (command, language) in tiara_core::editor_settings::LANGUAGES {
+        for _ in 0..2 {
+            assert_eq!(preferences.select_language(command).unwrap(), language);
+            let reopened = EditorPreferences::read(&file.0);
+            let mut expected = initial.clone();
+            expected.language = language.into();
+            assert_eq!(preferences.settings, expected);
+            assert_eq!(reopened.settings, expected);
+        }
+    }
+}
+
+#[test]
+fn invalid_language_commands_keep_live_and_persisted_settings_unchanged() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        language: "legacy language".into(),
+        ..EditorSettings::default()
+    };
+    initial.write(&file.0).unwrap();
+    let bytes = std::fs::read(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    for command in ["mnGrid", "English", "mnLanguage.unknown", ""] {
+        assert!(preferences.select_language(command).is_err());
+        assert_eq!(preferences.settings, initial);
+        assert_eq!(std::fs::read(&file.0).unwrap(), bytes);
+    }
+    assert_eq!(preferences.select_language("mnNative").unwrap(), "English");
+}
+
+#[test]
+fn normal_view_selects_false_explicitly_and_round_trips_without_replacing_other_preferences() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        page_layout: true,
+        language: "French".into(),
+        extended_spice_export: true,
+        grid: false,
+        ..EditorSettings::default()
+    };
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert!(preferences.page_layout());
+    assert!(!preferences.select_normal_view());
+    assert!(!preferences.select_normal_view());
+    let reopened = EditorPreferences::read(&file.0);
+    let mut expected = initial;
+    assert!(expected.apply("mnNormalView"));
+    assert_eq!(expected.is_checked("mnNormalView"), Some(true));
+    assert_eq!(expected.is_checked("mnPageLayoutView"), Some(false));
+    assert_eq!(reopened.settings, expected);
+    assert!(!EditorPreferences::read(&file.0.with_extension("missing")).page_layout());
+}
+
+#[test]
+fn layout_radio_choices_are_explicit_complementary_and_preserve_page_and_other_preferences() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        language: "German".into(),
+        auto_wire: false,
+        extended_spice_export: true,
+        ..EditorSettings::default()
+    };
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    preferences
+        .change_page(PageChange::Paper { value: Paper::A3 })
+        .unwrap();
+    for layout in [true, true, false, false, true] {
+        let selected = if layout {
+            preferences.select_page_layout_view()
+        } else {
+            preferences.select_normal_view()
+        };
+        assert_eq!(selected, layout);
+        assert_eq!(
+            preferences.settings.is_checked("mnPageLayoutView"),
+            Some(layout)
+        );
+        assert_eq!(
+            preferences.settings.is_checked("mnNormalView"),
+            Some(!layout)
+        );
+        let reopened = EditorPreferences::read(&file.0);
+        assert_eq!(reopened.page_layout(), layout);
+        assert_eq!(reopened.settings.language, initial.language);
+        assert_eq!(reopened.auto_wire(), initial.auto_wire);
+        assert_eq!(
+            reopened.extended_spice_export(),
+            initial.extended_spice_export
+        );
+        assert_eq!(reopened.page().setup.paper, Paper::A3);
+    }
+}
+
+#[test]
+fn selecting_page_layout_keeps_live_true_state_if_the_settings_write_fails() {
+    let file = SettingsFile::new().unwrap();
+    EditorSettings::default().write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    preferences.path = file.0.join("blocked.json");
+    assert!(preferences.select_page_layout_view());
+    assert!(preferences.select_page_layout_view());
+    assert!(preferences.page_layout());
+    assert!(!EditorPreferences::read(&file.0).page_layout());
+}
+
+#[test]
+fn page_layout_survives_page_and_auto_wire_changes_and_live_selection_survives_a_write_error() {
+    let file = SettingsFile::new().unwrap();
+    let initial = EditorSettings {
+        page_layout: true,
+        ..EditorSettings::default()
+    };
+    initial.write(&file.0).unwrap();
+    let mut preferences = EditorPreferences::read(&file.0);
+    preferences.toggle_auto_wire();
+    preferences
+        .change_page(PageChange::Paper { value: Paper::A3 })
+        .unwrap();
+    assert!(EditorPreferences::read(&file.0).page_layout());
+    let retained = preferences.settings.clone();
+    preferences.path = file.0.join("blocked.json");
+    assert!(!preferences.select_normal_view());
+    assert!(!preferences.page_layout());
+    assert_eq!(EditorPreferences::read(&file.0).settings, retained);
+    assert_eq!(preferences.page().setup.paper, Paper::A3);
+    assert!(!preferences.auto_wire());
+}
+
+#[test]
+fn extended_export_setting_survives_auto_wire_and_page_changes() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|error| error.to_string())?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert!(!preferences.extended_spice_export());
+    std::fs::write(&file.0, r#"{"ExtendedSpiceExport":true}"#)
+        .map_err(|error| error.to_string())?;
+    preferences = EditorPreferences::read(&file.0);
+    assert!(preferences.extended_spice_export());
+    preferences.toggle_auto_wire();
+    preferences.change_page(PageChange::Paper { value: Paper::A3 })?;
+    let reopened = EditorPreferences::read(&file.0);
+    assert!(reopened.extended_spice_export());
+    assert!(!reopened.auto_wire());
+    assert_eq!(reopened.page().setup.paper, Paper::A3);
+    Ok(())
+}
+
+#[test]
+fn auto_wire_starts_on_and_toggling_persists_without_changing_other_preferences()
+-> Result<(), String> {
+    let file = SettingsFile::new().map_err(|error| error.to_string())?;
+    let mut initial = EditorSettings::default();
+    initial.apply("mnGrid");
+    initial.page.paper = Paper::A3;
+    initial.write(&file.0).map_err(|error| error.to_string())?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert!(preferences.auto_wire());
+    assert!(!preferences.toggle_auto_wire());
+    let reopened = EditorPreferences::read(&file.0);
+    assert!(!reopened.auto_wire());
+    assert!(!reopened.settings.grid);
+    assert_eq!(reopened.page().setup.paper, Paper::A3);
+    assert!(preferences.toggle_auto_wire());
+    assert!(EditorPreferences::read(&file.0).auto_wire());
+    // Best-effort persistence must keep the live switch if storage fails.
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    assert!(!blocked.toggle_auto_wire());
+    assert!(!blocked.auto_wire());
+    Ok(())
+}
+
+#[test]
+fn every_paper_and_orientation_uses_physical_dimensions_and_point_units() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|error| error.to_string())?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert_eq!(preferences.page().papers.len(), 6);
+    assert_eq!(
+        preferences.page().orientations,
+        [Orientation::Portrait, Orientation::Landscape]
+    );
+    for (paper, short, long) in [
+        (Paper::A4, 210.0, 297.0),
+        (Paper::A3, 297.0, 420.0),
+        (Paper::A5, 148.0, 210.0),
+        (Paper::Letter, 215.9, 279.4),
+        (Paper::Legal, 215.9, 355.6),
+        (Paper::Tabloid, 279.4, 431.8),
+    ] {
+        preferences.change_page(PageChange::Paper { value: paper })?;
+        for (orientation, width, height) in [
+            (Orientation::Portrait, short, long),
+            (Orientation::Landscape, long, short),
+        ] {
+            let page = preferences.change_page(PageChange::Orientation { value: orientation })?;
+            assert_eq!((page.width_mm, page.height_mm), (width, height));
+            assert!((page.width_units - width * 72.0 / 25.4).abs() < 0.0002);
+            assert!((page.height_units - height * 72.0 / 25.4).abs() < 0.0002);
+            assert_eq!(
+                (page.printable_width_mm, page.printable_height_mm),
+                (width - 20.0, height - 20.0)
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn live_changes_round_trip_without_replacing_other_editor_preferences() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|error| error.to_string())?;
+    let mut initial = EditorSettings::default();
+    initial.apply("mnGrid");
+    initial.apply("mnLanguage.fr");
+    initial.write(&file.0).map_err(|error| error.to_string())?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    preferences.change_page(PageChange::Paper { value: Paper::A3 })?;
+    preferences.change_page(PageChange::Orientation {
+        value: Orientation::Landscape,
+    })?;
+    for (edge, value) in [
+        (MarginEdge::Left, "12.5"),
+        (MarginEdge::Top, " 8.25 "),
+        (MarginEdge::Right, "17"),
+        (MarginEdge::Bottom, "-4"),
+    ] {
+        preferences.change_page(PageChange::Margin {
+            edge,
+            value: value.into(),
+        })?;
+    }
+    let loaded = EditorPreferences::read(&file.0);
+    let page = loaded.page();
+    assert_eq!(page.setup, preferences.page().setup);
+    assert_eq!(
+        (page.printable_width_mm, page.printable_height_mm),
+        (420.0 - 12.5 - 17.0, 297.0 - 8.25)
+    );
+    assert!(!loaded.settings.grid);
+    assert_eq!(loaded.settings.language, "French");
+    assert_eq!(loaded.settings.labels, initial.labels);
+    assert_eq!(loaded.settings.auto_wire, initial.auto_wire);
+    Ok(())
+}
+
+#[test]
+fn invalid_margins_leave_previous_settings_and_disk_unchanged_and_oversized_margins_allow_zero_area()
+-> Result<(), String> {
+    let file = SettingsFile::new().map_err(|error| error.to_string())?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    preferences.change_page(PageChange::Margin {
+        edge: MarginEdge::Left,
+        value: "11.5".into(),
+    })?;
+    let previous = preferences.settings.clone();
+    let bytes = std::fs::read(&file.0).map_err(|error| error.to_string())?;
+    for value in ["", " ", "not a margin", "NaN", "inf", "-inf", "1e1000"] {
+        assert!(
+            preferences
+                .change_page(PageChange::Margin {
+                    edge: MarginEdge::Left,
+                    value: value.into()
+                })
+                .is_err()
+        );
+        assert_eq!(preferences.settings, previous);
+        assert_eq!(
+            std::fs::read(&file.0).map_err(|error| error.to_string())?,
+            bytes
+        );
+    }
+    let page = preferences.change_page(PageChange::Margin {
+        edge: MarginEdge::Right,
+        value: "300".into(),
+    })?;
+    assert!(page.printable_width_mm.abs() < 1e-6);
+    assert!((page.setup.margins.right - 300.0).abs() < 1e-6);
+    assert!(
+        serde_json::from_value::<PageChange>(serde_json::json!({"type":"paper", "value":"A0"}))
+            .is_err()
+    );
+    assert!(
+        serde_json::from_value::<PageChange>(
+            serde_json::json!({"type":"margin", "edge":"unknown", "value":"5"})
+        )
+        .is_err()
+    );
+    Ok(())
+}
+
+#[test]
+fn absent_or_corrupt_storage_uses_defaults_and_failed_writes_keep_live_settings()
+-> Result<(), String> {
+    let file = SettingsFile::new().map_err(|error| error.to_string())?;
+    assert_eq!(
+        EditorPreferences::read(&file.0).page().setup,
+        PageSetup::default()
+    );
+    std::fs::write(&file.0, "not settings").map_err(|error| error.to_string())?;
+    assert_eq!(
+        EditorPreferences::read(&file.0).page().setup,
+        PageSetup::default()
+    );
+    let mut preferences = EditorPreferences::read(&file.0.join("settings.json"));
+    let page = preferences.change_page(PageChange::Paper {
+        value: Paper::Legal,
+    })?;
+    assert_eq!(page.setup.paper, Paper::Legal);
+    assert_eq!(preferences.page().setup.paper, Paper::Legal);
+    assert_eq!(
+        std::fs::read_to_string(&file.0).map_err(|error| error.to_string())?,
+        "not settings"
+    );
+    std::fs::write(
+        &file.0,
+        r#"{"page":{"margins":{"left":-1,"right":5,"top":0,"bottom":10}}}"#,
+    )
+    .map_err(|error| error.to_string())?;
+    let page = EditorPreferences::read(&file.0).page();
+    assert!(page.setup.margins.left.abs() < 1e-6);
+    assert!((page.printable_width_mm - 205.0).abs() < 1e-6);
+    Ok(())
+}

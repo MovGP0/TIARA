@@ -1,0 +1,20 @@
+.analysis-options-dialog { width: min(960px, calc(100vw - 48px)); }
+.analysis-options-dialog .dialog-fields { max-height: 68vh; overflow: auto; }
+.analysis-option-groups { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.analysis-option-groups > fieldset, .analysis-erc { min-width: 0; margin: 10px 0; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+.analysis-option-groups label, .advanced-options-dialog .dialog-fields > label { display: grid; gap: 5px; margin-bottom: 10px; }
+.analysis-option-groups .analysis-option-check, .analysis-option-check { display: flex !important; align-items: center; gap: 8px; }
+.analysis-erc-switches { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+.analysis-erc-switches label { display: flex; align-items: center; gap: 6px; }
+.analysis-erc-scroll { overflow: auto; margin-bottom: 10px; }
+.analysis-erc table { border-collapse: collapse; width: 100%; font-size: 11px; }
+.analysis-erc th, .analysis-erc td { border: 1px solid var(--line); padding: 4px; text-align: center; }
+.analysis-erc th { max-width: 95px; overflow-wrap: anywhere; }
+.analysis-erc td button { width: 100%; min-width: 30px; min-height: 28px; }
+.analysis-erc .erc-warning button { color: var(--warning); }
+.analysis-erc .erc-error button { color: var(--warning); font-weight: 700; border-color: var(--warning); }
+.advanced-options-dialog { width: min(580px, calc(100vw - 48px)); }
+.advanced-options-dialog dd { overflow-wrap: anywhere; }
+.analysis-toolchain-folder { display: flex; gap: 8px; }
+.analysis-toolchain-folder input { flex: 1; min-width: 0; }
+@media (max-width: 650px) { .analysis-option-groups { grid-template-columns: 1fr; } }

@@ -1,0 +1,292 @@
+//! Shared rows and parser boundary for the recovered SPICE command editor.
+//! This module has no window, simulator process or file dependency.
+
+use std::fmt;
+
+use serde::{Deserialize, Serialize};
+
+pub mod ac;
+pub mod dc;
+pub mod noise;
+pub mod transient;
+
+pub const ANALYSIS_COMMANDS: [&str; 4] = [".ac", ".dc", ".noise", ".tran"];
+
+pub const PROCESSING_UNSUPPORTED: &str = "SPICE command processing is not implemented yet";
+
+const SCALES: [(&str, f64); 10] = [
+    ("meg", 1e6),
+    ("mil", 25.4e-6),
+    ("t", 1e12),
+    ("g", 1e9),
+    ("k", 1e3),
+    ("m", 1e-3),
+    ("u", 1e-6),
+    ("n", 1e-9),
+    ("p", 1e-12),
+    ("f", 1e-15),
+];
+
+pub(crate) fn prefix_scale(suffix: &str) -> f64 {
+    SCALES
+        .iter()
+        .find(|(prefix, _)| {
+            suffix
+                .get(..prefix.len())
+                .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+        })
+        .map_or(1.0, |(_, scale)| *scale)
+}
+
+/// Parses one finite SPICE number with an optional exponent and scale.
+///
+/// Trailing ASCII unit letters after a scale or an unscaled value are allowed.
+/// The native parser reads a scale between decimal digits as a multiplier,
+/// so `1k2` is `12k`.
+///
+/// # Errors
+/// Refuses nonfinite results, incomplete exponents, and other numeric syntax.
+pub fn parse_number(token: &str) -> Result<f64, String> {
+    let decimal = token.trim_end_matches(|character: char| character.is_ascii_alphabetic());
+    let suffix = &token[decimal.len()..];
+    let invalid = || format!("{token:?} is not a finite SPICE number");
+    if suffix.eq_ignore_ascii_case("e") {
+        return Err(invalid());
+    }
+    let value = if let Ok(value) = decimal.parse::<f64>() {
+        value * prefix_scale(suffix)
+    } else {
+        embedded_scale(decimal).ok_or_else(invalid)?
+    };
+    if value.is_finite() {
+        Ok(value)
+    } else {
+        Err(invalid())
+    }
+}
+
+// FUN_016a4200 removes a scale marker from the numeric part before parsing
+// the remaining digits and multiplying by that marker's scale.
+fn embedded_scale(decimal: &str) -> Option<f64> {
+    let lowercase = decimal.to_ascii_lowercase();
+    let (start, marker, scale) = SCALES
+        .iter()
+        .find_map(|&(marker, scale)| lowercase.find(marker).map(|start| (start, marker, scale)))?;
+    let before = &decimal[..start];
+    let after = &decimal[start + marker.len()..];
+    if !before.ends_with(|character: char| character.is_ascii_digit())
+        || !after.starts_with(|character: char| character.is_ascii_digit())
+    {
+        return None;
+    }
+    let joined = [before, after].concat();
+    joined.parse::<f64>().ok().map(|value| value * scale)
+}
+
+fn before_comment(source: &str) -> &str {
+    source
+        .split_once(';')
+        .map_or(source, |(arguments, _)| arguments)
+}
+
+fn positive_count(token: &str) -> Result<u32, String> {
+    token
+        .parse::<u32>()
+        .ok()
+        .filter(|&count| count > 0 && i32::try_from(count).is_ok())
+        .ok_or_else(|| format!("{token:?} must be an integer from 1 to 2147483647"))
+}
+
+fn identifier(value: &str) -> bool {
+    !value.is_empty()
+        && value.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b':' | b'$' | b'-')
+        })
+}
+
+/// Decoded analysis directives for one editor draft.
+#[derive(Debug, Default)]
+pub struct Directives {
+    pub transient: Option<transient::Arguments>,
+    pub ac: Option<ac::Arguments>,
+    pub dc: Option<dc::Arguments>,
+    pub noise: Option<noise::Arguments>,
+}
+
+/// Decodes complete editor rows into temporary analysis inputs.
+///
+/// # Errors
+/// Identifies the first unsupported directive or invalid argument by row.
+pub fn parse_directives(rows: &[CommandRow]) -> Result<Directives, String> {
+    let mut directives = Directives::default();
+    for (index, row) in rows.iter().enumerate() {
+        if row.command.is_empty() || row.value.is_empty() {
+            continue;
+        }
+        let directive = row.command.trim_ascii();
+        let result = match directive.to_ascii_lowercase().as_str() {
+            ".ac" => ac::parse(&row.value).map(|arguments| directives.ac = Some(arguments)),
+            ".dc" => dc::parse(&row.value).map(|arguments| directives.dc = Some(arguments)),
+            ".noise" => {
+                noise::parse(&row.value).map(|arguments| directives.noise = Some(arguments))
+            }
+            ".tran" => {
+                transient::parse(&row.value).map(|arguments| directives.transient = Some(arguments))
+            }
+            _ => Err(format!("Syntax checking for {directive:?} is unavailable")),
+        };
+        result.map_err(|error| format!("Row {}: {error}", index + 1))?;
+    }
+    Ok(directives)
+}
+
+/// Checks complete editor rows without changing the source or simulation.
+///
+/// # Errors
+/// Identifies the first unsupported directive or invalid argument by row.
+pub fn validate_directives(rows: &[CommandRow]) -> Result<(), String> {
+    parse_directives(rows).map(|_| ())
+}
+
+/// Help text recovered from `FUN_01472b90` at `0x01472B90`.
+pub const SYNTAX_HINTS: [(&str, &str); 4] = [
+    (
+        ".ac",
+        ".ac=<sweep type> <points value> <start frequency value> <end frequency value>",
+    ),
+    (
+        ".dc",
+        ".dc=[LIN] <sweep variable name> <start value> <end value> <increment value>\n[nested sweep specification]",
+    ),
+    (".noise", ".noise=V(<node> [,<node>]) <name>"),
+    (
+        ".tran",
+        ".tran=<print step value> <final time value>\n[no-print value [step ceiling value]][SKIPBP]",
+    ),
+];
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CommandRow {
+    pub command: String,
+    pub value: String,
+}
+
+/// Main's existing row-loading contract: split at the first literal space,
+/// preserve the remaining text, and retain one editable row for an empty list.
+#[must_use]
+pub fn rows_from_commands(commands: &[String]) -> Vec<CommandRow> {
+    let rows = commands
+        .iter()
+        .map(|line| {
+            let (command, value) = line.split_once(' ').unwrap_or((line, ""));
+            CommandRow {
+                command: command.to_owned(),
+                value: value.to_owned(),
+            }
+        })
+        .collect::<Vec<_>>();
+    if rows.is_empty() {
+        vec![CommandRow::default()]
+    } else {
+        rows
+    }
+}
+
+/// Collects only rows with both cells present, as `FUN_01472630` at
+/// `0x01472630` does. Whitespace, case and row order remain unchanged.
+#[must_use]
+pub fn complete_commands(rows: &[CommandRow]) -> Vec<String> {
+    rows.iter()
+        .filter(|row| !row.command.is_empty() && !row.value.is_empty())
+        .map(|row| format!("{} {}", row.command, row.value))
+        .collect()
+}
+
+/// Selects unused analysis commands and the current row's original command.
+/// This is the main selector contract traced to `FUN_014733e0` at `0x014733E0`.
+#[must_use]
+pub fn available_analysis_commands(rows: &[CommandRow], selected: usize) -> Vec<String> {
+    let mut choices = ANALYSIS_COMMANDS
+        .iter()
+        .map(ToString::to_string)
+        .filter(|candidate| {
+            !rows
+                .iter()
+                .any(|row| !row.command.is_empty() && row.command.eq_ignore_ascii_case(candidate))
+        })
+        .collect::<Vec<_>>();
+    if let Some(current) = rows
+        .get(selected)
+        .map(|row| row.command.as_str())
+        .filter(|current| {
+            !current.is_empty()
+                && !choices
+                    .iter()
+                    .any(|choice| choice.eq_ignore_ascii_case(current))
+        })
+    {
+        choices.push(current.to_owned());
+    }
+    choices
+}
+
+/// Host-supplied parser callback. The default preserves main's temporary
+/// dot-prefix check; it is not a full SPICE parser or a simulation preflight.
+#[derive(Clone, Copy)]
+pub struct ParserAdapter {
+    parse: fn(&[String]) -> Result<(), String>,
+}
+
+impl fmt::Debug for ParserAdapter {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("ParserAdapter")
+    }
+}
+
+impl Default for ParserAdapter {
+    fn default() -> Self {
+        Self::new(validate_command_names)
+    }
+}
+
+impl ParserAdapter {
+    #[must_use]
+    pub const fn new(parse: fn(&[String]) -> Result<(), String>) -> Self {
+        Self { parse }
+    }
+
+    /// Calls the parser with complete rows only; an empty list skips it.
+    /// This preserves `FUN_014736b0` at `0x014736B0`'s input boundary.
+    ///
+    /// # Errors
+    /// Returns the supplied parser's diagnostic without changing any rows.
+    pub fn validate_rows(self, rows: &[CommandRow]) -> Result<(), String> {
+        let commands = complete_commands(rows);
+        if commands.is_empty() {
+            Ok(())
+        } else {
+            (self.parse)(&commands)
+        }
+    }
+}
+
+/// The legacy port's default name check. It accepts unknown dot commands and
+/// does not validate their values. Use a host parser for full syntax checking.
+///
+/// # Errors
+/// Returns the first command whose name is missing its dot or is only a dot.
+pub fn validate_command_names(commands: &[String]) -> Result<(), String> {
+    commands
+        .iter()
+        .find(|command| {
+            let name = command.split_whitespace().next().unwrap_or_default();
+            !name.starts_with('.') || name.len() == 1
+        })
+        .map_or(Ok(()), |command| {
+            Err(format!("Invalid SPICE command: {command}"))
+        })
+}
+
+#[cfg(test)]
+#[path = "spice_commands_tests.rs"]
+mod tests;

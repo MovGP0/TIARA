@@ -1,0 +1,8 @@
+.analysis-mode-dialog { width: min(610px, calc(100vw - 32px)); }
+.analysis-mode-dialog .dialog-fields > fieldset { margin: 0 0 10px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
+.analysis-mode-dialog fieldset fieldset { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+.analysis-mode-dialog .mode-choices { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.analysis-mode-dialog .mode-choices label, .analysis-mode-dialog label.mode-check { display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin: 6px 0; }
+.analysis-mode-dialog input[type="radio"], .analysis-mode-dialog input[type="checkbox"] { width: auto; flex: none; }
+.temperature-step-list { width: min(560px, calc(100vw - 32px)); }
+.temperature-list-rows { max-height: 50vh; overflow: auto; padding-right: 8px; }

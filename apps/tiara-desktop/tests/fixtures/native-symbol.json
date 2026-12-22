@@ -1,0 +1,22 @@
+{
+  "id": 1,
+  "class": 522,
+  "name": "R",
+  "available": true,
+  "bounds": { "left": -1.0, "top": -3.0, "right": 5.0, "bottom": 0.5625 },
+  "primitives": [
+    { "type": "line", "from": { "x": 0.0, "y": 0.0 }, "to": { "x": 5.0, "y": 0.0 } },
+    { "type": "shape", "mode": "rectangle", "from": { "x": 1.0, "y": -0.5 }, "to": { "x": 4.0, "y": 0.5 }, "stroke": [0, 0, 0], "fill": null, "width": 0.125 },
+    { "type": "polyline", "points": [{ "x": -1.0, "y": -1.0 }, { "x": 0.0, "y": -2.0 }, { "x": 1.0, "y": -1.0 }] },
+    {
+      "type": "picture", "at": { "x": 1.0, "y": -0.5 }, "pixelSize": 0.125,
+      "width": 4, "height": 2, "monochrome": false,
+      "runs": [
+        { "x": 1, "y": 0, "width": 1, "height": 1, "rgb": [0, 255, 0] },
+        { "x": 2, "y": 1, "width": 1, "height": 1, "rgb": [0, 0, 0] }
+      ]
+    },
+    { "type": "text", "at": { "x": 0.0, "y": -3.0 }, "text": "ABC", "font": "Arial", "emSize": 1.0, "metricUnit": 0.125, "bold": true, "italic": true, "color": [255, 0, 0], "overbars": [{ "start": 0, "end": 2 }] }
+  ],
+  "notices": []
+}

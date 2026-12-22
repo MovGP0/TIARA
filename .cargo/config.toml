@@ -1,0 +1,4 @@
+# Shared by the workspace's circuit regression tests. Cargo resolves this
+# relative to the source checkout, including when invoked from a member.
+[env]
+TIARA_EXAMPLES = { value = "../TIARA2/TIARA/examples", relative = true }

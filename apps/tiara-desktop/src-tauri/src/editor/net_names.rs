@@ -1,0 +1,85 @@
+use std::collections::BTreeSet;
+
+use serde::Serialize;
+use tiara_circuit::schematic_document::{Document, Id, Point};
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NetName {
+    pub at: Point,
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wire: Option<Id>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub visible: bool,
+}
+
+/// Saved labels follow their wires. Unnamed nets use the generated display names.
+pub(super) fn of_document(document: &Document) -> Vec<NetName> {
+    let mut groups = BTreeSet::new();
+    let mut names: Vec<_> = document
+        .wires()
+        .iter()
+        .filter_map(|wire| {
+            let id = wire.identifier.as_ref()?;
+            (!id.name.is_empty() && groups.insert(id.group)).then(|| NetName {
+                at: Point::new(
+                    midpoint(wire.from.x, wire.to.x),
+                    midpoint(wire.from.y, wire.to.y),
+                ),
+                name: id.name.clone(),
+                wire: Some(wire.id),
+                visible: id.visible,
+            })
+        })
+        .collect();
+    let named_points = document
+        .wires()
+        .iter()
+        .filter(|wire| wire.identifier.is_some())
+        .flat_map(|wire| [wire.from, wire.to])
+        .collect::<BTreeSet<_>>();
+    names.extend(
+        tiara_circuit::netlist::connected_wires(document)
+            .into_iter()
+            .filter(|net| !net.places.iter().any(|at| named_points.contains(at)))
+            .filter_map(|net| {
+                net.places.first().map(|at| NetName {
+                    at: *at,
+                    name: net.name(),
+                    wire: None,
+                    visible: false,
+                })
+            }),
+    );
+    names
+}
+
+pub(super) fn wire_selection(document: &Document, id: u32) -> Result<Vec<Id>, String> {
+    let wire = document
+        .wires()
+        .iter()
+        .find(|wire| wire.id.number() == id)
+        .ok_or("Select a wire segment.")?;
+    let net = tiara_circuit::netlist::connected_wires(document)
+        .into_iter()
+        .find(|net| net.holds(wire.from))
+        .ok_or("The wire is no longer connected.")?;
+    // A bus carries multiple independent members. Do not select all of
+    // their branches as though they belonged to one scalar signal.
+    if net.is_a_bus {
+        return Ok(vec![wire.id]);
+    }
+    let points: BTreeSet<_> = net.places.into_iter().collect();
+    Ok(document
+        .wires()
+        .iter()
+        .filter(|segment| points.contains(&segment.from))
+        .map(|segment| segment.id)
+        .collect())
+}
+
+fn midpoint(from: i32, to: i32) -> i32 {
+    // The widened sum avoids overflow, and its average fits back into i32.
+    i32::try_from((i64::from(from) + i64::from(to)) / 2).unwrap_or(from)
+}

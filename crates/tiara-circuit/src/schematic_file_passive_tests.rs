@@ -1,0 +1,804 @@
+use super::{Error, Path, Sheet, decode, decode_container};
+use crate::schematic_file::{
+    GROUND_RECORD_TAG, NativeLinearModel, checked, component_label, passives, properties, stock,
+    validate_write,
+};
+
+fn example(relative: &str) -> Vec<u8> {
+    let path = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
+    std::fs::read(path.join(relative)).unwrap()
+}
+
+#[test]
+fn shipped_native_passives_show_the_nominal_property() {
+    for (name, expected) in [
+        ("1st Steps/RLC_1.TSC", ["100", "1n", "1m"]),
+        ("RLC_NEW.TSC", ["300", "0.000000001", "0.001"]),
+        ("Interpreter/TIMEDIAG.TSC", ["250", "0.0000005", "0.0625"]),
+    ] {
+        let document = decode(&example(name)).unwrap();
+        for (kind, expected) in ["R", "C", "L"].into_iter().zip(expected) {
+            let part = document
+                .parts()
+                .iter()
+                .find(|part| part.kind == kind)
+                .unwrap();
+            assert_eq!(part.value, expected, "{name} {kind}");
+        }
+    }
+
+    for (name, expected) in [
+        ("Interpreter/EULER.TSC", "1k"),
+        ("Design Tool/Power Amplifiers/OPA2541.tsc", "5.1k"),
+    ] {
+        let document = decode(&example(name)).unwrap();
+        let resistor = document
+            .parts()
+            .iter()
+            .find(|part| part.kind == "R")
+            .unwrap();
+        assert_eq!(resistor.value, expected, "{name}");
+    }
+}
+
+#[test]
+fn shipped_native_energy_storage_records_decode_the_nominal_and_startup_properties() {
+    use crate::global_parameters::Bindings;
+    use crate::stock_components::{CHARGED_CAPACITOR_TAG, ENERGY_STORING_INDUCTOR_TAG};
+
+    let bindings = Bindings::new(&[]).unwrap();
+    for (path, label, kind, tag, nominal, startup) in [
+        (
+            "WIENBOSC.TSC",
+            "C1",
+            "ChargedCapacitor",
+            CHARGED_CAPACITOR_TAG,
+            160e-9,
+            Some(1e-6),
+        ),
+        (
+            "Communication/FM Demodulator.tsc",
+            "C1",
+            "ChargedCapacitor",
+            CHARGED_CAPACITOR_TAG,
+            1e-6,
+            Some(6.0),
+        ),
+        (
+            "Quartz Oscillator1.tsc",
+            "L2",
+            "EnergyStoringInductor",
+            ENERGY_STORING_INDUCTOR_TAG,
+            0.52,
+            Some(0.1),
+        ),
+        (
+            "Piezoelectric Crystal Model.TSC",
+            "L1",
+            "EnergyStoringInductor",
+            ENERGY_STORING_INDUCTOR_TAG,
+            12.7,
+            Some(0.1),
+        ),
+        (
+            "Electronic Projects/Alarm Kit/Alarm Kit.TSC",
+            "C1",
+            "ChargedCapacitor",
+            CHARGED_CAPACITOR_TAG,
+            220e-6,
+            None,
+        ),
+    ] {
+        let document = decode(&example(path)).unwrap();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| {
+                part.label == label && document.native_component_class(part.id) == Some(tag)
+            })
+            .unwrap();
+        assert_eq!(part.kind, kind, "{path} {label}");
+        let NativeLinearModel::Passive(model) =
+            part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+        else {
+            panic!("{path} {label} should have a passive model");
+        };
+        assert_eq!(
+            part.saved_storage_initial_value(&bindings).unwrap(),
+            startup,
+            "{path} {label}"
+        );
+        assert!(
+            (model.value(&part.value).unwrap() - nominal).abs() < 1e-12,
+            "{path} {label}"
+        );
+    }
+}
+
+#[test]
+fn native_energy_storage_nominal_edits_preserve_the_startup_property() {
+    use crate::global_parameters::Bindings;
+    use crate::stock_components::{CHARGED_CAPACITOR_TAG, ENERGY_STORING_INDUCTOR_TAG};
+
+    let bindings = Bindings::new(&[]).unwrap();
+    for (path, label, tag, replacement, expected, startup) in [
+        (
+            "Communication/FM Demodulator.tsc",
+            "C1",
+            CHARGED_CAPACITOR_TAG,
+            "0.000002",
+            2e-6,
+            6.0,
+        ),
+        (
+            "Quartz Oscillator1.tsc",
+            "L2",
+            ENERGY_STORING_INDUCTOR_TAG,
+            "0.25",
+            0.25,
+            0.1,
+        ),
+    ] {
+        let mut sheet = Sheet::holding(decode(&example(path)).unwrap());
+        let document = sheet.document();
+        let id = document
+            .parts()
+            .iter()
+            .find(|part| {
+                part.label == label && document.native_component_class(part.id) == Some(tag)
+            })
+            .unwrap()
+            .id;
+        sheet.set_value(id, replacement);
+        let (encoded, _) = checked::encode(sheet.document()).unwrap();
+        let reopened = decode(&encoded).unwrap();
+        let part = reopened
+            .parts()
+            .iter()
+            .find(|part| {
+                part.label == label && reopened.native_component_class(part.id) == Some(tag)
+            })
+            .unwrap();
+        let NativeLinearModel::Passive(model) =
+            part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+        else {
+            panic!("{path} {label} should retain its passive model");
+        };
+        assert!((model.value(&part.value).unwrap() - expected).abs() < 1e-12);
+        assert_eq!(
+            part.saved_storage_initial_value(&bindings).unwrap(),
+            Some(startup)
+        );
+    }
+}
+
+#[test]
+fn native_passive_startup_edits_round_trip_without_changing_other_fields() {
+    use crate::global_parameters::Bindings;
+    use crate::schematic_file::StorageStartup;
+    use crate::stock_components::{CHARGED_CAPACITOR_TAG, ENERGY_STORING_INDUCTOR_TAG};
+
+    let bindings = Bindings::new(&[]).unwrap();
+    for (path, tag) in [
+        ("1st Steps/RLC_1.TSC", 0x020b),
+        ("1st Steps/RLC_1.TSC", 0x020c),
+        ("Communication/FM Demodulator.tsc", CHARGED_CAPACITOR_TAG),
+        ("Quartz Oscillator1.tsc", ENERGY_STORING_INDUCTOR_TAG),
+    ] {
+        let source = example(path);
+        let original = decode_container(&source).unwrap();
+        let mut sheet = Sheet::holding(decode(&source).unwrap());
+        let part = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|part| sheet.document().native_component_class(part.id) == Some(tag))
+            .unwrap()
+            .clone();
+        let startup = |enabled| StorageStartup {
+            enabled,
+            value: "2.5m".into(),
+        };
+        let edit = |sheet: &mut Sheet, enabled| {
+            assert!(
+                sheet
+                    .set_properties_with_parameters_in(
+                        part.id,
+                        part.label.clone(),
+                        part.value.clone(),
+                        None,
+                        Some(&startup(enabled)),
+                        None,
+                    )
+                    .unwrap()
+            );
+        };
+        edit(&mut sheet, true);
+        let edited = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|edited| edited.id == part.id)
+            .unwrap()
+            .clone();
+        assert_ne!(part, edited);
+        sheet.undo();
+        assert!(sheet.document().parts().contains(&part));
+        sheet.redo();
+        assert!(sheet.document().parts().contains(&edited));
+
+        for enabled in [true, false] {
+            if !enabled {
+                edit(&mut sheet, false);
+            }
+            let (encoded, _) = checked::encode(sheet.document()).unwrap();
+            let reopened = decode(&encoded).unwrap();
+            let reopened_part = reopened
+                .parts()
+                .iter()
+                .find(|candidate| {
+                    candidate.label == part.label
+                        && reopened.native_component_class(candidate.id) == Some(tag)
+                })
+                .unwrap();
+            assert_eq!(reopened_part.value, part.value);
+            assert_eq!(
+                reopened_part.native_storage_startup().unwrap().enabled,
+                enabled
+            );
+            assert!(matches!(
+                reopened_part.native_linear_model,
+                Some(Ok(NativeLinearModel::Passive(_)))
+            ));
+            assert_eq!(
+                reopened_part
+                    .saved_storage_initial_value(&bindings)
+                    .unwrap(),
+                enabled.then_some(0.0025)
+            );
+
+            let saved = decode_container(&encoded).unwrap();
+            assert_only_startup_changed(&original.records, &saved.records, tag, &part.label);
+        }
+    }
+}
+
+#[test]
+fn native_passive_startup_round_trips_with_secondary_properties() {
+    use crate::schematic_file::StorageStartup;
+
+    for (path, label, tag, unsupported) in [
+        (
+            "1st Steps/TPS40200_TRANS_BUCK.TSC",
+            "C3",
+            0x020b,
+            "parallel resistance (RPar)",
+        ),
+        (
+            "Design Tool/Startup TPS61000 EVM-156 Design.TSC",
+            "L1",
+            0x020c,
+            "series resistance (RSer)",
+        ),
+        (
+            "Texas Instruments/SMPS/UC28025/UC28025_AVG.tsc",
+            "C18",
+            0x020b,
+            "absolute component temperature",
+        ),
+        (
+            "Texas Instruments/SMPS/UC28025/UC28025_AVG.tsc",
+            "Linj",
+            0x020c,
+            "absolute component temperature",
+        ),
+        (
+            "SubCircuits/voltregn.TSC",
+            "C1",
+            0x020b,
+            "component fault state",
+        ),
+    ] {
+        let source = example(path);
+        let original = decode_container(&source).unwrap();
+        let mut sheet = Sheet::holding(decode(&source).unwrap());
+        let part = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|part| {
+                part.label == label && sheet.document().native_component_class(part.id) == Some(tag)
+            })
+            .unwrap()
+            .clone();
+        let reason = part
+            .native_linear_model
+            .as_ref()
+            .unwrap()
+            .as_ref()
+            .unwrap_err();
+        assert!(reason.contains(unsupported), "{path} {label}: {reason}");
+        let preset = StorageStartup {
+            enabled: true,
+            value: "0.125".into(),
+        };
+        assert_ne!(part.native_storage_startup().as_ref().unwrap(), &preset);
+        assert!(
+            sheet
+                .set_properties_with_parameters_in(
+                    part.id,
+                    part.label.clone(),
+                    part.value.clone(),
+                    None,
+                    Some(&preset),
+                    None,
+                )
+                .unwrap()
+        );
+
+        let (encoded, _) = checked::encode(sheet.document()).unwrap();
+        let saved = decode_container(&encoded).unwrap();
+        assert_only_startup_changed(&original.records, &saved.records, tag, label);
+        let reopened = decode(&encoded).unwrap();
+        let part = reopened
+            .parts()
+            .iter()
+            .find(|part| {
+                part.label == label && reopened.native_component_class(part.id) == Some(tag)
+            })
+            .unwrap();
+        assert_eq!(part.native_storage_startup(), Some(preset));
+        assert_eq!(
+            part.native_linear_model
+                .as_ref()
+                .unwrap()
+                .as_ref()
+                .unwrap_err(),
+            reason
+        );
+        assert!(
+            crate::spice_netlist::of(&reopened, path)
+                .wanting
+                .contains(&format!("{label}: {reason}")),
+            "{path} {label}: missing simulation diagnostic"
+        );
+    }
+}
+
+#[test]
+fn malformed_native_storage_fields_have_no_editable_preset() {
+    let tag = 0x020b;
+    let revision = stock::VERSION;
+    let body = stock::body(tag, "test", 0, false, "1u", |_| Ok(1e-6), None).unwrap();
+    let range = passives::startup_range(tag, revision, &body).unwrap();
+
+    assert!(
+        passives::read(tag, revision, &body[..range.end])
+            .1
+            .is_none()
+    );
+    let mut unknown_option = body;
+    unknown_option[range.start + 9] = 3;
+    assert!(passives::read(tag, revision, &unknown_option).1.is_none());
+    assert!(passives::startup_range(tag, revision, &unknown_option).is_none());
+}
+
+fn assert_only_startup_changed(
+    original: &[crate::schematic_file::NativeRecord],
+    saved: &[crate::schematic_file::NativeRecord],
+    tag: u16,
+    label: &str,
+) {
+    assert_eq!(original.len(), saved.len());
+    for (before, after) in original.iter().zip(saved) {
+        assert_eq!((before.tag, before.version), (after.tag, after.version));
+        if before.tag == tag && component_label(before.version, &before.data).unwrap().0 == label {
+            let without_startup = |data: &[u8]| {
+                let (_, body) = component_label(before.version, data).unwrap();
+                let field = passives::startup_range(tag, before.version, &data[body..]).unwrap();
+                [&data[..body + field.start], &data[body + field.end..]].concat()
+            };
+            assert_eq!(without_startup(&before.data), without_startup(&after.data));
+        } else {
+            assert_eq!(before.data, after.data);
+        }
+    }
+}
+
+#[test]
+fn native_passive_edits_update_the_binary_scalar_and_expression() {
+    let source = example("1st Steps/RLC_1.TSC");
+    let original = decode_container(&source).unwrap();
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let changes = [
+        ("R", 0x020a, 104, b"100".as_slice(), "2.2k", 2_200.0_f64),
+        ("C", 0x020b, 110, b"1n".as_slice(), "47p", 47.0 * 1e-12),
+        ("L", 0x020c, 105, b"1m".as_slice(), "9m", 9.0 * 1e-3),
+    ];
+    for (kind, _, _, _, value, _) in changes {
+        let id = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|part| part.kind == kind)
+            .unwrap()
+            .id;
+        sheet.rename(id, format!("Edited{kind}"));
+        sheet.set_value(id, value);
+    }
+    let (encoded, _) = checked::encode(sheet.document()).unwrap();
+    let saved = decode_container(&encoded).unwrap();
+    assert_eq!(original.records.len(), saved.records.len());
+    for (before, after) in original.records.iter().zip(saved.records.iter()) {
+        assert_eq!((before.tag, before.version), (after.tag, after.version));
+        if let Some((kind, _, offset, old_text, value, number)) = changes
+            .iter()
+            .copied()
+            .find(|change| change.1 == before.tag)
+        {
+            let (_, before_label_end) = component_label(before.version, &before.data).unwrap();
+            let (_, after_label_end) = component_label(after.version, &after.data).unwrap();
+            let before = &before.data[before_label_end..];
+            let after = &after.data[after_label_end..];
+            assert_eq!(&after[..offset], &before[..offset], "{kind} header");
+            let mut field = number.to_le_bytes().to_vec();
+            field.extend(u16::try_from(value.len() + 1).unwrap().to_le_bytes());
+            field.extend(value.bytes());
+            field.push(0);
+            assert_eq!(
+                &after[offset..offset + field.len()],
+                &field,
+                "{kind} property"
+            );
+            assert_eq!(
+                &after[offset + field.len()..],
+                &before[offset + 8 + 2 + old_text.len() + 1..],
+                "{kind} parameter tail"
+            );
+        } else {
+            assert_eq!(before.data, after.data);
+        }
+    }
+
+    let document = decode(&encoded).unwrap();
+    for (kind, _, _, _, value, _) in changes {
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.kind == kind)
+            .unwrap();
+        assert_eq!(part.value, value);
+    }
+}
+
+#[test]
+fn native_numeric_only_records_keep_the_version_and_parameter_tail() {
+    let source = example("RLC_NEW.TSC");
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let id = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|part| part.kind == "R")
+        .unwrap()
+        .id;
+    sheet.set_value(id, "1k");
+    assert_eq!(
+        validate_write(&sheet),
+        Err(Error::NativePassiveDecimalRequired)
+    );
+    sheet.set_value(id, "1000");
+    let (encoded, _) = checked::encode(sheet.document()).unwrap();
+    let resistor = |bytes: &[u8]| {
+        let record = decode_container(bytes)
+            .unwrap()
+            .records
+            .into_iter()
+            .find(|record| record.tag == 0x020a)
+            .unwrap();
+        assert_eq!(record.version, 0x42);
+        let (_, label_end) = component_label(record.version, &record.data).unwrap();
+        (record.data, label_end + 104)
+    };
+    let (before, at) = resistor(&source);
+    let (after, after_at) = resistor(&encoded);
+    assert_eq!(at, after_at);
+    assert_eq!(&before[at..at + 8], &300.0_f64.to_le_bytes());
+    assert_eq!(&after[at..at + 8], &1000.0_f64.to_le_bytes());
+    assert_eq!(&before[..at], &after[..at]);
+    assert_eq!(&before[at + 8..], &after[at + 8..]);
+}
+
+#[test]
+fn native_property_keeps_original_expression_text_with_its_cached_number() {
+    let mut field = 1_500.0_f64.to_le_bytes().to_vec();
+    field.extend(b"\x0c\0(1k + Gain)\0\xff");
+    let value = properties::NominalValue::read(0x44, &field).unwrap();
+    assert_eq!(value.display_text(), "(1k + Gain)");
+    let source = example("1st Steps/RLC_1.TSC");
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let resistor = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|part| part.kind == "R")
+        .unwrap()
+        .id;
+    sheet.set_value(resistor, "3 * my_param");
+    assert!(
+        matches!(validate_write(&sheet), Err(Error::NativeValueExpression(reason)) if reason.contains("my_param"))
+    );
+}
+
+#[test]
+fn legacy_numeric_passive_models_use_the_cached_electrical_value() {
+    for (file, values, stores_preset) in [
+        ("RLC_NEW.TSC", [300.0_f64, 1e-9, 1e-3], true),
+        ("Interpreter/TIMEDIAG.TSC", [250.0, 5e-7, 0.0625], false),
+    ] {
+        let document = decode(&example(file)).unwrap();
+        for (kind, expected) in ["R", "C", "L"].into_iter().zip(values) {
+            let part = document
+                .parts()
+                .iter()
+                .find(|part| part.kind == kind)
+                .unwrap();
+            let NativeLinearModel::Passive(model) =
+                part.native_linear_model.as_ref().unwrap().as_ref().unwrap()
+            else {
+                panic!("{file}: expected passive model for {kind}");
+            };
+            assert_eq!(
+                model.value(&part.value).unwrap().to_bits(),
+                expected.to_bits()
+            );
+            assert_eq!(
+                part.native_storage_startup().is_some(),
+                stores_preset && kind != "R"
+            );
+        }
+    }
+}
+
+#[test]
+fn legacy_numeric_startup_edits_preserve_the_envelope() {
+    for (path, label, revision, tag, initial) in [
+        ("PCB/EXPORT/ORCAD2.TSC", "C2", 0x34, 0x020b, 0.0),
+        (
+            "Texas Instruments/SMPS/General/Basic Buck Converter.TSC",
+            "Cf",
+            0x35,
+            0x020b,
+            12.776_827_871_034_863,
+        ),
+        (
+            "Texas Instruments/SMPS/QS Manual Circuits/Input Step Transient TPS61000.TSC",
+            "Cc1",
+            0x36,
+            0x020b,
+            0.426_148_349_819_953_86,
+        ),
+        (
+            "Texas Instruments/SMPS/TPS6100X/TPS61000 EVM-156 Line Transient.TSC",
+            "L1",
+            0x37,
+            0x020c,
+            0.296_363_548_671_227_55,
+        ),
+        (
+            "Texas Instruments/SMPS/TPS40007/TPS40007_START.TSC",
+            "C14",
+            0x39,
+            0x020b,
+            5.0,
+        ),
+        (
+            "Texas Instruments/SMPS/TPS40007/TPS40007_STEADY.TSC",
+            "L1",
+            0x39,
+            0x020c,
+            9.650_888_256_140_922,
+        ),
+    ] {
+        check_legacy_startup_envelope(path, label, revision, tag, initial);
+    }
+}
+
+fn check_legacy_startup_envelope(path: &str, label: &str, revision: u16, tag: u16, initial: f64) {
+    use crate::global_parameters::Bindings;
+    use crate::schematic_file::StorageStartup;
+
+    let bindings = Bindings::new(&[]).unwrap();
+    let source = example(path);
+    let original = decode_container(&source).unwrap();
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let find_part = |document: &crate::schematic_document::Document| {
+        document
+            .parts()
+            .iter()
+            .find(|part| {
+                part.label == label && document.native_component_class(part.id) == Some(tag)
+            })
+            .unwrap()
+            .clone()
+    };
+    let part = find_part(sheet.document());
+    assert_eq!(
+        part.saved_storage_initial_value(&bindings).unwrap(),
+        Some(initial),
+        "{path} {label}"
+    );
+    assert!(!part.native_storage_startup_can_disable());
+    let edit = |sheet: &mut Sheet, enabled| {
+        let startup = StorageStartup {
+            enabled,
+            value: "125m".into(),
+        };
+        sheet.set_properties_with_parameters_in(
+            part.id,
+            part.label.clone(),
+            part.value.clone(),
+            None,
+            Some(&startup),
+            None,
+        )
+    };
+    assert!(edit(&mut sheet, false).is_err());
+    assert_eq!(find_part(sheet.document()), part);
+    assert!(edit(&mut sheet, true).unwrap());
+    let (encoded, _) = checked::encode(sheet.document()).unwrap();
+
+    let saved = decode_container(&encoded).unwrap();
+    assert_only_startup_changed(&original.records, &saved.records, tag, label);
+    let record = saved
+        .records
+        .iter()
+        .find(|record| {
+            record.tag == tag && component_label(record.version, &record.data).unwrap().0 == label
+        })
+        .unwrap();
+    assert_eq!(record.version, revision);
+    let (_, after_label) = component_label(record.version, &record.data).unwrap();
+    let body = &record.data[after_label..];
+    let range = passives::startup_range(tag, revision, body).unwrap();
+    assert_eq!(&body[range.end - 8..range.end], &0.125_f64.to_le_bytes());
+
+    let edited = find_part(&decode(&encoded).unwrap());
+    assert_eq!(
+        edited.saved_storage_initial_value(&bindings).unwrap(),
+        Some(0.125)
+    );
+    assert_eq!(edited.value, part.value);
+    let compiled_value =
+        |part: &crate::schematic_document::Part| match part.native_linear_model.as_ref().unwrap() {
+            Ok(NativeLinearModel::Passive(model)) => model.value(&part.value).map(f64::to_bits),
+            Err(reason) => Err(*reason),
+            _ => panic!("{path}: expected a passive model for {label}"),
+        };
+    assert_eq!(compiled_value(&edited), compiled_value(&part));
+}
+
+#[test]
+fn native_nondefault_model_fields_report_the_parameter() {
+    let source = example("1st Steps/RLC_1.TSC");
+    let container = decode_container(&source).unwrap();
+    for (tag, offset, field, patch, message) in [
+        (
+            0x020a,
+            104,
+            48,
+            1.0_f64.to_le_bytes().to_vec(),
+            "linear temperature coefficient",
+        ),
+        (0x020a, 104, 102, vec![1], "component fault state"),
+        (0x020b, 110, 27, vec![0], "parallel resistance (RPar)"),
+    ] {
+        let record = container
+            .records
+            .iter()
+            .find(|record| record.tag == tag)
+            .unwrap();
+        let (_, after_label) = component_label(record.version, &record.data).unwrap();
+        let mut header = record.data[after_label..].to_vec();
+        header[offset + field..offset + field + patch.len()].copy_from_slice(&patch);
+        assert!(
+            passives::read(tag, record.version, &header)
+                .0
+                .unwrap_err()
+                .contains(message)
+        );
+    }
+}
+
+#[test]
+fn native_saved_passive_values_use_the_signed_terminal_order() {
+    use crate::schematic_document::{Document, Pin, Point};
+    use crate::spice_netlist::{self, Analysis, TransientInitialState};
+
+    let pins = |x| {
+        vec![
+            Pin::new("1", Point::new(x, 0)),
+            Pin::new("2", Point::new(1 - x, 0)),
+        ]
+    };
+    let ground_pins = vec![Pin::new("1", Point::new(0, 0))];
+    let (source, _) = checked::encode(Sheet::default().document()).unwrap();
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let ground = sheet.place_pinned("GND", Point::new(0, 0), ground_pins.clone());
+    sheet.load_native_identity(ground, GROUND_RECORD_TAG, ground_pins, true);
+
+    let mut ambiguous = None;
+    for (tag, name, first, offset, number, expression) in [
+        (0x020b, "C", 0, 33, -0.75_f64, b"-750m\0".as_slice()),
+        (0x020c, "L", 1, 32, -0.0025_f64, b"-2.5m\0".as_slice()),
+    ] {
+        let value = "1m";
+        let mut body = stock::body(tag, "test", 0, false, value, |_| Ok(1e-3), None).unwrap();
+        // Offsets from the nominal value include tolerance and the preceding
+        // 0x47 resistance property, which has an option byte only for C.
+        let at = passives::nominal_offset(tag, stock::VERSION, &body).unwrap() + offset;
+        assert_eq!(
+            &body[at..at + 13],
+            &[0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, b'0', 0]
+        );
+        let mut field = number.to_le_bytes().to_vec();
+        field.push(0);
+        field.extend(u16::try_from(expression.len()).unwrap().to_le_bytes());
+        field.extend(expression);
+        body.splice(at..at + 13, field);
+
+        let terminals = pins(first);
+        let id = sheet.place_pinned_with_value(name, Point::new(0, 0), terminals.clone(), value);
+        sheet.load_native_identity(id, tag, terminals, true);
+        let (model, startup) = passives::read(tag, stock::VERSION, &body);
+        sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), startup);
+        if name == "C" {
+            body[at + 8] = 1;
+            ambiguous = Some((id, passives::read(tag, stock::VERSION, &body)));
+        }
+    }
+
+    let run = |document: &Document, initial_state| {
+        spice_netlist::native_transient(
+            document,
+            "Native startup values",
+            Analysis::TransientConfigured {
+                step: "1u".into(),
+                start: "0".into(),
+                stop: "1m".into(),
+                max_step: None,
+                initial_state,
+                integration: None,
+            },
+        )
+    };
+    assert_eq!(
+        run(sheet.document(), TransientInitialState::Saved)
+            .unwrap()
+            .lines,
+        ["C1 0 1 1e-3 IC=-7.5e-1", "L1 1 0 1e-3 IC=-2.5e-3"]
+    );
+    let (id, (model, startup)) = ambiguous.unwrap();
+    sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), startup);
+    let capacitor = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|part| part.id == id)
+        .unwrap();
+    assert!(capacitor.native_storage_startup().is_none());
+    assert!(
+        run(sheet.document(), TransientInitialState::Saved)
+            .unwrap_err()
+            .contains("C1: its saved initial capacitor voltage has an unsupported option")
+    );
+    for state in [
+        TransientInitialState::Zero,
+        TransientInitialState::OperatingPoint,
+    ] {
+        assert_eq!(
+            run(sheet.document(), state).unwrap().lines,
+            ["C1 0 1 1e-3", "L1 1 0 1e-3"]
+        );
+    }
+}

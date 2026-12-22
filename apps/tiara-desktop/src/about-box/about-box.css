@@ -1,0 +1,11 @@
+.about-information { padding: 18px; font-size: 12px; line-height: 1.6; }
+.about-information h3 { margin: 0; font-size: 24px; }
+.about-information > p { margin: 8px 0; }
+.about-information dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; margin: 18px 0; }
+.about-information dt { color: var(--muted); }
+.about-information dd { margin: 0; overflow-wrap: anywhere; }
+.about-repository { overflow-wrap: anywhere; color: var(--muted); }
+.about-information > button { margin: 4px 0 12px; padding: 6px 10px; border: 1px solid var(--line); }
+.about-information summary { cursor: pointer; }
+.about-information pre { margin: 8px 0 0; font: 11px/1.6 "Cascadia Code", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.about-dialog.workbench-dialog > form > footer { padding: 14px 18px; }

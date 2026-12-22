@@ -1,0 +1,259 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { PointerEvent } from "react";
+import { MenuBar } from "../MenuBar";
+import { Dialog } from "../shared/Dialog";
+import { Icon } from "../Icon";
+import type { NetlistEditorController } from "./controller";
+import { NETLIST_CLIPBOARD_IDLE_MS } from "./controller";
+import { NetlistFindWindow } from "./NetlistFindWindow";
+import type { NetlistSelection } from "./types";
+import { netlistToolbar } from "./toolbar";
+import { netlistMenus } from "./menus";
+import { hasNetlistModal } from "./modal";
+import { printShortcut } from "./selection";
+import { closeShortcut, copyShortcut, cutInput, cutShortcut, deleteShortcut, findShortcut, helpShortcut, historyInput, historyShortcut, pasteInput, pasteKeyAction, replaceShortcut, searchAgainShortcut, selectAllShortcut, sourceSelection, textareaSelection, textareaText } from "./selection";
+import "./netlist-editor.css";
+
+export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, onPrinterSetup, onPrint }: { controller: NetlistEditorController; onClose: () => void; onOptions: () => Promise<void>; onMode: () => Promise<void>; onPrinterSetup: (request: import("./types").NetlistPrinterSetupRequest) => Promise<void>; onPrint: (request: import("./types").NetlistPrintRequest) => Promise<void> })
+{
+  const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  const ref = useRef<HTMLElement>(null);
+  const textarea = useRef<HTMLTextAreaElement>(null);
+  const beforeEditSelection = useRef<NetlistSelection>({ start: 0, end: 0 });
+  const pendingEditSelection = useRef<NetlistSelection | null>(null);
+  const titleId = useId();
+  const closed = useRef(false);
+  const [findFocus, setFindFocus] = useState(0);
+  const [position, setPosition] = useState({ x: 60, y: 90 });
+  const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+  useEffect(() =>
+  {
+    const refresh = () => { void controller.refreshClipboard(); };
+    refresh();
+    const timer = window.setInterval(refresh, NETLIST_CLIPBOARD_IDLE_MS);
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
+  }, [controller]);
+  useEffect(() => { if (!state.busy && !hasNetlistModal(state.info) && !state.info.pendingAction && !state.info.search.open && !state.info.search.replaceOpen) { textarea.current?.focus(); } },
+    [controller, state.busy, state.info.modalRequest, state.info.optionsRequest, state.info.pendingAction, state.info.generation, state.info.search.open, state.info.search.replaceOpen]);
+  useEffect(() => { if (state.closed && !closed.current) { closed.current = true; onClose(); } }, [state.closed, onClose]);
+  useEffect(() => { beforeEditSelection.current = { start: 0, end: 0 }; pendingEditSelection.current = null; }, [state.info.generation]);
+  useLayoutEffect(() =>
+  {
+    if (state.busy || hasNetlistModal(state.info) || state.info.pendingAction || state.info.openReady || !state.restoredSelection || state.body !== state.info.text) { return; }
+    const selection = textareaSelection(state.info.text, state.restoredSelection);
+    textarea.current?.focus();
+    textarea.current?.setSelectionRange(selection.start, selection.end);
+  }, [state.busy, state.info.modalRequest, state.info.optionsRequest, state.info.pendingAction, state.info.openReady, state.restoredSelection, state.body, state.info.text]);
+  function rememberSelection(element: HTMLTextAreaElement)
+  {
+    beforeEditSelection.current = sourceSelection(controller.getSnapshot().body, { start: element.selectionStart, end: element.selectionEnd });
+    controller.select(beforeEditSelection.current);
+  }
+  function pasteInEditor()
+  {
+    if (textarea.current) { rememberSelection(textarea.current); }
+    controller.paste();
+  }
+  function copyInEditor()
+  {
+    if (textarea.current)
+    {
+      rememberSelection(textarea.current);
+    }
+    controller.copy();
+  }
+  function openSearch(mode: "find" | "replace")
+  {
+    if (!controller.canSelectAll) { return; }
+    setFindFocus((value) => value + 1);
+    controller.command({ type: mode === "find" ? "openFind" : "openReplace" });
+  }
+  function move(x: number, y: number)
+  {
+    const bounds = ref.current?.getBoundingClientRect();
+    setPosition({ x: Math.max(0, Math.min(window.innerWidth - (bounds?.width ?? 760), x)),
+      y: Math.max(0, Math.min(window.innerHeight - (bounds?.height ?? 480), y)) });
+  }
+  useEffect(() =>
+  {
+    const fit = () => setPosition((current) =>
+    {
+      const bounds = ref.current?.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(window.innerWidth - (bounds?.width ?? 760), current.x)),
+        y: Math.max(0, Math.min(window.innerHeight - (bounds?.height ?? 480), current.y)) };
+    });
+    const observer = new ResizeObserver(fit);
+    if (ref.current) { observer.observe(ref.current); }
+    window.addEventListener("resize", fit);
+    return () => { observer.disconnect(); window.removeEventListener("resize", fit); };
+  }, []);
+  function startMove(event: PointerEvent<HTMLElement>)
+  {
+    if (event.button !== 0 || !event.isPrimary || (event.target as Element).closest("button")) { return; }
+    event.preventDefault(); event.currentTarget.focus();
+    drag.current = { id: event.pointerId, x: event.clientX - position.x, y: event.clientY - position.y };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  const question = state.info.pendingAction;
+  const blocked = state.busy || question !== null || state.info.openReady || hasNetlistModal(state.info);
+  const menus = netlistMenus({ controller, copy: copyInEditor,
+    cut: () =>
+    {
+      if (textarea.current)
+      {
+        rememberSelection(textarea.current);
+      }
+      controller.cut();
+    },
+    paste: pasteInEditor, search: openSearch, options: onOptions, mode: onMode, printerSetup: onPrinterSetup, print: onPrint });
+  const canUndo = state.info.canUndo || state.pendingEdits > 0 || state.body !== state.info.text;
+  return <>
+    <section ref={ref} className="netlist-editor-window island" role="dialog" aria-labelledby={titleId} aria-busy={state.busy}
+      style={{ left: position.x, top: position.y }} onKeyDown={(event) =>
+      {
+        event.stopPropagation();
+        const target = event.target as HTMLElement;
+        if (closeShortcut(event.nativeEvent))
+        {
+          event.preventDefault(); controller.close(); return;
+        }
+        if (helpShortcut(event.nativeEvent))
+        {
+          event.preventDefault(); controller.help(); return;
+        }
+        if (printShortcut(event.nativeEvent))
+        {
+          event.preventDefault();
+          controller.openPrint(onPrint);
+          return;
+        }
+        if (searchAgainShortcut(event.nativeEvent))
+        {
+          event.preventDefault(); controller.searchAgain(); return;
+        }
+        if (findShortcut(event.nativeEvent))
+        {
+          event.preventDefault(); openSearch("find"); return;
+        }
+        if (replaceShortcut(event.nativeEvent))
+        {
+          event.preventDefault(); openSearch("replace"); return;
+        }
+        const focus = target === textarea.current ? "source"
+          : target.isContentEditable || ["INPUT", "TEXTAREA"].includes(target.tagName) ? "otherEditable" : "menu";
+        if (selectAllShortcut(event.nativeEvent, focus))
+        {
+          event.preventDefault(); controller.selectAll(); return;
+        }
+        if (deleteShortcut(event.nativeEvent, focus,
+          focus === "source" ? target === textarea.current && textarea.current.selectionStart !== textarea.current.selectionEnd : controller.canDelete))
+        {
+          event.preventDefault();
+          if (focus === "source" && textarea.current) { rememberSelection(textarea.current); }
+          controller.deleteSelection(); return;
+        }
+        const pasteAction = pasteKeyAction(event, focus);
+        if (pasteAction)
+        {
+          if (pasteAction === "paste") { event.preventDefault(); pasteInEditor(); }
+          return;
+        }
+        if (copyShortcut(event))
+        {
+          event.preventDefault(); controller.copy(); return;
+        }
+        if (cutShortcut(event))
+        {
+          event.preventDefault(); controller.cut(); return;
+        }
+        const history = historyShortcut(event);
+        if (history)
+        {
+          event.preventDefault();
+          if (history === "undo" && !blocked && canUndo) { controller.command({ type: "undo" }); }
+          return;
+        }
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && ["s", "n", "o"].includes(event.key.toLowerCase()))
+        {
+          event.preventDefault(); if (!blocked) { controller.command({ type: event.key.toLowerCase() === "s" ? "save" : event.key.toLowerCase() === "o" ? "openFile" : "new" }); } return;
+        }
+        if ((event.ctrlKey || event.metaKey) && ["n", "o", "s", "p", "f", "h"].includes(event.key.toLowerCase())) { event.preventDefault(); }
+      }}>
+      <header className="netlist-editor-heading" tabIndex={0} aria-label="Move Netlist Editor" onPointerDown={startMove}
+        onPointerMove={(event) => { if (drag.current?.id === event.pointerId) { move(event.clientX - drag.current.x, event.clientY - drag.current.y); } }}
+        onPointerUp={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
+        onKeyDown={(event) =>
+        {
+          if (event.target !== event.currentTarget || !event.key.startsWith("Arrow")) { return; }
+          event.preventDefault(); const step = event.shiftKey ? 32 : 8;
+          move(position.x + (event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0),
+            position.y + (event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0));
+        }}>
+        <h2 id={titleId}>Netlist Editor</h2><button type="button" disabled={!controller.canClose} aria-label="Close Netlist Editor" onClick={() => controller.close()}>×</button>
+      </header>
+      <MenuBar menus={menus} label="Netlist Editor menu" />
+      <div className="netlist-editor-toolbar" role="toolbar" aria-label="Netlist Editor toolbar">
+        {netlistToolbar(controller, copyInEditor, pasteInEditor).map((button) =>
+          <button key={button.id} type="button" data-control={`NetlistEditor.BtnPanel.${button.id}`} aria-label={button.label}
+            title={button.title} disabled={button.disabled} onClick={button.run}><Icon name={button.icon} /></button>)}
+      </div>
+      <div className="netlist-editor-filename">{state.info.fileName}{state.info.modified || state.body !== state.info.text ? " *" : ""}</div>
+      <textarea key={state.info.generation} ref={textarea} aria-label="Netlist source" spellCheck={false} wrap="off" disabled={blocked} readOnly={state.info.readOnly}
+        onCut={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.cut(); }}
+        onCopy={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.copy(); }}
+        onPaste={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.paste(); }}
+        value={textareaText(state.body)} onSelect={(event) => rememberSelection(event.currentTarget)} onBeforeInput={(event) =>
+        {
+          const inputType = (event.nativeEvent as InputEvent).inputType ?? "";
+          if (cutInput(inputType) || pasteInput(inputType)) { event.preventDefault(); pendingEditSelection.current = null; return; }
+          const history = historyInput(inputType);
+          if (history)
+          {
+            pendingEditSelection.current = null;
+            if (event.nativeEvent.cancelable)
+            {
+              event.preventDefault();
+              if (history === "undo" && !blocked) { controller.command({ type: "undo" }); }
+            }
+            return;
+          }
+          rememberSelection(event.currentTarget);
+          pendingEditSelection.current = beforeEditSelection.current;
+        }} onChange={(event) =>
+        {
+          const inputType = (event.nativeEvent as InputEvent).inputType ?? "";
+          if (cutInput(inputType) || pasteInput(inputType)) { event.currentTarget.value = textareaText(controller.getSnapshot().body); pendingEditSelection.current = null; return; }
+          const history = historyInput(inputType);
+          if (history)
+          {
+            pendingEditSelection.current = null;
+            event.currentTarget.value = textareaText(controller.getSnapshot().body);
+            if (history === "undo" && !blocked) { controller.command({ type: "undo" }); }
+            return;
+          }
+          const selection = pendingEditSelection.current ?? beforeEditSelection.current;
+          pendingEditSelection.current = null;
+          controller.edit(event.currentTarget.value, selection);
+        }} />
+      <section className="netlist-editor-messages" aria-label="Netlist messages" hidden={!state.info.warningsVisible}>
+        <h3>Messages</h3><p>No messages.</p>
+      </section>
+      <footer><span role="status">{state.busy ? "Applying editor changes…" : state.info.fileOutcome === "saved" ? `Saved ${state.info.fileName}`
+        : state.info.fileOutcome === "opened" ? `Opened ${state.info.fileName}`
+        : state.info.fileOutcome === "cancelled" ? "File operation cancelled."
+        : state.info.search.outcome === "notFound" ? `Not found: ${state.info.search.options.query}`
+        : state.info.search.outcome === "replaced" ? `Replaced ${state.info.search.replacementCount} match(es).`
+        : state.info.search.outcome === "found" ? "Match selected in the netlist source." : "Netlist text is separate from the schematic."}</span></footer>
+      {state.error && <p className="dialog-error" role="alert">{state.error}</p>}
+      {hasNetlistModal(state.info) && !state.busy && <button type="button" onClick={() => controller.finishModal()}>Return to Netlist Editor</button>}
+      {(state.info.search.open || state.info.search.replaceOpen) && <NetlistFindWindow controller={controller} focusRequest={findFocus} onOpen={openSearch} />}
+    </section>
+    {question && <Dialog title={question === "new" ? "New netlist" : question === "open" ? "Open netlist" : "Close Netlist Editor"} busy={state.busy} error={state.error} helpAvailable={false} showHelp={false}
+      submitLabel="Save" onSubmit={() => controller.command({ type: "save" })}
+      onCancel={() => controller.command({ type: "cancelQuestion" })}
+      actions={<button type="button" disabled={state.busy} onClick={() => controller.command({ type: "discardQuestion" })}>Discard changes</button>}>
+      <p>{question === "new" ? "Save changes before creating a new netlist?" : question === "open" ? "Save changes before opening another netlist?" : "Save changes before closing the Netlist Editor?"}</p>
+    </Dialog>}
+  </>;
+}

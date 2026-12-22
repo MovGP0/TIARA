@@ -1,0 +1,20 @@
+[package]
+name = "tiara-instrument-lcr-meter"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TIARA handheld LCR meter model based on the Keysight U1733C"
+
+[dependencies]
+serde.workspace = true
+num-complex.workspace = true
+tiara-simulation.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tiara-circuit.workspace = true
+
+[lints]
+workspace = true

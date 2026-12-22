@@ -1,0 +1,130 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const { NetlistEditorController } = require("../src/netlist-editor/controller.ts");
+const { netlistToolbar } = require("../src/netlist-editor/toolbar.ts");
+
+function initial()
+{
+  return { session: "editor-1", revision: 1, text: "AΩ😀\r\nZ", fileName: "owned.cir", modified: false, readOnly: false, canUndo: false,
+    pasteAvailable: true, optionsRequest: null, helpAvailable: true, selection: { start: 0, end: 0 }, selectionMode: "normal", pendingAction: null, openReady: false,
+    generation: 1, fileOutcome: null, fileError: null,
+    search: { open: false, replaceOpen: false, againEnabled: false, options: { query: "", direction: "forward", caseSensitive: false, wholeWord: false },
+      replaceOptions: { query: "", replacement: "", caseSensitive: false, wholeWord: false }, replacementCount: null, outcome: null } };
+}
+function deferred()
+{
+  let resolve;
+  const promise = new Promise((done) => { resolve = done; });
+  return { promise, resolve };
+}
+const tick = () => new Promise(setImmediate);
+function buttons(controller, copy = () => controller.copy(), paste = () => controller.paste())
+{
+  return netlistToolbar(controller, copy, paste);
+}
+function button(controller, id)
+{
+  return buttons(controller).find((item) => item.id === id);
+}
+
+test("toolbar Open, Save and Close dispatch their own guarded commands rather than a shared wrong action", async () =>
+{
+  for (const [id, expected] of [["OpenButton", ["openFile", "readOpen"]], ["SaveButton", ["save"]], ["ToolClose", ["requestClose"]]])
+  {
+    let info = initial(); const calls = [];
+    const controller = new NetlistEditorController(info, async (action) =>
+    {
+      calls.push(action.command.type);
+      if (action.command.type === "requestClose") { return null; }
+      info = { ...info, revision: info.revision + 1, openReady: action.command.type === "openFile", fileOutcome: action.command.type === "readOpen" ? "opened" : null };
+      return info;
+    });
+    assert.equal(button(controller, id).disabled, false); button(controller, id).run(); await tick();
+    assert.deepEqual(calls, expected);
+    assert.equal(controller.getSnapshot().closed, id === "ToolClose");
+  }
+});
+
+test("toolbar Save drains queued typing and a stale repeated click cannot send a second write", async () =>
+{
+  const typed = deferred(); const saved = deferred(); let info = initial(); const calls = [];
+  const controller = new NetlistEditorController(info, async (action) =>
+  {
+    calls.push(action.command.type); assert.equal(action.revision, info.revision);
+    if (action.command.type === "text")
+    {
+      await typed.promise; info = { ...info, revision: 2, text: action.command.text, modified: true, canUndo: true };
+    }
+    else
+    {
+      assert.equal(info.text, "pending Ω draft"); await saved.promise;
+      info = { ...info, revision: 3, modified: false, fileOutcome: "saved" };
+    }
+    return info;
+  });
+  controller.edit("pending Ω draft"); const save = button(controller, "SaveButton"); save.run(); save.run(); await tick();
+  assert.deepEqual(calls, ["text"]); typed.resolve(); await tick(); assert.deepEqual(calls, ["text", "save"]);
+  save.run(); saved.resolve(); await tick(); assert.deepEqual(calls, ["text", "save"]);
+  assert.equal(controller.getSnapshot().body, "pending Ω draft"); assert.equal(controller.getSnapshot().info.modified, false);
+});
+
+test("toolbar clipboard callbacks capture current source selection and preserve read-only Copy versus Paste capability", async () =>
+{
+  for (const readOnly of [true, false])
+  {
+    const info = { ...initial(), readOnly }; const calls = []; let range = { start: 1, end: 7 };
+    const controller = new NetlistEditorController(info, async (action) =>
+    {
+      calls.push(action.command.type); assert.deepEqual(action.command.source.selection, range);
+      return { ...info, revision: action.revision + 1 };
+    });
+    controller.select({ start: 0, end: 1 });
+    const toolbar = buttons(controller,
+      () => { controller.select(range); controller.copy(); },
+      () => { controller.select(range); controller.paste(); });
+    assert.equal(toolbar.find((item) => item.id === "CopyButton").disabled, false);
+    assert.equal(toolbar.find((item) => item.id === "PasteButton").disabled, readOnly);
+    toolbar.find((item) => item.id === "CopyButton").run(); await tick();
+    assert.deepEqual(controller.getSnapshot().restoredSelection, range);
+    range = { start: 7, end: 7 };
+    toolbar.find((item) => item.id === "PasteButton").run(); await tick();
+    assert.deepEqual(calls, readOnly ? ["copy"] : ["copy", "paste"]);
+    assert.equal(controller.getSnapshot().body, info.text);
+  }
+});
+
+test("toolbar actions recheck busy/question/file/Options/closed ownership and Compile never dispatches a placeholder", async () =>
+{
+  for (const fields of [{ pendingAction: "close" }, { pendingAction: "new" }, { pendingAction: "open" }, { openReady: true }, { optionsRequest: "lease" }])
+  {
+    let calls = 0;
+    const controller = new NetlistEditorController({ ...initial(), ...fields }, async () => { calls++; throw new Error("unexpected"); });
+    const toolbar = buttons(controller);
+    for (const action of toolbar) { assert.equal(action.disabled, true); action.run?.(); }
+    await tick(); assert.equal(calls, 0); assert.equal(toolbar.find((item) => item.id === "CompileButton").run, undefined);
+  }
+  let calls = 0;
+  const controller = new NetlistEditorController(initial(), async () => { calls++; return null; });
+  const stale = buttons(controller); button(controller, "ToolClose").run(); await tick();
+  for (const action of stale) { action.run?.(); }
+  await tick(); assert.equal(calls, 1);
+});
+
+test("toolbar Close retains the unsaved guard through Cancel and closes only after Discard", async () =>
+{
+  let info = { ...initial(), modified: true, canUndo: true }; const calls = [];
+  const controller = new NetlistEditorController(info, async (action) =>
+  {
+    calls.push(action.command.type);
+    if (action.command.type === "discardQuestion") { return null; }
+    info = { ...info, revision: info.revision + 1, pendingAction: action.command.type === "requestClose" ? "close" : null };
+    return info;
+  });
+  button(controller, "ToolClose").run(); await tick(); assert.equal(controller.getSnapshot().info.pendingAction, "close");
+  assert.equal(controller.canClose, false); controller.close(); await tick(); assert.deepEqual(calls, ["requestClose"]);
+  controller.command({ type: "cancelQuestion" }); await tick(); assert.equal(controller.getSnapshot().closed, false);
+  assert.equal(controller.getSnapshot().body, info.text); assert.equal(controller.getSnapshot().info.modified, true);
+  controller.close(); await tick(); controller.command({ type: "discardQuestion" }); await tick();
+  assert.equal(controller.getSnapshot().closed, true);
+  assert.deepEqual(calls, ["requestClose", "cancelQuestion", "requestClose", "discardQuestion"]);
+});

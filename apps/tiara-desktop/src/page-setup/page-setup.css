@@ -1,0 +1,9 @@
+.page-setup-dialog { width: min(500px, calc(100vw - 48px)); }
+.page-setup-margins { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.page-setup-caption, .page-setup-summary { color: var(--muted); font-size: 12px; }
+.page-setup-caption { margin: 6px 0; }
+.page-setup-summary { padding: 0 20px; }
+@media (max-width: 450px)
+{
+  .page-setup-margins { grid-template-columns: 1fr; }
+}

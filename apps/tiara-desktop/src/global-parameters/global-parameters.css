@@ -1,0 +1,11 @@
+.global-parameters-dialog { width: min(680px, calc(100vw - 48px)); }
+.parameter-grid-scroll { max-height: 340px; overflow: auto; }
+.parameter-grid { width: 100%; border-collapse: collapse; }
+.parameter-grid th { text-align: left; padding: 6px; color: var(--muted); font-weight: 500; }
+.parameter-grid td { padding: 4px; }
+.parameter-grid td:first-child, .parameter-grid td:last-child { width: 52px; text-align: center; }
+.parameter-grid td:nth-child(2) { width: 34%; }
+.parameter-grid input:not([type="checkbox"]) { width: 100%; min-width: 0; }
+.parameter-grid tr.selected { background: var(--accent-soft); }
+.parameter-row-actions { display: flex; gap: 8px; margin-top: 12px; }
+.parameter-results { display: grid; gap: 4px; margin-top: 14px; font-variant-numeric: tabular-nums; }

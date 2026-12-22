@@ -1,0 +1,65 @@
+import type { Part, PartSymbol } from "./types";
+import { useMemo } from "react";
+import { GRID } from "./geometry";
+import { draftSymbols } from "./draftSymbols";
+import { NativeBody } from "./NativeBody";
+import { NativeTexts } from "./NativeText";
+import { angles, draftLayoutMatches } from "./symbolGeometry";
+import { useSymbolBounds } from "./useSymbolBounds";
+import type { OnSymbolBounds } from "./useSymbolBounds";
+
+// TIARA-owned geometric SVG symbols. Pin endpoints match the Rust palette.
+// No OpenIdea, JetBrains or installed TINA image assets are used.
+export function SymbolBody({ kind }: { kind: string })
+{
+  const definition = draftSymbols[kind];
+  return definition ? <g data-symbol-body>{definition.elements.map((element, index) => element.type === "path"
+    ? <path key={index} d={element.d} /> : <circle key={index} cx={element.cx} cy={element.cy} r={element.r} />)}</g>
+    : <g className="unknown-symbol" data-symbol-body><rect x="-28" y="-18" width="56" height="36" rx="4" /><text x="0" y="5" textAnchor="middle">?</text></g>;
+}
+
+function Body({ part, symbol, native }: { part: Part; symbol?: PartSymbol; native: boolean })
+{
+  return symbol?.available ? <NativeBody symbol={symbol} />
+    : <SymbolBody kind={!native && symbol?.class == null && !part.catalogue && !part.registry && draftLayoutMatches(part) ? part.kind : "unknown"} />;
+}
+
+export function PartDrawing({ part, selected, targeted, controlled, symbol, native, onBounds, print = false, liveValue, meter }: { part: Part; selected: boolean; targeted?: boolean; controlled?: boolean; symbol?: PartSymbol; native: boolean; onBounds?: OnSymbolBounds; print?: boolean; liveValue?: string; meter?: boolean })
+{
+  const { bounds, ref, measure } = useSymbolBounds(part, symbol, onBounds);
+  const hit = { x: (bounds.left - 0.75) * GRID, y: (bounds.top - 0.75) * GRID,
+    width: (bounds.right - bounds.left + 1.5) * GRID, height: (bounds.bottom - bounds.top + 1.5) * GRID };
+  const labelY = Math.min(-30, bounds.top * GRID - 24);
+  return <g className={`part ${selected ? "selected" : ""} ${part.hidden ? "hidden-part" : ""}`}
+    {...(meter && { role: "button", tabIndex: 0, "aria-label": "Open meter " + (part.label || part.id) })}
+    data-part-id={part.id} transform={`translate(${part.at.x * 12} ${part.at.y * 12})`}>
+    <title>{symbol?.notices.join(" ") || part.label}</title>
+    {!print && <rect className="part-hit" {...hit} />}
+    {targeted && <rect data-optimization-target className="optimization-target-box" aria-label={`Optimization target ${part.label}`} {...hit} rx="6" />}
+    {controlled && <rect data-control-object className="control-object-box" aria-label={`Control object ${part.label}`}
+      x={hit.x - 4} y={hit.y - 4} width={hit.width + 8} height={hit.height + 8} rx="8" />}
+    {selected && <rect className="selection-box" {...hit} rx="6" />}
+    <g ref={ref} data-complete-symbol>
+      <g data-part-geometry transform={`rotate(${angles[part.rotation]}) scale(${part.mirrored ? -1 : 1} 1)`}>
+        <Body part={part} symbol={symbol} native={native} />
+        {part.pins.map((pin, index) => <circle key={index} className="pin" cx={pin.offset.x * 12} cy={pin.offset.y * 12} r="2.5" />)}
+      </g>
+      <NativeTexts part={part} symbol={symbol} onLayout={measure} />
+    </g>
+    <text className="part-label" x="12" y={labelY}>{part.label}</text>
+    <text className="part-value" x="12" y={labelY + 15}>{liveValue ?? part.value}</text>
+  </g>;
+}
+
+export function SymbolPreview({ part, symbol, native }: { part: Part; symbol?: PartSymbol; native: boolean })
+{
+  const canonical = useMemo<Part>(() => ({ ...part, rotation: "None", mirrored: false }), [part]);
+  const { bounds, ref, measure } = useSymbolBounds(canonical, symbol);
+  return <svg viewBox={`${bounds.left * GRID - 6} ${bounds.top * GRID - 6} ${(bounds.right - bounds.left) * GRID + 12} ${(bounds.bottom - bounds.top) * GRID + 12}`}>
+    <g ref={ref}>
+      <Body part={canonical} symbol={symbol} native={native} />
+      {part.pins.map((pin, index) => <circle key={index} cx={pin.offset.x * GRID} cy={pin.offset.y * GRID} r="2" />)}
+      <NativeTexts part={canonical} symbol={symbol} onLayout={measure} />
+    </g>
+  </svg>;
+}

@@ -1,0 +1,419 @@
+//! Active meters share one passive network per frequency. Include the
+//! schematic's own meters when checking whether their drives can interfere.
+
+use super::{
+    Arc, BTreeMap, ChannelId, CircuitId, Device, Editor, Engine, ImpedanceTest, InstrumentId,
+    InstrumentSession, Rack,
+};
+use crate::editor::{analysis::single_ac_point, context::meter_channel};
+use std::sync::Weak;
+use tiara_circuit::{
+    schematic_document::{Document, Id},
+    spice_netlist::{self, Netlist},
+};
+use tiara_formats::numeric_format::parse_engineering_number;
+use tiara_instrument_impedance_meter::{Meter, Settings};
+use tiara_instrument_lcr_meter as lcr;
+use tiara_simulation::{
+    ac_solver::PortImpedance,
+    instrument::{ImpedanceError, Port},
+};
+
+pub type ImpedanceReadings = BTreeMap<ChannelId, PortImpedance>;
+
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(in crate::editor) struct MeterInfo {
+    id: Id,
+    supports_dc: bool,
+    connected: bool,
+    settings: Option<Settings>,
+}
+
+fn settings(
+    document: &Document,
+    native: bool,
+    id: Id,
+    port: &spice_netlist::ImpedancePort,
+) -> Result<Settings, String> {
+    let component = document
+        .parts()
+        .iter()
+        .find(|part| part.id == id)
+        .ok_or("Missing schematic impedance meter")?;
+    if !native && component.value.trim().is_empty() {
+        return Ok(if port.supports_dc {
+            Settings::Resistance {}
+        } else {
+            Settings::default()
+        });
+    }
+    let frequency_hz = parse_engineering_number(&component.value)
+        .ok()
+        .filter(|hz| hz.is_finite() && *hz > 0.0)
+        .ok_or_else(|| format!("{} requires a positive test frequency", port.name))?;
+    Ok(Settings::Impedance { frequency_hz })
+}
+
+pub(in crate::editor) fn meter_info(document: &Document, native: bool) -> Vec<MeterInfo> {
+    spice_netlist::impedance_ports(document)
+        .into_iter()
+        .map(|(id, port)| MeterInfo {
+            id,
+            supports_dc: port.supports_dc,
+            connected: port.terminals.iter().all(Option::is_some),
+            settings: settings(document, native, id, &port).ok(),
+        })
+        .collect()
+}
+
+#[derive(Debug)]
+struct Source {
+    circuit: CircuitId,
+    document: Document,
+    native: bool,
+    stock: BTreeMap<ChannelId, Stock>,
+}
+
+#[derive(Debug)]
+struct Stock {
+    meter: Meter,
+    supports_dc: bool,
+}
+
+#[derive(Debug, Clone)]
+pub(super) struct Display {
+    pub(super) target: ChannelId,
+    model: Model,
+    supports_dc: bool,
+}
+
+#[derive(Debug, Clone)]
+enum Model {
+    Quick(Meter),
+    Lcr(Box<lcr::Meter>),
+}
+
+impl Display {
+    pub(super) fn request(&self) -> ImpedanceTest {
+        match &self.model {
+            Model::Quick(meter) => meter.request(),
+            Model::Lcr(meter) => meter.request(),
+        }
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(super) fn panel(&self) -> Option<Box<lcr::Panel>> {
+        match &self.model {
+            Model::Quick(_) => None,
+            Model::Lcr(meter) => Some(Box::new(meter.panel())),
+        }
+    }
+}
+
+impl Device {
+    pub(super) fn check_displays(&self, rack: &Rack, id: InstrumentId) -> Result<(), String> {
+        if self.displays.is_empty() {
+            return Ok(());
+        }
+        let mut controls = BTreeMap::new();
+        let others = rack
+            .devices
+            .iter()
+            .filter(|(other, _)| **other != id)
+            .flat_map(|(_, device)| &device.displays);
+        for display in others.chain(&self.displays) {
+            let test = display.request();
+            if !display.supports_dc && test.frequency_hz.is_none() {
+                return Err("This impedance meter is open at DC. Select an ohmmeter.".into());
+            }
+            if controls
+                .insert(test.connection.channel(), test.frequency_hz)
+                .is_some_and(|prior| prior != test.frequency_hz)
+            {
+                return Err("Displays of the same schematic meter must use the same test frequency and mode".into());
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug)]
+pub(super) struct Bridge {
+    source: Arc<Source>,
+    pending: Option<Arc<()>>,
+}
+
+#[derive(Debug)]
+pub struct ImpedanceJob {
+    owner: Weak<()>,
+    source: Arc<Source>,
+    tests: Vec<ImpedanceTest>,
+    displays: Vec<Display>,
+}
+
+#[derive(Debug)]
+pub struct ImpedanceReply {
+    owner: Weak<()>,
+    readings: Result<ImpedanceReadings, String>,
+    displays: Vec<Display>,
+}
+
+impl Bridge {
+    pub(super) fn new(
+        circuit: CircuitId,
+        document: Document,
+        native: bool,
+    ) -> Result<Self, String> {
+        let mut stock = BTreeMap::new();
+        for (id, port) in spice_netlist::checked_impedance_ports(&document)? {
+            let controls = settings(&document, native, id, &port)?;
+            let key = meter_channel(circuit, id);
+            let mut meter = Meter::new(circuit.connect(key, Port::Terminals(port.terminals))?)?;
+            meter.configure(controls)?;
+            stock.insert(
+                key,
+                Stock {
+                    meter,
+                    supports_dc: port.supports_dc,
+                },
+            );
+        }
+        Ok(Self {
+            source: Arc::new(Source {
+                circuit,
+                document,
+                native,
+                stock,
+            }),
+            pending: None,
+        })
+    }
+
+    pub(super) fn display(
+        &self,
+        target: ChannelId,
+        id: Id,
+        settings: Option<Settings>,
+    ) -> Result<Display, String> {
+        let key = meter_channel(self.source.circuit, id);
+        let stock = self
+            .source
+            .stock
+            .get(&key)
+            .ok_or("Select an impedance meter or ohmmeter")?;
+        let mut meter = stock.meter.clone();
+        let selected = settings.unwrap_or_else(|| meter.settings());
+        if matches!(selected, Settings::Resistance {}) && !stock.supports_dc {
+            return Err("This impedance meter is open at DC. Select an ohmmeter.".into());
+        }
+        meter.configure(selected)?;
+        Ok(Display {
+            target,
+            model: Model::Quick(meter),
+            supports_dc: stock.supports_dc,
+        })
+    }
+
+    pub(super) fn lcr(
+        &self,
+        target: ChannelId,
+        id: Id,
+        profile: lcr::Profile,
+    ) -> Result<Display, String> {
+        let key = meter_channel(self.source.circuit, id);
+        let stock = self
+            .source
+            .stock
+            .get(&key)
+            .ok_or("Select an impedance meter or ohmmeter")?;
+        let mut meter = lcr::Meter::new(stock.meter.request().connection)?;
+        meter.restore_profile(profile)?;
+        Ok(Display {
+            target,
+            model: Model::Lcr(Box::new(meter)),
+            supports_dc: stock.supports_dc,
+        })
+    }
+
+    pub(super) fn cancel(&mut self) {
+        self.pending = None;
+    }
+}
+
+impl Editor {
+    #[cfg(feature = "desktop")]
+    pub(super) fn control_lcr(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+        channel: u16,
+        control: lcr::Control,
+    ) -> Result<(), String> {
+        let rack = self.rack(session)?;
+        let mut device = rack.devices.get(&id).ok_or("Unknown instrument")?.clone();
+        let display = device
+            .displays
+            .iter_mut()
+            .find(|d| d.target.channel == channel)
+            .ok_or("Unknown display channel")?;
+        let Model::Lcr(meter) = &mut display.model else {
+            return Err("Select an LCR meter".into());
+        };
+        meter.press(control)?;
+        device.check_displays(rack, id)?;
+        rack.cancel()?;
+        rack.devices.insert(id, device);
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+        Ok(())
+    }
+
+    /// Snapshot all connected virtual meters in the owning scope.
+    ///
+    /// # Errors
+    /// Refuses stale sessions, incompatible modes or no enabled virtual ports.
+    pub fn prepare_impedance_tests(
+        &mut self,
+        session: InstrumentSession,
+    ) -> Result<ImpedanceJob, String> {
+        let rack = self.rack(session)?;
+        let mut tests: Vec<_> = rack
+            .devices
+            .values()
+            .flat_map(|device| device.tests.iter().cloned())
+            .collect();
+        let displays: Vec<_> = rack
+            .devices
+            .values()
+            .flat_map(|device| device.displays.iter().cloned())
+            .collect();
+        let Engine::Impedance(bridge) = rack.engine_mut()? else {
+            return Err("Select impedance mode for active tests".into());
+        };
+        if tests.is_empty() && displays.is_empty() {
+            return Err("No connected virtual impedance meters".into());
+        }
+        // A schematic meter has one drive even when several panels watch it.
+        let mut stock: BTreeMap<_, _> = bridge
+            .source
+            .stock
+            .iter()
+            .map(|(key, stock)| (*key, stock.meter.request()))
+            .collect();
+        for display in &displays {
+            let test = display.request();
+            stock.insert(test.connection.channel(), test);
+        }
+        tests.extend(stock.into_values());
+        let owner = bridge.pending.insert(Arc::new(()));
+        Ok(ImpedanceJob {
+            owner: Arc::downgrade(owner),
+            source: Arc::clone(&bridge.source),
+            tests,
+            displays,
+        })
+    }
+
+    /// # Errors
+    /// Rejects superseded results, changed documents and failed tests as a unit.
+    pub fn finish_impedance_tests(
+        &mut self,
+        session: InstrumentSession,
+        reply: ImpedanceReply,
+    ) -> Result<ImpedanceReadings, String> {
+        let rack = self.rack(session)?;
+        let Engine::Impedance(bridge) = rack.engine_mut()? else {
+            return Err("The instrument mode changed".into());
+        };
+        if !bridge
+            .pending
+            .as_ref()
+            .is_some_and(|owner| Weak::ptr_eq(&reply.owner, &Arc::downgrade(owner)))
+        {
+            return Err("Stale impedance measurement".into());
+        }
+        bridge.cancel();
+        let readings = reply.readings?;
+        // The pending token covers all bindings. Commit memory only after
+        // every channel has succeeded and the snapshot is still current.
+        for (current, updated) in rack
+            .devices
+            .values_mut()
+            .flat_map(|device| &mut device.displays)
+            .zip(reply.displays)
+        {
+            debug_assert_eq!(current.target, updated.target);
+            *current = updated;
+        }
+        Ok(readings)
+    }
+}
+
+impl ImpedanceJob {
+    fn deck(&self, hz: Option<f64>) -> Result<Netlist, String> {
+        if self.owner.strong_count() == 0 {
+            return Err("Cancelled impedance measurement".into());
+        }
+        let title = "TIARA active impedance";
+        let document = &self.source.document;
+        if self.source.native {
+            return hz.map_or_else(
+                || spice_netlist::native_operating_point(document, title),
+                |frequency| spice_netlist::native_ac(document, title, single_ac_point(frequency)),
+            );
+        }
+        let deck = spice_netlist::of(document, title);
+        if !deck.wanting.is_empty() {
+            return Err(deck.wanting.join("\n"));
+        }
+        Ok(deck)
+    }
+
+    /// Run outside the workspace lock. Stock meter channels participate in
+    /// interference checks and stay out of the virtual device readout.
+    #[must_use]
+    pub fn execute(mut self) -> ImpedanceReply {
+        let readings = self
+            .source
+            .circuit
+            .test_impedances(&self.tests, |hz| self.deck(hz))
+            .map_err(|why| match why {
+                ImpedanceError::Deck(message) => message,
+                ImpedanceError::Network(error) => {
+                    format!("Active meters require a passive network. {error}")
+                }
+                ImpedanceError::Coupled(channel) => format!(
+                    "Test signal interference at meter {}, channel {}. Isolate the meter ports.",
+                    channel.instrument.instance, channel.channel
+                ),
+                ImpedanceError::Channel(channel, message) => format!(
+                    "Meter {}, channel {}. {message}",
+                    channel.instrument.instance, channel.channel
+                ),
+            })
+            .and_then(|mut readings| {
+                for display in &mut self.displays {
+                    let request = display.request();
+                    match &mut display.model {
+                        Model::Quick(meter) => {
+                            meter.measurement(&request, &readings)?;
+                        }
+                        Model::Lcr(meter) if meter.calibration_prompt().is_none() => {
+                            meter.update(&request, &readings)?;
+                        }
+                        Model::Lcr(_) => {}
+                    }
+                    readings.insert(display.target, readings[&request.connection.channel()]);
+                }
+                for key in self.source.stock.keys() {
+                    readings.remove(key);
+                }
+                Ok(readings)
+            });
+        ImpedanceReply {
+            owner: self.owner,
+            readings,
+            displays: self.displays,
+        }
+    }
+}

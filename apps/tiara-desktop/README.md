@@ -1,0 +1,572 @@
+# TIARA Tauri workbench draft
+
+The active migration epic is `TIARA-8a4`. See the
+[repository recovery snapshot](../../.beads/issues.jsonl) for its individual
+issues and dependencies. `TIARA-8a4.2` tracks workflows from the current DesignSoft
+documentation, including the TINA v17 User Manual. Product licensing and
+activation are outside the port scope. [DesignSoft documentation](https://www.tina.com/document/)
+
+`TIARA-diz.7.11` and `TIARA-diz.7.14` identify the original draft and migration
+work in historical notes.
+Branch: `draft/tauri-openidea-ui`.
+
+This is a working UI draft. The existing Iced application is still available.
+The draft uses React and Tauri 2. Circuit edits, undo, formats, connectivity,
+and analysis use `tiara-core`. There is no second circuit model or
+solver in JavaScript.
+
+## Start
+
+Keep the TIARA2 checkout beside TIARA. Cargo uses the patched Iced renderer
+in `../TIARA2/TIARA/vendor`. Paths beginning with `examples/` in this guide
+refer to `../TIARA2/TIARA/examples/` from the application repository root.
+Run `git -C ../TIARA2 lfs pull` there to fetch circuit files and graph data.
+
+On Windows, install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/):
+the Rust MSVC toolchain, C++ build tools, and WebView2. Use Node 22.12 or later.
+From the repository root:
+
+```powershell
+Set-Location apps/tiara-desktop
+npm ci --ignore-scripts
+npm run desktop
+```
+
+To draw verified native stock symbols, set `TIARA_TINA_HOME` to the external
+TINA installation before starting the draft. For example:
+
+```powershell
+$env:TIARA_TINA_HOME = 'C:\Program Files\DesignSoft\Tina 16 - Demo'
+npm run desktop
+```
+
+The installation is read at runtime. Its files are not bundled. An unset or
+invalid folder leaves native symbols as named placeholders.
+
+### Quick voltage and current readings
+
+Select **Voltmeter** or **Ammeter** from **Meters** to place one in a
+draft. Selecting a schematic meter opens its panel in Properties. You can
+also tab to its symbol and press **Enter** or **Space**. Use **Tab** to move
+between controls and **Enter** or **Space** to activate a key.
+
+- Connect **V+** to the positive node and **COM** to the reference.
+  The simulated input resistance is 10 MΩ on DC and 5 MΩ on AC. It loads
+  the circuit while the panel is open and leaves the saved wiring intact.
+- Connect an ammeter in series. Positive current flows from **A** to **COM**
+  through the indicated branch. The meter adds zero series resistance.
+  Include a resistor in series to simulate shunt or lead resistance.
+  Correct a parallel ammeter connection before starting any quick reading.
+
+Open several meters to compare branches on one simulation clock. Each
+numbered slot remembers **DC** or **AC** independently. The virtual meters
+choose an SI prefix from each measurement and show up to six significant
+digits. For example, a current of `0.000025 A` appears as **25 µA**.
+**Hold** freezes this panel while sampling continues. Press it again to
+resume. Changing mode, editing the circuit or closing the panel releases
+Hold. Switching documents closes the panels.
+
+The built-in transient solver supplies 128 equally spaced samples per
+window. **DC** shows the signed mean. **AC RMS** removes the mean before
+computing RMS. A window spans one cycle of the slowest undamped sine
+source, or 1 ms without one. Pulses and signals that do not complete
+whole cycles can give different readings between windows. Close or stop
+impedance and LCR panels before measuring voltage or current. Close all
+voltage and current panels to run a passive impedance test.
+
+### Impedance and LCR readings
+
+To measure a passive network, open `examples/IMPPLOT.TSC` and select **ZM1**.
+In a draft without an installed library, choose **Impedance meter** or
+**Ohmmeter** from **Basic** or **Meters** and wire both terminals across
+the network. Placing or selecting the meter opens its panel in Properties,
+even when the inspector is hidden. To use the keyboard, tab to the symbol
+and press **Enter** or **Space**. Selecting it again returns to the last
+open view. The compact panel shows
+magnitude and phase. Enter a frequency such as `2 kHz` or press **Freq** to
+step through the presets. **Hold** freezes the reading, **Stop** ends live
+updates and **Run** resumes them. **DC Ω** is available on ohmmeters.
+
+Each numbered panel remembers its controls. An unused slot starts at the
+schematic setting. **Use schematic** restores the component's setting and
+**Reset** selects the panel default of 1 kHz. Changing the panel leaves
+the circuit file untouched. Select another meter to open a second panel.
+Use electrically isolated test paths to avoid interference. Closing
+Properties or changing documents closes the panels.
+
+Choose **Open LCR meter** on the same component for a U1733C-style
+handheld panel. **Ai** identifies the component by phase. Set the threshold
+under **Ai threshold**. **ZLCR** cycles through impedance, inductance,
+capacitance and resistance. Hold the key for over one second or press
+**S/P** to switch between series and parallel. **D/Q/θ** selects the
+secondary reading. **DCR** requires a DC-capable ohmmeter. Both panels can
+watch a single meter when their test frequency and AC/DC mode match.
+Use **Show impedance meter** or **Show LCR meter** to switch between
+open views. Stop one view before changing the test in the other.
+
+Choose **LCR** under **Readout** for the measured component, **R + jX**
+for the real and imaginary parts of impedance, or **|Z| ∠ φ** for magnitude
+and phase. **Angle** switches between degrees, radians and gon. On **Hold**
+these changes redisplay the same sample. DC, relative and aggregate readings
+have no corresponding AC coordinates. The Ai threshold is stored to the
+nearest degree regardless of the selected unit.
+
+Each coordinate uses its own SI prefix, so a milliohm resistance and
+a megohm reactance can both be read directly. **Hold** freezes the
+reading and **Next** captures the next stable sample.
+**Rec** cycles through maximum, minimum,
+average and current readings. **Null** subtracts a reference. **Tol** uses
+the current measurement as a reference. **Limit** offers 16 factory and 16 user
+sets. Confirm with **Hold** or wait three seconds. Once a reading is available,
+**Cal** applies ideal open and short standards to virtual leads. This is
+a simulation of fixture calibration. **Stop** ends acquisition and clears
+live memory. **Reset** restores defaults, then **Run** starts the meter again.
+
+The native title bar remains available for window movement, size, and close.
+The web menu has repeat-click, outside-click, Escape, arrow-key, and Tab handling.
+Tauri does not supply these web menu interactions automatically.
+
+The component browser cancels the previous placement tool when another
+unavailable type, group or model is selected. Supported basic buttons activate
+their own type. Installed models require a valid preview and **Place model**.
+
+Choose **Select** or press **S** to drag a placed component. Movement snaps to
+the grid, previews during the gesture and creates one Undo step on release.
+Dragging a selected component moves its selected group; locked parts stay fixed.
+Escape or right-click cancels an unfinished drag.
+
+For a standalone debug executable, without an installer:
+
+```powershell
+npm run tauri -- build --debug --features desktop,custom-protocol --no-bundle -- --jobs 2
+```
+
+The executable is `target/debug/tiara-desktop.exe` at the repository root.
+`npm run desktop:build` makes a release executable. Neither command starts it.
+`npm run dev` supplies a read-only browser layout preview. Editing and solving
+require the desktop bridge; the preview does not simulate successful operations.
+
+## Try the implemented slice
+
+1. Select **File > Open voltage divider**. Select **Fit** to fit the circuit.
+2. Select **Run DC** or press **Ctrl+Alt+D**. Equal 1 kΩ resistors divide the
+   10 V source to 5 V. Under Analysis, use DC Transfer Characteristic or
+   Transient to set up a sweep or time-domain run. AC Analysis > AC Transfer
+   Characteristic opens the frequency sweep dialog (**Ctrl+Alt+A**). Select
+   amplitude, phase, Bode, Nyquist or group delay. Inspect the Curves and Table
+   tabs. **Ctrl+Alt+L** repeats the last simulation request. **F5** redraws.
+   Select **Open Analysis results** in the results strip, or **View > Analysis
+   results**, for the full-size surface. Its curve list separates selection
+   from visibility. Zoom in uses a rectangle; 100% restores automatic ranges.
+   Cursor A and B read real samples. Arrow keys move A, Ctrl+arrows move B,
+   and Shift+Left/Right scrolls the X range. Escape cancels tools and keeps
+   this surface open. Close returns to the editor.
+   To edit an impedance meter, open `examples/IMPPLOT.TSC`, select ZM1
+   and choose **Edit component properties**. Set **Test frequency (Hz)**
+   to `50`, then save a copy and reopen it. Each meter keeps its own
+   setting. Older numeric-only files require plain decimal Hz, for
+   example `200000`. The newer format in `examples/Python/Parallel p.TSC`
+   also accepts `200k`. An unsupported meter layout allows label edits
+   only. AC Nodal still uses its requested frequency.
+
+   For live readings, point `TIARA_TINA_HOME` at the TINA installation
+   before opening the circuit. Choose **AC** in the Interactive mode
+   selector, then **Interactive AC**. Each meter shows its impedance on
+   the sheet. The strip above the schematic lists the test frequency,
+   impedance and admittance for each meter. Edit a frequency or component
+   value to refresh the readings. **Stop AC** restores the saved labels.
+   Use passive circuits with isolated test paths. Powered circuits and
+   meters whose test signals could interact produce a diagnostic.
+
+   For **Analysis > Digital Timing Analysis...**, set `TIARA_TINA_HOME` to
+   the installed TINA folder and open `examples/HALF_ADD.TSC`. Run to `1m`
+   (1 ms) to see Input_A, Input_B, Sum and Carry. The first rising Sum edge
+   is at 200.042 µs with the modeled TTL delays and 200 µs with **Ideal
+   components** selected. Save the diagram as a TDR file from Analysis
+   Results. The simulator accepts scalar pulse sequences and the SN7404,
+   SN7408 and SN7432 gates in this file. It reports floating inputs, buses
+   and unsupported devices before publishing a diagram.
+   To change Input_B, select **PSG0** and open **Edit component properties**.
+   Set row 2 to `300u` and **High**, then choose **Insert** beside that row.
+   Set row 3 to `0.5m` and **Low**. Times are absolute seconds from the start
+   of the run. The first row defines the default level at zero. Row 2 can
+   also start at zero to change that level immediately. All subsequent rows
+   need distinct increasing times. Choose **OK** and run the
+   analysis again. Carry rises at 300.027 µs and falls at 500.019 µs with
+   the modeled delays. The label and sequence share one undo step. Saving
+   the TSC preserves the sequence. Editing is available for verified
+   absolute-time pulse records (revisions `0x42` and `0x44`). Choose
+   **Low**, **High**, **Dontcare (X)** or **HighZ (Z)** for any row,
+   including the default. X means undefined. Z releases the line.
+   Some files, including `CNT4ASY.TSC`, store `1.0` in the unused time
+   field of the default level. For non-repeating sequences the editor
+   shows zero and preserves the stored field. Enabling repetition writes
+   zero so playback has a valid time origin.
+   The copy in `examples/1st Steps/HALF_ADD.TSC` uses the second format.
+   To loop the sequence, check **Repeat** and enter a **From row** number
+   before the last row. For example, repeating from row 1 in the three-row
+   sequence above makes Input_B rise again at 800 µs. The last row sets
+   the level at exactly 500 µs. Later samples wrap to the selected interval.
+   The TSC stores the repeat setting. Negative repeat values, such as
+   `0x80000006` in `MEAS/TC-0500.TSC`, play once. TIARA shows **Repeat**
+   unchecked to reflect playback. Editing the rows preserves the original
+   signed value. Enabling repetition replaces it with the chosen row.
+   **Add New** appends a low level at zero. **Remove Last** preserves the first row and **Clear** resets
+   the draft to one low level. **Load** reads a `.psg` pulse generator file.
+   **Save As** writes the draft to a separate `.psg` file without changing
+   the schematic. The suggested name is `noname.psg` until you load or save
+   a file in this dialog. PSG files store the rows only. Times accept both
+   UTF-8 and legacy Windows micro signs. Export uses engineering prefixes
+   such as `250u` and falls back to decimal seconds if rounding would move
+   a transition. Loading a new file, clearing
+   rows or removing a row keeps the chosen repeat number for you to check
+   before applying. Canceling Properties discards the draft and keeps any
+   exported file. Unsupported levels and malformed files leave the draft intact.
+   On the same circuit, **Analysis > Digital Step-by-Step** shows a blue 0,
+   red 1, black X or green Z on each net, following the
+   [TINA manual](https://www.tina.com/document/) section 4.6.7.
+   **Step Forward** advances to the next transition.
+   **Play** advances automatically at two events per second. Pause to change
+   an input. Use the level selector for all four states. Shared inputs
+   cannot be changed manually. A manual change takes effect one picosecond after the displayed
+   event and replaces that input's remaining pulses. **Reset** restores the
+   current schematic sequence and returns to time zero. These controls leave
+   the source file unchanged. Step-by-Step requests up to 256 future event
+   times per page. Each request reconstructs the circuit from time zero.
+   Both that replay and a timing analysis stop with an error if the run
+   exceeds one million transitions.
+
+   Both digital commands read native clocks on supported gate circuits.
+   A clock holds its initial level until the start time, then alternates
+   between its two saved levels at the specified frequency and duty cycle.
+   The final level takes effect at the stop time, even if an edge falls
+   at that instant. Step-by-Step shows the clock as a read-only signal.
+   Jumpers with the same nonempty label connect distant wire segments
+   and native gate pins on the same sheet. Labels match exactly, so
+   `CK` and `~CK~` remain separate. Shift-click a wire to select all
+   segments of its net, including segments across a jumper. Click without
+   Shift to select one segment. A bus still selects a single segment.
+   Cross-coupled gates retain their state. The solver starts uninitialized
+   feedback at X until an input forces a value. In `MEAS/TC-0500.TSC`
+   the clock runs while unforced latch outputs stay unknown. For a reset
+   and set example, open `TC-01030400 Flip-flop elements, RS flip-flop.TSC`
+   under `MEAS/Digital/Digital circuits` and run to `550m`. At 600 ms the
+   example releases both active-low inputs together. Ideal gates report
+   non-convergence. Equal physical gate delays can produce repeated
+   transitions until the run ends or the transition limit is reached.
+
+   Open `TC-01030000 Logic Gates.TSC` in the same folder and run to
+   `790m`. With **Ideal components**, XOR rises at 50 ms, stays high when
+   A and B exchange levels at 100 ms and falls at 150 ms. With the SN7486
+   delays enabled, those edges occur 30 ns and 22 ns later, respectively.
+   The binary comparator and full adder examples also use this gate.
+   In `TC-01030300 Multiplexer.TSC`, each four-input SN7420 NAND takes
+   22 ns to rise and 15 ns to fall. The saved pulse program changes the
+   data inputs during selection. To reproduce the companion measurement
+   through 790 ms, hold C0 through C3 high throughout the run.
+   The four-input CMOS 4082 AND uses the fixed 210 ns digital delay on
+   each edge from `examples/Spice/74190.CIR`. The synchronous counter
+   also needs SN74LS112 flip-flops, which are still unsupported.
+
+   The solver uses the strong 0, 1, X and Z subset of the
+   [IEEE 1164 logic tables](https://github.com/ghdl/ghdl/blob/master/libraries/ieee/std_logic_1164-body.vhdl).
+   A low input forces AND low and a high input forces OR high, even if
+   another input is X or Z. Shared pulse sources may have at most one
+   driver that never releases the line. Conflicting active drivers produce
+   X. If all release, the line reads Z. The solver rejects tied gate outputs.
+   For a transition to X, TIARA uses the rise delay from 0 and the fall
+   delay from 1. For a transition from X, it uses the delay for the new
+   level. These timing choices still need comparison with TINA.
+
+   **Analysis > Fourier Analysis > Fourier Series...** opens the Series dialog.
+   Enter a sampling start time, base frequency and harmonic count. Calculate
+   fills the coefficient grid and copies its text to the clipboard. Draw adds
+   the result page. Format and harmonic-count changes can reuse the transform;
+   every changed field disables Draw until Calculate succeeds again.
+   For the divider, use start `0`, base frequency `1k`, harmonics `8`, and output
+   `V(2)`. Its DC coefficient is 5 V; the higher coefficients are zero. A selected
+   time curve can use **Process > Fourier... > Fourier Series...** in the result
+   window. Its output and initial state are fixed by that source. Run Last
+   Simulation reopens the Series dialog after a Fourier result. Spectrum remains
+   pending. Saved component initial values remain a named unsupported condition.
+   Each successful run adds a result page. Use its tabs to switch between
+   complete runs. **Page name...** keeps the entered text, including blanks.
+   **Delete page** removes the active page. **Clear all...** offers Discard
+   and Cancel. Plot state
+   stays with each page when switching or reopening the window. The empty
+   results window can also be reopened from the editor.
+   Use **View > Default curve width** or **Vector label style** for persistent
+   defaults. Existing results keep their width; a later run uses the new one.
+   Select curves, then use **Properties...** or **Edit > Curve properties**
+   to stage a title, theme/custom color, pen style, width and visibility.
+   Select X or Y beside **Axis properties...** to stage ranges, linear/log
+   display, divisions, precision, number format, title and fonts. Manual scale
+   uses the entered limits. **Automatic axis range** resets the selected axis;
+   **100%** resets both ranges and keeps their label and font choices. These
+   edits are shared with the compact plots. Non-positive log samples leave gaps.
+   Cancel preserves the current presentation. Both result views share these
+   changes; the raw table retains the original solver column names and values.
+3. Select an unlocked component. Edit its reference, position, rotation or
+   value in Properties. Use Undo and Redo.
+4. Select a palette component, then click the sheet to place it. Escape returns
+   to selection. `R`, `C`, `L`, `V`, and `G` select palette tools.
+5. Select Wire (`W`), then click its two endpoints. Wires join explicit pin
+   endpoints and use the existing core connectivity rules. Escape cancels.
+6. Use the wheel or `+`/`-` to zoom. The wheel keeps the point under the cursor
+   fixed. Middle-drag or the Pan tool moves the view. Home fits the circuit.
+7. Use the panel rail buttons to show or hide panels. Drag the panel dividers
+   or focus a divider and use arrow keys to change its size. Switch themes
+   with the sun button.
+8. Use the component group selector to browse the installed registry. The
+   Installed models tab supports search, category filters, pages and details.
+   Select a concrete component, inspect the preview, then select Place component
+   and click the sheet. All 39 installed registry families have a Variant
+   selector, including TTL/CMOS, ideal ADC/DAC and RF families. The native
+   component catalogue adds 416 IC and converter choices. Select a
+   model and use Place model for catalogue parts. Native macro catalogues add
+   Arduino boards, shields, modules and bridge rectifiers. Their embedded symbols
+   and pins are read from the installed TSM files. AutoShape entries use a labelled
+   TIARA automatic package with catalogue terminal order. Save these parts in TSM
+   documents; unsupported native TSC creation and simulation stay disabled.
+   Without an installation, all 15 reference groups are
+   shown with the five working TIARA components.
+9. Use Insert to draw a line, arrow, rectangle, ellipse, bus, input or output
+   marker. For a marker, click the signal terminal first and the reference
+   terminal second. Double-click the marker or select **Set Label** in
+   Properties. Escape discards the draft. Undo and Redo restore accepted
+   labels without moving the terminals. Older records with no caption block
+   or an unsupported subtype are read-only. Stored notes and shapes are drawn
+   and included in Fit. Four other
+   shape modes retain the reference's explicit unsupported-geometry labels.
+10. Save the circuit as a **TIARA macro (`.tsm`)**, then open it again. The core
+   format retains explicit pins, component values, wires, and macro metadata.
+   This is TIARA's existing JSON macro format, not an original TINA binary macro.
+
+New/open/close operations ask before discarding unsaved changes. Save uses
+the last accepted path. Save As and the first save use a native file picker
+and overwrite prompt. A failed read keeps the current sheet.
+Backend errors appear in the message strip.
+
+### Measuring and ordering output curves
+
+Open the example divider. Place an Output from the resistor midpoint to
+ground and label it `Tap:2`. Place another from the midpoint to the positive
+source terminal and label it `Reverse:1`. Run **DC Transfer Characteristic**
+with V1 swept from 0 to 4 V in three points. At 4 V, Tap reads +2 V and
+Reverse reads −2 V. Reverse appears above Tap. The Table tab keeps the
+original column order. Removing both markers restores the raw sweep traces.
+
+The [TINA v16 manual](https://www.tina.com/docs/v16/Tina%2016%20QS%20MANUAL%202025.pdf#page=348)
+describes two suffixes. A single colon and an integer split individual
+curves into rows. A double colon, as in `Tap::2`, keeps repeated cases of
+one output together. One indexed output triggers separation. Equal indexes
+sort by caption and distinct outputs keep their own rows. Choose **Row** in
+Analysis results to edit the axis properties of one row. Zoom and axis edits
+carry over to the compact view.
+
+Use **View > Separate curves** to draw one row per curve across the page.
+**Separate outputs** groups repeated DC and AC cases by their original
+output, even after you rename a curve. **Collect curves** returns each
+diagram to a shared pair of axes. These commands preserve the table order,
+selection, visibility and curve styles.
+
+Saving a computed result as TDR stores a grid, axis titles and ranges for
+each row. Reopening restores the saved order and lets you edit those axes
+independently. In an imported analog archive, collecting or separating
+rows updates the draft for Save and Save As. Layouts that would combine
+incompatible axes or split a partial coordinate system are refused.
+
+Marker measurements work in draft DC transfer and in supported draft and
+native transient runs. Transient results retain node and excitation data.
+Native AC transfer applies the same ordering across parameter steps.
+Native TSC DC transfer remains unavailable.
+
+## OpenIdea design reference
+
+Reference: [l0ng-ai/openidea](https://github.com/l0ng-ai/openidea/tree/eb633f6ca60fcae71033c3fdc3df9a834f583e62),
+revision `eb633f6ca60fcae71033c3fdc3df9a834f583e62`.
+The reference declares Apache-2.0. Its NOTICE also identifies third-party
+JetBrains and VS Code material. No reference source, icons, logos, fonts, or
+third-party assets were copied into TIARA. The following layout ideas were
+implemented with new TIARA source:
+
+| Inspected OpenIdea file | Pattern | TIARA implementation |
+| --- | --- | --- |
+| `src/workbench/Workbench.tsx`, `Workbench.module.css` | Frame, separate panel surfaces, central editor, status bar | `src/Workbench.tsx`, `src/workbench.css` |
+| `src/workbench/toolwindows/ToolWindows.tsx`, `ToolWindows.module.css` | Side rails, panel visibility, grid sizing, resize dividers | Workbench panel grid and accessible separators |
+| `src/workbench/TitleBar.tsx` | Compact project header and command controls | TIARA header, web menu, and analysis toolbar |
+
+The draft has fixed panel positions. It does not copy OpenIdea's tool-window
+registration system, drag docking, IDE plugins, code editor, or AI services.
+All toolbar and component graphics are TIARA-owned SVG geometry. The native
+Windows `.ico` and application PNG are generated from `src/brand.svg` with
+`tauri icon`. They are executable resources, not bitmap component or toolbar
+icons.
+
+## Boundaries
+
+| Area | Draft behavior |
+| --- | --- |
+| Symbol bodies | The own five-part palette keeps its SVG bodies and explicit pins. Native stock parts use installed geometry selected by their verified source class. Lines, rectangles, ellipses, quarter arcs, supported text and Picture pixel runs are projected in local grid units. Unknown classes have marked placeholders. |
+| Grid | An SVG pattern fills the current sheet bounds, including after panel or window size changes. |
+| Zoom and pan | One camera transform controls the drawing, grid spacing, cursor coordinates, and snapped placement. Zoom range is 25–400%. |
+| Menus | All nine visible reference roots and the full nested hierarchy. Keyboard navigation, accelerators, repeat and outside dismissal. Unconnected commands remain disabled. Presentation alone does not complete their migration. |
+| Components | Installed registry groups, direct components and all 39 variant families, searchable catalogue pages, model details and previews from DDB, native macros or the component catalogue. TSM placement retains exact identity and pins. Internal devices are excluded; unavailable or unresolved geometry is named. Component parameter editors and unresolved model shapes remain open. |
+| Native `.tsc` | Checked component and wire edits, history, and native save. Canonical stock pins are loaded before the saved checkpoint. Snapshot reads use prepared geometry. Unsupported edits and missing geometry are named. Unchanged copies retain every original byte. |
+| Draft persistence | TIARA `.tsm` format. Basic macros retain version 1. DDB catalogue identities use version 2. Registry parts, automatic packages, native macro references and component-catalogue references use version 3, including nested bodies. Older readers cannot silently discard identity. Unsupported native export is refused. |
+| Drawing scope | One sheet per circuit tab. Copy and Cut capture components, wires, buses, shapes, notes, and pictures together. Paste previews the selection in the active circuit. Click to place it or press Esc to cancel. On Windows, Paste also accepts clipboard metafiles and bitmaps. Select and drag a placed picture or double-click it to edit its properties. |
+| Analysis | Draft circuits support DC operating point, DC Transfer Characteristic, Transient Analysis and AC Transfer Characteristic. Supported native circuits can run DC operating point, AC nodal and transfer analyses, phasor diagrams and transient analysis. The solver checks the circuit and requested options before publishing results. An installed external simulator can handle some circuits beyond the built-in solvers. |
+| Results surface | Full-size chart/table surface with all five reference menu roots and ten toolbar slots. Real curve selection, visibility, rectangle zoom, core-rule zoom out, automatic ranges, live axes/grid visibility and A/B sample cursors. All measured point columns are drawn in both views. Persistent future-curve/vector-label defaults and staged standard curve presentation are connected. Stable result identities retain presentation across status refresh and reopen. Phasor Diagram Copy publishes a bitmap and includes an enhanced metafile on Windows. The remaining file, clipboard, processing, annotation, axis, property and advanced cursor commands are tracked in Beads. |
+| Layout | Side and bottom panel sizes, visibility and the toolbar preference persist in the workbench. Open circuits use document tabs. Drag docking and the full window catalogue remain open. |
+
+Unresolved model shapes, component parameter editors, complete native creation
+schemas, remaining primitive fidelity, and full application parity
+remain open work. Native shapes
+retain their source pen and fill. Native text retains its position, size,
+style, color, and paired overbars. Glyphs stay upright when the part rotates
+or mirrors. Font measurements extend hit and fit bounds. Missing fonts,
+unsupported text code pages, and unknown primitive modes are named.
+Non-integral Picture extent conversion is tracked separately. Picture runs
+retain source pixels; they are document content, not toolbar artwork.
+
+Catalogue model simulation is not connected yet. The core netlist refuses
+these parts by name until exact model and terminal mapping is supported. A
+model called R or GND cannot become a built-in component because of its name.
+Reopening without a library keeps saved pins and a marked placeholder. A
+changed library pin layout cannot silently replace the saved layout.
+
+Analysis uses the active macro sheet, as the reference does. A changed circuit
+or macro scope prevents an old pending result from replacing the current
+result. A failed run retains the last successful result. Cancel restores the
+last accepted dialog settings. Linear main DC sweeps and linear/logarithmic
+nested sweeps use the core request validation and combined case limit.
+Transient supports operating-point or zero initial values. Hysteresis, fine
+DC, main logarithmic spacing, saved initial conditions, switch-model mode and
+hidden excitation remain explicit refusals, as on main. Curves sample large
+tables for drawing and the paged table retains every returned value. Set
+`TIARA_SPICE` to the absolute path of a separately installed RSpice executable
+to select it explicitly. The adapter can also locate a compatible executable
+beside the application or on PATH. The application builds without RSpice.
+The [MIT Rust port of SpiceSharp](../../crates/spicesharp/README.md) is a
+separate workspace crate under development.
+
+Help opens the installed CHM file and
+it is disabled when no help file is found.
+
+AC diagrams retain the source magnitude/degree-phase table. Amplitude is in V;
+Bode amplitude is in dBV (1 V reference), with a separate phase axis. Phase is
+unwrapped across continuous nonzero responses. Nyquist plots real against
+imaginary voltage on linear axes. Group delay is a numerical derivative of
+sampled phase in seconds; a finer sweep is needed near sharp phase changes.
+Zero magnitude leaves gaps in phase, Bode magnitude and delay. Frequency axes
+follow the selected linear or logarithmic spacing. No selected diagrams gives
+a table-only result. The Loop Gain option reports its missing probe mapping.
+An AC external engine must supply paired `V(node)` and `P(node)` columns in V
+and degrees. Unknown phase conventions are refused. AC sweeps are limited to
+100,000 frequency samples and derived diagrams to 1,000,000 curve points.
+Large curves retain sampled extrema and never connect across missing values.
+
+Result defaults use the core's best-effort user-settings store in
+`result-preferences.json` under the Tauri app configuration directory. Width is
+captured when a run starts, so a setting change during a run cannot restyle it.
+All five standard pen styles are supported. Curve properties seed from the
+first selected curve and apply to the shared selection. Source data stays
+unchanged. Offset geometry and channel bindings are not connected yet;
+their controls and native validation name that gap. New vector annotations
+and the complete axis property dialogs remain open work.
+
+Native rotation and mirroring are applied once by the frontend. Hit,
+selection, and fit bounds include complete projected geometry and saved pins.
+A TSM layout that differs from the own symbol keeps its pins and a marked
+placeholder. The Iced symbol, grid, zoom, and menu repairs have separate commits.
+The own five-part palette uses `glyph/symbols/draft.json` for its body paths,
+bounds, and pin layout. The frontend, Rust adapter, and Iced print producer
+read this shared TIARA definition.
+
+Native edits are checked by encoding and decoding the complete candidate
+before acceptance. The core writer repeats this check before writing files.
+Stored fields, mapped record IDs, and recursive macro bodies must survive.
+Refused edits retain selection, history, and saved state. Native edits use
+the original record class. New R, C, L, and voltage-source palette parts use
+installed native pins; they do not use the TSM layout. New native Ground
+records and movement of templates with finer-than-grid positions remain
+refused under `TIARA-diz.7.13.6`. Unrelated edits retain those fine positions
+and unknown flag bits. Original TINA application compatibility still needs
+source and live verification; the self-reader checks do not prove it.
+Native Ground uses its canonical body and preserves its opaque metadata.
+Ground caption, value, rotation, and mirror changes are refused until their
+original representation is recovered. The Tauri transform controls are
+disabled for native Ground; own TSM Ground retains transform support.
+
+## Checks
+
+From this folder:
+
+```powershell
+npm run build
+npx playwright install chromium
+npm test
+```
+
+The browser tests run headless. They mock only the Tauri transport and test the
+real frontend layout and input code. They do not prove native IPC or dialog
+behavior. Rust adapter tests separately exercise core edits, the actual divider
+calculation, a save/open round trip, refusal behavior, and byte-preserving native
+copies. Installed adapter tests check native classes, RLC wire endpoints,
+prepared geometry, label collisions, and explicit TSM pin preservation. The
+owned JSON fixture is compared with Rust serialization and consumed by the
+frontend tests. No installed symbol pixels are stored in that fixture.
+From the repository root:
+
+```powershell
+cargo fmt --all -- --check
+cargo check --workspace --jobs 2
+cargo test --workspace --jobs 2
+cargo clippy --workspace --all-targets --jobs 2 -- -D warnings
+cargo check -p tiara-desktop --features desktop --jobs 2
+cargo clippy -p tiara-desktop --all-targets --features desktop --jobs 2 -- -D warnings
+```
+
+The results-surface batch uses explicit `cargo +1.98.0` checks, tests and
+Clippy, matching the previously qualified compiler. The workstation's new
+default Rust/Clippy 1.99 reports warnings in existing code, including files
+that match main exactly. Toolchain qualification is tracked in
+`TIARA-diz.7.14.5`. No default toolchain or repository override was changed.
+
+The optional `desktop` feature keeps native Tauri dependencies out of normal
+headless core/adapter tests. Cargo versions are declared in the root manifest.
+The local development CSP permits Vite's inline React refresh preamble and
+loopback HMR connection. The packaged CSP does not permit inline scripts.
+An additional browser test applies the configured development CSP to the
+actual Vite response and verifies that the workbench starts. Another test
+starts the production frontend under the packaged CSP. The `custom-protocol`
+build feature embeds frontend assets so the standalone executable does not
+need the development server.
+Keep `Cargo.lock`: Tauri 2.10.1 requires the compatible 2.10.0 runtime pair in
+this lockfile. Resolving the later 2.11 runtime pair caused a compile error.
+
+Visual review and native interaction checks remain pending. The user locked
+the UI during implementation. No desktop input or visual inspection is used
+to claim completion of those checks.
+
+Historical follow-up Beads: `TIARA-diz.7.12` covers native and visual review after unlock;
+`TIARA-diz.7.13` covers native library geometry and native editing.
+`TIARA-diz.7.14.2` tracks remaining commands and windows, `.7.14.3` tracks
+complete component workflows, and `.7.14.4` tracks remaining editor controls.
+
+## Reference inventory
+
+`src/reference/main-ui.json` is generated from the `crates/tiara-ui/src` tree on TIARA main.
+Its reference is the Git tree hash of those sources. It contains 329 menu entries,
+58 window kinds, 15 component groups and 295 production UI source paths with
+Git object hashes. It contains no installed component data.
+
+From the repository root, verify the inventory with:
+
+```powershell
+python ../TIARA2/TIARA/analysis/Export-TauriUiReference.py --check
+```
+
+Use `--reference <commit>` to select an explicit baseline. The exporter rejects
+unrecognized source syntax. Open migration issues remain the source of work
+status; an inventory entry or a disabled menu item is not a completed feature.

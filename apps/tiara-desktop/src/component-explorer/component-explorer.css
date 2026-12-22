@@ -1,0 +1,15 @@
+.component-explorer-window.island { position: fixed; z-index: 35; width: 340px; height: 440px; min-width: min(280px, calc(100vw - 24px)); min-height: min(220px, calc(100vh - 24px)); max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); resize: both; overflow: auto; display: flex; flex-direction: column; padding: 0; background: var(--panel); box-shadow: 0 20px 70px #0007; }
+.component-explorer-window header { display: flex; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: move; touch-action: none; }
+.component-explorer-window h2 { flex: 1; margin: 0; font-size: 14px; }
+.component-explorer-window button { color: var(--text); border-radius: 4px; padding: 5px 8px; }
+.component-explorer-search { margin: 10px; padding: 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet); color: var(--text); }
+.component-explorer-tree { flex: 1; min-height: 0; overflow: auto; padding: 0 6px 8px; }
+.component-explorer-row { display: flex; min-width: 0; gap: 2px; }
+.component-explorer-row.child { padding-left: 14px; }
+.component-explorer-row > [role="treeitem"] { flex: 1; text-align: left; overflow-wrap: anywhere; min-width: 0; font-size: 12px; }
+.component-explorer-toggle, .component-explorer-indent { width: 22px; flex-shrink: 0; }
+.component-explorer-row [aria-selected="true"] { background: var(--accent-soft); }
+.component-explorer-tree.search-active [aria-selected="true"] { color: var(--accent-bright); }
+.component-explorer-error { padding: 0 10px; color: var(--warning); font-size: 12px; }
+.component-explorer-window footer { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-top: 1px solid var(--line); font-size: 11px; }
+.component-explorer-window footer [role="status"] { margin-left: auto; align-self: center; color: var(--muted); }

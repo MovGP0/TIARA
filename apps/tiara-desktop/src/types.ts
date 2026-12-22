@@ -1,0 +1,214 @@
+export interface Point { x: number; y: number }
+export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "GND" | "Voltmeter" | "Ammeter" | "Ohmmeter" | "ImpedanceMeter";
+export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
+export type AnalysisMarkerKind = "Input" | "Output";
+export type NoteKind = "Text" | AnalysisMarkerKind;
+export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `model:${number}` | `component:${string}`;
+export interface SheetShape { id: number; kind: ShapeKind; from: Point; to: Point }
+export interface SheetNote
+{
+  id: number;
+  kind: NoteKind;
+  purpose?: "GlobalParameters" | "SpiceCommands";
+  textFormat?: "Plain" | "Tina";
+  at: Point;
+  text: string;
+  marker?: { reference: Point; subtype: number };
+  nativeCaptionAbsent?: boolean;
+  nativeText?: {
+    subGrid: [number, number]; fontFamily: string; fontColor: number; fontSize: number; fontStyle: number;
+    symbolFont: string; mode: number; background: number | null; border: boolean; lineAttributes: number[];
+  };
+}
+export interface Part
+{
+  id: number;
+  kind: string;
+  at: Point;
+  rotation: "None" | "Quarter" | "Half" | "ThreeQuarters";
+  mirrored: boolean;
+  label: string;
+  value: string;
+  hidden: boolean;
+  locked: boolean;
+  catalogue?: CatalogueIdentity;
+  registry?: RegistryIdentity;
+  pins: { name: string; offset: Point }[];
+}
+export interface RegistryIdentity { id: string; name: string; code: number; handler: string; library: string; symbol: CatalogueIdentity["symbol"]; designator: string }
+export interface CatalogueIdentity
+{
+  catalogue: string;
+  name: string;
+  maker: string;
+  category: string;
+  kind: "Subcircuit" | "Model" | "VhdlMacro" | "NativeMacro";
+  symbol: { Stored: { library: string; device: string } } | { Default: string } | { Component: number } | { Drawn: string } | { Macro: string } | { Automatic: string[] } | "Unresolved";
+  model_pins: string[];
+}
+export interface ModelPreview { part: Part; symbol: PartSymbol }
+export type GeneratorSignalKind = "pulse" | "unitStep" | "trapezoidal" | "sine" | "square" | "triangle" | "cosine" | "piecewiseLinear" | "wav" | "noise";
+export interface GeneratorSignal { kind: GeneratorSignalKind; values: string[] }
+export interface PwlSourceFile { name: string; text: string }
+export interface WavSourceFile { path: string; absolute: boolean }
+export interface GeneratorPreview { unit: "V" | "A"; points: [number, number][]; wav_channels?: number }
+export interface StorageStartup { value: string; enabled: boolean }
+export type PulseLevel = "low" | "high" | "dontCare" | "highImpedance";
+export interface PulseRow { time: string; level: PulseLevel }
+export interface PulseDraft { rows: PulseRow[]; repeatFrom: number }
+export interface ComponentProperties
+{
+  session: string;
+  part: Part;
+  generator_signal?: GeneratorSignal;
+  storage_startup?: StorageStartup;
+  storage_startup_can_disable?: boolean;
+  digital_pulse?: PulseDraft;
+  digital_pulse_error?: string;
+  impedance_frequency_editable?: boolean;
+}
+export interface Wire { id: number; from: Point; to: Point; kind: string }
+// Render-only projection. All coordinates and bounds are local grid squares;
+// Picture runs keep their source pixel coordinates.
+export interface Bounds { left: number; top: number; right: number; bottom: number }
+export type NativePrimitive =
+  | { type: "line"; from: Point; to: Point }
+  | { type: "shape"; mode: "rectangle" | "ellipse" | "quarterArc"; from: Point; to: Point;
+      stroke: [number, number, number]; fill: [number, number, number] | null; width: number }
+  | { type: "text"; at: Point; text: string; font: string; emSize: number; metricUnit: number; bold: boolean; italic: boolean;
+      color: [number, number, number]; overbars: { start: number; end: number }[]; rightCenter?: boolean }
+  | { type: "polyline"; points: Point[] }
+  | { type: "polygon"; points: Point[]; stroke: [number, number, number]; fill: [number, number, number] | null; width: number }
+  | { type: "picture"; at: Point; pixelSize: number; width: number; height: number; monochrome: boolean;
+      runs: { x: number; y: number; width: number; height: number; rgb: [number, number, number] }[] };
+export interface PartSymbol
+{
+  id: number;
+  class: number | null;
+  name: string;
+  available: boolean;
+  bounds: Bounds;
+  primitives: NativePrimitive[];
+  notices: string[];
+}
+export interface Snapshot
+{
+  canSolveDraftNodal?: boolean;
+  interactiveOwner?: string;
+  impedanceMeters?: import("./instruments/types").SchematicMeter[];
+  quickMeters?: import("./instruments/types").QuickMeter[];
+  clipboardSource?: string;
+  nodalProbePage?: string;
+  documentId?: string;
+  documents?: { id: string; name: string; modified: boolean }[];
+  macroDepth?: number;
+  optimizationTarget?: { id: number; label: string; node: string | null };
+  controlObject?: { id: number; label: string; node: string | null };
+  rules?: import("./electrical-rules-check/types").RulesReport;
+  name: string;
+  parts: Part[];
+  wires: Wire[];
+  netNames?: { at: Point; name: string; wire?: number; visible?: boolean }[];
+  shapes: SheetShape[];
+  notes: SheetNote[];
+  pictures?: SheetPicture[];
+  pendingPicture?: SheetPicture;
+  pendingSelection?: SelectionPlacementPreview;
+  formattedNotes?: { id: number; content: import("./formatted-text/types").EquationText }[];
+  selected: number[];
+  modified: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  canPaste: boolean;
+  canInsertOutputMarker: boolean;
+  notices: string[];
+  access: "edit" | "inspect";
+  format: "tsm" | "tsc";
+  symbols: PartSymbol[];
+}
+export interface SheetPicture
+{
+  id: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  inset: number;
+  borderWidth: number;
+  border: string | null;
+  background: string | null;
+  media: "gif" | "metafile" | null;
+}
+export interface SelectionPlacementPreview extends Pick<Snapshot, "parts" | "wires" | "shapes" | "notes" | "pictures" | "symbols" | "formattedNotes">
+{
+  id: number;
+  anchor: Point;
+  duplicateWireIds?: string[];
+}
+export interface PictureProperties
+{
+  scale: [number, number];
+  appearance: { border: number | null; borderWidth: number; background: number | null };
+  actionLink: string;
+}
+export interface PicturePropertyInfo
+{
+  properties: PictureProperties;
+  canScale: boolean;
+  helpAvailable: boolean;
+  borderColor: string | null;
+  backgroundColor: string | null;
+}
+export type Edit =
+  | { type: "place"; kind: Kind; at: Point }
+  | { type: "placeModel"; id: number; at: Point }
+  | { type: "placeComponent"; id: string; at: Point }
+  | { type: "placePicture"; owner: string; id: number; at: Point }
+  | { type: "placeSelection"; owner: string; id: number; at: Point; renameDuplicateWireIds?: boolean }
+  | { type: "wire"; from: Point; to: Point }
+  | { type: "bus"; from: Point; to: Point }
+  | { type: "toggleWireCrossing"; at: Point }
+  | { type: "shape"; kind: ShapeKind; from: Point; to: Point }
+  | { type: "note"; kind: "Text"; at: Point }
+  | { type: "analysisMarker"; kind: AnalysisMarkerKind; at: Point; reference: Point }
+  | { type: "markerLabel"; owner: string; previous: SheetNote; label: string }
+  | { type: "select"; id: number | null }
+  | { type: "selectNet"; id: number }
+  | { type: "optimizationTarget"; id: number | null }
+  | { type: "controlObject"; id: number | null }
+  | { type: "selectMany"; ids: number[]; add: boolean }
+  | { type: "value"; id: number; value: string }
+  | { type: "componentPlacement"; owner: string; id: number; from: Point; fromRotation: Part["rotation"]; at: Point; rotation: Part["rotation"] }
+  | { type: "componentReference"; owner: string; id: number; previous: string; label: string }
+  | { type: "move"; dx: number; dy: number }
+  | { type: "drag"; id: number; from: Point; to: Point; selected: number[] }
+  | { type: "dragPicture"; id: number; from: [number, number]; dx: number; dy: number; selected: number[] }
+  | { type: "undo" | "redo" | "delete" | "rotate" | "rotateLeft" | "mirror" | "selectAll" | "copy" | "cut" | "paste" | "hide" | "clearLocks" | "renumber" }
+  | { type: "lock"; locked: boolean }
+  | { type: "arrange"; command: "mnBringToFront" | "mnSendToBack" | "mnBringForward" | "mnSendBackward" };
+export interface ComponentEntry { id: string; key?: string; name: string; kind: Kind | null; nativeKind?: string; category: string | null; variants?: ComponentEntry[] }
+export interface ComponentGroup { id: string; name: string; entries: ComponentEntry[] }
+export interface LibrarySnapshot { revision: string; installed: boolean; totalModels: number; categories: string[]; groups: ComponentGroup[] }
+export interface CatalogueQuery { text: string; category: string; offset: number }
+export interface ModelEntry { id: number; name: string; maker: string; category: string; kind: string; pins: string[]; reason: string }
+export interface CataloguePage { total: number; offset: number; limit: number; entries: ModelEntry[] }
+export const emptySnapshot: Snapshot = {
+  name: "Untitled circuit", parts: [], wires: [], selected: [], modified: false,
+  canUndo: false, canRedo: false, notices: [], access: "edit",
+  canPaste: false, canInsertOutputMarker: true,
+  shapes: [], notes: [],
+  format: "tsm", symbols: [],
+};
+export const palette: { kind: Kind; name: string; value: string; measurement?: string }[] = [
+  { kind: "R", name: "Resistor", value: "1k" },
+  { kind: "C", name: "Capacitor", value: "100n" },
+  { kind: "L", name: "Inductor", value: "1m" },
+  { kind: "D", name: "Diode", value: "" },
+  { kind: "V", name: "Voltage source", value: "10" },
+  { kind: "I", name: "Current source", value: "1m" },
+  { kind: "GND", name: "Ground", value: "" },
+  { kind: "Voltmeter", name: "Voltmeter", value: "", measurement: "Voltage · parallel" },
+  { kind: "Ammeter", name: "Ammeter", value: "", measurement: "Current · series" },
+  { kind: "Ohmmeter", name: "Ohmmeter", value: "", measurement: "DC resistance" },
+  { kind: "ImpedanceMeter", name: "Impedance meter", value: "1k", measurement: "Impedance / LCR · 1 kHz" },
+];

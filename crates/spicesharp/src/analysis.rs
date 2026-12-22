@@ -1,0 +1,226 @@
+use crate::matrix::Matrix;
+use crate::{Circuit, Complex64 as C, Device, Element, Error, Point, Sweep};
+use std::collections::BTreeMap;
+use std::f64::consts::TAU;
+
+pub mod transient;
+
+const MIN_RESISTANCE: f64 = 1e-12;
+
+struct Drive<'a> {
+    s: C,
+    ac: bool,
+    history: BTreeMap<&'a str, C>,
+    sources: BTreeMap<&'a str, C>,
+}
+
+impl Drive<'_> {
+    fn history(&self, name: &str) -> C {
+        self.history.get(name).copied().unwrap_or_default()
+    }
+
+    fn source(&self, name: &str, dc: f64) -> C {
+        self.sources
+            .get(name)
+            .copied()
+            .unwrap_or_else(|| if self.ac { C::ZERO } else { dc.into() })
+    }
+}
+
+impl<'a> Circuit<'a> {
+    /// Solve the DC bias point with open capacitors and shorted inductors.
+    ///
+    /// # Errors
+    /// Reports singular, oversized or nonfinite equations.
+    pub fn op(&self) -> Result<Point<'a, f64>, Error> {
+        self.bias(BTreeMap::new())
+    }
+
+    fn bias(&self, sources: BTreeMap<&str, C>) -> Result<Point<'a, f64>, Error> {
+        let solution = self.solve(&Drive {
+            s: C::ZERO,
+            ac: false,
+            history: BTreeMap::new(),
+            sources,
+        })?;
+        Ok(Self::real(solution))
+    }
+
+    fn real(solution: Point<'a, C>) -> Point<'a, f64> {
+        Point {
+            voltages: solution
+                .voltages
+                .into_iter()
+                .map(|(k, v)| (k, v.re))
+                .collect(),
+            currents: solution
+                .currents
+                .into_iter()
+                .map(|(k, v)| (k, v.re))
+                .collect(),
+        }
+    }
+
+    fn check_source(&self, name: &str) -> Result<(), Error> {
+        match self
+            .devices
+            .iter()
+            .find(|d| d.name == name)
+            .map(|d| d.element)
+        {
+            Some(Element::Voltage(_) | Element::Current(_)) => Ok(()),
+            Some(_) => Err(Error::InvalidExcitation(name.into())),
+            None => Err(Error::Unknown(name.into())),
+        }
+    }
+
+    /// Sweep one independent source without changing the saved bias values.
+    ///
+    /// # Errors
+    /// The named component must be an independent source. Each sample
+    /// reports its own solve errors.
+    pub fn dc<'s>(
+        &'s self,
+        source: &'s str,
+        sweep: Sweep,
+    ) -> Result<impl Iterator<Item = Result<(f64, Point<'a, f64>), Error>> + 's, Error> {
+        self.check_source(source)?;
+        Ok(sweep.map(move |value| {
+            let point = self.bias(BTreeMap::from([(source, C::from(value))]))?;
+            Ok((value, point))
+        }))
+    }
+
+    /// Solve at one frequency in Hz. Source phasors are peak values.
+    /// Independent sources absent from the list have zero AC excitation.
+    ///
+    /// # Errors
+    /// Reports invalid frequencies, duplicate or invalid drives, and solve errors.
+    pub fn ac(&self, hz: f64, drives: &[(&str, C)]) -> Result<Point<'a, C>, Error> {
+        let omega = TAU * hz;
+        if !omega.is_finite() || hz < 0.0 {
+            return Err(Error::InvalidValue("frequency".into()));
+        }
+        let mut sources = BTreeMap::new();
+        for &(name, value) in drives {
+            self.check_source(name)?;
+            if !value.is_finite() {
+                return Err(Error::InvalidValue(name.into()));
+            }
+            if sources.insert(name, value).is_some() {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
+        self.solve(&Drive {
+            s: C::new(0.0, omega),
+            ac: true,
+            history: BTreeMap::new(),
+            sources,
+        })
+    }
+
+    /// Stream frequency/solution pairs. Each item reports errors as in [`Self::ac`].
+    pub fn ac_sweep<'s>(
+        &'s self,
+        sweep: Sweep,
+        drives: &'s [(&'s str, C)],
+    ) -> impl Iterator<Item = Result<(f64, Point<'a, C>), Error>> + 's {
+        sweep.map(move |hz| Ok((hz, self.ac(hz, drives)?)))
+    }
+
+    // One row per free node (KCL) and one constraint per voltage-defined
+    // branch. Match the sign conventions of each Biasing and Frequency load.
+    fn stamp(&self, m: &mut Matrix, device: &Device<'a>, drive: &Drive<'_>) {
+        use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
+        let Device {
+            name,
+            p,
+            n,
+            element,
+        } = *device;
+        match element {
+            Resistor(r) => m.transconductance(p, n, p, n, C::from(1.0 / r.max(MIN_RESISTANCE))),
+            Capacitor(c) => {
+                m.transconductance(p, n, p, n, drive.s * c);
+                let history = drive.history(name);
+                m.source(p, -history);
+                m.source(n, history);
+            }
+            Current(dc) => {
+                let current = drive.source(name, dc);
+                m.source(p, -current);
+                m.source(n, current);
+            }
+            Vccs(a, b, gain) => m.transconductance(p, n, self.nodes[a], self.nodes[b], gain.into()),
+            Cccs(control, gain) => {
+                let sensor = self.branches[control];
+                m.add(p, sensor, gain.into());
+                m.add(n, sensor, (-gain).into());
+            }
+            Voltage(dc) => {
+                let branch = self.branches[name];
+                m.branch(p, n, branch);
+                m.source(branch, drive.source(name, dc));
+            }
+            Inductor(l) => {
+                let branch = self.branches[name];
+                m.branch(p, n, branch);
+                m.add(branch, branch, -drive.s * l);
+                m.source(branch, drive.history(name));
+            }
+            Vcvs(a, b, gain) => {
+                let branch = self.branches[name];
+                m.branch(p, n, branch);
+                m.add(branch, self.nodes[a], (-gain).into());
+                m.add(branch, self.nodes[b], gain.into());
+            }
+            Ccvs(control, gain) => {
+                let branch = self.branches[name];
+                m.branch(p, n, branch);
+                m.add(branch, self.branches[control], (-gain).into());
+            }
+        }
+    }
+
+    fn solve(&self, drive: &Drive<'_>) -> Result<Point<'a, C>, Error> {
+        use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
+        // Bias and small-signal analyses require a DC path. Explicit
+        // transient initialization can charge a DC-isolated capacitor.
+        let issue = if drive.s.re > 0.0 {
+            self.dynamic_issue
+        } else {
+            self.dc_issue
+        };
+        if let Some(name) = issue {
+            return Err(Error::Singular(name.into()));
+        }
+        let mut matrix = Matrix::new(self.labels.len())?;
+        for device in &self.devices {
+            self.stamp(&mut matrix, device, drive);
+        }
+        let x = matrix.solve(&self.labels)?;
+        let voltages = self.nodes.iter().map(|(&name, &i)| (name, x[i])).collect();
+        let mut currents = BTreeMap::new();
+        for &Device {
+            name,
+            p,
+            n,
+            element,
+        } in &self.devices
+        {
+            let current = match element {
+                Resistor(r) => (x[p] - x[n]) / r.max(MIN_RESISTANCE),
+                Capacitor(c) => drive.s * c * (x[p] - x[n]) + drive.history(name),
+                Current(dc) => drive.source(name, dc),
+                Vccs(a, b, gain) => (x[self.nodes[a]] - x[self.nodes[b]]) * gain,
+                Cccs(control, gain) => x[self.branches[control]] * gain,
+                Voltage(_) | Inductor(_) | Vcvs(..) | Ccvs(..) => x[self.branches[name]],
+            };
+            if !current.is_finite() {
+                return Err(Error::NonFinite);
+            }
+            currents.insert(name, current);
+        }
+        Ok(Point { voltages, currents })
+    }
+}

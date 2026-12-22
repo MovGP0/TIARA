@@ -1,0 +1,93 @@
+[workspace]
+members = [
+  "crates/spicesharp",
+  "crates/tiara-core",
+  "crates/tiara-ui",
+  "crates/tiara-text",
+  "crates/tiara-circuit",
+  "crates/tiara-simulation",
+  "crates/tiara-instrument-impedance-meter",
+  "crates/tiara-instrument-lcr-meter",
+  "crates/tiara-instrument-ammeter",
+  "crates/tiara-instrument-voltmeter",
+  "crates/tiara-formats",
+  "crates/tiara-runtime",
+  "apps/tiara-desktop/src-tauri",
+]
+resolver = "3"
+
+[patch.crates-io]
+iced_tiny_skia = { path = "../TIARA2/TIARA/vendor/iced_tiny_skia" }
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/MovGP0/TIARA"
+
+[workspace.lints.clippy]
+pedantic = "warn"
+nursery = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+
+[workspace.dependencies]
+tiara-text = { path = "crates/tiara-text" }
+tiara-circuit = { path = "crates/tiara-circuit" }
+tiara-instrument-impedance-meter = { path = "crates/tiara-instrument-impedance-meter" }
+tiara-instrument-lcr-meter = { path = "crates/tiara-instrument-lcr-meter" }
+tiara-instrument-ammeter = { path = "crates/tiara-instrument-ammeter" }
+tiara-instrument-voltmeter = { path = "crates/tiara-instrument-voltmeter" }
+tiara-simulation = { path = "crates/tiara-simulation" }
+tiara-formats = { path = "crates/tiara-formats" }
+tiara-runtime = { path = "crates/tiara-runtime" }
+csv = "1.4.0"
+flate2 = "1.1.2"
+glob = "0.3.3"
+iced = "0.13.1"
+iced_runtime = "0.13.2"
+iced_tiny_skia = "0.13.0"
+iced_aw = { version = "0.12.2", default-features = false, features = ["menu"] }
+num-traits = "0.2.19"
+num-complex = "0.4.6"
+png = "=0.18.1"
+rfd = "0.17.2"
+same-file = "=1.0.6"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0.145"
+svgtypes = "0.15.3"
+tauri = "=2.10.1"
+tauri-build = "=2.5.6"
+tauri-plugin-clipboard-manager = "=2.3.0"
+tiny-skia = "0.11.4"
+url = "=2.5.8"
+usvg = "=0.42.0"
+walkdir = "2.5.0"
+winreg = "0.56.0"
+windows-sys = "=0.61.2"
+xmltree = "0.12.0"
+roxmltree = "0.20.0"
+
+[package]
+name = "tiara"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "A clean-room circuit design and simulation application"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+iced.workspace = true
+tiara-core = { path = "crates/tiara-core" }
+tiara-ui = { path = "crates/tiara-ui" }
+
+[lints]
+workspace = true
+
+[profile.release]
+strip = true
+opt-level = "s"
+lto = true
+codegen-units = 1

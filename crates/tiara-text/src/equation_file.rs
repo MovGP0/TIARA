@@ -1,0 +1,90 @@
+//! Equation-file input from `OpenMnuClick`, with main's UTF-8 default encoding.
+
+use std::fs::File;
+use std::io::Read;
+use std::path::Path;
+
+use crate::equation_text::{self, MAX_SOURCE_BYTES, TextFormat};
+
+/// Covers a maximum-size normalized source stored as UTF-16 CRLF with a BOM.
+pub const MAX_FILE_BYTES: usize = 4 * MAX_SOURCE_BYTES + 3;
+
+/// Save the live memo source as main's UTF-8 bytes, without a BOM or object fields.
+/// Validate before opening the destination so invalid source cannot truncate it.
+/// # Errors
+/// Refuses invalid source or file-system errors. A failed write can leave partial output.
+pub fn write(path: &Path, source: &str) -> Result<(), String> {
+    std::fs::write(path, encode(source)?)
+        .map_err(|error| format!("The equation file could not be written: {error}"))
+}
+
+/// Validate live memo text and return its UTF-8 bytes without a BOM.
+/// # Errors
+/// Refuses unsupported controls or source above the equation text limit.
+pub fn encode(source: &str) -> Result<&[u8], String> {
+    equation_text::interpret(source, TextFormat::Plain).map_err(|error| error.to_string())?;
+    Ok(source.as_bytes())
+}
+
+/// Read a complete equation source without running a dialog or a font service.
+/// # Errors
+/// Refuses unreadable files, invalid encodings, controls and adapter limits.
+pub fn read(path: &Path) -> Result<String, String> {
+    let file = File::open(path)
+        .map_err(|error| format!("The equation file could not be opened: {error}"))?;
+    let metadata = file
+        .metadata()
+        .map_err(|error| format!("The equation file metadata could not be read: {error}"))?;
+    if !metadata.is_file() {
+        return Err("The equation source must be a file.".into());
+    }
+    let limit = u64::try_from(MAX_FILE_BYTES)
+        .map_err(|_| "The equation file limit exceeds this platform.")?;
+    if metadata.len() > limit {
+        return Err("The equation file exceeds the encoded input limit.".into());
+    }
+    let mut bytes = Vec::new();
+    file.take(limit + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("The equation file could not be read: {error}"))?;
+    decode(&bytes)
+}
+
+/// Decode BOM-aware equation text, then normalize the memo line endings.
+/// Main uses UTF-8 when there is no BOM; no Windows ANSI code page is assumed.
+/// # Errors
+/// Refuses lossy decoding, unsupported controls and oversized input or source.
+pub fn decode(bytes: &[u8]) -> Result<String, String> {
+    if bytes.len() > MAX_FILE_BYTES {
+        return Err("The equation file exceeds the encoded input limit.".into());
+    }
+    let text = if let Some(bytes) = bytes.strip_prefix(&[0xff, 0xfe]) {
+        decode_utf16(bytes, u16::from_le_bytes)?
+    } else if let Some(bytes) = bytes.strip_prefix(&[0xfe, 0xff]) {
+        decode_utf16(bytes, u16::from_be_bytes)?
+    } else {
+        let bytes = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes);
+        String::from_utf8(bytes.to_vec())
+            .map_err(|error| format!("The equation file is not valid UTF-8: {error}"))?
+    };
+    let source = text.replace("\r\n", "\n").replace('\r', "\n");
+    // Opening in Edit must retain even malformed markup for correction.
+    equation_text::interpret(&source, TextFormat::Plain).map_err(|error| error.to_string())?;
+    Ok(source)
+}
+
+fn decode_utf16(bytes: &[u8], convert: fn([u8; 2]) -> u16) -> Result<String, String> {
+    if bytes.len() % 2 != 0 {
+        return Err("The equation file has an incomplete UTF-16 code unit.".into());
+    }
+    char::decode_utf16(
+        bytes
+            .chunks_exact(2)
+            .map(|unit| convert([unit[0], unit[1]])),
+    )
+    .collect::<Result<String, _>>()
+    .map_err(|error| format!("The equation file is not valid UTF-16: {error}"))
+}
+
+#[cfg(test)]
+mod tests;

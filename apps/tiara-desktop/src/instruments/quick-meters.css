@@ -1,0 +1,11 @@
+.quick-meters { margin: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.quick-meters .quick-open {
+  padding: 8px; font-size: 12px; color: var(--accent-bright);
+  background: var(--accent-soft); border: 1px solid var(--accent);
+}
+.vi-panel .quick-keys, .quick-frequency { display: flex; gap: 7px; flex-wrap: wrap; align-items: end; }
+.quick-keys .vi-key { flex: 1 0 auto; padding-inline: 5px; white-space: nowrap; }
+.quick-frequency label { flex: 1 1 84px; min-width: 0; display: grid; gap: 4px; }
+.vi-panel .quick-origin { color: #a7dbff; font-size: 12px; padding: 4px; }
+.vi-panel .quick-origin:disabled { opacity: .8; }
+.vi-panel .quick-branch { overflow-wrap: anywhere; }

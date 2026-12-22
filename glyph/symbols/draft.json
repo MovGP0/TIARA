@@ -1,0 +1,94 @@
+{
+  "spdxLicenseIdentifier": "MIT",
+  "symbols": {
+    "R": {
+      "nativeStock": true,
+      "bounds": { "left": -36, "top": -9, "right": 36, "bottom": 9 },
+      "pins": [{ "name": "1", "x": -3, "y": 0 }, { "name": "2", "x": 3, "y": 0 }],
+      "elements": [{ "type": "path", "d": "M-36 0h14v-9h44v18h-44v-9m44 0h14" }]
+    },
+    "C": {
+      "nativeStock": true,
+      "bounds": { "left": -36, "top": -16, "right": 36, "bottom": 16 },
+      "pins": [{ "name": "1", "x": -3, "y": 0 }, { "name": "2", "x": 3, "y": 0 }],
+      "elements": [{ "type": "path", "d": "M-36 0h30m0-16v32m12-32v32m0-16h30" }]
+    },
+    "L": {
+      "nativeStock": true,
+      "bounds": { "left": -36, "top": -18, "right": 36, "bottom": 0 },
+      "pins": [{ "name": "1", "x": -3, "y": 0 }, { "name": "2", "x": 3, "y": 0 }],
+      "elements": [{ "type": "path", "d": "M-36 0h12c0-18 12-18 12 0 0-18 12-18 12 0 0-18 12-18 12 0 0-18 12-18 12 0h12" }]
+    },
+    "D": {
+      "reference": "TIARA-owned id_component_diode.svg; body scaled by two and leads extended to grid terminals",
+      "nativeStock": false,
+      "bounds": { "left": -36, "top": -14, "right": 36, "bottom": 14 },
+      "pins": [{ "name": "A", "x": -3, "y": 0 }, { "name": "K", "x": 3, "y": 0 }],
+      "elements": [{ "type": "path", "d": "M-36 0H-12M-12-14L10 0-12 14ZM10-14V14M10 0H36" }]
+    },
+    "V": {
+      "nativeStock": true,
+      "bounds": { "left": -20, "top": -36, "right": 20, "bottom": 36 },
+      "pins": [{ "name": "+", "x": 0, "y": -3 }, { "name": "-", "x": 0, "y": 3 }],
+      "elements": [
+        { "type": "path", "d": "M0-36v16m0 40v16m-5-44h10m-5-5v10m-5 16h10" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
+      ]
+    },
+    "I": {
+      "nativeStock": true,
+      "reference": "TIARA-owned id_component_current_source.svg: upward current arrow; leads extended to grid terminals",
+      "bounds": { "left": -20, "top": -36, "right": 20, "bottom": 36 },
+      "pins": [{ "name": "1", "x": 0, "y": 3 }, { "name": "2", "x": 0, "y": -3 }],
+      "elements": [
+        { "type": "path", "d": "M0-36v16m0 40v16" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 },
+        { "type": "path", "d": "M0 12V-12M-8-4L0-12 8-4" }
+      ]
+    },
+    "Voltmeter": {
+      "bounds": { "left": -36, "top": -20, "right": 36, "bottom": 20 },
+      "pins": [{ "name": "+", "x": -3, "y": 0 }, { "name": "-", "x": 3, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M-36 0h16M20 0h16M-32-9h8m-4-4v8M-8-10L0 10 8-10" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
+      ]
+    },
+    "Ammeter": {
+      "bounds": { "left": -36, "top": -20, "right": 36, "bottom": 20 },
+      "pins": [{ "name": "+", "x": -3, "y": 0 }, { "name": "-", "x": 3, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M-36 0h16M20 0h16M-32-9h8m-4-4v8M-8 10L0-10 8 10M-5 3h10" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
+      ]
+    },
+    "Ohmmeter": {
+      "bounds": { "left": -36, "top": -20, "right": 36, "bottom": 20 },
+      "pins": [{ "name": "+", "x": -3, "y": 0 }, { "name": "-", "x": 3, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M-36 0h16M20 0h16M-32-9h8m-4-4v8M-10 9h6V6a9 9 0 1 1 8 0v3h6" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
+      ]
+    },
+    "ImpedanceMeter": {
+      "bounds": { "left": -36, "top": -20, "right": 36, "bottom": 20 },
+      "pins": [{ "name": "+", "x": -3, "y": 0 }, { "name": "-", "x": 3, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M-36 0h16M20 0h16M-32-9h8m-4-4v8M-8-9H8L-8 9H8" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
+      ]
+    },
+    "GND": {
+      "nativeStock": true,
+      "reference": "DIN EN 60617-2, 02-15-01: earth, general symbol",
+      "bounds": { "left": -15, "top": 0, "right": 15, "bottom": 39 },
+      "pins": [{ "name": "0", "x": 0, "y": 0 }],
+      "elements": [
+        { "type": "path", "d": "M0 0V24" },
+        { "type": "path", "d": "M-15 24H15" },
+        { "type": "path", "d": "M-12 31.5H12" },
+        { "type": "path", "d": "M-7.5 39H7.5" }
+      ]
+    }
+  }
+}

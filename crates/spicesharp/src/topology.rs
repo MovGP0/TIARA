@@ -1,0 +1,46 @@
+//! Detect floating nodes and loops of voltage constraints before rounding
+//! during factorization can disguise them as small nonzero pivots.
+use crate::{Device, Element};
+
+struct Groups(Vec<usize>);
+
+impl Groups {
+    fn root(&mut self, mut index: usize) -> usize {
+        while self.0[index] != index {
+            self.0[index] = self.0[self.0[index]];
+            index = self.0[index];
+        }
+        index
+    }
+
+    fn join(&mut self, a: usize, b: usize) -> bool {
+        let first = self.root(a);
+        let second = self.root(b);
+        self.0[first] = second;
+        first != second
+    }
+}
+
+pub fn problem<'a>(devices: &[Device<'a>], nodes: &[&'a str], dynamic: bool) -> Option<&'a str> {
+    use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
+    let mut paths = Groups((0..nodes.len()).collect());
+    let mut constraints = Groups((0..nodes.len()).collect());
+    for d in devices {
+        let fixed = match d.element {
+            Voltage(_) | Vcvs(..) | Ccvs(..) => true,
+            Inductor(l) => !dynamic || l == 0.0,
+            Resistor(_) => false,
+            Capacitor(c) if dynamic && c > 0.0 => false,
+            Capacitor(_) | Current(_) | Vccs(..) | Cccs(..) => continue,
+        };
+        if fixed && !constraints.join(d.p, d.n) {
+            return Some(d.name);
+        }
+        paths.join(d.p, d.n);
+    }
+    let ground = paths.root(0);
+    nodes
+        .iter()
+        .enumerate()
+        .find_map(|(i, &name)| (paths.root(i) != ground).then_some(name))
+}

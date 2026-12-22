@@ -1,0 +1,19 @@
+.signal-property { margin-left: auto; }
+.workbench-dialog.signal-editor { width: min(660px, calc(100vw - 40px)); }
+.signal-editor .signal-shape { margin-top: 0; }
+.signal-preview { display: grid; min-height: 150px; place-items: center; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); }
+.signal-preview svg { display: block; width: 100%; }
+.signal-preview p { padding: 16px; font-size: 12px; }
+.signal-preview text { fill: var(--text); font-size: 11px; }
+.signal-grid, .signal-curve { fill: none; vector-effect: non-scaling-stroke; }
+.signal-grid { stroke: var(--line); }
+.signal-curve { stroke: var(--accent-bright); stroke-width: 1.8; }
+.signal-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 16px; }
+.signal-fields label { display: grid; gap: 5px; font-size: 12px; }
+.signal-fields input, .signal-fields select { min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet); color: var(--text); }
+.pwl-fields, .wav-fields, .noise-fields { display: grid; gap: 8px; margin-top: 12px; }
+.wav-fields .signal-fields, .noise-fields .signal-fields { margin-top: 0; }
+.pwl-file-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pwl-file-actions > span { min-width: 0; overflow-wrap: anywhere; }
+.pwl-fields textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 4px; padding: 8px; resize: vertical; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet); color: var(--text); font: inherit; font-family: monospace; }
+.pwl-repeat { display: flex; align-items: center; gap: 6px; }

@@ -1,0 +1,263 @@
+//! Each document owns an instrument clock and the devices attached to it.
+//! Workers receive snapshots. Only the matching circuit and scope accept results.
+
+use std::{
+    collections::BTreeMap,
+    sync::Arc,
+    sync::atomic::{AtomicU64, Ordering},
+};
+use tiara_simulation::instrument::{
+    Acquisition, AcquisitionJob, AcquisitionReply, ChannelId, CircuitId, Connection, DcDrive,
+    Frame, ImpedanceTest, InstrumentId,
+};
+
+use super::{Editor, context::DocumentContext};
+
+mod impedance;
+mod quick;
+pub(super) use impedance::{MeterInfo, meter_info};
+pub(super) use quick::{QuickInfo, quick_info};
+#[cfg(feature = "desktop")]
+pub mod ipc;
+pub use impedance::{ImpedanceJob, ImpedanceReadings, ImpedanceReply};
+mod ports;
+mod setup;
+pub use ports::{InstrumentChannel, InstrumentPort, Terminal};
+pub use setup::{InstrumentMode, InstrumentSetup, PreparedInstruments};
+
+// Stock meters use the u32 part number as their instance.
+static NEXT_INSTANCE: AtomicU64 = AtomicU64::new(1 << 32);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InstrumentSession {
+    pub(super) circuit: CircuitId,
+    serial: u64,
+}
+
+#[derive(Debug, Clone, Default)]
+struct Device {
+    quick: Vec<quick::Meter>,
+    displays: Vec<impedance::Display>,
+    drives: Vec<DcDrive>,
+    probes: Vec<Connection>,
+    tests: Vec<ImpedanceTest>,
+}
+
+#[derive(Debug)]
+enum Engine {
+    Samples(Acquisition),
+    Quick(Acquisition, u64),
+    Impedance(impedance::Bridge),
+}
+
+#[derive(Debug)]
+pub(super) struct Rack {
+    session: InstrumentSession,
+    context: DocumentContext,
+    mode: InstrumentMode,
+    engine: Option<Engine>,
+    devices: BTreeMap<InstrumentId, Device>,
+}
+
+impl Editor {
+    pub(super) fn clear_instruments(&mut self) {
+        self.instruments = None;
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+    }
+
+    fn reconcile_instruments(&mut self) {
+        if self
+            .instruments
+            .as_ref()
+            .is_some_and(|rack| !rack.context.is_current(self))
+        {
+            self.clear_instruments();
+        }
+    }
+
+    fn rack(&mut self, session: InstrumentSession) -> Result<&mut Rack, String> {
+        self.reconcile_instruments();
+        self.instruments
+            .as_deref_mut()
+            .filter(|rack| rack.session == session)
+            .ok_or_else(|| "The instrument circuit, scope or session changed".into())
+    }
+
+    /// # Errors
+    /// Refuses a late setup or a failed deck. A setup can only be installed once.
+    pub fn finish_instruments(
+        &mut self,
+        setup: PreparedInstruments,
+    ) -> Result<InstrumentSession, String> {
+        let rack = self.rack(setup.session)?;
+        match setup.engine {
+            Ok(engine) => rack.engine = Some(engine),
+            Err(why) => {
+                self.clear_instruments();
+                return Err(why);
+            }
+        }
+        Ok(setup.session)
+    }
+
+    /// # Errors
+    /// Refuses stale sessions and disconnected or ambiguous channels.
+    pub fn add_instrument(
+        &mut self,
+        session: InstrumentSession,
+        channels: &[InstrumentChannel],
+    ) -> Result<InstrumentId, String> {
+        let id = InstrumentId {
+            circuit: session.circuit,
+            instance: NEXT_INSTANCE.fetch_add(1, Ordering::Relaxed),
+        };
+        self.bind_device(session, id, channels, true)?;
+        Ok(id)
+    }
+
+    /// Replace all connections for one instrument. An empty set disconnects it.
+    ///
+    /// # Errors
+    /// Refuses a stale device or invalid port without replacing working connections.
+    pub fn update_instrument(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+        channels: &[InstrumentChannel],
+    ) -> Result<(), String> {
+        self.bind_device(session, id, channels, false)
+    }
+
+    fn bind_device(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+        channels: &[InstrumentChannel],
+        new: bool,
+    ) -> Result<(), String> {
+        let rack = self.rack(session)?;
+        if id.circuit != session.circuit || rack.devices.contains_key(&id) == new {
+            return Err("Unknown or duplicate instrument".into());
+        }
+        let device = Device::resolve(rack, id, channels)?;
+        rack.cancel()?;
+        rack.devices.insert(id, device);
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+        Ok(())
+    }
+
+    /// # Errors
+    /// Refuses a stale device. Closing one device keeps the clock and its other devices.
+    pub fn remove_instrument(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+    ) -> Result<(), String> {
+        let rack = self.rack(session)?;
+        rack.devices.remove(&id).ok_or("Unknown instrument")?;
+        rack.cancel()?;
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+        Ok(())
+    }
+
+    /// Run the returned job outside the workspace lock.
+    ///
+    /// # Errors
+    /// Refuses stale sessions, pending setup or an entirely disconnected rack.
+    pub fn prepare_instrument_tick(
+        &mut self,
+        session: InstrumentSession,
+        at_ps: u64,
+    ) -> Result<AcquisitionJob, String> {
+        self.prepare_instrument_batch(session, &[at_ps])
+    }
+
+    /// Capture all enabled connections for one worker batch.
+    ///
+    /// # Errors
+    /// Refuses stale sessions, invalid time sequences and missing channels.
+    pub fn prepare_instrument_batch(
+        &mut self,
+        session: InstrumentSession,
+        ticks: &[u64],
+    ) -> Result<AcquisitionJob, String> {
+        let rack = self.rack(session)?;
+        let mut drives = Vec::new();
+        let mut probes = Vec::new();
+        for device in rack.devices.values() {
+            drives.extend_from_slice(&device.drives);
+            probes.extend_from_slice(&device.probes);
+            for meter in &device.quick {
+                match meter {
+                    quick::Meter::Voltage(v) => {
+                        drives.push(v.input_load().ok_or("Disconnected voltmeter")?);
+                    }
+                    quick::Meter::Current(a) => probes.push(a.connection().clone()),
+                }
+            }
+        }
+        if probes.is_empty() && drives.is_empty() {
+            return Err("No connected instrument channels".into());
+        }
+        rack.clock_mut()?.prepare_batch(ticks, drives, probes)
+    }
+
+    /// # Errors
+    /// Rejects all frames together if the worker failed or lost ownership.
+    pub fn finish_instrument_batch(
+        &mut self,
+        session: InstrumentSession,
+        reply: AcquisitionReply,
+    ) -> Result<Arc<[Frame]>, String> {
+        let rack = self.rack(session)?;
+        let frames = rack.clock_mut()?.finish_batch(reply)?;
+        if matches!(rack.mode, InstrumentMode::Quick) {
+            rack.update_meters(&frames)?;
+        }
+        Ok(frames)
+    }
+
+    /// # Errors
+    /// Rejects superseded work, failed solves and edits made while calculating.
+    pub fn finish_instrument_tick(
+        &mut self,
+        session: InstrumentSession,
+        reply: AcquisitionReply,
+    ) -> Result<&Frame, String> {
+        self.rack(session)?.clock_mut()?.finish(reply)
+    }
+
+    /// # Errors
+    /// A delayed stop cannot detach a newer session.
+    pub fn stop_instruments(&mut self, session: InstrumentSession) -> Result<(), String> {
+        self.rack(session)?;
+        self.clear_instruments();
+        Ok(())
+    }
+}
+
+impl Rack {
+    fn engine_mut(&mut self) -> Result<&mut Engine, String> {
+        self.engine
+            .as_mut()
+            .ok_or_else(|| "Instrument setup still pending".into())
+    }
+
+    fn cancel(&mut self) -> Result<(), String> {
+        match self.engine_mut()? {
+            Engine::Samples(clock) | Engine::Quick(clock, _) => clock.cancel(),
+            Engine::Impedance(bridge) => bridge.cancel(),
+        }
+        Ok(())
+    }
+
+    fn clock_mut(&mut self) -> Result<&mut Acquisition, String> {
+        match self.engine_mut()? {
+            Engine::Samples(clock) | Engine::Quick(clock, _) => Ok(clock),
+            Engine::Impedance(_) => Err("Use an impedance test for this session".into()),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

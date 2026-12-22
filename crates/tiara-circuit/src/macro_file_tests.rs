@@ -1,0 +1,258 @@
+use super::{EXTENSION, Error, Macro, read, with_extension, write};
+use crate::schematic_document::{Point, Sheet, WireKind};
+use std::path::{Path, PathBuf};
+
+fn a_path(name: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("tiara-macro-{}-{name}.tsm", std::process::id()))
+}
+
+fn a_macro() -> Macro {
+    let mut sheet = Sheet::default();
+    sheet.place("R", Point::new(2, 2));
+    sheet.place("C", Point::new(6, 2));
+    sheet.draw_wire(Point::new(2, 2), Point::new(6, 2), WireKind::Wire);
+
+    Macro {
+        name: "Divider".to_owned(),
+        label: "U".to_owned(),
+        parameters: "R=1k".to_owned(),
+        circuit: sheet.document().clone(),
+    }
+}
+
+#[test]
+fn what_was_written_is_what_comes_back() {
+    let path = a_path("round-trip");
+    let written = a_macro();
+    write(&path, &written).unwrap();
+
+    let read_back = read(&path).unwrap();
+    assert_eq!(read_back.name, "Divider");
+    assert_eq!(read_back.label, "U");
+    assert_eq!(read_back.parameters, "R=1k");
+    assert_eq!(read_back.circuit.parts().len(), 2);
+    assert_eq!(read_back.circuit.wires().len(), 1);
+
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn formatted_notes_require_version_eight_including_inside_macro_bodies() {
+    let mut body = Sheet::default();
+    body.write_text(r"\f(n,d)".into(), Point::new(0, 0));
+    assert_eq!(super::document_version(body.document()), 1);
+    body.write_equation_text(r"\f(n,d)".into(), Point::new(1, 2))
+        .unwrap();
+    assert_eq!(super::document_version(body.document()), 8);
+    let mut sheet = Sheet::default();
+    let part = sheet.place("U", Point::new(3, 4));
+    sheet.set_macro_body(part, body.document().clone());
+    assert_eq!(super::document_version(sheet.document()), 8);
+}
+
+#[test]
+fn formatted_note_source_and_type_survive_an_actual_macro_file_round_trip() {
+    let mut sheet = Sheet::default();
+    sheet
+        .write_equation_text("Ω = \\f(n,\\f(a,b))".into(), Point::new(3, 4))
+        .unwrap();
+    let what = Macro {
+        circuit: sheet.document().clone(),
+        ..Macro::default()
+    };
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.temp/typed-note-macro");
+    let path = directory.join(format!("equation-{}.tsm", std::process::id()));
+    write(&path, &what).unwrap();
+    let json: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(json["version"], 8);
+    let loaded = read(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    let _ = std::fs::remove_dir(directory);
+    assert!(loaded.circuit.same_contents(&what.circuit));
+    assert_eq!(
+        loaded.circuit.notes()[0].text_format,
+        crate::equation_text::TextFormat::Tina
+    );
+}
+
+#[test]
+fn owned_macro_hierarchy_survives_export_and_reload() {
+    let mut sheet = Sheet::default();
+    let first = sheet.place("U", Point::new(1, 1));
+    let second = sheet.place("U", Point::new(4, 1));
+    let body = a_macro().circuit;
+    sheet.set_macro_body(first, body.clone());
+    sheet.set_macro_body(second, body);
+    sheet.select(first, false);
+    sheet.enter_macro();
+    let resistor = sheet.document().parts()[0].id;
+    sheet.set_value(resistor, "12k");
+    sheet.leave_macro();
+    let what = Macro {
+        name: "Pair".to_owned(),
+        circuit: sheet.document().clone(),
+        ..Macro::default()
+    };
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.temp/macro-hierarchy-export");
+    let path = folder.join(format!("pair-{}.tsm", std::process::id()));
+    write(&path, &what).unwrap();
+    let loaded = read(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    let _ = std::fs::remove_dir(folder);
+    assert_eq!(
+        loaded.circuit.macro_body(first).unwrap().parts()[0].value,
+        "12k"
+    );
+    assert_eq!(
+        loaded.circuit.macro_body(second).unwrap().parts()[0].value,
+        ""
+    );
+}
+
+#[test]
+fn macro_scope_returned_document_saves_component_pins_values_and_boundary_wires() {
+    use crate::schematic_document::Pin;
+    let mut sheet = Sheet::default();
+    let selected = sheet.place_pinned(
+        "R",
+        Point::new(0, 0),
+        vec![
+            Pin::new("1", Point::new(0, 0)),
+            Pin::new("2", Point::new(8, 0)),
+        ],
+    );
+    sheet.place_pinned(
+        "C",
+        Point::new(16, 0),
+        vec![Pin::new("1", Point::new(0, 0))],
+    );
+    sheet.draw_wire(Point::new(8, 0), Point::new(16, 0), WireKind::Wire);
+    sheet.select(selected, false);
+    sheet.enter_macro();
+    sheet.set_value(selected, "3k");
+    sheet.leave_macro();
+    let written = Macro {
+        name: "edited scope".to_owned(),
+        circuit: sheet.document().clone(),
+        ..Macro::default()
+    };
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.temp");
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = folder.join(format!("macro-scope-round-trip-{}.tsm", std::process::id()));
+    write(&path, &written).unwrap();
+    let loaded = read(&path).unwrap();
+    assert_eq!(loaded.circuit.parts(), written.circuit.parts());
+    assert_eq!(loaded.circuit.wires(), written.circuit.wires());
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn a_macro_read_back_has_nothing_to_save_and_nothing_picked_out() {
+    let path = a_path("clean");
+    let mut what = a_macro();
+    // Whatever was going on when it was written is not part of it.
+    assert!(what.circuit.is_modified());
+    what.circuit = what.circuit.clone();
+    write(&path, &what).unwrap();
+
+    let read_back = read(&path).unwrap();
+    assert!(!read_back.circuit.is_modified());
+    assert!(!read_back.circuit.has_selection());
+
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_file_the_port_did_not_write_is_refused_rather_than_misread() {
+    let path = a_path("foreign");
+    std::fs::write(&path, "bytes from the original's own format").unwrap();
+    assert_eq!(read(&path), Err(Error::NotAMacro));
+
+    std::fs::write(&path, r#"{"format":"something else","version":1}"#).unwrap();
+    assert_eq!(read(&path), Err(Error::NotAMacro));
+
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_macro_from_a_later_version_is_refused_by_name() {
+    let path = a_path("later");
+    std::fs::write(&path, r#"{"format":"TIARA macro","version":99}"#).unwrap();
+    assert_eq!(read(&path), Err(Error::FromALaterVersion(99)));
+
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn a_file_that_is_not_there_says_so_in_the_systems_own_words() {
+    let path = a_path("missing");
+    let _ = std::fs::remove_file(&path);
+    assert!(matches!(read(&path), Err(Error::Io(_))));
+}
+
+#[test]
+fn a_name_without_an_extension_gets_the_macro_one() {
+    assert_eq!(
+        with_extension(Path::new("divider")),
+        PathBuf::from(format!("divider.{EXTENSION}"))
+    );
+    assert_eq!(
+        with_extension(Path::new("divider.old")),
+        PathBuf::from("divider.old")
+    );
+}
+
+#[test]
+fn a_macro_of_nothing_still_writes_and_reads() {
+    let path = a_path("empty");
+    write(&path, &Macro::default()).unwrap();
+
+    let read_back = read(&path).unwrap();
+    assert!(read_back.name.is_empty());
+    assert!(read_back.circuit.is_empty());
+
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn native_classes_survive_scoped_and_nested_macro_export_without_source_bytes() {
+    use crate::schematic_document::Pin;
+    let mut child = Sheet::default();
+    let inner = child.place_pinned("R", Point::new(2, 3), vec![Pin::new("1", Point::new(0, 0))]);
+    child.load_native_identity(inner, 0x7fff, vec![Pin::new("1", Point::new(0, 0))], true);
+    let mut sheet = Sheet::default();
+    let outer = sheet.place_pinned(
+        "Renamed",
+        Point::new(8, 9),
+        vec![Pin::new("1", Point::new(0, 0))],
+    );
+    sheet.load_native_identity(outer, 0x20a, vec![Pin::new("1", Point::new(0, 0))], true);
+    assert!(sheet.set_macro_body(outer, child.project_document()));
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!(
+        "../../.temp/native-class-export-{}.tsm",
+        std::process::id()
+    ));
+    let what = Macro {
+        circuit: sheet.project_document(),
+        ..Macro::default()
+    };
+    write(&path, &what).unwrap();
+    let loaded = read(&path).unwrap();
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::remove_file(path).unwrap();
+    assert_eq!(loaded.circuit.native_component_class(outer), Some(0x20a));
+    assert_eq!(
+        loaded
+            .circuit
+            .macro_body(outer)
+            .unwrap()
+            .native_component_class(inner),
+        Some(0x7fff)
+    );
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&text).unwrap()["version"],
+        4
+    );
+    assert!(!text.contains("native_source") && !text.contains("native_ids"));
+    assert!(loaded.circuit.same_contents(&what.circuit));
+}

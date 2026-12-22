@@ -1,0 +1,74 @@
+import type { PlotPen } from "./analysis-results/presentation";
+import type { AxisFont, AxisFormatting } from "./analysis-results/axes";
+import type { NoiseDiagram } from "./noise-analysis/types";
+
+export type AcBaseFunction = "sine" | "cosine";
+export interface PhasorVector
+{
+  name: string; unit: string; real: number; imaginary: number; amplitude: number; phase: number | null;
+}
+export interface PhasorDiagram
+{
+  frequency: number; basis: AcBaseFunction; vectors: PhasorVector[];
+}
+
+export interface SweepSettings { start: string; end: string; points: string; input: string; sweepType: "linear" | "logarithmic" }
+export interface DcTransferSettings { main: SweepSettings; nested: SweepSettings; hysteresis: boolean; fineDc: boolean }
+export interface TransientSettings
+{
+  startDisplay: string; endDisplay: string;
+  startingPoint: "calculateOperatingPoint" | "useInitialConditions" | "zeroInitialValues";
+  drawExcitation: boolean; useSwitchModel: boolean;
+  integration?: { method: "trapezoidal" | "gear"; order: number };
+}
+export interface TemperatureSettings { start: string; end: string; points: string }
+export type AcDiagram = "amplitude" | "phase" | "bode" | "nyquist" | "groupDelay";
+export interface AcTransferSettings
+{
+  startFrequency: string; endFrequency: string; points: string;
+  sweepType: "linear" | "logarithmic"; diagrams: AcDiagram[]; loopGainOnly: boolean;
+}
+type SpeakerChannel = "mono" | "left" | "right";
+
+export interface PlotAxesData
+{
+  xLabel: string; yLabel: string; logarithmic: boolean; logarithmicY?: boolean;
+  xRange?: [number, number] | null; yRange?: [number, number] | null;
+  xFormatting?: AxisFormatting; yFormatting?: AxisFormatting;
+  xAxis?: number; yAxis?: number;
+}
+export interface AnalysisPlot extends PlotAxesData
+{
+  title: string; harmonicStems?: boolean;
+  savedRows?: (PlotAxesData & { indexes: number[] })[];
+  digital?: DigitalLane[];
+  curves: { name: string; points: ([number, number] | null)[]; pen?: PlotPen; speakerAudio?: { channel: SpeakerChannel; sampleRate: number } }[];
+}
+export interface DigitalEvent { time: number; value: string }
+export interface DigitalLane { name: string; members: string[]; events: DigitalEvent[]; pen?: PlotPen; captionFont?: AxisFont }
+export interface AnalysisSettings
+{
+  dcTransfer: DcTransferSettings;
+  transient: TransientSettings;
+  acTransfer: AcTransferSettings;
+  temperature: TemperatureSettings;
+}
+export type AnalysisRequest = { type: "operatingPoint" | "repeat" | "acPhasor" } | { type: "dcTransfer"; settings: DcTransferSettings } | { type: "transient"; settings: TransientSettings } | { type: "acTransfer"; settings: AcTransferSettings } | { type: "acNodal"; frequency: string } | { type: "temperature"; settings: TemperatureSettings } | { type: "steadyState"; settings: import("./steady-state-analysis/types").SteadyStateDraft };
+export interface AnalysisRun { id?: string; curveGroups?: number[][]; outputGroups?: number[][]; sampleRevision?: string; curveWidth?: number; title: string; engine: string; summary: string; table: { columns: string[]; rows: number[][] }; plots?: AnalysisPlot[]; phasorDiagram?: PhasorDiagram; fourierSeries?: { xLabel: string }; noiseAnalysis?: { diagram: NoiseDiagram }; archive?: { plots: AnalysisPlot[] }; domain?: "point" | "sweep" | "time" | "frequency" | "archive"; speakerAudio?: { sampleRate: number; curves: { column: number; channel: SpeakerChannel }[] } }
+export interface ResultPageInfo { id: string; name: string; title: string; summary: string }
+export type ResultPageAction = { type: "activate" | "delete"; id: string } | { type: "rename"; name: string } | { type: "clear" };
+type NativeSetupStatus<T> = { type: "ready"; settings: T } | { type: "unavailable"; message: string };
+export type NativeTransientStatus = NativeSetupStatus<TransientSettings>;
+export interface AnalysisStatus { sources: string[]; canRepeat: boolean; repeatSeries?: { source: { pageId: string; curve: number } | null } | null; repeatSpectrum?: boolean; repeatNoise?: boolean; result: AnalysisRun | null; pages?: ResultPageInfo[]; helpAvailable: boolean; settings?: AnalysisSettings; nativeTransient?: NativeTransientStatus; nativeAcTransfer?: NativeSetupStatus<AcTransferSettings>; acNodalFrequency?: string }
+const sweep: SweepSettings = { start: "0", end: "5", points: "100", input: "", sweepType: "linear" };
+export const defaultDc: DcTransferSettings = { main: { ...sweep }, nested: { ...sweep }, hysteresis: false, fineDc: false };
+export const defaultTransient: TransientSettings = { startDisplay: "0", endDisplay: "1u", startingPoint: "calculateOperatingPoint", drawExcitation: true, useSwitchModel: false };
+export const defaultAc: AcTransferSettings = { startFrequency: "10", endFrequency: "1meg", points: "100", sweepType: "logarithmic", diagrams: ["bode"], loopGainOnly: false };
+export const defaultTemperature: TemperatureSettings = { start: "27", end: "100", points: "10" };
+export const emptyAnalysis: AnalysisStatus = { sources: [], canRepeat: false, result: null, pages: [], helpAvailable: false };
+
+export function runText(run: AnalysisRun): string
+{
+  if (run.archive || run.table.rows.length > 1) { return `${run.title}\n${run.engine} · ${run.summary}\n\nUse Curves or Table to inspect the result.`; }
+  return `${run.title}\n${run.engine} · ${run.summary}\n\n${run.table.rows.map((row) => row.map((value, index) => `${run.table.columns[index]}  ${value.toFixed(6)}`).join("\n")).join("\n")}`;
+}

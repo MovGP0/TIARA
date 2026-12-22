@@ -1,0 +1,1996 @@
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties } from "react";
+import { flushSync } from "react-dom";
+import * as bridge from "./bridge";
+import { InstrumentProvider } from "./instruments/InstrumentProvider";
+import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
+import { ComponentBrowser } from "./ComponentBrowser";
+import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
+import { ComponentPlacementFields } from "./component-properties/ComponentPlacementFields";
+import { ComponentReferenceField } from "./component-properties/ComponentReferenceField";
+import type { PulseDraft, SheetNote, StorageStartup } from "./types";
+import { MarkerLabelDialog, canSetMarkerLabel } from "./MarkerLabelDialog";
+import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
+import { drawingTools, toolName } from "./drawingTools";
+import { Icon } from "./Icon";
+import { MenuBar } from "./MenuBar";
+import { interactiveModeMenu } from "./interactive/modeMenu";
+import { currentLastComponent } from "./lastComponent";
+import { draftPlacementReason } from "./draftSymbols";
+import type { Menu } from "./MenuBar";
+import { enabledMenuCommand, referenceMenus, referenceShortcut } from "./referenceMenus";
+import type { MenuActions } from "./referenceMenus";
+import { Schematic } from "./Schematic";
+import { LiveImpedances, meterValue, NodalProbe } from "./nodal-probe";
+import type { NodalVoltageReading } from "./nodal-probe";
+import type { DisplayOptions, SchematicHandle } from "./Schematic";
+import { SymbolPreview } from "./Symbol";
+import { emptySnapshot, palette } from "./types";
+import { defaultAc, defaultDc, defaultTemperature, defaultTransient, emptyAnalysis, runText } from "./analysis";
+import type { AcTransferSettings, AnalysisRequest, DcTransferSettings, TemperatureSettings, TransientSettings } from "./analysis";
+import { DcTransferDialog } from "./dc-transfer-analysis/DcTransferDialog";
+import { TransientDialog } from "./transient-analysis/TransientDialog";
+import { TemperatureDialog } from "./temperature-analysis/TemperatureDialog";
+import { SteadyStateDialog } from "./steady-state-analysis/SteadyStateDialog";
+import { InteractiveOptionsDialog } from "./interactive-options/InteractiveOptionsDialog";
+import { AnalysisModeDialog } from "./analysis-mode/AnalysisModeDialog";
+import type { AnalysisModeInfo } from "./analysis-mode/types";
+import { ModalEntry } from "./shared/modalEntry";
+import { Dialog } from "./shared/Dialog";
+import type { InteractiveOptionsInfo } from "./interactive-options/types";
+import type { SteadyStateInfo } from "./steady-state-analysis/types";
+import { ConvertersDialog } from "./converters/ConvertersDialog";
+import type { ConverterAction, ConverterInfo, ConverterReply } from "./converters/types";
+import { LtspiceImportDialog } from "./ltspice-import/LtspiceImportDialog";
+import type { LtspiceImportAction, LtspiceImportInfo, LtspiceImportReply } from "./ltspice-import/types";
+import { AcTransferDialog } from "./ac-transfer-analysis/AcTransferDialog";
+import { AcNodalDialog } from "./ac-nodal-analysis/AcNodalDialog";
+import { NoiseAnalysisDialog } from "./noise-analysis/NoiseAnalysisDialog";
+import { DigitalTimingDialog } from "./DigitalTimingDialog";
+import { useDigitalSteps } from "./DigitalSteps";
+import type { NoiseDialogInfo, NoiseSettings } from "./noise-analysis/types";
+import { BatchSimulationDialog } from "./batch-simulation/BatchSimulationDialog";
+import { batchAnalyses } from "./batch-simulation/types";
+import type { BatchDialogInfo, BatchSettings } from "./batch-simulation/types";
+import { AcOptimizationDialog } from "./optimization/AcOptimizationDialog";
+import type { AcOptimizationDraft, AcOptimizationInfo } from "./optimization/types";
+import { FourierSeriesDialog } from "./fourier-series/FourierSeriesDialog";
+import { FrequencySpectrumDialog } from "./fourier-spectrum/FrequencySpectrumDialog";
+import type { SeriesSource } from "./fourier-series/types";
+import { RunResults } from "./analysis-results/RunResults";
+import { ResultsWindow } from "./analysis-results/ResultsWindow";
+import type { AnalysisRun, AnalysisStatus, ResultPageAction } from "./analysis";
+import { ResultSession } from "./analysis-results/resultPlot";
+import type { ComponentProperties, Edit, GeneratorSignal, LibrarySnapshot, PictureProperties, PicturePropertyInfo, Point, SelectionPlacementPreview, SheetPicture, Snapshot, Tool } from "./types";
+import { ElectricalRulesWindow } from "./electrical-rules-check/ElectricalRulesWindow";
+import type { RulesOptions, RulesReport } from "./electrical-rules-check/types";
+import { EquationEditorWindow } from "./equation-editor/EquationEditorWindow";
+import { NetlistEditorWindow } from "./netlist-editor/NetlistEditorWindow";
+import { NetlistEditorController } from "./netlist-editor/controller";
+import { AboutDialog } from "./about-box/AboutDialog";
+import { MaterialsDialog } from "./bill-of-materials/MaterialsDialog";
+import type { MaterialsReport } from "./bill-of-materials/types";
+import { FindComponentDialog } from "./find-component/FindComponentDialog";
+import type { FinderChoice, FinderInfo } from "./find-component/types";
+import { PageSetupDialog } from "./page-setup/PageSetupDialog";
+import type { PageInfo } from "./page-setup/types";
+import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
+import type { PrintPreviewInfo } from "./print-preview/types";
+import { SpiceExportDialog } from "./spice-export/SpiceExportDialog";
+import { DrawingPreferencesDialog } from "./drawing-preferences/DrawingPreferencesDialog";
+import { EditorOptionsDialog, type SchematicEditorOptions } from "./editor-options/EditorOptionsDialog";
+import { AnalysisParametersDialog } from "./analysis-parameters/AnalysisParametersDialog";
+import { AnalysisOptionsDialog } from "./analysis-options/AnalysisOptionsDialog";
+import { TinaImportDialog } from "./tina-import/TinaImportDialog";
+import type { TinaImportInfo } from "./tina-import/types";
+import { AnalysisOptionsEntry } from "./analysis-options/entry";
+import type { AnalysisOptionsAction, AnalysisOptionsInfo } from "./analysis-options/types";
+import { GlobalParametersDialog } from "./global-parameters/GlobalParametersDialog";
+import { TextDialog } from "./insert-text/TextDialog";
+import type { TextInsertionAction, TextInsertionInfo } from "./insert-text/types";
+import { editableAnnotationText } from "./annotationText";
+import type { GlobalParameterAction, GlobalParameterInfo } from "./global-parameters/types";
+import { ComponentExplorerWindow } from "./component-explorer/ComponentExplorerWindow";
+import type { ExplorerAction, ExplorerInfo, ExplorerReply } from "./component-explorer/types";
+import type { AnalysisParametersInfo } from "./analysis-parameters/types";
+import type { DrawingPreferencesInfo } from "./drawing-preferences/types";
+import type { SpiceExportInfo } from "./spice-export/types";
+import { SpiceCommandEditor } from "./spice-command-editor/SpiceCommandEditor";
+import type { SpiceCommandEditorAction, SpiceCommandInfo } from "./spice-command-editor/types";
+import type { Camera } from "./geometry";
+import { InteractiveController, INTERACTIVE_INTERVAL_MS } from "./interactive/controller";
+import { canStartInteractive, canStopInteractive, interactiveModeState } from "./interactive/availability";
+import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
+import { boundPanelSize, panelSizes, readWorkbenchLayout, saveWorkbenchLayout } from "./workbenchLayout";
+import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
+
+interface DocumentView
+{
+  output: string;
+  outputTab: string;
+  netlist: string;
+  resultsWindow: boolean;
+  rulesVisible: boolean;
+  acSettings: AcTransferSettings;
+  dcSettings: DcTransferSettings;
+  dcTab: number;
+  transientSettings: TransientSettings;
+  temperatureSettings: TemperatureSettings;
+}
+
+type ClipboardPlacement =
+  | { type: "pastePicture"; owner: string; preview: SheetPicture }
+  | { type: "pasteSelection"; owner: string; preview: SelectionPlacementPreview };
+
+export function Workbench()
+{
+  const [document, setDocument] = useState<Snapshot>(emptySnapshot);
+  const [meterRequest, setMeterRequest] = useState<ReturnType<typeof selectedMeter>>();
+  useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
+  const [tool, setTool] = useState<Tool>("select");
+  const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
+  const [renameDuplicateWireIds, setRenameDuplicateWireIds] = useState<boolean | null>(null);
+  const [autoRepeat, setAutoRepeat] = useState(true);
+  const [autoWire, setAutoWire] = useState<boolean | null>(null);
+  const [pageLayout, setPageLayout] = useState<boolean | null>(null);
+  const [language, setLanguage] = useState<string | null>(null);
+  const [pcbLibrary, setPcbLibrary] = useState<string | null>(null);
+  const [wireIds, setWireIds] = useState<boolean | null>(null);
+  const [faultsEnabled, setFaultsEnabled] = useState<boolean | null>(null);
+  const [stressEnabled, setStressEnabled] = useState<boolean | null>(null);
+  const [powerDissipationEnabled, setPowerDissipationEnabled] = useState<boolean | null>(null);
+  const [mcuDebuggerEnabled, setMcuDebuggerEnabled] = useState<boolean | null>(null);
+  const [hdlDebuggerEnabled, setHdlDebuggerEnabled] = useState<boolean | null>(null);
+  const [fastAnalyticEnabled, setFastAnalyticEnabled] = useState<boolean | null>(null);
+  const [drawingPreferences, setDrawingPreferences] = useState<DrawingPreferencesInfo | null>(null);
+  const [editorOptions, setEditorOptions] = useState<SchematicEditorOptions | null>(null);
+  const [analysisParameters, setAnalysisParameters] = useState<AnalysisParametersInfo | null>(null);
+  const [analysisMode, setAnalysisMode] = useState<AnalysisModeInfo | null>(null);
+  const analysisModeEntry = useRef(new ModalEntry<AnalysisModeInfo>("Analysis Mode Selection"));
+  const [analysisOptions, setAnalysisOptions] = useState<AnalysisOptionsInfo | null>(null);
+  const analysisOptionsEntry = useRef(new AnalysisOptionsEntry<AnalysisOptionsInfo>());
+  const [steadyState, setSteadyState] = useState<SteadyStateInfo | null>(null);
+  const [batchSimulation, setBatchSimulation] = useState<BatchDialogInfo | null>(null);
+  const [noiseAnalysis, setNoiseAnalysis] = useState<NoiseDialogInfo | null>(null);
+  const [interactiveOptions, setInteractiveOptions] = useState<InteractiveOptionsInfo | null>(null);
+  const [globalParameters, setGlobalParameters] = useState<GlobalParameterInfo | null>(null);
+  const [spiceCommands, setSpiceCommands] = useState<SpiceCommandInfo | null>(null);
+  const [textInsertion, setTextInsertion] = useState<TextInsertionInfo | null>(null);
+  const [acOptimization, setAcOptimization] = useState<AcOptimizationInfo | null>(null);
+  const [converters, setConverters] = useState<ConverterInfo | null>(null);
+  const [ltspiceImport, setLtspiceImport] = useState<LtspiceImportInfo | null>(null);
+  const [tinaImport, setTinaImport] = useState<TinaImportInfo | null>(null);
+  const [componentExplorer, setComponentExplorer] = useState<ExplorerInfo | null>(null);
+  const [explorerActivation, setExplorerActivation] = useState(0);
+  const [explorerReveal, setExplorerReveal] = useState<{ owner: string; at: Point } | null>(null);
+  const [modelName, setModelName] = useState("");
+  const placementOwner = useRef(document.interactiveOwner);
+  placementOwner.current = document.interactiveOwner;
+  const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  const [workspaceRefresh, setWorkspaceRefresh] = useState(0);
+  const handledWorkspaceRefresh = useRef(0);
+  const [error, setError] = useState("");
+  const [theme, setTheme] = useState("dark");
+  const [layout, setLayout] = useState(readWorkbenchLayout);
+  const { library, properties, showToolbar, sizes: { left: leftWidth, right: rightWidth, bottom: bottomHeight } } = layout;
+  // A new run can reveal the results panel without changing its saved visibility.
+  const [results, setResults] = useState(layout.results);
+  useEffect(() => saveWorkbenchLayout(layout), [layout]);
+  const [reloadedLibrary, setReloadedLibrary] = useState<LibrarySnapshot | null>(null);
+  const [libraryMessage, setLibraryMessage] = useState("");
+  const [indexMode, setIndexMode] = useState<bridge.LibraryIndexMode>();
+  const [symbolRevision, setSymbolRevision] = useState(0);
+  const [propertiesDialog, setPropertiesDialog] = useState<ComponentProperties | null>(null);
+  const [markerDialog, setMarkerDialog] = useState<{ owner: string; previous: SheetNote } | null>(null);
+  const [pictureProperties, setPictureProperties] = useState<{ owner: string; id: number; info: PicturePropertyInfo } | null>(null);
+  const [display, setDisplay] = useState<DisplayOptions>({ grid: true, pins: true, labels: true, values: true });
+  const schematic = useRef<SchematicHandle>(null);
+  const [probeReading, setProbeReading] = useState<NodalVoltageReading | string | null>(null);
+  const probePick = useRef(0);
+  const [rulesReport, setRulesReport] = useState<RulesReport | null>(null);
+  const [rulesVisible, setRulesVisible] = useState(false);
+  const [equationVisible, setEquationVisible] = useState(false);
+  const [netlistEditor, setNetlistEditor] = useState<NetlistEditorController | null>(null);
+  const netlistOpening = useRef(false);
+  const netlistCurrent = useRef(netlistEditor);
+  netlistCurrent.current = netlistEditor;
+  useEffect(() =>
+  {
+    let alive = true; let stop = () => {};
+    void bridge.onNetlistExitRequested((info) =>
+    {
+      const controller = netlistCurrent.current ?? new NetlistEditorController(info, bridge.netlistEditorDialog);
+      if (!netlistCurrent.current) { setNetlistEditor(controller); netlistCurrent.current = controller; }
+      controller.requestExit();
+    }).then((unlisten) => { if (alive) { stop = unlisten; } else { unlisten(); } }).catch((reason) => setError(String(reason)));
+    return () => { alive = false; stop(); };
+  }, []);
+  const [aboutVisible, setAboutVisible] = useState(false);
+  const [materialsReport, setMaterialsReport] = useState<MaterialsReport | null>(null);
+  const [finderInfo, setFinderInfo] = useState<FinderInfo | null>(null);
+  const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
+  const [pageSetupVisible, setPageSetupVisible] = useState(false);
+  const [printPreview, setPrintPreview] = useState<PrintPreviewInfo | null>(null);
+  const [spiceExport, setSpiceExport] = useState<SpiceExportInfo | null>(null);
+  const [automaticPrint, setAutomaticPrint] = useState(false);
+  const [equationActivation, setEquationActivation] = useState(0);
+  const [rulesReveal, setRulesReveal] = useState<number[] | null>(null);
+  useEffect(() =>
+  {
+    if (explorerReveal && explorerReveal.owner === document.documentId && schematic.current?.documentId === explorerReveal.owner)
+    {
+      schematic.current.revealPoint(explorerReveal.at); setExplorerReveal(null);
+    }
+  }, [document, explorerReveal]);
+  useEffect(() =>
+  {
+    if (document.rules)
+    {
+      setRulesReport(document.rules);
+      if (document.rules.showWindow) { setRulesVisible(true); }
+    }
+    else { setRulesReport(null); setRulesVisible(false); }
+  }, [document.rules]);
+  useEffect(() =>
+  {
+    if (rulesReveal)
+    {
+      if (rulesReveal.length) { schematic.current?.reveal(rulesReveal); }
+      else { schematic.current?.fit(); }
+      setRulesReveal(null);
+    }
+  }, [document, rulesReveal]);
+  async function rulesOperation<T>(action: () => Promise<T>): Promise<T>
+  {
+    if (running.current) { throw new Error("Another operation is running."); }
+    interactiveController.setPaused(true);
+    running.current = true; setBusy(true);
+    try { return await action(); }
+    finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
+  }
+  async function recheckRules()
+  {
+    await rulesOperation(async () =>
+    {
+      const report = await bridge.checkElectricalRules();
+      setRulesReport(report); setRulesVisible(true);
+    });
+  }
+  async function selectRules(index: number)
+  {
+    if (!rulesReport) { return; }
+    await rulesOperation(async () =>
+    {
+      const snapshot = await bridge.selectRulesResult(rulesReport.session, index);
+      setDocument(snapshot); setRulesReveal(snapshot.selected); setTool("select"); setNetlist("");
+      await refreshAnalysis();
+    });
+  }
+  async function changeRules(options: RulesOptions)
+  {
+    await rulesOperation(async () =>
+    {
+      await bridge.changeRulesOptions(options);
+      setRulesReport((report) => report ? { ...report, options } : null);
+    });
+  }
+  async function closeRules()
+  {
+    await rulesOperation(bridge.closeElectricalRules);
+    setRulesVisible(false); schematic.current?.focus();
+  }
+  async function leaveMacroScope()
+  {
+    await rulesOperation(async () =>
+    {
+      const snapshot = await bridge.leaveMacroScope();
+      setDocument(snapshot); setRulesReveal(snapshot.selected); setTool("select"); setNetlist("");
+      schematic.current?.focus(); await refreshAnalysis();
+    });
+  }
+  async function enterMacroScope()
+  {
+    await rulesOperation(async () =>
+    {
+      const snapshot = await bridge.enterMacroScope();
+      setDocument(snapshot); setRulesReveal([]); setTool("select"); setNetlist("");
+      schematic.current?.focus(); await refreshAnalysis();
+    });
+  }
+  async function exportMacro()
+  {
+    await rulesOperation(async () =>
+    {
+      const path = await bridge.exportMacro();
+      if (path)
+      {
+        setOutput(`Exported macro: ${path}`); setOutputTab("Output"); setResults(true);
+      }
+    });
+  }
+  async function openMaterials()
+  {
+    await rulesOperation(async () => setMaterialsReport(await bridge.openMaterials()));
+  }
+  async function openFinder()
+  {
+    await rulesOperation(async () => setFinderInfo(await bridge.openFinder()));
+  }
+  function acceptFinder(choice: FinderChoice)
+  {
+    if (choice.documentId !== document.documentId) { throw new Error("The active circuit changed. Reopen Find Component."); }
+    setModelName(choice.name); setTool(choice.tool);
+  }
+  const [outputTab, setOutputTab] = useState("Output");
+  const [output, setOutput] = useState("Ready. Open the voltage divider from File, then run DC operating point.\n\nMiddle-drag to pan · Wheel to zoom · Home to fit · R/C/L/V/G to place · W to wire");
+  const [netlist, setNetlist] = useState("");
+  const [analysis, setAnalysis] = useState(emptyAnalysis);
+  const [resultsWindow, setResultsWindow] = useState(false);
+  const interactivePage = useRef<string | null>(null);
+  const interactiveCallbacks = useRef({
+    accept: (_status: InteractiveStatus, _operation: InteractiveOperation) => {},
+    error: (_reason: string, _owner: string) => {},
+  });
+  const [interactiveController] = useState(() => new InteractiveController(bridge.interactivePort,
+    (status, operation) => interactiveCallbacks.current.accept(status, operation),
+    (reason, owner) => interactiveCallbacks.current.error(reason, owner)));
+  const interactive = useSyncExternalStore(interactiveController.subscribe, interactiveController.getSnapshot);
+  interactiveCallbacks.current = {
+    accept: acceptInteractiveStatus,
+    error: (reason, owner) =>
+    {
+      if (owner === document.interactiveOwner)
+      {
+        setError(reason);
+      }
+    },
+  };
+  useLayoutEffect(() =>
+  {
+    interactivePage.current = null;
+    interactiveController.setOwner(bridge.native ? document.interactiveOwner ?? null : null);
+    return () => interactiveController.setOwner(null);
+  }, [interactiveController, document.interactiveOwner]);
+  useLayoutEffect(() => interactiveController.setPaused(busy), [interactiveController, busy]);
+  useEffect(() => interactiveController.sourceChanged(), [interactiveController, document]);
+  useEffect(() =>
+  {
+    if (!bridge.native)
+    {
+      return;
+    }
+    const timer = window.setInterval(() => interactiveController.pulse(), INTERACTIVE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [interactiveController]);
+  const resultSessions = useRef(new Map<string, Map<string | AnalysisRun, ResultSession>>());
+  const documentViews = useRef(new Map<string, DocumentView>());
+  const cameras = useRef(new Map<string, Camera>());
+  const emptySession = useRef(new ResultSession());
+  function presentationSession(run: AnalysisRun): ResultSession
+  {
+    const identity = run.id ?? run;
+    const owner = document.documentId ?? "preview";
+    let sessions = resultSessions.current.get(owner);
+    if (!sessions) { sessions = new Map(); resultSessions.current.set(owner, sessions); }
+    let session = sessions.get(identity);
+    if (!session) { session = new ResultSession(run); sessions.set(identity, session); }
+    return session;
+  }
+  const resultPages = analysis.pages ?? (analysis.result?.id ? [{ id: analysis.result.id, name: analysis.result.title, title: analysis.result.title, summary: analysis.result.summary }] : []);
+  useEffect(() =>
+  {
+    if (!analysis.pages) { return; }
+    const retained = new Set(analysis.pages.map((page) => page.id));
+    const sessions = resultSessions.current.get(document.documentId ?? "preview");
+    if (sessions)
+    {
+      for (const identity of sessions.keys()) { if (typeof identity === "string" && !retained.has(identity)) { sessions.delete(identity); } }
+    }
+  }, [analysis.pages, document.documentId]);
+  useEffect(() =>
+  {
+    if (!document.documents) { return; }
+    const retained = new Set(document.documents.map((tab) => tab.id));
+    for (const cache of [resultSessions.current, documentViews.current, cameras.current])
+    {
+      for (const id of cache.keys()) { if (!retained.has(id)) { cache.delete(id); } }
+    }
+  }, [document.documents]);
+  async function changeResultPage(action: ResultPageAction)
+  {
+    await rulesOperation(async () =>
+    {
+      const status = await bridge.changeResultPage(action);
+      acceptAnalysisStatus(status);
+      if (status.result) { setOutput(runText(status.result)); }
+      else { setOutput("No result pages."); setOutputTab("Output"); }
+    });
+  }
+  const [dialog, setDialog] = useState<"dc" | "transient" | "ac" | "acNodal" | "temperature" | "series" | "spectrum" | "timing" | null>(null);
+  const [timingEnd, setTimingEnd] = useState("");
+  const [seriesSource, setSeriesSource] = useState<SeriesSource | undefined>();
+  function openSeries(source?: SeriesSource) { setSeriesSource(source); setDialog("series"); }
+  function seriesDrawn(status: AnalysisStatus)
+  {
+    interactiveController.setPaused(true);
+    acceptAnalysisStatus(status); setDialog(null); setResults(true); setResultsWindow(true); setOutputTab("Curves");
+    if (status.result) { setOutput(runText(status.result)); }
+    interactiveController.setPaused(false);
+  }
+  const [acSettings, setAcSettings] = useState(() => structuredClone(defaultAc));
+  const [dcSettings, setDcSettings] = useState(() => structuredClone(defaultDc));
+  const [dcTab, setDcTab] = useState(0);
+  const [transientSettings, setTransientSettings] = useState(() => structuredClone(defaultTransient));
+  const [temperatureSettings, setTemperatureSettings] = useState(() => structuredClone(defaultTemperature));
+  useEffect(() => { void bridge.readSnapshot().then(setDocument).catch((reason) => setError(String(reason))); }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.readAutoWire().then(setAutoWire).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.readPageLayout().then(setPageLayout).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.readLanguage().then(setLanguage).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.readPcbLibrary().then(setPcbLibrary).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.readWireIds().then(setWireIds).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.analysisSwitch("faults").then(setFaultsEnabled).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.analysisSwitch("stress").then(setStressEnabled).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.analysisSwitch("powerDissipation").then(setPowerDissipationEnabled).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.analysisSwitch("mcuDebugger").then(setMcuDebuggerEnabled).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.analysisSwitch("hdlDebugger").then(setHdlDebuggerEnabled).catch((reason) => setError(String(reason))); }
+  }, []);
+  useEffect(() =>
+  {
+    if (bridge.native) { void bridge.analysisSwitch("fastAnalytic").then(setFastAnalyticEnabled).catch((reason) => setError(String(reason))); }
+  }, []);
+  function acceptAnalysisStatus(status: AnalysisStatus)
+  {
+    if (status.result)
+    {
+      presentationSession(status.result).reconcileRun(status.result);
+    }
+    setAnalysis(status);
+    if (status.settings)
+    {
+      setAcSettings(structuredClone(status.settings.acTransfer));
+      setDcSettings(structuredClone(status.settings.dcTransfer));
+      setTransientSettings(structuredClone(status.settings.transient));
+      setTemperatureSettings(structuredClone(status.settings.temperature));
+    }
+  }
+  function acceptInteractiveStatus(status: InteractiveStatus, operation: InteractiveOperation)
+  {
+    if (status.owner !== document.interactiveOwner)
+    {
+      return;
+    }
+    const next = status.analysis.result;
+    const previous = analysis.result;
+    acceptAnalysisStatus(status.analysis);
+    const firstVisible = !!status.page && status.page !== interactivePage.current;
+    interactivePage.current = status.page;
+    const singleShot = operation === "start" && status.mode === "transientSingleShot" && next && next.id !== previous?.id;
+    if (next && (firstVisible || singleShot || (previous && output === runText(previous))))
+    {
+      setOutput(runText(next));
+    }
+    if (next && ((firstVisible && next.id === status.page) || singleShot))
+    {
+      setResults(true);
+      setOutputTab(next.table.rows.length > 1 || next.plots ? "Curves" : "Table");
+    }
+  }
+  useEffect(() =>
+  {
+    if (!bridge.native)
+    {
+      void bridge.readAnalysisStatus().then(acceptAnalysisStatus).catch((reason) => setError(String(reason)));
+    }
+  }, []);
+  async function refreshAnalysis()
+  {
+    const status = await bridge.readAnalysisStatus();
+    acceptAnalysisStatus(status);
+    return status;
+  }
+  async function fileAction(action: () => Promise<Snapshot>): Promise<Snapshot>
+  {
+    const previous = document.documentId;
+    const snapshot = await action();
+    const status = await bridge.readAnalysisStatus();
+    if (snapshot.documentId !== previous)
+    {
+      if (previous)
+      {
+        documentViews.current.set(previous, { output, outputTab, netlist, resultsWindow, rulesVisible,
+          acSettings, dcSettings, dcTab, transientSettings, temperatureSettings });
+      }
+      const saved = snapshot.documentId ? documentViews.current.get(snapshot.documentId) : undefined;
+      setOutput(saved?.output ?? (status.result ? runText(status.result) : "Ready."));
+      setOutputTab(saved?.outputTab ?? "Output"); setNetlist(saved?.netlist ?? "");
+      setResultsWindow(saved?.resultsWindow ?? false); setRulesVisible(saved?.rulesVisible ?? false);
+      setAcSettings(structuredClone(status.settings?.acTransfer ?? saved?.acSettings ?? defaultAc));
+      setDcSettings(structuredClone(status.settings?.dcTransfer ?? saved?.dcSettings ?? defaultDc)); setDcTab(saved?.dcTab ?? 0);
+      setTransientSettings(structuredClone(status.settings?.transient ?? saved?.transientSettings ?? defaultTransient));
+      setTemperatureSettings(structuredClone(status.settings?.temperature ?? saved?.temperatureSettings ?? defaultTemperature));
+      setTool("select"); setModelName(""); setCursor({ x: 0, y: 0 });
+      setPropertiesDialog(null); setPictureProperties(null); setDialog(null); setRulesReveal(null);
+      setGlobalParameters(null);
+      setTextInsertion(null);
+      if (acOptimization) { void bridge.cancelAcOptimization(acOptimization.session).catch((reason) => setError(String(reason))); }
+      setAcOptimization(null);
+      setMaterialsReport(null);
+      setFinderInfo(null);
+      setPrintPreview(null);
+      setSpiceCommands(null);
+    }
+    setAnalysis(status);
+    return snapshot;
+  }
+  async function importLtspice(action: LtspiceImportAction): Promise<LtspiceImportReply>
+  {
+    return rulesOperation(async () =>
+    {
+      const reply = await bridge.ltspiceImport(action);
+      if (reply.document)
+      {
+        const snapshot = await fileAction(async () => reply.document!);
+        setDocument(snapshot);
+      }
+      return reply;
+    });
+  }
+  async function converterAction(action: ConverterAction): Promise<ConverterReply>
+  {
+    return rulesOperation(async () =>
+    {
+      const reply = await bridge.converterDialog(action);
+      if (reply.document) { setDocument(await fileAction(async () => reply.document!)); }
+      if (reply.notice && !reply.info) { setError(reply.notice); }
+      return reply;
+    });
+  }
+  async function globalParameterAction(session: string, action: GlobalParameterAction)
+  {
+    return rulesOperation(async () =>
+    {
+      const reply = await bridge.changeGlobalParameters(session, action);
+      if (reply.document) { setDocument(reply.document); }
+      if (reply.changed) { setNetlist(""); }
+      return reply;
+    });
+  }
+  async function spiceCommandAction(session: string, action: SpiceCommandEditorAction)
+  {
+    await rulesOperation(async () =>
+    {
+      if (action.type === "execute")
+      {
+        const { document: snapshot, status, published, issues } = await bridge.executeSpiceCommands(session, action.rows);
+        if (snapshot) { setDocument(snapshot); setNetlist(""); }
+        if (status) { acceptAnalysisStatus(status); }
+        if (issues.length)
+        {
+          setOutput(issues.join("\n")); setOutputTab("Output"); setResults(true);
+        }
+        else if (published && status?.result)
+        {
+          setOutput(runText(status.result)); setOutputTab("Curves"); setResults(true);
+        }
+        return;
+      }
+      const snapshot = await bridge.changeSpiceCommands(session, action);
+      if (snapshot) { setDocument(snapshot); setNetlist(""); }
+    });
+  }
+  async function openText(target: Point | number)
+  {
+    const owner = document.interactiveOwner;
+    if (!owner || document.access !== "edit" || textInsertion) { return; }
+    if (typeof target === "number")
+    {
+      const note = document.notes.find((candidate) => candidate.id === target);
+      if (!note || !editableAnnotationText(note, document.format === "tsc")) { return; }
+    }
+    const info = typeof target === "number" ? await bridge.openEditText(owner, target)
+      : await rulesOperation(() => bridge.openInsertText(owner, target));
+    if (placementOwner.current !== owner)
+    {
+      await bridge.changeInsertText(info.session, { type: "cancel" });
+      return;
+    }
+    setTextInsertion(info);
+  }
+  async function textInsertionAction(session: string, action: TextInsertionAction)
+  {
+    await rulesOperation(async () =>
+    {
+      const snapshot = await bridge.changeInsertText(session, action);
+      if (snapshot) { setDocument(snapshot); }
+    });
+  }
+  async function analysisOptionsAction(action: AnalysisOptionsAction)
+  {
+    return rulesOperation(async () =>
+    {
+      const reply = await bridge.analysisOptionsDialog(action);
+      if (reply.document) { setDocument(reply.document); }
+      return reply;
+    });
+  }
+  async function openAnalysisOptions(owner: "schematic" | "netlist")
+  {
+    if (analysisModeEntry.current.active)
+    {
+      throw new Error("Close Analysis Mode Selection before opening Analysis Options.");
+    }
+    await analysisOptionsEntry.current.open(owner,
+      () => rulesOperation(async () => (await bridge.analysisOptionsDialog({ type: "open" })).info), setAnalysisOptions);
+  }
+  async function openAnalysisMode(owner: "schematic" | "netlist")
+  {
+    if (analysisOptionsEntry.current.active)
+    {
+      throw new Error("Close Analysis Options before opening Analysis Mode Selection.");
+    }
+    await analysisModeEntry.current.open(owner,
+      () => rulesOperation(() => bridge.analysisModeDialog({ type: "open" })), setAnalysisMode);
+  }
+  function closeAnalysisMode(session: string)
+  {
+    const owner = analysisModeEntry.current.close(session);
+    if (!owner)
+    {
+      return;
+    }
+    setAnalysisMode(null);
+    if (owner === "schematic")
+    {
+      schematic.current?.focus();
+    }
+  }
+  function closeAnalysisOptions(session: string)
+  {
+    const owner = analysisOptionsEntry.current.close(session);
+    if (!owner) { return; }
+    setAnalysisOptions(null);
+    if (owner === "schematic") { schematic.current?.focus(); }
+  }
+  async function openNetlistEditor()
+  {
+    if (netlistOpening.current) { return; }
+    netlistOpening.current = true;
+    try
+    {
+      await netlistEditor?.suspend();
+      const info = await bridge.netlistEditorDialog({ type: "open" });
+      if (!info) { throw new Error("The Netlist Editor did not open."); }
+      const replacement = new NetlistEditorController(info, bridge.netlistEditorDialog);
+      if (netlistEditor?.getSnapshot().exitRequested) { replacement.requestExit(); }
+      setNetlistEditor(replacement);
+    }
+    catch (reason) { netlistEditor?.resume(); setError(String(reason)); }
+    finally { netlistOpening.current = false; }
+  }
+  async function backAnnotate()
+  {
+    return rulesOperation(async () =>
+    {
+      setError("");
+      const reply = await bridge.backAnnotate();
+      if (reply.message !== null)
+      {
+        setDocument(reply.document);
+        if (reply.changed) { setNetlist(""); }
+        setOutput(reply.message); setOutputTab("Output"); setResults(true);
+      }
+    });
+  }
+  async function explorerAction(action: ExplorerAction): Promise<ExplorerReply>
+  {
+    return rulesOperation(async () =>
+    {
+      const reply = await bridge.componentExplorer(action);
+      if (reply.document)
+      {
+        const snapshot = await fileAction(async () => reply.document!);
+        setDocument(snapshot);
+        setExplorerReveal(reply.reveal && snapshot.documentId ? { owner: snapshot.documentId, at: reply.reveal } : null);
+      }
+      if (reply.properties) { setPropertiesDialog(reply.properties); }
+      return reply;
+    });
+  }
+  async function openAnalysis(kind: "dc" | "transient" | "ac" | "acNodal" | "temperature")
+  {
+    if (running.current) { return; }
+    interactiveController.setPaused(true);
+    running.current = true; setBusy(true); setError("");
+    try
+    {
+      const status = await refreshAnalysis();
+      if (kind === "transient" && document.format === "tsc")
+      {
+        const setup = status.nativeTransient;
+        if (setup?.type !== "ready")
+        {
+          setError(setup?.message ?? "The native transient setup is unavailable.");
+          return;
+        }
+        setTransientSettings(structuredClone(setup.settings));
+      }
+      if (kind === "ac" && document.format === "tsc")
+      {
+        const setup = status.nativeAcTransfer;
+        if (setup?.type !== "ready")
+        {
+          setError(setup?.message ?? "The native AC Transfer setup is unavailable.");
+          return;
+        }
+        setAcSettings(structuredClone(setup.settings));
+      }
+      setDialog(kind);
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
+  }
+  async function lifecycleAction(action: () => Promise<Snapshot>): Promise<Snapshot>
+  {
+    try { return await action(); }
+    catch (reason)
+    {
+      // Earlier successful writes remain saved if a later circuit fails.
+      await bridge.readSnapshot().then(setDocument).catch(() => {});
+      throw reason;
+    }
+  }
+  const probePage = tool === "voltageProbe" && analysis.result?.id === document.nodalProbePage
+    ? document.nodalProbePage : undefined;
+  useEffect(() =>
+  {
+    if (tool === "voltageProbe" && !probePage) { setTool("select"); }
+  }, [tool, probePage]);
+  useEffect(() =>
+  {
+    if (probePage && !dialog) { schematic.current?.focus(); }
+  }, [probePage, dialog]);
+
+  async function pickNodalVoltage(at: Point, wire?: number, part?: number)
+  {
+    if (!probePage) { return; }
+    const pick = ++probePick.current;
+    try
+    {
+      const reading = await bridge.probeNodalVoltage({ resultId: probePage, at, wire, part });
+      if (pick === probePick.current) { setProbeReading(reading ?? "No electrical node at this point."); }
+    }
+    catch (reason)
+    {
+      if (pick === probePick.current) { setProbeReading(String(reason)); }
+    }
+  }
+
+  async function runAnalysis(request: AnalysisRequest, openProbe = false): Promise<string | null>
+  {
+    if (running.current) { return "An analysis is already running"; }
+    interactiveController.setPaused(true);
+    running.current = true; setBusy(true); setError("");
+    try
+    {
+      const result = await bridge.runAnalysis(request);
+      const useProbe = openProbe || (request.type === "repeat" && tool === "voltageProbe");
+      const nativeSetupRun = document.format === "tsc" && (request.type === "transient" || request.type === "acTransfer" || request.type === "repeat");
+      if (useProbe || nativeSetupRun)
+      {
+        const snapshot = await bridge.readSnapshot().catch((reason) => { setError(String(reason)); return null; });
+        if (snapshot)
+        {
+          setDocument(snapshot);
+          if (useProbe && snapshot.nodalProbePage && snapshot.nodalProbePage === result.id)
+          {
+            probePick.current++;
+            setProbeReading(null);
+            setTool("voltageProbe");
+          }
+        }
+      }
+      setAnalysis((status) => ({
+        ...status,
+        ...(result.phasorDiagram ? { repeatSeries: null, repeatSpectrum: false, repeatNoise: false } : {}),
+        canRepeat: true, result, pages: result.id ? [...(status.pages ?? (status.result?.id ? [{ id: status.result.id, name: status.result.title, title: status.result.title, summary: status.result.summary }] : [])), { id: result.id, name: result.title, title: result.title, summary: result.summary }] : status.pages,
+      }));
+      setOutput(runText(result));
+      setOutputTab(result.phasorDiagram ? "Curves" : result.plots?.length === 0 ? "Table" : result.table.rows.length > 1 || result.plots ? "Curves" : "Output");
+      setResults(true);
+      if (result.phasorDiagram) { setResultsWindow(true); }
+      return null;
+    }
+    catch (reason)
+    {
+      const why = String(reason); if (!dialog && !steadyState) { setError(why); }
+      await refreshAnalysis().catch(() => {}); return why;
+    }
+    finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
+  }
+  async function acceptDc(settings: DcTransferSettings, tab: number)
+  {
+    const why = await runAnalysis({ type: "dcTransfer", settings });
+    if (!why) { setDcSettings(structuredClone(settings)); setDcTab(tab); setDialog(null); }
+    return why;
+  }
+  async function acceptTransient(settings: TransientSettings)
+  {
+    const why = await runAnalysis({ type: "transient", settings });
+    if (!why) { setTransientSettings(structuredClone(settings)); setDialog(null); }
+    return why;
+  }
+  async function acceptAc(settings: AcTransferSettings)
+  {
+    const why = await runAnalysis({ type: "acTransfer", settings });
+    if (!why) { setAcSettings(structuredClone(settings)); setDialog(null); }
+    return why;
+  }
+  async function acceptAcNodal(frequency: string)
+  {
+    const why = await runAnalysis({ type: "acNodal", frequency }, true);
+    if (!why) { setDialog(null); }
+    return why;
+  }
+  async function acceptTemperature(settings: TemperatureSettings)
+  {
+    const why = await runAnalysis({ type: "temperature", settings });
+    if (!why) { setTemperatureSettings(structuredClone(settings)); setDialog(null); }
+    return why;
+  }
+  async function acceptBatch(session: string, settings: BatchSettings)
+  {
+    return rulesOperation(async () =>
+    {
+      const failures = await bridge.acceptBatchSimulation(session, settings);
+      if (failures.length) { return failures; }
+      flushSync(() => setBatchSimulation(null));
+      try
+      {
+        const { status, issues } = await bridge.runBatchSimulation(session);
+        const result = status.result;
+        acceptAnalysisStatus(status);
+        if (issues.length)
+        {
+          setOutput(issues.map(({ analysis: kind, message }) => `${batchAnalyses[kind]} — ${message}`).join("\n"));
+          setOutputTab("Output"); setResults(true);
+        }
+        else if (result && result.id !== analysis.result?.id)
+        {
+          setOutput(runText(result)); setOutputTab(result.plots?.length === 0 ? "Table" : "Curves"); setResults(true);
+        }
+      }
+      catch (reason) { setError(String(reason)); }
+      return [];
+    });
+  }
+  async function showNoiseResults(session: string | null)
+  {
+    const status = await bridge.runNoiseAnalysis(session);
+    const result = status.result;
+    acceptAnalysisStatus(status);
+    if (result && result.id !== analysis.result?.id)
+    {
+      setOutput(runText(result)); setOutputTab("Curves"); setResults(true); setResultsWindow(true);
+    }
+  }
+  async function acceptNoise(session: string, settings: NoiseSettings)
+  {
+    return rulesOperation(async () =>
+    {
+      await bridge.acceptNoiseAnalysis(session, settings);
+      flushSync(() => setNoiseAnalysis(null));
+      try { await showNoiseResults(session); }
+      catch (reason) { setError(String(reason)); }
+    });
+  }
+  const help = () => { void bridge.openHelp().catch((reason) => setError(String(reason))); };
+  useEffect(() =>
+  {
+    if (!(document.documents?.some((tab) => tab.modified) ?? document.modified)) { return; }
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [document.modified, document.documents]);
+  async function perform(action: () => Promise<Snapshot | string>, destination?: "Output" | "Netlist", onSuccess?: (snapshot: Snapshot) => void)
+  {
+    if (running.current) { return; }
+    interactiveController.setPaused(true);
+    running.current = true; setBusy(true); setError("");
+    try
+    {
+      const result = await action();
+      if (typeof result === "string")
+      {
+        if (destination === "Netlist") { setNetlist(result); }
+        else { setOutput(result); }
+        setOutputTab(destination ?? "Output"); setResults(true);
+      }
+      else
+      {
+        setDocument(result);
+        if (result.documentId === document.documentId) { setNetlist(""); }
+        if (result.access === "inspect") { setTool("select"); }
+        onSuccess?.(result);
+      }
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
+  }
+  const edit = (action: Edit) => action.type === "note" && action.kind === "Text"
+    ? openText(action.at).catch((reason) => setError(String(reason)))
+    : perform(async () =>
+  {
+    if ((action.type === "copy" || action.type === "cut") && document.clipboardSource && schematic.current)
+    {
+      let artwork;
+      try { artwork = await schematic.current.copyArtwork(document.selected); }
+      catch (reason)
+      {
+        const snapshot = await bridge.editDocument(action);
+        return { ...snapshot, notices: [...snapshot.notices, `Could not copy the schematic image. ${String(reason)}`] };
+      }
+      return bridge.copySchematicArtwork(action.type === "cut", document.clipboardSource, artwork);
+    }
+    const selectionPlacement = action.type === "placeSelection" && clipboardPlacement?.type === "pasteSelection" &&
+      clipboardPlacement.owner === action.owner && clipboardPlacement.preview.id === action.id;
+    const snapshot = await bridge.editDocument(selectionPlacement && renameDuplicateWireIds != null
+      ? { ...action, renameDuplicateWireIds } : action);
+    if (action.type === "paste" && snapshot.interactiveOwner)
+    {
+      const owner = snapshot.interactiveOwner;
+      if (snapshot.pendingSelection)
+      {
+        setRenameDuplicateWireIds(null);
+        setClipboardPlacement({ type: "pasteSelection", owner, preview: snapshot.pendingSelection });
+        setTool("pasteSelection");
+        schematic.current?.focus();
+      }
+      else if (snapshot.pendingPicture)
+      {
+        setClipboardPlacement({ type: "pastePicture", owner, preview: snapshot.pendingPicture });
+        setTool("pastePicture");
+        schematic.current?.focus();
+      }
+      else if (clipboardPlacement) { setTool("select"); }
+    }
+    return snapshot;
+  }, undefined, snapshot =>
+  {
+    // Reveal the inspector together with the new sheet. A selection that
+    // persists through other edits, saves or reloads should never take focus.
+    if (snapshot.interactiveOwner && (action.type === "select" || action.type === "place" ||
+        action.type === "placeComponent" || action.type === "placeModel"))
+    {
+      const meter = selectedMeter(snapshot);
+      if (meter && (action.type !== "select" || action.id === meter.id))
+      {
+        changeLayout({ properties: true });
+        setMeterRequest(meter);
+      }
+    }
+    if (action.type === "optimizationTarget" || action.type === "controlObject" || action.type === "placePicture" || action.type === "placeSelection" ||
+        (clipboardPlacement && (action.type === "copy" || action.type === "cut"))) { setTool("select"); }
+    if (!autoRepeat && ["place", "placeModel", "placeComponent"].includes(action.type))
+    {
+      setTool("select");
+    }
+  });
+  const selectionPreview = tool === "pasteSelection" && clipboardPlacement?.type === "pasteSelection" &&
+    clipboardPlacement.owner === document.interactiveOwner ? clipboardPlacement.preview : undefined;
+  const duplicateWireIds = renameDuplicateWireIds == null ? selectionPreview?.duplicateWireIds ?? [] : [];
+  function answerWireIdQuestion(rename: boolean)
+  {
+    setRenameDuplicateWireIds(rename);
+    requestAnimationFrame(() => schematic.current?.focus());
+  }
+  useEffect(() =>
+  {
+    if (!clipboardPlacement || (tool === clipboardPlacement.type && clipboardPlacement.owner === document.interactiveOwner)) { return; }
+    setClipboardPlacement(null);
+    if (tool === clipboardPlacement.type) { setTool("select"); }
+  }, [document.interactiveOwner, clipboardPlacement, tool]);
+  useEffect(() =>
+  {
+    if (!clipboardPlacement) { return; }
+    return () =>
+    {
+      const discard = clipboardPlacement.type === "pastePicture" ? bridge.discardSchematicPicture : bridge.discardSchematicSelection;
+      void discard(clipboardPlacement.owner, clipboardPlacement.preview.id).catch((reason) => setError(String(reason)));
+    };
+  }, [clipboardPlacement]);
+  useEffect(() =>
+  {
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    void bridge.watchSchematicClipboard(() =>
+    {
+      void bridge.readSnapshot().then((snapshot) =>
+      {
+        if (active) { setDocument((current) => current.interactiveOwner === snapshot.interactiveOwner && current.canPaste !== snapshot.canPaste
+          ? { ...current, canPaste: snapshot.canPaste } : current); }
+      }).catch((reason) => { if (active) { setError(String(reason)); } });
+    }).then((stop) => { if (active) { unsubscribe = stop; } else { stop(); } })
+      .catch((reason) => { if (active) { setError(String(reason)); } });
+    return () => { active = false; unsubscribe?.(); };
+  }, []);
+  useEffect(() =>
+  {
+    let stopped = false;
+    let unsubscribe: (() => void) | undefined;
+    void bridge.watchWorkspaceChanges(() => setWorkspaceRefresh((version) => version + 1))
+      .then((stop) => { if (stopped) { stop(); } else { unsubscribe = stop; } })
+      .catch((reason) => setError(String(reason)));
+    return () => { stopped = true; unsubscribe?.(); };
+  }, []);
+  useEffect(() =>
+  {
+    if (busy || workspaceRefresh === handledWorkspaceRefresh.current) { return; }
+    handledWorkspaceRefresh.current = workspaceRefresh;
+    void perform(() => fileAction(bridge.readSnapshot));
+  }, [workspaceRefresh, busy]);
+  const available = bridge.native && !busy;
+  const editable = available && document.access === "edit";
+  const tsmEditable = editable && document.format === "tsm";
+  const nativePartIds = new Set(document.symbols.filter((symbol) => symbol.class != null).map((symbol) => symbol.id));
+  const analyzable = tsmEditable && !document.parts.some((part) => !part.hidden &&
+    (part.catalogue || part.registry || nativePartIds.has(part.id)));
+  const nativeEditable = editable && document.format === "tsc";
+  const draftNodal = tsmEditable && (document.canSolveDraftNodal ?? analyzable);
+  const canRunDc = document.parts.length > 0 && (draftNodal || nativeEditable);
+  const repeatSourceAvailable = analysis.repeatNoise ? tsmEditable :
+    !!analysis.repeatSeries?.source || analyzable || canRunDc;
+  const interactiveStatus = interactive.status?.owner === document.interactiveOwner ? interactive.status : null;
+  const nativeMeterAc = nativeEditable && interactiveStatus?.mode === "ac" &&
+    document.symbols.some((symbol) => (symbol.class === 0x209 || symbol.class === 0x263)
+      && document.parts.some((part) => part.id === symbol.id && !part.hidden));
+  const liveMeters = nativeMeterAc && interactiveStatus.running && !interactiveStatus.busy && !interactive.error &&
+    !interactive.operation ? interactiveStatus.impedances : undefined;
+  const interactiveActive = !!interactiveStatus && (interactiveStatus.running || interactiveStatus.busy || interactive.operation === "start");
+  const interactiveName = {
+    dc: "DC", ac: "AC", transient: "Transient", transientSingleShot: "Transient Single Shot", digital: "Digital",
+  }[interactiveStatus?.mode ?? "dc"];
+  const interactiveStarting = interactive.operation === "start" || (!!interactiveStatus?.busy && !interactiveStatus.running);
+  const interactiveStopping = interactive.operation === "stop";
+  const interactiveMessage = interactiveActive ? `Interactive ${interactiveName}: ${interactiveStopping ? "stopping" : interactiveStarting ? "starting" : "running"}` : null;
+  const interactiveCanStart = canStartInteractive(interactive, document.interactiveOwner,
+    available && document.parts.length > 0 && (interactiveStatus?.mode === "digital" ? tsmEditable : analyzable || nativeMeterAc));
+  const interactiveCanStop = canStopInteractive(interactive, document.interactiveOwner, available);
+  const interactiveDisabled = interactiveActive ? !interactiveCanStop : !interactiveCanStart;
+  const selected = document.parts.find((part) => document.selected.includes(part.id));
+  const selectedSymbol = document.symbols.find((symbol) => symbol.id === selected?.id);
+  const selectedAnnotation = [...document.notes, ...document.shapes].find((item) => document.selected.includes(item.id));
+  const selectedPicture = document.pictures?.find((item) => document.selected.includes(item.id));
+  const nativeGround = document.format === "tsc" && selectedSymbol?.class === 0x203;
+  const transformable = editable && !!selected && !nativeGround;
+  const choose = (next: Tool) => { setTool(next); };
+  const selectedParts = document.parts.filter((part) => document.selected.includes(part.id));
+  const propertiesEditable = editable && document.selected.length === 1 && selectedParts.length === 1 && !selectedParts[0].locked;
+  const componentOwner = document.interactiveOwner;
+  const picturePropertiesEditable = editable && document.selected.length === 1 && !!selectedPicture;
+  const selectedMarker = selectedAnnotation && "text" in selectedAnnotation && selectedAnnotation.kind !== "Text"
+    ? selectedAnnotation : undefined;
+  const markerEditable = editable && !!componentOwner && document.selected.length === 1 &&
+    !!selectedMarker && canSetMarkerLabel(selectedMarker);
+  const textPropertiesEditable = editable && !textInsertion && document.selected.length === 1 &&
+    !!selectedAnnotation && "text" in selectedAnnotation && editableAnnotationText(selectedAnnotation, document.format === "tsc");
+  function openTextProperties(id: number)
+  {
+    if (selectedMarker?.id === id)
+    {
+      if (markerEditable && componentOwner) { setMarkerDialog({ owner: componentOwner, previous: selectedMarker }); }
+      return;
+    }
+    void openText(id).catch((reason) => setError(String(reason)));
+  }
+  async function acceptMarkerLabel(label: string)
+  {
+    if (!markerDialog) { return; }
+    const snapshot = await rulesOperation(() => bridge.editDocument({ type: "markerLabel", ...markerDialog, label }));
+    setDocument(snapshot); setNetlist(""); setMarkerDialog(null);
+  }
+  async function followTextLink(id: number, destination: string)
+  {
+    const owner = document.interactiveOwner;
+    if (!owner || running.current) { return; }
+    setError("");
+    try
+    {
+      const command = await rulesOperation(() => bridge.openSchematicLink(owner, id, destination));
+      if (!command) { return; }
+      if (placementOwner.current !== owner)
+      {
+        setError("The circuit or scope changed. Select the action link again.");
+        return;
+      }
+      const menu = menus.find((entry) => entry.id === "mnAnalysis");
+      const run = menu && enabledMenuCommand(menu.items, command);
+      if (run) { run(); }
+      else { setError("This analysis is unavailable for the current circuit."); }
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  async function openPictureProperties(id: number)
+  {
+    const owner = document.interactiveOwner;
+    if (!owner || document.access !== "edit") { return; }
+    setError("");
+    try
+    {
+      const info = await bridge.readPictureProperties(owner, id);
+      if (placementOwner.current !== owner) { throw new Error("The active sheet changed. Open Picture Properties again."); }
+      setPictureProperties({ owner, id, info });
+      setTool("select");
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  async function acceptPictureProperties(properties: PictureProperties): Promise<string | null>
+  {
+    if (running.current || !pictureProperties) { return "Picture Properties is unavailable."; }
+    const { owner, id, info } = pictureProperties;
+    interactiveController.setPaused(true);
+    running.current = true; setBusy(true);
+    try
+    {
+      setDocument(await bridge.applyPictureProperties(owner, id, info.properties, properties));
+      setPictureProperties(null);
+      return null;
+    }
+    catch (reason) { return String(reason); }
+    finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
+  }
+  async function openProperties(id: number)
+  {
+    if (running.current) { return; }
+    interactiveController.setPaused(true);
+    running.current = true; setBusy(true); setError("");
+    try { setPropertiesDialog(await bridge.readComponentProperties(id)); setTool("select"); }
+    catch (reason) { setError(String(reason)); }
+    finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
+  }
+  async function acceptProperties(label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft): Promise<string | null>
+  {
+    if (running.current || !propertiesDialog) { return "Properties is not ready to apply."; }
+    interactiveController.setPaused(true);
+    running.current = true; setBusy(true);
+    try
+    {
+      setDocument(await bridge.applyComponentProperties(propertiesDialog.session, label, value, signal, startup, pulse));
+      setNetlist(""); setPropertiesDialog(null); return null;
+    }
+    catch (reason) { return String(reason); }
+    finally { running.current = false; setBusy(false); interactiveController.setPaused(false); }
+  }
+  function cancelProperties()
+  {
+    if (!propertiesDialog) { return; }
+    void bridge.cancelComponentProperties(propertiesDialog.session).catch((reason) => setError(String(reason)));
+    setPropertiesDialog(null);
+  }
+  const semiSymbolicAcAction = { disabled: !analyzable || !document.parts.length,
+    run: () => { void perform(async () => (await bridge.symbolicTransfer()).text); } };
+  const symbolicAcAction = { disabled: !analyzable || !document.parts.length,
+    run: () => { void perform(async () => (await bridge.algebraicTransfer()).text); } };
+  const dcOptimizationAction = { disabled: !analyzable || !document.parts.length,
+    run: () => { void perform(async () => (await bridge.dcOptimization()).text); } };
+  async function openAcOptimization()
+  {
+    await rulesOperation(async () =>
+    {
+      const info = await bridge.openAcOptimization();
+      if (schematic.current?.documentId !== info.documentId)
+      {
+        await bridge.cancelAcOptimization(info.session);
+        throw new Error("The active circuit changed. Reopen AC Optimization.");
+      }
+      setAcOptimization(info);
+    });
+  }
+  async function acceptAcOptimization(draft: AcOptimizationDraft): Promise<string | null>
+  {
+    if (!acOptimization) { return "Reopen AC Optimization."; }
+    try
+    {
+      await rulesOperation(async () =>
+      {
+        const report = await bridge.acOptimization(acOptimization.session, draft);
+        if (schematic.current?.documentId !== acOptimization.documentId)
+        {
+          throw new Error("The active circuit changed. Reopen AC Optimization.");
+        }
+        setOutput(report.text); setOutputTab("Output"); setResults(true);
+        setAcOptimization(null); schematic.current?.focus();
+      });
+      return null;
+    }
+    catch (reason) { return String(reason); }
+  }
+  function cancelAcOptimization()
+  {
+    if (!acOptimization) { return; }
+    void rulesOperation(() => bridge.cancelAcOptimization(acOptimization.session))
+      .catch((reason) => setError(String(reason)))
+      .finally(() => { setAcOptimization(null); schematic.current?.focus(); });
+  }
+  const acOptimizationAction = { disabled: !analyzable || !document.parts.length || acOptimization !== null,
+    run: () => { void openAcOptimization().catch((reason) => setError(String(reason))); } };
+  const analysisResultsAction = { disabled: !available, run: () => setResultsWindow(true) };
+  async function fitPaper(whole: boolean)
+  {
+    const owner = document.documentId ?? "preview";
+    await rulesOperation(async () =>
+    {
+      const page = await bridge.readPageSetup();
+      setPageInfo(page);
+      if (schematic.current?.documentId === owner)
+      {
+        if (whole) { schematic.current.wholePage(page); }
+        else { schematic.current.pageWidth(page); }
+      }
+    });
+  }
+  async function openPrintPreview(automatic = false)
+  {
+    await rulesOperation(async () =>
+    {
+      const info = await bridge.openPrintPreview();
+      if (schematic.current?.documentId !== info.document.documentId)
+      {
+        await bridge.closePrintPreview(info.session);
+        throw new Error("The active circuit changed. Open Print Preview again.");
+      }
+      setAutomaticPrint(automatic); setPrintPreview(info);
+    });
+  }
+  const installedHelpAction = { disabled: !available || !analysis.helpAvailable, run: help };
+  function languageAction(command: bridge.LanguageCommand, value: string)
+  {
+    return { checked: language === value, disabled: !available || language == null, run: () =>
+    {
+      void rulesOperation(async () => setLanguage(await bridge.selectLanguage(command))).catch((reason) => setError(String(reason)));
+    } };
+  }
+  function pcbLibraryAction(command: bridge.PcbLibraryCommand, value: string)
+  {
+    return { checked: pcbLibrary === value, disabled: !available || pcbLibrary == null, run: () =>
+    {
+      void rulesOperation(async () => setPcbLibrary(await bridge.selectPcbLibrary(command))).catch((reason) => setError(String(reason)));
+    } };
+  }
+  const steps = useDigitalSteps(document, available && !dialog && !interactiveActive,
+    (owner, changes, startPs) => rulesOperation(() => bridge.digitalSteps(owner, changes, startPs)), setError);
+  async function refreshComponentLibrary(mode?: bridge.LibraryIndexMode)
+  {
+    const result = await bridge.reloadLibrary(mode);
+    setDocument(result.document); setTool("select"); setModelName(""); setFinderInfo(null);
+    setReloadedLibrary(result.library); setLibraryMessage(result.message);
+  }
+  const reloadLibraryAction = (mode: bridge.LibraryIndexMode) => ({ disabled: !available, run: () =>
+    {
+      setError(""); setLibraryMessage(""); setIndexMode(mode);
+      void rulesOperation(() => refreshComponentLibrary(mode))
+        .catch((reason) => setError(String(reason))).finally(() => setIndexMode(undefined));
+    } });
+  const progress = indexMode === "recompile" ? "Recompiling SPICE libraries…"
+    : indexMode === "rebuild" ? "Rebuilding SPICE libraries…" : "Working…";
+  const actions: MenuActions = {
+    mnComponent: { disabled: !editable || !document.parts.length || !document.interactiveOwner, run: () =>
+    {
+      void rulesOperation(async () =>
+      {
+        const choice = currentLastComponent(await bridge.lastComponent(document.interactiveOwner!), placementOwner.current);
+        setModelName(choice.name);
+        setTool(choice.tool);
+      }).catch((reason) => setError(String(reason)));
+    } },
+    mnIntOptions: { disabled: !available || interactiveOptions !== null, run: () =>
+    {
+      void rulesOperation(async () => setInteractiveOptions((await bridge.interactiveOptionsDialog({ type: "open" })).info)).catch((reason) => setError(String(reason)));
+    } },
+    mnIntDigital: { ...interactiveModeState(interactive, document.interactiveOwner, available, "digital"), run: () =>
+    {
+      setError("");
+      void interactiveController.selectMode("digital");
+    } },
+    mnIntTransientSingleShot: { ...interactiveModeState(interactive, document.interactiveOwner, available, "transientSingleShot"), run: () =>
+    {
+      setError("");
+      void interactiveController.selectMode("transientSingleShot");
+    } },
+    mnIntTransient: { ...interactiveModeState(interactive, document.interactiveOwner, available, "transient"), run: () =>
+    {
+      setError("");
+      void interactiveController.selectMode("transient");
+    } },
+    mnIntDC: { ...interactiveModeState(interactive, document.interactiveOwner, available, "dc"), run: () =>
+    {
+      setError("");
+      void interactiveController.selectMode("dc");
+    } },
+    mnIntAC: { ...interactiveModeState(interactive, document.interactiveOwner, available, "ac"), run: () =>
+    {
+      setError("");
+      void interactiveController.selectMode("ac");
+    } },
+    mnStopInteractive: { disabled: !interactiveCanStop, run: () =>
+    {
+      setError("");
+      void interactiveController.stop();
+    } },
+    mnStartInteractive: { disabled: !interactiveCanStart, run: () =>
+    {
+      setError("");
+      void interactiveController.start();
+    } },
+    mnSetGlobalParameters: { disabled: !available || globalParameters !== null, run: () =>
+    {
+      void rulesOperation(async () => setGlobalParameters(await bridge.openGlobalParameters())).catch((reason) => setError(String(reason)));
+    } },
+    mnSpiceCommands: { disabled: !tsmEditable || !document.interactiveOwner || spiceCommands !== null,
+      reason: document.format === "tsc" ? "Native TSC SPICE command storage is not supported yet." : undefined, run: () =>
+    {
+      const owner = document.interactiveOwner;
+      if (owner)
+      {
+        void rulesOperation(async () => setSpiceCommands(await bridge.openSpiceCommands(owner, cursor)))
+          .catch((reason) => setError(String(reason)));
+      }
+    } },
+    Mode: { disabled: !available || analysisMode !== null || analysisModeEntry.current.active || analysisOptionsEntry.current.active, run: () =>
+    {
+      void openAnalysisMode("schematic").catch((reason) => setError(String(reason)));
+    } },
+    AnalOptions: { disabled: !available || analysisOptions !== null || analysisOptionsEntry.current.active || analysisModeEntry.current.active, run: () =>
+    {
+      void openAnalysisOptions("schematic").catch((reason) => setError(String(reason)));
+    } },
+    mnBatchSimulation: { disabled: !tsmEditable || batchSimulation !== null, run: () =>
+    {
+      void rulesOperation(async () => { setError(""); setBatchSimulation(await bridge.openBatchSimulation()); })
+        .catch((reason) => setError(String(reason)));
+    } },
+    Noise: { disabled: !tsmEditable || noiseAnalysis !== null, run: () =>
+    {
+      void rulesOperation(async () => { setError(""); setNoiseAnalysis(await bridge.openNoiseAnalysis()); })
+        .catch((reason) => setError(String(reason)));
+    } },
+    SteadyStateSolver: { disabled: !available || !(document.parts.length + document.wires.length + document.shapes.length + document.notes.length) || steadyState !== null, run: () =>
+    {
+      void rulesOperation(async () => setSteadyState((await bridge.steadyStateDialog({ type: "open" })).info)).catch((reason) => setError(String(reason)));
+    } },
+    mnFastAnalyticSimulation: { checked: fastAnalyticEnabled === true, disabled: !available || fastAnalyticEnabled == null, run: () =>
+    {
+      void rulesOperation(async () => setFastAnalyticEnabled(await bridge.analysisSwitch("fastAnalytic", true))).catch((reason) => setError(String(reason)));
+    } },
+    EnableHDLDebugger: { checked: hdlDebuggerEnabled === true, disabled: !available || hdlDebuggerEnabled == null, run: () =>
+    {
+      void rulesOperation(async () => setHdlDebuggerEnabled(await bridge.analysisSwitch("hdlDebugger", true))).catch((reason) => setError(String(reason)));
+    } },
+    EnableMCUCodedebugger: { checked: mcuDebuggerEnabled === true, disabled: !available || mcuDebuggerEnabled == null, run: () =>
+    {
+      void rulesOperation(async () => setMcuDebuggerEnabled(await bridge.analysisSwitch("mcuDebugger", true))).catch((reason) => setError(String(reason)));
+    } },
+    PowerDissipationCalculation: { checked: powerDissipationEnabled === true, disabled: !available || powerDissipationEnabled == null, run: () =>
+    {
+      void rulesOperation(async () => setPowerDissipationEnabled(await bridge.analysisSwitch("powerDissipation", true))).catch((reason) => setError(String(reason)));
+    } },
+    StressReportEnabled: { checked: stressEnabled === true, disabled: !available || stressEnabled == null, run: () =>
+    {
+      void rulesOperation(async () => setStressEnabled(await bridge.analysisSwitch("stress", true))).catch((reason) => setError(String(reason)));
+    } },
+    ErrorInsertion1: { checked: faultsEnabled === true, disabled: !available || faultsEnabled == null, run: () =>
+    {
+      void rulesOperation(async () => setFaultsEnabled(await bridge.analysisSwitch("faults", true))).catch((reason) => setError(String(reason)));
+    } },
+    mnComponentExplorer: { disabled: !available, run: () =>
+    {
+      if (componentExplorer) { setExplorerActivation((current) => current + 1); return; }
+      void explorerAction({ type: "open" }).then((reply) =>
+      {
+        setComponentExplorer(reply.info); setExplorerActivation((current) => current + 1);
+      }).catch((reason) => setError(String(reason)));
+    } },
+    TINAPCB1: pcbLibraryAction("TINAPCB1", "TINA"),
+    AltiumPCBProject1: pcbLibraryAction("AltiumPCBProject1", "ALTIUM"),
+    ORCADPCB1: pcbLibraryAction("ORCADPCB1", "ORCAD"),
+    PCADPCB1: pcbLibraryAction("PCADPCB1", "PCAD"),
+    PROTELPCB1: pcbLibraryAction("PROTELPCB1", "PROTEL"),
+    REDACPCB1: pcbLibraryAction("REDACPCB1", "REDAC"),
+    TANGOPCB1: pcbLibraryAction("TANGOPCB1", "TANGO"),
+    EDSPCB1: pcbLibraryAction("EDSPCB1", "EDS"),
+    SetParameters: { disabled: !available || analysisParameters != null, run: () =>
+    {
+      void rulesOperation(async () => setAnalysisParameters(await bridge.openAnalysisParameters())).catch((reason) => setError(String(reason)));
+    } },
+    mnEditorOptions: { disabled: !available || editorOptions != null, run: () =>
+    {
+      void rulesOperation(async () => setEditorOptions(await bridge.readSchematicEditorOptions())).catch((reason) => setError(String(reason)));
+    } },
+    mnReReadSymbolDatabase: { disabled: !available, run: () =>
+    {
+      void rulesOperation(async () =>
+      {
+        setDocument(await bridge.rereadSymbolDatabase());
+        setSymbolRevision((revision) => revision + 1);
+      }).catch((reason) => setError(String(reason)));
+    } },
+    mnReCompileLibrary: reloadLibraryAction("recompile"),
+    mnReBuildLibrary: reloadLibraryAction("rebuild"),
+    ExportNetlist: { disabled: !available || !document.parts.length, run: () =>
+    {
+      void rulesOperation(async () => setSpiceExport(await bridge.openSpiceExport())).catch((reason) => setError(String(reason)));
+    } },
+    About: { disabled: !available, run: () => setAboutVisible(true) },
+    mnAnalysisResults: analysisResultsAction,
+    DCOptimization: dcOptimizationAction,
+    DCOptimizationTransfer: dcOptimizationAction,
+    ACOptimizationSingle: acOptimizationAction,
+    ACOptimizationTransfer: acOptimizationAction,
+    mnSymbolicResults: { checked: equationVisible, run: () => { setEquationVisible(true); setEquationActivation((current) => current + 1); } },
+    mnSPiceEditor: { checked: !!netlistEditor, disabled: !available, run: () => { void openNetlistEditor(); } },
+    SymbolicACtrf1: symbolicAcAction,
+    SACResMnu: symbolicAcAction,
+    PolesAndZerosMnu: { disabled: !analyzable || !document.parts.length,
+      run: () => { void perform(async () => (await bridge.polesAndZeros()).text); } },
+    SemisymbolicACtrf1: semiSymbolicAcAction,
+    SSACResMnu: semiSymbolicAcAction,
+    OptimizationTarget2: { disabled: !editable, checked: tool === "optimizationTarget", run: () => choose("optimizationTarget") },
+    OptimizationTarget1: { disabled: !editable, checked: tool === "controlObject", run: () => choose("controlObject") },
+    mnExportMacro: { disabled: !editable || !document.macroDepth,
+      run: () => { void exportMacro().catch((reason) => setError(String(reason))); } },
+    mnImportBan: { disabled: !available, run: () => { void backAnnotate().catch((reason) => setError(String(reason))); } },
+    mnAutoRepeat: { checked: autoRepeat, disabled: !available, run: () => setAutoRepeat((repeat) => !repeat) },
+    mnAutoReWire: { checked: autoWire ?? true, disabled: !available || autoWire == null, run: () =>
+    {
+      void rulesOperation(async () => setAutoWire(await bridge.toggleAutoWire())).catch((reason) => setError(String(reason)));
+    } },
+    mnOpenMacro: { disabled: !editable || !selectedParts.length,
+      run: () => { void enterMacroScope().catch((reason) => setError(String(reason))); } },
+    mnCloseMacro: { hidden: !document.macroDepth, disabled: !editable || !document.macroDepth,
+      run: () => { void leaveMacroScope().catch((reason) => setError(String(reason))); } },
+    mnERC: { disabled: !available, run: () => { void recheckRules().catch((reason) => setError(String(reason))); } },
+    mnExit: { disabled: !available, run: () => { void bridge.closeApplication().catch((reason) => setError(String(reason))); } },
+    mnEditAttributes: { disabled: !propertiesEditable && !picturePropertiesEditable && !textPropertiesEditable && !markerEditable, run: () =>
+    {
+      if (picturePropertiesEditable && selectedPicture) { void openPictureProperties(selectedPicture.id); }
+      else if ((textPropertiesEditable || markerEditable) && selectedAnnotation) { openTextProperties(selectedAnnotation.id); }
+      else if (selected) { void openProperties(selected.id); }
+    } },
+    mnNew: { disabled: !available, run: () => { setTool("select"); void perform(() => fileAction(() => bridge.newDocument())); } },
+    Open: { disabled: !available, run: () => { setTool("select"); void perform(() => fileAction(bridge.openDocument)); } },
+    OpenExamples: { disabled: !available, run: () => { setTool("select"); void perform(() => fileAction(bridge.openExamples)); } },
+    ConvertersMnu: { disabled: !available || converters !== null, run: () =>
+    {
+      void rulesOperation(async () => setConverters((await bridge.converterDialog({ type: "open" })).info)).catch((reason) => setError(String(reason)));
+    } },
+    Import: { disabled: !available || tinaImport !== null },
+    ImportUserLibs: { disabled: !available || tinaImport !== null, run: () =>
+    {
+      void rulesOperation(async () =>
+      {
+        const reply = await bridge.tinaLibraryImport({ type: "open" });
+        if (reply.type === "dialog") { setTinaImport(reply.info); }
+      }).catch((reason) => setError(String(reason)));
+    } },
+    mnLTSpiceImport: { disabled: !available || ltspiceImport !== null
+      || !(document.parts.length + document.wires.length + document.shapes.length + document.notes.length), run: () =>
+    {
+      void rulesOperation(async () => setLtspiceImport((await bridge.ltspiceImport({ type: "open" })).info)).catch((reason) => setError(String(reason)));
+    } },
+    Save: { disabled: !available, run: () => { void perform(bridge.saveDocument); } },
+    SaveAs: { disabled: !available, run: () => { void perform(() => bridge.saveDocument(true)); } },
+    mnSaveAll: { disabled: !available, run: () => { void perform(() => lifecycleAction(bridge.saveAllDocuments)); } },
+    mnClose: { disabled: !available, run: () => { void perform(() => fileAction(() => lifecycleAction(bridge.closeDocument))); } },
+    mnCloseAll: { disabled: !available, run: () => { void perform(() => fileAction(() => lifecycleAction(bridge.closeAllDocuments))); } },
+    ListofMaterials1: { disabled: !available, run: () => { void openMaterials().catch((reason) => setError(String(reason))); } },
+    PrintSetup: { disabled: !available || !document.parts.length, run: () =>
+    {
+      void rulesOperation(async () => { setPageInfo(await bridge.readPageSetup()); setPageSetupVisible(true); }).catch((reason) => setError(String(reason)));
+    } },
+    mnPrintPreview: { disabled: !available || !document.parts.length, run: () => { void openPrintPreview().catch((reason) => setError(String(reason))); } },
+    Print: { disabled: !available || !document.parts.length, run: () => { void openPrintPreview(true).catch((reason) => setError(String(reason))); } },
+    FindComponent: { disabled: !available, run: () => { void openFinder().catch((reason) => setError(String(reason))); } },
+    mnUndo: { disabled: !editable || !document.canUndo, run: () => edit({ type: "undo" }) },
+    mnRedo: { disabled: !editable || !document.canRedo, run: () => edit({ type: "redo" }) },
+    Cut: { disabled: !editable || !document.selected.length, run: () => edit({ type: "cut" }) },
+    Copy: { disabled: !editable || !document.selected.length, run: () => edit({ type: "copy" }) },
+    Paste: { disabled: !editable || !document.canPaste, run: () => edit({ type: "paste" }) },
+    mnSelectAll: { disabled: !editable || !(document.parts.length + document.wires.length + document.shapes.length + document.notes.length), run: () => edit({ type: "selectAll" }) },
+    mnRotateLeft: { disabled: !transformable, run: () => edit({ type: "rotateLeft" }) },
+    mnRotateRight: { disabled: !transformable, run: () => edit({ type: "rotate" }) },
+    mnMirror: { disabled: !transformable, run: () => edit({ type: "mirror" }) },
+    mnDelete: { disabled: !editable || !document.selected.length, run: () => edit({ type: "delete" }) },
+    mnHideReconnect: document.format === "tsc"
+      ? { disabled: !editable, checked: tool === "hideReconnect", run: () => choose("hideReconnect") }
+      : { disabled: !tsmEditable || !selectedParts.length, run: () => edit({ type: "hide" }) },
+    mnLock: { disabled: !tsmEditable || !selectedParts.some((part) => !part.locked), reason: document.format === "tsc" ? "Native locking is not supported yet." : undefined, run: () => edit({ type: "lock", locked: true }) },
+    mnUnlock: { disabled: !editable || !selectedParts.some((part) => part.locked), run: () => edit({ type: "lock", locked: false }) },
+    mnClearLock: { disabled: !editable || !document.parts.some((part) => part.locked), run: () => edit({ type: "clearLocks" }) },
+    mnRenumberComps: { disabled: !editable || !document.parts.length, run: () => edit({ type: "renumber" }) },
+    ...Object.fromEntries((["mnBringToFront", "mnSendToBack", "mnBringForward", "mnSendBackward"] as const).map((command) => [command,
+      { disabled: !editable || !selectedParts.length, run: () => edit({ type: "arrange", command }) }])),
+    ...Object.fromEntries(drawingTools.map((item) =>
+    {
+      const noOutputSlot = item.id === "mnOutput" && !document.canInsertOutputMarker;
+      const unsupported = !item.native && document.format === "tsc";
+      return [item.id, { disabled: !editable || unsupported || noOutputSlot,
+        reason: noOutputSlot ? "All 100 output marker slots are in use." : unsupported ? "Native annotation editing is not supported yet." : undefined,
+        run: () => choose(item.tool) }];
+    })),
+    mnText: { disabled: !editable || textInsertion !== null,
+      run: () => { void openText(cursor).catch((reason) => setError(String(reason))); } },
+    mnComponentBar: { checked: library, run: () => changeLayout({ library: !library }) },
+    mnToolBar: { checked: showToolbar, run: () => changeLayout({ showToolbar: !showToolbar }) },
+    mnGrid: { checked: display.grid, run: () => setDisplay({ ...display, grid: !display.grid }) },
+    mnShowWireIDs: { checked: wireIds === true, disabled: !available || wireIds == null, run: () =>
+    {
+      void rulesOperation(async () => setWireIds(await bridge.toggleWireIds())).catch((reason) => setError(String(reason)));
+    } },
+    mnNormalView: { checked: pageLayout === false, disabled: !available || pageLayout == null, run: () =>
+    {
+      void rulesOperation(async () => setPageLayout(await bridge.selectNormalView())).catch((reason) => setError(String(reason)));
+    } },
+    mnNative: languageAction("mnNative", "English"),
+    "mnLanguage.zh-Hans": languageAction("mnLanguage.zh-Hans", "Chinese, Simplified"),
+    "mnLanguage.zh-Hant": languageAction("mnLanguage.zh-Hant", "Chinese, Traditional"),
+    "mnLanguage.fr": languageAction("mnLanguage.fr", "French"),
+    "mnLanguage.de": languageAction("mnLanguage.de", "German"),
+    "mnLanguage.hu": languageAction("mnLanguage.hu", "Hungarian"),
+    "mnLanguage.ja": languageAction("mnLanguage.ja", "Japanese"),
+    "mnLanguage.pt": languageAction("mnLanguage.pt", "Portuguese"),
+    "mnLanguage.ru": languageAction("mnLanguage.ru", "Russian"),
+    "mnLanguage.es": languageAction("mnLanguage.es", "Spanish"),
+    mnPageLayoutView: { checked: pageLayout === true, disabled: !available || pageLayout == null, run: () =>
+    {
+      void rulesOperation(async () => setPageLayout(await bridge.selectPageLayoutView())).catch((reason) => setError(String(reason)));
+    } },
+    mnPinMarkers: { checked: display.pins, run: () => setDisplay({ ...display, pins: !display.pins }) },
+    mnShowLabels: { checked: display.labels, run: () => setDisplay({ ...display, labels: !display.labels }) },
+    mnAppendValueToLabel: { checked: display.values, run: () => setDisplay({ ...display, values: !display.values }) },
+    ZoomIn: { run: () => schematic.current?.zoom(1.25) },
+    ZoomOut: { run: () => schematic.current?.zoom(0.8) },
+    ZoomNormal: { run: () => schematic.current?.normal() },
+    ZoomAll: { run: () => schematic.current?.fit() },
+    mnZoomWindow: { disabled: !available, checked: tool === "zoomWindow", run: () => choose("zoomWindow") },
+    PageWidth: { disabled: !available || !document.parts.length, run: () => { void fitPaper(false).catch((reason) => setError(String(reason))); } },
+    WholePage: { disabled: !available || !document.parts.length, run: () => { void fitPaper(true).catch((reason) => setError(String(reason))); } },
+    mnRedraw: { run: () => setDisplay({ ...display }) },
+    CalculateOperatingPoint: { disabled: !canRunDc, run: () => { void runAnalysis({ type: "operatingPoint" }, true); } },
+    CalculateNodalVoltages: { disabled: !canRunDc, run: () => { void openAnalysis("acNodal"); } },
+    ACVectorDiagram: { disabled: !canRunDc, run: () => { void runAnalysis({ type: "acPhasor" }); } },
+    DCTransferCharacteristic: { disabled: !draftNodal || !document.parts.length, run: () => { void openAnalysis("dc"); } },
+    TemperatureAnalysis1: { disabled: !draftNodal || !document.parts.length, run: () => { void openAnalysis("temperature"); } },
+    Transient: { disabled: !canRunDc, run: () => { void openAnalysis("transient"); } },
+    DigitalTransient: { disabled: !available || !document.parts.length || interactiveActive, run: () =>
+    {
+      void rulesOperation(async () =>
+      {
+        setError(""); setTimingEnd(await bridge.openDigitalTiming()); setDialog("timing");
+      }).catch((reason) => setError(String(reason)));
+    } },
+    mnDigitalStepbyStep: { disabled: !available || !document.parts.length || !document.interactiveOwner || interactiveActive,
+      checked: !!steps.panel, run: () => { setTool("select"); void steps.start(); } },
+    FourierSeries: { disabled: !(analyzable || nativeEditable) || !document.parts.length, run: () => openSeries() },
+    FourierSpectrum: { disabled: !(analyzable || nativeEditable) || !document.parts.length, run: () => setDialog("spectrum") },
+    ACTransferCharateristic: { disabled: !canRunDc, run: () => { void openAnalysis("ac"); } },
+    RunLastSimulation: { disabled: !available || !analysis.canRepeat || !repeatSourceAvailable, run: () =>
+    {
+      if (analysis.repeatSeries) { openSeries(analysis.repeatSeries.source ?? undefined); }
+      else if (analysis.repeatSpectrum) { setDialog("spectrum"); }
+      else if (analysis.repeatNoise)
+      {
+        void rulesOperation(async () => { setError(""); await showNoiseResults(null); }).catch((reason) => setError(String(reason)));
+      }
+      else { void runAnalysis({ type: "repeat" }); }
+    } },
+    mnTableofDCresults: { disabled: !analysis.result, run: () => { setOutputTab("Table"); setResults(true); } },
+    mnTableofACresults: { disabled: !analysis.result, run: () => { setOutputTab("Table"); setResults(true); } },
+    Contents: installedHelpAction,
+    HelpOnComponents: installedHelpAction,
+    wwwdesignsoftwarecom: { disabled: !available, run: () => { void bridge.openWebsite("designSoft").catch((reason) => setError(String(reason))); } },
+    wwwtinacom: { disabled: !available, run: () => { void bridge.openWebsite("tina").catch((reason) => setError(String(reason))); } },
+    wwwtinacloudcom: { disabled: !available, run: () => { void bridge.openWebsite("tinaCloud").catch((reason) => setError(String(reason))); } },
+    wwwedisonlabcom: { disabled: !available, run: () => { void bridge.openWebsite("edisonLab").catch((reason) => setError(String(reason))); } },
+  };
+  const menuState = { insideMacro: (document.macroDepth ?? 0) > 0, interactiveRunning: interactiveActive };
+  const menus: Menu[] = referenceMenus(actions, {
+    mnFile: [
+      { id: "draft-new-tiara-macro", label: "New TIARA macro", disabled: !available, run: () => { setTool("select"); void perform(() => fileAction(() => bridge.newDocument("macro"))); } },
+      { id: "draft-example", label: "Open voltage divider", disabled: !available, run: () => { setTool("select"); void perform(() => fileAction(() => bridge.newDocument("example"))); } },
+    ],
+    View: [
+      { label: "Analysis results", ...analysisResultsAction },
+      { id: "draft-drawing-preferences", label: "Drawing Preferences...", disabled: !available || drawingPreferences != null, run: () =>
+      {
+        void rulesOperation(async () => setDrawingPreferences(await bridge.openDrawingPreferences())).catch((reason) => setError(String(reason)));
+      } },
+      { label: library ? "Hide component library" : "Show component library", run: () => changeLayout({ library: !library }) },
+      { label: properties ? "Hide properties" : "Show properties", run: () => changeLayout({ properties: !properties }) },
+      { label: results ? "Hide results" : "Show results", run: () => changeResultsVisibility(!results) },
+      { label: theme === "dark" ? "Use light theme" : "Use dark theme", run: () => setTheme(theme === "dark" ? "light" : "dark") },
+    ],
+    mnAnalysis: [
+      { id: "draft-netlist", label: "SPICE netlist", disabled: !tsmEditable, run: () => { void perform(bridge.readNetlist, "Netlist"); } },
+    ],
+  }, menuState);
+  function changeLayout(change: Partial<WorkbenchLayout>)
+  {
+    setLayout((current) => ({ ...current, ...change }));
+  }
+  function changeResultsVisibility(visible: boolean)
+  {
+    setResults(visible);
+    changeLayout({ results: visible });
+  }
+  function resizePanel(side: PanelSide, value: number)
+  {
+    const size = boundPanelSize(side, value);
+    setLayout((current) => ({ ...current, sizes: { ...current.sizes, [side]: size } }));
+  }
+  function resize(side: PanelSide, start: { clientX: number; clientY: number; currentTarget: HTMLElement })
+  {
+    const initial = layout.sizes[side];
+    const target = start.currentTarget;
+    const move = (event: globalThis.PointerEvent) =>
+    {
+      const delta = side === "bottom" ? start.clientY - event.clientY : (event.clientX - start.clientX) * (side === "left" ? 1 : -1);
+      resizePanel(side, initial + delta);
+    };
+    const end = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); target.classList.remove("dragging"); };
+    target.classList.add("dragging");
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", end, { once: true });
+  }
+  function separator(side: PanelSide)
+  {
+    const current = layout.sizes[side];
+    const { min, max } = panelSizes[side];
+    return <div className={`resize ${side}`} role="separator" tabIndex={0} aria-label={`Resize ${side} panel`}
+      aria-orientation={side === "bottom" ? "horizontal" : "vertical"} aria-valuenow={current} aria-valuemin={min} aria-valuemax={max}
+      onPointerDown={(event) => { event.preventDefault(); resize(side, event); }} onKeyDown={(event) =>
+      {
+        const delta = ["ArrowRight", "ArrowUp"].includes(event.key) ? 10 : ["ArrowLeft", "ArrowDown"].includes(event.key) ? -10 : 0;
+        if (!delta) { return; }
+        event.preventDefault(); resizePanel(side, current + delta);
+      }} />;
+  }
+  function keyDown(event: KeyboardEvent)
+  {
+    if (window.document.querySelector("dialog[open]"))
+    {
+      if (event.key === "F5" || ((event.ctrlKey || event.metaKey) && ["n", "o", "s"].includes(event.key.toLowerCase()))) { event.preventDefault(); }
+      return;
+    }
+    if (event.key === "F5") { event.preventDefault(); if (!busy) { actions.mnRedraw.run?.(); } return; }
+    if (event.defaultPrevented || (event.target instanceof Element && event.target.matches("input, textarea, select"))) { return; }
+    const referenceCommand = referenceShortcut(event, menuState, actions);
+    if (referenceCommand)
+    {
+      event.preventDefault();
+      if (!busy && !actions[referenceCommand]?.disabled) { actions[referenceCommand]?.run?.(); }
+      return;
+    }
+    if (event.altKey) { return; }
+    if (!available) { return; }
+    const control = event.ctrlKey || event.metaKey;
+    if (control)
+    {
+      const key = event.key.toLowerCase();
+      const command = ({ n: "mnNew", o: "Open", s: event.shiftKey ? "SaveAs" : "Save", z: event.shiftKey ? "mnRedo" : "mnUndo", y: "mnRedo",
+        a: "mnSelectAll", c: "Copy", x: "Cut", v: "Paste" } as Record<string, string>)[key];
+      if (command)
+      {
+        event.preventDefault();
+        if (!actions[command].disabled) { actions[command].run?.(); }
+      }
+      return;
+    }
+    if (event.target instanceof Element && event.target.closest("[role=menubar]")) { return; }
+    if (event.key === "Escape") { setTool("select"); }
+    if (!editable) { return; }
+    const toolKey: Record<string, Tool> = { r: "R", c: "C", l: "L", d: "D", v: "V", i: "I", g: "GND", w: "wire", h: "pan", s: "select" };
+    const next = toolKey[event.key.toLowerCase()];
+    if (next)
+    {
+      const why = draftPlacementReason(next, document.format === "tsc");
+      if (why)
+      {
+        setTool("select");
+        setError(why);
+      }
+      else
+      {
+        setTool(next);
+      }
+    }
+    if (event.key === "Delete") { event.preventDefault(); edit({ type: "delete" }); }
+    if (event.key === " " && transformable) { event.preventDefault(); edit({ type: "rotate" }); }
+  }
+  useEffect(() =>
+  {
+    window.addEventListener("keydown", keyDown);
+    return () => window.removeEventListener("keydown", keyDown);
+  });
+  return <InstrumentProvider port={bridge.instrumentPort} owner={document.interactiveOwner}>
+    <div className="workbench" data-theme={theme}>
+    <header className="title-bar">
+      <span className="brand-mark">T</span><strong className="brand">TIARA</strong>
+      <MenuBar menus={menus} />
+      <span className="title-divider" /><span className="project-title">Circuit workbench</span><span className="draft-badge">DRAFT</span>
+      <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>
+    </header>
+    {!bridge.native && <div className="preview-banner">Layout preview · Start the Tauri desktop to edit, open, save, and solve circuits.</div>}
+    <div className="work-area" style={{ "--left-width": `${library ? leftWidth : 0}px`, "--right-width": `${properties ? rightWidth : 0}px`, "--bottom-height": `${results ? bottomHeight : 0}px` } as CSSProperties}>
+      <nav className="activity-rail" aria-label="Tool windows">
+        <button aria-label="Component library" title="Component library" aria-pressed={library} onClick={() => changeLayout({ library: !library })}><Icon name="library" /></button>
+        <button aria-label="Results panel" title="Results panel" aria-pressed={results} onClick={() => changeResultsVisibility(!results)}><Icon name="results" /></button>
+        <span className="rail-spacer" /><span className="rail-monogram">T</span>
+      </nav>
+      <div className="panel-grid" data-library={library} data-properties={properties} data-results={results}>
+        <ComponentBrowser editable={editable} tool={tool} onChoose={choose} visible={library} nativeDocument={document.format === "tsc"}
+          key={reloadedLibrary?.revision ?? "initial-library"} initial={reloadedLibrary ?? undefined} symbolRevision={symbolRevision}
+          onChooseModel={(id, name) => { setModelName(name); choose(`model:${id}`); }}
+          onChooseComponent={(id, name) => { setModelName(name); choose(`component:${id}`); }} />
+        {library && separator("left")}
+        <main className="editor island">
+          <div className="editor-tabs" role="tablist" aria-label="Open circuits">
+            {(document.documents ?? [{ id: document.documentId ?? "preview", name: document.name, modified: document.modified }]).map((tab) =>
+              <button key={tab.id} role="tab" aria-selected={tab.id === (document.documentId ?? "preview")}
+                className={`editor-tab${tab.id === (document.documentId ?? "preview") ? " active" : ""}`}
+                disabled={!available} onClick={() => { if (tab.id !== document.documentId) { void perform(() => fileAction(() => bridge.activateDocument(tab.id))); } }}>
+                <Icon name="circuit" /><span>{tab.name}</span>{tab.modified && <span className="dirty-dot" aria-label="Unsaved changes" />}
+              </button>)}
+            {!!document.macroDepth && <button disabled={busy} onClick={() => { void leaveMacroScope().catch((reason) => setError(String(reason))); }}>Back to parent sheet</button>}
+            {document.optimizationTarget && <span className="target-status" role="status">Target: {document.optimizationTarget.label}{document.optimizationTarget.node != null ? ` · V(${document.optimizationTarget.node})` : " · no net"}</span>}
+            {document.controlObject && <span className="control-status" role="status">Control: {document.controlObject.label}</span>}
+            <span className="tab-trail">{document.macroDepth ? `MACRO LEVEL ${document.macroDepth}` : "SCHEMATIC EDITOR"}</span></div>
+          {showToolbar && <div className="editor-toolbar" aria-label="Editor toolbar">
+            {(["select", "pan", "wire"] as const).map((item) => <button key={item} title={item === "select" ? "Select (S)" : item === "pan" ? "Pan (H)" : "Wire: click two points (W)"} aria-label={item === "select" ? "Select" : item === "pan" ? "Pan" : "Wire"} aria-pressed={tool === item} disabled={item === "wire" && !editable} onClick={() => choose(item)}><Icon name={item === "select" ? "pointer" : item} /></button>)}
+            {document.format === "tsc" && <button title="Hide/Reconnect" aria-label="Hide/Reconnect" aria-pressed={tool === "hideReconnect"}
+              disabled={!editable} onClick={() => choose("hideReconnect")}><Icon name="junction" /></button>}
+            <button title="Insert Text" aria-label="Insert Text" aria-pressed={tool === "note:Text"} disabled={!editable || textInsertion !== null}
+              onClick={() => { void openText(cursor).catch((reason) => setError(String(reason))); }}>T</button>
+            <span className="separator" />
+            <button title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!editable || !document.canUndo} onClick={() => edit({ type: "undo" })}><Icon name="undo" /></button>
+            <button title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!editable || !document.canRedo} onClick={() => edit({ type: "redo" })}><Icon name="redo" /></button>
+            <button title="Rotate (Space)" aria-label="Rotate clockwise" disabled={!transformable} onClick={() => edit({ type: "rotate" })}><Icon name="rotate" /></button>
+            <span className="toolbar-spacer" />
+            <button title="Open circuit" aria-label="Open circuit" disabled={!available} onClick={() => { setTool("select"); void perform(() => fileAction(bridge.openDocument)); }}><Icon name="open" /></button>
+            <button title="Save circuit (Ctrl+S)" aria-label="Save circuit" disabled={!available} onClick={() => { void perform(bridge.saveDocument); }}><Icon name="save" /></button>
+            <span className="separator" />
+            <button className="run-button" title="DC operating point (Ctrl+Alt+D)" disabled={!canRunDc} onClick={() => { void runAnalysis({ type: "operatingPoint" }); }}><Icon name="run" /><span>Run DC</span></button>
+            <button className="run-button" data-reference-control="ToolInteractive" aria-label="Interactive mode On/Off"
+              aria-pressed={interactiveActive} aria-busy={interactiveStarting || interactiveStopping} disabled={interactiveDisabled}
+              title={interactiveMessage ?? "Interactive mode On/Off"} onClick={() =>
+              {
+                setError("");
+                if (interactiveActive)
+                {
+                  void interactiveController.stop();
+                }
+                else
+                {
+                  void interactiveController.start();
+                }
+              }}><Icon name={interactiveActive ? "stop" : "run"} /><span>{interactiveActive ? "Stop" : "Interactive"} {interactiveName}</span></button>
+            <fieldset className="interactive-mode-selector" disabled={!available} data-reference-control="ToolInteractModeSelect" title="Select interactive mode">
+              <MenuBar label="Interactive mode selector" menus={[interactiveModeMenu(menus)]} />
+            </fieldset>
+          </div>}
+          {probePage && <NodalProbe reading={probeReading} onClose={() => { setTool("select"); schematic.current?.focus(); }} />}
+          {steps.panel}
+          {liveMeters?.length ? <LiveImpedances readings={liveMeters} /> : null}
+          <Schematic key={document.documentId ?? "preview"} document={document} logicMarkers={steps.markers} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
+            meterValues={liveMeters && new Map(liveMeters.map((reading) => [reading.id, meterValue(reading)]))}
+            pendingPicture={tool === "pastePicture" && clipboardPlacement?.type === "pastePicture" && clipboardPlacement.owner === document.interactiveOwner ? clipboardPlacement.preview : undefined}
+            pendingSelection={duplicateWireIds.length ? undefined : selectionPreview}
+            page={pageInfo}
+            autoWire={autoWire}
+            initialCamera={cameras.current.get(document.documentId ?? "preview")}
+            onCameraChange={(camera) => { cameras.current.set(document.documentId ?? "preview", camera); }}
+            onProbe={pickNodalVoltage}
+            onPictureProperties={openPictureProperties}
+            onTextProperties={openTextProperties}
+            onTextLink={followTextLink}
+            onEdit={(action) => editable || action.type === "select" || action.type === "selectMany" || action.type === "selectNet" ? edit(action) : Promise.resolve()} onCursor={setCursor} onEscape={() => setTool("select")} />
+        </main>
+        {properties && separator("right")}
+        {properties && <aside className="properties island" aria-label="Properties panel">
+          <div className="panel-heading"><strong>Properties</strong><button title="Hide properties" aria-label="Hide properties" onClick={() => changeLayout({ properties: false })}><Icon name="close" /></button></div>
+          {document.interactiveOwner && <QuickMeters key={document.interactiveOwner} sheet={document}
+            request={meterRequest} available={available} dismissOnEscape={tool === "select"} onDismiss={() => schematic.current?.focus()} />}
+          {selected ? <>
+            <div className="property-title"><SymbolPreview part={selected} native={document.format === "tsc"}
+              symbol={selectedSymbol} /><div><strong>{selected.label}</strong><small>{document.format === "tsc" ? selectedSymbol?.name ?? "Native symbol unavailable" : palette.find((item) => item.kind === selected.kind)?.name ?? selected.kind}</small></div></div>
+            <div className="section-label">COMPONENT</div>
+            <ComponentReferenceField key={JSON.stringify([componentOwner, document.documentId, document.selected.length, selected.id, selected.label])}
+              label={selected.label} disabled={!propertiesEditable || !componentOwner || nativeGround}
+              onRename={(label) =>
+              {
+                if (componentOwner) { void edit({ type: "componentReference", owner: componentOwner, id: selected.id,
+                  previous: selected.label, label }); }
+              }} />
+            <dl><dt>Pins</dt><dd>{selected.pins.length}</dd></dl>
+            <ComponentPlacementFields key={JSON.stringify([componentOwner, document.documentId, document.selected.length, selected.id, selected.at, selected.rotation])}
+              part={selected} disabled={!propertiesEditable || !componentOwner} rotationDisabled={nativeGround}
+              onApply={(at, rotation) =>
+              {
+                if (componentOwner) { void edit({ type: "componentPlacement", owner: componentOwner, id: selected.id,
+                  from: selected.at, fromRotation: selected.rotation, at, rotation }); }
+              }} />
+            {selected.kind !== "GND" && <label className="value-field">Value<input key={`${selected.id}-${selected.value}`} aria-label="Component value" defaultValue={selected.value} disabled={!editable || selected.locked} maxLength={256} onKeyDown={(event) => { if (event.key === "Enter") { event.currentTarget.blur(); } }} onBlur={(event) => { if (event.currentTarget.value !== selected.value) { edit({ type: "value", id: selected.id, value: event.currentTarget.value }); } }} /></label>}
+            <button disabled={!propertiesEditable} onClick={() => { void openProperties(selected.id); }}>Edit component properties</button>
+            {document.access === "inspect" && <p className="property-help">Read-only native inspection.</p>}
+            {nativeGround && <p className="property-help">Native Ground supports position edits only.</p>}
+          </> : selectedPicture ? <div className="annotation-properties"><strong>Picture</strong>
+            <dl><dt>Position</dt><dd>{selectedPicture.x}, {selectedPicture.y}</dd></dl>
+            <button disabled={!picturePropertiesEditable} onClick={() => { void openPictureProperties(selectedPicture.id); }}>Edit picture properties</button>
+          </div> : selectedAnnotation ? <div className="annotation-properties"><strong>{selectedAnnotation.kind}</strong>
+            <dl><dt>Position</dt><dd>{"at" in selectedAnnotation ? `${selectedAnnotation.at.x}, ${selectedAnnotation.at.y}` : `${selectedAnnotation.from.x}, ${selectedAnnotation.from.y} → ${selectedAnnotation.to.x}, ${selectedAnnotation.to.y}`}</dd></dl>
+            {"text" in selectedAnnotation && <p>{selectedAnnotation.text}</p>}
+            {textPropertiesEditable && <button onClick={() => openTextProperties(selectedAnnotation.id)}>Edit text</button>}
+            {selectedMarker && (canSetMarkerLabel(selectedMarker)
+              ? <button disabled={!markerEditable} onClick={() => openTextProperties(selectedMarker.id)}>Set Label</button>
+              : <p className="property-help">This marker has no editable label.</p>)}
+            <p className="property-help">Arrow keys move the selection one grid step.</p>
+          </div> : <div className="empty-properties"><Icon name="properties" /><strong>Select a component</strong><p>Its values and position will appear here.</p><span className="section-label">DOCUMENT</span><dl><dt>Components</dt><dd>{document.parts.length}</dd><dt>Wires</dt><dd>{document.wires.length}</dd><dt>Shapes</dt><dd>{document.shapes.length}</dd><dt>Notes</dt><dd>{document.notes.length}</dd></dl></div>}
+        </aside>}
+        {results && separator("bottom")}
+        {results && <section className="results island" aria-label="Results">
+          <div className="results-tabs" role="tablist" aria-label="Results views">
+            {["Output", "Netlist", ...(analysis.result ? ["Curves", "Table"] : [])].map((tab) => <button key={tab} role="tab" aria-selected={outputTab === tab} onClick={() => { setOutputTab(tab); if (tab === "Netlist" && tsmEditable) { void perform(bridge.readNetlist, "Netlist"); } }}>{tab === "Output" && <span className="status-dot" />}{tab}</button>)}
+            <span className="toolbar-spacer" /><span className="results-engine">{analysis.result?.engine ?? "Built-in solver"}</span><button disabled={analysisResultsAction.disabled} title="Open Analysis results" aria-label="Open Analysis results" onClick={analysisResultsAction.run}>↗</button><button title="Hide results" aria-label="Hide results" onClick={() => changeResultsVisibility(false)}><Icon name="close" /></button>
+          </div>
+          {analysis.result && (outputTab === "Curves" || outputTab === "Table") ? <RunResults key={analysis.result.id} run={analysis.result} session={presentationSession(analysis.result)} mode={outputTab} phasorTools={{ helpAvailable: analysis.helpAvailable }} />
+            : <pre role="tabpanel" aria-label={outputTab}>{outputTab === "Netlist" ? (netlist || "Run SPICE netlist from Analysis to inspect the current circuit.") : output}</pre>}
+        </section>}
+      </div>
+      <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties} onClick={() => changeLayout({ properties: !properties })}><Icon name="properties" /></button></nav>
+    </div>
+    {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
+    {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
+      onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}
+    {pictureProperties && <PicturePropertiesDialog key={`${pictureProperties.owner}:${pictureProperties.id}`} info={pictureProperties.info}
+      busy={busy} onHelp={bridge.helpPictureProperties}
+      onSubmit={acceptPictureProperties} onCancel={() => setPictureProperties(null)} />}
+    {dialog === "dc" && <DcTransferDialog settings={dcSettings} initialTab={dcTab} sources={analysis.sources} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptDc} onCancel={() => setDialog(null)} onHelp={help} />}
+    {dialog === "transient" && <TransientDialog settings={transientSettings} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptTransient} onCancel={() => setDialog(null)} onHelp={help} />}
+    {dialog === "temperature" && <TemperatureDialog settings={temperatureSettings} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptTemperature} onCancel={() => setDialog(null)} onHelp={help} />}
+    {steadyState && <SteadyStateDialog initial={steadyState} onRun={(settings) => runAnalysis({ type: "steadyState", settings })} onClose={() => { setSteadyState(null); schematic.current?.focus(); }} />}
+    {batchSimulation && <BatchSimulationDialog key={batchSimulation.session} info={batchSimulation} busy={busy}
+      onSubmit={(settings) => acceptBatch(batchSimulation.session, settings)}
+      onCancel={() =>
+      {
+        const session = batchSimulation.session;
+        setBatchSimulation(null); schematic.current?.focus();
+        void bridge.cancelBatchSimulation(session).catch((reason) => setError(String(reason)));
+      }}
+      onHelp={() => { void bridge.helpBatchSimulation().catch((reason) => setError(String(reason))); }} />}
+    {noiseAnalysis && <NoiseAnalysisDialog key={noiseAnalysis.session} info={noiseAnalysis} busy={busy}
+      onSubmit={(settings) => acceptNoise(noiseAnalysis.session, settings)}
+      onCancel={() =>
+      {
+        const session = noiseAnalysis.session;
+        setNoiseAnalysis(null); schematic.current?.focus();
+        void bridge.cancelNoiseAnalysis(session).catch((reason) => setError(String(reason)));
+      }}
+      onHelp={() => { void bridge.helpNoiseAnalysis().catch((reason) => setError(String(reason))); }} />}
+    {interactiveOptions && <InteractiveOptionsDialog key={interactiveOptions.session} initial={interactiveOptions}
+      onAction={(action) => rulesOperation(() => bridge.interactiveOptionsDialog(action))}
+      onClose={() => { setInteractiveOptions(null); schematic.current?.focus(); }} />}
+    {converters && <ConvertersDialog key={converters.context.session} initial={converters} onAction={converterAction} onClose={() => { setConverters(null); schematic.current?.focus(); }} />}
+    {ltspiceImport && <LtspiceImportDialog key={ltspiceImport.session} initial={ltspiceImport} onAction={importLtspice} onClose={() => { setLtspiceImport(null); schematic.current?.focus(); }} />}
+    {tinaImport && <TinaImportDialog key={tinaImport.session} initial={tinaImport}
+      onAction={(action) => rulesOperation(async () =>
+      {
+        const reply = await bridge.tinaLibraryImport(action);
+        if (reply.type === "copied")
+        {
+          await refreshComponentLibrary().catch((reason) => setError(String(reason)));
+        }
+        return reply;
+      })}
+      onClose={() => { setTinaImport(null); schematic.current?.focus(); }} />}
+    {dialog === "ac" && <AcTransferDialog settings={acSettings} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAc} onCancel={() => setDialog(null)} onHelp={help} />}
+    {dialog === "acNodal" && <AcNodalDialog frequency={analysis.acNodalFrequency ?? ""} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptAcNodal} onCancel={() => setDialog(null)} onHelp={help} />}
+    {dialog === "timing" && <DigitalTimingDialog initialEnd={timingEnd} helpAvailable={analysis.helpAvailable}
+      onClose={() => setDialog(null)} onResult={seriesDrawn} />}
+    {dialog === "series" && <FourierSeriesDialog source={seriesSource} helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setDialog(null)} onDraw={seriesDrawn} />}
+    {dialog === "spectrum" && <FrequencySpectrumDialog helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setDialog(null)} onResult={seriesDrawn} />}
+    {rulesVisible && rulesReport && <ElectricalRulesWindow report={rulesReport} busy={busy} helpAvailable={analysis.helpAvailable}
+      onRecheck={recheckRules} onOptions={changeRules} onSelect={selectRules} onFocusSheet={() => schematic.current?.focus()}
+      onHelp={bridge.rulesHelp} onClose={closeRules} />}
+    {netlistEditor && <NetlistEditorWindow key={netlistEditor.getSnapshot().info.session} controller={netlistEditor}
+      onOptions={() => openAnalysisOptions("netlist")}
+      onMode={() => openAnalysisMode("netlist")}
+      onPrinterSetup={bridge.netlistPrinterSetup}
+      onPrint={bridge.netlistPrint}
+      onClose={() =>
+      {
+        setNetlistEditor((current) => current === netlistEditor ? null : current); schematic.current?.focus();
+        if (netlistEditor.getSnapshot().exitRequested) { void bridge.closeApplication().catch((reason) => setError(String(reason))); }
+      }} />}
+    <EquationEditorWindow visible={equationVisible} activation={equationActivation} resultAvailable={available}
+      onOpenFile={bridge.native ? bridge.openEquationDocument : undefined}
+      onSaveFile={bridge.native ? bridge.saveEquationDocument : undefined}
+      onReadResult={bridge.currentSymbolicExpression} onFocusSheet={() => schematic.current?.focus()}
+      onClose={() => { setEquationVisible(false); schematic.current?.focus(); }} />
+    {resultsWindow && <ResultsWindow run={analysis.result} pages={resultPages} onResult={seriesDrawn} onPageAction={changeResultPage} session={analysis.result ? presentationSession(analysis.result) : emptySession.current} helpAvailable={analysis.helpAvailable} onHelp={bridge.openHelp} onClose={() => setResultsWindow(false)} />}
+    {aboutVisible && <AboutDialog onClose={() => setAboutVisible(false)} />}
+    {materialsReport && <MaterialsDialog key={materialsReport.session} initial={materialsReport} onClose={() => { setMaterialsReport(null); schematic.current?.focus(); }} />}
+    {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}
+    {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
+    {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
+    {spiceExport && <SpiceExportDialog key={spiceExport.session} initial={spiceExport} onClose={() => { setSpiceExport(null); schematic.current?.focus(); }} />}
+    {drawingPreferences && <DrawingPreferencesDialog key={drawingPreferences.session} initial={drawingPreferences} onClose={() => { setDrawingPreferences(null); schematic.current?.focus(); }} />}
+    {editorOptions && <EditorOptionsDialog initial={editorOptions} helpAvailable={analysis.helpAvailable} onClose={() => { setEditorOptions(null); schematic.current?.focus(); }} />}
+    {duplicateWireIds.length > 0 && <Dialog title="Duplicate Wire IDs" busy={false} error="" showHelp={false} helpAvailable={false}
+      onSubmit={() => answerWireIdQuestion(true)} submitLabel="Rename Duplicates"
+      onCancel={() => { setTool("select"); requestAnimationFrame(() => schematic.current?.focus()); }}
+      actions={<button type="button" onClick={() => answerWireIdQuestion(false)}>Keep IDs</button>}>
+      <p>These wire IDs already exist in the destination. Rename them in the pasted selection?</p>
+      <p style={{ overflowWrap: "anywhere", maxHeight: "10em", overflowY: "auto" }}>{duplicateWireIds.join(", ")}</p>
+    </Dialog>}
+    {analysisParameters && <AnalysisParametersDialog key={analysisParameters.session} initial={analysisParameters} onClose={(snapshot) =>
+    {
+      if (snapshot) { setDocument(snapshot); }
+      setAnalysisParameters(null);
+      schematic.current?.focus();
+    }} />}
+    {analysisMode && <AnalysisModeDialog key={analysisMode.session} initial={analysisMode}
+      onAction={(action) => rulesOperation(() => bridge.analysisModeDialog(action))} onHelp={bridge.helpAnalysisMode}
+      onClose={() => closeAnalysisMode(analysisMode.session)} />}
+    {analysisOptions && <AnalysisOptionsDialog key={analysisOptions.session} initial={analysisOptions} onAction={analysisOptionsAction}
+      onAtmelFolder={bridge.selectAtmelStudioFolder}
+      onHelp={bridge.helpAnalysisOptions} onClose={() => closeAnalysisOptions(analysisOptions.session)} />}
+    {globalParameters && <GlobalParametersDialog key={globalParameters.session} initial={globalParameters} at={cursor} onAction={globalParameterAction} onClose={() => { setGlobalParameters(null); schematic.current?.focus(); }} />}
+    {spiceCommands && <SpiceCommandEditor key={spiceCommands.session} initial={spiceCommands}
+      onAction={spiceCommandAction} onClose={() => { setSpiceCommands(null); schematic.current?.focus(); }} />}
+    {textInsertion && <TextDialog key={textInsertion.session} initial={textInsertion} onAction={textInsertionAction}
+      onPreview={bridge.previewInsertText}
+      onHelp={bridge.helpInsertText}
+      onCopy={bridge.copyInsertText}
+      onPaste={bridge.pasteInsertText}
+      onOpen={bridge.openTextEquation}
+      onSelectSaveAs={bridge.selectTextSaveAs}
+      onWriteEquation={bridge.writeTextEquation}
+      onClose={(accepted) => { setTextInsertion(null); setTool(accepted && !textInsertion.existing ? "note:Text" : "select"); schematic.current?.focus(); }} />}
+    {acOptimization && <AcOptimizationDialog key={acOptimization.session} initial={acOptimization} busy={busy} onSubmit={acceptAcOptimization} onCancel={cancelAcOptimization} />}
+    {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
+      revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.notes, document.shapes])}
+      blocked={busy || !!propertiesDialog || !!markerDialog || !!pictureProperties || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
+      onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
+      onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
+    {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
+    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
+  </div></InstrumentProvider>;
+}

@@ -1,0 +1,364 @@
+import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, Status, Target, View } from "./types";
+
+import type { LcrControl, LcrPanel } from "./lcrTypes";
+
+type KeyAction =
+  | { control: LcrControl; resolve: (value: LcrPanel) => void }
+  | { hold: boolean; resolve: () => void };
+type KeyPress = KeyAction & { key: symbol; panel: Panel; channel: number; reject: (error: unknown) => void };
+
+function signature(channels: Channel[], settings: Settings)
+{
+  return JSON.stringify([channels, settings.stepPs, settings.frames]);
+}
+
+type Panel = { rejected?: boolean; settings: Settings; publish: (view: View) => void };
+type Bound = { instance: string; channels: string };
+
+function sameMode(a: Mode | null, b: Mode): boolean
+{
+  return a?.type === b.type && (a.type !== "digital" ||
+    (b.type === "digital" && a.endSeconds === b.endSeconds && a.ideal === b.ideal));
+}
+
+function target(status: Status): Target
+{
+  if (!status.session || !status.ready) { throw new Error("Instrument session is unavailable."); }
+  return { session: status.session, revision: status.revision };
+}
+
+function ticks(status: Status, settings: Settings[]): number[]
+{
+  const step = Math.min(...settings.map(item => item.stepPs));
+  const channels = status.devices.reduce((count, item) => count + item.channels.length, 0);
+  const frames = Math.min(status.maxFrames, Math.floor(status.maxReadings / channels),
+    Math.max(...settings.map(item => item.frames)));
+  if (!Number.isSafeInteger(step) || step < 1 || !Number.isSafeInteger(frames) || frames < 1)
+  {
+    throw new Error("Choose a positive whole number of samples and picoseconds.");
+  }
+  const end = status.mode?.type === "digital" ? Math.round(status.mode.endSeconds * 1e12) : Number.MAX_SAFE_INTEGER;
+  const result: number[] = [];
+  let previous = status.lastPs;
+  while (result.length < frames && previous !== end)
+  {
+    previous = previous === null ? 0 : Math.min(end, previous + step);
+    result.push(previous);
+  }
+  return result;
+}
+
+/** One circuit clock. Serialize configuration changes, while allowing them to
+ * cancel a long read immediately. A late read cannot publish into new bindings. */
+export class InstrumentStream
+{
+  private readonly keys: KeyPress[] = [];
+  private readonly panels = new Map<symbol, Panel>();
+  private readonly bound = new Map<symbol, Bound>();
+  private readonly owner: string;
+  private readonly port: InstrumentPort;
+  private readonly released: () => void;
+  private status: Status | null = null;
+  private generation = 0;
+  private configuring = false;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(owner: string, port: InstrumentPort, released: () => void)
+  {
+    this.owner = owner;
+    this.port = port;
+    this.released = released;
+  }
+
+  set(key: symbol, settings: Settings, publish: Panel["publish"])
+  {
+    this.panels.set(key, { settings, publish });
+    publish({ state: settings.paused ? "paused" : settings.channels.length ? "connecting" : "disconnected" });
+    this.changed();
+  }
+
+  remove(key: symbol)
+  {
+    if (this.panels.delete(key)) { this.changed(); }
+  }
+
+  press(key: symbol, channel: number, control: LcrControl): Promise<LcrPanel>
+  {
+    return new Promise((resolve, reject) => this.enqueue(key, channel, { control, resolve }, reject));
+  }
+
+  hold(key: symbol, channel: number, hold: boolean): Promise<void>
+  {
+    return new Promise((resolve, reject) => this.enqueue(key, channel, { hold, resolve }, reject));
+  }
+
+  private enqueue(key: symbol, channel: number, action: KeyAction, reject: KeyPress["reject"])
+  {
+    const panel = this.panels.get(key);
+    if (!panel || !this.bound.has(key)) { reject(new Error("Meter disconnected.")); return; }
+    this.keys.push({ key, panel, channel, ...action, reject });
+    this.changed();
+  }
+
+  private async applyKey(press: KeyPress)
+  {
+    const { key, panel, channel, reject } = press;
+    const bound = this.bound.get(key);
+    try
+    {
+      if (!this.status || !bound || panel !== this.panels.get(key)) { throw new Error("Meter disconnected."); }
+      const { instance } = bound;
+      if ("hold" in press)
+      {
+        const { status } = await this.command({ type: "hold", target: target(this.status), instance, channel, hold: press.hold });
+        const held = status.devices.find(item => item.instance === instance)?.channels
+          .find(item => item.number === channel)?.held;
+        if (held !== press.hold || panel !== this.panels.get(key)) { throw new Error("Cannot change Hold on this reading."); }
+        press.resolve();
+        return;
+      }
+      const { control, resolve } = press;
+      const { status } = await this.command({ type: "lcr", target: target(this.status), instance, channel, control });
+      const snapshot = status.devices.find(item => item.instance === instance)?.channels
+        .find(item => item.number === channel)?.lcr;
+      if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Meter binding changed."); }
+      // A new native session needs the acknowledged profile. Rebinding the
+      // current session would erase its recording, Hold and calibration.
+      const channels = panel.settings.channels.map(item => item.number === channel && item.port.type === "schematicLcr"
+        ? { ...item, port: { ...item.port, profile: snapshot.profile } } : item);
+      panel.settings = { ...panel.settings, channels };
+      bound.channels = signature(channels, panel.settings);
+      resolve(snapshot);
+    }
+    catch (error) { reject(error); }
+  }
+
+  private changed()
+  {
+    this.generation++;
+    clearTimeout(this.timer);
+    if (!this.configuring) { void this.configure(); }
+  }
+
+  private async command(action: Action)
+  {
+    const reply = await this.port(action);
+    if (reply.type !== "status" || reply.status.owner !== this.owner)
+    {
+      throw new Error("The instrument owner changed.");
+    }
+    this.status = reply.status;
+    return reply;
+  }
+
+  private async start(mode: Mode)
+  {
+    const { status } = await this.command({ type: "status", owner: this.owner });
+    if (status.session)
+    {
+      this.status = null;
+      throw new Error("A different instrument session is already running on this circuit.");
+    }
+    await this.command({ type: "start", owner: this.owner, revision: status.revision, mode });
+  }
+
+  private async stop()
+  {
+    if (this.status?.session) { await this.command({ type: "stop", target: target(this.status) }); }
+    this.status = null;
+    this.bound.clear();
+  }
+
+  private async bind(key: symbol, channels: Channel[], status: Status, settings: Settings)
+  {
+    const prior = this.bound.get(key);
+    const next = signature(channels, settings);
+    if (next === prior?.channels) { return; }
+    const result = await this.command(prior
+      ? { type: "update", target: target(status), instance: prior.instance, channels }
+      : { type: "add", target: target(status), channels });
+    const instance = prior?.instance ?? result.added;
+    if (!instance) { throw new Error("Missing instrument identity."); }
+    this.bound.set(key, { instance, channels: next });
+  }
+
+  private async configure()
+  {
+    this.configuring = true;
+    let version = this.generation;
+    try
+    {
+      do
+      {
+        version = this.generation;
+        const press = this.keys.shift();
+        if (press) { await this.applyKey(press); continue; }
+        const panels = [...this.panels.entries()];
+        if (!panels.length) { await this.stop(); continue; }
+        if (this.status?.session && !panels.some(([, p]) => sameMode(this.status?.mode ?? null, p.settings.mode)))
+        {
+          await this.stop();
+        }
+        if (version !== this.generation) { continue; }
+        if (!this.status?.session) { await this.start(panels[0][1].settings.mode); }
+        if (version !== this.generation) { continue; }
+        if (!this.status) { throw new Error("Instrument setup failed."); }
+        for (const [key, prior] of this.bound)
+        {
+          const panel = this.panels.get(key);
+          if (!panel || !sameMode(this.status.mode, panel.settings.mode))
+          {
+            await this.command({ type: "remove", target: target(this.status), instance: prior.instance });
+            this.bound.delete(key);
+          }
+          if (version !== this.generation) { break; }
+        }
+        for (const [key, panel] of panels)
+        {
+          if (version !== this.generation) { break; }
+          const { settings } = panel;
+          if (!sameMode(this.status.mode, settings.mode))
+          {
+            const message = this.status.mode?.type === "impedance" && settings.mode.type === "quick"
+              ? "Close or stop the impedance and LCR panels to measure voltage or current."
+              : this.status.mode?.type === "quick" && settings.mode.type === "impedance"
+                ? "Close the voltage and current panels before an impedance test."
+                : "Unsupported instrument simulation mode.";
+            panel.publish({ state: "error", message });
+            continue;
+          }
+          const unsupported = settings.channels.some(channel => !this.status?.ports.includes(channel.port.type));
+          const channels = unsupported || settings.paused ? [] : settings.channels;
+          try
+          {
+            await this.bind(key, channels, this.status, settings);
+            panel.rejected = false;
+          }
+          catch (error)
+          {
+            // A conflicting schematic drive must not interrupt another
+            // panel that already has an accepted binding on this session.
+            if (version !== this.generation) { break; }
+            if (panels.length === 1) { throw error; }
+            const current = await this.port({ type: "status", owner: this.owner });
+            if (version !== this.generation) { break; }
+            if (current.type !== "status" || current.status.session !== this.status.session ||
+                current.status.revision !== this.status.revision) { throw error; }
+            panel.rejected = true;
+            panel.publish({ state: "error", message: error instanceof Error ? error.message : String(error) });
+            continue;
+          }
+          if (unsupported && version === this.generation)
+          {
+            panel.publish({ state: "error", message: "Unsupported instrument channel or simulation mode." });
+          }
+        }
+      } while (version !== this.generation || this.keys.length);
+      if (this.panels.size) { void this.read(version); }
+    }
+    catch (error)
+    {
+      for (const press of this.keys.splice(0)) { press.reject(error); }
+      await this.recover(version, error);
+    }
+    finally
+    {
+      this.configuring = false;
+      if (version !== this.generation) { void this.configure(); }
+      else if (!this.panels.size) { this.released(); }
+    }
+  }
+
+  private subscriptions(status: Status)
+  {
+    const active: { panel: Panel; device: Device }[] = [];
+    for (const [key, panel] of this.panels)
+    {
+      const instance = this.bound.get(key)?.instance;
+      const device = status.devices.find(item => item.instance === instance);
+      if (!panel.rejected && device?.channels.length) { active.push({ panel, device }); }
+    }
+    return active;
+  }
+
+  private async read(version: number)
+  {
+    const status = this.status;
+    if (!status || version !== this.generation) { return; }
+    const active = this.subscriptions(status);
+    if (!active.length) { return; }
+    try
+    {
+      const request = target(status);
+      const measured = status.mode?.type === "impedance" || status.mode?.type === "quick";
+      const times = measured ? null : ticks(status, active.map(({ panel }) => panel.settings));
+      if (times?.length === 0)
+      {
+        for (const { panel } of active) { panel.publish({ state: "ended" }); }
+        return;
+      }
+      const result = await this.port(times
+        ? { type: "read", target: request, ticks: times }
+        : { type: "measure", target: request });
+      if (version !== this.generation) { return; }
+      if (result.type === "status" || result.target.session !== request.session ||
+          result.target.revision !== request.revision)
+      {
+        throw new Error("Unexpected instrument session or revision.");
+      }
+      const frames: Frame[] = result.type === "frames" ? result.frames : [];
+      if (!times && result.type !== "measurements") { throw new Error("Missing instrument measurements."); }
+      if (times && (frames.length !== times.length || frames.some((frame, i) => frame.atPs !== times[i])))
+      {
+        throw new Error("Missing or out-of-order instrument samples.");
+      }
+      if (frames.length) { status.lastPs = frames[frames.length - 1].atPs; }
+      const ended = status.mode?.type === "digital" && status.lastPs === Math.round(status.mode.endSeconds * 1e12);
+      for (const { panel, device } of active)
+      {
+        const mine = (reading: { instance: string }) => reading.instance === device.instance;
+        panel.publish({
+          state: "live", device, ended,
+          frames: frames.map(frame => ({ atPs: frame.atPs, readings: frame.readings.filter(mine) })),
+          measurements: result.type === "measurements" ? result.readings.filter(mine) : [],
+        });
+      }
+      if (!ended && version === this.generation) { this.timer = setTimeout(() => void this.read(version), 100); }
+    }
+    catch (error)
+    {
+      await this.recover(version, error);
+    }
+  }
+
+  private async recover(version: number, error: unknown)
+  {
+    if (version !== this.generation || !this.panels.size) { return; }
+    // An edit can invalidate a native session without changing the document ID.
+    // Never restart on a solver error or adopt another window's live session.
+    if (this.status?.session)
+    {
+      const current = await this.port({ type: "status", owner: this.owner }).catch(() => null);
+      if (version !== this.generation) { return; }
+      if (current?.type === "status" && current.status.owner === this.owner &&
+          current.status.session === null && current.status.revision !== this.status.revision)
+      {
+        this.status = null;
+        this.bound.clear();
+        for (const { settings, publish } of this.panels.values())
+        {
+          if (!settings.paused && settings.channels.length) { publish({ state: "connecting" }); }
+        }
+        this.changed();
+        return;
+      }
+    }
+    for (const { settings, publish } of this.panels.values())
+    {
+      if (!settings.paused && settings.channels.length)
+      {
+        publish({ state: "error", message: error instanceof Error ? error.message : String(error) });
+      }
+    }
+  }
+}

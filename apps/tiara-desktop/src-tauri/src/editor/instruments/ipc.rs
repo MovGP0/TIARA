@@ -1,0 +1,451 @@
+//! Typed requests and reports for the Tauri instrument bridge.
+
+use super::{
+    ChannelId, Editor, Engine, InstrumentChannel, InstrumentId, InstrumentMode, InstrumentPort,
+    InstrumentSession, Rack, Terminal,
+};
+use crate::{ComponentLibrary, InstrumentSetup, Workspace};
+use serde::{Deserialize, Serialize};
+use tiara_circuit::schematic_document::Id;
+use tiara_simulation::instrument::{DcElement, MAX_BATCH_FRAMES, MAX_BATCH_READINGS};
+
+mod readings;
+pub use readings::{ReadJob, Reply};
+
+#[derive(Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum Action {
+    Status {
+        owner: String,
+    },
+    Start {
+        owner: String,
+        revision: String,
+        mode: InstrumentMode,
+    },
+    Add {
+        target: Target,
+        channels: Vec<Channel>,
+    },
+    Update {
+        target: Target,
+        instance: String,
+        channels: Vec<Channel>,
+    },
+    Lcr {
+        target: Target,
+        instance: String,
+        channel: u16,
+        control: tiara_instrument_lcr_meter::Control,
+    },
+    Hold {
+        target: Target,
+        instance: String,
+        channel: u16,
+        hold: bool,
+    },
+    Remove {
+        target: Target,
+        instance: String,
+    },
+    Stop {
+        target: Target,
+    },
+    Read {
+        target: Target,
+        ticks: Vec<u64>,
+    },
+    Measure {
+        target: Target,
+    },
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Target {
+    session: String,
+    revision: String,
+}
+
+impl Target {
+    fn session(&self) -> Result<InstrumentSession, String> {
+        let (circuit, serial) = self
+            .session
+            .split_once('/')
+            .ok_or("Invalid instrument session")?;
+        Ok(InstrumentSession {
+            circuit: super::CircuitId(circuit.parse().map_err(|_| "Invalid circuit")?),
+            serial: serial.parse().map_err(|_| "Invalid session")?,
+        })
+    }
+
+    fn resolve<'a>(
+        &self,
+        workspace: &'a mut Workspace,
+    ) -> Result<(&'a mut Editor, InstrumentSession), String> {
+        let session = self.session()?;
+        let editor = workspace.instrument_editor(session)?;
+        editor.rack(session)?;
+        if self.revision != editor.instrument_revision.to_string() {
+            return Err("Instrument settings changed. Refresh the session.".into());
+        }
+        Ok((editor, session))
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Channel {
+    number: u16,
+    port: Port,
+}
+
+#[derive(Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+enum Port {
+    Voltage {
+        leads: [Terminal; 2],
+    },
+    Current {
+        meter: Id,
+    },
+    SchematicVoltmeter {
+        meter: Id,
+        settings: tiara_instrument_voltmeter::Settings,
+    },
+    SchematicAmmeter {
+        meter: Id,
+        settings: tiara_instrument_ammeter::Settings,
+    },
+    SchematicLcr {
+        meter: Id,
+        profile: tiara_instrument_lcr_meter::Profile,
+    },
+    SchematicImpedance {
+        meter: Id,
+        settings: Option<tiara_instrument_impedance_meter::Settings>,
+    },
+    Logic {
+        terminal: Terminal,
+    },
+    Drive {
+        leads: [Terminal; 2],
+        element: Element,
+    },
+    Impedance {
+        leads: [Option<Terminal>; 2],
+        frequency_hz: Option<f64>,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "unit", content = "value", deny_unknown_fields)]
+enum Element {
+    V(f64),
+    A(f64),
+    Ohm(f64),
+}
+
+impl From<Channel> for InstrumentChannel {
+    fn from(channel: Channel) -> Self {
+        let port = match channel.port {
+            Port::Voltage { leads } => InstrumentPort::Voltage(leads),
+            Port::Current { meter } => InstrumentPort::SeriesMeter(meter),
+            Port::SchematicVoltmeter { meter, settings } => {
+                InstrumentPort::SchematicVoltmeter { meter, settings }
+            }
+            Port::SchematicAmmeter { meter, settings } => {
+                InstrumentPort::SchematicAmmeter { meter, settings }
+            }
+            Port::SchematicLcr { meter, profile } => {
+                InstrumentPort::SchematicLcr { meter, profile }
+            }
+            Port::SchematicImpedance { meter, settings } => {
+                InstrumentPort::SchematicImpedance { meter, settings }
+            }
+            Port::Logic { terminal } => InstrumentPort::Logic(terminal),
+            Port::Impedance {
+                leads,
+                frequency_hz,
+            } => InstrumentPort::Impedance {
+                leads,
+                frequency_hz,
+            },
+            Port::Drive { leads, element } => InstrumentPort::Drive(
+                leads,
+                match element {
+                    Element::V(value) => DcElement::Volts(value),
+                    Element::A(value) => DcElement::Amperes(value),
+                    Element::Ohm(value) => DcElement::Ohms(value),
+                },
+            ),
+        };
+        Self {
+            number: channel.number,
+            port,
+        }
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Status {
+    owner: String,
+    revision: String,
+    session: Option<String>,
+    mode: Option<InstrumentMode>,
+    ready: bool,
+    last_ps: Option<u64>,
+    devices: Vec<Instance>,
+    max_frames: usize,
+    max_readings: usize,
+    ports: &'static [&'static str],
+}
+
+#[derive(Serialize)]
+struct Instance {
+    instance: String,
+    channels: Vec<Capability>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Capability {
+    number: u16,
+    kind: &'static str,
+    units: &'static [&'static str],
+    frequency_hz: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lcr: Option<Box<tiara_instrument_lcr_meter::Panel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    held: Option<bool>,
+}
+
+impl Rack {
+    fn instances(&self) -> Vec<Instance> {
+        self.devices
+            .iter()
+            .map(|(id, device)| {
+                let mut channels = Vec::new();
+                for probe in &device.probes {
+                    let (kind, units): (_, &[_]) = match probe.port() {
+                        tiara_simulation::instrument::Port::Terminals(_) => ("voltage", &["V"]),
+                        tiara_simulation::instrument::Port::Branch(_) => ("current", &["A"]),
+                        tiara_simulation::instrument::Port::Digital(_) => ("logic", &[]),
+                    };
+                    channels.push(Capability {
+                        number: probe.channel().channel,
+                        kind,
+                        units,
+                        frequency_hz: None,
+                        lcr: None,
+                        held: None,
+                    });
+                }
+                for drive in &device.drives {
+                    channels.push(Capability {
+                        number: drive.connection.channel().channel,
+                        kind: "drive",
+                        units: &["V", "A"],
+                        frequency_hz: None,
+                        lcr: None,
+                        held: None,
+                    });
+                }
+                for test in &device.tests {
+                    channels.push(Capability {
+                        number: test.connection.channel().channel,
+                        kind: "impedance",
+                        units: &["Ohm", "S"],
+                        frequency_hz: test.frequency_hz,
+                        lcr: None,
+                        held: None,
+                    });
+                }
+                for display in &device.displays {
+                    let lcr = display.panel();
+                    channels.push(Capability {
+                        number: display.target.channel,
+                        kind: if lcr.is_some() {
+                            "schematicLcr"
+                        } else {
+                            "schematicImpedance"
+                        },
+                        units: if lcr.is_some() {
+                            &["Ohm", "H", "F", "deg"]
+                        } else {
+                            &["Ohm", "S"]
+                        },
+                        frequency_hz: display.request().frequency_hz,
+                        lcr,
+                        held: None,
+                    });
+                }
+                for meter in &device.quick {
+                    let (kind, units): (_, &[_]) = match meter {
+                        super::quick::Meter::Voltage(_) => ("schematicVoltmeter", &["V"]),
+                        super::quick::Meter::Current(_) => ("schematicAmmeter", &["A"]),
+                    };
+                    channels.push(Capability {
+                        number: meter.target().channel,
+                        kind,
+                        units,
+                        frequency_hz: None,
+                        lcr: None,
+                        held: Some(meter.held()),
+                    });
+                }
+                channels.sort_by_key(|channel| channel.number);
+                Instance {
+                    instance: id.instance.to_string(),
+                    channels,
+                }
+            })
+            .collect()
+    }
+}
+
+impl Editor {
+    pub(crate) fn instrument_report(&mut self, added: Option<InstrumentId>) -> Reply {
+        self.reconcile_instruments();
+        let rack = self.instruments.as_deref();
+        let mode = rack.map(|r| r.mode);
+        let last_ps = rack.and_then(|r| match &r.engine {
+            Some(Engine::Samples(clock) | Engine::Quick(clock, _)) => {
+                clock.last().map(super::Frame::at_ps)
+            }
+            _ => None,
+        });
+        let status = Status {
+            owner: self.interactive_owner(),
+            revision: self.instrument_revision.to_string(),
+            session: rack.map(|r| format!("{}/{}", r.session.circuit.0, r.session.serial)),
+            mode,
+            ready: rack.is_some_and(|r| r.engine.is_some()),
+            last_ps,
+            devices: rack.map(Rack::instances).unwrap_or_default(),
+            max_frames: MAX_BATCH_FRAMES,
+            max_readings: MAX_BATCH_READINGS,
+            ports: match mode {
+                Some(InstrumentMode::Quick) => &["schematicVoltmeter", "schematicAmmeter"],
+                Some(InstrumentMode::Digital { .. }) => &["logic"],
+                Some(InstrumentMode::Impedance) => {
+                    &["impedance", "schematicImpedance", "schematicLcr"]
+                }
+                Some(InstrumentMode::Dc | InstrumentMode::Transient) => {
+                    &["voltage", "current", "drive"]
+                }
+                None => &[],
+            },
+        };
+        Reply::Status {
+            status,
+            added: added.map(|id| id.instance.to_string()),
+        }
+    }
+
+    pub(crate) fn start_instrument_command(
+        &mut self,
+        owner: &str,
+        revision: &str,
+        mode: InstrumentMode,
+        library: &ComponentLibrary,
+    ) -> Result<InstrumentSetup, String> {
+        self.reconcile_instruments();
+        if self.interactive_owner() != owner || self.instrument_revision.to_string() != revision {
+            return Err("The instrument owner or revision changed".into());
+        }
+        if self.instruments.is_some() {
+            return Err("Stop the existing instrument session before changing modes".into());
+        }
+        self.prepare_instruments(mode, library)
+    }
+}
+
+fn instance(session: InstrumentSession, value: &str) -> Result<InstrumentId, String> {
+    Ok(InstrumentId {
+        circuit: session.circuit,
+        instance: value.parse().map_err(|_| "Invalid instrument instance")?,
+    })
+}
+
+impl Action {
+    pub(crate) fn apply(self, workspace: &mut Workspace) -> Result<Reply, String> {
+        let (editor, added) = match self {
+            Self::Status { owner } => {
+                let editor = workspace.active_mut();
+                if editor.interactive_owner() != owner {
+                    return Err("The active circuit or scope changed".into());
+                }
+                (editor, None)
+            }
+            Self::Add { target, channels } => {
+                let (editor, session) = target.resolve(workspace)?;
+                let channels: Vec<_> = channels.into_iter().map(InstrumentChannel::from).collect();
+                let id = editor.add_instrument(session, &channels)?;
+                (editor, Some(id))
+            }
+            Self::Update {
+                target,
+                instance: id,
+                channels,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                let channels: Vec<_> = channels.into_iter().map(InstrumentChannel::from).collect();
+                editor.update_instrument(session, instance(session, &id)?, &channels)?;
+                (editor, None)
+            }
+            Self::Lcr {
+                target,
+                instance: id,
+                channel,
+                control,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.control_lcr(session, instance(session, &id)?, channel, control)?;
+                (editor, None)
+            }
+            Self::Hold {
+                target,
+                instance: id,
+                channel,
+                hold,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                let target = ChannelId {
+                    instrument: instance(session, &id)?,
+                    channel,
+                };
+                editor.hold_meter(session, target, hold)?;
+                (editor, None)
+            }
+            Self::Remove {
+                target,
+                instance: id,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.remove_instrument(session, instance(session, &id)?)?;
+                (editor, None)
+            }
+            Self::Stop { target } => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.stop_instruments(session)?;
+                (editor, None)
+            }
+            Self::Start { .. } | Self::Read { .. } | Self::Measure { .. } => {
+                return Err("Instrument calculation requires a worker".into());
+            }
+        };
+        Ok(editor.instrument_report(added))
+    }
+}

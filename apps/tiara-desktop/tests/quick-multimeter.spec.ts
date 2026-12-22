@@ -1,0 +1,278 @@
+import { expect, test, type Page } from "@playwright/test";
+import { emptySnapshot } from "../src/types";
+import { emptyAnalysis } from "../src/analysis";
+import type { Action, MeterReading, Port, QuickMeter } from "../src/instruments/types";
+import type { PreferenceAction, PreferenceRecord } from "../src/instruments/preferenceTypes";
+import { mockTauri } from "./fixtures/tauri";
+
+type Binding = Extract<Port, { type: "schematicVoltmeter" | "schematicAmmeter" }>;
+type Device = QuickMeter["device"];
+
+// Supply native replies, including the held sample. The IPC
+// tests exercise the solver and device models independently of the browser.
+async function open(page: Page, disconnected = false)
+{
+  const readings = new Map<number, MeterReading>([
+    [1, { type: "value", volts: -0.375 }],
+    [2, { type: "value", amperes: -0.25 }],
+    [3, { type: "value", amperes: 8 }],
+  ]);
+  const profiles = new Map<string, PreferenceRecord<Device>>();
+  const devices = new Map<string, { port: Binding; held?: MeterReading }>();
+  const calls: Action[] = [];
+  let revision = 0;
+  let session: string | null = null;
+  let next = 0;
+  let failure = "";
+  let delay = false;
+  let release: (() => void) | undefined;
+  function invalidate()
+  {
+    session = null;
+    revision++;
+    devices.clear();
+  }
+  await page.exposeFunction("settingsPort", (action: PreferenceAction<Device>) =>
+  {
+    const { slot, device } = action.key;
+    const key = device + "/" + slot;
+    const record = profiles.get(key) ?? { version: 1, revision: 0, slot,
+      profile: { device, settings: { mode: "dc" } } };
+    if (action.type === "save")
+    {
+      if (action.revision !== record.revision) { throw new Error("Old preferences"); }
+      profiles.set(key, { ...record, revision: record.revision + 1, profile: action.profile });
+    }
+    return profiles.get(key) ?? record;
+  });
+  await page.exposeFunction("instrumentsPort", async (action: Action) =>
+  {
+    calls.push(action);
+    if ("target" in action && (action.target.session !== session || action.target.revision !== String(revision)))
+    {
+      throw new Error("Stale session");
+    }
+    let added: string | null = null;
+    switch (action.type)
+    {
+      case "status": break;
+      case "start":
+        if (action.owner !== "Source:[]" || action.mode.type !== "quick") { throw new Error("Unexpected session"); }
+        session = "Source/" + ++next;
+        break;
+      case "stop": invalidate(); break;
+      case "add": case "update":
+      {
+        const port = action.channels[0]?.port;
+        if (port?.type !== "schematicVoltmeter" && port?.type !== "schematicAmmeter") { throw new Error("Wrong channel"); }
+        const instance = action.type === "add" ? (added = String(++next)) : action.instance;
+        devices.set(instance, { port });
+        break;
+      }
+      case "remove": devices.delete(action.instance); break;
+      case "hold":
+      {
+        const device = devices.get(action.instance);
+        if (!device || action.channel !== 0) { throw new Error("Unknown meter"); }
+        device.held = action.hold ? readings.get(device.port.meter) : undefined;
+        break;
+      }
+      case "measure":
+      {
+        if (failure) { throw new Error(failure); }
+        const samples = [...devices].flatMap(([instance, { port, held }]) =>
+        {
+          const reading = held ?? readings.get(port.meter);
+          return reading ? [{ instance, channel: 0, type: port.type === "schematicVoltmeter" ? "voltmeter" : "ammeter",
+            held: !!held, reading }] : [];
+        });
+        if (delay)
+        {
+          delay = false;
+          await new Promise<void>(resolve => { release = resolve; });
+        }
+        return { type: "measurements", target: action.target, readings: samples };
+      }
+      default: throw new Error("Unexpected action " + action.type);
+    }
+    if (action.type !== "status") { revision++; }
+    return { type: "status", added, status: { owner: "Source:[]", revision: String(revision), session,
+      ready: !!session, mode: session ? { type: "quick" } : null,
+      ports: ["schematicVoltmeter", "schematicAmmeter"], devices: [...devices].map(([instance, { port, held }]) =>
+        ({ instance, channels: [{ number: 0, kind: port.type, held: !!held }] })) } };
+  });
+  await mockTauri(page, ({ empty, analysis, disconnected }) =>
+  {
+    const parts = [1, 2, 3].map(id => ({
+      id, hidden: false, locked: false, mirrored: false, rotation: "None", kind: id === 1 ? "Voltmeter" : "Ammeter",
+      label: id === 1 ? "VM1" : "AM" + id, value: "", at: { x: 8 + (id - 1) * 16, y: 12 }, pins: [],
+    }));
+    const quickMeters = parts.map(({ id, label }) => ({ id, device: id === 1 ? "voltmeter" : "ammeter",
+      positive: "OUT" + id, reference: disconnected ? null : "REF", branch: id === 1 ? null : label,
+      error: disconnected ? (id === 1 ? "Open probe" : "Connect in series") : null }));
+    parts.push({ ...parts[0], id: 4, kind: "ImpedanceMeter", label: "ZM4", at: { x: 8, y: 25 } });
+    const impedanceMeters = [{ id: 4, supportsDc: false, connected: true, settings: { mode: "impedance", frequencyHz: 1000 } }];
+    const documents = ["Source", "Other"].map(name => ({ name, id: name, modified: false }));
+    const sheet = { ...empty, documentId: "Source", interactiveOwner: "Source:[]", parts, selected: [1],
+      quickMeters, impedanceMeters, documents };
+    const ports = window as unknown as { settingsPort: (a: unknown) => unknown; instrumentsPort: (a: unknown) => unknown };
+    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      switch (command)
+      {
+        case "instrument_preferences":
+          if ((args.action as PreferenceAction<"impedance">).key.device === "impedance")
+          {
+            return { version: 1, revision: 0, slot: 1, profile: { device: "impedance", settings: impedanceMeters[0].settings } };
+          }
+          return ports.settingsPort(args.action);
+        case "instrument_action": return ports.instrumentsPort(args.action);
+        case "analysis_status": return analysis;
+        case "library_snapshot": return { installed: true, totalModels: 0, categories: [], groups: [] };
+        case "interactive_status": return { owner: sheet.interactiveOwner, epoch: "1", mode: "dc", running: false, busy: false, analysis };
+        case "edit": sheet.selected = [(args.edit as { id: number }).id]; break;
+        case "activate_document": sheet.documentId = String(args.id); sheet.interactiveOwner = args.id + ":[]"; break;
+      }
+      return structuredClone(sheet);
+    } } });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis, disconnected });
+  await page.goto("/");
+  const launch = page.getByRole("button", { name: "Open voltmeter" });
+  await launch.press("Enter");
+  return {
+    calls, devices, readings, profiles, invalidate, launch,
+    volts: page.getByRole("region", { name: "Voltmeter VM1" }),
+    amps: page.getByRole("region", { name: "Ammeter AM2" }),
+    other: page.getByRole("region", { name: "Ammeter AM3" }),
+    select: (id: number) => page.locator('[data-part-id="' + id + '"] .part-label').click(),
+    fail: (message: string) => { failure = message; },
+    waitForRead: async () => { delay = true; await expect.poll(() => !!release).toBe(true); },
+    release: () => release?.(),
+  };
+}
+
+test("keyboard controls show polarity and restore the mode without Hold", async ({ page }, info) =>
+{
+  const { volts, readings, devices, launch } = await open(page);
+  const button = (name: string) => volts.getByRole("button", { name, exact: true });
+  const output = volts.locator("output");
+  await expect(output).toHaveText("-375 mV");
+  await expect(volts.locator(".vi-screen")).not.toContainText("Auto");
+  await expect(volts).toContainText("V+ OUT1");
+  await expect(volts).toContainText("COM REF");
+  await button("AC").press("Space");
+  await expect(volts).toContainText("AC RMS");
+  await expect(volts.getByLabel("Range")).toHaveCount(0);
+  await expect.poll(() => [...devices.values()][0]?.port.settings).toEqual({ mode: "acRms" });
+  readings.set(1, { type: "value", volts: 1.25 });
+  await expect(output).toHaveText("1.25 V");
+  await expect(volts.locator(".vi-screen")).not.toContainText("Fixed");
+  await button("Hold").press("Enter");
+  await expect(volts).toContainText("held");
+  await volts.screenshot({ path: info.outputPath("voltmeter.png") });
+  readings.set(1, { type: "value", volts: 0 });
+  await button("Close meter VM1").press("Space");
+  await launch.press("Enter");
+  await expect(output).toHaveText("0 V");
+  await expect(volts).toContainText("live");
+  await expect(volts).toContainText("AC RMS");
+  await button("Hold").press("Space");
+  await expect(volts).toContainText("held");
+  readings.set(1, { type: "value", volts: 0.1 });
+  await button("Hold").press("Enter");
+  await expect(output).toHaveText("100 mV");
+});
+
+test("quick selection keeps two branches and a voltage probe independent across edits", async ({ page }, info) =>
+{
+  const { volts, amps, other, select, readings, calls, profiles, invalidate, waitForRead, release } = await open(page);
+  await expect(volts.locator("output")).toHaveText("-375 mV");
+  await waitForRead();
+  await select(2);
+  await select(3);
+  release();
+  await expect(amps.locator("output")).toHaveText("-250 mA");
+  await expect(amps).toContainText("Branch AM2 · A → COM");
+  await expect(other.locator("output")).toHaveText("8 A");
+  await amps.getByRole("button", { name: "Hold" }).press("Space");
+  await expect(amps).toContainText("held");
+  await other.getByRole("button", { name: "AC", exact: true }).press("Enter");
+  await expect.poll(() => profiles.get("ammeter/2")?.profile.settings).toEqual({ mode: "acRms" });
+  await expect(amps.getByLabel("Range")).toHaveCount(0);
+  await expect(volts.getByLabel("Range")).toHaveCount(0);
+  readings.set(2, { type: "value", amperes: 0 });
+  readings.set(3, { type: "value", amperes: 7.5 });
+  await expect(other.locator("output")).toHaveText("7.5 A");
+  await expect(amps.locator("output")).toHaveText("-250 mA");
+  await amps.screenshot({ path: info.outputPath("ammeter.png") });
+  for (const panel of [volts, amps, other])
+  {
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  expect(calls.filter(action => action.type === "start")).toHaveLength(1);
+  invalidate();
+  await expect(amps.locator("output")).toHaveText("0 A");
+  await expect(amps).toContainText("live");
+  await expect(other).toContainText("AC RMS");
+  expect(calls.filter(action => action.type === "start")).toHaveLength(2);
+  await page.getByRole("tab", { name: "Other" }).click();
+  for (const panel of [volts, amps, other]) { await expect(panel).toHaveCount(0); }
+  await expect.poll(() => calls.at(-1)?.type).toBe("stop");
+});
+
+test("invalid connections never start acquisition", async ({ page }) =>
+{
+  const { volts, amps, select, calls } = await open(page, true);
+  await expect(volts).toContainText("disconnected");
+  await expect(volts).toContainText("Open probe");
+  await select(2);
+  await expect(amps).toContainText("Connect in series");
+  await expect(amps.locator("output")).toHaveCount(0);
+  expect(calls).toHaveLength(0);
+});
+
+test("a conflicting impedance test leaves the voltage probe connected", async ({ page }) =>
+{
+  const { volts, select, calls, readings } = await open(page);
+  await expect(volts.locator("output")).toHaveText("-375 mV");
+  await select(4);
+  await expect(page.getByRole("region", { name: "Impedance meter ZM4" })).toContainText("Close the voltage");
+  readings.set(1, { type: "value", volts: 1 });
+  await expect(volts.locator("output")).toHaveText("1 V");
+  expect(calls.filter(action => action.type === "add")).toHaveLength(1);
+});
+
+test("missing readings and solver errors clear the value until a successful retry", async ({ page }) =>
+{
+  const { volts, readings, fail } = await open(page);
+  await expect(volts.locator("output")).toHaveText("-375 mV");
+  readings.delete(1);
+  await expect(volts).toContainText("Missing voltmeter reading");
+  fail("The circuit is singular");
+  await expect(volts).toContainText("singular");
+  await expect(volts.locator("output")).toHaveCount(0);
+  fail("");
+  readings.set(1, { type: "value", volts: 6 });
+  await volts.getByRole("button", { name: "Retry" }).click();
+  await expect(volts.locator("output")).toHaveText("6 V");
+});
+
+test("automatic voltage and current scale with the signed sample and retain the held prefix", async ({ page }) =>
+{
+  const { volts, amps, readings, select } = await open(page);
+  await select(2);
+  readings.set(1, { type: "value", volts: -0.0000023 });
+  readings.set(2, { type: "value", amperes: -9.5e-9 });
+  await expect(volts.locator("output")).toHaveText("-2.3 µV");
+  await expect(amps.locator("output")).toHaveText("-9.5 nA");
+  await expect(amps.locator(".vi-screen")).not.toContainText("6 A");
+  const hold = amps.getByRole("button", { name: "Hold" });
+  await hold.click();
+  await expect(amps).toContainText("held");
+  readings.set(1, { type: "value", volts: 999.9999 });
+  readings.set(2, { type: "value", amperes: 1200 });
+  await expect(volts.locator("output")).toHaveText("1 kV");
+  await expect(amps.locator("output")).toHaveText("-9.5 nA");
+  await hold.click();
+  await expect(amps.locator("output")).toHaveText("1.2 kA");
+});

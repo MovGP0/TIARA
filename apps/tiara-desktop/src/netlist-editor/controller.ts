@@ -1,0 +1,399 @@
+import { hasNetlistModal, netlistModal } from "./modal.ts";
+import type { NetlistModalKind, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
+import type { NetlistEditorAction, NetlistEditorCommand, NetlistEditorInfo, NetlistFindOptions, NetlistReplaceOptions, NetlistSelection, NetlistSelectionSource } from "./types.ts";
+
+type Port = (action: NetlistEditorAction) => Promise<NetlistEditorInfo | null>;
+export const NETLIST_CLIPBOARD_IDLE_MS = 250;
+interface State { info: NetlistEditorInfo; body: string; pendingEdits: number; busy: boolean; closed: boolean; exitRequested: boolean; error: string; restoredSelection: NetlistSelection | null; selected: NetlistSelectionSource | null; searchDraft: NetlistFindOptions; replaceDraft: NetlistReplaceOptions }
+
+/** Serialize edits and commands; an older acknowledgement must not replace newer typing. */
+export class NetlistEditorController
+{
+  private port: Port;
+  private state: State;
+  private listeners = new Set<() => void>();
+  private tail: Promise<void> = Promise.resolve();
+  private sequence = 0;
+  private clipboardProbe = false;
+  private modalRunning = false;
+
+  constructor(info: NetlistEditorInfo, port: Port)
+  {
+    this.port = port;
+    this.state = { info, body: info.text, pendingEdits: 0, busy: false, closed: false, exitRequested: false, error: "", restoredSelection: null, selected: null, searchDraft: { ...info.search.options }, replaceDraft: { ...info.search.replaceOptions } };
+  }
+  getSnapshot = (): State => this.state;
+  subscribe = (listener: () => void): (() => void) =>
+  {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  };
+  select(selection: NetlistSelection)
+  {
+    if (this.state.busy || this.state.closed || this.state.info.pendingAction || this.state.info.openReady || this.modalPending) { return; }
+    this.publish({ selected: { text: this.state.body, generation: this.state.info.generation, selection: { ...selection } } });
+  }
+  get canCut(): boolean
+  {
+    return !this.state.info.readOnly && this.canCopy;
+  }
+  get canDelete(): boolean { return this.canCut; }
+  get canClose(): boolean
+  {
+    return this.canSelectAll;
+  }
+  close()
+  {
+    if (this.canClose)
+    {
+      this.command({ type: "requestClose" });
+    }
+  }
+  get canSelectAll(): boolean
+  {
+    return !this.state.busy && !this.state.closed && !this.state.info.pendingAction && !this.state.info.openReady && !this.modalPending;
+  }
+  selectAll()
+  {
+    if (this.canSelectAll) { this.command({ type: "selectAll", text: this.state.body, generation: this.state.info.generation }); }
+  }
+  get canHelp(): boolean { return this.canSelectAll && this.state.info.helpAvailable === true; }
+  toggleWarnings()
+  {
+    if (this.canSelectAll)
+    {
+      this.command({ type: "toggleWarnings" });
+    }
+  }
+  help() { if (this.canHelp) { this.command({ type: "help" }); } }
+  openOptions(open: () => Promise<void>)
+  {
+    this.openModal("options", open);
+  }
+  openMode(open: () => Promise<void>)
+  {
+    this.openModal("mode", open);
+  }
+  get canPrinterSetup(): boolean
+  {
+    return this.canSelectAll && this.state.info.printerSetupAvailable === true;
+  }
+  openPrinterSetup(open: (request: NetlistPrinterSetupRequest) => Promise<void>)
+  {
+    if (!this.canPrinterSetup)
+    {
+      return;
+    }
+    this.openModal("printerSetup", (info) =>
+    {
+      const modal = netlistModal(info, "printerSetup")!;
+      return open({ session: info.session, revision: info.revision, generation: modal.generation, request: modal.request });
+    });
+  }
+  private get modalPending(): boolean
+  {
+    return hasNetlistModal(this.state.info);
+  }
+  get canPrint(): boolean
+  {
+    return this.canSelectAll && this.state.info.printAvailable === true;
+  }
+  openPrint(open: (request: NetlistPrintRequest) => Promise<void>)
+  {
+    if (!this.canPrint)
+    {
+      return;
+    }
+    this.openModal("print", (info) =>
+    {
+      const modal = netlistModal(info, "print")!;
+      return open({ session: info.session, revision: info.revision, generation: modal.generation, request: modal.request });
+    });
+  }
+  private openModal(kind: NetlistModalKind, open: (info: NetlistEditorInfo) => Promise<void>)
+  {
+    if (!this.canSelectAll)
+    {
+      return;
+    }
+    this.runModal(async () =>
+    {
+      const info = this.state.info;
+      if (this.state.body !== info.text)
+      {
+        throw new Error("Some netlist edits could not be applied. Keep the editor open and retry.");
+      }
+      const reply = await this.port({ type: "change", session: info.session, revision: info.revision,
+        command: { type: ({ options: "beginOptions", mode: "beginMode", printerSetup: "beginPrinterSetup", print: "beginPrint" } as const)[kind] } });
+      const request = reply && netlistModal(reply, kind);
+      if (!reply || !request || request.generation !== info.generation || reply.session !== info.session
+        || reply.generation !== info.generation || reply.text !== this.state.body || reply.revision <= info.revision)
+      {
+        throw new Error("The Netlist Editor dialog reservation did not open for the current source.");
+      }
+      this.publish({ info: reply });
+      try
+      {
+        await open(reply);
+      }
+      finally
+      {
+        await this.releaseModal(kind);
+      }
+    });
+  }
+  finishOptions()
+  {
+    if (netlistModal(this.state.info, "options"))
+    {
+      this.finishModal();
+    }
+  }
+  finishModal()
+  {
+    const request = netlistModal(this.state.info);
+    if (!this.state.busy && !this.state.closed && request)
+    {
+      this.runModal(() => this.releaseModal(request.kind));
+    }
+  }
+  private async releaseModal(kind: NetlistModalKind)
+  {
+    const info = this.state.info;
+    const request = netlistModal(info, kind);
+    if (!request)
+    {
+      throw new Error("The Netlist Editor dialog request is closed.");
+    }
+    const action: NetlistEditorAction = kind === "options"
+      ? { type: "finishOptions", session: info.session, revision: info.revision, request: request.request }
+      : { type: "finishModal", session: info.session, revision: info.revision, kind, generation: request.generation, request: request.request };
+    const reply = await this.port(action);
+    if (!reply || hasNetlistModal(reply) || reply.session !== info.session || reply.generation !== info.generation
+      || reply.text !== this.state.body || reply.revision <= info.revision)
+    {
+      throw new Error("The Netlist Editor dialog completion is no longer current.");
+    }
+    this.publish({ info: reply });
+  }
+  private runModal(operation: () => Promise<void>)
+  {
+    this.modalRunning = true;
+    this.publish({ busy: true, error: "", restoredSelection: null });
+    this.tail = this.tail.then(operation).catch((reason) => this.publish({ error: String(reason), exitRequested: false }))
+      .finally(() =>
+      {
+        this.modalRunning = false;
+        this.publish({ busy: false, restoredSelection: this.state.selected?.selection ?? null });
+        this.continueExit();
+      });
+  }
+  changeFindOptions(options: Partial<NetlistFindOptions>)
+  {
+    if (this.canSelectAll) { this.publish({ searchDraft: { ...this.state.searchDraft, ...options } }); }
+  }
+  changeReplaceOptions(options: Partial<NetlistReplaceOptions>)
+  {
+    if (this.canSelectAll) { this.publish({ replaceDraft: { ...this.state.replaceDraft, ...options } }); }
+  }
+  get canReplace(): boolean { return this.canSelectAll && !this.state.info.readOnly && this.state.info.search.replaceOpen; }
+  replace(mode: "one" | "all")
+  {
+    if (!this.canReplace) { return; }
+    const source = this.sourceAtCaret("replacing");
+    if (source) { this.command({ type: "replace", source, options: { ...this.state.replaceDraft }, mode }); }
+  }
+  get canSearchAgain(): boolean { return this.canSelectAll && this.state.info.search.againEnabled; }
+  searchAgain()
+  {
+    if (!this.canSearchAgain) { return; }
+    const source = this.sourceAtCaret("searching");
+    if (source) { this.command({ type: "searchAgain", source }); }
+  }
+  find()
+  {
+    if (!this.canSelectAll || (!this.state.info.search.open && !this.state.info.search.replaceOpen)) { return; }
+    const source = this.sourceAtCaret("searching");
+    if (!source) { return; }
+    this.command(this.state.info.search.replaceOpen ? { type: "findReplacement", source, options: { ...this.state.replaceDraft } }
+      : { type: "find", source, options: { ...this.state.searchDraft } });
+  }
+  private sourceAtCaret(action: "pasting" | "searching" | "replacing"): NetlistSelectionSource | null
+  {
+    if (this.state.selected) { return this.state.selected; }
+    if (this.state.pendingEdits > 0 || this.state.body !== this.state.info.text)
+    {
+      this.publish({ error: `Set the netlist caret before ${action}.` }); return null;
+    }
+    return { text: this.state.body, generation: this.state.info.generation, selection: { ...this.state.info.selection } };
+  }
+  get canCopy(): boolean
+  {
+    const { selected, info, body, busy, closed } = this.state;
+    return !busy && !closed && !info.pendingAction && !info.openReady && !hasNetlistModal(info) && selected !== null
+      && selected.text === body && selected.generation === info.generation && selected.selection.start < selected.selection.end;
+  }
+  private get editable(): boolean
+  {
+    return this.canSelectAll && !this.state.info.readOnly;
+  }
+  get canPaste(): boolean { return this.editable && this.state.info.pasteAvailable === true; }
+  paste()
+  {
+    if (!this.editable) { return; }
+    const source = this.sourceAtCaret("pasting");
+    // A direct user gesture rechecks the native clipboard even if an idle
+    // availability snapshot is old. The menu uses canPaste for its state.
+    if (source) { this.command({ type: "paste", source }); }
+  }
+  private get clipboardIdle(): boolean
+  {
+    return !this.state.busy && !this.state.closed && this.state.pendingEdits === 0 && this.state.body === this.state.info.text
+      && !this.state.info.pendingAction && !this.state.info.openReady && !this.modalPending;
+  }
+  async refreshClipboard()
+  {
+    if (this.clipboardProbe || !this.clipboardIdle) { return; }
+    this.clipboardProbe = true;
+    const stamp = this.state.info;
+    const current = () => this.clipboardIdle && this.state.info.session === stamp.session && this.state.info.revision === stamp.revision
+      && this.state.info.generation === stamp.generation;
+    try
+    {
+      const reply = await this.port({ type: "clipboardStatus", session: stamp.session, revision: stamp.revision });
+      if (reply && current() && reply.session === stamp.session && reply.revision === stamp.revision && reply.generation === stamp.generation && reply.text === stamp.text)
+      {
+        this.publish({ info: { ...this.state.info, pasteAvailable: reply.pasteAvailable } });
+      }
+    }
+    catch { if (current()) { this.publish({ info: { ...this.state.info, pasteAvailable: null } }); } }
+    finally { this.clipboardProbe = false; }
+  }
+  cut()
+  {
+    if (this.canCut && this.state.selected) { this.command({ type: "cut", source: this.state.selected }); }
+  }
+  copy()
+  {
+    if (this.canCopy && this.state.selected) { this.command({ type: "copy", source: this.state.selected }); }
+  }
+  deleteSelection()
+  {
+    if (this.canDelete && this.state.selected) { this.command({ type: "delete", source: this.state.selected }); }
+  }
+  private publish(change: Partial<State>)
+  {
+    this.state = { ...this.state, ...change };
+    for (const listener of this.listeners) { listener(); }
+  }
+  edit(text: string, selection?: NetlistSelection)
+  {
+    if (this.state.busy || this.state.closed || this.state.info.readOnly || this.state.info.pendingAction || this.state.info.openReady || this.modalPending) { return; }
+    this.publish({ body: text, pendingEdits: this.state.pendingEdits + 1, error: "", restoredSelection: null, selected: null });
+    this.enqueue({ type: "text", text, ...(selection ? { selection } : {}) }, false);
+  }
+  command(command: NetlistEditorCommand)
+  {
+    if (this.state.busy || this.state.closed || this.modalPending) { return; }
+    if (command.type === "help" && !this.canHelp) { return; }
+    if ((command.type === "beginMode" || command.type === "beginOptions") && !this.canSelectAll) { return; }
+    if (command.type === "beginPrinterSetup" && !this.canPrinterSetup)
+    {
+      return;
+    }
+    if (command.type === "beginPrint" && !this.canPrint)
+    {
+      return;
+    }
+    if (command.type === "toggleWarnings" && !this.canSelectAll) { return; }
+    if (command.type === "undo" && (this.state.info.pendingAction || this.state.info.openReady
+      || (!this.state.info.canUndo && this.state.pendingEdits === 0 && this.state.body === this.state.info.text))) { return; }
+    if (command.type === "selectAll" && !this.canSelectAll) { return; }
+    if ((command.type === "openFind" || command.type === "openReplace" || command.type === "closeFind" || command.type === "find" || command.type === "findReplacement") && !this.canSelectAll) { return; }
+    if (command.type === "find" && !this.state.info.search.open) { return; }
+    if (command.type === "findReplacement" && !this.state.info.search.replaceOpen) { return; }
+    if (command.type === "replace" && !this.canReplace) { return; }
+    if (command.type === "searchAgain" && !this.canSearchAgain) { return; }
+    if ((command.type === "cut" || command.type === "copy" || command.type === "paste" || command.type === "delete") && (this.state.info.pendingAction || this.state.info.openReady || (command.type !== "copy" && this.state.info.readOnly)
+      || (command.type !== "paste" && command.source.selection.start === command.source.selection.end))) { return; }
+    this.publish({ busy: true, error: "", restoredSelection: null });
+    this.enqueue(command, true);
+  }
+  requestExit()
+  {
+    if (this.state.closed) { return; }
+    this.publish({ exitRequested: true, error: "" });
+    this.continueExit();
+  }
+  private continueExit()
+  {
+    if (this.state.exitRequested && !this.state.busy && !this.state.closed && !this.state.error && !this.modalPending && this.state.info.pendingAction !== "close")
+    {
+      this.command({ type: "requestClose" });
+    }
+  }
+  private enqueue(command: NetlistEditorCommand, control: boolean)
+  {
+    const sequence = ++this.sequence;
+    const keepsSelection = command.type === "help" || command.type === "toggleWarnings";
+    const preservedSource = keepsSelection ? this.state.selected : null;
+    const fileCommand = command.type === "saveAs" || command.type === "save" || command.type === "readOpen";
+    this.tail = this.tail.then(async () =>
+    {
+      const info = this.state.info;
+      if (control && this.state.body !== info.text) { throw new Error("Some netlist edits could not be applied. Keep the editor open and retry."); }
+      if ("source" in command && (command.source.text !== info.text || command.source.generation !== info.generation))
+      {
+        throw new Error("This netlist selection is no longer current. Select the source again.");
+      }
+      if (command.type === "selectAll" && (command.text !== info.text || command.generation !== info.generation))
+      {
+        throw new Error("This netlist source is no longer current. Select the source again.");
+      }
+      const reply = await this.port({ type: "change", session: info.session, revision: info.revision, command });
+      if (reply === null) { this.publish({ closed: true }); }
+      else
+      {
+        const range = keepsSelection ? preservedSource?.text === reply.text && preservedSource.generation === reply.generation ? preservedSource.selection : null
+          : command.type === "copy" || (command.type === "paste" && reply.pasteAvailable === false) || (command.type === "searchAgain" && reply.search.outcome === null) ? command.source.selection
+          : command.type === "undo" || command.type === "cut" || command.type === "paste" || command.type === "delete" || command.type === "selectAll" || command.type === "find" || command.type === "searchAgain" || command.type === "findReplacement" || command.type === "replace" ? reply.selection : null;
+        const selected = this.state.selected;
+        this.publish({ info: reply, ...(sequence === this.sequence ? { body: reply.text,
+          selected: range ? { text: reply.text, generation: reply.generation, selection: range }
+            : selected?.text === reply.text && selected.generation === reply.generation ? selected : null } : {}),
+          ...(range && sequence === this.sequence ? { restoredSelection: range } : {}),
+          error: reply.fileError ?? "",
+          ...(command.type === "cancelQuestion" || (fileCommand && (reply.fileOutcome === "cancelled" || reply.fileOutcome === "failed")) ? { exitRequested: false } : {}) });
+      }
+    }).catch((reason) =>
+    {
+      this.publish({ error: String(reason), exitRequested: false,
+        ...(preservedSource?.text === this.state.body && preservedSource.generation === this.state.info.generation ? { restoredSelection: preservedSource.selection } : {}),
+        ...("source" in command && command.source.text === this.state.body && command.source.generation === this.state.info.generation
+          ? { restoredSelection: command.source.selection } : {}) });
+    })
+      .finally(() =>
+      {
+        if (!control) { this.publish({ pendingEdits: this.state.pendingEdits - 1 }); }
+        if (control) { this.publish({ busy: false }); }
+        if (control)
+        {
+          if (this.state.exitRequested) { this.continueExit(); }
+          else if (!this.state.closed && !this.state.error && this.state.info.openReady) { this.command({ type: "readOpen" }); }
+        }
+      });
+  }
+  /** Stop new input and drain acknowledged edits before a replacement session opens. */
+  async suspend()
+  {
+    if (this.state.busy || this.state.closed || this.modalPending) { throw new Error("Finish the current Netlist Editor command first."); }
+    this.publish({ busy: true, restoredSelection: null });
+    await this.tail;
+    if (this.state.body !== this.state.info.text)
+    {
+      this.resume();
+      throw new Error("Some netlist edits could not be applied. Keep the editor open and retry.");
+    }
+  }
+  resume() { if (!this.state.closed && !this.modalRunning) { this.publish({ busy: false }); this.continueExit(); } }
+}

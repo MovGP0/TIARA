@@ -1,0 +1,1344 @@
+use std::fmt::Write;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use serde::{Deserialize, Serialize};
+use tiara_circuit::schematic_document::{
+    Arrange, Document, Id, Note, NoteKind, Part, Pin, Point, Rotation, Shape, ShapeKind, Sheet,
+    Wire, WireKind,
+};
+use tiara_core::{dc_solver, macro_file, schematic_file, spice_netlist};
+use tiara_simulation::analysis_request::AnalysisSettings;
+
+static NEXT_DOCUMENT: AtomicU64 = AtomicU64::new(1);
+
+mod symbols;
+pub use symbols::PartSymbol;
+mod analysis;
+mod batch_simulation;
+mod noise_analysis;
+pub use batch_simulation::{
+    BatchAnalysis, BatchDialog, BatchIssue, BatchReport, BatchSettings, PreparedBatch,
+};
+pub use noise_analysis::NoiseDialog;
+mod digital;
+pub use digital::{DigitalNode, DigitalPage, DigitalReport};
+mod net_names;
+pub use net_names::NetName;
+mod back_annotation;
+mod context;
+mod nodal_probe;
+mod phasor_diagram;
+pub use nodal_probe::{NodalProbeTarget, NodalVoltageReading};
+mod formatted_text;
+mod global_parameters;
+pub use formatted_text::FormattedNote;
+#[cfg(feature = "desktop")]
+pub use formatted_text::links::{AnalysisLink, SchematicLink};
+mod insert_text;
+pub use back_annotation::{BackAnnotationReply, PreparedBackAnnotation};
+#[cfg(feature = "desktop")]
+pub use back_annotation::{
+    EXTENSION as BACK_ANNOTATION_EXTENSION, FILTER_NAME as BACK_ANNOTATION_FILTER,
+};
+pub use global_parameters::{
+    GlobalParameterAction, GlobalParameterInfo, GlobalParameterReply, ParameterDraftRow,
+};
+#[cfg(feature = "desktop")]
+pub use insert_text::EquationFileDialog;
+pub use insert_text::{TextInsertionAction, TextInsertionInfo};
+mod finder;
+mod last_component;
+pub use finder::{FinderChoice, FinderInfo, FinderSelection, PreparedFinderExport};
+pub use last_component::LastComponentChoice;
+mod instruments;
+#[cfg(feature = "desktop")]
+pub use instruments::ipc as instrument_ipc;
+mod workspace;
+pub use instruments::{
+    ImpedanceJob, ImpedanceReadings, ImpedanceReply, InstrumentChannel, InstrumentMode,
+    InstrumentPort, InstrumentSession, InstrumentSetup, PreparedInstruments, Terminal,
+};
+pub use workspace::{
+    CompletedInteractive, ConverterAction, ConverterContext, ConverterFilters, ConverterInfo,
+    ConverterJob, ConverterReply, ConverterTask, DocumentTab, ExplorerAction, ExplorerInfo,
+    ExplorerReply, ExplorerRow, InteractiveJob, InteractiveStatus, LibraryReload,
+    LtspiceImportAction, LtspiceImportInfo, LtspiceImportReply, PreparedClose,
+    PreparedConverterFiles, PreparedConverterSearch, PreparedLtspiceBrowse, PreparedLtspiceImport,
+    PreparedSave, Workspace,
+};
+mod file_open;
+pub use file_open::PreparedFileOpen;
+#[cfg(feature = "desktop")]
+pub use file_open::examples_folder;
+mod fourier;
+mod macro_export;
+mod materials;
+pub use materials::{MaterialsReport, PreparedMaterialsExport};
+mod optimization;
+mod output_path;
+mod printing;
+mod spice_export;
+pub use spice_export::{PreparedSpiceExport, SpiceExportInfo, SpiceExportOptions};
+mod properties;
+mod result_audio;
+pub use printing::{PrintLayout, PrintMeasurement, PrintPreviewInfo};
+mod rules;
+#[cfg(any(feature = "desktop", test))]
+mod schematic_paste;
+mod schematic_pictures;
+mod scopes;
+pub use schematic_pictures::PictureProjection;
+#[cfg(feature = "desktop")]
+pub use schematic_pictures::PicturePropertyInfo;
+#[cfg(any(feature = "desktop", all(test, windows)))]
+pub use schematic_pictures::preview as schematic_picture_preview;
+mod spice_command_editor;
+pub use analysis::{CompletedSpiceExecution, PreparedSpiceExecution, SpiceExecutionReport};
+pub use spice_command_editor::{SpiceCommandAction, SpiceCommandInfo};
+mod symbolic_analysis;
+mod targets;
+pub use fourier::{
+    CompletedSeries, CompletedSpectrum, PreparedSeries, PreparedSpectrum, SeriesCalculation,
+    SeriesDialog, SeriesSettings, SeriesSource, SpectrumDialog, SpectrumSettings,
+};
+pub use macro_export::PreparedMacroExport;
+pub use optimization::{
+    AcOptimizationDraft, AcOptimizationInfo, AcOptimizationReport, CompletedAcOptimization,
+    PreparedAcOptimization,
+};
+pub use optimization::{CompletedOptimization, OptimizationReport, PreparedOptimization};
+pub use properties::{ComponentProperties, PulseDraft, PulseRow};
+#[cfg(feature = "desktop")]
+pub use properties::{PsgSourceFile, PwlSourceFile, WavSourceFile};
+pub use rules::{RulesOptions, RulesReport, RulesRow};
+pub use symbolic_analysis::{
+    CompletedSymbolic, PreparedSymbolic, SymbolicEquation, SymbolicReport, SymbolicRoot,
+    SymbolicTerm,
+};
+pub use targets::OptimizationTarget;
+mod pages;
+mod result_archive;
+pub use analysis::{
+    AnalysisRequest, AnalysisRun, AnalysisStatus, PreparedAnalysis, PreparedExportAnalyses,
+};
+pub use pages::{ResultPageAction, ResultPageInfo};
+pub use result_archive::{
+    ArchiveAxis, ArchiveLayout, ArchivedResult, ComputedArchivePlot, EncodedComputedArchiveSave,
+    PreparedComputedArchiveSave, PreparedResultArchive, PreparedResultArchiveSave,
+};
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ModelPreview {
+    pub part: Part,
+    pub symbol: PartSymbol,
+}
+
+/// Small command boundary. The webview cannot supply file paths or native bytes.
+#[derive(Debug, Deserialize)]
+#[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
+pub enum Edit {
+    Place {
+        kind: String,
+        at: Point,
+    },
+    Wire {
+        from: Point,
+        to: Point,
+    },
+    Bus {
+        from: Point,
+        to: Point,
+    },
+    Shape {
+        kind: ShapeKind,
+        from: Point,
+        to: Point,
+    },
+    Note {
+        kind: NoteKind,
+        at: Point,
+    },
+    AnalysisMarker {
+        kind: NoteKind,
+        at: Point,
+        reference: Point,
+    },
+    Select {
+        id: Option<u32>,
+    },
+    SelectNet {
+        id: u32,
+    },
+    SelectMany {
+        ids: Vec<u32>,
+        add: bool,
+    },
+    Value {
+        id: u32,
+        value: String,
+    },
+    ComponentPlacement(ComponentPlacement),
+    ComponentReference(ComponentReference),
+    MarkerLabel(MarkerLabel),
+    Move {
+        dx: i32,
+        dy: i32,
+    },
+    Drag {
+        id: u32,
+        from: Point,
+        to: Point,
+        selected: Vec<u32>,
+    },
+    DragPicture {
+        id: u32,
+        from: [f64; 2],
+        dx: i32,
+        dy: i32,
+        selected: Vec<u32>,
+    },
+    Undo {},
+    Redo {},
+    Delete {},
+    Rotate {},
+    Mirror {},
+    RotateLeft {},
+    SelectAll {},
+    Copy {},
+    Cut {},
+    Paste {},
+    Hide {},
+    ToggleWireCrossing {
+        at: Point,
+    },
+    Lock {
+        locked: bool,
+    },
+    ClearLocks {},
+    Renumber {},
+    Arrange {
+        command: String,
+    },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ComponentPlacement {
+    owner: String,
+    id: u32,
+    from: Point,
+    from_rotation: Rotation,
+    at: Point,
+    rotation: Rotation,
+}
+
+impl ComponentPlacement {
+    fn apply(self, sheet: &mut Sheet) -> Result<(), String> {
+        let part = selected_unlocked_component(sheet.document(), self.id)?;
+        if part.at != self.from || part.rotation != self.from_rotation {
+            return Err(
+                "The component placement changed. Check its current position and rotation.".into(),
+            );
+        }
+        sheet.set_component_placement(part.id, self.at, self.rotation);
+        Ok(())
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ComponentReference {
+    owner: String,
+    id: u32,
+    previous: String,
+    label: String,
+}
+
+impl ComponentReference {
+    fn apply(self, sheet: &mut Sheet) -> Result<(), String> {
+        let part = selected_unlocked_component(sheet.document(), self.id)?;
+        if part.label != self.previous {
+            return Err("The component name changed. Check its current reference.".into());
+        }
+        properties::validate_component_field("label", &self.label)?;
+        if !sheet.set_properties(part.id, self.label, part.value.clone()) {
+            return Err("The component reference cannot be changed.".into());
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MarkerLabel {
+    owner: String,
+    previous: Box<Note>,
+    label: String,
+}
+
+impl MarkerLabel {
+    // FUN_017BD8C0 only calls the setter after OK. MarkerLabelDialog holds
+    // the original caption locally, so cancellation never sends this edit.
+    fn apply(self, sheet: &mut Sheet) -> Result<(), String> {
+        let document = sheet.document();
+        if selected_ids(document) != [self.previous.id.number()]
+            || !document.notes().contains(&self.previous)
+        {
+            return Err("The marker or selection changed. Open Set Label again.".into());
+        }
+        sheet.set_marker_label(self.previous.id, self.label)
+    }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "IPC snapshot exposes independent document, history and clipboard facts"
+)]
+pub struct Snapshot {
+    pub document_id: String,
+    pub interactive_owner: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    impedance_meters: Vec<instruments::MeterInfo>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    quick_meters: Vec<instruments::QuickInfo>,
+    #[cfg(all(windows, feature = "desktop"))]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    clipboard_source: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nodal_probe_page: Option<String>,
+    pub documents: Vec<DocumentTab>,
+    pub name: String,
+    pub parts: Vec<Part>,
+    pub wires: Vec<Wire>,
+    pub net_names: Vec<NetName>,
+    pub shapes: Vec<Shape>,
+    pub notes: Vec<Note>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pictures: Vec<PictureProjection>,
+    #[cfg(any(feature = "desktop", test))]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pending_picture: Option<PictureProjection>,
+    #[cfg(any(feature = "desktop", test))]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pending_selection: Option<workspace::SelectionPlacementPreview>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub formatted_notes: Vec<FormattedNote>,
+    pub selected: Vec<u32>,
+    pub modified: bool,
+    pub can_undo: bool,
+    pub can_redo: bool,
+    pub can_paste: bool,
+    pub can_insert_output_marker: bool,
+    pub can_solve_draft_nodal: bool,
+    pub notices: Vec<String>,
+    pub access: Access,
+    pub format: Format,
+    pub symbols: Vec<PartSymbol>,
+    pub macro_depth: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub optimization_target: Option<OptimizationTarget>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub control_object: Option<OptimizationTarget>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rules: Option<RulesReport>,
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Access {
+    Edit,
+}
+
+#[derive(Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Format {
+    Tsm,
+    Tsc,
+}
+
+/// Owns the real core sheet and its native save checkpoint.
+#[derive(Debug)]
+pub struct Editor {
+    document_generation: u64,
+    instruments: Option<Box<instruments::Rack>>,
+    instrument_revision: u64,
+    sheet: Sheet,
+    #[cfg(any(feature = "desktop", test))]
+    schematic_paste: schematic_paste::PicturePlacement,
+    path: Option<PathBuf>,
+    native_file: bool,
+    macro_metadata: macro_file::Macro,
+    symbols: tiara_circuit::symbol_library::SymbolLibrary,
+    projected_symbols: Vec<PartSymbol>,
+    last_request: Option<AnalysisRequest>,
+    digital_repeat: bool,
+    analysis_settings: AnalysisSettings,
+    digital_settings: tiara_core::digital_timing_dialog::DigitalTimingSettings,
+    analysis_parameters: crate::AnalysisParametersState,
+    analysis_repeat_scope: Option<Vec<tiara_circuit::schematic_document::ScopeStep>>,
+    last_ac_nodal_frequency: Option<String>,
+    nodal_probe: Option<nodal_probe::NodalProbeSource>,
+    batch_simulation: batch_simulation::BatchState,
+    noise_session: Option<noise_analysis::NoiseSession>,
+    result_pages: pages::ResultPages,
+    series: fourier::SeriesState,
+    spectrum: fourier::SpectrumState,
+    properties: Option<properties::Session>,
+    global_parameters: Option<global_parameters::Session>,
+    insert_text: Option<insert_text::Session>,
+    spice_command_session: Option<spice_command_editor::Session>,
+    materials: Option<materials::Session>,
+    finder: finder::FinderState,
+    printing: Option<printing::PrintSession>,
+    spice_export: Option<spice_export::Session>,
+    rules: rules::RulesState,
+    targets: targets::Targets,
+    symbolic: symbolic_analysis::SymbolicState,
+    optimization: optimization::OptimizationState,
+}
+
+impl Default for Editor {
+    fn default() -> Self {
+        Self {
+            document_generation: NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed),
+            instruments: None,
+            instrument_revision: 0,
+            sheet: Sheet::default(),
+            #[cfg(any(feature = "desktop", test))]
+            schematic_paste: schematic_paste::PicturePlacement::default(),
+            path: None,
+            native_file: false,
+            macro_metadata: macro_file::Macro::default(),
+            symbols: tiara_circuit::symbol_library::SymbolLibrary::with_migrated_catalogue(
+                std::env::var_os("TIARA_TINA_HOME").map(PathBuf::from),
+            ),
+            projected_symbols: Vec::new(),
+            last_request: None,
+            digital_repeat: false,
+            analysis_settings: AnalysisSettings::default(),
+            digital_settings: tiara_core::digital_timing_dialog::DigitalTimingSettings::default(),
+            analysis_parameters: crate::AnalysisParametersState::default(),
+            analysis_repeat_scope: None,
+            last_ac_nodal_frequency: None,
+            nodal_probe: None,
+            batch_simulation: batch_simulation::BatchState::default(),
+            noise_session: None,
+            result_pages: pages::ResultPages::default(),
+            series: fourier::SeriesState::default(),
+            spectrum: fourier::SpectrumState::default(),
+            properties: None,
+            global_parameters: None,
+            insert_text: None,
+            spice_command_session: None,
+            materials: None,
+            finder: finder::FinderState::default(),
+            printing: None,
+            spice_export: None,
+            rules: rules::RulesState::default(),
+            targets: targets::Targets::default(),
+            symbolic: symbolic_analysis::SymbolicState::default(),
+            optimization: optimization::OptimizationState::default(),
+        }
+    }
+}
+
+impl Editor {
+    pub(crate) fn interactive_owner(&self) -> String {
+        format!(
+            "document-{}:{:?}",
+            self.document_generation,
+            self.sheet.scope_path()
+        )
+    }
+
+    #[must_use]
+    pub fn snapshot(&self) -> Snapshot {
+        let document = self.sheet.document();
+        let selected = selected_ids(document);
+        let formatted = formatted_text::project(document);
+        let mut notices = formatted.notices;
+        let opaque_text_records = document.opaque_native_text_records();
+        if opaque_text_records > 0 {
+            notices.push(format!(
+                "{opaque_text_records} native schematic text record(s) were preserved without display."
+            ));
+        }
+        if document.has_spice_command_data() {
+            notices.push(tiara_circuit::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
+        }
+        if self.native_file {
+            notices.push("Native circuit edits are checked before acceptance.".into());
+        }
+        if !self.native_file
+            && document
+                .parts()
+                .iter()
+                .any(|part| !part.hidden && document.native_component_class(part.id).is_some())
+        {
+            notices.push("Native component simulation is not available in this draft.".into());
+        }
+        if document
+            .parts()
+            .iter()
+            .any(|part| (part.catalogue.is_some() || part.registry.is_some()) && !part.hidden)
+        {
+            notices.push("Catalogue model simulation is not supported yet.".into());
+        }
+        notices.extend(
+            self.projected_symbols
+                .iter()
+                .flat_map(|symbol| symbol.notices.iter().cloned()),
+        );
+        if !self.native_file
+            && document.parts().iter().any(|part| {
+                part.catalogue.is_none()
+                    && part.registry.is_none()
+                    && document.native_component_class(part.id).is_none()
+                    && !draft_layout_supported(part)
+            })
+        {
+            notices.push("A saved component pin layout differs from the draft symbol. Its saved pins and a marked placeholder are shown.".into());
+        }
+        notices.sort();
+        notices.dedup();
+        Snapshot {
+            document_id: format!("document-{}", self.document_generation),
+            interactive_owner: self.interactive_owner(),
+            impedance_meters: instruments::meter_info(document, self.native_file),
+            quick_meters: instruments::quick_info(document),
+            #[cfg(all(windows, feature = "desktop"))]
+            clipboard_source: None,
+            documents: Vec::new(),
+            name: self
+                .path
+                .as_ref()
+                .and_then(|path| path.file_name())
+                .map_or_else(
+                    || "Untitled circuit".into(),
+                    |name| name.to_string_lossy().into_owned(),
+                ),
+            parts: document.parts().to_vec(),
+            wires: document.wires().to_vec(),
+            net_names: net_names::of_document(document),
+            shapes: document.shapes().to_vec(),
+            notes: document.notes().to_vec(),
+            pictures: schematic_pictures::project(document),
+            #[cfg(any(feature = "desktop", test))]
+            pending_picture: None,
+            #[cfg(any(feature = "desktop", test))]
+            pending_selection: None,
+            formatted_notes: formatted.notes,
+            selected,
+            modified: self.sheet.is_modified(),
+            can_undo: self.sheet.can_undo(),
+            can_redo: self.sheet.can_redo(),
+            can_paste: self.sheet.clipboard_has_content(),
+            can_insert_output_marker: self.sheet.next_output_marker_subtype().is_some(),
+            can_solve_draft_nodal: !self.native_file
+                && spice_netlist::supports_draft_nodal(document),
+            notices,
+            format: if self.native_file {
+                Format::Tsc
+            } else {
+                Format::Tsm
+            },
+            symbols: self.projected_symbols.clone(),
+            access: Access::Edit,
+            macro_depth: self.sheet.macro_depth(),
+            optimization_target: self.optimization_target(),
+            control_object: self.control_object(),
+            rules: self.rules.report.clone(),
+            nodal_probe_page: self.nodal_probe_page().map(str::to_owned),
+        }
+    }
+
+    #[must_use]
+    pub fn is_modified(&self) -> bool {
+        self.sheet.is_modified()
+    }
+
+    /// Applies an edit through the existing core history and selection code.
+    ///
+    /// # Errors
+    /// Returns a named refusal for unsupported parts or invalid selections.
+    pub fn edit(&mut self, edit: Edit) -> Result<Snapshot, String> {
+        self.edit_with_wire_routing(edit, false)
+    }
+
+    /// Routes UI wire gestures with the persisted preference at command time.
+    /// Raw edits remain available without automatic routing through `edit`.
+    /// # Errors
+    /// Refuses invalid edits or native serialization without accepting either leg.
+    pub fn edit_with_wire_routing(
+        &mut self,
+        edit: Edit,
+        automatic: bool,
+    ) -> Result<Snapshot, String> {
+        let owner = match &edit {
+            Edit::ComponentPlacement(placement) => Some(placement.owner.as_str()),
+            Edit::ComponentReference(reference) => Some(reference.owner.as_str()),
+            Edit::MarkerLabel(change) => Some(change.owner.as_str()),
+            _ => None,
+        };
+        if owner.is_some_and(|owner| owner != self.interactive_owner()) {
+            return Err("The circuit changed while editing properties.".into());
+        }
+        let selection_only = matches!(
+            &edit,
+            Edit::Select { .. }
+                | Edit::SelectNet { .. }
+                | Edit::SelectMany { .. }
+                | Edit::SelectAll {}
+                | Edit::Copy {}
+        );
+        let mut candidate = self.sheet.clone();
+        Self::apply_edit(
+            &mut candidate,
+            &mut self.symbols,
+            self.native_file,
+            edit,
+            automatic,
+        )?;
+        self.accept_sheet(candidate, selection_only)
+    }
+
+    fn accept_sheet(&mut self, candidate: Sheet, selection_only: bool) -> Result<Snapshot, String> {
+        if self.native_file {
+            schematic_file::validate_write(&candidate).map_err(|error| error.to_string())?;
+        }
+        self.sheet = candidate;
+        if !selection_only {
+            self.refresh_symbol_projection();
+            self.refresh_automatic_rules();
+        }
+        Ok(self.snapshot())
+    }
+
+    fn refresh_symbol_projection(&mut self) {
+        let document = self.sheet.document();
+        symbols::warm_catalogue(document, &mut self.symbols);
+        self.projected_symbols = if self.native_file {
+            symbols::project(document, &self.symbols)
+        } else {
+            symbols::project_catalogue(document, &self.symbols)
+        };
+    }
+
+    /// Loads the selected model's exact installed drawing and pins.
+    ///
+    /// # Errors
+    /// Names unresolved, missing or unsupported symbols without editing the sheet.
+    pub fn preview_model(
+        &mut self,
+        entry: &tiara_circuit::device_catalogue::Entry,
+    ) -> Result<ModelPreview, String> {
+        if !entry.is_placeable() {
+            return Err(format!("{} has no resolved placeable pinout.", entry.name));
+        }
+        let mut identity = entry.identity();
+        let drawing = self
+            .symbols
+            .drawing_with_component_fallback(&mut identity.symbol)
+            .filter(|drawing| !drawing.pins.is_empty())
+            .ok_or_else(|| format!("{}: installed symbol or pins unavailable.", entry.name))?;
+        let mut sheet = Sheet::default();
+        sheet.place_catalogue(identity, Point::new(0, 0), drawing.pins);
+        let symbol = symbols::project_catalogue(sheet.document(), &self.symbols)
+            .pop()
+            .filter(|symbol| !symbol.primitives.is_empty())
+            .ok_or_else(|| format!("{}: no supported symbol body is available.", entry.name))?;
+        let part = sheet
+            .document()
+            .parts()
+            .first()
+            .cloned()
+            .ok_or("Model preview is empty.")?;
+        Ok(ModelPreview { part, symbol })
+    }
+
+    /// Places a model selected by the Rust-owned catalogue, using its real pins.
+    ///
+    /// # Errors
+    /// Refuses unsupported native storage and unavailable symbol geometry atomically.
+    pub fn place_model(
+        &mut self,
+        entry: &tiara_circuit::device_catalogue::Entry,
+        at: Point,
+    ) -> Result<Snapshot, String> {
+        if self.native_file {
+            return Err("Catalogue model placement into native TSC is not supported yet.".into());
+        }
+        let preview = self.preview_model(entry)?;
+        let mut candidate = self.sheet.clone();
+        candidate.place_catalogue(entry.identity(), at, preview.part.pins);
+        self.sheet = candidate;
+        self.projected_symbols = symbols::project_catalogue(self.sheet.document(), &self.symbols);
+        self.refresh_automatic_rules();
+        Ok(self.snapshot())
+    }
+
+    /// Prepares the exact drawing and terminals of a concrete registry entry.
+    ///
+    /// # Errors
+    /// Names missing geometry or a family that needs a model selection.
+    pub fn preview_component(
+        &mut self,
+        entry: &tiara_circuit::component_registry::Entry,
+    ) -> Result<ModelPreview, String> {
+        let mut sheet = Sheet::default();
+        let native_kind = self
+            .native_file
+            .then(|| crate::library::native_registry_kind(entry))
+            .flatten();
+        let at = Point::default();
+        let mut projected = if let Some(kind) = native_kind {
+            schematic_file::place_stock(&mut sheet, &mut self.symbols, kind, at, "")
+                .map_err(|why| why.to_string())?;
+            symbols::project(sheet.document(), &self.symbols)
+        } else {
+            let mut identity = entry.identity().ok_or_else(|| {
+                format!(
+                    "{} requires a component variant or macro selection.",
+                    entry.caption()
+                )
+            })?;
+            let drawing = self
+                .symbols
+                .drawing_with_component_fallback(&mut identity.symbol)
+                .ok_or_else(|| format!("{}: installed symbol unavailable.", identity.name))?;
+            identity.designator.clone_from(&drawing.designator);
+            sheet.place_registry(identity, at, drawing.pins);
+            symbols::project_catalogue(sheet.document(), &self.symbols)
+        };
+        let symbol = projected
+            .pop()
+            .filter(|symbol| !symbol.primitives.is_empty())
+            .ok_or_else(|| {
+                format!(
+                    "{}: no supported symbol body is available.",
+                    entry.caption()
+                )
+            })?;
+        let part = sheet
+            .document()
+            .parts()
+            .first()
+            .cloned()
+            .ok_or("Component preview is empty.")?;
+        Ok(ModelPreview { part, symbol })
+    }
+
+    /// Places one verified registry component as one undoable operation.
+    ///
+    /// # Errors
+    /// Refuses unproven native serialization and missing symbols atomically.
+    pub fn place_component(
+        &mut self,
+        entry: &tiara_circuit::component_registry::Entry,
+        at: Point,
+    ) -> Result<Snapshot, String> {
+        let mut candidate = self.sheet.clone();
+        if self.native_file {
+            let kind = crate::library::native_registry_kind(entry)
+                .ok_or("Registry component placement into native TSC is not supported yet.")?;
+            schematic_file::place_stock(&mut candidate, &mut self.symbols, kind, at, "")
+                .map_err(|why| why.to_string())?;
+        } else {
+            let preview = self.preview_component(entry)?;
+            let identity = preview
+                .part
+                .registry
+                .ok_or("Component identity is missing.")?;
+            candidate.place_registry(identity, at, preview.part.pins);
+        }
+        self.accept_sheet(candidate, false)
+    }
+
+    fn draw_routed_wire(
+        sheet: &mut Sheet,
+        from: Point,
+        to: Point,
+        kind: WireKind,
+        automatic: bool,
+    ) {
+        for (from, to) in tiara_circuit::wire_routing::route(from, to, automatic) {
+            sheet.draw_wire(from, to, kind);
+        }
+    }
+
+    fn place_fallback(
+        sheet: &mut Sheet,
+        symbols: &mut tiara_circuit::symbol_library::SymbolLibrary,
+        native: bool,
+        kind: &str,
+        at: Point,
+    ) -> Result<(), String> {
+        let Some(symbol) = tiara_circuit::draft_symbols::definition(kind) else {
+            return Err(format!("{kind} is not in the draft palette"));
+        };
+        let (pins, value) = definition(kind);
+        if native {
+            if !symbol.native_stock {
+                return Err(format!("Native TSC placement is not supported for {kind}."));
+            }
+            schematic_file::place_stock(sheet, symbols, kind, at, value)
+                .map_err(|error| format!("Cannot place {kind}: {error}"))?;
+        } else {
+            sheet.place_pinned_with_value(kind, at, pins, value);
+        }
+        Ok(())
+    }
+
+    fn apply_edit(
+        sheet: &mut Sheet,
+        symbols: &mut tiara_circuit::symbol_library::SymbolLibrary,
+        native: bool,
+        edit: Edit,
+        automatic: bool,
+    ) -> Result<(), String> {
+        match edit {
+            Edit::Place { kind, at } => Self::place_fallback(sheet, symbols, native, &kind, at)?,
+            Edit::Wire { from, to } => {
+                Self::draw_routed_wire(sheet, from, to, WireKind::Wire, automatic);
+            }
+            Edit::Bus { from, to } => {
+                Self::draw_routed_wire(sheet, from, to, WireKind::Bus, automatic);
+            }
+            Edit::Shape { kind, from, to } => {
+                sheet.draw_shape(kind, from, to);
+            }
+            Edit::Note { kind, at } => insert_text::place_note(sheet, kind, at, native)?,
+            Edit::AnalysisMarker {
+                kind,
+                at,
+                reference,
+            } => place_marker(sheet, kind, at, reference)?,
+            Edit::Select { id } => Self::select_items(sheet, id, false)?,
+            Edit::SelectNet { id } => {
+                let ids = net_names::wire_selection(sheet.document(), id)?;
+                sheet.clear_selection();
+                for id in ids {
+                    sheet.select(id, true);
+                }
+            }
+            Edit::SelectMany { ids, add } => Self::select_items(sheet, ids, add)?,
+            Edit::Value { id, value } => {
+                if value.len() > 256 || value.contains(['\r', '\n', '\0']) {
+                    return Err("Use one component value of at most 256 bytes".into());
+                }
+                let id = Self::find_id(sheet, id)?;
+                if !sheet.document().parts().iter().any(|part| part.id == id) {
+                    return Err("Select a component to change its value".into());
+                }
+                sheet.set_value(id, value);
+            }
+            Edit::ComponentPlacement(placement) => placement.apply(sheet)?,
+            Edit::ComponentReference(reference) => reference.apply(sheet)?,
+            Edit::MarkerLabel(change) => change.apply(sheet)?,
+            Edit::Move { dx, dy } => {
+                validate_movement(sheet, dx, dy)?;
+                sheet.move_selection(dx, dy);
+            }
+            Edit::Drag {
+                id,
+                from,
+                to,
+                selected,
+            } => {
+                drag_part(sheet, id, from, to, &selected)?;
+            }
+            Edit::DragPicture {
+                id,
+                from,
+                dx,
+                dy,
+                selected,
+            } => drag_picture(sheet, id, from, dx, dy, &selected)?,
+            Edit::Undo {} => sheet.undo(),
+            Edit::Redo {} => sheet.redo(),
+            Edit::Delete {} => sheet.delete_selection(),
+            Edit::Rotate {} => sheet.rotate_selection(true),
+            Edit::Mirror {} => sheet.mirror_selection(),
+            Edit::RotateLeft {} => sheet.rotate_selection(false),
+            Edit::SelectAll {} => sheet.select_all(),
+            Edit::Copy {} => sheet
+                .capture_selection()
+                .map_err(|error| error.to_string())?,
+            Edit::Cut {} => sheet
+                .capture_cut_selection()
+                .map_err(|error| error.to_string())?,
+            Edit::Paste {} => sheet.paste_selection_checked(Point::new(2, 2))?,
+            Edit::Hide {} => sheet.hide_or_reconnect_selection(),
+            Edit::ToggleWireCrossing { at } => {
+                sheet
+                    .toggle_wire_crossing(at)
+                    .map_err(|error| format!("Cannot change the wire crossing: {error}"))?;
+            }
+            Edit::Lock { locked } => sheet.set_selection_locked(locked),
+            Edit::ClearLocks {} => sheet.clear_locks(),
+            Edit::Renumber {} => sheet.renumber(),
+            Edit::Arrange { command } => {
+                let how = match command.as_str() {
+                    "mnBringToFront" => Arrange::ToFront,
+                    "mnSendToBack" => Arrange::ToBack,
+                    "mnBringForward" => Arrange::Forward,
+                    "mnSendBackward" => Arrange::Backward,
+                    _ => return Err(format!("Unknown arrangement command: {command}")),
+                };
+                sheet.arrange(how);
+            }
+        }
+        Ok(())
+    }
+
+    fn select_items(
+        sheet: &mut Sheet,
+        ids: impl IntoIterator<Item = u32>,
+        add: bool,
+    ) -> Result<(), String> {
+        if !add {
+            sheet.clear_selection();
+        }
+        for id in ids {
+            let item = Self::find_id(sheet, id)?;
+            sheet.select(item, true);
+        }
+        Ok(())
+    }
+
+    fn find_id(sheet: &Sheet, number: u32) -> Result<Id, String> {
+        sheet
+            .document()
+            .parts()
+            .iter()
+            .map(|part| part.id)
+            .chain(sheet.document().wires().iter().map(|wire| wire.id))
+            .chain(sheet.document().shapes().iter().map(|shape| shape.id))
+            .chain(sheet.document().notes().iter().map(|note| note.id))
+            .chain(sheet.document().pictures().iter().map(|picture| picture.id))
+            .find(|id| id.number() == number)
+            .ok_or_else(|| format!("Element {number} no longer exists"))
+    }
+
+    pub fn new_document(&mut self) -> Snapshot {
+        let defaults = self.series.defaults.clone();
+        let mut rules = std::mem::take(&mut self.rules);
+        rules.clear_report();
+        *self = Self::default();
+        self.series.defaults = defaults;
+        self.rules = rules;
+        self.snapshot()
+    }
+
+    /// Replaces the current sheet only after a native read succeeds.
+    ///
+    /// # Errors
+    /// Returns the core native-file error; the current sheet stays available.
+    pub fn open(&mut self, path: &Path) -> Result<Snapshot, String> {
+        let native_file = has_extension(path, "tsc");
+        let (document, metadata) = if native_file {
+            (
+                schematic_file::read_with_symbols(path, &mut self.symbols)
+                    .map_err(|error| error.to_string())?,
+                macro_file::Macro::default(),
+            )
+        } else if has_extension(path, "tsm") {
+            let mut metadata = macro_file::read(path).map_err(|error| error.to_string())?;
+            (std::mem::take(&mut metadata.circuit), metadata)
+        } else {
+            return Err("Open a TIARA macro (.tsm) or a native TINA circuit (.tsc)".into());
+        };
+        let projected = if native_file {
+            symbols::project(&document, &self.symbols)
+        } else {
+            symbols::warm_catalogue(&document, &mut self.symbols);
+            symbols::project_catalogue(&document, &self.symbols)
+        };
+        self.sheet = Sheet::holding(document);
+        #[cfg(any(feature = "desktop", test))]
+        {
+            self.schematic_paste = schematic_paste::PicturePlacement::default();
+        }
+        self.document_generation = NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed);
+        self.clear_instruments();
+        self.properties = None;
+        self.global_parameters = None;
+        self.insert_text = None;
+        self.spice_command_session = None;
+        self.materials = None;
+        self.finder = finder::FinderState::default();
+        self.printing = None;
+        self.rules.clear_report();
+        self.targets = targets::Targets::default();
+        self.symbolic = symbolic_analysis::SymbolicState::default();
+        self.optimization = optimization::OptimizationState::default();
+        self.last_request = None;
+        self.spice_export = None;
+        self.analysis_settings = AnalysisSettings::default();
+        self.digital_settings = tiara_core::digital_timing_dialog::DigitalTimingSettings::default();
+        self.analysis_parameters = crate::AnalysisParametersState::default();
+        self.analysis_repeat_scope = None;
+        self.last_ac_nodal_frequency = None;
+        self.nodal_probe = None;
+        self.batch_simulation = batch_simulation::BatchState::default();
+        self.noise_session = None;
+        self.digital_repeat = false;
+        self.series.reset();
+        self.series.repeat = None;
+        self.spectrum = fourier::SpectrumState::default();
+        self.result_pages = pages::ResultPages::default();
+        self.projected_symbols = projected;
+        self.path = Some(path.to_path_buf());
+        self.native_file = native_file;
+        self.macro_metadata = metadata;
+        Ok(self.snapshot())
+    }
+
+    /// Opens a staged set of analysis parameters for this schematic.
+    ///
+    /// # Errors
+    /// Reports an invalid saved native parameter block.
+    pub fn open_analysis_parameters(&mut self) -> Result<crate::AnalysisParametersInfo, String> {
+        self.analysis_parameters
+            .open(self.sheet.scope_path(), |defaults| {
+                schematic_file::analysis_parameters(self.sheet.document(), defaults)
+            })
+    }
+
+    /// Accepts or cancels an Analysis Parameters dialog belonging to this editor.
+    ///
+    /// # Errors
+    /// Rejects expired sessions and invalid submitted values.
+    pub fn change_analysis_parameters(
+        &mut self,
+        session: &str,
+        action: crate::AnalysisParameterAction,
+    ) -> Result<(), String> {
+        self.analysis_parameters.change(
+            session,
+            action,
+            &self.sheet.scope_path(),
+            |baseline, parameters| {
+                let defaults = tiara_core::analysis_parameter_file::settings::default_record();
+                if schematic_file::analysis_parameters(self.sheet.document(), &defaults)?
+                    != *baseline
+                {
+                    return Err("Analysis Parameters changed while the dialog was open.".into());
+                }
+                schematic_file::set_analysis_parameters(&mut self.sheet, parameters, &defaults)
+            },
+        )
+    }
+
+    /// Saves editable drafts as TIARA macros with their explicit pin geometry.
+    /// Native edits use the checked native writer and retain original records.
+    ///
+    /// # Errors
+    /// Unsupported native edits and file-system errors leave the sheet dirty.
+    pub fn save(&mut self, path: &Path) -> Result<Snapshot, String> {
+        if self.native_file {
+            if !has_extension(path, "tsc") {
+                return Err(
+                    "Keep the native circuit as .tsc to retain its original records".into(),
+                );
+            }
+            schematic_file::write(path, &mut self.sheet).map_err(|error| error.to_string())?;
+        } else {
+            if !has_extension(path, "tsm") {
+                return Err("Save this draft as a TIARA macro (.tsm) to retain its explicit pins. Native TSC export needs library integration.".into());
+            }
+            let what = macro_file::Macro {
+                circuit: self.sheet.project_document(),
+                ..self.macro_metadata.clone()
+            };
+            macro_file::write(path, &what).map_err(|error| error.to_string())?;
+            self.sheet.mark_saved();
+        }
+        self.path = Some(path.to_path_buf());
+        Ok(self.snapshot())
+    }
+
+    /// Saves to the path accepted by the last successful open or save.
+    ///
+    /// # Errors
+    /// Returns a write error without changing the path or saved checkpoint.
+    pub fn save_existing(&mut self) -> Result<Option<Snapshot>, String> {
+        self.path.clone().map(|path| self.save(&path)).transpose()
+    }
+
+    #[must_use]
+    pub fn netlist(&self) -> String {
+        let netlist = spice_netlist::of(self.sheet.document(), "TIARA circuit");
+        if self.sheet.document().has_spice_command_data()
+            || self.sheet.document().parts().iter().any(|part| {
+                part.catalogue.is_some()
+                    || part.registry.is_some()
+                    || self
+                        .sheet
+                        .document()
+                        .native_component_class(part.id)
+                        .is_some()
+            })
+        {
+            let mut text = netlist.to_text();
+            for reason in &netlist.wanting {
+                let _ = writeln!(text, "* {reason}");
+            }
+            text
+        } else {
+            netlist.to_text()
+        }
+    }
+
+    /// Runs the existing built-in solver, with no additional solver in the UI.
+    ///
+    /// # Errors
+    /// Reports missing pins, invalid netlists and unsupported devices by name.
+    pub fn operating_point(&self) -> Result<String, String> {
+        let document = self.sheet.document();
+        let netlist = if self.native_file {
+            spice_netlist::native_operating_point(document, "TIARA circuit")?
+        } else {
+            spice_netlist::of(document, "TIARA circuit")
+        };
+        if !netlist.wanting.is_empty() {
+            return Err(netlist.wanting.join("\n"));
+        }
+        let table = dc_solver::operating_point(&netlist).map_err(|error| error.to_string())?;
+        let mut text = String::from("DC operating point\n");
+        for row in table.rows {
+            for (column, value) in table.columns.iter().zip(row) {
+                let _ = writeln!(text, "{column:<16} {value:.6}");
+            }
+        }
+        Ok(text)
+    }
+
+    /// A circuit made from TIARA data, with a known 10 V / 5 V divider.
+    pub fn example(&mut self) -> Snapshot {
+        self.new_document();
+        let source =
+            self.sheet
+                .place_pinned_with_value("V", Point::new(12, 23), definition("V").0, "10");
+        self.sheet
+            .place_pinned_with_value("R", Point::new(28, 12), definition("R").0, "1k");
+        let resistor =
+            self.sheet
+                .place_pinned_with_value("R", Point::new(44, 23), definition("R").0, "1k");
+        self.sheet.select(resistor, false);
+        self.sheet.rotate_selection(true);
+        self.sheet
+            .place_pinned("GND", Point::new(44, 36), definition("GND").0);
+        for (from, to) in [
+            ((12, 20), (12, 12)),
+            ((12, 12), (25, 12)),
+            ((31, 12), (44, 12)),
+            ((44, 12), (44, 20)),
+            ((44, 26), (44, 36)),
+            ((12, 26), (12, 36)),
+            ((12, 36), (44, 36)),
+        ] {
+            self.sheet.draw_wire(
+                Point::new(from.0, from.1),
+                Point::new(to.0, to.1),
+                WireKind::Wire,
+            );
+        }
+        self.sheet.select(source, false);
+        // Start a single undo history at the supplied example.
+        self.sheet = Sheet::holding(self.sheet.project_document());
+        self.refresh_automatic_rules();
+        self.snapshot()
+    }
+}
+
+fn has_extension(path: &Path, extension: &str) -> bool {
+    path.extension()
+        .is_some_and(|actual| actual.eq_ignore_ascii_case(extension))
+}
+
+fn selected_ids(document: &Document) -> Vec<u32> {
+    document
+        .parts()
+        .iter()
+        .map(|part| part.id)
+        .chain(document.wires().iter().map(|wire| wire.id))
+        .chain(document.shapes().iter().map(|shape| shape.id))
+        .chain(document.notes().iter().map(|note| note.id))
+        .chain(document.pictures().iter().map(|picture| picture.id))
+        .filter(|id| document.is_selected(*id))
+        .map(Id::number)
+        .collect()
+}
+
+fn selected_unlocked_component(document: &Document, id: u32) -> Result<&Part, String> {
+    if selected_ids(document) != [id] {
+        return Err("Select one component to edit its properties.".into());
+    }
+    document
+        .parts()
+        .iter()
+        .find(|part| part.id.number() == id && !part.locked)
+        .ok_or_else(|| "Select one unlocked component to edit its properties.".into())
+}
+
+fn drag_part(
+    sheet: &mut Sheet,
+    id: u32,
+    from: Point,
+    to: Point,
+    selected: &[u32],
+) -> Result<(), String> {
+    let document = sheet.document();
+    let part = document
+        .parts()
+        .iter()
+        .find(|part| part.id.number() == id)
+        .ok_or("The dragged component no longer exists")?;
+    if part.locked {
+        return Err("The component is locked and cannot be dragged".into());
+    }
+    if part.at != from {
+        return Err("The component changed during the drag".into());
+    }
+    let dx =
+        to.x.checked_sub(from.x)
+            .ok_or("Drag exceeds the document coordinate range")?;
+    let dy =
+        to.y.checked_sub(from.y)
+            .ok_or("Drag exceeds the document coordinate range")?;
+    drag_selection(sheet, part.id, selected, dx, dy)
+}
+
+fn drag_picture(
+    sheet: &mut Sheet,
+    id: u32,
+    from: [f64; 2],
+    dx: i32,
+    dy: i32,
+    selected: &[u32],
+) -> Result<(), String> {
+    let picture = sheet
+        .document()
+        .pictures()
+        .iter()
+        .find(|picture| picture.id.number() == id)
+        .ok_or("The dragged picture no longer exists.")?;
+    if picture.grid_anchor().map(f64::to_bits) != from.map(f64::to_bits) {
+        return Err("The picture changed during the drag.".into());
+    }
+    drag_selection(sheet, picture.id, selected, dx, dy)
+}
+
+fn drag_selection(
+    sheet: &mut Sheet,
+    id: Id,
+    selected: &[u32],
+    dx: i32,
+    dy: i32,
+) -> Result<(), String> {
+    if selected != selected_ids(sheet.document()) {
+        return Err("The selection changed during the drag".into());
+    }
+    if !sheet.document().is_selected(id) {
+        sheet.select(id, false);
+    }
+    validate_movement(sheet, dx, dy)?;
+    sheet.move_selection(dx, dy);
+    Ok(())
+}
+
+fn place_marker(
+    sheet: &mut Sheet,
+    kind: NoteKind,
+    at: Point,
+    reference: Point,
+) -> Result<(), String> {
+    if kind == NoteKind::Text {
+        return Err("Choose an input or output marker".into());
+    }
+    if at != reference && sheet.place_analysis_marker(kind, at, reference).is_none() {
+        return Err("All 100 output marker slots are in use".into());
+    }
+    Ok(())
+}
+
+fn validate_movement(sheet: &Sheet, dx: i32, dy: i32) -> Result<(), String> {
+    if !sheet.pictures_fit_movement(dx, dy) {
+        return Err("Movement exceeds the native picture coordinate range.".into());
+    }
+    let document = sheet.document();
+    let places = document
+        .parts()
+        .iter()
+        .filter(|part| document.is_selected(part.id) && !part.locked)
+        .map(|part| part.at)
+        .chain(
+            document
+                .wires()
+                .iter()
+                .filter(|wire| document.is_selected(wire.id))
+                .flat_map(|wire| [wire.from, wire.to]),
+        )
+        .chain(
+            document
+                .shapes()
+                .iter()
+                .filter(|shape| document.is_selected(shape.id))
+                .flat_map(|shape| [shape.from, shape.to]),
+        )
+        .chain(
+            document
+                .notes()
+                .iter()
+                .filter(|note| document.is_selected(note.id))
+                .flat_map(|note| {
+                    std::iter::once(note.at).chain(note.marker.map(|marker| marker.reference))
+                }),
+        );
+    for at in places {
+        if at.x.checked_add(dx).is_none() || at.y.checked_add(dy).is_none() {
+            return Err("Movement exceeds the document coordinate range".into());
+        }
+    }
+    Ok(())
+}
+
+fn draft_layout_supported(part: &Part) -> bool {
+    tiara_circuit::draft_symbols::definition(&part.kind)
+        .is_some_and(|definition| definition.matches(part))
+}
+
+fn definition(kind: &str) -> (Vec<Pin>, &'static str) {
+    let pins = tiara_circuit::draft_symbols::definition(kind).map_or_else(Vec::new, |definition| {
+        definition
+            .pins
+            .iter()
+            .map(|pin| Pin::new(&pin.name, Point::new(pin.x, pin.y)))
+            .collect()
+    });
+    let value = match kind {
+        "R" | "ImpedanceMeter" => "1k",
+        "C" => "100n",
+        "L" | "I" => "1m",
+        "V" => "10",
+        _ => "",
+    };
+    (pins, value)
+}
+
+#[cfg(test)]
+mod current_source_tests;
+#[cfg(test)]
+mod diode_tests;
+#[cfg(test)]
+mod draft_meter_tests;
+#[cfg(test)]
+mod editor_tests;
+#[cfg(test)]
+mod net_names_tests;
+#[cfg(test)]
+mod output_path_tests;

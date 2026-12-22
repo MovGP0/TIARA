@@ -1,0 +1,51 @@
+[package]
+name = "tiara-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Tauri workbench draft for TIARA"
+
+[features]
+default = []
+desktop = ["dep:tauri", "dep:tauri-build", "dep:rfd", "dep:tauri-plugin-clipboard-manager"]
+ipc-tests = ["desktop", "tauri/test"]
+custom-protocol = ["tauri?/custom-protocol"]
+
+[dependencies]
+tiara-circuit.workspace = true
+tiara-formats.workspace = true
+tiara-instrument-impedance-meter.workspace = true
+tiara-instrument-lcr-meter.workspace = true
+tiara-instrument-ammeter.workspace = true
+tiara-instrument-voltmeter.workspace = true
+tiara-simulation.workspace = true
+tiara-text.workspace = true
+tiara-core = { path = "../../../crates/tiara-core" }
+serde.workspace = true
+serde_json.workspace = true
+same-file.workspace = true
+tauri = { workspace = true, optional = true }
+tauri-plugin-clipboard-manager = { workspace = true, optional = true }
+rfd = { workspace = true, optional = true }
+url.workspace = true
+
+[dev-dependencies]
+flate2.workspace = true
+
+[build-dependencies]
+tauri-build = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+png.workspace = true
+usvg.workspace = true
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[[bin]]
+name = "tiara-desktop"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[lints]
+workspace = true

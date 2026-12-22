@@ -1,0 +1,44 @@
+import { svgClipboardImage, svgNamespace } from "./svgClipboard";
+
+const objectIds = ["part", "wire", "shape", "note", "picture"].map((kind) => `data-${kind}-id`);
+const decorations = ".part-hit, .wire-hit, [data-annotation-hit]:not(text), .selection-box, .selection-rectangle, [data-optimization-target], [data-control-object]";
+
+/** Capture drawing objects in sheet order and measure them in world coordinates. */
+export async function schematicClipboardImage(source: SVGSVGElement, ids: number[]): Promise<Uint8Array>
+{
+  const world = source.querySelector('[data-testid="world"]');
+  if (!world || source.dataset.dragging === "true")
+  {
+    throw new Error("Finish the schematic gesture before copying its image.");
+  }
+  const copy = source.cloneNode(false) as SVGSVGElement;
+  const drawing = document.createElementNS(svgNamespace, "g");
+  const selected = new Set(ids.map(String));
+  const found = new Set<string>();
+  for (const element of world.children)
+  {
+    const id = objectIds.map((name) => element.getAttribute(name)).find((value) => value !== null);
+    const wireLabel = element.getAttribute("data-wire-label-for");
+    if ((!id || !selected.has(id)) && (!wireLabel || !selected.has(wireLabel))) { continue; }
+    if (id) { found.add(id); }
+    if (element.hasAttribute("data-picture-id") && !element.querySelector("image"))
+    {
+      throw new Error("The selected picture is unavailable for clipboard export.");
+    }
+    if (element.matches("[data-equation-error]") || element.querySelector('[data-equation-text][visibility="hidden"]'))
+    {
+      throw new Error("The selected formatted text is unavailable for clipboard export.");
+    }
+    const object = element.cloneNode(true) as SVGElement;
+    object.classList.remove("selected");
+    for (const decoration of object.querySelectorAll(decorations)) { decoration.remove(); }
+    drawing.append(object);
+  }
+  if (found.size !== selected.size || !found.size)
+  {
+    throw new Error("The selection changed before its image could be captured.");
+  }
+  copy.removeAttribute("style");
+  copy.append(drawing);
+  return svgClipboardImage(copy, () => drawing.getBBox());
+}

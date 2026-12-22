@@ -1,0 +1,1026 @@
+//! Native digital devices verified against TINA example circuits, the
+//! component registry and SPICE decks. Record classes select the device, even after a
+//! user changes the part's visible caption.
+
+pub use crate::pulse_level::PulseLevel;
+use std::collections::BTreeMap;
+
+use super::{Error, NativeRecord, component_label, properties, read_obss_string, read_u32};
+use crate::schematic_document::{Document, Id};
+
+const INVERTER: u16 = 0x05ea;
+const AND: u16 = 0x05eb;
+const OR: u16 = 0x05ec;
+pub(super) const PULSE: u16 = 0x05ed;
+const NAND2: u16 = 0x05ee;
+const NOR2: u16 = 0x05f2;
+const AND3: u16 = 0x05f3;
+const NAND3: u16 = 0x05f4;
+const NAND4: u16 = 0x05f9;
+const XOR: u16 = 0x05fa;
+const AND4: u16 = 0x0aee;
+const CLOCK: u16 = 0x05ff;
+
+// Registry identities from compregy.tcr. The registered class determines
+// the symbol independently of the specific TTL or CMOS model.
+// The pulse symbol's pin 1 is its reference and pin 2 is the driven net.
+pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
+    match tag {
+        INVERTER => Some(1001),
+        AND => Some(1002),
+        OR => Some(1003),
+        PULSE => Some(1004),
+        NAND2 => Some(1005),
+        NOR2 => Some(1009),
+        AND3 => Some(1010),
+        NAND3 => Some(1011),
+        NAND4 => Some(1016),
+        XOR => Some(1017),
+        AND4 => Some(2285),
+        CLOCK => Some(1022),
+        _ => None,
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GateModel {
+    Sn7400,
+    Sn7402,
+    Sn7404,
+    Sn7408,
+    Sn7410,
+    Sn7411,
+    Sn7420,
+    Sn7432,
+    Sn7486,
+    Cmos4082,
+}
+
+/// Retain the original TTL model path for existing callers.
+pub use GateModel as TtlGate;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Device {
+    Gate(GateModel),
+    Pulse(PulseSequence),
+    Clock(Clock),
+}
+
+/// The first phase lasts for the duty fraction of each period.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Clock {
+    pub frequency_hz: f64,
+    pub duty: f64,
+    pub odd: PulseLevel,
+    pub even: PulseLevel,
+    pub start_seconds: f64,
+    pub stop_seconds: f64,
+    pub before: PulseLevel,
+    pub after: PulseLevel,
+}
+
+// FUN_01539b90 collects properties 0..8 for FUN_01539f10. The digital
+// schedule uses the first eight. Rise time and high voltage are analog
+// properties but still part of the native record.
+fn clock(version: u16, data: &[u8]) -> Result<Clock, &'static str> {
+    const BAD: &str = "invalid digital clock properties";
+    fn scalar(version: u16, data: &mut &[u8]) -> Result<f64, &'static str> {
+        let (value, _, rest) =
+            properties::NominalValue::read_scalar(version, data, false).ok_or(BAD)?;
+        if !value.number.is_finite() {
+            return Err(BAD);
+        }
+        if properties::numeric_value(&value.display_text()).is_none() {
+            return Err("unsupported digital clock expression");
+        }
+        *data = rest;
+        Ok(value.number)
+    }
+    fn level(data: &mut &[u8]) -> Result<PulseLevel, &'static str> {
+        let (code, rest) = data.split_first().ok_or(BAD)?;
+        *data = rest;
+        PulseLevel::try_from(*code).map_err(|_| "unknown digital clock state")
+    }
+    fn field(data: &[u8]) -> Result<&[u8], &'static str> {
+        data.strip_prefix(&[0])
+            .ok_or("unsupported digital clock property flag")
+    }
+    let mut tail = data;
+    let frequency_hz = scalar(version, &mut tail)?;
+    tail = field(tail)?;
+    let duty = scalar(version, &mut tail)?;
+    tail = field(tail)?;
+    let odd = level(&mut tail)?;
+    tail = field(tail)?;
+    let even = level(&mut tail)?;
+    tail = field(tail)?;
+    let start_seconds = scalar(version, &mut tail)?;
+    tail = field(tail)?;
+    let stop_seconds = scalar(version, &mut tail)?;
+    tail = field(tail)?;
+    let before = level(&mut tail)?;
+    tail = field(tail)?;
+    let after = level(&mut tail)?;
+    tail = field(tail)?;
+    let rise = scalar(version, &mut tail)?;
+    tail = field(tail)?;
+    let high = scalar(version, &mut tail)?;
+    if !tail.is_empty()
+        || frequency_hz <= 0.0
+        || duty <= 0.0
+        || duty >= 1.0
+        || start_seconds < 0.0
+        || stop_seconds <= start_seconds
+        || rise < 0.0
+        || high <= 0.0
+    {
+        return Err(BAD);
+    }
+    Ok(Clock {
+        frequency_hz,
+        duty,
+        odd,
+        even,
+        start_seconds,
+        stop_seconds,
+        before,
+        after,
+    })
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PulseSequence {
+    pub rows: Vec<(f64, PulseLevel)>,
+    /// One-based point index. Zero disables repetition.
+    pub repeat_from: u32,
+}
+
+/// Read only the digital records attached to live components of this document.
+///
+/// # Errors
+/// Returns the component and the reason if the saved model, electrical
+/// position or pulse sequence cannot be used without guessing.
+pub fn devices(document: &Document) -> Result<BTreeMap<Id, Device>, String> {
+    let mut devices = BTreeMap::new();
+    for part in document.parts().iter().filter(|part| !part.hidden) {
+        let Some(model) = &part.native_digital else {
+            continue;
+        };
+        let name = if part.label.is_empty() {
+            format!("{} #{}", part.kind, part.id.number())
+        } else {
+            part.label.clone()
+        };
+        if !part.has_verified_grid_origin() {
+            return Err(format!("{name} has an off-grid native origin"));
+        }
+        let device = model.as_ref().map_err(|why| format!("{name}: {why}"))?;
+        devices.insert(part.id, device.as_ref().clone());
+    }
+    Ok(devices)
+}
+
+fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
+    if !matches!(record.version, 0x42 | 0x44) {
+        return Err("unsupported digital property revision");
+    }
+    let (_, start) = component_label(record.version, &record.data).ok_or("missing caption")?;
+    let header = &record.data[start..];
+    let offset = properties::scalar_offset(record.version, header)
+        .ok_or("invalid digital property header")?;
+    Ok(start + offset)
+}
+
+pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
+    let data = &record.data[data_start(record)?..];
+    if record.tag == CLOCK {
+        return clock(record.version, data).map(Device::Clock);
+    }
+    if record.tag == PULSE {
+        return pulse(record.version, data).map(|table| Device::Pulse(table.sequence));
+    }
+    let mut at = 0;
+    let mut string = || read_obss_string(data, &mut at).map_err(|_| "invalid gate model name");
+    let model = string()?;
+    let family = string()?;
+    match (record.tag, model.as_str(), family.as_str()) {
+        (NAND2, "SN7400", "TTL") => Ok(Device::Gate(GateModel::Sn7400)),
+        (NOR2, "SN7402", "TTL") => Ok(Device::Gate(GateModel::Sn7402)),
+        (INVERTER, "SN7404", "TTL") => Ok(Device::Gate(GateModel::Sn7404)),
+        (AND, "SN7408", "TTL") => Ok(Device::Gate(GateModel::Sn7408)),
+        (NAND3, "SN7410", "TTL") => Ok(Device::Gate(GateModel::Sn7410)),
+        (AND3, "SN7411", "TTL") => Ok(Device::Gate(GateModel::Sn7411)),
+        (NAND4, "SN7420", "TTL") => Ok(Device::Gate(GateModel::Sn7420)),
+        (XOR, "SN7486", "TTL") => Ok(Device::Gate(GateModel::Sn7486)),
+        (AND4, "4082", "CMOS") => Ok(Device::Gate(GateModel::Cmos4082)),
+        (OR, "SN7432", "TTL") => Ok(Device::Gate(GateModel::Sn7432)),
+        _ => Err("unsupported digital gate model"),
+    }
+}
+
+pub(crate) fn validate_sequence(sequence: &PulseSequence) -> Result<(), &'static str> {
+    let rows = &sequence.rows;
+    if rows.first().is_none_or(|(time, _)| *time != 0.0) {
+        return Err("The digital pulse sequence must start at zero.");
+    }
+    // The first point supplies the default. TC-0500 also has a real
+    // transition at time zero. Only that first pair may share an instant.
+    if rows
+        .iter()
+        .any(|(time, _)| !time.is_finite() || *time < 0.0)
+        || rows[1..].windows(2).any(|pair| pair[0].0 >= pair[1].0)
+    {
+        return Err(
+            "Pulse times after the default must be finite, nonnegative and strictly increasing.",
+        );
+    }
+    if let Some(index) = sequence.repeat_from.checked_sub(1) {
+        let start = rows
+            .get(index as usize)
+            .ok_or("Repeat from must refer to an existing row.")?;
+        if start.0 >= rows[rows.len() - 1].0 {
+            return Err("Repeat from must precede the final time.");
+        }
+    }
+    Ok(())
+}
+
+/// Only replace the repeat index, count and rows. The time base, mode, output flag and
+/// voltage belong to the imported record, including after a caption edit.
+pub(super) fn write_sequence(
+    record: &mut NativeRecord,
+    sequence: &PulseSequence,
+) -> Result<(), Error> {
+    if record.tag != PULSE {
+        return Err(Error::NativeWriteUnsupported);
+    }
+    let start = data_start(record).map_err(|_| Error::NativeWriteUnsupported)?;
+    let original =
+        pulse(record.version, &record.data[start..]).map_err(|_| Error::NativeWriteUnsupported)?;
+    if original.sequence == *sequence {
+        return Ok(());
+    }
+    validate_sequence(sequence).map_err(|_| Error::NativeWriteUnsupported)?;
+    let rows = &sequence.rows;
+    let count = u32::try_from(rows.len()).map_err(|_| Error::NativeWriteUnsupported)?;
+    let count_at = start + original.count_at;
+    // FUN_01cf2fd0 stores the raw signed value in a normal TSC. Retain
+    // negative legacy values across row edits until a repeat is requested.
+    let mut bytes = if sequence.repeat_from == original.sequence.repeat_from {
+        record.data[count_at - 4..count_at].to_vec()
+    } else {
+        sequence.repeat_from.to_le_bytes().to_vec()
+    };
+    bytes.extend(count.to_le_bytes());
+    for (index, &(time, level)) in rows.iter().enumerate() {
+        if index == 0 && sequence.repeat_from == 0 {
+            // Keep the original placeholder unless playback needs a time origin.
+            bytes.extend_from_slice(&record.data[count_at + 4..count_at + 12]);
+        } else {
+            bytes.extend(time.to_le_bytes());
+        }
+        bytes.push(level as u8);
+    }
+    record.data.splice(
+        count_at - 4..count_at + 4 + original.sequence.rows.len() * 9,
+        bytes,
+    );
+    Ok(())
+}
+
+#[derive(Debug)]
+struct PulseTable {
+    count_at: usize,
+    sequence: PulseSequence,
+}
+
+// Both HALF_ADD versions contain an inline sequence between the time base
+// and output voltage. In 0x44 each scalar includes a counted expression.
+// FUN_01cf5c20 reads the mode and repeat index before the row count.
+fn pulse(version: u16, data: &[u8]) -> Result<PulseTable, &'static str> {
+    const BAD: &str = "invalid digital pulse sequence";
+    let (base, _, tail) = properties::NominalValue::read_scalar(version, data, false).ok_or(BAD)?;
+    if !base.number.is_finite() || base.number <= 0.0 {
+        return Err(BAD);
+    }
+    // The byte before the sequence is a separate property. In
+    // TC-01030300 it is 1 on ~G~ and 0 on A and B. FUN_01cf5c20
+    // (property type 10) selects inline storage with the second byte.
+    // FUN_00de94b0 evaluates property 2 from the stored rows in both cases.
+    let [0 | 1, 1, inline @ ..] = tail else {
+        return Err("unsupported digital pulse mode");
+    };
+    // FUN_00de9350, FUN_00de94b0 and the SPICE exporter FUN_01a07d70
+    // all require a strictly positive signed value. The high bit in
+    // TC-0500's 0x80000006 disables repetition, even with row 6 present.
+    let (stored, table) = inline.split_first_chunk().ok_or(BAD)?;
+    let repeat_from = u32::try_from(i32::from_le_bytes(*stored)).unwrap_or_default();
+    let count_at = data.len() - table.len();
+    let count = usize::try_from(read_u32(table, 0).ok_or(BAD)?).map_err(|_| BAD)?;
+    let (rows, level) = table[4..]
+        .split_at_checked(count.checked_mul(9).ok_or(BAD)?)
+        .ok_or(BAD)?;
+    let level = level
+        .strip_prefix(&[0])
+        .ok_or("unsupported pulse output mode")?;
+    let (volts, _, extra) =
+        properties::NominalValue::read_scalar(version, level, false).ok_or(BAD)?;
+    if !extra.is_empty() || !volts.number.is_finite() || volts.number <= 0.0 || count == 0 {
+        return Err(BAD);
+    }
+    let mut result = Vec::with_capacity(count);
+    for row in rows.chunks_exact(9) {
+        let time = f64::from_le_bytes(row[..8].try_into().map_err(|_| BAD)?);
+        let state = PulseLevel::try_from(row[8]).map_err(|_| "unknown digital pulse state")?;
+        result.push((time, state));
+    }
+    // FUN_00de94b0 takes the initial level from row zero and reads times
+    // starting at row one. Non-repeating sources in CNT4ASY and 7490 use
+    // 1.0 in that unused slot. A repeat can make the time meaningful.
+    if repeat_from == 0 && result[0].0.to_bits() == 1.0_f64.to_bits() {
+        result[0].0 = 0.0;
+    }
+    let sequence = PulseSequence {
+        rows: result,
+        repeat_from,
+    };
+    validate_sequence(&sequence)?;
+    Ok(PulseTable { count_at, sequence })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PulseLevel::{self, DontCare, High, HighImpedance, Low};
+    use super::{Device, GateModel, PulseSequence, data_start, devices, pulse};
+    use crate::{schematic_document::Sheet, schematic_file};
+    use std::path::Path;
+
+    fn single_run(rows: Vec<(f64, PulseLevel)>) -> Device {
+        Device::Pulse(PulseSequence {
+            rows,
+            repeat_from: 0,
+        })
+    }
+
+    fn half_adder() -> Vec<u8> {
+        std::fs::read(Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC")).unwrap()
+    }
+
+    #[test]
+    fn edited_sequence_only_changes_the_count_and_rows_in_its_record() {
+        let source = half_adder();
+        let before = schematic_file::decode_container(&source).unwrap();
+        let mut sheet = Sheet::holding(schematic_file::decode(&source).unwrap());
+        let id = sheet.part_called("PSG0").unwrap();
+        let rows = vec![(0.0, High), (125e-6, Low), (250e-6, High), (375e-6, Low)];
+        sheet
+            .set_pulse_properties(id, "PSG0".into(), rows.clone())
+            .unwrap();
+        assert!(sheet.is_modified());
+        assert_eq!(
+            devices(sheet.document()).unwrap()[&id],
+            single_run(rows.clone())
+        );
+        let (bytes, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+        let after = schematic_file::decode_container(&bytes).unwrap();
+        assert_eq!(before.records.len(), after.records.len());
+        let mut changed = 0;
+        for (old, new) in before.records.iter().zip(&after.records) {
+            if old == new {
+                continue;
+            }
+            changed += 1;
+            assert_eq!(old.tag, super::PULSE);
+            assert_eq!((old.tag, old.version), (new.tag, new.version));
+            let start = data_start(old).unwrap();
+            assert_eq!(new.data[..start + 14], old.data[..start + 14]);
+            assert_eq!(
+                new.data[start + 18 + 9 * rows.len()..],
+                old.data[start + 18 + 9 * 2..]
+            );
+        }
+        assert_eq!(changed, 1);
+        sheet.undo();
+        assert!(!sheet.is_modified());
+        assert_eq!(schematic_file::encode(sheet.document()).unwrap(), source);
+        sheet.redo();
+        assert_eq!(devices(sheet.document()).unwrap()[&id], single_run(rows));
+        sheet
+            .set_pulse_properties(id, "Clock B".into(), vec![(0.0, Low)])
+            .unwrap();
+        let (saved, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+        let reopened = schematic_file::decode(&saved).unwrap();
+        let clock = reopened
+            .parts()
+            .iter()
+            .find(|p| p.label == "Clock B")
+            .unwrap();
+        assert_eq!(clock.kind, "PSG");
+        assert_eq!(clock.native_pulse(), Some([(0.0, Low)].as_slice()));
+    }
+
+    #[test]
+    fn pulse_changes_keep_both_scalar_expressions_in_the_first_steps_example() {
+        let path = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/HALF_ADD.TSC");
+        let source = std::fs::read(path).unwrap();
+        let before = schematic_file::decode_container(&source).unwrap();
+        let mut sheet = Sheet::holding(schematic_file::decode(&source).unwrap());
+        let models = devices(sheet.document()).unwrap();
+        assert_eq!(models.len(), 6);
+        let id = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|part| part.native_pulse().is_some_and(|rows| rows.len() == 2))
+            .unwrap()
+            .id;
+        let rows = vec![(0.0, Low), (0.0003, High), (0.0005, Low)];
+        let label = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|p| p.id == id)
+            .unwrap()
+            .label
+            .clone();
+        sheet.set_pulse_properties(id, label, rows.clone()).unwrap();
+        let (bytes, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+        let after = schematic_file::decode_container(&bytes).unwrap();
+        assert_eq!(before.records.len(), after.records.len());
+        let mut changes = 0;
+        for (old, new) in before.records.iter().zip(&after.records) {
+            if old == new {
+                continue;
+            }
+            changes += 1;
+            assert_eq!((old.tag, old.version), (super::PULSE, 0x44));
+            let start = data_start(old).unwrap();
+            let count_at = start + 8 + 5 + 6; // binary64, counted "1u", mode and repeat
+            assert_eq!(new.data[..count_at], old.data[..count_at]);
+            assert_eq!(new.data[count_at + 4 + 27..], old.data[count_at + 4 + 18..]);
+            assert_eq!(super::decode(new).unwrap(), single_run(rows.clone()));
+            for end in 0..old.data.len() {
+                let mut truncated = old.clone();
+                truncated.data.truncate(end);
+                assert!(super::decode(&truncated).is_err());
+            }
+        }
+        assert_eq!(changes, 1);
+        sheet.undo();
+        assert_eq!(schematic_file::encode(sheet.document()).unwrap(), source);
+    }
+
+    #[test]
+    fn demultiplexer_enable_keeps_its_prefix_and_default_when_edited() {
+        let path = Path::new(env!("TIARA_EXAMPLES"))
+            .join("MEAS/Digital/Digital circuits/TC-01030300 Demultiplexer.TSC");
+        let bytes = std::fs::read(path).unwrap();
+        let mut sheet = Sheet::holding(schematic_file::decode(&bytes).unwrap());
+        let id = sheet.part_called("#03,~G~").unwrap();
+        assert_eq!(
+            devices(sheet.document()).unwrap()[&id],
+            single_run(vec![(0.0, Low), (0.4, High)])
+        );
+        assert_eq!(schematic_file::encode(sheet.document()).unwrap(), bytes);
+        let rows = vec![(0.0, Low), (0.25, High), (0.5, Low)];
+        sheet
+            .set_pulse_properties(id, "#03,~G~".into(), rows.clone())
+            .unwrap();
+        let (saved, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+        let reopened = schematic_file::decode(&saved).unwrap();
+        assert_eq!(devices(&reopened).unwrap()[&id], single_run(rows));
+        let before = schematic_file::decode_container(&bytes).unwrap();
+        let after = schematic_file::decode_container(&saved).unwrap();
+        let mut changed = 0;
+        for (old, new) in before.records.iter().zip(&after.records) {
+            if old != new {
+                changed += 1;
+                assert_eq!(old.tag, super::PULSE);
+                let start = data_start(old).unwrap();
+                let count = start + pulse(old.version, &old.data[start..]).unwrap().count_at;
+                assert_eq!(&old.data[count - 6..count - 4], &[1, 1]);
+                assert_eq!(&old.data[..count], &new.data[..count]);
+                assert_eq!(
+                    &old.data[count + 4..count + 13],
+                    &new.data[count + 4..count + 13]
+                );
+                let mut malformed = new.clone();
+                malformed.data[count - 6] = 2;
+                assert!(super::decode(&malformed).is_err());
+            }
+        }
+        assert_eq!(changed, 1);
+    }
+
+    #[test]
+    fn unsupported_pulse_mode_allows_only_a_caption_edit() {
+        let mut container = schematic_file::decode_container(&half_adder()).unwrap();
+        let record = container
+            .records
+            .iter_mut()
+            .find(|r| r.tag == super::PULSE)
+            .unwrap();
+        let start = data_start(record).unwrap();
+        record.data[start + 9] = 2;
+        let tail = record.data[start..].to_vec();
+        let bytes = schematic_file::encode_container(&container).unwrap();
+        let mut sheet = Sheet::holding(schematic_file::decode(&bytes).unwrap());
+        let source = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|p| p.native_pulse_error().is_some())
+            .unwrap();
+        assert_eq!(
+            source.native_pulse_error(),
+            Some("unsupported digital pulse mode")
+        );
+        assert!(source.native_pulse().is_none());
+        let id = source.id;
+        assert!(
+            sheet
+                .set_pulse_properties(id, "X".into(), vec![(0.0, High)])
+                .is_err()
+        );
+        assert!(
+            sheet
+                .set_properties_with_parameters_in(
+                    id,
+                    "Drive".into(),
+                    String::new(),
+                    None,
+                    None,
+                    None
+                )
+                .unwrap()
+        );
+        let (saved, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+        let saved = schematic_file::decode_container(&saved).unwrap();
+        let edited = saved
+            .records
+            .iter()
+            .find(|r| r.tag == super::PULSE)
+            .unwrap();
+        assert_eq!(edited.data[data_start(edited).unwrap()..], tail);
+    }
+
+    #[test]
+    fn default_time_placeholder_is_preserved_until_a_repeat_needs_an_origin() {
+        for file in ["CNT4ASY.TSC", "Logic IC/7490.TSC"] {
+            let path = Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(file);
+            let bytes = std::fs::read(path).unwrap();
+            let container = schematic_file::decode_container(&bytes).unwrap();
+            let mut found = false;
+            for record in container.records.iter().filter(|r| r.tag == super::PULSE) {
+                let start = data_start(record).unwrap();
+                let Ok(table) = pulse(record.version, &record.data[start..]) else {
+                    continue;
+                };
+                let first = start + table.count_at + 4;
+                if record.data[first..first + 8] != 1.0_f64.to_le_bytes() {
+                    continue;
+                }
+                found = true;
+                let mut sequence = table.sequence;
+                assert_eq!(sequence.rows[0].0.to_bits(), 0.0_f64.to_bits());
+                assert_eq!(sequence.repeat_from, 0);
+                let mut edited = record.clone();
+                sequence.rows[0].1 = PulseLevel::from(sequence.rows[0].1 == Low);
+                super::write_sequence(&mut edited, &sequence).unwrap();
+                let mut expected = record.data.clone();
+                expected[first + 8] ^= 1;
+                assert_eq!(edited.data, expected);
+                if sequence.rows.len() == 1 {
+                    sequence.rows.push((1e-6, Low));
+                }
+                sequence.repeat_from = 1;
+                super::write_sequence(&mut edited, &sequence).unwrap();
+                assert_eq!(edited.data[first..first + 8], 0.0_f64.to_le_bytes());
+                assert_eq!(super::decode(&edited).unwrap(), Device::Pulse(sequence));
+            }
+            assert!(found, "missing default placeholder in {file}");
+            let sheet = schematic_file::decode(&bytes).unwrap();
+            assert_eq!(schematic_file::encode(&sheet).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn tc_0500_preserves_zero_time_points_and_signed_one_shot_indices() {
+        let path = Path::new(env!("TIARA_EXAMPLES")).join("MEAS/TC-0500.TSC");
+        let source = std::fs::read(path).unwrap();
+        let document = schematic_file::decode(&source).unwrap();
+        let clock = document
+            .parts()
+            .iter()
+            .filter_map(crate::schematic_document::Part::native_pulse_sequence)
+            .find(|sequence| sequence.repeat_from == 1)
+            .unwrap();
+        assert_eq!(clock.rows.len(), 9);
+        assert_eq!(clock.rows[..2], [(0.0, Low), (0.0, Low)]);
+        let once = document
+            .parts()
+            .iter()
+            .filter_map(crate::schematic_document::Part::native_pulse_sequence)
+            .find(|sequence| sequence.rows.len() == 17 && sequence.repeat_from == 0)
+            .unwrap();
+        assert_eq!(once.rows[..2], [(0.0, Low), (0.0, Low)]);
+        assert_eq!(once.rows.last(), Some(&(1.5, High)));
+        assert_eq!(schematic_file::encode(&document).unwrap(), source);
+
+        let container = schematic_file::decode_container(&source).unwrap();
+        let mut record = container
+            .records
+            .into_iter()
+            .find(|r| {
+                r.tag == super::PULSE
+                    && r.data
+                        .windows(4)
+                        .any(|w| w == 0x8000_0006_u32.to_le_bytes())
+            })
+            .unwrap();
+        let mut changed = once.clone();
+        changed.rows[16].1 = HighImpedance;
+        let start = data_start(&record).unwrap();
+        let count = start
+            + pulse(record.version, &record.data[start..])
+                .unwrap()
+                .count_at;
+        let mut expected = record.data.clone();
+        expected[count + 4 + 16 * 9 + 8] = HighImpedance as u8;
+        super::write_sequence(&mut record, &changed).unwrap();
+        assert_eq!(record.data, expected);
+        changed.repeat_from = 6;
+        super::write_sequence(&mut record, &changed).unwrap();
+        expected[count - 4..count].copy_from_slice(&6_u32.to_le_bytes());
+        assert_eq!(record.data, expected);
+        assert_eq!(super::decode(&record).unwrap(), Device::Pulse(changed));
+    }
+
+    #[test]
+    fn repeat_index_is_validated_and_saved_independently_of_times_and_levels() {
+        for file in ["HALF_ADD.TSC", "1st Steps/HALF_ADD.TSC"] {
+            let path = Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(file);
+            let bytes = std::fs::read(path).unwrap();
+            let mut sheet = Sheet::holding(schematic_file::decode(&bytes).unwrap());
+            let source = sheet
+                .document()
+                .parts()
+                .iter()
+                .find(|p| p.native_pulse().is_some_and(|rows| rows.len() == 3))
+                .unwrap();
+            let (id, label) = (source.id, source.label.clone());
+            let mut sequence = source.native_pulse_sequence().unwrap().clone();
+            for repeat in [3, 4, u32::MAX] {
+                sequence.repeat_from = repeat;
+                assert!(
+                    sheet
+                        .set_pulse_sequence(id, "Wrong".into(), sequence.clone())
+                        .is_err()
+                );
+                assert!(!sheet.can_undo());
+            }
+            sequence.repeat_from = 2;
+            sheet
+                .set_pulse_sequence(id, label.clone(), sequence.clone())
+                .unwrap();
+            assert!(sheet.is_modified());
+            let (saved, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+            let reopened = schematic_file::decode(&saved).unwrap();
+            assert_eq!(
+                devices(&reopened).unwrap()[&id],
+                Device::Pulse(sequence.clone())
+            );
+            let old = schematic_file::decode_container(&bytes).unwrap();
+            let new = schematic_file::decode_container(&saved).unwrap();
+            let mut differences = vec![];
+            for (a, b) in old.records.iter().zip(&new.records) {
+                assert_eq!(a.data.len(), b.data.len());
+                differences.extend(
+                    a.data
+                        .iter()
+                        .zip(&b.data)
+                        .filter(|(x, y)| x != y)
+                        .map(|(&x, &y)| (x, y)),
+                );
+            }
+            assert_eq!(differences, [(0, 2)]);
+            sheet.undo();
+            assert!(!sheet.is_modified());
+            sheet.redo();
+            assert!(
+                sheet
+                    .set_pulse_properties(id, label.clone(), vec![(0.0, High)])
+                    .is_err()
+            );
+            sequence.repeat_from = 0;
+            sheet.set_pulse_sequence(id, label, sequence).unwrap();
+            assert_eq!(schematic_file::encode(sheet.document()).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn refused_and_unchanged_sequence_edits_keep_history_clean() {
+        let mut sheet = Sheet::holding(schematic_file::decode(&half_adder()).unwrap());
+        let id = sheet.part_called("PSG0").unwrap();
+        for rows in [
+            vec![],
+            vec![(1.0, High)],
+            vec![(0.0, Low), (0.0, High), (0.0, Low)],
+            vec![(0.0, High), (-1.0, Low)],
+            vec![(0.0, High), (2.0, Low), (1.0, High)],
+            vec![(0.0, Low), (f64::INFINITY, High)],
+            vec![(0.0, High), (f64::NAN, Low)],
+        ] {
+            assert!(
+                sheet
+                    .set_pulse_properties(id, "Rename".into(), rows)
+                    .is_err()
+            );
+        }
+        let gate = sheet.document().parts()[0].id;
+        assert!(
+            sheet
+                .set_pulse_properties(gate, "Wrong".into(), vec![(0.0, High)])
+                .is_err()
+        );
+        sheet
+            .set_pulse_properties(id, "PSG0".into(), vec![(0.0, Low), (400e-6, High)])
+            .unwrap();
+        assert!(!sheet.is_modified());
+        assert!(!sheet.can_undo());
+    }
+
+    #[test]
+    fn clock_fields_survive_both_scalar_revisions_and_reject_malformed_data() {
+        let examples = Path::new(env!("TIARA_EXAMPLES")).join("MEAS");
+        for (file, frequency_hz, after) in [
+            ("TC-0500.TSC", 53.0, Low),
+            ("TC-0510.TSC", 21.111_11, High),
+            ("TC-0530.TSC", 103.0, Low),
+            (
+                "Digital/Digital circuits/TC-01030400 Flip-flop elements, D flip-flop.TSC",
+                53.0,
+                Low,
+            ),
+        ] {
+            let bytes = std::fs::read(examples.join(file)).unwrap();
+            let source = schematic_file::decode_container(&bytes).unwrap();
+            let record = source
+                .records
+                .iter()
+                .find(|r| r.tag == super::CLOCK)
+                .unwrap();
+            let expected = super::Clock {
+                frequency_hz,
+                duty: 0.5,
+                odd: Low,
+                even: High,
+                start_seconds: 0.0,
+                stop_seconds: 1e8,
+                before: Low,
+                after,
+            };
+            assert_eq!(super::decode(record), Ok(Device::Clock(expected)), "{file}");
+            let data = &record.data[data_start(record).unwrap()..];
+            for end in 0..data.len() {
+                assert!(super::clock(record.version, &data[..end]).is_err());
+            }
+            if record.version == 0x42 {
+                for (offset, number) in [
+                    (0, 0.0_f64),
+                    (9, 1.0),
+                    (9, -0.5),
+                    (22, -1.0),
+                    (31, 0.0),
+                    (44, f64::NAN),
+                    (53, f64::INFINITY),
+                ] {
+                    let mut bad = data.to_vec();
+                    bad[offset..offset + 8].copy_from_slice(&number.to_le_bytes());
+                    assert!(super::clock(record.version, &bad).is_err());
+                }
+                for offset in [8, 18, 20, 40, 42] {
+                    let mut bad = data.to_vec();
+                    bad[offset] = 4;
+                    assert!(super::clock(record.version, &bad).is_err());
+                }
+            }
+            let document = schematic_file::decode(&bytes).unwrap();
+            assert_eq!(schematic_file::encode(&document).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn native_gate_models_require_the_class_name_and_family_to_agree() {
+        let examples = Path::new(env!("TIARA_EXAMPLES")).join("MEAS");
+        for (file, tag, model, number) in [
+            (
+                "Digital/Digital circuits/TC-01030000 Logic Gates.TSC",
+                super::XOR,
+                GateModel::Sn7486,
+                1,
+            ),
+            (
+                "Digital/Digital circuits/TC-01030100 2-bit Binary comparator.TSC",
+                super::XOR,
+                GateModel::Sn7486,
+                2,
+            ),
+            (
+                "Digital/Digital circuits/TC-01030200 Full adder.TSC",
+                super::XOR,
+                GateModel::Sn7486,
+                4,
+            ),
+            (
+                "Digital/Digital circuits/TC-01030300 Multiplexer.TSC",
+                super::NAND4,
+                GateModel::Sn7420,
+                5,
+            ),
+            (
+                "Digital/Digital circuits/TC-01030700 Synchronous Counter.TSC",
+                super::AND4,
+                GateModel::Cmos4082,
+                1,
+            ),
+            ("TC-0500.TSC", super::NAND2, GateModel::Sn7400, 7),
+            ("TC-0500.TSC", super::NAND3, GateModel::Sn7410, 3),
+            ("TC-0530.TSC", super::AND3, GateModel::Sn7411, 2),
+            (
+                "Digital/Digital circuits/TC-01030300 Demultiplexer.TSC",
+                super::NAND3,
+                GateModel::Sn7410,
+                4,
+            ),
+        ] {
+            let bytes = std::fs::read(examples.join(file)).unwrap();
+            let source = schematic_file::decode_container(&bytes).unwrap();
+            let records = source.records.iter().filter(|r| r.tag == tag);
+            assert_eq!(records.clone().count(), number);
+            for record in records {
+                assert_eq!(super::decode(record), Ok(Device::Gate(model)));
+                let mut mismatch = record.clone();
+                let start = data_start(record).unwrap();
+                let family = start + 2 + usize::from(record.data[start]);
+                mismatch.data[family] = b'?';
+                assert!(super::decode(&mismatch).is_err());
+                mismatch = record.clone();
+                mismatch.tag = super::NOR2;
+                assert!(super::decode(&mismatch).is_err());
+                if tag == super::NAND2 {
+                    // SN7402 is specified in 74190.CIR. Construct a matching
+                    // two-input record since the native NOR sample is CMOS.
+                    let at = data_start(&mismatch).unwrap();
+                    mismatch.data[at + 1..at + 7].copy_from_slice(b"SN7402");
+                    assert_eq!(
+                        super::decode(&mismatch),
+                        Ok(Device::Gate(GateModel::Sn7402))
+                    );
+                    mismatch.data[at + 9..at + 12].copy_from_slice(b"LS ");
+                    assert!(super::decode(&mismatch).is_err());
+                }
+            }
+            let sheet = schematic_file::decode(&bytes).unwrap();
+            assert_eq!(schematic_file::encode(&sheet).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn installed_gate_symbols_have_a_unique_output_and_test_points_have_one_pin() {
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let mut library = crate::symbol_library::SymbolLibrary::at(Some(home.into()));
+        for (tag, count) in [
+            (super::NAND2, 3),
+            (super::NOR2, 3),
+            (super::AND3, 4),
+            (super::NAND3, 4),
+            (super::NAND4, 5),
+            (super::XOR, 3),
+            (super::AND4, 5),
+            (crate::stock_components::TEST_POINT_TAG, 1),
+        ] {
+            let symbol = crate::symbol_library::stock_symbol_for_native_tag(tag).unwrap();
+            let pins = library.pins_of(&symbol);
+            assert_eq!(pins.len(), count, "{symbol:?}");
+            if count > 1 {
+                let facings = pins.iter().map(|pin| pin.facing).collect::<Vec<_>>();
+                assert!(
+                    crate::logic_gate::output_pin(&facings).is_some(),
+                    "{symbol:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn native_half_adder_recovers_sources_and_ttl_models_without_symbol_libraries() {
+        let document =
+            schematic_file::read(&Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC")).unwrap();
+        let data = devices(&document).unwrap();
+        assert_eq!(data.len(), 6);
+        for (model, expected) in [
+            (GateModel::Sn7404, 1),
+            (GateModel::Sn7408, 2),
+            (GateModel::Sn7432, 1),
+        ] {
+            assert_eq!(
+                data.values()
+                    .filter(|item| **item == Device::Gate(model))
+                    .count(),
+                expected
+            );
+        }
+        let input = |name| {
+            document
+                .parts()
+                .iter()
+                .find(|p| p.label == name)
+                .unwrap()
+                .id
+        };
+        assert_eq!(
+            data[&input("PSG0")],
+            single_run(vec![(0.0, Low), (400e-6, High)])
+        );
+        assert_eq!(
+            data[&input("PSG1")],
+            single_run(vec![(0.0, Low), (200e-6, High), (600e-6, Low)])
+        );
+    }
+
+    #[test]
+    fn native_four_level_sequences_preserve_raw_codes_and_reject_unknown_states() {
+        for file in ["HALF_ADD.TSC", "1st Steps/HALF_ADD.TSC"] {
+            let path = Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(file);
+            let mut container =
+                schematic_file::decode_container(&std::fs::read(path).unwrap()).unwrap();
+            let index = container
+                .records
+                .iter()
+                .position(|record| record.tag == super::PULSE)
+                .unwrap();
+            let record = &mut container.records[index];
+            let start = data_start(record).unwrap();
+            let first = start
+                + pulse(record.version, &record.data[start..])
+                    .unwrap()
+                    .count_at
+                + 12;
+            record.data[first] = 2;
+            record.data[first + 9] = 3;
+            let Device::Pulse(mut sequence) = super::decode(record).unwrap() else {
+                panic!("missing pulse")
+            };
+            assert_eq!(sequence.rows[0].1, DontCare);
+            assert_eq!(sequence.rows[1].1, HighImpedance);
+            sequence.rows[0].1 = HighImpedance;
+            sequence.rows[1].1 = DontCare;
+            super::write_sequence(record, &sequence).unwrap();
+            assert_eq!((record.data[first], record.data[first + 9]), (3, 2));
+            assert_eq!(super::decode(record).unwrap(), Device::Pulse(sequence));
+            record.data[first] = 0xfe;
+            let bytes = schematic_file::encode_container(&container).unwrap();
+            let document = schematic_file::decode(&bytes).unwrap();
+            assert!(
+                document
+                    .parts()
+                    .iter()
+                    .any(|part| part.native_pulse_error() == Some("unknown digital pulse state"))
+            );
+            assert_eq!(schematic_file::encode(&document).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn invalid_pulse_tables_are_rejected_before_publication() {
+        let mut table = 1e-6_f64.to_le_bytes().to_vec();
+        table.extend([0, 1, 0, 0, 0, 0]);
+        table.extend(2_u32.to_le_bytes());
+        for (time, state) in [(0.0_f64, 0), (1.0, 1)] {
+            table.extend(time.to_le_bytes());
+            table.push(state);
+        }
+        table.push(0);
+        table.extend(5.0_f64.to_le_bytes());
+        assert_eq!(pulse(0x42, &table).unwrap().sequence.rows.len(), 2);
+        for end in 0..table.len() {
+            assert!(pulse(0x42, &table[..end]).is_err());
+        }
+        // Both flag values occur in revision 0x42, e.g. HALF_ADD and
+        // HDL/VHDL/Fsm/74190 fsm. Only the next byte selects inline mode.
+        table[8] = 1;
+        assert_eq!(pulse(0x42, &table).unwrap().sequence.rows.len(), 2);
+        for (offset, byte) in [(8, 2), (9, 0), (9, 2), (14, 255), (26, 4), (35, 255)] {
+            let mut invalid = table.clone();
+            invalid[offset] = byte;
+            assert!(pulse(0x42, &invalid).is_err());
+        }
+        for invalid in [-1.0, f64::INFINITY, f64::NAN] {
+            table[27..35].copy_from_slice(&invalid.to_le_bytes());
+            assert!(pulse(0x42, &table).is_err());
+        }
+    }
+}

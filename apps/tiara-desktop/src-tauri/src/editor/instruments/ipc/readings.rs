@@ -1,0 +1,246 @@
+use super::super::{InstrumentMode, quick::Meter};
+use super::{ChannelId, Status, Target, Workspace};
+use crate::{ImpedanceJob, ImpedanceReply};
+use serde::Serialize;
+use tiara_simulation::{
+    ac_solver::{ComplexQuantity, PortImpedance},
+    instrument::{AcquisitionJob, AcquisitionReply, PulseLevel, Sample},
+};
+
+pub enum ReadJob {
+    Frames(Target, AcquisitionJob),
+    Impedance(Target, ImpedanceJob),
+}
+
+pub enum Completed {
+    Frames(Target, AcquisitionReply),
+    Impedance(Target, ImpedanceReply),
+}
+
+#[derive(Serialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum Reply {
+    Status {
+        status: Status,
+        added: Option<String>,
+    },
+    Frames {
+        target: Target,
+        frames: Vec<Timed>,
+    },
+    Measurements {
+        target: Target,
+        readings: Vec<Reading>,
+    },
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Timed {
+    at_ps: u64,
+    readings: Vec<Reading>,
+}
+
+#[derive(Serialize)]
+pub struct Reading {
+    instance: String,
+    channel: u16,
+    #[serde(flatten)]
+    value: Value,
+}
+
+#[derive(Serialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+enum Value {
+    Voltmeter {
+        held: bool,
+        reading: tiara_instrument_voltmeter::Reading,
+    },
+    Ammeter {
+        held: bool,
+        reading: tiara_instrument_ammeter::Reading,
+    },
+    Voltage {
+        volts: f64,
+    },
+    Current {
+        amperes: f64,
+    },
+    Drive {
+        volts: f64,
+        amperes: f64,
+    },
+    Logic {
+        level: PulseLevel,
+    },
+    Lcr {
+        panel: Box<tiara_instrument_lcr_meter::Panel>,
+    },
+    Open,
+    Short,
+    Finite {
+        impedance: ComplexQuantity,
+        admittance: ComplexQuantity,
+    },
+}
+
+impl From<Sample> for Value {
+    fn from(sample: Sample) -> Self {
+        match sample {
+            Sample::Volts(volts) => Self::Voltage { volts },
+            Sample::Amperes(amperes) => Self::Current { amperes },
+            Sample::Terminal(terminal) => Self::Drive {
+                volts: terminal.volts,
+                amperes: terminal.amperes,
+            },
+            Sample::Digital(level) => Self::Logic { level },
+        }
+    }
+}
+
+impl From<PortImpedance> for Value {
+    fn from(port: PortImpedance) -> Self {
+        match port {
+            PortImpedance::Open => Self::Open,
+            PortImpedance::Short => Self::Short,
+            PortImpedance::Finite {
+                impedance,
+                admittance,
+            } => Self::Finite {
+                impedance,
+                admittance,
+            },
+        }
+    }
+}
+
+fn reading<T: Into<Value>>((channel, value): (ChannelId, T)) -> Reading {
+    Reading {
+        instance: channel.instrument.instance.to_string(),
+        channel: channel.channel,
+        value: value.into(),
+    }
+}
+
+impl ReadJob {
+    pub(crate) fn prepare(
+        workspace: &mut Workspace,
+        target: Target,
+        ticks: Option<&[u64]>,
+    ) -> Result<Self, String> {
+        let (editor, session) = target.resolve(workspace)?;
+        if matches!(editor.rack(session)?.mode, InstrumentMode::Quick) {
+            if ticks.is_some() {
+                return Err("Use measure for quick meter windows".into());
+            }
+            return Ok(Self::Frames(target, editor.prepare_meter_window(session)?));
+        }
+        match ticks {
+            Some(times) => Ok(Self::Frames(
+                target,
+                editor.prepare_instrument_batch(session, times)?,
+            )),
+            None => Ok(Self::Impedance(
+                target,
+                editor.prepare_impedance_tests(session)?,
+            )),
+        }
+    }
+
+    pub(crate) fn execute(self) -> Completed {
+        match self {
+            Self::Frames(target, job) => Completed::Frames(target, job.execute()),
+            Self::Impedance(target, job) => Completed::Impedance(target, job.execute()),
+        }
+    }
+}
+
+pub enum Accepted {
+    Quick(Target, Vec<Reading>),
+    Frames(
+        Target,
+        std::sync::Arc<[tiara_simulation::instrument::Frame]>,
+    ),
+    Impedance(
+        Target,
+        crate::ImpedanceReadings,
+        std::collections::BTreeMap<ChannelId, Box<tiara_instrument_lcr_meter::Panel>>,
+    ),
+}
+
+impl Completed {
+    pub(crate) fn accept(self, workspace: &mut Workspace) -> Result<Accepted, String> {
+        match self {
+            Self::Frames(target, reply) => {
+                let (editor, session) = target.resolve(workspace)?;
+                let frames = editor.finish_instrument_batch(session, reply)?;
+                let rack = editor.rack(session)?;
+                if matches!(rack.mode, InstrumentMode::Quick) {
+                    let readings = rack
+                        .devices
+                        .values()
+                        .flat_map(|device| &device.quick)
+                        .map(|meter| {
+                            let held = meter.held();
+                            let value = match meter {
+                                Meter::Voltage(v) => Value::Voltmeter {
+                                    held,
+                                    reading: v.reading(),
+                                },
+                                Meter::Current(a) => Value::Ammeter {
+                                    held,
+                                    reading: a.reading(),
+                                },
+                            };
+                            reading((meter.target(), value))
+                        })
+                        .collect();
+                    return Ok(Accepted::Quick(target, readings));
+                }
+                Ok(Accepted::Frames(target, frames))
+            }
+            Self::Impedance(target, reply) => {
+                let (editor, session) = target.resolve(workspace)?;
+                let readings = editor.finish_impedance_tests(session, reply)?;
+                let panels = editor
+                    .rack(session)?
+                    .devices
+                    .values()
+                    .flat_map(|device| &device.displays)
+                    .filter_map(|display| Some((display.target, display.panel()?)))
+                    .collect();
+                Ok(Accepted::Impedance(target, readings, panels))
+            }
+        }
+    }
+}
+
+impl Accepted {
+    pub(crate) fn report(self) -> Reply {
+        match self {
+            Self::Quick(target, readings) => Reply::Measurements { target, readings },
+            Self::Frames(target, frames) => Reply::Frames {
+                target,
+                frames: frames
+                    .iter()
+                    .map(|frame| Timed {
+                        at_ps: frame.at_ps(),
+                        readings: frame.readings().map(reading).collect(),
+                    })
+                    .collect(),
+            },
+            Self::Impedance(target, readings, mut panels) => Reply::Measurements {
+                target,
+                readings: readings
+                    .into_iter()
+                    .map(|(id, port)| {
+                        let value = panels
+                            .remove(&id)
+                            .map_or_else(|| Value::from(port), |panel| Value::Lcr { panel });
+                        reading((id, value))
+                    })
+                    .collect(),
+            },
+        }
+    }
+}

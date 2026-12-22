@@ -393,7 +393,11 @@ export class InstrumentStream
             panel.publish({ state: "error", message });
             continue;
           }
-          const unsupported = settings.channels.some(channel => !this.status?.ports.includes(channel.port.type));
+          // A resistance measurement binds the meter's HI/LO voltage leads.
+          // The impedance engine advertises the measurement it performs.
+          const resistance = settings.meter?.initial.mode === "resistance";
+          const unsupported = settings.channels.some(({ port }) =>
+            !this.status?.ports.includes(resistance && port.type === "voltage" ? "impedance" : port.type));
           const channels = unsupported || settings.paused ? [] : settings.channels;
           try
           {

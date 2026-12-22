@@ -52,6 +52,7 @@ async function open(page: Page)
       case "start":
         status.ready = true;
         status.mode = action.mode;
+        status.ports = action.mode.type === "impedance" ? ["impedance", "schematicImpedance", "schematicLcr"] : ["voltage", "current", "drive"];
         status.session = "RC/" + status.revision;
         break;
       case "addMeter": case "meter":
@@ -61,7 +62,8 @@ async function open(page: Page)
         bindings.set(instance, action.channels);
         status.devices = [...status.devices.filter(item => item.instance !== instance), {
           instance, meter: { settings: action.settings, held: false, reading: { type: action.channels.length ? "waiting" : "open" } },
-          channels: action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: [] })),
+          channels: action.channels.map(c => ({ number: c.number,
+            kind: action.settings.mode === "resistance" ? "impedance" : c.port.type, frequencyHz: null, units: [] })),
         }];
         break;
       }
@@ -176,6 +178,8 @@ test("series current, AC and resistance bindings, restored mode and owner change
   await expect(reading()).toHaveText("1.2 mA");
   await button("Ω").click();
   await expect(reading()).toHaveText("3 kΩ");
+  expect(calls.find(action => action.type === "addMeter" && action.settings.mode === "resistance"))
+    .toMatchObject({ channels: [{ number: 1, port: { type: "voltage", leads: expect.any(Array) } }] });
   await panel(1).getByLabel("HI", { exact: true }).selectOption("");
   await expect(reading()).toHaveText("Open");
   await button("Close multimeter 1").click();

@@ -53,6 +53,16 @@ pub enum Action {
         channels: Vec<Channel>,
         settings: tiara_instrument_electronic_load::Settings,
     },
+    AddPattern {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: Box<tiara_instrument_pattern_generator::Settings>,
+    },
+    Pattern {
+        target: Target,
+        instance: String,
+        control: super::logic::Control,
+    },
     Load {
         target: Target,
         instance: String,
@@ -129,6 +139,17 @@ pub struct Target {
 }
 
 impl Target {
+    fn control<T>(
+        &self,
+        workspace: &mut Workspace,
+        id: &str,
+        value: T,
+        apply: impl FnOnce(&mut Editor, InstrumentSession, InstrumentId, T) -> Result<(), String>,
+    ) -> Result<Reply, String> {
+        let (editor, session) = self.resolve(workspace)?;
+        apply(editor, session, instance(session, id)?, value)?;
+        Ok(editor.instrument_report(None))
+    }
     fn bench(
         &self,
         workspace: &mut Workspace,
@@ -290,6 +311,8 @@ pub struct Status {
     ready: bool,
     last_ps: Option<u64>,
     devices: Vec<DeviceStatus>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    editable_inputs: Option<Vec<super::logic::Input>>,
     max_frames: usize,
     max_readings: usize,
     ports: &'static [&'static str],
@@ -303,6 +326,8 @@ struct DeviceStatus {
     scope: Option<Box<Panel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     meter: Option<super::bench::Panel>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pattern: Option<Box<super::logic::Pattern>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     supply: Option<Box<super::power::SupplyPanel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -324,86 +349,94 @@ struct Capability {
     held: Option<bool>,
 }
 
+impl super::Device {
+    fn capabilities(&self) -> Vec<Capability> {
+        let mut channels = Vec::new();
+        for probe in &self.probes {
+            let (kind, units): (_, &[_]) = match probe.port() {
+                tiara_simulation::instrument::Port::Terminals(_) => ("voltage", &["V"]),
+                tiara_simulation::instrument::Port::Branch(_) => ("current", &["A"]),
+                tiara_simulation::instrument::Port::Digital(_) => ("logic", &[]),
+            };
+            channels.push(Capability {
+                number: probe.channel().channel,
+                kind,
+                units,
+                frequency_hz: None,
+                lcr: None,
+                held: None,
+            });
+        }
+        for drive in &self.drives {
+            channels.push(Capability {
+                number: drive.connection.channel().channel,
+                kind: "drive",
+                units: &["V", "A"],
+                frequency_hz: None,
+                lcr: None,
+                held: None,
+            });
+        }
+        for test in &self.tests {
+            channels.push(Capability {
+                number: test.connection.channel().channel,
+                kind: "impedance",
+                units: &["Ohm", "S"],
+                frequency_hz: test.frequency_hz,
+                lcr: None,
+                held: None,
+            });
+        }
+        for display in &self.displays {
+            let lcr = display.panel();
+            channels.push(Capability {
+                number: display.target.channel,
+                kind: if lcr.is_some() {
+                    "schematicLcr"
+                } else {
+                    "schematicImpedance"
+                },
+                units: if lcr.is_some() {
+                    &["Ohm", "H", "F", "deg"]
+                } else {
+                    &["Ohm", "S"]
+                },
+                frequency_hz: display.request().frequency_hz,
+                lcr,
+                held: None,
+            });
+        }
+        for meter in &self.quick {
+            let (kind, units): (_, &[_]) = match meter {
+                super::quick::Meter::Voltage(_) => ("schematicVoltmeter", &["V"]),
+                super::quick::Meter::Current(_) => ("schematicAmmeter", &["A"]),
+            };
+            channels.push(Capability {
+                number: meter.target().channel,
+                kind,
+                units,
+                frequency_hz: None,
+                lcr: None,
+                held: Some(meter.held()),
+            });
+        }
+        channels.sort_by_key(|channel| channel.number);
+        channels
+    }
+}
+
 impl Rack {
     fn instances(&self) -> Vec<DeviceStatus> {
         self.devices
             .iter()
             .map(|(id, device)| {
-                let mut channels = Vec::new();
-                for probe in &device.probes {
-                    let (kind, units): (_, &[_]) = match probe.port() {
-                        tiara_simulation::instrument::Port::Terminals(_) => ("voltage", &["V"]),
-                        tiara_simulation::instrument::Port::Branch(_) => ("current", &["A"]),
-                        tiara_simulation::instrument::Port::Digital(_) => ("logic", &[]),
-                    };
-                    channels.push(Capability {
-                        number: probe.channel().channel,
-                        kind,
-                        units,
-                        frequency_hz: None,
-                        lcr: None,
-                        held: None,
-                    });
-                }
-                for drive in &device.drives {
-                    channels.push(Capability {
-                        number: drive.connection.channel().channel,
-                        kind: "drive",
-                        units: &["V", "A"],
-                        frequency_hz: None,
-                        lcr: None,
-                        held: None,
-                    });
-                }
-                for test in &device.tests {
-                    channels.push(Capability {
-                        number: test.connection.channel().channel,
-                        kind: "impedance",
-                        units: &["Ohm", "S"],
-                        frequency_hz: test.frequency_hz,
-                        lcr: None,
-                        held: None,
-                    });
-                }
-                for display in &device.displays {
-                    let lcr = display.panel();
-                    channels.push(Capability {
-                        number: display.target.channel,
-                        kind: if lcr.is_some() {
-                            "schematicLcr"
-                        } else {
-                            "schematicImpedance"
-                        },
-                        units: if lcr.is_some() {
-                            &["Ohm", "H", "F", "deg"]
-                        } else {
-                            &["Ohm", "S"]
-                        },
-                        frequency_hz: display.request().frequency_hz,
-                        lcr,
-                        held: None,
-                    });
-                }
-                for meter in &device.quick {
-                    let (kind, units): (_, &[_]) = match meter {
-                        super::quick::Meter::Voltage(_) => ("schematicVoltmeter", &["V"]),
-                        super::quick::Meter::Current(_) => ("schematicAmmeter", &["A"]),
-                    };
-                    channels.push(Capability {
-                        number: meter.target().channel,
-                        kind,
-                        units,
-                        frequency_hz: None,
-                        lcr: None,
-                        held: Some(meter.held()),
-                    });
-                }
-                channels.sort_by_key(|channel| channel.number);
+                let channels = device.capabilities();
                 DeviceStatus {
                     instance: id.instance.to_string(),
                     channels,
                     scope: device.scope.as_deref().map(Panel::from).map(Box::new),
                     meter: device.bench.as_ref().map(super::bench::Bench::panel),
+                    pattern: device.pattern.clone(),
                     load: device
                         .load
                         .as_deref()
@@ -431,6 +464,7 @@ impl Editor {
         let rack = self.instruments.as_deref();
         let mode = rack.map(|r| r.mode);
         let last_ps = rack.and_then(|r| match &r.engine {
+            Some(Engine::Logic(logic)) => logic.last_ps(),
             Some(Engine::Samples(clock) | Engine::Quick(clock, _) | Engine::Waveform(clock, _)) => {
                 clock.last().map(super::Frame::at_ps)
             }
@@ -443,6 +477,7 @@ impl Editor {
             mode,
             ready: rack.is_some_and(|r| r.engine.is_some()),
             last_ps,
+            editable_inputs: rack.and_then(|r| r.logic().ok()).map(|c| c.inputs.clone()),
             devices: rack.map(Rack::instances).unwrap_or_default(),
             max_frames: MAX_BATCH_FRAMES,
             max_readings: MAX_BATCH_READINGS,
@@ -531,48 +566,47 @@ impl Action {
                 channels,
                 settings,
             } => target.bind(workspace, channels, super::Binding::AddLoad(settings)),
+            Self::AddPattern {
+                target,
+                channels,
+                settings,
+            } => target.bind(workspace, channels, super::Binding::AddPattern(settings)),
             other => other.controls(workspace),
         }
     }
 
     fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
-        let editor = match self {
+        match self {
+            Self::Pattern {
+                target,
+                instance: id,
+                control,
+            } => target.control(workspace, &id, control, Editor::control_pattern),
             Self::Load {
                 target,
                 instance: id,
                 control,
-            } => {
-                let (editor, session) = target.resolve(workspace)?;
-                editor.control_load(session, instance(session, &id)?, control)?;
-                editor
-            }
+            } => target.control(workspace, &id, control, Editor::control_load),
             Self::Supply {
                 target,
                 instance: id,
                 control,
-            } => {
-                let (editor, session) = target.resolve(workspace)?;
-                editor.control_supply(session, instance(session, &id)?, control)?;
-                editor
-            }
+            } => target.control(workspace, &id, control, Editor::control_supply),
             Self::Generator {
                 target,
                 instance: id,
                 control,
-            } => {
-                let (editor, session) = target.resolve(workspace)?;
-                editor.control_generator(session, instance(session, &id)?, control)?;
-                editor
-            }
+            } => target.control(workspace, &id, control, Editor::control_generator),
             Self::Scope {
                 target,
                 instance: id,
                 control,
-            } => {
-                let (editor, session) = target.resolve(workspace)?;
-                editor.control_scope(session, instance(session, &id)?, control)?;
-                editor
-            }
+            } => target.control(workspace, &id, control, Editor::control_scope),
+            other => other.lifecycle(workspace),
+        }
+    }
+    fn lifecycle(self, workspace: &mut Workspace) -> Result<Reply, String> {
+        let editor = match self {
             Self::Update {
                 target,
                 instance: id,

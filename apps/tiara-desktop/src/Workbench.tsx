@@ -7,6 +7,7 @@ import { Oscilloscope } from "./instruments/Oscilloscope";
 import { FunctionGenerator } from "./instruments/FunctionGenerator";
 import { Multimeters } from "./instruments/Multimeters";
 import { PowerPanel } from "./instruments/PowerPanel";
+import { DigitalPanel } from "./instruments/DigitalPanel";
 import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
 import { ComponentBrowser } from "./ComponentBrowser";
 import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
@@ -135,6 +136,7 @@ export function Workbench()
   const [multimeterRequest, setMultimeterRequest] = useState<{ owner: string }>();
   const [supplyRequest, setSupplyRequest] = useState<{ owner: string }>();
   const [loadRequest, setLoadRequest] = useState<{ owner: string }>();
+  const [patternRequest, setPatternRequest] = useState<{ owner: string }>();
   useEffect(() =>
   {
     if (scopeRequest && scopeRequest.owner !== document.interactiveOwner) { setScopeRequest(undefined); }
@@ -142,7 +144,8 @@ export function Workbench()
     if (multimeterRequest && multimeterRequest.owner !== document.interactiveOwner) { setMultimeterRequest(undefined); }
     if (supplyRequest && supplyRequest.owner !== document.interactiveOwner) { setSupplyRequest(undefined); }
     if (loadRequest && loadRequest.owner !== document.interactiveOwner) { setLoadRequest(undefined); }
-  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, document.interactiveOwner]);
+    if (patternRequest && patternRequest.owner !== document.interactiveOwner) { setPatternRequest(undefined); }
+  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
@@ -1321,6 +1324,10 @@ export function Workbench()
   const progress = indexMode === "recompile" ? "Recompiling SPICE libraries…"
     : indexMode === "rebuild" ? "Rebuilding SPICE libraries…" : "Working…";
   const actions: MenuActions = {
+    mnDSGVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
+    {
+      if (document.interactiveOwner) { setTool("select"); setPatternRequest({ owner: document.interactiveOwner }); }
+    } },
     mnDMMVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
       if (document.interactiveOwner) { setTool("select"); setMultimeterRequest({ owner: document.interactiveOwner }); }
@@ -1921,6 +1928,8 @@ export function Workbench()
       focusRequest={supplyRequest} onClose={() => { setSupplyRequest(undefined); schematic.current?.focus(); }} />}
     {loadRequest && loadRequest.owner === document.interactiveOwner && <PowerPanel sheet={document} device="load"
       focusRequest={loadRequest} onClose={() => { setLoadRequest(undefined); schematic.current?.focus(); }} />}
+    {patternRequest && patternRequest.owner === document.interactiveOwner && <DigitalPanel sheet={document} device="pattern"
+      focusRequest={patternRequest} onClose={() => { setPatternRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}

@@ -17,6 +17,8 @@ mod bench;
 mod generator;
 mod impedance;
 #[cfg(feature = "desktop")]
+mod logic;
+#[cfg(feature = "desktop")]
 mod power;
 mod quick;
 mod scope;
@@ -42,6 +44,8 @@ pub struct InstrumentSession {
 #[derive(Debug, Clone, Default)]
 struct Device {
     #[cfg(feature = "desktop")]
+    pattern: Option<Box<logic::Pattern>>,
+    #[cfg(feature = "desktop")]
     supply: Option<Box<tiara_instrument_power_supply::Supply>>,
     #[cfg(feature = "desktop")]
     load: Option<Box<tiara_instrument_electronic_load::Load>>,
@@ -57,6 +61,8 @@ struct Device {
 
 enum Binding {
     #[cfg(feature = "desktop")]
+    AddPattern(Box<tiara_instrument_pattern_generator::Settings>),
+    #[cfg(feature = "desktop")]
     AddSupply(tiara_instrument_power_supply::Settings),
     #[cfg(feature = "desktop")]
     AddLoad(tiara_instrument_electronic_load::Settings),
@@ -68,6 +74,8 @@ enum Binding {
 
 #[derive(Debug)]
 enum Engine {
+    #[cfg(feature = "desktop")]
+    Logic(Box<logic::Circuit>),
     Samples(Acquisition),
     Waveform(Acquisition, Result<u64, String>),
     Quick(Acquisition, u64),
@@ -189,12 +197,18 @@ impl Editor {
         let mut device = Device::resolve(rack, id, channels)?;
         match binding {
             #[cfg(feature = "desktop")]
+            Binding::AddPattern(settings) => device.attach_pattern(rack, settings)?,
+            #[cfg(feature = "desktop")]
             Binding::AddSupply(settings) => device.attach_supply(rack.mode, id, settings)?,
             #[cfg(feature = "desktop")]
             Binding::AddLoad(settings) => device.attach_load(rack.mode, id, settings)?,
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
             Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
+                #[cfg(feature = "desktop")]
+                if let Some(pattern) = &rack.devices[&id].pattern {
+                    device.attach_pattern(rack, pattern.settings.clone())?;
+                }
                 #[cfg(feature = "desktop")]
                 if let Some(supply) = &rack.devices[&id].supply {
                     device.reconnect_supply(id, supply)?;
@@ -213,12 +227,8 @@ impl Editor {
             Binding::Add => {}
         }
         rack.cancel()?;
-        if rack
-            .devices
-            .insert(id, device)
-            .is_some_and(|previous| previous.driving())
-        {
-            rack.restart_live_scopes();
+        if let Some(previous) = rack.devices.insert(id, device) {
+            rack.changed(&previous);
         }
         self.instrument_revision = self.instrument_revision.wrapping_add(1);
         Ok(id)
@@ -232,14 +242,8 @@ impl Editor {
         id: InstrumentId,
     ) -> Result<(), String> {
         let rack = self.rack(session)?;
-        if rack
-            .devices
-            .remove(&id)
-            .ok_or("Unknown instrument")?
-            .driving()
-        {
-            rack.restart_live_scopes();
-        }
+        let previous = rack.devices.remove(&id).ok_or("Unknown instrument")?;
+        rack.changed(&previous);
         rack.cancel()?;
         self.instrument_revision = self.instrument_revision.wrapping_add(1);
         Ok(())
@@ -273,6 +277,10 @@ impl Editor {
                 .any(|t| t[1].saturating_sub(t[0]) != t[2].saturating_sub(t[1]))
         {
             return Err("Multimeter samples require a uniform time interval".into());
+        }
+        #[cfg(feature = "desktop")]
+        if rack.has_patterns() {
+            return Err("Sample active pattern outputs on the digital timing worker".into());
         }
         #[cfg(feature = "desktop")]
         if rack.devices.values().any(Device::regulated) {
@@ -335,6 +343,16 @@ impl Editor {
 }
 
 impl Rack {
+    fn changed(&mut self, previous: &Device) {
+        if previous.driving() {
+            self.restart_live_scopes();
+        }
+        #[cfg(feature = "desktop")]
+        if previous.pattern.is_some() {
+            self.reset_logic();
+        }
+    }
+
     fn connections(&self) -> Result<(Vec<DcDrive>, Vec<Connection>), String> {
         let mut drives = Vec::new();
         let mut probes = Vec::new();
@@ -373,6 +391,8 @@ impl Rack {
                 clock.cancel();
             }
             Engine::Impedance(bridge) => bridge.cancel(),
+            #[cfg(feature = "desktop")]
+            Engine::Logic(circuit) => circuit.cancel(),
         }
         Ok(())
     }
@@ -383,6 +403,8 @@ impl Rack {
                 Ok(clock)
             }
             Engine::Impedance(_) => Err("Use an impedance test for this session".into()),
+            #[cfg(feature = "desktop")]
+            Engine::Logic(circuit) => Ok(&mut circuit.clock),
         }
     }
 }

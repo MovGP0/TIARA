@@ -1,0 +1,58 @@
+import { useMemo, useState } from "react";
+import type { Snapshot } from "../types";
+import { connections } from "./InstrumentLeads";
+import type { Channel, Terminal } from "./types";
+
+export const logicMode = { type: "digital", endSeconds: 1e-6, ideal: true } as const;
+
+export function useLogicProbes(sheet: Snapshot)
+{
+  const nodes = useMemo(() => connections(sheet), [sheet]);
+  const [leads, connect] = useState<(Terminal | undefined)[]>(() => Array(16).fill(undefined));
+  const channels: Channel[] = [];
+  leads.forEach((terminal, i) =>
+  {
+    if (terminal) { channels.push({ number: i + 1, port: { type: "logic", terminal } }); }
+  });
+  function input(index: number, targets?: { terminal: Terminal; name: string }[])
+  {
+    const choices = targets ?? [...nodes.values()].filter(node => node.terminal.type !== "ground")
+      .map(node => ({ terminal: node.terminal, name: node.label }));
+    const current = JSON.stringify(leads[index]) ?? "";
+    return <label>D{index} {targets ? "output" : "probe"}
+      <select value={current} onChange={event =>
+      {
+        const terminal = choices.find(item => JSON.stringify(item.terminal) === event.target.value)?.terminal;
+        connect(leads.map((prior, i) => i === index ? terminal : prior));
+      }}>
+        <option value="">Disconnected</option>
+        {current && !choices.some(item => JSON.stringify(item.terminal) === current) &&
+          <option value={current} disabled>Unavailable</option>}
+        {choices.map(({ name, terminal }) => <option key={JSON.stringify(terminal)} value={JSON.stringify(terminal)}>{name}</option>)}
+      </select>
+    </label>;
+  }
+  return { channels, input };
+}
+
+export function LogicWord({ label, bits, length, wildcard, change }: {
+  label: string; bits: string; length: number; wildcard?: boolean; change: (bits: string) => void;
+})
+{
+  const [draft, setDraft] = useState<string>();
+  const text = draft ?? bits;
+  const valid = text.length === length && (wildcard ? /^[01XZ-]+$/ : /^[01XZ]+$/).test(text);
+  function commit()
+  {
+    if (valid && draft !== undefined) { setDraft(undefined); change(text); }
+  }
+  return <label className="logic-word">{label}
+    <input value={text} spellCheck={false} aria-invalid={!valid} onBlur={commit}
+      onChange={event => setDraft(event.target.value.toUpperCase())} onKeyDown={event =>
+      {
+        if (event.key === "Escape") { setDraft(undefined); }
+        if (event.key === "Enter") { commit(); }
+      }} />
+    {!valid && <span role="alert">Enter {length} symbols from 0, 1, X, Z{wildcard && " or -"}.</span>}
+  </label>;
+}

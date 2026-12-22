@@ -1,0 +1,36 @@
+.digital-window {
+  position: fixed; top: 60px; z-index: 31; max-height: calc(100vh - 72px); overflow: auto;
+  box-shadow: 0 12px 40px #0007; border-radius: 9px; color-scheme: dark;
+}
+.digital-window[data-device="pattern"] { left: 12px; width: min(460px, 100vw - 24px); }
+.digital-window:focus-within { z-index: 32; }
+.digital-window .vi-panel > header strong { font-size: 15px; }
+.digital-window .vi-panel > header { border-bottom: 1px solid #536a79; padding-bottom: 6px; }
+.digital-window .vi-panel { gap: 8px; }
+.digital-window .vi-panel label select, .digital-window label input { font: 13px "Segoe UI", sans-serif; margin-top: 3px; }
+.logic-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.logic-actions, .logic-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.logic-actions .vi-status { margin-right: auto; }
+.logic-actions .logic-word, .logic-fields > div { flex: 1 1 185px; }
+.logic-actions .logic-word input, .logic-word input { font: 15px Consolas, monospace; }
+.logic-word [aria-invalid="true"] { border-color: #ff977e; }
+.logic-fields .vi-dial, .logic-bank .vi-dial { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 4px; }
+.digital-window .vi-entry { gap: 2px; }
+.digital-window .vi-panel .vi-entry input:focus-visible { outline-offset: 0; }
+.digital-window .vi-panel .vi-entry input { font: 600 14px Consolas, monospace; }
+.digital-window .vi-adjust { gap: 3px; text-align: center; font-size: 11px; }
+.digital-window .vi-knob { width: 40px; height: 40px; }
+.digital-window .vi-knob span { transform-origin: 50% 14px; height: 8px; top: 4px; }
+.digital-window [role="alert"] { overflow-wrap: anywhere; }
+.pattern-lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pattern-lanes .vi-key { text-align: left; }
+.pattern-lanes small { float: right; }
+.pattern-lanes strong {
+  display: block; font: bold 15px/1.5 Consolas, monospace; letter-spacing: 1px; color: #ffda64;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.digital-window[data-device]:has(> .vi-panel[data-collapsed="true"]) { width: min(300px, 100vw - 24px); }
+.digital-window [data-collapsed="true"] .logic-actions > .vi-key { display: none; }
+@media (max-width: 440px) {
+  .pattern-lanes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

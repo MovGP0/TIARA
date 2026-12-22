@@ -1,0 +1,19 @@
+[package]
+name = "tiara-instrument-pattern-generator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TIARA virtual digital pattern generator"
+
+[dependencies]
+serde.workspace = true
+tiara-simulation.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tiara-circuit.workspace = true
+
+[lints]
+workspace = true

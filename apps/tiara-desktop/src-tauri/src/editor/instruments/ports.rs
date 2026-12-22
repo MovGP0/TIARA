@@ -10,7 +10,7 @@ use tiara_circuit::{
 use tiara_simulation::instrument::{DcElement, Port};
 
 /// A physical attachment survives renumbering of the solver deck.
-#[derive(Debug, Clone, serde::Deserialize)]
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[serde(
     tag = "type",
     content = "value",

@@ -6,7 +6,7 @@ use crate::ComponentLibrary;
 use std::path::PathBuf;
 use tiara_circuit::{
     schematic_document::Document,
-    spice_netlist::{self, Analysis, Netlist},
+    spice_netlist::{self, Analysis},
 };
 use tiara_simulation::{digital_solver::timing, instrument::TransientOptions};
 
@@ -127,7 +127,13 @@ impl InstrumentSetup {
                 end_seconds,
                 ideal,
             )?;
-            return Acquisition::new(circuit, Netlist::default(), Some(logic)).map(Engine::Samples);
+            #[cfg(feature = "desktop")]
+            return super::logic::Circuit::new(circuit, self.document, self.classes, logic)
+                .map(Box::new)
+                .map(Engine::Logic);
+            #[cfg(not(feature = "desktop"))]
+            return Acquisition::new(circuit, spice_netlist::Netlist::default(), Some(logic))
+                .map(Engine::Samples);
         }
         let title = "TIARA instruments";
         let deck = match (self.native, self.transient) {

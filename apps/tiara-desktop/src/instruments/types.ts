@@ -2,6 +2,8 @@ import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl, ScopeSettings } from "./scopeTypes";
 import type { Generator, GeneratorControl, GeneratorSettings } from "./generatorTypes";
 import type { Power, PowerControl, PowerDevice, PowerSettings } from "./powerTypes";
+import type { EditableInput } from "./digitalTypes";
+import type { BenchBinding, BenchControl, BenchDevice, Panels, Snapshot, addCommand } from "./benchTypes";
 import type { Controls, ImpedanceSettings, LcrProfile, MultimeterSettings } from "./preferenceTypes";
 
 export interface QuickMeter {
@@ -52,7 +54,7 @@ export interface BenchMeter {
   reading: { type: "open" | "waiting" } | { type: "value"; value: number; unit: "V" | "A" | "Ω" };
 }
 export interface Target { session: string; revision: string }
-export interface Device {
+export interface Device extends Partial<Panels> {
   instance: string;
   scope?: Scope;
   generator?: Generator;
@@ -63,6 +65,7 @@ export interface Device {
 }
 
 export interface Status {
+  editableInputs?: EditableInput[];
   owner: string;
   revision: string;
   session: string | null;
@@ -99,6 +102,8 @@ export type Action =
   | { type: "addMeter"; target: Target; channels: Channel[]; settings: MultimeterSettings }
   | { type: "meter"; target: Target; instance: string; channels: Channel[]; settings: MultimeterSettings }
   | { type: "generator"; target: Target; instance: string; control: GeneratorControl }
+  | { type: typeof addCommand[BenchDevice]; target: Target; channels: Channel[]; settings: Snapshot["settings"] }
+  | { type: BenchDevice; target: Target; instance: string; control: BenchControl }
   | { type: "addSupply" | "addLoad"; target: Target; channels: Channel[]; settings: PowerSettings }
   | { type: PowerDevice; target: Target; instance: string; control: PowerControl }
   | { type: "acquire"; target: Target; instance: string }
@@ -121,6 +126,7 @@ export interface Settings {
   generator?: { initial: GeneratorSettings; circuit: string };
   meter?: { initial: MultimeterSettings; circuit: string };
   power?: { device: PowerDevice; initial: PowerSettings; circuit: string };
+  bench?: BenchBinding;
   channels: Channel[];
   paused?: boolean;
   /** Requested maximum spacing between waveform samples. */
@@ -131,4 +137,4 @@ export interface Settings {
 export type View =
   | { state: "connecting" | "disconnected" | "paused" | "ended" }
   | { state: "error"; message: string }
-  | { state: "live"; device: Device; frames: Frame[]; measurements: Reading[]; ended: boolean };
+  | { state: "live"; device: Device; frames: Frame[]; measurements: Reading[]; ended: boolean; editableInputs?: EditableInput[] };

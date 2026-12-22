@@ -1,4 +1,4 @@
-use super::super::{InstrumentMode, power, quick::Meter};
+use super::super::{InstrumentMode, logic, power, quick::Meter};
 use super::{ChannelId, Status, Target, Workspace};
 use crate::{ImpedanceJob, ImpedanceReply};
 use serde::Serialize;
@@ -8,6 +8,7 @@ use tiara_simulation::{
 };
 
 pub enum ReadJob {
+    Logic(Target, Box<logic::Job>),
     Power(Target, Box<power::Job>),
     Frames(Target, AcquisitionJob),
     Waveform(Target, AcquisitionJob),
@@ -17,6 +18,7 @@ pub enum ReadJob {
 }
 
 pub enum Completed {
+    Logic(Target, logic::Completed),
     Power(Target, power::Completed),
     Frames(Target, AcquisitionReply),
     Waveform(Target, AcquisitionReply),
@@ -184,6 +186,10 @@ impl ReadJob {
             return Ok(Self::Frames(target, editor.prepare_meter_window(session)?));
         }
         match ticks {
+            Some(times) if editor.rack(session)?.has_patterns() => {
+                let rack = editor.rack(session)?;
+                Ok(Self::Logic(target, Box::new(rack.prepare_logic(times)?)))
+            }
             Some(times) => Ok(Self::Frames(
                 target,
                 editor.prepare_instrument_batch(session, times)?,
@@ -198,6 +204,7 @@ impl ReadJob {
     pub(crate) fn execute(self) -> Completed {
         match self {
             Self::Frames(target, job) => Completed::Frames(target, job.execute()),
+            Self::Logic(target, job) => Completed::Logic(target, job.execute()),
             Self::Power(target, job) => Completed::Power(target, job.execute()),
             Self::Waveform(target, job) => Completed::Waveform(target, job.execute()),
             Self::Scope(target, job) => Completed::Scope(target, job.execute()),
@@ -237,6 +244,11 @@ impl Completed {
                 let (editor, session) = target.resolve(workspace)?;
                 completed.accept(editor, session)?;
                 Ok(Accepted::Panels(editor.instrument_report(None)))
+            }
+            Self::Logic(target, completed) => {
+                let (editor, session) = target.resolve(workspace)?;
+                let frames = completed.accept(editor.rack(session)?)?;
+                Ok(Accepted::Frames(target, frames))
             }
             Self::Waveform(target, reply) => {
                 let (editor, session) = target.resolve(workspace)?;

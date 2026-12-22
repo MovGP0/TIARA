@@ -4,6 +4,7 @@ import type { LcrControl } from "./lcrTypes";
 import type { ScopeControl } from "./scopeTypes";
 import type { GeneratorControl } from "./generatorTypes";
 import type { PowerControl } from "./powerTypes";
+import type { BenchControl } from "./benchTypes";
 import { InstrumentStream } from "./stream";
 import type { InstrumentPort, Settings, View } from "./types";
 
@@ -88,5 +89,10 @@ export function useControlledInstrument(settings: Settings)
     if (!owner) { throw new Error("Instrument disconnected."); }
     return sessions.get(owner).power(key, control);
   };
-  return { view, press, hold, scope, generator, power };
+  const bench = (control: BenchControl) =>
+  {
+    if (!owner) { throw new Error("Instrument disconnected."); }
+    return sessions.get(owner).bench(key, control);
+  };
+  return { view, press, hold, scope, generator, power, bench };
 }

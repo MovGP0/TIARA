@@ -2,6 +2,7 @@ use super::*;
 
 mod bench;
 mod generator;
+mod logic;
 mod power;
 mod quick;
 mod scope;

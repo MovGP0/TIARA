@@ -5,8 +5,10 @@ import type { Scope, ScopeControl } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
 import type { Generator, GeneratorControl } from "./generatorTypes";
 import type { Power, PowerControl } from "./powerTypes";
+import { addCommand, running, type BenchControl, type Snapshot } from "./benchTypes";
 
 type KeyAction =
+  | { bench: BenchControl; resolve: (value: Snapshot) => void }
   | { power: PowerControl; resolve: (value: Power) => void }
   | { generator: GeneratorControl; resolve: (value: Generator) => void }
   | { scope: ScopeControl; resolve: (value: Scope) => void }
@@ -26,12 +28,13 @@ type Panel = {
   scope?: Pick<Scope, "settings" | "mode">;
   generator?: Pick<Generator, "settings" | "enabled">;
   power?: Pick<Power, "settings" | "enabled">;
+  bench?: { settings: Snapshot["settings"]; running: boolean };
 };
 type Bound = { instance: string; channels: string };
 
 function connectedPanel(settings: Settings)
 {
-  return !settings.paused && !!(settings.channels.length || settings.scope || settings.generator || settings.meter || settings.power);
+  return !settings.paused && !!(settings.channels.length || settings.scope || settings.generator || settings.meter || settings.power || settings.bench);
 }
 
 function sameMode(a: Mode | null, b: Mode): boolean
@@ -93,13 +96,13 @@ export class InstrumentStream
   set(key: symbol, settings: Settings, publish: Panel["publish"])
   {
     const previous = this.panels.get(key);
-    const binding = settings.scope ?? settings.generator ?? settings.meter ?? settings.power;
+    const binding = settings.scope ?? settings.generator ?? settings.meter ?? settings.power ?? settings.bench;
     if (binding && previous &&
-        binding.circuit !== (previous.settings.scope ?? previous.settings.generator ?? previous.settings.meter ?? previous.settings.power)?.circuit)
+        binding.circuit !== (previous.settings.scope ?? previous.settings.generator ?? previous.settings.meter ?? previous.settings.power ?? previous.settings.bench)?.circuit)
     {
       this.checkRevision = true;
     }
-    this.panels.set(key, { settings, publish, scope: previous?.scope, generator: previous?.generator, power: previous?.power });
+    this.panels.set(key, { ...previous, settings, publish });
     publish({ state: settings.paused ? "paused" : connectedPanel(settings) ? "connecting" : "disconnected" });
     this.changed();
   }
@@ -134,6 +137,11 @@ export class InstrumentStream
     return new Promise((resolve, reject) => this.enqueue(key, 0, { power, resolve }, reject));
   }
 
+  bench(key: symbol, bench: BenchControl): Promise<Snapshot>
+  {
+    return new Promise((resolve, reject) => this.enqueue(key, 0, { bench, resolve }, reject));
+  }
+
   private enqueue(key: symbol, channel: number, action: KeyAction, reject: KeyPress["reject"])
   {
     const panel = this.panels.get(key);
@@ -150,6 +158,17 @@ export class InstrumentStream
     {
       if (!this.status || !bound || panel !== this.panels.get(key)) { throw new Error("Meter disconnected."); }
       const { instance } = bound;
+      if ("bench" in press)
+      {
+        const type = panel.settings.bench?.device;
+        if (!type) { throw new Error("Instrument disconnected."); }
+        const { status } = await this.command({ type, target: target(this.status), instance, control: press.bench });
+        const snapshot = status.devices.find(item => item.instance === instance)?.[type];
+        if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Instrument binding changed."); }
+        panel.bench = { settings: snapshot.settings, running: running(snapshot) };
+        press.resolve(snapshot);
+        return;
+      }
       if ("power" in press)
       {
         const type = panel.settings.power?.device;
@@ -251,6 +270,8 @@ export class InstrumentStream
       : { type: "addMeter", target: target(status), channels, settings: settings.meter.initial }
       : prior
       ? { type: "update", target: target(status), instance: prior.instance, channels }
+      : settings.bench
+      ? { type: addCommand[settings.bench.device], target: target(status), channels, settings: panel.bench?.settings ?? settings.bench.initial }
       : settings.power
       ? { type: settings.power.device === "supply" ? "addSupply" : "addLoad", target: target(status), channels,
         settings: panel.power?.settings ?? settings.power.initial }
@@ -262,6 +283,10 @@ export class InstrumentStream
     const instance = prior?.instance ?? result.added;
     if (!instance) { throw new Error("Missing instrument identity."); }
     this.bound.set(key, { instance, channels: next });
+    if (!prior && settings.bench && panel.bench?.running && channels.length)
+    {
+      await this.command({ type: settings.bench.device, instance, target: target(result.status), control: "run" });
+    }
     // Rebuild an existing live circuit after editing its values. A newly
     // opened panel has no live output state to restore.
     const outputs = panel.generator ?? panel.power;
@@ -436,6 +461,16 @@ export class InstrumentStream
       }
       const meter = meters.find(({ device }) => !device.meter?.held && device.channels.length);
       let sampler = meter;
+      const bench = active.filter(({ panel }) => panel.settings.bench);
+      for (const subscription of bench)
+      {
+        const { panel, device } = subscription;
+        const type = panel.settings.bench!.device;
+        const snapshot = device[type];
+        if (!snapshot) { throw new Error("Missing instrument status."); }
+        panel.bench = { settings: snapshot.settings, running: running(snapshot) };
+        panel.publish({ state: "live", device, frames: [], measurements: [], ended: false, editableInputs: status.editableInputs });
+      }
       const power = active.filter(({ panel }) => panel.settings.power);
       for (const { panel, device } of power)
       {
@@ -480,7 +515,7 @@ export class InstrumentStream
         }
         this.status = result.status;
       }
-      if (status.mode?.type === "waveform" || power.length || !active.length)
+      if (status.mode?.type === "waveform" || power.length || bench.length || !active.length)
       {
         if (sampler) { this.timer = setTimeout(() => void this.read(version), 100); }
         return;

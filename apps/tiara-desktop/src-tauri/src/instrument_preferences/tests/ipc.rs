@@ -151,6 +151,27 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
 }
 
 #[test]
+fn ipc_pattern_persists_valid_lanes_without_arming() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"pattern","slot":2});
+    let read = json!({"type":"read","key":key});
+    let mut profile = send(read.clone())?["profile"].clone();
+    let save =
+        |profile: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":profile}));
+    profile["settings"]["lanes"][0]["bits"] = json!("0Y1Z");
+    assert!(save(&profile).is_err());
+    profile["settings"]["lanes"][0]["bits"] = json!("0X1Z");
+    let mut armed = profile.clone();
+    armed["settings"]["running"] = json!(true);
+    assert!(save(&armed).is_err());
+    let stored = save(&profile)?;
+    drop(send);
+    assert_eq!(client(&dir)?(read)?, stored);
+    Ok(())
+}
+
+#[test]
 fn ipc_load_persists_controls_without_input_or_trip_state() -> Result<(), Box<dyn std::error::Error>>
 {
     let dir = Scratch::new()?;

@@ -210,10 +210,10 @@ impl Window {
     /// cursor only when its token is nonzero.
     pub fn hide(&mut self, host: &mut impl DialogHideHost) {
         host.remove_dialog_message_hook(self.message_hook.take());
-        if let Some(cursor) = self.saved_cursor.take() {
-            if cursor.0 != 0 {
-                host.restore_cursor(cursor);
-            }
+        if let Some(cursor) = self.saved_cursor.take()
+            && cursor.0 != 0
+        {
+            host.restore_cursor(cursor);
         }
     }
 

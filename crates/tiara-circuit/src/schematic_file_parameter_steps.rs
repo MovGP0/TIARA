@@ -159,14 +159,12 @@ fn axes(record: &NativeRecord) -> Result<Vec<Axis>, String> {
                 header[26]
             },
             custom: custom
-                .chunks_exact(8)
-                .map(|bytes| {
-                    bytes
-                        .try_into()
-                        .map(f64::from_le_bytes)
-                        .map_err(|_| invalid())
-                })
-                .collect::<Result<_, _>>()?,
+                .as_chunks::<8>()
+                .0
+                .iter()
+                .copied()
+                .map(f64::from_le_bytes)
+                .collect(),
         });
         data = tail;
     }

@@ -308,7 +308,7 @@ impl State {
     /// Reimplements Ghidra function `FUN_01785270` at `0x01785270`.
     pub fn validate_ok_attempt(&mut self) {
         self.validation = ValidationState::default();
-        if matches!(self.mode, PinLayoutMode::Generic) && self.pin_count % 2 != 0 {
+        if matches!(self.mode, PinLayoutMode::Generic) && !self.pin_count.is_multiple_of(2) {
             self.report_validation_error(self.validation_message.clone());
         }
     }

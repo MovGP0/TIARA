@@ -902,7 +902,7 @@ impl Window {
     }
 
     /// Ports Ghidra function `FUN_013ce7b0` at `0x013CE7B0`.
-    pub fn timer_tick(&mut self) {
+    pub const fn timer_tick(&mut self) {
         self.timer_enabled = ToggleState::Off;
         if !self.function_name.is_empty() {
             self.preview_generation = self.preview_generation.saturating_add(1);
@@ -1006,7 +1006,7 @@ impl Window {
     pub const fn save_advanced_as(&self) {}
 
     /// Ports Ghidra function `FUN_013d0590` at `0x013D0590`.
-    pub fn select_all_advanced_document(&mut self) {
+    pub const fn select_all_advanced_document(&mut self) {
         self.advanced.selection_all = ToggleState::On;
         self.advanced.caret_offset = self.advanced.advanced_edit.len();
     }

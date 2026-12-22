@@ -114,7 +114,7 @@ impl Window {
     }
 
     #[must_use]
-    pub fn serialized_result(&self) -> &str {
+    pub const fn serialized_result(&self) -> &str {
         self.serialized_result.as_str()
     }
 

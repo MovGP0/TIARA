@@ -314,7 +314,6 @@ impl MacroPickerFilterState {
         self.apply_manufacturer(manufacturer);
     }
 
-    #[must_use]
     pub fn filtered_devices(&self) -> impl ExactSizeIterator<Item = &MacroDevice> {
         self.filtered_indices
             .iter()

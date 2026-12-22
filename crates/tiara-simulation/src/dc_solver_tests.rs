@@ -108,7 +108,7 @@ fn saved_transient_conditions_hold_the_voltage_and_current_with_card_polarity() 
         {
             let decay = (-row[0] / 1e-3).exp();
             assert!((voltage_at - (voltage - 1.0).mul_add(decay, 1.0)).abs() < 0.001);
-            assert!((inductor_at - coil_initial * decay).abs() < 0.001);
+            assert!(f64::mul_add(coil_initial, -decay, inductor_at).abs() < 0.001);
         }
     }
 }
@@ -771,7 +771,7 @@ fn interactive_transient_keeps_capacitor_voltage_when_the_source_changes() {
     for index in 1..=40 {
         let source = if index <= 20 { 10.0 } else { 2.0 };
         circuit.lines[0] = format!("V1 a 0 {source}");
-        expected = (expected + ratio * source) / (1.0 + ratio);
+        expected = f64::mul_add(ratio, source, expected) / (1.0 + ratio);
         let table = state.advance(&circuit, step).unwrap();
         assert!((table.column("V(out)").unwrap()[0] - expected).abs() < 1e-9);
         assert!(f64::from(index).mul_add(-step, table.rows[0][0]).abs() < 1e-12);
@@ -1338,7 +1338,7 @@ fn multistep_live_edits_preserve_storage_and_failed_edits_preserve_history() {
         circuit.lines[0] = "V1 in 0 2".into();
         circuit.lines[1] = "R1 in out 2k".into();
         let r = step / (2e3 * 1e-6);
-        let after_edit = (10.0 + r * 2.0) / (1.0 + r);
+        let after_edit = f64::mul_add(r, 2.0, 10.0) / (1.0 + r);
         assert!((voltage(live.advance(&circuit, step).unwrap(), "out") - after_edit).abs() < 1e-10);
 
         let before_failure = live.sample().clone();

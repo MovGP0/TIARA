@@ -106,7 +106,7 @@ impl Table {
 
     /// Whether anything was measured.
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.rows.is_empty()
     }
 }
@@ -502,10 +502,10 @@ fn candidates() -> Vec<PathBuf> {
         found.push(named.clone());
         found.push(named.join(with_extension(PROGRAM)));
     }
-    if let Ok(application) = std::env::current_exe() {
-        if let Some(beside) = application.parent() {
-            found.push(beside.join(with_extension(PROGRAM)));
-        }
+    if let Ok(application) = std::env::current_exe()
+        && let Some(beside) = application.parent()
+    {
+        found.push(beside.join(with_extension(PROGRAM)));
     }
     found
 }
@@ -758,7 +758,7 @@ pub struct Readiness {
 impl Readiness {
     /// Whether a run could be attempted.
     #[must_use]
-    pub fn can_run(&self) -> bool {
+    pub const fn can_run(&self) -> bool {
         self.have_a_simulator && self.wanting.is_empty()
     }
 

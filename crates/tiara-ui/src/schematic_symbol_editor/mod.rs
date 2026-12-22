@@ -492,7 +492,7 @@ impl Window {
     /// top visible row by one. A missing direction and either list boundary are
     /// no-ops. The auto-scroll state stays active at a boundary, as in the
     /// recovered timer path.
-    pub fn device_list_auto_scroll_tick(&mut self, visible_row_count: usize) -> bool {
+    pub const fn device_list_auto_scroll_tick(&mut self, visible_row_count: usize) -> bool {
         match self.device_drag_auto_scroll {
             Some(DeviceListAutoScroll::Up) if self.device_list_top_index > 0 => {
                 self.device_list_top_index -= 1;

@@ -308,7 +308,7 @@ impl Netlist {
 
     /// Whether anything was written at all.
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.lines.is_empty()
     }
 }
@@ -1490,7 +1490,7 @@ impl Netlist {
 
 /// Whether a part is the ground symbol.
 #[must_use]
-pub fn is_ground(kind: &str) -> bool {
+pub const fn is_ground(kind: &str) -> bool {
     kind.eq_ignore_ascii_case(GROUND_PART)
 }
 

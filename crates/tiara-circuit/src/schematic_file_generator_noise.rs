@@ -175,13 +175,13 @@ mod tests {
         };
         let noise = record.waveform().unwrap();
         let interval = 3.2 / (2.0 * std::f64::consts::PI * bandwidth);
-        assert!((noise.preview_window()[1] - interval * 128.0).abs() < 1e-15);
+        assert!(interval.mul_add(-128.0, noise.preview_window()[1]).abs() < 1e-15);
 
         // The first four unsigned outputs follow the 32-bit Delphi recurrence from zero.
         let raw = [0.0, 1.0, 134_775_814.0, 3_698_175_007.0, 870_078_620.0];
         let mean = raw.iter().sum::<f64>() / 5.0;
         let mean_square = raw.iter().map(|value| value * value).sum::<f64>() / 5.0;
-        let deviation = (mean_square - mean * mean).sqrt();
+        let deviation = f64::mul_add(mean, -mean, mean_square).sqrt();
         let points = noise.levels(4.5 * interval, 0);
         assert_eq!(points.len(), raw.len());
         assert_eq!(points[0].to_bits(), 0.0_f64.to_bits());

@@ -284,7 +284,9 @@ impl Text {
             .ok_or("Native symbol character is invalid.")?;
         let overbars = if marks.len() % 2 == 0 {
             marks
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .filter_map(|pair| {
                     (pair[0] < pair[1]).then_some(TextRange {
                         start: pair[0],

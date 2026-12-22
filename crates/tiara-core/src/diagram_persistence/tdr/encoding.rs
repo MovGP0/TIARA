@@ -14,7 +14,7 @@ pub(super) struct OwnedRecord {
 }
 
 impl OwnedRecord {
-    pub fn record(&self) -> Record<'_> {
+    pub const fn record(&self) -> Record<'_> {
         Record {
             tag: self.tag,
             revision: self.revision,

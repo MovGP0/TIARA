@@ -6494,7 +6494,6 @@ name = "tiara-circuit"
 version = "0.1.0"
 dependencies = [
  "flate2",
- "glob",
  "roxmltree",
  "serde",
  "serde_json",

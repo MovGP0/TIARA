@@ -241,10 +241,10 @@ impl Window {
 
     /// Offers the sources a sheet has, for the input list.
     pub fn offer_sources(&mut self, sources: Vec<String>) {
-        if self.main.input.is_empty() {
-            if let Some(first) = sources.first() {
-                first.clone_into(&mut self.main.input);
-            }
+        if self.main.input.is_empty()
+            && let Some(first) = sources.first()
+        {
+            first.clone_into(&mut self.main.input);
         }
         self.sources = sources;
     }

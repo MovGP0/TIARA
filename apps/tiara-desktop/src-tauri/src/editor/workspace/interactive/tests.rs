@@ -474,7 +474,7 @@ fn interactive_host_ac_holds_its_request_and_recomputes_real_rc_diagrams() {
         .unwrap();
     for row in run.table.rows {
         let omega_tau = std::f64::consts::TAU * row[0] * 500.0 * 1e-6;
-        assert!((row[output] - 2.0 / (1.0 + omega_tau * omega_tau).sqrt()).abs() < 1e-10);
+        assert!((row[output] - 2.0 / omega_tau.mul_add(omega_tau, 1.0).sqrt()).abs() < 1e-10);
     }
     assert_eq!(
         workspace.active_mut().analysis_settings.ac_transfer.points,

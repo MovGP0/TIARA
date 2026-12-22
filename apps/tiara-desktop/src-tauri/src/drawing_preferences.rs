@@ -1,3 +1,8 @@
+#![expect(
+    clippy::empty_enums,
+    reason = "Serde generates empty field enums for fieldless command objects"
+)]
+
 //! View > Options, from main's Drawing Preferences window and modal handlers.
 
 use std::sync::atomic::{AtomicU64, Ordering};

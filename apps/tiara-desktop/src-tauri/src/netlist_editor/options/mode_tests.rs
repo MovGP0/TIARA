@@ -87,7 +87,7 @@ fn stale_kind_owner_revision_generation_token_and_other_operations_cannot_releas
         let mut state = NetlistEditorState::default();
         let info = open(&mut state, "source");
         let reserved = begin(&mut state, &info, NetlistModalKind::Mode);
-        let mut request = reserved.clone();
+        let mut request = reserved;
         match stale {
             0 => request.session = "obsolete".into(),
             1 => request.revision += 1,

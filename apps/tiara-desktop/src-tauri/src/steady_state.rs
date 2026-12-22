@@ -1,3 +1,8 @@
+#![expect(
+    clippy::empty_enums,
+    reason = "Serde generates empty field enums for fieldless command objects"
+)]
+
 //! Retained controls for main's `steady_state_analysis` windows.
 
 use std::sync::atomic::{AtomicU64, Ordering};

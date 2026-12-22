@@ -268,8 +268,8 @@ fn interpolation_points(
         return Err(invalid("Missing Gerber arc centre or zero radius."));
     };
     let center = Point {
-        x: start.x + offset.x.map(|n| f64::from(n) * scale).unwrap_or_default(),
-        y: start.y + offset.y.map(|n| f64::from(n) * scale).unwrap_or_default(),
+        x: start.x + offset.x.map_or_default(|n| f64::from(n) * scale),
+        y: start.y + offset.y.map_or_default(|n| f64::from(n) * scale),
     };
     let radius = (start.x - center.x).hypot(start.y - center.y);
     if radius <= f64::EPSILON {

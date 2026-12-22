@@ -94,10 +94,10 @@ fn collect_symbols(
                     },
                 )
             });
-        if let Some(symbol) = symbol {
-            if !symbols.contains(&symbol) {
-                symbols.push(symbol);
-            }
+        if let Some(symbol) = symbol
+            && !symbols.contains(&symbol)
+        {
+            symbols.push(symbol);
         }
         if let Some(body) = document.macro_body(part.id) {
             collect_symbols(body, editor, symbols);

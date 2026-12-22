@@ -203,8 +203,7 @@ impl PendingPart {
         // Attribute text can contain spaces, for example a PULSE source.
         let value = line
             .split_once(which)
-            .map(|(_, rest)| rest.trim())
-            .unwrap_or_default();
+            .map_or_default(|(_, rest)| rest.trim());
         if which.eq_ignore_ascii_case("InstName") {
             if !value.is_empty() {
                 self.name = Some(value.to_owned());
@@ -223,7 +222,7 @@ impl PendingPart {
 }
 
 /// Whether a word is the version keyword, which starts every one of these.
-fn is_version(word: &str) -> bool {
+const fn is_version(word: &str) -> bool {
     word.eq_ignore_ascii_case("Version")
 }
 
@@ -292,7 +291,9 @@ fn read_numbers<'a>(words: &mut impl Iterator<Item = &'a str>, how_many: usize) 
 fn decode(bytes: &[u8]) -> String {
     if let Some(rest) = bytes.strip_prefix(&[0xFF, 0xFE]) {
         let units: Vec<u16> = rest
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
             .collect();
         return String::from_utf16_lossy(&units);

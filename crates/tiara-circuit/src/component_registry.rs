@@ -183,7 +183,7 @@ impl Registry {
 
     /// Whether anything was found.
     #[must_use]
-    pub fn is_loaded(&self) -> bool {
+    pub const fn is_loaded(&self) -> bool {
         !self.groups.is_empty()
     }
 

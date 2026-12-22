@@ -101,7 +101,7 @@ impl AnalogSamples {
         }
     }
 
-    pub(super) fn len(&self) -> usize {
+    pub(super) const fn len(&self) -> usize {
         match self {
             Self::DcSweep(samples) | Self::Transient(samples) => samples.len(),
             Self::Characteristic(samples) => samples.len(),

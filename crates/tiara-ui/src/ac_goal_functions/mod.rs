@@ -269,9 +269,9 @@ impl Window {
             |kind| {
                 let edit = &self.edits[kind.index()];
                 let mut fields = row![].spacing(8);
-                for index in 0..kind.parameter_count() {
+                for (index, parameter) in edit.values[..kind.parameter_count()].iter().enumerate() {
                     fields = fields.push(
-                        text_input("0", &edit.values[index])
+                        text_input("0", parameter)
                             .on_input(move |value| Message::ValueChanged(kind, index, value))
                             .width(Length::FillPortion(2)),
                     );

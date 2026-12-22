@@ -1,3 +1,8 @@
+#![expect(
+    clippy::empty_enums,
+    reason = "Serde generates empty field enums for fieldless command objects"
+)]
+
 //! Component Explorer rows and navigation, owned by the real workspace.
 
 use std::sync::atomic::{AtomicU64, Ordering};

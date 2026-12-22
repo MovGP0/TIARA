@@ -133,12 +133,12 @@ impl Models {
 
     fn add_library(&mut self, library: &Path, model: &str) -> Result<(), String> {
         let key = model.to_ascii_lowercase();
-        if !self.used_libraries.contains_key(library) {
-            if let Some((name, _)) = self.model_origins.iter().find(|(name, original)| {
+        if !self.used_libraries.contains_key(library)
+            && let Some((name, _)) = self.model_origins.iter().find(|(name, original)| {
                 *original != library && self.libraries[library].contains_key(*name)
-            }) {
-                return Err(format!("the SPICE libraries both define {name}"));
-            }
+            })
+        {
+            return Err(format!("the SPICE libraries both define {name}"));
         }
         if self
             .used_libraries

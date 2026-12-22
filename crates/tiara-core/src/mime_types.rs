@@ -458,13 +458,13 @@ impl MimeTable {
 
     /// How many lines it holds.
     #[must_use]
-    pub fn len(&self) -> usize {
+    pub const fn len(&self) -> usize {
         self.entries.len()
     }
 
     /// Whether it holds none.
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
 
@@ -565,10 +565,10 @@ pub fn augment_from_registry<Registry: MimeRegistry>(
         if !name.starts_with(EXTENSION_PREFIX) {
             continue;
         }
-        if let Some(mime) = registry.read_value(&name, CONTENT_TYPE_VALUE) {
-            if !mime.is_empty() {
-                table.set(&name, &mime);
-            }
+        if let Some(mime) = registry.read_value(&name, CONTENT_TYPE_VALUE)
+            && !mime.is_empty()
+        {
+            table.set(&name, &mime);
         }
     }
 

@@ -72,7 +72,7 @@ Check out TIARA2 beside TIARA before building. The patched Iced dependency
 and repository test fixtures live under `../TIARA2/TIARA/`.
 See [Rust workspace checks](../TIARA2/TIARA/docs/rust-workspace.md) for focused development checks.
 
-Workspace-wide: **edition 2024, rust-version 1.85, MIT**. Versions are
+Workspace-wide: **edition 2024, rust-version 1.100.1, MIT**. Versions are
 pinned once in the root `Cargo.toml` under `[workspace.dependencies]` and
 referred to as `foo.workspace = true`; add a version in one place only.
 

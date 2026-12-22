@@ -1345,8 +1345,7 @@ pub trait ComponentBarCreateHost {
 #[must_use]
 pub fn registry_tab_name(path: &Path) -> String {
     path.file_stem()
-        .map(|stem| stem.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|stem| stem.to_string_lossy().into_owned())
 }
 
 /// Implements Ghidra function `FUN_01b97ba0` at `0x01B97BA0`.
@@ -1517,8 +1516,7 @@ pub fn build_navigator_menu(host: &mut impl NavigatorPopupHost) -> Option<Naviga
         host.item_name(selected)
     } else {
         host.parent_of(selected)
-            .map(|parent| host.item_name(parent))
-            .unwrap_or_default()
+            .map_or_default(|parent| host.item_name(parent))
     };
 
     let groups = host

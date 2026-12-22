@@ -70,7 +70,7 @@ impl StepList {
         self.edits.clear();
     }
     #[must_use]
-    pub fn can_close(&self) -> bool {
+    pub const fn can_close(&self) -> bool {
         self.values.len() > 1
     }
 }

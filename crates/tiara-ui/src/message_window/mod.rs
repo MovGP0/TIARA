@@ -4,8 +4,7 @@ use iced::widget::{column, text};
 pub const TITLE: &str = "Message Window";
 pub const FORM_RESOURCE: &str = "MessageWindow";
 
-#[derive(Debug, Clone)]
-pub enum Message {}
+pub type Message = std::convert::Infallible;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Window {

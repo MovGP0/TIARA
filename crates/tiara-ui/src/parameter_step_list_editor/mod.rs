@@ -115,7 +115,7 @@ impl Window {
 
     /// Reimplements Ghidra function `FUN_01437bf0` at `0x01437BF0`.
     #[must_use]
-    pub fn query_close(&self) -> bool {
+    pub const fn query_close(&self) -> bool {
         self.grid.can_close()
     }
 

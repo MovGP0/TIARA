@@ -136,8 +136,7 @@ pub fn from_text(text: &str) -> Result<BackAnnotation, Error> {
 
     let named: Vec<String> = sections
         .get(COMPONENTS_SECTION)
-        .map(|keys| keys.iter().map(|(key, _)| key.clone()).collect())
-        .unwrap_or_default();
+        .map_or_default(|keys| keys.iter().map(|(key, _)| key.clone()).collect());
 
     let changes = named
         .into_iter()

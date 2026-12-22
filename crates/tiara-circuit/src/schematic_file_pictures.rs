@@ -284,7 +284,12 @@ impl EmbeddedPicture {
             data.insert(25, 0);
         }
         if changed_scale {
-            for (bytes, scale) in data[..16].chunks_exact_mut(8).zip(properties.scale) {
+            for (bytes, scale) in data[..16]
+                .as_chunks_mut::<8>()
+                .0
+                .iter_mut()
+                .zip(properties.scale)
+            {
                 bytes.copy_from_slice(&scale.to_le_bytes());
             }
         }
@@ -413,7 +418,9 @@ fn after_string(data: &[u8], at: usize) -> Option<usize> {
 
 fn checksum(header: &[u8]) -> u16 {
     header
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .fold(0, |sum, word| sum ^ u16::from_le_bytes([word[0], word[1]]))
 }
 

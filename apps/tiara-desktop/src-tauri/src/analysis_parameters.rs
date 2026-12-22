@@ -93,7 +93,7 @@ impl AnalysisParametersState {
         );
         let rows = SETTINGS
             .iter()
-            .zip(baseline.configuration.chunks_exact(8))
+            .zip(baseline.configuration.as_chunks::<8>().0)
             .enumerate()
             .map(|(index, (setting, field))| ParameterRow {
                 slot: index + 1,
@@ -155,7 +155,9 @@ impl AnalysisParametersState {
             };
             for ((field, setting), text) in candidate
                 .configuration
-                .chunks_exact_mut(8)
+                .as_chunks_mut::<8>()
+                .0
+                .iter_mut()
                 .zip(SETTINGS)
                 .zip(values)
             {

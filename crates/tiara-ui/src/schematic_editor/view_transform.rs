@@ -11,7 +11,7 @@ pub struct ViewTransform {
 }
 
 impl ViewTransform {
-    pub fn project(self, at: Point) -> Point {
+    pub const fn project(self, at: Point) -> Point {
         Point::new(
             at.x.mul_add(self.scale, self.translation.x),
             at.y.mul_add(self.scale, self.translation.y),

@@ -415,7 +415,7 @@ fn dib_bytes(image: &ResultImage<'_>) -> Result<Vec<u8>, String> {
     bytes.extend(header.into_iter().flat_map(u32::to_le_bytes));
     // Positive DIB heights are bottom-up and supported by Windows editors.
     for row in image.rgba.rchunks_exact(row_bytes) {
-        for pixel in row.chunks_exact(4) {
+        for pixel in row.as_chunks::<4>().0 {
             bytes.extend([pixel[2], pixel[1], pixel[0], pixel[3]]);
         }
     }

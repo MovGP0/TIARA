@@ -181,7 +181,7 @@ fn netlist_again_rejects_stale_invalid_and_pending_requests_without_changing_any
     for blocked in 0..13 {
         let mut state = NetlistEditorState::default();
         let info = first_search(&mut state, "r1 Ω😀 r1");
-        let mut request = info.clone();
+        let mut request = info;
         let (start, end) = match blocked {
             0 => {
                 request.session = "obsolete".into();

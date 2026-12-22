@@ -165,15 +165,14 @@ impl Acquisition {
         logic: Option<timing::TimingResult>,
         transient: Option<TransientOptions>,
     ) -> Result<Self, String> {
-        if let Some(trace) = &logic {
-            if trace.end_ps > timing::LAST_TICK
+        if let Some(trace) = &logic
+            && (trace.end_ps > timing::LAST_TICK
                 || trace.nets.values().any(|edges| {
                     edges.last().is_some_and(|edge| edge.at_ps > trace.end_ps)
                         || edges.windows(2).any(|pair| pair[0].at_ps >= pair[1].at_ps)
-                })
-            {
-                return Err("Invalid instrument logic timeline".into());
-            }
+                }))
+        {
+            return Err("Invalid instrument logic timeline".into());
         }
         Ok(Self {
             circuit,

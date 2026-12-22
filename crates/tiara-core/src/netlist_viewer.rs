@@ -110,7 +110,7 @@ impl NetlistDocument {
         self.selection_mode = mode;
     }
 
-    pub fn select_all(&mut self) {
+    pub const fn select_all(&mut self) {
         self.selection = 0..self.text.len();
         self.selection_mode = SelectionMode::Normal;
     }
@@ -153,7 +153,7 @@ impl NetlistDocument {
     }
 
     #[must_use]
-    pub fn can_undo(&self) -> bool {
+    pub const fn can_undo(&self) -> bool {
         !self.read_only && !self.undo.is_empty()
     }
 

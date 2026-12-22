@@ -378,13 +378,13 @@ fn read_pwl(source: &str, word: &str, fields: &[&str]) -> Result<Waveform, Error
         .and_then(|list| list.strip_suffix(')'))
         .ok_or_else(invalid)?;
     let (fields, end) = source_fields(list);
-    let mut pairs = fields.chunks_exact(2);
-    if end != list.len() || fields.is_empty() || !pairs.remainder().is_empty() {
+    let (pairs, remainder) = fields.as_chunks::<2>();
+    if end != list.len() || fields.is_empty() || !remainder.is_empty() {
         return Err(invalid());
     }
     let allows_jumps = native || repeat_at.is_some();
-    let mut points = Vec::with_capacity(fields.len() / 2);
-    for pair in &mut pairs {
+    let mut points = Vec::with_capacity(pairs.len());
+    for pair in pairs {
         let time = number(&list[pair[0].clone()]).ok_or_else(invalid)?;
         let value = number(&list[pair[1].clone()]).ok_or_else(invalid)?;
         if time < 0.0

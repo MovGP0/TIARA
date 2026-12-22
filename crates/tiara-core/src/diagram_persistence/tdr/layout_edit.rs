@@ -47,7 +47,7 @@ fn grid_record(original: Option<Record<'_>>, words: [u32; 4]) -> OwnedRecord {
             payload: record.payload.to_vec(),
         },
     );
-    for (word, value) in grid.payload.chunks_exact_mut(4).zip(words) {
+    for (word, value) in grid.payload.as_chunks_mut::<4>().0.iter_mut().zip(words) {
         word.copy_from_slice(&value.to_le_bytes());
     }
     grid

@@ -23,7 +23,7 @@ pub struct ResultContent {
 
 impl ResultContent {
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.minterm.is_empty()
             && self.maxterm.is_empty()
             && self.simplified_minterm.is_empty()

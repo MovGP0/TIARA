@@ -103,7 +103,11 @@ fn vector_clipboard_contains_paths_for_arcs_annotations_and_text() -> TestResult
     let pixels = &pixels[..info.buffer_size()];
     for color in [[166, 70, 85], [204, 34, 85], [0, 0, 255], [34, 68, 102]] {
         assert!(
-            pixels.chunks_exact(4).any(|pixel| pixel[..3] == color),
+            pixels
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .any(|pixel| pixel[..3] == color),
             "Missing {color:?} from EMF playback"
         );
     }

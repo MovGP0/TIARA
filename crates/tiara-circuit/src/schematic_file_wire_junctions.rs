@@ -40,7 +40,7 @@ pub(super) fn split_added(
             let first = points.first_chunk::<4>();
             let last = points.last_chunk::<4>();
             let mut previous = first;
-            for (index, vertex) in points.chunks_exact(4).enumerate().skip(1) {
+            for (index, vertex) in points.as_chunks::<4>().0.iter().enumerate().skip(1) {
                 let vertex = vertex.first_chunk::<4>();
                 let cut = index * 4;
                 if vertex != first
@@ -79,7 +79,7 @@ fn contacts(records: &[NativeRecord]) -> Result<BTreeMap<Vertex, BTreeSet<Vertex
         let (points, _) = wire_point_data(&record.data)?;
         // Compare coordinates in native eighth-grid units. A visual crossing
         // has no pair of consecutive vertices meeting at the crossing point.
-        let mut vertices = points.chunks_exact(4).filter_map(<[u8]>::first_chunk::<4>);
+        let mut vertices = points.as_chunks::<4>().0.iter();
         let Some(mut from) = vertices.next() else {
             continue;
         };

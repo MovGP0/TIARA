@@ -60,9 +60,9 @@ fn branch_orientation_and_explicit_series_burden_determine_load_current() -> Res
         let expected = 12.0 / (4.0 + shunt.unwrap_or_default());
         check(meter.update_point(tick, &point)?, sign * expected);
         let (load_volts, _) = point.voltage("load", "0")?;
-        assert!((load_volts - expected * 4.0).abs() < 1e-10);
+        assert!(f64::mul_add(expected, -4.0, load_volts).abs() < 1e-10);
         let (drop, _) = point.voltage("in", if shunt.is_some() { "lead" } else { "load" })?;
-        assert!((drop - expected * BURDEN_OHMS).abs() < 1e-10);
+        assert!(f64::mul_add(expected, -BURDEN_OHMS, drop).abs() < 1e-10);
     }
     Ok(())
 }

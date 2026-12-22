@@ -640,10 +640,11 @@ impl Window {
         let memo = self.memo_text();
         self.staged.text.clone_from(&memo);
         self.staged.popup_text_mode = if self.popup_text_checked { 3 } else { 0 };
-        if self.history_text_checked && !memo.is_empty() {
-            if let Some(transformer) = transformer {
-                self.staged.text = transformer.transform(&memo, &self.staged.style.font)?;
-            }
+        if self.history_text_checked
+            && !memo.is_empty()
+            && let Some(transformer) = transformer
+        {
+            self.staged.text = transformer.transform(&memo, &self.staged.style.font)?;
         }
         Ok(())
     }
@@ -961,11 +962,13 @@ fn decode_teq(bytes: &[u8]) -> Result<String, TeqError> {
 }
 
 fn decode_utf16(bytes: &[u8], convert: fn([u8; 2]) -> u16) -> Result<String, TeqError> {
-    if bytes.len() % 2 != 0 {
+    if !bytes.len().is_multiple_of(2) {
         return Err(TeqError::OddUtf16ByteCount);
     }
     let units = bytes
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|chunk| convert([chunk[0], chunk[1]]));
     std::char::decode_utf16(units)
         .collect::<Result<String, _>>()

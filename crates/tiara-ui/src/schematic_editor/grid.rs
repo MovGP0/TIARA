@@ -64,6 +64,6 @@ fn point_count(length: f32, spacing: f32) -> u32 {
     clippy::cast_precision_loss,
     reason = "a visible grid index is far below the exact integer range of f32"
 )]
-fn point_position(index: u32, spacing: f32, first: f32) -> f32 {
+const fn point_position(index: u32, spacing: f32, first: f32) -> f32 {
     (index as f32).mul_add(spacing, first)
 }

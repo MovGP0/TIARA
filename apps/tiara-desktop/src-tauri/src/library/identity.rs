@@ -34,7 +34,7 @@ impl Identity {
         self.model_start
             .get_or_init(|| {
                 NEXT_MODEL
-                    .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
+                    .try_update(Ordering::Relaxed, Ordering::Relaxed, |current| {
                         current.checked_add(count.max(1)).filter(|next| {
                             u64::try_from(*next).is_ok_and(|next| next <= 9_007_199_254_740_991)
                         })

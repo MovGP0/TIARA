@@ -79,7 +79,7 @@ fn check_pcm(bytes: &[u8], channels: u16, expected: &[i16]) {
         let declared = u32::from_le_bytes(std::array::from_fn(|index| bytes[offset + index]));
         assert_eq!(declared as usize, size);
     }
-    for (sample, bytes) in expected.iter().zip(bytes[44..].chunks_exact(2)) {
+    for (sample, bytes) in expected.iter().zip(bytes[44..].as_chunks::<2>().0) {
         assert_eq!(bytes, &sample.to_le_bytes());
     }
 }

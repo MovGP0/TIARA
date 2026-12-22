@@ -1331,8 +1331,7 @@ mod collation_tests {
             self.reports
                 .iter()
                 .find(|(name, _)| name == path)
-                .map(|(_, records)| records.clone())
-                .unwrap_or_default()
+                .map_or_default(|(_, records)| records.clone())
         }
 
         fn relative_circuit(&mut self, circuit: &str) -> String {

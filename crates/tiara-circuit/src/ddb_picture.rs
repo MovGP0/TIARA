@@ -154,7 +154,7 @@ fn decode_runs(bitmap: &[u8], frame: &BitmapFrame) -> Option<Vec<PixelRun>> {
         };
         let start = frame.start + row * frame.stride;
         let row = bitmap.get(start..start + frame.width * 3)?;
-        for (x, pixel) in row.chunks_exact(3).enumerate() {
+        for (x, pixel) in row.as_chunks::<3>().0.iter().enumerate() {
             let color = rgb(pixel)?;
             if color == frame.key {
                 continue;

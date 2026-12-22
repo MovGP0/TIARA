@@ -9,31 +9,51 @@ description = "Tauri workbench draft for TIARA"
 
 [features]
 default = []
-desktop = ["dep:tauri", "dep:tauri-build", "dep:rfd", "dep:tauri-plugin-clipboard-manager"]
+desktop = [
+    "dep:tauri",
+    "dep:tauri-build",
+    "dep:rfd",
+    "dep:tauri-plugin-clipboard-manager",
+    "dep:tiara-artwork",
+    "dep:tiara-format-gerber",
+    "dep:tiara-format-ports",
+    "dep:tiara-instrument-electronic-load",
+    "dep:tiara-instrument-logic-analyzer",
+    "dep:tiara-instrument-pattern-generator",
+    "dep:tiara-instrument-power-supply",
+    "dep:tiara-instrument-rf-generator",
+    "dep:tiara-instrument-spectrum-analyzer",
+    "dep:tiara-instrument-network-analyzer",
+    "dep:tiara-instrument-signal-analyzer",
+    "dep:tiara-instrument-xy-recorder",
+    "dep:url",
+    "dep:png",
+    "dep:usvg",
+]
 ipc-tests = ["desktop", "tauri/test"]
 custom-protocol = ["tauri?/custom-protocol"]
 
 [dependencies]
 tiara-circuit.workspace = true
-tiara-artwork.workspace = true
-tiara-format-gerber.workspace = true
-tiara-format-ports.workspace = true
+tiara-artwork = { workspace = true, optional = true }
+tiara-format-gerber = { workspace = true, optional = true }
+tiara-format-ports = { workspace = true, optional = true }
 tiara-formats.workspace = true
-tiara-instrument-electronic-load.workspace = true
+tiara-instrument-electronic-load = { workspace = true, optional = true }
 tiara-instrument-impedance-meter.workspace = true
 tiara-instrument-lcr-meter.workspace = true
 tiara-instrument-multimeter.workspace = true
 tiara-instrument-oscilloscope.workspace = true
-tiara-instrument-logic-analyzer.workspace = true
-tiara-instrument-pattern-generator.workspace = true
-tiara-instrument-power-supply.workspace = true
+tiara-instrument-logic-analyzer = { workspace = true, optional = true }
+tiara-instrument-pattern-generator = { workspace = true, optional = true }
+tiara-instrument-power-supply = { workspace = true, optional = true }
 tiara-instrument-ammeter.workspace = true
 tiara-instrument-voltmeter.workspace = true
-tiara-instrument-rf-generator.workspace = true
-tiara-instrument-spectrum-analyzer.workspace = true
-tiara-instrument-network-analyzer.workspace = true
-tiara-instrument-signal-analyzer.workspace = true
-tiara-instrument-xy-recorder.workspace = true
+tiara-instrument-rf-generator = { workspace = true, optional = true }
+tiara-instrument-spectrum-analyzer = { workspace = true, optional = true }
+tiara-instrument-network-analyzer = { workspace = true, optional = true }
+tiara-instrument-signal-analyzer = { workspace = true, optional = true }
+tiara-instrument-xy-recorder = { workspace = true, optional = true }
 tiara-instrument-waveform-generator.workspace = true
 tiara-simulation.workspace = true
 tiara-text.workspace = true
@@ -44,17 +64,32 @@ same-file.workspace = true
 tauri = { workspace = true, optional = true }
 tauri-plugin-clipboard-manager = { workspace = true, optional = true }
 rfd = { workspace = true, optional = true }
-url.workspace = true
+url = { workspace = true, optional = true }
 
 [dev-dependencies]
+# Preferences, links and image tests also run without the Tauri runtime.
 flate2.workspace = true
+tiara-instrument-electronic-load.workspace = true
+tiara-instrument-logic-analyzer.workspace = true
+tiara-instrument-pattern-generator.workspace = true
+tiara-instrument-power-supply.workspace = true
+tiara-instrument-rf-generator.workspace = true
+tiara-instrument-spectrum-analyzer.workspace = true
+tiara-instrument-network-analyzer.workspace = true
+tiara-instrument-signal-analyzer.workspace = true
+tiara-instrument-xy-recorder.workspace = true
+url.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+png.workspace = true
+usvg.workspace = true
 
 [build-dependencies]
 tauri-build = { workspace = true, optional = true }
 
 [target.'cfg(windows)'.dependencies]
-png.workspace = true
-usvg.workspace = true
+png = { workspace = true, optional = true }
+usvg = { workspace = true, optional = true }
 windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [[bin]]

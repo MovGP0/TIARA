@@ -47,7 +47,7 @@ fn controlled_sources_follow_forward_references_and_branch_orientation() -> Resu
         let (input, p) = sample?;
         let i = input / 3000.0;
         let tap = i * 2000.0;
-        let sense = (tap * 1.5 - tap) * 0.002;
+        let sense = f64::mul_add(tap, 1.5, -tap) * 0.002;
         close(p.current("V1")?, -i);
         close(p.voltage("out")?, tap);
         close(p.current("G1")?, sense);

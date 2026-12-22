@@ -1027,7 +1027,7 @@ impl Document {
 
     /// Whether anything at all is drawn.
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.parts.is_empty()
             && self.wires.is_empty()
             && self.shapes.is_empty()
@@ -1282,25 +1282,25 @@ impl Sheet {
 
     /// Whether there is a state to go back to.
     #[must_use]
-    pub fn can_undo(&self) -> bool {
+    pub const fn can_undo(&self) -> bool {
         !self.behind.is_empty()
     }
 
     /// Whether there is a state to go forward to.
     #[must_use]
-    pub fn can_redo(&self) -> bool {
+    pub const fn can_redo(&self) -> bool {
         !self.ahead.is_empty()
     }
 
     /// Whether the editor is inside a macro.
     #[must_use]
-    pub fn inside_macro(&self) -> bool {
+    pub const fn inside_macro(&self) -> bool {
         !self.outer.is_empty()
     }
 
     /// How deep in, which is what tells one macro inside another apart.
     #[must_use]
-    pub fn macro_depth(&self) -> usize {
+    pub const fn macro_depth(&self) -> usize {
         self.outer.len()
     }
 

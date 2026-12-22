@@ -107,12 +107,13 @@ pub fn place_items(items: &[PrintItem], page: &PageSetup) -> Placement {
         .min(available_height / down)
         .clamp(f32::MIN_POSITIVE, 1.0);
     Placement {
-        left: bounds
-            .left
-            .mul_add(-scale, (width - across * scale).mul_add(0.5, left)),
+        left: bounds.left.mul_add(
+            -scale,
+            f32::mul_add(across, -scale, width).mul_add(0.5, left),
+        ),
         top: bounds
             .top
-            .mul_add(-scale, (height - down * scale).mul_add(0.5, top)),
+            .mul_add(-scale, f32::mul_add(down, -scale, height).mul_add(0.5, top)),
         scale,
     }
 }

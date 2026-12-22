@@ -145,7 +145,7 @@ fn interactive_lifecycle_ac_recomputes_every_frequency_after_a_source_change() {
     let output = curves.iter().find(|curve| curve.name == "V(2)").unwrap();
     for point in &output.points {
         let omega_rc = 2.0 * std::f64::consts::PI * point.independent * 1000.0 * 1e-6;
-        assert!((point.dependent - 2.0 / (1.0 + omega_rc * omega_rc).sqrt()).abs() < 1e-9);
+        assert!((point.dependent - 2.0 / omega_rc.mul_add(omega_rc, 1.0).sqrt()).abs() < 1e-9);
     }
     assert_eq!(application.analysis_results.result_count(), count);
 }

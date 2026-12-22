@@ -9,6 +9,8 @@ description = "Equation text parsing, TEQ files, styles and Symbol font metadata
 
 [dependencies]
 serde.workspace = true
+
+[dev-dependencies]
 serde_json.workspace = true
 
 [lints]

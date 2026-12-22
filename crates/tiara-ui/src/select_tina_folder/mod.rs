@@ -191,8 +191,7 @@ impl Window {
         let current = self
             .destination
             .as_ref()
-            .map(|destination| destination.folders.tina.clone())
-            .unwrap_or_default();
+            .map_or_default(|destination| destination.folders.tina.clone());
         Task::perform(
             choose_valid_installation_folder(current),
             Message::BrowseFinished,

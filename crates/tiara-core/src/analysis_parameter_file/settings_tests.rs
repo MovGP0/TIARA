@@ -22,10 +22,16 @@ fn parameters_preserve_native_display_orders_and_reserved_defaults() {
             19, 32, 33, 20, 21, 22, 23, 24, 44, 25, 26, 45, 27, 28, 29, 30, 40, 43, 31, 34, 35,
         ]
     );
-    for (field, setting) in default_record().configuration.chunks_exact(8).zip(SETTINGS) {
+    for (field, setting) in default_record()
+        .configuration
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .zip(SETTINGS)
+    {
         let [lower, upper] = setting.bounds;
         assert!((lower..=upper).contains(&setting.default));
-        assert_eq!(field, setting.default.to_le_bytes());
+        assert_eq!(*field, setting.default.to_le_bytes());
     }
     assert_eq!(SETTINGS[8].kind, Kind::Boolean);
     assert_eq!(SETTINGS[30].kind, Kind::SavedPointCount);

@@ -58,7 +58,7 @@ impl ProgramEditor {
         self.selection = self.valid_selection(selection);
     }
 
-    pub fn select_all(&mut self) {
+    pub const fn select_all(&mut self) {
         self.selection = 0..self.text.len();
     }
 
@@ -230,7 +230,7 @@ impl TerminalState {
         self.selection = self.text.len()..self.text.len();
     }
 
-    pub fn select_all(&mut self) {
+    pub const fn select_all(&mut self) {
         self.selection = 0..self.text.len();
     }
 
@@ -306,7 +306,7 @@ fn line_column(text: &str, index: usize) -> (usize, usize) {
     (line, column)
 }
 
-fn floor_char_boundary(text: &str, mut index: usize) -> usize {
+const fn floor_char_boundary(text: &str, mut index: usize) -> usize {
     while index > 0 && !text.is_char_boundary(index) {
         index -= 1;
     }

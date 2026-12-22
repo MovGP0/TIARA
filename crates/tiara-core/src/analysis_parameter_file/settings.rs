@@ -107,7 +107,13 @@ pub fn default_record() -> NativeAnalysisParameterRecord {
             .into(),
         ..NativeAnalysisParameterRecord::default()
     };
-    for (field, setting) in record.configuration.chunks_exact_mut(8).zip(SETTINGS) {
+    for (field, setting) in record
+        .configuration
+        .as_chunks_mut::<8>()
+        .0
+        .iter_mut()
+        .zip(SETTINGS)
+    {
         field.copy_from_slice(&setting.default.to_le_bytes());
     }
     record

@@ -119,7 +119,9 @@ fn read_xml(record: &NativeRecord) -> Result<String, String> {
         return Err(invalid());
     }
     let text: Vec<_> = data
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
         .collect();
     String::from_utf16(&text).map_err(|_| invalid())

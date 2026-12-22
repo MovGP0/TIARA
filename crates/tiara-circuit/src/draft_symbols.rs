@@ -43,8 +43,7 @@ pub fn definition(kind: &str) -> Option<&'static Definition> {
     SYMBOLS
         .get_or_init(|| {
             serde_json::from_str::<Catalogue>(include_str!("../../../glyph/symbols/draft.json"))
-                .map(|catalogue| catalogue.symbols)
-                .unwrap_or_default()
+                .map_or_default(|catalogue| catalogue.symbols)
         })
         .get(kind)
 }

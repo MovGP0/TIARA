@@ -1107,10 +1107,10 @@ pub fn split_to_one_axis_per_curve(host: &mut impl AxisSplitHost, group_by_unit:
         label_axis_from_curve(host, axis, 0);
         split_curves_off(host, axis, group_by_unit);
 
-        if host.curve_count(axis) > 0 {
-            if let Some(range) = range_covering(&host.curve_ranges(axis)) {
-                host.set_range_and_pin(axis, range);
-            }
+        if host.curve_count(axis) > 0
+            && let Some(range) = range_covering(&host.curve_ranges(axis))
+        {
+            host.set_range_and_pin(axis, range);
         }
     }
 

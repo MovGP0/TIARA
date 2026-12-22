@@ -555,8 +555,7 @@ pub fn export_training_symbols(
 
 fn display_name(path: &Path) -> String {
     path.file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default()
+        .map_or_default(|name| name.to_string_lossy().into_owned())
 }
 
 /// Ports Ghidra `FUN_01480530` at `0x01480530`.

@@ -671,7 +671,7 @@ impl Window {
     /// Selects the complete terminal without copying it.
     ///
     /// Reimplements Ghidra function `FUN_0146f250` at `0x0146F250`.
-    pub fn select_all_terminal(&mut self) {
+    pub const fn select_all_terminal(&mut self) {
         self.terminal.select_all();
     }
 

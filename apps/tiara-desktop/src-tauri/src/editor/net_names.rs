@@ -24,8 +24,8 @@ pub(super) fn of_document(document: &Document) -> Vec<NetName> {
             let id = wire.identifier.as_ref()?;
             (!id.name.is_empty() && groups.insert(id.group)).then(|| NetName {
                 at: Point::new(
-                    midpoint(wire.from.x, wire.to.x),
-                    midpoint(wire.from.y, wire.to.y),
+                    i32::midpoint(wire.from.x, wire.to.x),
+                    i32::midpoint(wire.from.y, wire.to.y),
                 ),
                 name: id.name.clone(),
                 wire: Some(wire.id),
@@ -77,9 +77,4 @@ pub(super) fn wire_selection(document: &Document, id: u32) -> Result<Vec<Id>, St
         .filter(|segment| points.contains(&segment.from))
         .map(|segment| segment.id)
         .collect())
-}
-
-fn midpoint(from: i32, to: i32) -> i32 {
-    // The widened sum avoids overflow, and its average fits back into i32.
-    i32::try_from((i64::from(from) + i64::from(to)) / 2).unwrap_or(from)
 }

@@ -260,7 +260,7 @@ fn netlist_replace_invalid_stale_or_pending_requests_cannot_change_any_document_
         let info = change(&mut state, &info, NetlistEditorCommand::OpenReplace)
             .unwrap()
             .unwrap();
-        let mut request = info.clone();
+        let mut request = info;
         let (start, end) = match blocked {
             0 => {
                 request.session = "obsolete".into();

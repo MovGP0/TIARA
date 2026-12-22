@@ -92,8 +92,8 @@ pub fn settled_pinch_zoom(canvas_zoom: f64, ratio: f64, widening: bool) -> f64 {
 #[must_use]
 pub const fn pinch_centre(start: Point, end: Point) -> Point {
     Point {
-        x: (start.x + end.x) / 2,
-        y: (start.y + end.y) / 2,
+        x: i32::midpoint(start.x, end.x),
+        y: i32::midpoint(start.y, end.y),
     }
 }
 

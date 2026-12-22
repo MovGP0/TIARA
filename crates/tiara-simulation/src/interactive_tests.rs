@@ -141,7 +141,7 @@ fn interactive_ac_retains_the_requested_frequencies_and_recomputes_the_response(
         .unwrap();
     for row in &session.table().rows {
         let omega_rc = 2.0 * std::f64::consts::PI * row[0] * 1000.0 * 1e-6;
-        assert!((row[magnitude] - 4.0 / (1.0 + omega_rc * omega_rc).sqrt()).abs() < 1e-9);
+        assert!((row[magnitude] - 4.0 / omega_rc.mul_add(omega_rc, 1.0).sqrt()).abs() < 1e-9);
     }
     Ok(())
 }
@@ -190,7 +190,12 @@ fn interactive_transient_keeps_energy_and_time_across_value_changes() -> Result<
     assert!(!changed);
     assert_eq!(session.table(), &before);
     let (session, _) = session.refresh(&netlist, true, true, never)?;
-    assert!((value(session.table(), "V(2)") - expected_voltage * ratio.powi(32)).abs() < 1e-10);
+    assert!(
+        expected_voltage
+            .mul_add(-ratio.powi(32), value(session.table(), "V(2)"))
+            .abs()
+            < 1e-10
+    );
     assert!(64.0f64.mul_add(-1e-6, value(session.table(), "time")).abs() < 1e-15);
     Ok(())
 }

@@ -1,3 +1,8 @@
+#![expect(
+    clippy::empty_enums,
+    reason = "Serde generates an empty field enum for the fieldless Resistance object"
+)]
+
 //! Quick two-lead measurements on an isolated, unpowered network.
 //! The circuit owner batches requests with `CircuitId::test_impedances`.
 
@@ -31,10 +36,10 @@ impl Settings {
     /// # Errors
     /// Rejects AC tests without a positive finite frequency in hertz.
     pub const fn validate(self) -> Result<(), &'static str> {
-        if let Self::Impedance { frequency_hz } = self {
-            if !frequency_hz.is_finite() || frequency_hz <= 0.0 {
-                return Err("The impedance test needs a positive, finite frequency");
-            }
+        if let Self::Impedance { frequency_hz } = self
+            && (!frequency_hz.is_finite() || frequency_hz <= 0.0)
+        {
+            return Err("The impedance test needs a positive, finite frequency");
         }
         Ok(())
     }

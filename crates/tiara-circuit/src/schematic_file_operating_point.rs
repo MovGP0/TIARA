@@ -236,7 +236,9 @@ pub(super) fn configuration(
     }
     let comment = if record.version == 0x24 {
         let units: Vec<_> = comment
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|unit| u16::from_le_bytes([unit[0], unit[1]]))
             .collect();
         String::from_utf16(&units).map_err(|_| malformed(record, "analysis parameter comment"))?

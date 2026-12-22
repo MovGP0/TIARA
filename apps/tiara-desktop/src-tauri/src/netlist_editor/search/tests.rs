@@ -148,7 +148,7 @@ fn netlist_find_stale_owner_revision_generation_or_source_cannot_change_search_o
         let info = change(&mut state, &info, NetlistEditorCommand::OpenFind)
             .unwrap()
             .unwrap();
-        let mut request = info.clone();
+        let mut request = info;
         match stale {
             0 => request.session = "obsolete".into(),
             1 => request.revision += 1,

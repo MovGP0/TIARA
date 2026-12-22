@@ -25,9 +25,7 @@ impl AnsiMessage {
     }
 
     #[must_use]
-    // `Vec::is_empty` is not const until after the workspace MSRV of 1.85.
-    #[allow(clippy::missing_const_for_fn)]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
 }

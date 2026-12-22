@@ -20,7 +20,7 @@ impl Tone {
         })
     }
 
-    fn angle(self, t: f64) -> f64 {
+    const fn angle(self, t: f64) -> f64 {
         self.omega.mul_add(t, self.phase)
     }
 }

@@ -1948,8 +1948,7 @@ impl NavigatorPopupHost for PopupHost {
         self.names
             .iter()
             .find(|(candidate, _)| *candidate == item)
-            .map(|(_, name)| name.clone())
-            .unwrap_or_default()
+            .map_or_default(|(_, name)| name.clone())
     }
 
     fn parent_of(&mut self, _item: NavigatorItem) -> Option<NavigatorItem> {

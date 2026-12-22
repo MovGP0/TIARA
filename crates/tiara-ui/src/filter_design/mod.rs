@@ -1,4 +1,4 @@
-﻿use std::fmt;
+use std::fmt;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
@@ -1334,10 +1334,9 @@ impl Window {
         if matches!(
             self.filter_type,
             FilterType::Bandpass | FilterType::Bandstop
-        ) {
-            if let Some(rate) = result[1] {
-                self.roll_off_rates[1] = Some(rate);
-            }
+        ) && let Some(rate) = result[1]
+        {
+            self.roll_off_rates[1] = Some(rate);
         }
     }
 

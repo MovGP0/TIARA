@@ -1,3 +1,8 @@
+#![expect(
+    clippy::empty_enums,
+    reason = "Serde generates empty field enums for fieldless command objects"
+)]
+
 //! Owned Analysis Mode settings and its temperature-list child.
 
 use serde::{Deserialize, Serialize};

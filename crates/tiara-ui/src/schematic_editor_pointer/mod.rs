@@ -522,11 +522,12 @@ fn left_press(buttons: u16, x: i32, y: i32, host: &mut impl PointerPressHost) ->
     let control = buttons & CONTROL_HELD != 0;
 
     let pin = host.pin_at(at);
-    if let Some(pin) = pin {
-        if host.pin_wiring_enabled() && !shift {
-            host.arm_wire_at_pin(pin);
-            return PressOutcome::WireArmed;
-        }
+    if let Some(pin) = pin
+        && host.pin_wiring_enabled()
+        && !shift
+    {
+        host.arm_wire_at_pin(pin);
+        return PressOutcome::WireArmed;
     }
 
     let object = host.object_at(at);

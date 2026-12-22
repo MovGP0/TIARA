@@ -86,8 +86,8 @@ fn semi_symbolic_rc_response_matches_the_independently_derived_time_constant() -
     assert!(report.text.contains("V(2) / V1 ="));
     for omega in [1.0_f64, 100.0, 1000.0, 10_000.0] {
         let product = omega * 1000.0 * 1e-6;
-        let expected_real = 1.0 / (1.0 + product * product);
-        let expected_imaginary = -product / (1.0 + product * product);
+        let expected_real = 1.0 / f64::mul_add(product, product, 1.0);
+        let expected_imaginary = -product / f64::mul_add(product, product, 1.0);
         let (real, imaginary) = at(&report, omega);
         assert!((real - expected_real).abs() < 1e-9, "{omega}: {real}");
         assert!(

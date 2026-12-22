@@ -147,7 +147,9 @@ impl<'a> TextBody<'a> {
         let len = usize::try_from(self.u32()?).ok()?.checked_mul(2)?;
         let bytes = self.take(len)?;
         let units = bytes
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|pair| u16::from_le_bytes([pair[0], pair[1]]));
         char::decode_utf16(units)
             .collect::<Result<String, _>>()

@@ -509,7 +509,7 @@ fn native_impedance_meter_uses_the_nodal_frequency_and_recognizes_both_record_cl
     )?;
     let reading = meter_json(&editor, &meter_point(&editor, ac.id, "ImpedanceMeter")?)?;
     let angular = std::f64::consts::TAU * 1000.0;
-    let reactance = angular * 8.2e-3 - 1.0 / (angular * 1e-8);
+    let reactance = angular.mul_add(8.2e-3, -(1.0 / (angular * 1e-8)));
     assert!((reading_value(&reading, "frequency")? - 1000.0).abs() < 1e-8);
     assert!((reading_value(&reading["impedance"], "imaginary")? - reactance).abs() < 1e-7);
     assert!(
@@ -602,13 +602,23 @@ fn draft_nodal_voltmeter_subtracts_the_terminal_phasors_with_polarity() -> Resul
     target.result_id = ac.id;
     let reading = meter_json(&editor, &target)?;
     let omega_tau = std::f64::consts::TAU * 1000.0 * 500.0 * 1e-6;
-    let real_rms = 5.0 / (1.0 + omega_tau * omega_tau) - 10.0;
-    let imaginary_rms = -5.0 * omega_tau / (1.0 + omega_tau * omega_tau);
+    let real_rms = 5.0 / omega_tau.mul_add(omega_tau, 1.0) - 10.0;
+    let imaginary_rms = -5.0 * omega_tau / omega_tau.mul_add(omega_tau, 1.0);
     assert_eq!(reading["kind"], "acMeter");
     assert_eq!(reading["unit"], "V");
-    assert!((reading_value(&reading, "real")? - real_rms * std::f64::consts::SQRT_2).abs() < 1e-10);
     assert!(
-        (reading_value(&reading, "imaginary")? - imaginary_rms * std::f64::consts::SQRT_2).abs()
+        real_rms
+            .mul_add(-std::f64::consts::SQRT_2, reading_value(&reading, "real")?)
+            .abs()
+            < 1e-10
+    );
+    assert!(
+        imaginary_rms
+            .mul_add(
+                -std::f64::consts::SQRT_2,
+                reading_value(&reading, "imaginary")?
+            )
+            .abs()
             < 1e-10
     );
     assert!(
@@ -902,16 +912,21 @@ fn draft_ac_nodal_probe_reads_a_complex_rc_voltage_and_zero_ground() -> Result<(
     };
     let omega_tau = std::f64::consts::TAU * 1000.0 * 500.0 * 1e-6;
     let magnitude = 5.0 / 1.0_f64.hypot(omega_tau);
-    let real_peak = 5.0 * std::f64::consts::SQRT_2 / (1.0 + omega_tau * omega_tau);
+    let real_peak = 5.0 * std::f64::consts::SQRT_2 / omega_tau.mul_add(omega_tau, 1.0);
     assert_eq!(node, "2");
     let reference = reading.reference.ok_or("Missing source reference")?;
     let phase = reading.phase.ok_or("Missing voltage phase")?;
     assert!(reference.starts_with('V'));
     assert!((reading.frequency - 1000.0).abs() < 1e-12);
     assert!((reading.rms - magnitude).abs() < 1e-10);
-    assert!((reading.peak - magnitude * std::f64::consts::SQRT_2).abs() < 1e-10);
+    assert!(
+        magnitude
+            .mul_add(-std::f64::consts::SQRT_2, reading.peak)
+            .abs()
+            < 1e-10
+    );
     assert!((reading.real - real_peak).abs() < 1e-10);
-    assert!((reading.imaginary + real_peak * omega_tau).abs() < 1e-10);
+    assert!(real_peak.mul_add(omega_tau, reading.imaginary).abs() < 1e-10);
     assert!((phase + omega_tau.atan().to_degrees()).abs() < 1e-10);
     target.at = Point::new(44, 36);
     assert!(matches!(
@@ -4525,7 +4540,10 @@ fn ac_phasor_power_uses_the_measured_complex_rms_product() -> Result<(), String>
     // The sample's sense terminals are across the inductor.
     assert!(vector.real.abs() < 1e-10);
     assert!(
-        (vector.imaginary - squared_current * inductive_reactance).abs() < 1e-10,
+        squared_current
+            .mul_add(-inductive_reactance, vector.imaginary)
+            .abs()
+            < 1e-10,
         "{diagram:?}"
     );
     Ok(())
@@ -4582,7 +4600,12 @@ fn ac_phasor_rc_example_reconstructs_the_voltage_triangle_in_both_bases() -> Res
         (capacitor.amplitude - expected_capacitor).abs() < 1e-9,
         "{cosine:?}"
     );
-    assert!((resistor.amplitude - expected_capacitor * omega_rc).abs() < 1e-9);
+    assert!(
+        expected_capacitor
+            .mul_add(-omega_rc, resistor.amplitude)
+            .abs()
+            < 1e-9
+    );
     assert!((resistor.real + capacitor.real - source.real).abs() < 1e-9);
     assert!((resistor.imaginary + capacitor.imaginary - source.imaginary).abs() < 1e-9);
     for (before, after) in cosine.vectors.iter().zip(sine.vectors) {
@@ -4683,7 +4706,7 @@ fn ac_rc_response_and_every_diagram_follow_independent_circuit_equations() -> Re
     let tau = 500.0 * 1e-6;
     for row in &result.table.rows {
         let omega_tau = std::f64::consts::TAU * row[0] * tau;
-        let magnitude = 5.0 / (1.0 + omega_tau * omega_tau).sqrt();
+        let magnitude = 5.0 / omega_tau.mul_add(omega_tau, 1.0).sqrt();
         assert!((row[output] - magnitude).abs() < 1e-10);
     }
     let diagrams = result.plots.as_ref().ok_or("Missing AC diagrams")?;
@@ -4697,7 +4720,7 @@ fn ac_rc_response_and_every_diagram_follow_independent_circuit_equations() -> Re
         for (index, point) in curve.points.iter().enumerate() {
             let row = &result.table.rows[index];
             let omega_tau = std::f64::consts::TAU * row[0] * tau;
-            let real = 5.0 / (1.0 + omega_tau * omega_tau);
+            let real = 5.0 / omega_tau.mul_add(omega_tau, 1.0);
             let imaginary = -real * omega_tau;
             let expected = match diagram.title {
                 "Amplitude" => real.hypot(imaginary),

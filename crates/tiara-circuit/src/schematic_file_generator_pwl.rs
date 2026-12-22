@@ -239,7 +239,7 @@ pub(super) fn encode_line(text: &str) -> Result<Vec<u8>, &'static str> {
         .ok_or("The text cannot be stored in the native PWL encoding.")
 }
 
-fn separator(c: char) -> bool {
+const fn separator(c: char) -> bool {
     c.is_whitespace() || matches!(c, '(' | ')' | ',' | '=')
 }
 

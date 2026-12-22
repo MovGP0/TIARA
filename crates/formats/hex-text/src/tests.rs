@@ -120,6 +120,7 @@ fn import_and_export_use_the_application_ports() -> Result<(), Box<dyn std::erro
         Err(HexadecimalTextFileError::HexNumberExpected { line_number: 2 })
     ));
     assert!(input.import(&[0xFF]).is_err());
-    assert!(output.export(&values, &mut &mut [0_u8; 1][..]).is_err());
+    let mut buffer = &mut [0_u8; 1][..];
+    assert!(output.export(&values, &mut buffer).is_err());
     Ok(())
 }

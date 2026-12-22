@@ -42,7 +42,12 @@ fn interactive_native_meter_keeps_sweep_and_nodal_results_separate() -> Result<(
         return Ok(());
     }
     let omega = TAU * 1000.0;
-    reactance(&first, "ZM1", 1000.0, omega * 0.0082 - 1.0 / (omega * 1e-8));
+    reactance(
+        &first,
+        "ZM1",
+        1000.0,
+        omega.mul_add(0.0082, -(1.0 / (omega * 1e-8))),
+    );
     assert!(first.page.is_none() && first.analysis.pages.is_empty());
     let session = first.session.unwrap();
     assert!(
@@ -63,7 +68,7 @@ fn interactive_native_meter_keeps_sweep_and_nodal_results_separate() -> Result<(
         &current,
         "ZM1",
         120.0,
-        omega * 0.0082 - 1.0 / (omega * 1e-8),
+        omega.mul_add(0.0082, -(1.0 / (omega * 1e-8))),
     );
     assert_eq!(current.session.as_deref(), Some(session.as_str()));
     change_value(&mut workspace, "ZM1", "0");

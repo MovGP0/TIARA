@@ -33,8 +33,7 @@ impl BenchIniHost for Settings {
         self.sections
             .iter()
             .find(|(name, _)| name == section)
-            .map(|(_, entries)| entries.iter().map(|(key, _)| key.clone()).collect())
-            .unwrap_or_default()
+            .map_or_default(|(_, entries)| entries.iter().map(|(key, _)| key.clone()).collect())
     }
 
     fn read_string(&self, section: &str, key: &str) -> String {
@@ -42,8 +41,7 @@ impl BenchIniHost for Settings {
             .iter()
             .find(|(name, _)| name == section)
             .and_then(|(_, entries)| entries.iter().find(|(held, _)| held == key))
-            .map(|(_, value)| value.clone())
-            .unwrap_or_default()
+            .map_or_default(|(_, value)| value.clone())
     }
 }
 

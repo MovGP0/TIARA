@@ -27,8 +27,7 @@ impl MimeRegistry for Machine {
         self.keys
             .iter()
             .find(|(held, _)| held == key)
-            .map(|(_, names)| names.clone())
-            .unwrap_or_default()
+            .map_or_default(|(_, names)| names.clone())
     }
 
     fn read_value(&mut self, key: &str, value: &str) -> Option<String> {

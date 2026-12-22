@@ -64,7 +64,7 @@ pub trait ActionDocument {
 /// two shortcuts first — the same string twice is equal without looking, and a
 /// missing one is unequal to anything, including another missing one.
 #[must_use]
-pub fn mode_matches(mode: &str, name: &str) -> bool {
+pub const fn mode_matches(mode: &str, name: &str) -> bool {
     mode.eq_ignore_ascii_case(name)
 }
 

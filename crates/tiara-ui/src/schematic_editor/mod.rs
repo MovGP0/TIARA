@@ -1939,8 +1939,7 @@ impl SchematicEditor {
     pub fn last_curves(&self) -> Vec<tiara_core::analysis_result_publishing::AnalysisSeries> {
         self.last_run
             .as_ref()
-            .map(|run| tiara_core::run_results::series_of(&run.table))
-            .unwrap_or_default()
+            .map_or_default(|run| tiara_core::run_results::series_of(&run.table))
     }
 
     #[cfg(test)]

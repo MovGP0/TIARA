@@ -158,7 +158,7 @@ impl ReportGrid {
     }
 
     #[must_use]
-    pub fn column_count(&self) -> usize {
+    pub const fn column_count(&self) -> usize {
         self.headers.len()
     }
 }

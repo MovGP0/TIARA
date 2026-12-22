@@ -30,7 +30,9 @@ pub(super) fn family(data: &[u8]) -> Result<String, String> {
             return Err("The Symbol font family name has an odd UTF-16 byte count.".into());
         }
         let units: Vec<_> = encoded
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|pair| u16::from_be_bytes([pair[0], pair[1]]))
             .collect();
         let name = String::from_utf16(&units)

@@ -586,11 +586,8 @@ mod tests {
                     let bound = connections.gate(part, gate, delay).unwrap();
                     assert_eq!(bound.wired.output, connections.net(part, output).unwrap());
                     assert_eq!(bound.wired.inputs.len(), gate.inputs);
-                    for i in 0..gate.inputs {
-                        assert_eq!(
-                            bound.wired.inputs[i],
-                            connections.net(part, &i.to_string()).unwrap()
-                        );
+                    for (i, input) in bound.wired.inputs.iter().enumerate() {
+                        assert_eq!(*input, connections.net(part, &i.to_string()).unwrap());
                     }
                 }
             }

@@ -58,7 +58,9 @@ pub(super) fn decode(record: &NativeRecord, kind: NoteKind) -> Result<DecodedMar
                 .filter(|bytes| units.checked_mul(2) == Some(bytes.len()))
                 .ok_or_else(invalid)?;
             let text: Vec<_> = bytes
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
                 .collect();
             String::from_utf16_lossy(&text)

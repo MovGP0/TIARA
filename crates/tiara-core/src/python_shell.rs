@@ -179,7 +179,7 @@ impl TerminalDocument {
         self.input_ready = true;
     }
 
-    pub fn select_all(&mut self) {
+    pub const fn select_all(&mut self) {
         self.selection = 0..self.text.len();
     }
 

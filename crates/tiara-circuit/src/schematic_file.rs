@@ -670,7 +670,9 @@ fn saved_analysis_record<'a>(
 fn wire_points(data: &[u8]) -> Result<Vec<Point>, Error> {
     let (points, _) = wire_point_data(data)?;
     points
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|point| native_point(point, 0))
         .collect::<Option<Vec<_>>>()
         .ok_or_else(|| Error::Corrupt("a TSC wire contains an invalid point".to_owned()))
@@ -930,7 +932,9 @@ fn component_label(version: u16, data: &[u8]) -> Option<(String, usize)> {
         let end = start.checked_add(length.checked_mul(2)?)?;
         let encoded = data.get(start..end)?;
         let units = encoded
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|unit| u16::from_le_bytes([unit[0], unit[1]]))
             .collect::<Vec<_>>();
         Some((String::from_utf16_lossy(&units), end))
@@ -1859,10 +1863,15 @@ fn encode_wire_from_template(record: &NativeRecord, wire: &Wire) -> Result<Nativ
         .checked_add(count.checked_mul(4).ok_or(Error::NativeWriteUnsupported)?)
         .filter(|at| *at <= record.data.len())
         .ok_or(Error::NativeWriteUnsupported)?;
-    if record.data[10..tail_at].chunks_exact(2).any(|bytes| {
-        let coordinate = i16::from_le_bytes([bytes[0], bytes[1]]);
-        i32::from(coordinate) % NATIVE_UNITS_PER_GRID_SQUARE != 0
-    }) {
+    if record.data[10..tail_at]
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .any(|bytes| {
+            let coordinate = i16::from_le_bytes([bytes[0], bytes[1]]);
+            i32::from(coordinate) % NATIVE_UNITS_PER_GRID_SQUARE != 0
+        })
+    {
         return Err(Error::NativeWriteUnsupported);
     }
     let mut encoded = encode_wire_data(wire)?;

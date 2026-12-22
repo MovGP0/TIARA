@@ -82,14 +82,14 @@ pub fn split_ac_nodal_samples(table: Table) -> Result<(Table, NodalCurrents), St
     let [axis, traces @ ..] = table.columns.as_slice() else {
         return Err(bad());
     };
-    let traces = traces.chunks_exact(2);
-    if !axis.eq_ignore_ascii_case("frequency") || !traces.remainder().is_empty() {
+    let (traces, remainder) = traces.as_chunks::<2>();
+    if !axis.eq_ignore_ascii_case("frequency") || !remainder.is_empty() {
         return Err(bad());
     }
     let mut columns = vec!["frequency".to_owned()];
     let mut values = vec![row[0]];
     let mut currents = NodalCurrents::new();
-    for (names, point) in traces.zip(row[1..].chunks_exact(2)) {
+    for (names, point) in traces.iter().zip(row[1..].as_chunks::<2>().0) {
         if let Some(node) = names[0]
             .strip_prefix("V(")
             .and_then(|name| name.strip_suffix(')'))
@@ -122,7 +122,7 @@ pub fn split_ac_nodal_samples(table: Table) -> Result<(Table, NodalCurrents), St
             .and_then(|name| name.strip_suffix(')'))
         {
             if currents
-                .insert(branch.to_ascii_uppercase(), (point[0], point[1]))
+                .insert(branch.to_ascii_uppercase(), (*point).into())
                 .is_some()
             {
                 return Err(bad());

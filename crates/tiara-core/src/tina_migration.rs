@@ -1072,8 +1072,7 @@ impl InstallationScanHost for StandardInstallationScanHost {
         RegKey::predef(HKEY_LOCAL_MACHINE)
             .open_subkey_with_flags(UNINSTALL_KEY, KEY_READ)
             .ok()
-            .map(|key| key.enum_keys().filter_map(Result::ok).collect())
-            .unwrap_or_default()
+            .map_or_default(|key| key.enum_keys().filter_map(Result::ok).collect())
     }
 
     fn uninstall_value(&mut self, entry: &str, value: &str) -> Option<String> {
@@ -1246,11 +1245,11 @@ pub fn discover_installations(host: &mut impl InstallationScanHost) -> Vec<Insta
         if accepted {
             let settings = host.user_value(&program_folder, SETTINGS_DIR_VALUE);
             let catalogs = host.user_value(&program_folder, CATALOG_DIR_VALUE);
-            if let (Some(settings), Some(catalogs)) = (settings, catalogs) {
-                if let Some(last) = found.last_mut() {
-                    last.settings_dir = Some(settings);
-                    last.catalog_dir = Some(catalogs);
-                }
+            if let (Some(settings), Some(catalogs)) = (settings, catalogs)
+                && let Some(last) = found.last_mut()
+            {
+                last.settings_dir = Some(settings);
+                last.catalog_dir = Some(catalogs);
             }
         }
     }

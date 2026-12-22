@@ -198,7 +198,9 @@ mod tests {
             })
             .collect::<Vec<_>>();
         let bgra = expected
-            .chunks_exact(4)
+            .as_chunks::<4>()
+            .0
+            .iter()
             .flat_map(|p| [p[2], p[1], p[0], 0])
             .collect::<Vec<_>>();
         let handle = test_bitmap(width, height, &bgra)?;
@@ -226,7 +228,7 @@ mod tests {
             .enumerate()
         {
             let source = &expected[(y / 2) * expected_stride..][..expected_stride];
-            for (x, pixel) in row.chunks_exact(4).enumerate() {
+            for (x, pixel) in row.as_chunks::<4>().0.iter().enumerate() {
                 assert_eq!(
                     pixel,
                     &source[(x / 2) * 4..][..4],

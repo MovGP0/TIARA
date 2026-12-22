@@ -2701,10 +2701,10 @@ pub fn part_grid_moved(x: i32, y: i32, host: &mut impl RackHoverHost) -> bool {
     }
 
     let column = host.column_at(x, y);
-    if let Some(previous) = host.hot_column() {
-        if previous != column {
-            host.redraw_column(previous, LEAVING_CELL_STATE);
-        }
+    if let Some(previous) = host.hot_column()
+        && previous != column
+    {
+        host.redraw_column(previous, LEAVING_CELL_STATE);
     }
 
     host.redraw_column(column, ENTERING_CELL_STATE);
@@ -4276,28 +4276,28 @@ pub fn editor_activated(host: &mut impl EditorActivateHost) -> bool {
 
     let mut switched = false;
 
-    if host.code_editor_active() {
-        if let Some(start) = host.code_editor_document() {
-            let count = host.document_count();
-            let mut index = start;
+    if host.code_editor_active()
+        && let Some(start) = host.code_editor_document()
+    {
+        let count = host.document_count();
+        let mut index = start;
 
-            while index >= 0 && !host.document_switchable(index) {
-                index -= 1;
-                if index < 0 {
-                    index = count - 1;
-                }
-                if index >= count {
-                    index = count - 1;
-                }
-                if index == start {
-                    break;
-                }
+        while index >= 0 && !host.document_switchable(index) {
+            index -= 1;
+            if index < 0 {
+                index = count - 1;
             }
+            if index >= count {
+                index = count - 1;
+            }
+            if index == start {
+                break;
+            }
+        }
 
-            if index != start && index >= 0 {
-                host.show_document(index);
-                switched = true;
-            }
+        if index != start && index >= 0 {
+            host.show_document(index);
+            switched = true;
         }
     }
 
@@ -4539,10 +4539,10 @@ pub fn open_from_web(host: &mut impl OpenFromWebHost) -> usize {
                 host.mark_document_changed();
             }
             WebDownloadKind::Macro | WebDownloadKind::ModelLibrary => {
-                if let Some(directory) = kind.destination() {
-                    if host.copy_into(path, directory) {
-                        report.push_str(&web_copy_line(&name, directory));
-                    }
+                if let Some(directory) = kind.destination()
+                    && host.copy_into(path, directory)
+                {
+                    report.push_str(&web_copy_line(&name, directory));
                 }
             }
             WebDownloadKind::Netlist => host.open_netlist(path),

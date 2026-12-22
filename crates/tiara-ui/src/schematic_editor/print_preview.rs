@@ -252,12 +252,11 @@ impl<Message> canvas::Program<Message> for Preview {
                 } else {
                     operation.width * scale
                 };
-                if width > 0.0 {
-                    if let Some(outline) =
+                if width > 0.0
+                    && let Some(outline) =
                         super::print_svg_path::outline(&path, width, operation.cap, operation.join)
-                    {
-                        frame.fill(&outline, color);
-                    }
+                {
+                    frame.fill(&outline, color);
                 }
             }
         }

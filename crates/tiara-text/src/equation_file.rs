@@ -74,12 +74,14 @@ pub fn decode(bytes: &[u8]) -> Result<String, String> {
 }
 
 fn decode_utf16(bytes: &[u8], convert: fn([u8; 2]) -> u16) -> Result<String, String> {
-    if bytes.len() % 2 != 0 {
+    if !bytes.len().is_multiple_of(2) {
         return Err("The equation file has an incomplete UTF-16 code unit.".into());
     }
     char::decode_utf16(
         bytes
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|unit| convert([unit[0], unit[1]])),
     )
     .collect::<Result<String, _>>()

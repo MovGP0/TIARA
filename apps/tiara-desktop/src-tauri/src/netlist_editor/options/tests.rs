@@ -95,7 +95,7 @@ fn netlist_options_stale_owner_revision_or_request_cannot_release_the_current_re
         let reserved = change(&mut state, &info, NetlistEditorCommand::BeginOptions)
             .unwrap()
             .unwrap();
-        let mut request = reserved.clone();
+        let mut request = reserved;
         match obsolete {
             0 => request.session = "obsolete".into(),
             1 => request.revision += 1,

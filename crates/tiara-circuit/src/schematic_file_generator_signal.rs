@@ -250,7 +250,9 @@ fn read_wav(version: u16, data: &[u8]) -> Option<(Signal, &[u8])> {
         let (units, tail) = count(data)?;
         let (path, tail) = tail.split_at_checked(units.checked_mul(2)?)?;
         let units: Vec<_> = path
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
             .collect();
         (String::from_utf16_lossy(&units), tail)
@@ -286,8 +288,7 @@ fn read_parameters<const COUNT: usize>(
 ) -> Result<(Parameters<COUNT>, &[u8]), &'static str> {
     let (values, mut tail) = data.split_at_checked(COUNT * 8).ok_or(INCOMPLETE)?;
     let mut fields = Vec::with_capacity(COUNT);
-    for bytes in values.chunks_exact(8) {
-        let number = bytes.try_into().map_err(|_| INCOMPLETE)?;
+    for &number in values.as_chunks::<8>().0 {
         let expression = if version >= EXPRESSION_VERSION {
             let (expression, rest) = parameter_expression(tail).ok_or(INCOMPLETE)?;
             tail = rest;

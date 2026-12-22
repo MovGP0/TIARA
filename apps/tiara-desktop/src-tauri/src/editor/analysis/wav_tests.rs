@@ -113,7 +113,7 @@ fn native_wav_generator_drives_the_shipped_speaker_load() -> Result<(), String> 
     let bytes = prepared.encode()?;
     editor.validate_result_audio(&prepared)?;
     assert_eq!(bytes.len(), 44 + 2205 * 2);
-    for (frame_number, word) in (1..=2205).zip(bytes[44..].chunks_exact(2)) {
+    for (frame_number, word) in (1..=2205).zip(bytes[44..].as_chunks::<2>().0) {
         let value = f64::from(i16::from_le_bytes([word[0], word[1]]));
         // The WAV resampler interpolates the circuit's solved samples. Its
         // uniform output times can fall between the solver's adaptive steps.
@@ -122,7 +122,7 @@ fn native_wav_generator_drives_the_shipped_speaker_load() -> Result<(), String> 
         let (before, after) = (&result.table.rows[next - 1], &result.table.rows[next]);
         let share = (time - before[0]) / (after[0] - before[0]);
         let expected = (after[output] - before[output]).mul_add(share, before[output]);
-        assert!((value - expected * 32_768.0).abs() <= 0.500_001);
+        assert!(f64::mul_add(expected, -32_768.0, value).abs() <= 0.500_001);
     }
     Ok(())
 }
@@ -173,7 +173,7 @@ fn native_speaker_voltage_follows_a_series_resistance_divider() -> Result<(), St
             } else {
                 (frame - 1.0).mul_add(0.4375, -0.25)
             };
-            assert!((row[output] - input * ratio).abs() < 1e-12);
+            assert!(f64::mul_add(input, -ratio, row[output]).abs() < 1e-12);
         }
         Ok(())
     };

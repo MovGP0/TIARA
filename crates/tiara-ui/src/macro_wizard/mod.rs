@@ -1065,7 +1065,7 @@ impl Window {
         }
     }
 
-    fn choose_shape_library(&mut self, index: usize) {
+    const fn choose_shape_library(&mut self, index: usize) {
         if index < self.shape_libraries.len() {
             self.chosen_library = index;
         }

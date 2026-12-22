@@ -62,7 +62,7 @@ pub struct LimitRecord {
 
 impl LimitRecord {
     #[must_use]
-    pub fn is_complete(&self) -> bool {
+    pub const fn is_complete(&self) -> bool {
         !self.component.is_empty() && !self.minimum.is_empty() && !self.maximum.is_empty()
     }
 }

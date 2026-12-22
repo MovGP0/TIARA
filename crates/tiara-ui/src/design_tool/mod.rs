@@ -1027,7 +1027,7 @@ impl Window {
     }
 
     /// Ports Ghidra function `FUN_01498f90` at `0x01498F90`.
-    pub fn select_all_terminal(&mut self) {
+    pub const fn select_all_terminal(&mut self) {
         self.terminal.select_all();
     }
 
@@ -1076,7 +1076,7 @@ impl Window {
     }
 
     /// Ports Ghidra function `FUN_014990a0` at `0x014990A0`.
-    pub fn select_all(&mut self) {
+    pub const fn select_all(&mut self) {
         self.layout.advanced_expanded = true;
         self.program.select_all();
     }

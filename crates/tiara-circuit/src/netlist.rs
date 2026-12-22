@@ -57,7 +57,7 @@ impl Net {
 
     /// True if every connection is a direct pin contact without wire segments.
     #[must_use]
-    pub fn terminal_only(&self) -> bool {
+    pub const fn terminal_only(&self) -> bool {
         self.contacts.len() == self.places.len()
     }
 

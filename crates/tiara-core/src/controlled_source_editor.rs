@@ -459,7 +459,7 @@ pub struct PolynomialStage {
 
 impl PolynomialStage {
     #[must_use]
-    pub fn new(coefficients: Vec<f64>, variables: Vec<String>) -> Self {
+    pub const fn new(coefficients: Vec<f64>, variables: Vec<String>) -> Self {
         let active_count = coefficients.len();
         Self {
             coefficient_buffer: coefficients,
@@ -529,7 +529,7 @@ pub struct TableStage {
 
 impl TableStage {
     #[must_use]
-    pub fn new(values: Vec<f64>) -> Self {
+    pub const fn new(values: Vec<f64>) -> Self {
         let active_count = values.len();
         Self {
             value_buffer: values,
@@ -637,7 +637,9 @@ pub fn load_table_text(stage: &mut TableStage, source: &str) -> Result<(), Table
 pub fn save_table_text(stage: &TableStage) -> String {
     stage
         .values()
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .fold(String::new(), |mut output, pair| {
             let _write_result = writeln!(output, "{:.6e},{:.6e}", pair[0], pair[1]);
             output

@@ -122,7 +122,7 @@ impl Drop for Folders {
 
 fn age(path: &std::path::Path) {
     let file = fs::OpenOptions::new().write(true).open(path).unwrap();
-    file.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(946_684_800))
+    file.set_modified(SystemTime::UNIX_EPOCH + Duration::from_hours(262_968))
         .unwrap();
 }
 

@@ -575,7 +575,7 @@ impl Editor {
             ready: rack.is_some_and(|r| r.engine.is_some()),
             last_ps,
             editable_inputs: rack.and_then(|r| r.logic().ok()).map(|c| c.inputs.clone()),
-            devices: rack.map(Rack::instances).unwrap_or_default(),
+            devices: rack.map_or_default(Rack::instances),
             max_frames: MAX_BATCH_FRAMES,
             max_readings: MAX_BATCH_READINGS,
             ports: match mode {

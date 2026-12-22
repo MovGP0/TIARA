@@ -605,12 +605,12 @@ impl<T> RuntimeCollection<T> {
     /// The collection does not count its own elements — the list does, and the
     /// collection asks — so the two can never disagree.
     #[must_use]
-    pub fn len(&self) -> usize {
+    pub const fn len(&self) -> usize {
         self.values.len()
     }
 
     #[must_use]
-    pub fn is_empty(&self) -> bool {
+    pub const fn is_empty(&self) -> bool {
         self.values.is_empty()
     }
 

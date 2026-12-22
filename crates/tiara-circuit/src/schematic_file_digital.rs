@@ -329,7 +329,7 @@ fn pulse(version: u16, data: &[u8]) -> Result<PulseTable, &'static str> {
         return Err(BAD);
     }
     let mut result = Vec::with_capacity(count);
-    for row in rows.chunks_exact(9) {
+    for row in rows.as_chunks::<9>().0 {
         let time = f64::from_le_bytes(row[..8].try_into().map_err(|_| BAD)?);
         let state = PulseLevel::try_from(row[8]).map_err(|_| "unknown digital pulse state")?;
         result.push((time, state));

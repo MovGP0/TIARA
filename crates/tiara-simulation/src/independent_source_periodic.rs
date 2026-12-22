@@ -178,7 +178,7 @@ impl PeriodicLinear {
         }
     }
 
-    fn start(&self, cycle: f64) -> f64 {
+    const fn start(&self, cycle: f64) -> f64 {
         cycle.mul_add(self.period, self.shift)
     }
 

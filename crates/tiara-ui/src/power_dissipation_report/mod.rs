@@ -601,8 +601,7 @@ fn state_sort_order(records: &[PowerReportRecord]) -> [String; 3] {
         records
             .iter()
             .find(|record| state_code_rank(record.state_code) == rank)
-            .map(|record| record.state_text.clone())
-            .unwrap_or_default()
+            .map_or_default(|record| record.state_text.clone())
     })
 }
 

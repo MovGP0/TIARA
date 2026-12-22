@@ -113,10 +113,8 @@ impl LocalGeneratorModel {
                 self.reset_pending = false;
                 self.generated_time = 0.0;
                 let prepared = runtime.prepare();
-                if prepared {
-                    if let Some(sink) = sink {
-                        sink.send(SIMULATOR_RUN_COMMAND);
-                    }
+                if prepared && let Some(sink) = sink {
+                    sink.send(SIMULATOR_RUN_COMMAND);
                 }
                 prepared
             }

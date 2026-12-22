@@ -236,7 +236,7 @@ impl Object<'_> {
         let (definition, signal_count) = self.digital_definition(channel)?;
         let trace_index = scalar_trace_index(definition)?;
         let trace = self.digital_trace(channel, trace_index, signal_count)?;
-        let events = digital_event_bytes(trace)?.chunks_exact(9);
+        let (events, _) = digital_event_bytes(trace)?.as_chunks::<9>();
         let mut transitions = Vec::with_capacity(events.len());
         let mut previous = f64::NEG_INFINITY;
         for event in events {
@@ -400,7 +400,9 @@ fn read_utf16(record: Record<'_>, at: &mut usize) -> io::Result<String> {
     *at = end;
     char::decode_utf16(
         bytes
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|pair| u16::from_le_bytes([pair[0], pair[1]])),
     )
     .collect::<Result<String, _>>()

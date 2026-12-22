@@ -393,10 +393,11 @@ mod tests {
             let info = reader.next_frame(&mut pixels)?;
             assert_eq!([info.width, info.height], dimensions);
             assert_eq!(info.color_type, png::ColorType::Rgba);
-            let pixels = &pixels[..info.buffer_size()];
-            assert!(pixels.chunks_exact(4).any(|pixel| pixel == [255; 4]));
-            assert!(pixels.chunks_exact(4).any(|pixel| pixel[..3] != [255; 3]));
-            assert!(pixels.chunks_exact(4).all(|pixel| pixel[3] == 255));
+            let (pixels, remainder) = pixels[..info.buffer_size()].as_chunks::<4>();
+            assert!(remainder.is_empty());
+            assert!(pixels.contains(&[255; 4]));
+            assert!(pixels.iter().any(|pixel| pixel[..3] != [255; 3]));
+            assert!(pixels.iter().all(|pixel| pixel[3] == 255));
         }
         Ok(())
     }

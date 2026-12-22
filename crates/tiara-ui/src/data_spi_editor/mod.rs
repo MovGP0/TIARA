@@ -587,10 +587,10 @@ impl Window {
             text("Data").width(Length::FillPortion(3)),
         ]]
         .spacing(6);
-        for index in 0..self.grid_inputs.len() {
+        for (index, input) in self.grid_inputs.iter().enumerate() {
             grid = grid.push(row![
                 text(format!("{index:X}")).width(Length::FillPortion(1)),
-                text_input("", &self.grid_inputs[index])
+                text_input("", input)
                     .id(grid_input_id(index))
                     .on_input(move |value| Message::GridValueChanged(index, value))
                     .width(Length::FillPortion(3)),

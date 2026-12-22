@@ -270,12 +270,12 @@ impl Default for Document {
 
 impl Document {
     #[must_use]
-    pub fn can_undo(&self) -> bool {
+    pub const fn can_undo(&self) -> bool {
         !self.undo.undo.is_empty()
     }
 
     #[must_use]
-    pub fn can_redo(&self) -> bool {
+    pub const fn can_redo(&self) -> bool {
         !self.undo.redo.is_empty()
     }
 

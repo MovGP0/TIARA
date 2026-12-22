@@ -75,7 +75,7 @@ pub(super) fn font_with_cmap(cmap: Vec<u8>) -> Vec<u8> {
     .into_iter()
     .enumerate()
     {
-        while data.len() % 4 != 0 {
+        while !data.len().is_multiple_of(4) {
             data.push(0);
         }
         let at = 12 + 16 * index;

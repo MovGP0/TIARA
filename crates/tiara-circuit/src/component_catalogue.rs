@@ -70,7 +70,7 @@ pub fn decode(bytes: &[u8]) -> Result<BTreeMap<u16, Definition>, &'static str> {
         at = end;
     }
     let mut result = BTreeMap::new();
-    for record in tables[8].chunks_exact(184) {
+    for record in tables[8].as_chunks::<184>().0 {
         let code = word(record, 0).ok_or("Component code is missing.")?;
         let raw_name =
             short_string(&record[2..123], 120).ok_or("Component catalogue name is invalid.")?;
@@ -106,7 +106,9 @@ fn drawing(
 ) -> Option<SymbolDrawing> {
     let mut pins = Vec::new();
     for (index, terminal) in range(terminals, number(record, 0x92)?, record[0xb0], 5)?
-        .chunks_exact(5)
+        .as_chunks::<5>()
+        .0
+        .iter()
         .enumerate()
     {
         let at = point(terminal, 0)?;
@@ -124,7 +126,10 @@ fn drawing(
     }
     let mut figures = Vec::new();
     let mut at = point(record, 0x81)?;
-    for command in range(commands, number(record, 0x96)?, record[0xb1], 5)?.chunks_exact(5) {
+    for command in range(commands, number(record, 0x96)?, record[0xb1], 5)?
+        .as_chunks::<5>()
+        .0
+    {
         let delta = point(command, 0)?;
         let next = Place {
             x: at.x.checked_add(delta.x)?,
@@ -135,7 +140,10 @@ fn drawing(
         }
         at = next;
     }
-    for label in range(labels, number(record, 0xab)?, record[0xaf], 21)?.chunks_exact(21) {
+    for label in range(labels, number(record, 0xab)?, record[0xaf], 21)?
+        .as_chunks::<21>()
+        .0
+    {
         if label[0] > 1 {
             return None;
         }

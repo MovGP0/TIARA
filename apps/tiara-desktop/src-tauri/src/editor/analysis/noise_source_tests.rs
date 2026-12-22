@@ -97,7 +97,7 @@ fn expected_levels(seed: u32) -> [f64; 13] {
     }
     let mean = samples.iter().sum::<f64>() / 13.0;
     let second_moment = samples.iter().map(|value| value * value).sum::<f64>() / 13.0;
-    let deviation = (second_moment - mean * mean).sqrt();
+    let deviation = f64::mul_add(mean, -mean, second_moment).sqrt();
     for level in &mut samples[1..] {
         *level = (*level - mean) / deviation * 2.0;
     }

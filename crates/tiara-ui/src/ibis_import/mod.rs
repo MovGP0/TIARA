@@ -273,16 +273,13 @@ impl IbisImportDialog {
         file: &IbisFile,
         separators: IbisSeparators,
     ) {
-        self.signals = file
-            .component(component)
-            .map(|component| {
-                component
-                    .signals
-                    .iter()
-                    .map(|signal| signal.name.clone())
-                    .collect()
-            })
-            .unwrap_or_default();
+        self.signals = file.component(component).map_or_default(|component| {
+            component
+                .signals
+                .iter()
+                .map(|signal| signal.name.clone())
+                .collect()
+        });
         self.signal_row = 0;
         self.refresh_models(file, separators);
     }
@@ -317,8 +314,7 @@ impl IbisImportDialog {
         let signal = self.current_signal();
         self.staged_model = file
             .signal(&component, &signal)
-            .map(|signal| signal.model_reference.clone())
-            .unwrap_or_default();
+            .map_or_default(|signal| signal.model_reference.clone());
 
         if let Some(model) = file.model(&self.staged_model) {
             let model = model.clone();
@@ -371,8 +367,7 @@ impl IbisImportDialog {
         let signal = self.current_signal();
         self.staged_model = file
             .signal(&component, &signal)
-            .map(|signal| signal.model_reference.clone())
-            .unwrap_or_default();
+            .map_or_default(|signal| signal.model_reference.clone());
 
         let Some(selector) = file.selector(&self.staged_model).cloned() else {
             return;
@@ -480,8 +475,7 @@ impl IbisImportDialog {
 
         let model = file
             .signal(&component, &signal)
-            .map(|signal| signal.model_reference.as_str())
-            .unwrap_or_default();
+            .map_or_default(|signal| signal.model_reference.as_str());
 
         if REJECTED_SIGNAL_NAMES.contains(&model) {
             refusal = Some(format!("{signal}{SPECIAL_MODEL_MESSAGE}"));

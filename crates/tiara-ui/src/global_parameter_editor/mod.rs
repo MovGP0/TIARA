@@ -282,9 +282,7 @@ impl Window {
     /// bounds, and sends matching mouse-down and mouse-up messages. Iced uses
     /// explicit selection state and a focus generation instead of native mouse
     /// message injection.
-    // `Vec::is_empty` is not const until after the workspace MSRV of 1.85.
-    #[allow(clippy::missing_const_for_fn)]
-    pub fn form_show(&mut self) {
+    pub const fn form_show(&mut self) {
         if !self.rows.is_empty() {
             self.selected_row = 0;
             self.selected_column = Some(GridColumn::Value);

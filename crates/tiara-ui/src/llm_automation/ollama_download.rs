@@ -232,8 +232,7 @@ impl OllamaDownloadWindow {
             let target = self
                 .current_model
                 .as_ref()
-                .map(|item| item.model.clone())
-                .unwrap_or_default();
+                .map_or_default(|item| item.model.clone());
             self.activity.queue_dispatch_in_progress = false;
             return vec![TimerEffect::StartDownload(target)];
         }
@@ -268,8 +267,7 @@ impl OllamaDownloadWindow {
         let digest = report
             .digest
             .as_deref()
-            .map(last_three_characters)
-            .unwrap_or_default();
+            .map_or_default(last_three_characters);
         if finished == 2 {
             let model = self.current_model_name();
             self.memo_lines
@@ -299,18 +297,17 @@ impl OllamaDownloadWindow {
         } else {
             None
         };
-        if let Some(line) = line {
-            if let Some(last) = self.memo_lines.last_mut() {
-                *last = line;
-            }
+        if let Some(line) = line
+            && let Some(last) = self.memo_lines.last_mut()
+        {
+            *last = line;
         }
     }
 
     fn current_model_name(&self) -> &str {
         self.current_model
             .as_ref()
-            .map(|item| item.model.as_str())
-            .unwrap_or_default()
+            .map_or_default(|item| item.model.as_str())
     }
 
     pub fn update(&mut self, message: Message) {

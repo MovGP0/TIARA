@@ -270,15 +270,15 @@ impl Meter {
                     self.direction = Direction::Up;
                 }
                 let mut selected = self.scale(function, Some(params), None);
-                if let (Some(before), Some(after)) = (last, selected.range) {
-                    if before != after {
-                        self.direction = if after.index > before.index {
-                            Direction::Up
-                        } else {
-                            Direction::Down
-                        };
-                        selected = self.scale(function, Some(params), None);
-                    }
+                if let (Some(before), Some(after)) = (last, selected.range)
+                    && before != after
+                {
+                    self.direction = if after.index > before.index {
+                        Direction::Up
+                    } else {
+                        Direction::Down
+                    };
+                    selected = self.scale(function, Some(params), None);
                 }
                 selected.secondary = Some((
                     kind,

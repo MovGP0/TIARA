@@ -204,7 +204,7 @@ impl Window {
     }
 
     #[must_use]
-    pub fn staged_result(&self) -> &str {
+    pub const fn staged_result(&self) -> &str {
         self.staged_result.as_str()
     }
 

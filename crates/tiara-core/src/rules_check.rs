@@ -250,14 +250,13 @@ fn called(document: &Document, id: Id) -> String {
         .parts()
         .iter()
         .find(|part| part.id == id)
-        .map(|part| {
+        .map_or_default(|part| {
             if part.label.is_empty() {
                 part.kind.clone()
             } else {
                 part.label.clone()
             }
         })
-        .unwrap_or_default()
 }
 
 /// Where a finding points, which for the port is the part itself.

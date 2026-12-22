@@ -1585,10 +1585,11 @@ pub fn choose_main_curve(
             continue;
         }
 
-        if let Some(wanted) = configured {
-            if first_configured.is_none() && names_match(&curve.name, wanted, true, separator) {
-                first_configured = Some(index);
-            }
+        if let Some(wanted) = configured
+            && first_configured.is_none()
+            && names_match(&curve.name, wanted, true, separator)
+        {
+            first_configured = Some(index);
         }
 
         if first_conventional.is_none() && names_match(&curve.name, conventional, false, separator)
@@ -1950,7 +1951,7 @@ pub fn core_setting(max_threads: i32) -> String {
 /// Compared without regard to case, because the mode is written by hand into
 /// the bench file.
 #[must_use]
-pub fn is_measurement_mode(test_mode: &str) -> bool {
+pub const fn is_measurement_mode(test_mode: &str) -> bool {
     test_mode.eq_ignore_ascii_case(MEASUREMENT_TEST_MODE)
 }
 

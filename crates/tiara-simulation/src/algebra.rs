@@ -138,7 +138,7 @@ impl Expression {
 
     /// Whether it is nothing at all.
     #[must_use]
-    pub fn is_zero(&self) -> bool {
+    pub const fn is_zero(&self) -> bool {
         self.0.is_empty()
     }
 
@@ -267,7 +267,7 @@ impl Ratio {
 
     /// Whether it is nothing at all.
     #[must_use]
-    pub fn is_zero(&self) -> bool {
+    pub const fn is_zero(&self) -> bool {
         self.above.is_zero()
     }
 

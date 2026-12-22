@@ -464,10 +464,7 @@ impl SteadyStateAnalysisWindow {
     /// allowed when no new error occurred.
     #[must_use]
     pub const fn request_close(&mut self) -> bool {
-        if self.first_error.take().is_some() {
-            return false;
-        }
-        true
+        self.first_error.take().is_none()
     }
 
     /// Ports Ghidra function `FUN_013399b0` at `0x013399B0`.
@@ -863,10 +860,7 @@ impl SolverOptionsWindow {
     /// while the edit-error guard is set and clears the guard immediately.
     #[must_use]
     pub const fn request_close(&mut self) -> bool {
-        if self.first_error.take().is_some() {
-            return false;
-        }
-        true
+        self.first_error.take().is_none()
     }
 
     #[must_use]

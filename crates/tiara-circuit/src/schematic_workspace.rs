@@ -109,7 +109,7 @@ impl Default for Workspace {
 impl Workspace {
     /// How many circuits are open. Never none.
     #[must_use]
-    pub fn count(&self) -> usize {
+    pub const fn count(&self) -> usize {
         self.open.len()
     }
 
@@ -153,7 +153,7 @@ impl Workspace {
 
     /// Works on the circuit at a place in the list. A place that is not there
     /// is ignored rather than throwing the editor at an empty sheet.
-    pub fn activate(&mut self, index: usize) {
+    pub const fn activate(&mut self, index: usize) {
         if index < self.open.len() {
             self.active = index;
         }

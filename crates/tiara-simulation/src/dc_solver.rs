@@ -467,7 +467,7 @@ fn steady_value(words: &[&str]) -> Option<String> {
 }
 
 /// The two nodes a part is joined to.
-pub(crate) fn ends_of(part: &Part) -> [&str; 2] {
+pub(crate) const fn ends_of(part: &Part) -> [&str; 2] {
     match part {
         Part::Resistor { from, to, .. }
         | Part::Voltage { from, to, .. }
@@ -534,10 +534,11 @@ fn solve_with_nodesets(
 ) -> Result<Table, Error> {
     // The startup solver also needs regularized inductor branch currents.
     // Keep that path and the nonlinear nodeset search intact.
-    if !measure_inductors && nodesets.is_empty() {
-        if let Some(result) = crate::linear::bias(parts) {
-            return result;
-        }
+    if !measure_inductors
+        && nodesets.is_empty()
+        && let Some(result) = crate::linear::bias(parts)
+    {
+        return result;
     }
     let clamped = nodeset_operating_point(parts, nodesets, measure_inductors)?;
     solve_from(parts, measure_inductors, clamped.as_ref())
@@ -1374,7 +1375,7 @@ impl GearHistory {
         earlier[0] = value;
     }
 
-    fn record_interval(&mut self, elapsed: f64) {
+    const fn record_interval(&mut self, elapsed: f64) {
         self.intervals.rotate_right(1);
         self.intervals[0] = elapsed;
     }
@@ -1811,17 +1812,16 @@ impl TransientState {
         let native_drives = circuit.drives.len();
         circuit.parts.extend(instruments);
         let mut history = self.history.clone();
-        if let Some(previous) = &self.history_circuit {
-            if *previous != circuit
-                && !sampled.is_some_and(|offset| {
-                    offset <= circuit.parts.len() - first
-                        && circuit.interpolate_drives(previous, first + offset, self.time, next)
-                })
-            {
-                // Keep capacitor voltages and inductor currents across the edit.
-                // Rebuild their companion history from the new component values.
-                history.restart();
-            }
+        if let Some(previous) = &self.history_circuit
+            && *previous != circuit
+            && !sampled.is_some_and(|offset| {
+                offset <= circuit.parts.len() - first
+                    && circuit.interpolate_drives(previous, first + offset, self.time, next)
+            })
+        {
+            // Keep capacitor voltages and inductor currents across the edit.
+            // Rebuild their companion history from the new component values.
+            history.restart();
         }
         let mut steps = 0;
         let sample = fixed_grid::Grid {

@@ -156,7 +156,7 @@ enum Block {
 }
 
 impl Block {
-    fn opening(directive: &[u8]) -> Option<Self> {
+    const fn opening(directive: &[u8]) -> Option<Self> {
         if directive.eq_ignore_ascii_case(b".SPARAMS2P") {
             Some(Self::TwoPort)
         } else if directive.eq_ignore_ascii_case(b".SPARAMS1P") {
@@ -183,7 +183,7 @@ impl Block {
         }
     }
 
-    fn closing(directive: &[u8]) -> bool {
+    const fn closing(directive: &[u8]) -> bool {
         directive.eq_ignore_ascii_case(Self::OnePort.end())
             || directive.eq_ignore_ascii_case(Self::Hdl.end())
     }

@@ -169,10 +169,10 @@ impl<'a> Circuit<'a> {
             }
         }
         for device in &devices {
-            if let Ccvs(control, _) | Cccs(control, _) = device.element {
-                if !branches.contains_key(control) {
-                    return Err(Error::InvalidControl(control.into()));
-                }
+            if let Ccvs(control, _) | Cccs(control, _) = device.element
+                && !branches.contains_key(control)
+            {
+                return Err(Error::InvalidControl(control.into()));
             }
         }
         let dc_issue = topology::problem(&devices, &labels[..nodes.len()], false);

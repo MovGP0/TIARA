@@ -171,7 +171,7 @@ fn parse_options(line: &str) -> Options {
     }
 }
 
-fn frequency_multiplier(unit: &str) -> f64 {
+const fn frequency_multiplier(unit: &str) -> f64 {
     if unit.eq_ignore_ascii_case("KHZ") {
         1.0e3
     } else if unit.eq_ignore_ascii_case("MHZ") {

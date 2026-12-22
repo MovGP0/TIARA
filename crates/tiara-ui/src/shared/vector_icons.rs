@@ -53,10 +53,10 @@ pub fn installed(folder: &str, defaults: &[(&str, &[u8])]) -> Drawings {
 
 fn roots() -> Vec<PathBuf> {
     let mut roots = Vec::new();
-    if let Ok(executable) = std::env::current_exe() {
-        if let Some(parent) = executable.parent() {
-            roots.push(parent.join("glyph"));
-        }
+    if let Ok(executable) = std::env::current_exe()
+        && let Some(parent) = executable.parent()
+    {
+        roots.push(parent.join("glyph"));
     }
     if let Ok(directory) = std::env::current_dir() {
         roots.push(directory.join("glyph"));

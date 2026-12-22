@@ -37,14 +37,13 @@ impl Editor {
             && part.registry.is_none()
             && part.catalogue.is_none()
             && super::draft_layout_supported(&part)
+            && let Some((kind, name)) = draft_meter
         {
-            if let Some((kind, name)) = draft_meter {
-                return Ok(LastComponentChoice {
-                    owner: owner.to_owned(),
-                    tool: kind.to_owned(),
-                    name: name.to_owned(),
-                });
-            }
+            return Ok(LastComponentChoice {
+                owner: owner.to_owned(),
+                tool: kind.to_owned(),
+                name: name.to_owned(),
+            });
         }
         let target = library.last_component_target(&part)?;
         let (tool, name) = match target {

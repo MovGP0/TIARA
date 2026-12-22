@@ -118,12 +118,12 @@ impl SampleBuffer {
     }
 
     #[must_use]
-    pub fn selected_range(&self) -> Range<usize> {
+    pub const fn selected_range(&self) -> Range<usize> {
         self.selected_start..self.values.len()
     }
 
     #[must_use]
-    pub fn match_count(&self) -> usize {
+    pub const fn match_count(&self) -> usize {
         self.values.len()
     }
 

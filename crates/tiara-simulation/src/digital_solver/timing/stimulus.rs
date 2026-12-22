@@ -24,7 +24,7 @@ impl ClockEdges {
             }
             // The scheduler limits each run to a million changes. Round
             // absolute event times once, never a repeated period.
-            let first = self.half_cycle % 2 == 0;
+            let first = self.half_cycle.is_multiple_of(2);
             let cycle = f64::from(self.half_cycle / 2);
             let phase = if first { cycle } else { cycle + c.duty };
             let seconds = c.start_seconds + phase / c.frequency_hz;

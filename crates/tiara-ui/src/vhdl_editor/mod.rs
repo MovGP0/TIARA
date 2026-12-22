@@ -614,13 +614,10 @@ fn write_target(target: &mut HdlTarget, lines: &str) -> Result<(), VhdlEditorErr
         HdlStorage::Embedded(content) => {
             content.clear();
             content.push_str(lines);
-            Ok(())
         }
-        HdlStorage::External(path) => {
-            std::fs::write(path, lines)?;
-            Ok(())
-        }
+        HdlStorage::External(path) => std::fs::write(path, lines)?,
     }
+    Ok(())
 }
 
 fn normalized_text(editor: &text_editor::Content) -> String {

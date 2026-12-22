@@ -310,7 +310,7 @@ impl PcmAccumulator {
         writer.write_all(&header)?;
         let mut buffer = [0; 8192];
         for samples in self.samples.chunks(buffer.len() / 2) {
-            for (bytes, sample) in buffer.chunks_exact_mut(2).zip(samples) {
+            for (bytes, sample) in buffer.as_chunks_mut::<2>().0.iter_mut().zip(samples) {
                 bytes.copy_from_slice(&sample.to_le_bytes());
             }
             writer.write_all(&buffer[..samples.len() * 2])?;

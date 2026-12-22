@@ -323,7 +323,7 @@ impl Catalogue {
 
     /// Whether anything was found.
     #[must_use]
-    pub fn is_loaded(&self) -> bool {
+    pub const fn is_loaded(&self) -> bool {
         !self.entries.is_empty()
     }
 
@@ -526,7 +526,9 @@ pub(crate) fn decode(bytes: &[u8]) -> String {
 /// A UTF-16 file, one way round or the other.
 fn decode_utf16(bytes: &[u8], order: fn([u8; 2]) -> u16) -> String {
     let units: Vec<u16> = bytes
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| order([pair[0], pair[1]]))
         .collect();
     String::from_utf16_lossy(&units)

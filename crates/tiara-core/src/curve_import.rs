@@ -560,7 +560,7 @@ fn parse_paired_frequency_row(
     let frequency = parse_number(fields, row_index, 0, result)?;
     frequency_data_mut(result).0.push(frequency);
 
-    for (channel_index, pair) in fields[1..].chunks_exact(2).enumerate() {
+    for (channel_index, pair) in fields[1..].as_chunks::<2>().0.iter().enumerate() {
         let magnitude = convert_magnitude(
             parse_number(pair, row_index, 0, result)?,
             amplitude_is_decibels,

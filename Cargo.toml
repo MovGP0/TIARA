@@ -37,13 +37,15 @@ iced_tiny_skia = { path = "../TIARA2/TIARA/vendor/iced_tiny_skia" }
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.100.1"
 license = "MIT"
 repository = "https://github.com/MovGP0/TIARA"
 
 [workspace.lints.clippy]
-pedantic = "warn"
-nursery = "warn"
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+# Keep is_empty() assertions independent of element types and Debug implementations.
+assert_is_empty = "allow"
 unwrap_used = "warn"
 expect_used = "warn"
 

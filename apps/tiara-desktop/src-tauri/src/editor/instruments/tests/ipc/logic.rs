@@ -1,5 +1,106 @@
 use super::*;
+use tiara_instrument_logic_analyzer::Settings as Analyzer;
 use tiara_instrument_pattern_generator::Settings;
+
+fn arm(
+    client: &Client,
+    status: &Value,
+    channels: &Value,
+    settings: &Analyzer,
+) -> Result<(Value, Value), String> {
+    let panel=client.send(&json!({"type":"addAnalyzer","target":target(status),"settings":settings,"channels":channels}))?;
+    let id = panel["added"].clone();
+    let active = client.send(
+        &json!({"type":"analyzer","target":target(&panel),"instance":id,"control":"single"}),
+    )?;
+    Ok((active, id))
+}
+
+#[test]
+fn ipc_analyzer_single_expands_the_window_and_preserves_a_stopped_capture() -> Result<(), String> {
+    let (client, start, output) = fixed()?;
+    let mut settings = Analyzer::default();
+    let (armed, id) = arm(&client, &start, &json!([output]), &settings)?;
+    let request = json!({"type":"acquire","target":target(&armed),"instance":id});
+    let frame = client.send(&request)?;
+    let panel = &frame["status"]["devices"][0]["analyzer"];
+    assert_eq!(panel["mode"], "stop");
+    assert_eq!(panel["capture"]["endPs"], 10_000_000);
+    assert_eq!(panel["capture"]["channels"][0][0]["level"], "high");
+    assert!(client.send(&request).is_err());
+    settings.cursors.enabled = true;
+    settings.cursors.time_div = [-3.0, 2.0];
+    let moved = client.send(&json!({
+        "type":"analyzer","target":target(&frame),"instance":id,"control":{"settings":settings}
+    }))?;
+    let stopped = &moved["status"]["devices"][0]["analyzer"];
+    assert_eq!(stopped["capture"], panel["capture"]);
+    assert_eq!(stopped["settings"]["cursors"], json!(settings.cursors));
+    let reset = client.send(
+        &json!({"type":"analyzer","target":target(&moved),"instance":id,"control":"reset"}),
+    )?;
+    assert!(reset["status"]["devices"][0]["analyzer"]["capture"].is_null());
+    let open = client
+        .send(&json!({"type":"update","target":target(&reset),"instance":id,"channels":[]}))?;
+    assert!(
+        client
+            .send(&json!({"type":"analyzer","target":target(&open),"instance":id,"control":"run"}))
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
+fn ipc_analyzer_and_pattern_run_the_installed_half_adder() -> Result<(), String> {
+    use tiara_simulation::digital_solver::timing;
+    if std::env::var_os("TIARA_TINA_HOME").is_none() {
+        return Ok(());
+    }
+    let mut workspace = Workspace::default();
+    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC");
+    let owner = workspace.open(&path)?.interactive_owner;
+    let document = workspace.active_mut().sheet.document();
+    let original = timing::analyze(document, &|_| None, 1e-6, true)?;
+    let nets = tiara_circuit::netlist::nets(document);
+    let mut channels = Vec::new();
+    for (index, lane) in original.lanes.iter().enumerate() {
+        let net = nets
+            .iter()
+            .find(|n| n.number == lane.net)
+            .ok_or("Missing half adder net")?;
+        let wire = document
+            .wires()
+            .iter()
+            .find(|wire| net.holds(wire.from))
+            .ok_or("Missing half adder wire")?;
+        channels.push(json!({"number":index+1,"port":{"type":"logic","terminal":{"type":"wire","value":wire.id}}}));
+    }
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(
+        &owner,
+        &json!({"type":"digital","endSeconds":1e-6,"ideal":true}),
+    )?;
+    let generator = add_pattern(
+        &client,
+        &start,
+        &json!(&channels[..2]),
+        &Settings::default(),
+    )?;
+    let active = run(&client, &generator, &generator["added"])?;
+    let mut settings = Analyzer::default();
+    settings.channels[0].group = 1;
+    settings.channels[1].group = 1;
+    let (armed, id) = arm(&client, &active, &json!(channels), &settings)?;
+    let reply = client.send(&json!({"type":"acquire","target":target(&armed),"instance":id}))?;
+    let capture = &reply["status"]["devices"][1]["analyzer"]["capture"];
+    let sum = &capture["channels"][2];
+    let carry = &capture["channels"][3];
+    assert_eq!(sum[1], json!({"atPs":1_000_000,"level":"high"}));
+    assert_eq!(sum[2], json!({"atPs":3_000_000,"level":"low"}));
+    assert_eq!(carry[1], json!({"atPs":3_000_000,"level":"high"}));
+    assert_eq!(capture["buses"][0]["words"][3]["bits"], "11");
+    Ok(())
+}
 
 fn fixed() -> Result<(Client, Value, Value), String> {
     let (editor, library, part) = crate::editor::digital::tests::grounded_nand();

@@ -5,7 +5,7 @@ import type { Scope, ScopeControl } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
 import type { Generator, GeneratorControl } from "./generatorTypes";
 import type { Power, PowerControl } from "./powerTypes";
-import { addCommand, running, type BenchControl, type Snapshot } from "./benchTypes";
+import { addCommand, needsAcquisition, running, type BenchControl, type Snapshot } from "./benchTypes";
 
 type KeyAction =
   | { bench: BenchControl; resolve: (value: Snapshot) => void }
@@ -470,6 +470,7 @@ export class InstrumentStream
         if (!snapshot) { throw new Error("Missing instrument status."); }
         panel.bench = { settings: snapshot.settings, running: running(snapshot) };
         panel.publish({ state: "live", device, frames: [], measurements: [], ended: false, editableInputs: status.editableInputs });
+        if (needsAcquisition(snapshot) && device.channels.length) { sampler = subscription; }
       }
       const power = active.filter(({ panel }) => panel.settings.power);
       for (const { panel, device } of power)

@@ -63,6 +63,16 @@ pub enum Action {
         instance: String,
         control: super::logic::Control,
     },
+    AddAnalyzer {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: Box<tiara_instrument_logic_analyzer::Settings>,
+    },
+    Analyzer {
+        target: Target,
+        instance: String,
+        control: super::logic::analyzer::Control,
+    },
     Load {
         target: Target,
         instance: String,
@@ -329,6 +339,8 @@ struct DeviceStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
     pattern: Option<Box<super::logic::Pattern>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    analyzer: Option<Box<super::logic::analyzer::Analyzer>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     supply: Option<Box<super::power::SupplyPanel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     load: Option<Box<super::power::LoadPanel>>,
@@ -437,6 +449,7 @@ impl Rack {
                     scope: device.scope.as_deref().map(Panel::from).map(Box::new),
                     meter: device.bench.as_ref().map(super::bench::Bench::panel),
                     pattern: device.pattern.clone(),
+                    analyzer: device.analyzer.clone(),
                     load: device
                         .load
                         .as_deref()
@@ -571,12 +584,22 @@ impl Action {
                 channels,
                 settings,
             } => target.bind(workspace, channels, super::Binding::AddPattern(settings)),
+            Self::AddAnalyzer {
+                target,
+                channels,
+                settings,
+            } => target.bind(workspace, channels, super::Binding::AddAnalyzer(settings)),
             other => other.controls(workspace),
         }
     }
 
     fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
         match self {
+            Self::Analyzer {
+                target,
+                instance: id,
+                control,
+            } => target.control(workspace, &id, control, Editor::control_analyzer),
             Self::Pattern {
                 target,
                 instance: id,

@@ -26,6 +26,7 @@ export interface Controls
   oscilloscope: import("./scopeTypes").ScopeSettings;
   generator: import("./generatorTypes").GeneratorSettings;
   pattern: import("./digitalTypes").PatternSettings;
+  analyzer: import("./digitalTypes").LogicSettings;
   supply: import("./powerTypes").SupplySettings;
   load: import("./powerTypes").LoadSettings;
   multimeter: MultimeterSettings;

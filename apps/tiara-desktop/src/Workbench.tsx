@@ -137,6 +137,7 @@ export function Workbench()
   const [supplyRequest, setSupplyRequest] = useState<{ owner: string }>();
   const [loadRequest, setLoadRequest] = useState<{ owner: string }>();
   const [patternRequest, setPatternRequest] = useState<{ owner: string }>();
+  const [analyzerRequest, setAnalyzerRequest] = useState<{ owner: string }>();
   useEffect(() =>
   {
     if (scopeRequest && scopeRequest.owner !== document.interactiveOwner) { setScopeRequest(undefined); }
@@ -145,7 +146,8 @@ export function Workbench()
     if (supplyRequest && supplyRequest.owner !== document.interactiveOwner) { setSupplyRequest(undefined); }
     if (loadRequest && loadRequest.owner !== document.interactiveOwner) { setLoadRequest(undefined); }
     if (patternRequest && patternRequest.owner !== document.interactiveOwner) { setPatternRequest(undefined); }
-  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, document.interactiveOwner]);
+    if (analyzerRequest && analyzerRequest.owner !== document.interactiveOwner) { setAnalyzerRequest(undefined); }
+  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
@@ -1328,6 +1330,10 @@ export function Workbench()
     {
       if (document.interactiveOwner) { setTool("select"); setPatternRequest({ owner: document.interactiveOwner }); }
     } },
+    mnLAVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
+    {
+      if (document.interactiveOwner) { setTool("select"); setAnalyzerRequest({ owner: document.interactiveOwner }); }
+    } },
     mnDMMVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
       if (document.interactiveOwner) { setTool("select"); setMultimeterRequest({ owner: document.interactiveOwner }); }
@@ -1930,6 +1936,8 @@ export function Workbench()
       focusRequest={loadRequest} onClose={() => { setLoadRequest(undefined); schematic.current?.focus(); }} />}
     {patternRequest && patternRequest.owner === document.interactiveOwner && <DigitalPanel sheet={document} device="pattern"
       focusRequest={patternRequest} onClose={() => { setPatternRequest(undefined); schematic.current?.focus(); }} />}
+    {analyzerRequest && analyzerRequest.owner === document.interactiveOwner && <DigitalPanel sheet={document} device="analyzer"
+      focusRequest={analyzerRequest} onClose={() => { setAnalyzerRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}

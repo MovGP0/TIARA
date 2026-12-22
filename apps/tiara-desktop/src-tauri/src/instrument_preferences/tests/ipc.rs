@@ -151,6 +151,27 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
 }
 
 #[test]
+fn ipc_logic_analyzer_saves_trigger_without_capture() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"analyzer","slot":1});
+    let read = json!({"type":"read","key":key});
+    let mut profile = send(read.clone())?["profile"].clone();
+    let save =
+        |profile: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":profile}));
+    profile["settings"]["trigger"]["kind"] = json!("pattern");
+    assert!(save(&profile).is_err());
+    profile["settings"]["trigger"]["pattern"] = json!("01XZ------------");
+    let mut invalid = profile.clone();
+    invalid["settings"]["capture"] = Value::Null;
+    assert!(save(&invalid).is_err());
+    let stored = save(&profile)?;
+    drop(send);
+    assert_eq!(client(&dir)?(read)?, stored);
+    Ok(())
+}
+
+#[test]
 fn ipc_pattern_persists_valid_lanes_without_arming() -> Result<(), Box<dyn std::error::Error>> {
     let dir = Scratch::new()?;
     let send = client(&dir)?;

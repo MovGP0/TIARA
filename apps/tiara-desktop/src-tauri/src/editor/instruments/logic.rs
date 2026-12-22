@@ -18,6 +18,7 @@ use tiara_simulation::{
 };
 
 type Nets = [Option<u32>; 16];
+pub(super) mod analyzer;
 
 #[derive(Debug, Clone, Serialize)]
 pub(super) struct Input {
@@ -217,11 +218,17 @@ pub struct Job {
     patterns: Vec<Pattern>,
     ticks: Vec<u64>,
     probes: Vec<Connection>,
+    analyzers: Vec<(InstrumentId, Box<analyzer::Analyzer>)>,
+}
+
+enum Output {
+    Frames(Arc<[Frame]>),
+    Sweep(u64, Vec<(InstrumentId, Box<analyzer::Analyzer>)>),
 }
 
 pub struct Completed {
     owner: Weak<()>,
-    result: Result<Arc<[Frame]>, String>,
+    result: Result<Output, String>,
 }
 
 impl Rack {
@@ -233,6 +240,13 @@ impl Rack {
     }
 
     pub(super) fn reset_logic(&mut self) {
+        for analyzer in self
+            .devices
+            .values_mut()
+            .filter_map(|d| d.analyzer.as_deref_mut())
+        {
+            analyzer.invalidate();
+        }
         if let Some(Engine::Logic(c)) = &mut self.engine {
             c.reset();
         }
@@ -245,7 +259,7 @@ impl Rack {
     }
 
     pub(super) fn prepare_logic(&mut self, ticks: &[u64]) -> Result<Job, String> {
-        let InstrumentMode::Digital { ideal, end_seconds } = self.mode else {
+        let InstrumentMode::Digital { end_seconds, .. } = self.mode else {
             return Err("Use digital mode for logic inputs".into());
         };
         let probes: Vec<_> = self
@@ -264,6 +278,16 @@ impl Rack {
         {
             return Err("Invalid digital instrument batch or timeline".into());
         }
+        let mut job = self.logic_job(end_seconds)?;
+        job.ticks = ticks.to_vec();
+        job.probes = probes;
+        Ok(job)
+    }
+
+    fn logic_job(&mut self, end_seconds: f64) -> Result<Job, String> {
+        let InstrumentMode::Digital { ideal, .. } = self.mode else {
+            return Err("Select digital mode".into());
+        };
         let patterns = self
             .devices
             .values()
@@ -281,8 +305,9 @@ impl Rack {
             ideal,
             end_seconds,
             patterns,
-            ticks: ticks.to_vec(),
-            probes,
+            ticks: Vec::new(),
+            probes: Vec::new(),
+            analyzers: Vec::new(),
         };
         c.pending = Some(owner);
         Ok(job)
@@ -315,11 +340,18 @@ impl Job {
         )
     }
 
-    fn run(self) -> Result<Arc<[Frame]>, String> {
+    fn run(mut self) -> Result<Output, String> {
         let trace = self.trace()?;
+        if !self.analyzers.is_empty() {
+            let mut remaining = MAX_BATCH_READINGS;
+            for (_, analyzer) in &mut self.analyzers {
+                analyzer.update(&trace, &mut remaining)?;
+            }
+            return Ok(Output::Sweep(trace.end_ps, self.analyzers));
+        }
         let mut clock = Acquisition::new(self.circuit, Netlist::default(), Some(trace))?;
         let job = clock.prepare_batch(&self.ticks, Vec::new(), self.probes)?;
-        clock.finish_batch(job.execute())
+        clock.finish_batch(job.execute()).map(Output::Frames)
     }
 
     pub(super) fn execute(self) -> Completed {
@@ -331,7 +363,7 @@ impl Job {
 }
 
 impl Completed {
-    pub(super) fn accept(self, rack: &mut Rack) -> Result<Arc<[Frame]>, String> {
+    pub(super) fn accept(self, rack: &mut Rack) -> Result<Option<Arc<[Frame]>>, String> {
         let Some(Engine::Logic(c)) = &mut rack.engine else {
             return Err("Missing digital circuit".into());
         };
@@ -343,8 +375,21 @@ impl Completed {
             return Err("Stale digital acquisition".into());
         }
         c.pending = None;
-        let frames = self.result?;
-        c.last = frames.last().map(Frame::at_ps);
-        Ok(frames)
+        match self.result? {
+            Output::Frames(frames) => {
+                c.last = frames.last().map(Frame::at_ps);
+                Ok(Some(frames))
+            }
+            Output::Sweep(end, analyzers) => {
+                c.last = Some(end);
+                for (id, analyzer) in analyzers {
+                    rack.devices
+                        .get_mut(&id)
+                        .ok_or("Logic analyzer removed")?
+                        .analyzer = Some(analyzer);
+                }
+                Ok(None)
+            }
+        }
     }
 }

@@ -8,20 +8,23 @@ import { Dial } from "./controls/Dial";
 import { readingText } from "./controls/units";
 import { LogicWord, logicMode, useLogicProbes } from "./logicControls";
 import type { Lane } from "./digitalTypes";
+import { LogicAnalyzer } from "./LogicAnalyzer";
 import "./digital-panel.css";
 
 export function DigitalPanel({ sheet, focusRequest, onClose, device }: {
-  sheet: Snapshot; focusRequest: object; onClose: () => void; device: "pattern";
+  sheet: Snapshot; focusRequest: object; onClose: () => void; device: "pattern" | "analyzer";
 })
 {
   const prefs = useInstrumentPreferences(device, 1);
-  const name = "Digital signal generator";
+  const pattern = device === "pattern";
+  const name = pattern ? "Digital signal generator" : "Logic analyzer";
   return <div className="digital-window" data-device={device}>
     <InstrumentPanel name={name} label={"Simulated " + name.toLowerCase()} model="16 CH · Simulated"
       closeLabel={"Close " + name.toLowerCase()} onClose={onClose} dismissOnEscape focusRequest={focusRequest} collapsible>
       {prefs.state === "loading" ? <Indicator state="connecting" /> : prefs.state === "error" ?
         <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></> :
-        <PatternGenerator sheet={sheet} prefs={prefs} />}
+        pattern ? <PatternGenerator sheet={sheet} prefs={prefs as Preferences<"pattern">} /> :
+          <LogicAnalyzer sheet={sheet} prefs={prefs as Preferences<"analyzer">} />}
     </InstrumentPanel>
   </div>;
 }

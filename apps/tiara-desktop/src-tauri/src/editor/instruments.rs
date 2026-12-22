@@ -46,6 +46,8 @@ struct Device {
     #[cfg(feature = "desktop")]
     pattern: Option<Box<logic::Pattern>>,
     #[cfg(feature = "desktop")]
+    analyzer: Option<Box<logic::analyzer::Analyzer>>,
+    #[cfg(feature = "desktop")]
     supply: Option<Box<tiara_instrument_power_supply::Supply>>,
     #[cfg(feature = "desktop")]
     load: Option<Box<tiara_instrument_electronic_load::Load>>,
@@ -62,6 +64,8 @@ struct Device {
 enum Binding {
     #[cfg(feature = "desktop")]
     AddPattern(Box<tiara_instrument_pattern_generator::Settings>),
+    #[cfg(feature = "desktop")]
+    AddAnalyzer(Box<tiara_instrument_logic_analyzer::Settings>),
     #[cfg(feature = "desktop")]
     AddSupply(tiara_instrument_power_supply::Settings),
     #[cfg(feature = "desktop")]
@@ -199,12 +203,18 @@ impl Editor {
             #[cfg(feature = "desktop")]
             Binding::AddPattern(settings) => device.attach_pattern(rack, settings)?,
             #[cfg(feature = "desktop")]
+            Binding::AddAnalyzer(settings) => device.attach_analyzer(rack, *settings)?,
+            #[cfg(feature = "desktop")]
             Binding::AddSupply(settings) => device.attach_supply(rack.mode, id, settings)?,
             #[cfg(feature = "desktop")]
             Binding::AddLoad(settings) => device.attach_load(rack.mode, id, settings)?,
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
             Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
+                #[cfg(feature = "desktop")]
+                if let Some(analyzer) = &rack.devices[&id].analyzer {
+                    device.attach_analyzer(rack, analyzer.settings.clone())?;
+                }
                 #[cfg(feature = "desktop")]
                 if let Some(pattern) = &rack.devices[&id].pattern {
                     device.attach_pattern(rack, pattern.settings.clone())?;

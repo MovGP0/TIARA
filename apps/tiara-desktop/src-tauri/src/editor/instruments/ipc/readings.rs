@@ -144,6 +144,9 @@ impl ReadJob {
         if matches!(rack.mode, InstrumentMode::Dc) {
             return Ok(Self::Power(target, Box::new(rack.prepare_power(id)?)));
         }
+        if matches!(rack.mode, InstrumentMode::Digital { .. }) {
+            return Ok(Self::Logic(target, Box::new(rack.prepare_analyzer(id)?)));
+        }
         if let Some(bench) = rack
             .devices
             .get(&id)
@@ -186,7 +189,7 @@ impl ReadJob {
             return Ok(Self::Frames(target, editor.prepare_meter_window(session)?));
         }
         match ticks {
-            Some(times) if editor.rack(session)?.has_patterns() => {
+            Some(times) if matches!(editor.rack(session)?.mode, InstrumentMode::Digital { .. }) => {
                 let rack = editor.rack(session)?;
                 Ok(Self::Logic(target, Box::new(rack.prepare_logic(times)?)))
             }
@@ -247,8 +250,10 @@ impl Completed {
             }
             Self::Logic(target, completed) => {
                 let (editor, session) = target.resolve(workspace)?;
-                let frames = completed.accept(editor.rack(session)?)?;
-                Ok(Accepted::Frames(target, frames))
+                Ok(completed.accept(editor.rack(session)?)?.map_or_else(
+                    || Accepted::Panels(editor.instrument_report(None)),
+                    |frames| Accepted::Frames(target, frames),
+                ))
             }
             Self::Waveform(target, reply) => {
                 let (editor, session) = target.resolve(workspace)?;

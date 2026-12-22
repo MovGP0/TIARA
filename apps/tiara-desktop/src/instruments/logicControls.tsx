@@ -41,7 +41,8 @@ export function LogicWord({ label, bits, length, wildcard, change }: {
 {
   const [draft, setDraft] = useState<string>();
   const text = draft ?? bits;
-  const valid = text.length === length && (wildcard ? /^[01XZ-]+$/ : /^[01XZ]+$/).test(text);
+  const allWild = wildcard && /^-+$/.test(text);
+  const valid = !allWild && text.length === length && (wildcard ? /^[01XZ-]+$/ : /^[01XZ]+$/).test(text);
   function commit()
   {
     if (valid && draft !== undefined) { setDraft(undefined); change(text); }
@@ -53,6 +54,7 @@ export function LogicWord({ label, bits, length, wildcard, change }: {
         if (event.key === "Escape") { setDraft(undefined); }
         if (event.key === "Enter") { commit(); }
       }} />
-    {!valid && <span role="alert">Enter {length} symbols from 0, 1, X, Z{wildcard && " or -"}.</span>}
+    {allWild ? <span role="alert">Set at least one lane to 0, 1, X or Z.</span> :
+      !valid && <span role="alert">Enter {length} symbols from 0, 1, X, Z{wildcard && " or -"}.</span>}
   </label>;
 }

@@ -15,5 +15,38 @@ export interface PatternSettings
   lanes: Lane[];
 }
 
+export interface LogicChannel
+{
+  enabled: boolean;
+  label: string;
+  group: number;
+  thresholdVolts: number;
+}
+
+export interface LogicSettings
+{
+  channels: LogicChannel[];
+  secondsPerDiv: number;
+  positionDiv: number;
+  trigger: { kind: "auto" | "rising" | "falling" | "pattern"; source: number; pattern: string };
+  cursors: { enabled: boolean; timeDiv: number[] };
+}
+
+export interface Transition
+{
+  atPs: number;
+  level: "low" | "high" | "dontCare" | "highImpedance";
+}
+
+export interface LogicCapture
+{
+  startPs: number;
+  endPs: number;
+  triggerPs: number | null;
+  channels: Transition[][];
+  buses: { group: number; words: { atPs: number; bits: string }[] }[];
+}
+
 export interface EditableInput { net: number; name: string; terminal: Terminal }
 export interface Pattern { settings: PatternSettings; running: boolean }
+export interface Analyzer { settings: LogicSettings; mode: "run" | "stop" | "single"; capture: LogicCapture | null }

@@ -151,6 +151,29 @@ fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dy
 }
 
 #[test]
+fn ipc_multimeter_saves_only_valid_functions() -> Result<(), Box<dyn std::error::Error>> {
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"multimeter","slot":2});
+    let read = json!({"type":"read","key":key});
+    assert_eq!(
+        send(read.clone())?["profile"]["settings"]["mode"],
+        "dcVolts"
+    );
+    let save = |settings: Value| {
+        send(
+            json!({"type":"save","key":key,"revision":0,"profile":{"device":"multimeter","settings":settings}}),
+        )
+    };
+    assert!(save(json!({"mode":"acVolts","range":5})).is_err());
+    assert!(save(json!({"mode":"dcVolts","held":true})).is_err());
+    let result = save(json!({"mode":"acAmperes"}))?;
+    drop(send);
+    assert_eq!(client(&dir)?(read)?, result);
+    Ok(())
+}
+
+#[test]
 fn ipc_validates_device_controls_and_slot_before_saving() -> Result<(), Box<dyn std::error::Error>>
 {
     let dir = Scratch::new()?;

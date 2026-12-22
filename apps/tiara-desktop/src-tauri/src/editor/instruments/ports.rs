@@ -117,7 +117,7 @@ impl InstrumentPort {
         }
     }
 
-    fn resolve(&self, document: &Document) -> Result<Port, String> {
+    pub(super) fn resolve(&self, document: &Document) -> Result<Port, String> {
         match self {
             Self::SchematicImpedance { .. }
             | Self::SchematicLcr { .. }

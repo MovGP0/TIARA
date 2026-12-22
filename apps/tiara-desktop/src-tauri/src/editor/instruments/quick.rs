@@ -155,6 +155,16 @@ impl Editor {
         hold: bool,
     ) -> Result<(), String> {
         let rack = self.rack(session)?;
+        if let Some(bench) = rack
+            .devices
+            .get_mut(&target.instrument)
+            .and_then(|device| device.bench.as_mut())
+        {
+            bench.hold(target.channel, hold)?;
+            rack.cancel()?;
+            self.instrument_revision = self.instrument_revision.wrapping_add(1);
+            return Ok(());
+        }
         let meter = rack
             .devices
             .get_mut(&target.instrument)

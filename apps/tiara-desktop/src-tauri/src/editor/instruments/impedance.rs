@@ -334,6 +334,13 @@ impl Editor {
         }
         bridge.cancel();
         let readings = reply.readings?;
+        for meter in rack
+            .devices
+            .values_mut()
+            .filter_map(|device| device.bench.as_mut()?.meter.as_mut())
+        {
+            meter.measurement(&meter.request()?, &readings)?;
+        }
         // The pending token covers all bindings. Commit memory only after
         // every channel has succeeded and the snapshot is still current.
         for (current, updated) in rack
@@ -350,6 +357,14 @@ impl Editor {
 }
 
 impl ImpedanceJob {
+    #[cfg(feature = "desktop")]
+    pub(super) fn bench_only(mut self) -> Self {
+        // All excitation ports still participate in interference checks.
+        // Sampling a bench meter must not advance LCR statistics or records.
+        self.displays.clear();
+        self
+    }
+
     fn deck(&self, hz: Option<f64>) -> Result<Netlist, String> {
         if self.owner.strong_count() == 0 {
             return Err("Cancelled impedance measurement".into());

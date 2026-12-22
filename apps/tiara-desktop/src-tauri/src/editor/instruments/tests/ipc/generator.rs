@@ -87,6 +87,38 @@ fn capture(reply: &Value) -> &Value {
 }
 
 #[test]
+fn ipc_generator_both_outputs_share_scope_and_meter_window() -> Result<(), String> {
+    let (client, start, channels) = loads(false)?;
+    let mut settings = Settings::default();
+    settings.channels[0].amplitude_vpp = 4.0;
+    settings.channels[1].amplitude_vpp = 3.0;
+    let added = add(&client, &start, &channels, &settings)?;
+    let id = &added["added"];
+    let first = control(&client, &added, id, &enable(1))?;
+    let both = control(&client, &first, id, &enable(2))?;
+    let meter = client.send(&json!({
+        "type":"addMeter","target":target(&both),"settings":{"mode":"acVolts"},
+        "channels":[channels[0]]
+    }))?;
+    let shared = run(&client, &meter, &channels)?;
+    let devices = &shared["status"]["devices"];
+    let traces = &devices[2]["scope"]["capture"]["channels"];
+    let load = (1.0_f64 / 50.0 + 1.0 / 1e6).recip();
+    let peak = 2.0 * load / (50.0 + load);
+    let rms = devices[1]["meter"]["reading"]["value"]
+        .as_f64()
+        .ok_or("Missing concurrent multimeter reading")?;
+    assert!((rms - peak / std::f64::consts::SQRT_2).abs() < 1e-8);
+    for (index, amplitude) in [peak, 1.5 * 100.0 / (50.0 + 100.0)].into_iter().enumerate() {
+        let vpp = traces[index]["measurements"]["peakToPeakVolts"]
+            .as_f64()
+            .ok_or("Missing simultaneous scope measurement")?;
+        assert!(2.0_f64.mul_add(-amplitude, vpp).abs() < 0.001);
+    }
+    Ok(())
+}
+
+#[test]
 fn ipc_generator_load_compensation_two_outputs_and_disconnect() -> Result<(), String> {
     let (client, start, channels) = loads(false)?;
     let mut settings = Settings::default();

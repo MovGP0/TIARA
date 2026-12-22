@@ -4,6 +4,7 @@ use std::{fs, io, num::NonZeroU16, path::PathBuf};
 use tiara_instrument_ammeter::Settings as Ammeter;
 use tiara_instrument_impedance_meter::Settings as Impedance;
 use tiara_instrument_lcr_meter::Profile as Lcr;
+use tiara_instrument_multimeter::Settings as Multimeter;
 use tiara_instrument_oscilloscope::Settings as Oscilloscope;
 use tiara_instrument_voltmeter::Settings as Voltmeter;
 use tiara_instrument_waveform_generator::Settings as Generator;
@@ -19,6 +20,7 @@ pub enum Device {
     Lcr,
     Oscilloscope,
     Generator,
+    Multimeter,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -42,6 +44,7 @@ pub enum Profile {
     Lcr(Lcr),
     Oscilloscope(Oscilloscope),
     Generator(Box<Generator>),
+    Multimeter(Multimeter),
 }
 
 impl Device {
@@ -53,15 +56,16 @@ impl Device {
             Self::Lcr => Profile::Lcr(Lcr::default()),
             Self::Oscilloscope => Profile::Oscilloscope(Oscilloscope::default()),
             Self::Generator => Profile::Generator(Box::default()),
+            Self::Multimeter => Profile::Multimeter(Multimeter::default()),
         }
     }
 
     fn validate(self, profile: &Profile) -> Result<(), String> {
         match (self, profile) {
             // These devices represent every valid mode and range as enums.
-            (Self::Voltmeter, Profile::Voltmeter(_)) | (Self::Ammeter, Profile::Ammeter(_)) => {
-                Ok(())
-            }
+            (Self::Voltmeter, Profile::Voltmeter(_))
+            | (Self::Ammeter, Profile::Ammeter(_))
+            | (Self::Multimeter, Profile::Multimeter(_)) => Ok(()),
             (Self::Impedance, Profile::Impedance(settings)) => {
                 settings.validate().map_err(String::from)
             }
@@ -115,6 +119,7 @@ impl Store {
             Device::Lcr => "lcr",
             Device::Oscilloscope => "oscilloscope",
             Device::Generator => "generator",
+            Device::Multimeter => "multimeter",
             Device::Impedance => "impedance",
         };
         self.directory.join(format!("{name}-{}.json", key.slot))

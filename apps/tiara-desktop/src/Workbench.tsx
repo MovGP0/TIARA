@@ -5,6 +5,7 @@ import * as bridge from "./bridge";
 import { InstrumentProvider } from "./instruments/InstrumentProvider";
 import { Oscilloscope } from "./instruments/Oscilloscope";
 import { FunctionGenerator } from "./instruments/FunctionGenerator";
+import { Multimeters } from "./instruments/Multimeters";
 import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
 import { ComponentBrowser } from "./ComponentBrowser";
 import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
@@ -130,11 +131,13 @@ export function Workbench()
   const [meterRequest, setMeterRequest] = useState<ReturnType<typeof selectedMeter>>();
   const [scopeRequest, setScopeRequest] = useState<{ owner: string }>();
   const [generatorRequest, setGeneratorRequest] = useState<{ owner: string }>();
+  const [multimeterRequest, setMultimeterRequest] = useState<{ owner: string }>();
   useEffect(() =>
   {
     if (scopeRequest && scopeRequest.owner !== document.interactiveOwner) { setScopeRequest(undefined); }
     if (generatorRequest && generatorRequest.owner !== document.interactiveOwner) { setGeneratorRequest(undefined); }
-  }, [scopeRequest, generatorRequest, document.interactiveOwner]);
+    if (multimeterRequest && multimeterRequest.owner !== document.interactiveOwner) { setMultimeterRequest(undefined); }
+  }, [scopeRequest, generatorRequest, multimeterRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
@@ -1313,6 +1316,10 @@ export function Workbench()
   const progress = indexMode === "recompile" ? "Recompiling SPICE libraries…"
     : indexMode === "rebuild" ? "Rebuilding SPICE libraries…" : "Working…";
   const actions: MenuActions = {
+    mnDMMVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
+    {
+      if (document.interactiveOwner) { setTool("select"); setMultimeterRequest({ owner: document.interactiveOwner }); }
+    } },
     mnFGVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
       if (document.interactiveOwner) { setTool("select"); setGeneratorRequest({ owner: document.interactiveOwner }); }
@@ -1897,6 +1904,8 @@ export function Workbench()
       focusRequest={scopeRequest} onClose={() => { setScopeRequest(undefined); schematic.current?.focus(); }} />}
     {generatorRequest && generatorRequest.owner === document.interactiveOwner && <FunctionGenerator sheet={document}
       focusRequest={generatorRequest} onClose={() => { setGeneratorRequest(undefined); schematic.current?.focus(); }} />}
+    {multimeterRequest && multimeterRequest.owner === document.interactiveOwner && <Multimeters sheet={document}
+      focusRequest={multimeterRequest} onClose={() => { setMultimeterRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}

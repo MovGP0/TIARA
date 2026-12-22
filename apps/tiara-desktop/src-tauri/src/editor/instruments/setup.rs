@@ -196,6 +196,11 @@ impl InstrumentSetup {
             return Acquisition::transient(circuit, deck, None, options)
                 .map(|clock| Engine::Quick(clock, step_ps));
         }
+        if matches!(self.mode, InstrumentMode::Waveform) {
+            let interval = tiara_simulation::instrument::meter_interval_ps(&deck);
+            return Acquisition::transient(circuit, deck, None, options)
+                .map(|clock| Engine::Waveform(clock, interval));
+        }
         Acquisition::transient(circuit, deck, None, options).map(Engine::Samples)
     }
 }

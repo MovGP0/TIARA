@@ -39,14 +39,15 @@ export function voltageChannels(nodes: Map<string, Node>, probes: Leads[]): Chan
   return channels;
 }
 
-export function InstrumentLeads({ nodes, probes, selected, change, label }: {
+export function InstrumentLeads({ nodes, probes, selected, change, label, reference = "Reference" }: {
   nodes: Map<string, Node>; probes: Leads[]; selected: number; change: (probes: Leads[]) => void; label: string;
+  reference?: string;
 })
 {
   function lead(field: keyof Leads, caption: string)
   {
     const id = probes[selected][field];
-    return <label>{caption}<select aria-label={"CH" + (selected + 1) + " " + caption.toLowerCase()}
+    return <label>{caption}<select aria-label={probes.length === 1 ? caption : "CH" + (selected + 1) + " " + caption.toLowerCase()}
       value={id} onChange={event =>
       {
         const value = event.target.value;
@@ -57,5 +58,5 @@ export function InstrumentLeads({ nodes, probes, selected, change, label }: {
       {[...nodes].map(([value, node]) => <option key={value} value={value}>{node.label}</option>)}
     </select></label>;
   }
-  return <>{lead("positive", label)}{lead("reference", "Reference")}</>;
+  return <>{lead("positive", label)}{lead("reference", reference)}</>;
 }

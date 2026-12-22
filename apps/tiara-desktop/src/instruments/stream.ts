@@ -14,7 +14,7 @@ type KeyPress = KeyAction & { key: symbol; panel: Panel; channel: number; reject
 
 function signature(channels: Channel[], settings: Settings)
 {
-  return JSON.stringify([channels, settings.stepPs, settings.frames]);
+  return JSON.stringify([channels, settings.stepPs, settings.frames, settings.meter?.initial]);
 }
 
 type Panel = {
@@ -28,7 +28,7 @@ type Bound = { instance: string; channels: string };
 
 function connectedPanel(settings: Settings)
 {
-  return !settings.paused && !!(settings.channels.length || settings.scope || settings.generator);
+  return !settings.paused && !!(settings.channels.length || settings.scope || settings.generator || settings.meter);
 }
 
 function sameMode(a: Mode | null, b: Mode): boolean
@@ -90,8 +90,9 @@ export class InstrumentStream
   set(key: symbol, settings: Settings, publish: Panel["publish"])
   {
     const previous = this.panels.get(key);
-    const waveform = settings.scope ?? settings.generator;
-    if (waveform && previous && waveform.circuit !== (previous.settings.scope ?? previous.settings.generator)?.circuit)
+    const binding = settings.scope ?? settings.generator ?? settings.meter;
+    if (binding && previous &&
+        binding.circuit !== (previous.settings.scope ?? previous.settings.generator ?? previous.settings.meter)?.circuit)
     {
       this.checkRevision = true;
     }
@@ -162,8 +163,8 @@ export class InstrumentStream
       if ("hold" in press)
       {
         const { status } = await this.command({ type: "hold", target: target(this.status), instance, channel, hold: press.hold });
-        const held = status.devices.find(item => item.instance === instance)?.channels
-          .find(item => item.number === channel)?.held;
+        const device = status.devices.find(item => item.instance === instance);
+        const held = device?.meter?.held ?? device?.channels.find(item => item.number === channel)?.held;
         if (held !== press.hold || panel !== this.panels.get(key)) { throw new Error("Cannot change Hold on this reading."); }
         press.resolve();
         return;
@@ -226,7 +227,10 @@ export class InstrumentStream
     const prior = this.bound.get(key);
     const next = signature(channels, settings);
     if (next === prior?.channels) { return; }
-    const result = await this.command(prior
+    const result = await this.command(settings.meter ? prior
+      ? { type: "meter", target: target(status), instance: prior.instance, channels, settings: settings.meter.initial }
+      : { type: "addMeter", target: target(status), channels, settings: settings.meter.initial }
+      : prior
       ? { type: "update", target: target(status), instance: prior.instance, channels }
       : settings.generator
       ? { type: "addGenerator", target: target(status), channels, settings: panel.generator?.settings ?? settings.generator.initial }
@@ -376,11 +380,20 @@ export class InstrumentStream
   {
     const status = this.status;
     if (!status || version !== this.generation) { return; }
-    const active = this.subscriptions(status);
-    if (!active.length) { return; }
+    const subscriptions = this.subscriptions(status);
+    const meters = subscriptions.filter(({ panel }) => panel.settings.meter);
+    const active = subscriptions.filter(({ panel }) => !panel.settings.meter);
+    if (!subscriptions.length) { return; }
     try
     {
       const request = target(status);
+      for (const { panel, device } of meters)
+      {
+        if (!device.meter) { throw new Error("Missing multimeter status."); }
+        panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
+      }
+      const meter = meters.find(({ device }) => !device.meter?.held && device.channels.length);
+      let sampler = meter;
       if (status.mode?.type === "waveform")
       {
         for (const { panel, device } of active)
@@ -397,23 +410,28 @@ export class InstrumentStream
           panel.scope = { settings: device.scope.settings, mode: device.scope.mode };
           panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
         }
-        const running = scopes.find(({ device }) =>
+        sampler = scopes.find(({ device }) =>
         {
           if (!device.scope || device.scope.mode === "stop") { return false; }
           const { settings, mode } = device.scope;
           const { connected, triggered } = scopeInputs(settings, device.channels);
           return connected && (triggered || (mode === "run" && settings.trigger.auto));
-        });
-        if (!running) { return; }
-        const result = await this.port({ type: "acquire", target: request, instance: running.device.instance });
+        }) ?? meter;
+      }
+      if (sampler)
+      {
+        const result = await this.port({ type: "acquire", target: request, instance: sampler.device.instance });
         if (version !== this.generation) { return; }
         if (result.type !== "status" || result.status.owner !== this.owner || result.status.session !== request.session ||
             result.status.revision !== request.revision)
         {
-          throw new Error("Unexpected oscilloscope session or revision.");
+          throw new Error("Unexpected instrument session or revision.");
         }
         this.status = result.status;
-        this.timer = setTimeout(() => void this.read(version), 100);
+      }
+      if (status.mode?.type === "waveform" || !active.length)
+      {
+        if (sampler) { this.timer = setTimeout(() => void this.read(version), 100); }
         return;
       }
       const measured = status.mode?.type === "impedance" || status.mode?.type === "quick";

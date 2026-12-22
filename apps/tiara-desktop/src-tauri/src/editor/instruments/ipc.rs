@@ -38,6 +38,17 @@ pub enum Action {
         channels: Vec<Channel>,
         settings: tiara_instrument_oscilloscope::Settings,
     },
+    AddMeter {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_multimeter::Settings,
+    },
+    Meter {
+        target: Target,
+        instance: String,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_multimeter::Settings,
+    },
     AddGenerator {
         target: Target,
         channels: Vec<Channel>,
@@ -98,6 +109,20 @@ pub struct Target {
 }
 
 impl Target {
+    fn bench(
+        &self,
+        workspace: &mut Workspace,
+        existing: Option<&str>,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_multimeter::Settings,
+    ) -> Result<Reply, String> {
+        let (editor, session) = self.resolve(workspace)?;
+        let id = existing.map(|value| instance(session, value)).transpose()?;
+        let channels: Vec<_> = channels.into_iter().map(InstrumentChannel::from).collect();
+        let bound = editor.bind_bench_meter(session, id, &channels, settings)?;
+        Ok(editor.instrument_report(id.is_none().then_some(bound)))
+    }
+
     fn bind(
         &self,
         workspace: &mut Workspace,
@@ -257,6 +282,8 @@ struct DeviceStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
     scope: Option<Box<Panel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    meter: Option<super::bench::Panel>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     generator: Option<Box<super::generator::Panel>>,
 }
 
@@ -352,6 +379,7 @@ impl Rack {
                     instance: id.instance.to_string(),
                     channels,
                     scope: device.scope.as_deref().map(Panel::from).map(Box::new),
+                    meter: device.bench.as_ref().map(super::bench::Bench::panel),
                     generator: device
                         .generator
                         .as_deref()
@@ -369,7 +397,7 @@ impl Editor {
         let rack = self.instruments.as_deref();
         let mode = rack.map(|r| r.mode);
         let last_ps = rack.and_then(|r| match &r.engine {
-            Some(Engine::Samples(clock) | Engine::Quick(clock, _)) => {
+            Some(Engine::Samples(clock) | Engine::Quick(clock, _) | Engine::Waveform(clock, _)) => {
                 clock.last().map(super::Frame::at_ps)
             }
             _ => None,
@@ -429,31 +457,42 @@ fn instance(session: InstrumentSession, value: &str) -> Result<InstrumentId, Str
 
 impl Action {
     pub(crate) fn apply(self, workspace: &mut Workspace) -> Result<Reply, String> {
-        let (editor, added) = match self {
+        match self {
             Self::Status { owner } => {
                 let editor = workspace.active_mut();
                 if editor.interactive_owner() != owner {
                     return Err("The active circuit or scope changed".into());
                 }
-                (editor, None)
+                Ok(editor.instrument_report(None))
             }
-            Self::Add { target, channels } => {
-                return target.bind(workspace, channels, super::Binding::Add);
-            }
+            Self::AddMeter {
+                target,
+                channels,
+                settings,
+            } => target.bench(workspace, None, channels, settings),
+            Self::Meter {
+                target,
+                instance: id,
+                channels,
+                settings,
+            } => target.bench(workspace, Some(&id), channels, settings),
+            Self::Add { target, channels } => target.bind(workspace, channels, super::Binding::Add),
             Self::AddScope {
                 target,
                 channels,
                 settings,
-            } => {
-                return target.bind(workspace, channels, super::Binding::AddScope(settings));
-            }
+            } => target.bind(workspace, channels, super::Binding::AddScope(settings)),
             Self::AddGenerator {
                 target,
                 channels,
                 settings,
-            } => {
-                return target.bind(workspace, channels, super::Binding::AddGenerator(settings));
-            }
+            } => target.bind(workspace, channels, super::Binding::AddGenerator(settings)),
+            other => other.controls(workspace),
+        }
+    }
+
+    fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
+        let editor = match self {
             Self::Generator {
                 target,
                 instance: id,
@@ -461,7 +500,7 @@ impl Action {
             } => {
                 let (editor, session) = target.resolve(workspace)?;
                 editor.control_generator(session, instance(session, &id)?, control)?;
-                (editor, None)
+                editor
             }
             Self::Scope {
                 target,
@@ -470,7 +509,7 @@ impl Action {
             } => {
                 let (editor, session) = target.resolve(workspace)?;
                 editor.control_scope(session, instance(session, &id)?, control)?;
-                (editor, None)
+                editor
             }
             Self::Update {
                 target,
@@ -488,7 +527,7 @@ impl Action {
             } => {
                 let (editor, session) = target.resolve(workspace)?;
                 editor.control_lcr(session, instance(session, &id)?, channel, control)?;
-                (editor, None)
+                editor
             }
             Self::Hold {
                 target,
@@ -502,7 +541,7 @@ impl Action {
                     channel,
                 };
                 editor.hold_meter(session, target, hold)?;
-                (editor, None)
+                editor
             }
             Self::Remove {
                 target,
@@ -510,20 +549,17 @@ impl Action {
             } => {
                 let (editor, session) = target.resolve(workspace)?;
                 editor.remove_instrument(session, instance(session, &id)?)?;
-                (editor, None)
+                editor
             }
             Self::Stop { target } => {
                 let (editor, session) = target.resolve(workspace)?;
                 editor.stop_instruments(session)?;
-                (editor, None)
+                editor
             }
-            Self::Start { .. }
-            | Self::Read { .. }
-            | Self::Measure { .. }
-            | Self::Acquire { .. } => {
+            _ => {
                 return Err("Instrument calculation requires a worker".into());
             }
         };
-        Ok(editor.instrument_report(added))
+        Ok(editor.instrument_report(None))
     }
 }

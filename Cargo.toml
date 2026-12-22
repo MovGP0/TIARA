@@ -12,6 +12,7 @@ members = [
   "crates/tiara-instrument-voltmeter",
   "crates/tiara-instrument-oscilloscope",
   "crates/tiara-instrument-waveform-generator",
+  "crates/tiara-instrument-multimeter",
   "crates/tiara-formats",
   "crates/tiara-runtime",
   "apps/tiara-desktop/src-tauri",
@@ -45,6 +46,7 @@ tiara-instrument-voltmeter = { path = "crates/tiara-instrument-voltmeter" }
 tiara-instrument-oscilloscope = { path = "crates/tiara-instrument-oscilloscope" }
 tiara-instrument-waveform-generator = { path = "crates/tiara-instrument-waveform-generator" }
 tiara-simulation = { path = "crates/tiara-simulation" }
+tiara-instrument-multimeter = { path = "crates/tiara-instrument-multimeter" }
 tiara-formats = { path = "crates/tiara-formats" }
 tiara-runtime = { path = "crates/tiara-runtime" }
 csv = "1.4.0"

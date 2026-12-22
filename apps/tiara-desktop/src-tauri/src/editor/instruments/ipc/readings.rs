@@ -9,13 +9,17 @@ use tiara_simulation::{
 
 pub enum ReadJob {
     Frames(Target, AcquisitionJob),
+    Waveform(Target, AcquisitionJob),
     Scope(Target, AcquisitionJob),
+    Resistance(Target, ImpedanceJob),
     Impedance(Target, ImpedanceJob),
 }
 
 pub enum Completed {
     Frames(Target, AcquisitionReply),
+    Waveform(Target, AcquisitionReply),
     Scope(Target, AcquisitionReply),
+    Resistance(Target, ImpedanceReply),
     Impedance(Target, ImpedanceReply),
 }
 
@@ -132,6 +136,30 @@ impl ReadJob {
     ) -> Result<Self, String> {
         let (editor, session) = target.resolve(workspace)?;
         let id = super::instance(session, instance)?;
+        let rack = editor.rack(session)?;
+        if let Some(bench) = rack
+            .devices
+            .get(&id)
+            .and_then(|device| device.bench.as_ref())
+        {
+            if matches!(rack.mode, InstrumentMode::Impedance) {
+                if bench
+                    .meter
+                    .as_ref()
+                    .is_none_or(tiara_instrument_multimeter::Meter::is_held)
+                {
+                    return Err("Connect the multimeter and release Hold before testing".into());
+                }
+                return Ok(Self::Resistance(
+                    target,
+                    editor.prepare_impedance_tests(session)?.bench_only(),
+                ));
+            }
+            return Ok(Self::Waveform(
+                target,
+                editor.prepare_bench_window(session, id)?,
+            ));
+        }
         Ok(Self::Scope(
             target,
             editor.prepare_scope_batch(session, id)?,
@@ -165,14 +193,16 @@ impl ReadJob {
     pub(crate) fn execute(self) -> Completed {
         match self {
             Self::Frames(target, job) => Completed::Frames(target, job.execute()),
+            Self::Waveform(target, job) => Completed::Waveform(target, job.execute()),
             Self::Scope(target, job) => Completed::Scope(target, job.execute()),
+            Self::Resistance(target, job) => Completed::Resistance(target, job.execute()),
             Self::Impedance(target, job) => Completed::Impedance(target, job.execute()),
         }
     }
 }
 
 pub enum Accepted {
-    Scope(Reply),
+    Panels(Reply),
     Quick(Target, Vec<Reading>),
     Frames(
         Target,
@@ -190,8 +220,22 @@ impl Completed {
         match self {
             Self::Scope(target, reply) => {
                 let (editor, session) = target.resolve(workspace)?;
+                let rack = editor.rack(session)?;
+                let frames = rack.clock_mut()?.finish_batch(reply)?;
+                // Scope records include both endpoints. Count a periodic boundary once.
+                rack.update_bench(&frames[..frames.len().saturating_sub(1)])?;
+                rack.update_scopes(&frames)?;
+                Ok(Accepted::Panels(editor.instrument_report(None)))
+            }
+            Self::Waveform(target, reply) => {
+                let (editor, session) = target.resolve(workspace)?;
                 editor.finish_instrument_batch(session, reply)?;
-                Ok(Accepted::Scope(editor.instrument_report(None)))
+                Ok(Accepted::Panels(editor.instrument_report(None)))
+            }
+            Self::Resistance(target, reply) => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.finish_impedance_tests(session, reply)?;
+                Ok(Accepted::Panels(editor.instrument_report(None)))
             }
             Self::Frames(target, reply) => {
                 let (editor, session) = target.resolve(workspace)?;
@@ -240,7 +284,7 @@ impl Completed {
 impl Accepted {
     pub(crate) fn report(self) -> Reply {
         match self {
-            Self::Scope(reply) => reply,
+            Self::Panels(reply) => reply,
             Self::Quick(target, readings) => Reply::Measurements { target, readings },
             Self::Frames(target, frames) => Reply::Frames {
                 target,

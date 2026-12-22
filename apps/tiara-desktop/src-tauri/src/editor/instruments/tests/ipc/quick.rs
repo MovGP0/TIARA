@@ -2,7 +2,7 @@ use super::*;
 use crate::editor::definition;
 use tiara_circuit::schematic_document::WireKind;
 
-fn divider(source: &str, reversed: bool) -> (Workspace, Id, Id) {
+pub(super) fn divider(source: &str, reversed: bool) -> (Workspace, Id, Id) {
     let mut workspace = Workspace::default();
     workspace.new_document(false);
     let sheet = &mut workspace.active_mut().sheet;

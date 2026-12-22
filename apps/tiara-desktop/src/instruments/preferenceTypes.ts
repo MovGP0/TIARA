@@ -1,6 +1,7 @@
 /** Matches the device-owned settings accepted by instrument_preferences. */
 export type ImpedanceSettings = { mode: "resistance" } | { mode: "impedance"; frequencyHz: number };
 export type MeterSettings = { mode: "dc" | "acRms" };
+export type MultimeterSettings = { mode: "dcVolts" | "acVolts" | "dcAmperes" | "acAmperes" | "resistance" };
 
 export interface LcrProfile
 {
@@ -24,6 +25,7 @@ export interface Controls
   lcr: LcrProfile;
   oscilloscope: import("./scopeTypes").ScopeSettings;
   generator: import("./generatorTypes").GeneratorSettings;
+  multimeter: MultimeterSettings;
 }
 
 export type Device = keyof Controls;

@@ -1,0 +1,179 @@
+import { expect, test, type Page } from "@playwright/test";
+import { emptySnapshot } from "../src/types";
+import { emptyAnalysis } from "../src/analysis";
+import type { Action, BenchMeter, Channel, Status } from "../src/instruments/types";
+import type { MultimeterSettings, PreferenceAction } from "../src/instruments/preferenceTypes";
+import { mockTauri } from "./fixtures/tauri";
+
+function read(settings: MultimeterSettings, channels: Channel[], volts: number): BenchMeter["reading"]
+{
+  const port = channels[0]?.port;
+  if (!port) { return { type: "open" }; }
+  if (port.type === "current")
+  {
+    return { type: "value", value: settings.mode === "dcAmperes" ? -0.02 : 0.0012, unit: "A" };
+  }
+  if (port.type !== "voltage") { throw new Error("Missing tester leads"); }
+  if (settings.mode === "resistance") { return { type: "value", value: 3000, unit: "Ω" }; }
+  if (settings.mode === "acVolts") { return { type: "value", value: 0.5 / Math.SQRT2, unit: "V" }; }
+  return { type: "value", value: port.leads[0].type === "ground" ? -volts : volts, unit: "V" };
+}
+
+async function open(page: Page)
+{
+  const saved = new Map<number, { revision: number; settings: MultimeterSettings }>();
+  const calls: Action[] = [];
+  const bindings = new Map<string, Channel[]>();
+  let volts = 0.75;
+  let next = 0;
+  const status: Status = { owner: "RC:[]", devices: [], session: null, revision: "0", lastPs: null,
+    ready: false, mode: null, ports: ["voltage", "current"], maxFrames: 2000, maxReadings: 8000 };
+  await page.exposeFunction("preferences", (action: PreferenceAction<"multimeter">) =>
+  {
+    const { slot, device } = action.key;
+    expect(device).toBe("multimeter");
+    const entry = saved.get(slot) ?? { revision: 0, settings: { mode: "dcVolts" as const } };
+    if (action.type === "save")
+    {
+      expect(action.revision).toBe(entry.revision++);
+      entry.settings = action.profile.settings;
+      saved.set(slot, entry);
+    }
+    return { version: 1, slot, revision: entry.revision, profile: { device, settings: entry.settings } };
+  });
+  await page.exposeFunction("instrument", (action: Action) =>
+  {
+    calls.push(action);
+    if ("target" in action) { expect(action.target).toEqual({ session: status.session, revision: status.revision }); }
+    let added = null;
+    switch (action.type)
+    {
+      case "status": break;
+      case "start":
+        status.ready = true;
+        status.mode = action.mode;
+        status.session = "RC/" + status.revision;
+        break;
+      case "addMeter": case "meter":
+      {
+        const instance = action.type === "addMeter" ? (added = String(++next)) : action.instance;
+        expect(status.mode?.type).toBe(action.settings.mode === "resistance" ? "impedance" : "waveform");
+        bindings.set(instance, action.channels);
+        status.devices = [...status.devices.filter(item => item.instance !== instance), {
+          instance, meter: { settings: action.settings, held: false, reading: { type: action.channels.length ? "waiting" : "open" } },
+          channels: action.channels.map(c => ({ number: c.number, kind: c.port.type, frequencyHz: null, units: [] })),
+        }];
+        break;
+      }
+      case "hold":
+      {
+        const device = status.devices.find(d => d.instance === action.instance);
+        if (!device?.meter || action.channel !== 1) { throw new Error("Unexpected Hold request"); }
+        device.meter.held = action.hold;
+        break;
+      }
+      case "acquire":
+        for (const { instance, meter } of status.devices)
+        {
+          if (meter && !meter.held) { meter.reading = read(meter.settings, bindings.get(instance)!, volts); }
+        }
+        break;
+      case "remove": status.devices = status.devices.filter(d => d.instance !== action.instance); break;
+      case "stop": status.ready = false; status.session = null; status.devices = []; break;
+      default: throw new Error("Unexpected action " + action.type);
+    }
+    if (action.type !== "status" && action.type !== "acquire") { status.revision = String(Number(status.revision) + 1); }
+    return { type: "status", status, added };
+  });
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const parts = [1, 2].map(id => ({
+      id, hidden: false, locked: false, mirrored: false, rotation: "None", kind: id === 1 ? "R" : "Ammeter",
+      label: id === 1 ? "R1" : "AM2", value: "1000", at: { x: 8 + (id - 1) * 12, y: 12 }, pins: [{ name: "1", offset: { x: 0, y: -2 } }],
+    }));
+    const documents = ["RC", "Other"].map(name => ({ name, id: name, modified: false }));
+    const quickMeters = [{ id: 2, device: "ammeter", positive: null, reference: null, branch: "AM2", error: null }];
+    const sheet = { ...empty, documentId: "RC", interactiveOwner: "RC:[]", parts, quickMeters, documents };
+    const ports = window as unknown as { instrument: (a: unknown) => unknown; preferences: (a: unknown) => unknown };
+    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: (command: string, args: Record<string, unknown> = {}) =>
+    {
+      switch (command)
+      {
+        case "instrument_preferences": return ports.preferences(args.action);
+        case "instrument_action": return ports.instrument(args.action);
+        case "analysis_status": return analysis;
+        case "library_snapshot": return { installed: true, totalModels: 0, categories: [], groups: [] };
+        case "interactive_status": return { owner: sheet.interactiveOwner, epoch: "1", mode: "dc", running: false, busy: false, analysis };
+        case "activate_document": sheet.documentId = String(args.id); sheet.interactiveOwner = args.id + ":[]"; break;
+      }
+      return structuredClone(sheet);
+    } } });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis });
+  await page.goto("/");
+  const launch = async () =>
+  {
+    for (const id of ["mnTM", "Voltmeter", "mnDMMVirtual"])
+    {
+      await page.locator('[data-command-id="' + id + '"]').press("Enter");
+    }
+  };
+  await launch();
+  const panel = (slot: number) => page.getByRole("region", { name: "Simulated multimeter " + slot });
+  const button = (name: string, slot = 1) => panel(slot).getByRole("button", { name, exact: true });
+  const connect = (slot = 1) => panel(slot).getByLabel("HI", { exact: true }).selectOption({ label: "R1 · 1" });
+  const reading = (slot = 1) => panel(slot).locator("output");
+  await expect(reading()).toHaveText("Open");
+  return { calls, panel, launch, button, connect, reading, update: (value: number) => { volts = value; } };
+}
+
+test("independent leads, automatic SI prefixes and Hold on two bench meters", async ({ page }, info) =>
+{
+  const { calls, panel, button, connect, reading, update } = await open(page);
+  await connect();
+  await expect(reading()).toHaveText("750 mV");
+  await button("Hold").press("Space");
+  await expect(panel(1)).toContainText("held");
+  await button("+ Meter").press("Enter");
+  await panel(2).getByLabel("LO", { exact: true }).selectOption({ label: "R1 · 1" });
+  await panel(2).getByLabel("HI", { exact: true }).selectOption({ label: "Ground" });
+  await expect(reading(2)).toHaveText("-750 mV");
+  update(1200);
+  await expect(reading(2)).toHaveText("-1.2 kV");
+  await expect(reading()).toHaveText("750 mV");
+  await expect(panel(1).getByLabel("Range")).toHaveCount(0);
+  await page.locator(".dmm-bench").screenshot({ path: info.outputPath("meters.png") });
+  await button("Hold").press("Space");
+  await expect(reading()).toHaveText("1.2 kV");
+  await button("Close multimeter 2", 2).click();
+  await expect.poll(() => calls.some(a => a.type === "remove")).toBe(true);
+  await button("Stop").click();
+  await expect(reading()).toHaveText("—");
+  await expect.poll(() => calls.at(-1)?.type).toBe("stop");
+  await button("Run").click();
+  await expect(reading()).toHaveText("1.2 kV");
+});
+
+test("series current, AC and resistance bindings, restored mode and owner change", async ({ page }) =>
+{
+  const { calls, panel, button, connect, reading, launch } = await open(page);
+  await connect();
+  await button("ACV").click();
+  await expect(reading()).toHaveText("353.553 mV");
+  await button("DCI").click();
+  await expect(reading()).toHaveText("Open");
+  await panel(1).getByLabel("Series ammeter").selectOption({ label: "AM2" });
+  await expect(reading()).toHaveText("-20 mA");
+  await button("ACI").press("Enter");
+  await expect(reading()).toHaveText("1.2 mA");
+  await button("Ω").click();
+  await expect(reading()).toHaveText("3 kΩ");
+  await panel(1).getByLabel("HI", { exact: true }).selectOption("");
+  await expect(reading()).toHaveText("Open");
+  await button("Close multimeter 1").click();
+  await launch();
+  await expect(button("Ω")).toHaveAttribute("aria-pressed", "true");
+  await expect(reading()).toHaveText("Open");
+  await page.getByRole("tab", { name: "Other" }).press("Enter");
+  await expect(panel(1)).toHaveCount(0);
+  await expect.poll(() => calls.at(-1)?.type).toBe("stop");
+});

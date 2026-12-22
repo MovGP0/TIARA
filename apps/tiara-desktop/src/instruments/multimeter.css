@@ -1,0 +1,26 @@
+.dmm-bench {
+  position: fixed; right: 12px; bottom: 36px; display: flex; align-items: flex-end; gap: 10px;
+  max-width: calc(100vw - 24px); max-height: calc(100vh - 100px); overflow: auto; z-index: 31;
+  color-scheme: dark; border-radius: 9px; box-shadow: 0 12px 40px #0007;
+}
+.dmm-bench:focus-within { z-index: 32; }
+.dmm-bench .vi-panel { width: min(390px, 100vw - 24px); gap: 8px; }
+.dmm-bench .vi-panel > header strong { font-size: 15px; }
+.dmm-bench .vi-panel .vi-screen { padding: 10px 12px; }
+.dmm-bench .vi-panel output { color: #b5f6ce; text-align: right; font: 600 clamp(24px, 4vw, 36px)/1.2 Consolas, monospace; }
+.dmm-keys { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.dmm-keys .vi-key { padding-inline: 3px; }
+.dmm-keys .vi-key .vi-lamp { margin-right: 4px; }
+.dmm-leads { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; gap: 10px; }
+.dmm-leads label { flex: 1; min-width: 0; }
+.dmm-leads label::before {
+  content: ""; display: inline-block; width: 7px; height: 7px; border: 3px solid #ff7368; border-radius: 50%;
+  margin: 0 6px 0 2px; vertical-align: middle; background: #071018;
+}
+.dmm-leads label + label::before { border-color: #c1ccd6; }
+.dmm-bench .vi-panel select { font: 13px "Segoe UI", sans-serif; margin-top: 4px; }
+.dmm-footer { display: flex; gap: 8px; align-items: center; }
+.dmm-footer small { margin-right: auto; flex: 1; }
+@media (max-width: 840px) {
+  .dmm-bench { flex-direction: column; align-items: stretch; }
+}

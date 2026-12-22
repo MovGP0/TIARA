@@ -13,6 +13,7 @@ use tiara_simulation::instrument::{
 
 use super::{Editor, context::DocumentContext};
 
+mod bench;
 mod generator;
 mod impedance;
 mod quick;
@@ -38,6 +39,7 @@ pub struct InstrumentSession {
 
 #[derive(Debug, Clone, Default)]
 struct Device {
+    bench: Option<bench::Bench>,
     generator: Option<Box<tiara_instrument_waveform_generator::Generator>>,
     scope: Option<Box<tiara_instrument_oscilloscope::Scope>>,
     quick: Vec<quick::Meter>,
@@ -57,6 +59,7 @@ enum Binding {
 #[derive(Debug)]
 enum Engine {
     Samples(Acquisition),
+    Waveform(Acquisition, Result<u64, String>),
     Quick(Acquisition, u64),
     Impedance(impedance::Bridge),
 }
@@ -166,6 +169,13 @@ impl Editor {
         if id.circuit != session.circuit || rack.devices.contains_key(&id) == new {
             return Err("Unknown or duplicate instrument".into());
         }
+        if rack
+            .devices
+            .get(&id)
+            .is_some_and(|device| device.bench.is_some())
+        {
+            return Err("Update the multimeter function and leads together".into());
+        }
         let mut device = Device::resolve(rack, id, channels)?;
         match binding {
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
@@ -235,11 +245,20 @@ impl Editor {
         ticks: &[u64],
     ) -> Result<AcquisitionJob, String> {
         let rack = self.rack(session)?;
+        if rack.devices.values().any(|device| device.bench.is_some())
+            && ticks
+                .windows(3)
+                .any(|t| t[1].saturating_sub(t[0]) != t[2].saturating_sub(t[1]))
+        {
+            return Err("Multimeter samples require a uniform time interval".into());
+        }
         let mut drives = Vec::new();
         let mut probes = Vec::new();
         for device in rack.devices.values() {
             drives.extend_from_slice(&device.drives);
-            if device.generator.is_none() {
+            if let Some(bench) = &device.bench {
+                bench.append(&mut probes, &mut drives);
+            } else if device.generator.is_none() {
                 device.append_probes(&mut probes);
             }
             for meter in &device.quick {
@@ -272,6 +291,7 @@ impl Editor {
         if matches!(rack.mode, InstrumentMode::Quick) {
             rack.update_meters(&frames)?;
         } else if matches!(rack.mode, InstrumentMode::Waveform) {
+            rack.update_bench(&frames)?;
             rack.update_scopes(&frames)?;
         }
         Ok(frames)
@@ -289,6 +309,7 @@ impl Editor {
             return rack.clock_mut()?.finish(reply);
         }
         let frames = rack.clock_mut()?.finish_batch(reply)?;
+        rack.update_bench(&frames)?;
         rack.update_scopes(&frames)?;
         rack.clock_mut()?
             .last()
@@ -313,7 +334,9 @@ impl Rack {
 
     fn cancel(&mut self) -> Result<(), String> {
         match self.engine_mut()? {
-            Engine::Samples(clock) | Engine::Quick(clock, _) => clock.cancel(),
+            Engine::Samples(clock) | Engine::Quick(clock, _) | Engine::Waveform(clock, _) => {
+                clock.cancel();
+            }
             Engine::Impedance(bridge) => bridge.cancel(),
         }
         Ok(())
@@ -321,7 +344,9 @@ impl Rack {
 
     fn clock_mut(&mut self) -> Result<&mut Acquisition, String> {
         match self.engine_mut()? {
-            Engine::Samples(clock) | Engine::Quick(clock, _) => Ok(clock),
+            Engine::Samples(clock) | Engine::Quick(clock, _) | Engine::Waveform(clock, _) => {
+                Ok(clock)
+            }
             Engine::Impedance(_) => Err("Use an impedance test for this session".into()),
         }
     }

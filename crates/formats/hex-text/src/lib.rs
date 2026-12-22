@@ -1,3 +1,52 @@
+//! `Hexadecimal word list` import and export boundary (TIARA-8a4.36.2).
+#![forbid(unsafe_code)]
+
+use tiara_format_ports::Format;
+
+pub const FORMAT: Format = Format {
+    id: "hex-text",
+    name: "Hexadecimal word list",
+    extensions: &["txt"],
+};
+
+mod codec;
+mod mapper;
+
+use mapper::{WordMapper, low_u16};
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+
+/// Adapter for complete word lists. The two legacy file helpers below
+/// also support partial updates of caller-owned, fixed-width buffers.
+pub struct HexText;
+
+impl Import<Vec<u32>> for HexText {
+    type Error = HexadecimalTextFileError;
+
+    fn import(&self, bytes: &[u8]) -> Result<Vec<u32>, Self::Error> {
+        let text = std::str::from_utf8(bytes).map_err(|why| {
+            HexadecimalTextFileError::Read(io::Error::new(io::ErrorKind::InvalidData, why))
+        })?;
+        let mut words = Vec::new();
+        codec::read(text, |word| {
+            let Ok(value) = WordMapper.to_model(word);
+            words.push(value);
+        })?;
+        Ok(words)
+    }
+}
+
+impl Export<[u32]> for HexText {
+    type Error = io::Error;
+
+    fn export(&self, model: &[u32], output: &mut dyn io::Write) -> io::Result<()> {
+        for value in model {
+            let Ok(record) = WordMapper.to_record(value);
+            codec::write(output, &record)?;
+        }
+        Ok(())
+    }
+}
+
 use std::fmt;
 use std::fs;
 use std::io;
@@ -82,73 +131,14 @@ fn load_hexadecimal_file<T>(
     }
 
     let text = fs::read_to_string(path).map_err(HexadecimalTextFileError::Read)?;
-    let mut output_index = 0;
-
-    for (line_index, line) in text.lines().enumerate() {
-        parse_line(line, line_index + 1, output, &mut output_index, &convert)?;
-    }
-
-    Ok(())
-}
-
-fn parse_line<T>(
-    line: &str,
-    line_number: usize,
-    output: &mut [T],
-    output_index: &mut usize,
-    convert: &impl Fn(u32) -> T,
-) -> Result<(), HexadecimalTextFileError> {
-    if line.is_empty() {
-        return Ok(());
-    }
-
-    let bytes = line.as_bytes();
-    let mut position = 0;
-    while position < bytes.len() {
-        let token_start = position;
-        let mut value = 0_u32;
-        while let Some(digit) = bytes
-            .get(position)
-            .and_then(|byte| hexadecimal_digit(*byte))
-        {
-            value = value.wrapping_mul(16).wrapping_add(digit);
-            position += 1;
-        }
-
-        if position == token_start {
-            return Err(HexadecimalTextFileError::HexNumberExpected { line_number });
-        }
-
-        if let Some(destination) = output.get_mut(*output_index) {
+    let mut destinations = output.iter_mut();
+    codec::read(&text, |word| {
+        if let Some(destination) = destinations.next() {
+            let Ok(value) = WordMapper.to_model(word);
             *destination = convert(value);
-            *output_index += 1;
         }
-
-        while bytes
-            .get(position)
-            .is_some_and(|byte| matches!(byte, b' ' | b'\t' | b'|'))
-        {
-            position += 1;
-        }
-    }
-
-    Ok(())
-}
-
-fn hexadecimal_digit(byte: u8) -> Option<u32> {
-    match byte {
-        b'0'..=b'9' => Some(u32::from(byte - b'0')),
-        b'A'..=b'F' => Some(u32::from(byte - b'A') + 10),
-        b'a'..=b'f' => Some(u32::from(byte - b'a') + 10),
-        _ => None,
-    }
-}
-
-const fn low_u16(value: u32) -> u16 {
-    let [first, second, ..] = value.to_le_bytes();
-    u16::from_le_bytes([first, second])
+    })
 }
 
 #[cfg(test)]
-#[path = "hexadecimal_text_file_tests.rs"]
-mod hexadecimal_text_file_tests;
+mod tests;

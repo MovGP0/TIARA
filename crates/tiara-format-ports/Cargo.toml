@@ -1,0 +1,12 @@
+[package]
+name = "tiara-format-ports"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Application ports for format conversion and record mapping"
+publish = false
+
+[lints]
+workspace = true

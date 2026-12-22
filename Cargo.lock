@@ -6449,10 +6449,491 @@ dependencies = [
 ]
 
 [[package]]
+name = "tiara-format-3dl"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-3dv"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-altium-archive"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-altium-schematic"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-analysis-parameters"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-asc"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-bmp"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-csv"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-ddb"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-dgb"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-dsg"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-edif"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-emf"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-exa"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-fpl"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-gcode"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-gerber"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-gif"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-hex-text"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-ibis"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-ini"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-intel-hex"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-ipr"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-jpeg"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-ltspice"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-ms14"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-msjs"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-pcb"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-pdb"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-pdsprj"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-png"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-ports"
+version = "0.1.0"
+
+[[package]]
+name = "tiara-format-psg"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-pspice"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-pspice-archive"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-pwl"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-qsc"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-schematic-xml"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-simetrix"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-simplis"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-skp"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-spice"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-spice-library"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-step"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-stl"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-svg"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tcr"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tdr"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-teq"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-text"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tfc"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tina-spice"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tld"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tlr"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-touchstone"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tpc"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tsc"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-tsm"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-verilog"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-verilog-a"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-verilog-ams"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-vhdl"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-vrml"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-wav"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-webench-archive"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-webench-svg"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-wmf"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-x3d"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
+name = "tiara-format-xyce"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+]
+
+[[package]]
 name = "tiara-formats"
 version = "0.1.0"
 dependencies = [
  "num-traits",
+ "tiara-format-hex-text",
 ]
 
 [[package]]

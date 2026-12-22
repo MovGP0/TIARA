@@ -6,7 +6,8 @@ pub mod complex_parameter;
 pub mod csv_import;
 pub mod csv_separator;
 pub mod delimited_fields;
-pub mod hexadecimal_text_file;
+#[cfg(feature = "legacy-hex")]
+pub use tiara_format_hex_text as hexadecimal_text_file;
 pub mod ibis;
 pub mod ibis_spice;
 pub mod numeric_format;

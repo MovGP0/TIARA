@@ -7,7 +7,12 @@ license.workspace = true
 repository.workspace = true
 description = "Measurement and model interchange codecs and numeric text formats"
 
+[features]
+default = ["legacy-hex"]
+legacy-hex = ["dep:tiara-format-hex-text"]
+
 [dependencies]
+tiara-format-hex-text = { workspace = true, optional = true }
 num-traits.workspace = true
 
 [lints]

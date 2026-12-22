@@ -1,0 +1,15 @@
+[package]
+name = "tiara-format-pspice"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "PSpice deck export adapter for TIARA"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+tiara-format-ports.workspace = true

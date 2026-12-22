@@ -104,3 +104,22 @@ fn write_test_file(contents: &str) -> io::Result<PathBuf> {
     fs::write(&path, contents)?;
     Ok(path)
 }
+
+#[test]
+fn import_and_export_use_the_application_ports() -> Result<(), Box<dyn std::error::Error>> {
+    let input: &dyn Import<Vec<u32>, Error = HexadecimalTextFileError> = &HexText;
+    let output: &dyn Export<[u32], Error = io::Error> = &HexText;
+    let values = input.import(b"00af | 100000000\r\nFFFFFFFF")?;
+    assert_eq!(values, [175, 0, u32::MAX]);
+    let mut encoded = Vec::new();
+    output.export(&values, &mut encoded)?;
+    assert_eq!(encoded, b"AF\n0\nFFFFFFFF\n");
+    assert_eq!(input.import(&encoded)?, values);
+    assert!(matches!(
+        input.import(b"0\n1 zz"),
+        Err(HexadecimalTextFileError::HexNumberExpected { line_number: 2 })
+    ));
+    assert!(input.import(&[0xFF]).is_err());
+    assert!(output.export(&values, &mut &mut [0_u8; 1][..]).is_err());
+    Ok(())
+}

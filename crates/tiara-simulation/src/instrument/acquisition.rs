@@ -109,6 +109,22 @@ pub struct AcquisitionReply {
     result: Result<Arc<[Frame]>, String>,
 }
 
+impl AcquisitionReply {
+    /// Borrow the solved window for worker-side processing before publication.
+    ///
+    /// This does not advance the clock. Only [`Acquisition::finish_batch`] can
+    /// accept a reply, and it checks ownership again after processing.
+    ///
+    /// # Errors
+    /// Reports a cancelled request or the solver error for an incomplete window.
+    pub fn frames(&self) -> Result<&[Frame], String> {
+        if self.owner.strong_count() == 0 {
+            return Err("Stale instrument acquisition".into());
+        }
+        self.result.as_deref().map_err(Clone::clone)
+    }
+}
+
 impl Acquisition {
     /// Start a fresh timeline for a circuit generation.
     ///
@@ -572,7 +588,13 @@ mod tests {
                 ramp(tick)
             },
         )?;
-        assert!(clock.finish(failing.execute()).is_err());
+        let reply = failing.execute();
+        assert!(
+            reply
+                .frames()
+                .is_err_and(|e| e.contains("Drive disconnected"))
+        );
+        assert!(clock.finish(reply).is_err());
         assert_eq!(clock.last().map(Frame::at_ps), Some(1_000_000_000));
         let next =
             clock.prepare_sampled_batch(&[2_000_000_000], vec![], probes, 1_000_000, ramp)?;
@@ -676,6 +698,35 @@ mod tests {
                 .finish(bad.execute())
                 .is_err_and(|e| e.contains("changed"))
         );
+        assert_eq!(clock.last().map(Frame::at_ps), Some(1000));
+        Ok(())
+    }
+
+    #[test]
+    fn pending_window_is_borrowed_before_commit_and_rejected_after_cancel() -> Result<(), String> {
+        let mut clock = Acquisition::new(
+            CircuitId(1),
+            Netlist {
+                lines: vec!["V1 in 0 3".into()],
+                ..Netlist::default()
+            },
+            None,
+        )?;
+        let probe = terminal(1, "in")?;
+        let window =
+            |clock: &mut Acquisition| clock.prepare_batch(&[0, 1000], vec![], vec![probe.clone()]);
+        let reply = window(&mut clock)?.execute();
+        let frames = reply.frames()?;
+        assert_eq!(frames.len(), 2);
+        assert_eq!(frames[1].at_ps(), 1000);
+        assert_eq!(frames[0].sample(probe.channel()), Some(Sample::Volts(3.0)));
+        assert!(clock.last().is_none());
+        clock.cancel();
+        assert!(reply.frames().is_err());
+        assert!(clock.finish_batch(reply).is_err());
+        let next = window(&mut clock)?.execute();
+        let storage = next.frames()?.as_ptr();
+        assert_eq!(clock.finish_batch(next)?.as_ptr(), storage);
         assert_eq!(clock.last().map(Frame::at_ps), Some(1000));
         Ok(())
     }

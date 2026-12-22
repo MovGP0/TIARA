@@ -207,12 +207,12 @@ impl Editor {
         if meter.is_held() {
             return Err("Release multimeter Hold before acquiring".into());
         }
-        let Engine::Waveform(clock, interval) = rack.engine.as_ref().ok_or("Pending setup")? else {
+        let Engine::Waveform(clock, waveform) = rack.engine.as_ref().ok_or("Pending setup")? else {
             return Err("Select waveform mode for voltage and current".into());
         };
         let step = match rack.generator_interval()? {
             Some(step) => step,
-            None => interval.clone()?,
+            None => waveform.interval.clone()?,
         };
         let start = clock.last().map_or(0, |frame| frame.at_ps() + step);
         let ticks: Vec<_> = (0..METER_SAMPLES)

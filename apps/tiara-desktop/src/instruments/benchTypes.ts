@@ -1,13 +1,16 @@
 import type { Analyzer, Pattern } from "./digitalTypes";
 import type { RFSource } from "./rfTypes";
+import type { Spectrum } from "./spectrumTypes";
 
-export interface Panels { pattern: Pattern; analyzer: Analyzer; rf: RFSource }
+export interface Panels { pattern: Pattern; analyzer: Analyzer; rf: RFSource; spectrum: Spectrum }
 export type BenchDevice = keyof Panels;
 export type Snapshot = Panels[BenchDevice];
 export type BenchKey = "run" | "stop" | "single" | "reset" | "sync" | { output: boolean };
 export type BenchControl = BenchKey | { settings: Snapshot["settings"] };
 
-export const addCommand = { pattern: "addPattern", analyzer: "addAnalyzer", rf: "addRf" } as const;
+export const addCommand = {
+  pattern: "addPattern", analyzer: "addAnalyzer", rf: "addRf", spectrum: "addSpectrum",
+} as const;
 
 export interface BenchBinding
 {
@@ -24,5 +27,5 @@ export function running(panel: Snapshot)
 
 export function needsAcquisition(panel: Snapshot)
 {
-  return "capture" in panel && panel.mode !== "stop";
+  return "mode" in panel && panel.mode !== "stop";
 }

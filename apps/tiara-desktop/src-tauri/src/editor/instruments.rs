@@ -13,6 +13,8 @@ use tiara_simulation::instrument::{
 
 use super::{Editor, context::DocumentContext};
 
+#[cfg(feature = "desktop")]
+mod analysis;
 mod bench;
 mod generator;
 mod impedance;
@@ -24,6 +26,8 @@ mod quick;
 #[cfg(feature = "desktop")]
 mod rf;
 mod scope;
+#[cfg(feature = "desktop")]
+mod spectrum;
 pub(super) use impedance::{MeterInfo, meter_info};
 pub(super) use quick::{QuickInfo, quick_info};
 #[cfg(feature = "desktop")]
@@ -46,6 +50,8 @@ pub struct InstrumentSession {
 #[derive(Debug, Clone, Default)]
 struct Device {
     #[cfg(feature = "desktop")]
+    spectrum: Option<Box<spectrum::DeviceState>>,
+    #[cfg(feature = "desktop")]
     rf: Option<Box<rf::DeviceState>>,
     #[cfg(feature = "desktop")]
     pattern: Option<Box<logic::Pattern>>,
@@ -67,6 +73,8 @@ struct Device {
 
 enum Binding {
     #[cfg(feature = "desktop")]
+    AddSpectrum(tiara_instrument_spectrum_analyzer::Settings),
+    #[cfg(feature = "desktop")]
     AddRf(tiara_instrument_rf_generator::Settings),
     #[cfg(feature = "desktop")]
     AddPattern(Box<tiara_instrument_pattern_generator::Settings>),
@@ -87,9 +95,16 @@ enum Engine {
     #[cfg(feature = "desktop")]
     Logic(Box<logic::Circuit>),
     Samples(Acquisition),
-    Waveform(Acquisition, Result<u64, String>),
+    Waveform(Acquisition, Waveform),
     Quick(Acquisition, u64),
     Impedance(impedance::Bridge),
+}
+
+#[derive(Debug)]
+struct Waveform {
+    interval: Result<u64, String>,
+    #[cfg(feature = "desktop")]
+    sweep: analysis::Sweep,
 }
 
 #[derive(Debug)]
@@ -207,6 +222,8 @@ impl Editor {
         let mut device = Device::resolve(rack, id, channels)?;
         match binding {
             #[cfg(feature = "desktop")]
+            Binding::AddSpectrum(settings) => device.attach_spectrum(rack.mode, id, settings)?,
+            #[cfg(feature = "desktop")]
             Binding::AddRf(settings) => device.attach_rf(rack.mode, id, settings)?,
             #[cfg(feature = "desktop")]
             Binding::AddPattern(settings) => device.attach_pattern(rack, settings)?,
@@ -219,6 +236,10 @@ impl Editor {
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
             Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
+                #[cfg(feature = "desktop")]
+                if let Some(previous) = &rack.devices[&id].spectrum {
+                    device.reconnect_spectrum(id, previous)?;
+                }
                 #[cfg(feature = "desktop")]
                 if let Some(previous) = &rack.devices[&id].rf {
                     device.reconnect_rf(id, previous)?;
@@ -387,6 +408,11 @@ impl Rack {
             if device.rf.is_some() {
                 continue;
             }
+            #[cfg(feature = "desktop")]
+            if let Some(receiver) = &device.spectrum {
+                drives.extend(receiver.input_load());
+                continue;
+            }
             drives.extend_from_slice(&device.drives);
             if let Some(bench) = &device.bench {
                 bench.append(&mut probes, &mut drives);
@@ -412,6 +438,8 @@ impl Rack {
     }
 
     fn cancel(&mut self) -> Result<(), String> {
+        #[cfg(feature = "desktop")]
+        self.cancel_sweep();
         match self.engine_mut()? {
             Engine::Samples(clock) | Engine::Quick(clock, _) | Engine::Waveform(clock, _) => {
                 clock.cancel();
@@ -424,6 +452,8 @@ impl Rack {
     }
 
     fn clock_mut(&mut self) -> Result<&mut Acquisition, String> {
+        #[cfg(feature = "desktop")]
+        self.cancel_sweep();
         match self.engine_mut()? {
             Engine::Samples(clock) | Engine::Quick(clock, _) | Engine::Waveform(clock, _) => {
                 Ok(clock)

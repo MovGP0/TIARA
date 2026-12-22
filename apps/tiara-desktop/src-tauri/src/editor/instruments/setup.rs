@@ -204,8 +204,13 @@ impl InstrumentSetup {
         }
         if matches!(self.mode, InstrumentMode::Waveform) {
             let interval = tiara_simulation::instrument::meter_interval_ps(&deck);
+            let waveform = super::Waveform {
+                interval,
+                #[cfg(feature = "desktop")]
+                sweep: super::analysis::Sweep::new(deck.clone()),
+            };
             return Acquisition::transient(circuit, deck, None, options)
-                .map(|clock| Engine::Waveform(clock, interval));
+                .map(|clock| Engine::Waveform(clock, waveform));
         }
         Acquisition::transient(circuit, deck, None, options).map(Engine::Samples)
     }

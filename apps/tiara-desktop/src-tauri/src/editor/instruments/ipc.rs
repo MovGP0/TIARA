@@ -21,6 +21,16 @@ pub use readings::{ReadJob, Reply};
     deny_unknown_fields
 )]
 pub enum Action {
+    AddSpectrum {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_spectrum_analyzer::Settings,
+    },
+    Spectrum {
+        target: Target,
+        instance: String,
+        control: super::spectrum::Control,
+    },
     AddRf {
         target: Target,
         channels: Vec<Channel>,
@@ -341,6 +351,8 @@ pub struct Status {
 #[derive(Serialize)]
 struct DeviceStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
+    spectrum: Option<Box<super::spectrum::Panel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     rf: Option<Box<super::rf::Panel>>,
     instance: String,
     channels: Vec<Capability>,
@@ -457,6 +469,11 @@ impl Rack {
                 let channels = device.capabilities();
                 DeviceStatus {
                     instance: id.instance.to_string(),
+                    spectrum: device
+                        .spectrum
+                        .as_deref()
+                        .map(super::spectrum::Panel::from)
+                        .map(Box::new),
                     rf: device
                         .rf
                         .as_deref()
@@ -610,12 +627,22 @@ impl Action {
                 channels,
                 settings,
             } => target.bind(workspace, channels, super::Binding::AddRf(settings)),
+            Self::AddSpectrum {
+                target,
+                channels,
+                settings,
+            } => target.bind(workspace, channels, super::Binding::AddSpectrum(settings)),
             other => other.controls(workspace),
         }
     }
 
     fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
         match self {
+            Self::Spectrum {
+                target,
+                instance: id,
+                control,
+            } => target.control(workspace, &id, control, Editor::control_spectrum),
             Self::Rf {
                 target,
                 instance: id,

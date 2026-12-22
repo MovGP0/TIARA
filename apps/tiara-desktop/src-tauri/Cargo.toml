@@ -27,6 +27,7 @@ tiara-instrument-power-supply.workspace = true
 tiara-instrument-ammeter.workspace = true
 tiara-instrument-voltmeter.workspace = true
 tiara-instrument-rf-generator.workspace = true
+tiara-instrument-spectrum-analyzer.workspace = true
 tiara-instrument-waveform-generator.workspace = true
 tiara-simulation.workspace = true
 tiara-text.workspace = true

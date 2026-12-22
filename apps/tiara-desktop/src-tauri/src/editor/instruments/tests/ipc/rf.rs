@@ -2,6 +2,83 @@ use super::*;
 use crate::editor::definition;
 use tiara_circuit::schematic_document::{Pin, WireKind};
 use tiara_instrument_rf_generator::Settings;
+use tiara_instrument_spectrum_analyzer::Settings as Spectrum;
+
+fn spectrum(
+    client: &Client,
+    status: &Value,
+    channels: &Value,
+    settings: Spectrum,
+) -> Result<Value, String> {
+    client.send(&json!({"type":"addSpectrum","target":target(status),"settings":settings,"channels":channels}))
+}
+
+fn capture(client: &Client, status: &Value, id: &Value) -> Result<Value, String> {
+    let armed = client.send(
+        &json!({"type":"spectrum","target":target(status),"instance":id,"control":"single"}),
+    )?;
+    client.send(&json!({"type":"acquire","target":target(&armed),"instance":id}))
+}
+
+fn gain_db(hz: f64) -> f64 {
+    // Both ports are 50 ohms. The series resistor adds 50 ohms to the source.
+    let ratio = 2.0 / 3.0_f64.hypot(std::f64::consts::TAU * hz * 100.0 * 1e-9);
+    20.0 * ratio.log10()
+}
+
+fn level(value: &Value, expected: f64, tolerance: f64) -> Result<(), String> {
+    let measured = value.as_f64().ok_or("Missing RF measurement")?;
+    assert!(
+        (measured - expected).abs() < tolerance,
+        "{measured} vs {expected}"
+    );
+    Ok(())
+}
+
+#[test]
+fn ipc_spectrum_tracking_and_live_rf_agree_on_loaded_filter() -> Result<(), String> {
+    let (client, start, input, output) = fixture(true)?;
+    let mut source = input.clone();
+    source["number"] = json!(2);
+    let settings = Spectrum {
+        tracking: true,
+        start_hz: 1e6,
+        ..Spectrum::default()
+    };
+    let added = spectrum(&client, &start, &json!([output, source]), settings)?;
+    let id = &added["added"];
+    let tracked = capture(&client, &added, id)?;
+    assert!(tracked["status"]["lastPs"].is_null());
+    let expected = settings.tracking_dbm + gain_db(1e6);
+    let marker = &tracked["status"]["devices"][0]["spectrum"]["trace"]["markers"][0];
+    level(&marker["dbm"], expected, 1e-6)?;
+    let generator = rf(&client, &tracked, &input, Settings::default())?;
+    let on = switch(
+        &client,
+        &generator,
+        &generator["added"],
+        &json!({"output":true}),
+    )?;
+    let arm = client
+        .send(&json!({"type":"spectrum","target":target(&on),"instance":id,"control":"single"}))?;
+    assert!(
+        client
+            .send(&json!({"type":"acquire","target":target(&arm),"instance":id}))
+            .is_err()
+    );
+    let live=client.send(&json!({"type":"spectrum","target":target(&arm),"instance":id,"control":{"settings":Spectrum::default()}}))?;
+    let sample = capture(&client, &live, id)?;
+    let receiver = &sample["status"]["devices"][0]["spectrum"];
+    assert_eq!(receiver["mode"], "stop");
+    let trace = &receiver["trace"];
+    level(&trace["peak"]["frequencyHz"], 1e6, 5.0)?;
+    level(&trace["peak"]["dbm"], expected, 0.05)?;
+    level(&trace["markers"][0]["dbm"], expected, 0.05)?;
+    let removed = client
+        .send(&json!({"type":"update","target":target(&sample),"instance":id,"channels":[]}))?;
+    assert!(removed["status"]["devices"][0]["spectrum"]["trace"].is_null());
+    Ok(())
+}
 
 // A single 50-ohm termination or a series 50-ohm / shunt 1 nF filter.
 fn fixture(filter: bool) -> Result<(Client, Value, Value, Value), String> {

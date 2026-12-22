@@ -84,6 +84,7 @@ export class InstrumentStream
   private generation = 0;
   private configuring = false;
   private checkRevision = false;
+  private nextSampler = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(owner: string, port: InstrumentPort, released: () => void)
@@ -463,6 +464,7 @@ export class InstrumentStream
       const meter = meters.find(({ device }) => !device.meter?.held && device.channels.length);
       let sampler = meter;
       const bench = active.filter(({ panel }) => panel.settings.bench);
+      const receivers: typeof bench = [];
       for (const subscription of bench)
       {
         const { panel, device } = subscription;
@@ -471,7 +473,7 @@ export class InstrumentStream
         if (!snapshot) { throw new Error("Missing instrument status."); }
         panel.bench = { settings: snapshot.settings, running: running(snapshot) };
         panel.publish({ state: "live", device, frames: [], measurements: [], ended: false, editableInputs: status.editableInputs });
-        if (needsAcquisition(snapshot) && device.channels.length) { sampler = subscription; }
+        if (needsAcquisition(snapshot) && device.channels.length) { receivers.push(subscription); }
       }
       const power = active.filter(({ panel }) => panel.settings.power);
       for (const { panel, device } of power)
@@ -505,6 +507,13 @@ export class InstrumentStream
           const { connected, triggered } = scopeInputs(settings, device.channels);
           return connected && (triggered || (mode === "run" && settings.trigger.auto));
         }) ?? meter;
+      }
+      // Receivers and the scope share one circuit clock. Alternate requests
+      // so a continuously running display cannot starve the other panels.
+      if (receivers.length)
+      {
+        if (sampler && sampler !== meter) { receivers.push(sampler); }
+        sampler = receivers[this.nextSampler++ % receivers.length];
       }
       if (sampler)
       {

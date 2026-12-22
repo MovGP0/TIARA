@@ -9,6 +9,7 @@ import { Multimeters } from "./instruments/Multimeters";
 import { PowerPanel } from "./instruments/PowerPanel";
 import { DigitalPanel } from "./instruments/DigitalPanel";
 import { RFPanel } from "./instruments/RFPanel";
+import { SpectrumPanel } from "./instruments/SpectrumPanel";
 import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
 import { ComponentBrowser } from "./ComponentBrowser";
 import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
@@ -140,6 +141,7 @@ export function Workbench()
   const [patternRequest, setPatternRequest] = useState<{ owner: string }>();
   const [analyzerRequest, setAnalyzerRequest] = useState<{ owner: string }>();
   const [rfRequest, setRfRequest] = useState<{ owner: string }>();
+  const [spectrumRequest, setSpectrumRequest] = useState<{ owner: string }>();
   useEffect(() =>
   {
     if (scopeRequest && scopeRequest.owner !== document.interactiveOwner) { setScopeRequest(undefined); }
@@ -150,7 +152,8 @@ export function Workbench()
     if (patternRequest && patternRequest.owner !== document.interactiveOwner) { setPatternRequest(undefined); }
     if (analyzerRequest && analyzerRequest.owner !== document.interactiveOwner) { setAnalyzerRequest(undefined); }
     if (rfRequest && rfRequest.owner !== document.interactiveOwner) { setRfRequest(undefined); }
-  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, rfRequest, document.interactiveOwner]);
+    if (spectrumRequest && spectrumRequest.owner !== document.interactiveOwner) { setSpectrumRequest(undefined); }
+  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, rfRequest, spectrumRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
@@ -1329,6 +1332,10 @@ export function Workbench()
   const progress = indexMode === "recompile" ? "Recompiling SPICE libraries…"
     : indexMode === "rebuild" ? "Rebuilding SPICE libraries…" : "Working…";
   const actions: MenuActions = {
+    mnSPAVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
+    {
+      if (document.interactiveOwner) { setTool("select"); setSpectrumRequest({ owner: document.interactiveOwner }); }
+    } },
     mnDSGVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
       if (document.interactiveOwner) { setTool("select"); setPatternRequest({ owner: document.interactiveOwner }); }
@@ -1945,6 +1952,8 @@ export function Workbench()
       focusRequest={analyzerRequest} onClose={() => { setAnalyzerRequest(undefined); schematic.current?.focus(); }} />}
     {rfRequest && rfRequest.owner === document.interactiveOwner && <RFPanel sheet={document}
       focusRequest={rfRequest} onClose={() => { setRfRequest(undefined); schematic.current?.focus(); }} />}
+    {spectrumRequest && spectrumRequest.owner === document.interactiveOwner && <SpectrumPanel sheet={document}
+      focusRequest={spectrumRequest} onClose={() => { setSpectrumRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}

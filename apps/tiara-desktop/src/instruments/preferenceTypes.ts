@@ -28,6 +28,7 @@ export interface Controls
   pattern: import("./digitalTypes").PatternSettings;
   analyzer: import("./digitalTypes").LogicSettings;
   rf: import("./rfTypes").RFSettings;
+  spectrum: import("./spectrumTypes").SpectrumSettings;
   supply: import("./powerTypes").SupplySettings;
   load: import("./powerTypes").LoadSettings;
   multimeter: MultimeterSettings;

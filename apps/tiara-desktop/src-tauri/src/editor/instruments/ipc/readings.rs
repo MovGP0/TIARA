@@ -1,4 +1,4 @@
-use super::super::{InstrumentMode, logic, power, quick::Meter};
+use super::super::{InstrumentMode, analysis, logic, power, quick::Meter};
 use super::{ChannelId, Status, Target, Workspace};
 use crate::{ImpedanceJob, ImpedanceReply};
 use serde::Serialize;
@@ -8,6 +8,7 @@ use tiara_simulation::{
 };
 
 pub enum ReadJob {
+    Analysis(Target, analysis::Job),
     Logic(Target, Box<logic::Job>),
     Power(Target, Box<power::Job>),
     Frames(Target, AcquisitionJob),
@@ -18,6 +19,7 @@ pub enum ReadJob {
 }
 
 pub enum Completed {
+    Analysis(Target, Result<analysis::Completed, String>),
     Logic(Target, logic::Completed),
     Power(Target, power::Completed),
     Frames(Target, AcquisitionReply),
@@ -141,6 +143,12 @@ impl ReadJob {
         let (editor, session) = target.resolve(workspace)?;
         let id = super::instance(session, instance)?;
         let rack = editor.rack(session)?;
+        if rack.devices.get(&id).is_some_and(|d| d.spectrum.is_some()) {
+            return Ok(Self::Analysis(
+                target,
+                editor.prepare_spectrum_window(session, id)?,
+            ));
+        }
         if matches!(rack.mode, InstrumentMode::Dc) {
             return Ok(Self::Power(target, Box::new(rack.prepare_power(id)?)));
         }
@@ -207,6 +215,7 @@ impl ReadJob {
     pub(crate) fn execute(self) -> Completed {
         match self {
             Self::Frames(target, job) => Completed::Frames(target, job.execute()),
+            Self::Analysis(target, job) => Completed::Analysis(target, job.execute()),
             Self::Logic(target, job) => Completed::Logic(target, job.execute()),
             Self::Power(target, job) => Completed::Power(target, job.execute()),
             Self::Waveform(target, job) => Completed::Waveform(target, job.execute()),
@@ -246,6 +255,11 @@ impl Completed {
             Self::Power(target, completed) => {
                 let (editor, session) = target.resolve(workspace)?;
                 completed.accept(editor, session)?;
+                Ok(Accepted::Panels(editor.instrument_report(None)))
+            }
+            Self::Analysis(target, result) => {
+                let (editor, session) = target.resolve(workspace)?;
+                result?.accept(editor, session)?;
                 Ok(Accepted::Panels(editor.instrument_report(None)))
             }
             Self::Logic(target, completed) => {

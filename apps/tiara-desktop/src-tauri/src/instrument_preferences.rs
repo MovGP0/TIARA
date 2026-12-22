@@ -16,6 +16,7 @@ use tiara_instrument_signal_analyzer::Settings as Signal;
 use tiara_instrument_spectrum_analyzer::Settings as Spectrum;
 use tiara_instrument_voltmeter::Settings as Voltmeter;
 use tiara_instrument_waveform_generator::Settings as Generator;
+use tiara_instrument_xy_recorder::Settings as Xy;
 
 const VERSION: u32 = 1;
 
@@ -29,6 +30,7 @@ pub enum Device {
     Oscilloscope,
     Generator,
     Multimeter,
+    Xy,
     Signal,
     Network,
     Spectrum,
@@ -61,6 +63,7 @@ pub enum Profile {
     Oscilloscope(Oscilloscope),
     Generator(Box<Generator>),
     Multimeter(Multimeter),
+    Xy(Xy),
     Signal(Signal),
     Network(Network),
     Spectrum(Spectrum),
@@ -81,6 +84,7 @@ impl Device {
             Self::Oscilloscope => Profile::Oscilloscope(Oscilloscope::default()),
             Self::Generator => Profile::Generator(Box::default()),
             Self::Multimeter => Profile::Multimeter(Multimeter::default()),
+            Self::Xy => Profile::Xy(Xy::default()),
             Self::Signal => Profile::Signal(Signal::default()),
             Self::Network => Profile::Network(Network::default()),
             Self::Spectrum => Profile::Spectrum(Spectrum::default()),
@@ -104,6 +108,7 @@ impl Device {
             (Self::Lcr, Profile::Lcr(settings)) => settings.validate().map_err(String::from),
             (Self::Oscilloscope, Profile::Oscilloscope(settings)) => settings.validate(),
             (Self::Generator, Profile::Generator(settings)) => settings.validate(),
+            (Self::Xy, Profile::Xy(settings)) => settings.validate(),
             (Self::Signal, Profile::Signal(settings)) => settings.validate(),
             (Self::Network, Profile::Network(settings)) => settings.validate(),
             (Self::Spectrum, Profile::Spectrum(settings)) => settings.validate(),
@@ -160,6 +165,7 @@ impl Store {
             Device::Oscilloscope => "oscilloscope",
             Device::Generator => "generator",
             Device::Multimeter => "multimeter",
+            Device::Xy => "xy",
             Device::Signal => "signal",
             Device::Network => "network",
             Device::Spectrum => "spectrum",

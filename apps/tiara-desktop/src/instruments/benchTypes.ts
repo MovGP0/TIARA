@@ -1,19 +1,29 @@
 import type { Analyzer, Pattern } from "./digitalTypes";
 import type { RFSource } from "./rfTypes";
 import type { Spectrum } from "./spectrumTypes";
+import type { XY } from "./xyTypes";
 import type { Signal } from "./signalTypes";
 import type { Network } from "./networkTypes";
 
-export interface Panels { pattern: Pattern; analyzer: Analyzer; rf: RFSource; spectrum: Spectrum; network: Network; signal: Signal }
+export interface Panels
+{
+  pattern: Pattern;
+  analyzer: Analyzer;
+  rf: RFSource;
+  spectrum: Spectrum;
+  network: Network;
+  signal: Signal;
+  xy: XY;
+}
 export type BenchDevice = keyof Panels;
 export type Snapshot = Panels[BenchDevice];
-export type BenchKey = "run" | "stop" | "single" | "reset" | "sync" | "calibrate" | "sweep" | { output: boolean };
+export type BenchKey = "run" | "stop" | "single" | "reset" | "sync" | "calibrate" | "sweep" | "clear"
+  | { output: boolean } | { pause: boolean };
 export type BenchControl = BenchKey | { settings: Snapshot["settings"] };
 
 export const addCommand = {
   pattern: "addPattern", analyzer: "addAnalyzer", rf: "addRf", spectrum: "addSpectrum",
-  signal: "addSignal",
-  network: "addNetwork",
+  network: "addNetwork", signal: "addSignal", xy: "addXy",
 } as const;
 
 export interface BenchBinding
@@ -31,5 +41,6 @@ export function running(panel: Snapshot)
 
 export function needsAcquisition(panel: Snapshot)
 {
+  if ("paused" in panel) { return !panel.paused; }
   return "mode" in panel && panel.mode !== "stop";
 }

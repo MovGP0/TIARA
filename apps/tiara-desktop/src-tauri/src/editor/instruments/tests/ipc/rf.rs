@@ -3,6 +3,58 @@ use crate::editor::definition;
 use tiara_circuit::schematic_document::{Pin, WireKind};
 use tiara_instrument_network_analyzer::Settings as Network;
 use tiara_instrument_rf_generator::Settings;
+use tiara_instrument_xy_recorder::{Axis, Settings as Xy};
+
+#[test]
+fn ipc_xy_records_reversed_terminals_pauses_and_restarts_in_time_mode() -> Result<(), String> {
+    let (client, start, input, _) = fixture(false)?;
+    let generator = rf(&client, &start, &input, Settings::default())?;
+    let on = switch(
+        &client,
+        &generator,
+        &generator["added"],
+        &json!({"output":true}),
+    )?;
+    let mut reversed = input.clone();
+    reversed["number"] = json!(2);
+    reversed["port"]["leads"]
+        .as_array_mut()
+        .ok_or("Missing XY leads")?
+        .reverse();
+    let mut settings = Xy {
+        sample_rate_hz: 16e6,
+        ..Xy::default()
+    };
+    let added=client.send(&json!({"type":"addXy","target":target(&on),"settings":settings,"channels":[input,reversed]}))?;
+    let id = &added["added"];
+    let control = |status: &Value, command: &Value| {
+        client.send(&json!({"type":"xy","target":target(status),"instance":id,"control":command}))
+    };
+    let acquire = |status: &Value| {
+        client.send(&json!({"type":"acquire","target":target(status),"instance":id}))
+    };
+    assert!(acquire(&added).is_err());
+    let resume = json!({"pause":false});
+    let live = acquire(&control(&added, &resume)?)?;
+    let peak = (2.0_f64 * 50.0 * 10.0_f64.powi(-4)).sqrt();
+    let point = &live["status"]["devices"][1]["xy"]["points"][4];
+    level(&point["x"], peak, 1e-8)?;
+    level(&point["y"], -peak, 1e-8)?;
+    let paused = control(&live, &json!({"pause":true}))?;
+    let cleared = control(&paused, &json!("clear"))?;
+    assert_eq!(cleared["status"]["devices"][1]["xy"]["points"], json!([]));
+    settings.axis = Axis::Time;
+    let time = control(&cleared, &json!({"settings":settings}))?;
+    let wired = client.send(
+        &json!({"type":"update","target":target(&time),"instance":id,"channels":[reversed]}),
+    )?;
+    assert_eq!(wired["status"]["devices"][1]["xy"]["paused"], true);
+    let timed = acquire(&control(&wired, &resume)?)?;
+    let next = &timed["status"]["devices"][1]["xy"]["points"][4];
+    level(&next["x"], 516.0 / 16e6, 1e-12)?;
+    level(&next["y"], -peak, 1e-8)?;
+    Ok(())
+}
 use tiara_instrument_signal_analyzer::Settings as Signal;
 
 #[test]

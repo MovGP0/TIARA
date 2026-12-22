@@ -47,6 +47,7 @@ pub(super) enum Mode {
 use serde::Serialize;
 
 pub(super) enum Update {
+    Xy(Box<super::xy::DeviceState>),
     Signal(Box<super::signal::DeviceState>),
     Network(Box<super::network::DeviceState>),
     Spectrum(Box<super::spectrum::DeviceState>),
@@ -56,6 +57,7 @@ impl Update {
     fn install(self, device: &mut Device) {
         match self {
             Self::Spectrum(state) => device.spectrum = Some(state),
+            Self::Xy(state) => device.xy = Some(state),
             Self::Signal(state) => device.signal = Some(state),
             Self::Network(state) => device.network = Some(state),
         }

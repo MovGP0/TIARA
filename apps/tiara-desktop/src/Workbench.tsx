@@ -9,6 +9,7 @@ import { Multimeters } from "./instruments/Multimeters";
 import { PowerPanel } from "./instruments/PowerPanel";
 import { DigitalPanel } from "./instruments/DigitalPanel";
 import { RFPanel } from "./instruments/RFPanel";
+import { XYPanel } from "./instruments/XYPanel";
 import { SignalPanel } from "./instruments/SignalPanel";
 import { NetworkPanel } from "./instruments/NetworkPanel";
 import { SpectrumPanel } from "./instruments/SpectrumPanel";
@@ -143,6 +144,7 @@ export function Workbench()
   const [patternRequest, setPatternRequest] = useState<{ owner: string }>();
   const [analyzerRequest, setAnalyzerRequest] = useState<{ owner: string }>();
   const [rfRequest, setRfRequest] = useState<{ owner: string }>();
+  const [xyRequest, setXyRequest] = useState<{ owner: string }>();
   const [signalRequest, setSignalRequest] = useState<{ owner: string }>();
   const [networkRequest, setNetworkRequest] = useState<{ owner: string }>();
   const [spectrumRequest, setSpectrumRequest] = useState<{ owner: string }>();
@@ -159,7 +161,8 @@ export function Workbench()
     if (spectrumRequest && spectrumRequest.owner !== document.interactiveOwner) { setSpectrumRequest(undefined); }
     if (networkRequest && networkRequest.owner !== document.interactiveOwner) { setNetworkRequest(undefined); }
     if (signalRequest && signalRequest.owner !== document.interactiveOwner) { setSignalRequest(undefined); }
-  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, rfRequest, spectrumRequest, networkRequest, signalRequest, document.interactiveOwner]);
+    if (xyRequest && xyRequest.owner !== document.interactiveOwner) { setXyRequest(undefined); }
+  }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, rfRequest, spectrumRequest, networkRequest, signalRequest, xyRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
@@ -1338,6 +1341,10 @@ export function Workbench()
   const progress = indexMode === "recompile" ? "Recompiling SPICE libraries…"
     : indexMode === "rebuild" ? "Rebuilding SPICE libraries…" : "Working…";
   const actions: MenuActions = {
+    mnXYRecVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
+    {
+      if (document.interactiveOwner) { setTool("select"); setXyRequest({ owner: document.interactiveOwner }); }
+    } },
     mnSAVirtual: { disabled: !available || !document.interactiveOwner || !document.parts.length, run: () =>
     {
       if (document.interactiveOwner) { setTool("select"); setSignalRequest({ owner: document.interactiveOwner }); }
@@ -1966,6 +1973,8 @@ export function Workbench()
       focusRequest={analyzerRequest} onClose={() => { setAnalyzerRequest(undefined); schematic.current?.focus(); }} />}
     {rfRequest && rfRequest.owner === document.interactiveOwner && <RFPanel sheet={document}
       focusRequest={rfRequest} onClose={() => { setRfRequest(undefined); schematic.current?.focus(); }} />}
+    {xyRequest && xyRequest.owner === document.interactiveOwner && <XYPanel sheet={document}
+      focusRequest={xyRequest} onClose={() => { setXyRequest(undefined); schematic.current?.focus(); }} />}
     {signalRequest && signalRequest.owner === document.interactiveOwner && <SignalPanel sheet={document}
       focusRequest={signalRequest} onClose={() => { setSignalRequest(undefined); schematic.current?.focus(); }} />}
     {networkRequest && networkRequest.owner === document.interactiveOwner && <NetworkPanel sheet={document}

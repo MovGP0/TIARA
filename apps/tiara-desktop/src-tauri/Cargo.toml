@@ -30,6 +30,7 @@ tiara-instrument-rf-generator.workspace = true
 tiara-instrument-spectrum-analyzer.workspace = true
 tiara-instrument-network-analyzer.workspace = true
 tiara-instrument-signal-analyzer.workspace = true
+tiara-instrument-xy-recorder.workspace = true
 tiara-instrument-waveform-generator.workspace = true
 tiara-simulation.workspace = true
 tiara-text.workspace = true

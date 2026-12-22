@@ -21,6 +21,7 @@ members = [
   "crates/tiara-instrument-spectrum-analyzer",
   "crates/tiara-instrument-network-analyzer",
   "crates/tiara-instrument-signal-analyzer",
+  "crates/tiara-instrument-xy-recorder",
   "crates/tiara-formats",
   "crates/tiara-runtime",
   "apps/tiara-desktop/src-tauri",
@@ -63,6 +64,7 @@ tiara-instrument-rf-generator = { path = "crates/tiara-instrument-rf-generator" 
 tiara-instrument-spectrum-analyzer = { path = "crates/tiara-instrument-spectrum-analyzer" }
 tiara-instrument-network-analyzer = { path = "crates/tiara-instrument-network-analyzer" }
 tiara-instrument-signal-analyzer = { path = "crates/tiara-instrument-signal-analyzer" }
+tiara-instrument-xy-recorder = { path = "crates/tiara-instrument-xy-recorder" }
 tiara-formats = { path = "crates/tiara-formats" }
 tiara-runtime = { path = "crates/tiara-runtime" }
 csv = "1.4.0"

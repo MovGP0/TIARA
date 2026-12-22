@@ -32,6 +32,8 @@ mod scope;
 mod signal;
 #[cfg(feature = "desktop")]
 mod spectrum;
+#[cfg(feature = "desktop")]
+mod xy;
 pub(super) use impedance::{MeterInfo, meter_info};
 pub(super) use quick::{QuickInfo, quick_info};
 #[cfg(feature = "desktop")]
@@ -53,6 +55,8 @@ pub struct InstrumentSession {
 
 #[derive(Debug, Clone, Default)]
 struct Device {
+    #[cfg(feature = "desktop")]
+    xy: Option<Box<xy::DeviceState>>,
     #[cfg(feature = "desktop")]
     signal: Option<Box<signal::DeviceState>>,
     #[cfg(feature = "desktop")]
@@ -80,6 +84,8 @@ struct Device {
 }
 
 enum Binding {
+    #[cfg(feature = "desktop")]
+    AddXy(tiara_instrument_xy_recorder::Settings),
     #[cfg(feature = "desktop")]
     AddSignal(tiara_instrument_signal_analyzer::Settings),
     #[cfg(feature = "desktop")]
@@ -234,6 +240,8 @@ impl Editor {
         let mut device = Device::resolve(rack, id, channels)?;
         match binding {
             #[cfg(feature = "desktop")]
+            Binding::AddXy(settings) => device.attach_xy(rack.mode, id, settings)?,
+            #[cfg(feature = "desktop")]
             Binding::AddSignal(settings) => device.attach_signal(rack.mode, id, settings)?,
             #[cfg(feature = "desktop")]
             Binding::AddNetwork(settings) => device.attach_network(rack.mode, id, settings)?,
@@ -252,6 +260,10 @@ impl Editor {
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
             Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
+                #[cfg(feature = "desktop")]
+                if let Some(previous) = &rack.devices[&id].xy {
+                    device.reconnect_xy(id, previous)?;
+                }
                 #[cfg(feature = "desktop")]
                 if let Some(previous) = &rack.devices[&id].signal {
                     device.reconnect_signal(id, previous)?;

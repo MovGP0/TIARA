@@ -339,6 +339,50 @@ impl Acquisition {
 }
 
 impl AcquisitionJob {
+    /// Settle one DC tick outside the workspace lock. Return the complete
+    /// replacement branch set after a regulation change, or `None` to accept
+    /// the current point. Only the converged frame can advance the clock.
+    #[must_use]
+    pub fn execute_regulated(
+        mut self,
+        mut feedback: impl FnMut(&super::DcSolution) -> Result<Option<Vec<DcDrive>>, String>,
+    ) -> AcquisitionReply {
+        let result = self.settle(&mut feedback).map(|frame| Arc::from([frame]));
+        AcquisitionReply {
+            owner: self.owner,
+            history: self.history,
+            result,
+        }
+    }
+
+    fn settle(
+        &mut self,
+        feedback: &mut impl FnMut(&super::DcSolution) -> Result<Option<Vec<DcDrive>>, String>,
+    ) -> Result<Frame, String> {
+        let [tick] = self.ticks.as_slice() else {
+            return Err("DC regulation needs exactly one tick".into());
+        };
+        let tick = *tick;
+        if self.snapshot.transient.is_some() || self.snapshot.logic.is_some() {
+            return Err("DC regulation requires a DC circuit".into());
+        }
+        self.clock.check_tick(tick)?;
+        for _ in 0..64 {
+            if self.owner.strong_count() == 0 {
+                return Err("Cancelled DC regulation".into());
+            }
+            if self.drives.len() + self.probes.len() > MAX_BATCH_READINGS {
+                return Err("Too many regulated instrument connections".into());
+            }
+            let point = self.snapshot.dc.solve(&self.drives)?;
+            let Some(drives) = feedback(&point)? else {
+                return self.capture(tick, Some(&point));
+            };
+            self.drives = drives;
+        }
+        Err("DC instrument regulation did not converge after 64 solves".into())
+    }
+
     #[must_use]
     pub fn execute(mut self) -> AcquisitionReply {
         let ticks = std::mem::take(&mut self.ticks);
@@ -375,12 +419,17 @@ impl AcquisitionJob {
         } else {
             None
         };
-        let point = solution
-            .as_ref()
-            .map(super::DcSolution::point)
-            .transpose()?;
+        self.capture(at_ps, solution.as_ref())
+    }
+
+    fn capture(
+        &mut self,
+        at_ps: u64,
+        solution: Option<&super::DcSolution>,
+    ) -> Result<Frame, String> {
+        let point = solution.map(super::DcSolution::point).transpose()?;
         let mut samples = Vec::with_capacity(self.drives.len() + self.probes.len());
-        if let Some(solution) = &solution {
+        if let Some(solution) = solution {
             for drive in &self.drives {
                 let value = solution
                     .terminal(drive.connection.channel())
@@ -628,6 +677,55 @@ mod tests {
                 .is_err_and(|e| e.contains("changed"))
         );
         assert_eq!(clock.last().map(Frame::at_ps), Some(1000));
+        Ok(())
+    }
+
+    #[test]
+    fn regulated_dc_retries_one_tick_and_rolls_back_on_nonconvergence() -> Result<(), String> {
+        let mut clock = Acquisition::new(
+            CircuitId(1),
+            Netlist {
+                lines: vec!["R1 in 0 2".into()],
+                ..Netlist::default()
+            },
+            None,
+        )?;
+        let lead = terminal(1, "in")?;
+        let probe = terminal(2, "in")?;
+        let supply = |element| DcDrive {
+            connection: lead.clone(),
+            element,
+        };
+        let cv = || vec![supply(DcElement::Volts(5.0))];
+        let job = clock.prepare(0, cv(), vec![probe.clone()]);
+        let closed = job.execute_regulated(|point| {
+            let output = point.terminal(lead.channel()).ok_or("Missing source")?;
+            Ok((-output.amperes > 1.0).then(|| vec![supply(DcElement::Amperes(-1.0))]))
+        });
+        assert_eq!(
+            clock.finish(closed)?.sample(probe.channel()),
+            Some(Sample::Volts(2.0))
+        );
+        let mut attempts = 0;
+        let failed = clock.prepare(1, cv(), vec![]).execute_regulated(|_| {
+            attempts += 1;
+            Ok(Some(cv()))
+        });
+        assert!(
+            clock
+                .finish(failed)
+                .is_err_and(|e| e.contains("did not converge"))
+        );
+        assert_eq!(attempts, 64);
+        assert_eq!(clock.last().map(Frame::at_ps), Some(0));
+        let pending = clock.prepare(1, cv(), vec![]);
+        clock.cancel();
+        let cancelled = pending.execute_regulated(|_| {
+            attempts += 1;
+            Ok(None)
+        });
+        assert!(clock.finish(cancelled).is_err());
+        assert_eq!(attempts, 64);
         Ok(())
     }
 

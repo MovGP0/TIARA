@@ -530,6 +530,13 @@ fn solve_with_nodesets(
     nodesets: &[VoltagePreset],
     measure_inductors: bool,
 ) -> Result<Table, Error> {
+    // The startup solver also needs regularized inductor branch currents.
+    // Keep that path and the nonlinear nodeset search intact.
+    if !measure_inductors && nodesets.is_empty() {
+        if let Some(result) = crate::linear::bias(parts) {
+            return result;
+        }
+    }
     let clamped = nodeset_operating_point(parts, nodesets, measure_inductors)?;
     solve_from(parts, measure_inductors, clamped.as_ref())
 }
@@ -893,7 +900,7 @@ fn stamp_vccs(
     }
 }
 
-const DC_INDUCTOR_CONDUCTANCE: f64 = 1e9;
+pub(crate) const DC_INDUCTOR_CONDUCTANCE: f64 = 1e9;
 
 /// Builds the linear circuit equations and solves for voltages and branch currents.
 fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
@@ -1039,6 +1046,9 @@ pub fn dc_sweep(
     to: f64,
     step: f64,
 ) -> Result<Table, Error> {
+    if let Some(missing) = netlist.wanting.first() {
+        return Err(Error::Beyond(missing.clone()));
+    }
     if source.eq_ignore_ascii_case(crate::temperature::SWEPT) {
         return Err(Error::Beyond(source.to_owned()));
     }

@@ -5,7 +5,8 @@ use std::f64::consts::TAU;
 
 pub mod transient;
 
-const MIN_RESISTANCE: f64 = 1e-12;
+/// Lower bound applied by the resistive device model, in ohms.
+pub const MIN_RESISTANCE: f64 = 1e-12;
 
 struct Drive<'a> {
     s: C,

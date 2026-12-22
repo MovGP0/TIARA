@@ -33,6 +33,7 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+spicesharp = { path = "crates/spicesharp" }
 tiara-text = { path = "crates/tiara-text" }
 tiara-circuit = { path = "crates/tiara-circuit" }
 tiara-instrument-impedance-meter = { path = "crates/tiara-instrument-impedance-meter" }

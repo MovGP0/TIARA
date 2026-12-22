@@ -22,6 +22,7 @@ use std::fmt;
 pub use sweep::Sweep;
 
 mod analysis;
+pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{Integration, Transient};
 mod matrix;
 mod sweep;

@@ -8,6 +8,7 @@ repository.workspace = true
 description = "Circuit analyses, solver backends, result tables and SPICE export"
 
 [dependencies]
+spicesharp.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tiara-circuit.workspace = true

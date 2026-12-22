@@ -1210,6 +1210,16 @@ fn gear_uses_actual_corner_intervals_and_recovers_after_a_short_step() {
 }
 
 #[test]
+fn dc_sweep_refuses_to_solve_a_partial_export() {
+    let mut deck = a_netlist(&["V1 in 0 1", "R1 in 0 1k"]);
+    deck.wanting.push("missing model X1".into());
+    assert_eq!(
+        super::dc_sweep(&deck, "V1", 0.0, 5.0, 1.0),
+        Err(super::Error::Beyond("missing model X1".into()))
+    );
+}
+
+#[test]
 fn trapezoidal_rc_and_rl_match_at_waveform_corners_and_report_times() {
     let circuit = a_netlist(&[
         "V1 in 0 DC 0 PWL(0 0 200u 0 300u 10 400u 0)",

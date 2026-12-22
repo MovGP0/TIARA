@@ -157,6 +157,7 @@ impl DcCircuit {
         options: TransientOptions,
         history: &mut Option<Arc<TransientState>>,
         seconds: f64,
+        sampled: Option<usize>,
         cancelled: impl Fn() -> bool,
     ) -> Result<DcSolution, String> {
         let parts = self.parts(drives)?;
@@ -175,7 +176,7 @@ impl DcCircuit {
         };
         if seconds > 0.0 {
             state
-                .advance_to(&self.netlist, seconds, parts, false, cancelled)
+                .advance_to(&self.netlist, seconds, parts, sampled, cancelled)
                 .map_err(|why| why.to_string())?;
         }
         let sample = state.sample();

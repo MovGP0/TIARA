@@ -1240,17 +1240,17 @@ fn sampled_drives_interpolate_hidden_steps_but_dc_edits_restart() {
     // With dt = RC = 1, the first implicit step halves the injected current,
     // then trapezoidal gives (previous voltage + old and new currents) / 3.
     let first = live
-        .advance_to(&deck, 2.0, drive(2.0), true, || false)
+        .advance_to(&deck, 2.0, drive(2.0), Some(0), || false)
         .unwrap();
     let expected = (0.5 + 1.0 + 2.0) / 3.0;
     assert!((voltage(first, "out") - expected).abs() < 1e-12);
     let next = live
-        .advance_to(&deck, 3.0, drive(3.0), true, || false)
+        .advance_to(&deck, 3.0, drive(3.0), Some(0), || false)
         .unwrap();
     let expected = (expected + 2.0 + 3.0) / 3.0;
     assert!((voltage(next, "out") - expected).abs() < 1e-12);
     let edited = live
-        .advance_to(&deck, 4.0, drive(0.0), false, || false)
+        .advance_to(&deck, 4.0, drive(0.0), None, || false)
         .unwrap();
     assert!((voltage(edited, "out") - expected / 2.0).abs() < 1e-12);
 }

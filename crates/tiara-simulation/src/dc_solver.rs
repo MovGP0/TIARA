@@ -1787,7 +1787,7 @@ impl TransientState {
         netlist: &crate::spice_netlist::Netlist,
         step: f64,
     ) -> Result<&Table, Error> {
-        self.advance_to(netlist, self.time + step, Vec::new(), false, || false)
+        self.advance_to(netlist, self.time + step, Vec::new(), None, || false)
     }
 
     pub(crate) fn advance_to(
@@ -1795,7 +1795,7 @@ impl TransientState {
         netlist: &crate::spice_netlist::Netlist,
         next: f64,
         instruments: Vec<Part>,
-        sampled: bool,
+        sampled: Option<usize>,
         cancelled: impl Fn() -> bool,
     ) -> Result<&Table, Error> {
         if transient_topology(netlist) != self.topology {
@@ -1813,7 +1813,10 @@ impl TransientState {
         let mut history = self.history.clone();
         if let Some(previous) = &self.history_circuit {
             if *previous != circuit
-                && !(sampled && circuit.interpolate_drives(previous, first, self.time, next))
+                && !sampled.is_some_and(|offset| {
+                    offset <= circuit.parts.len() - first
+                        && circuit.interpolate_drives(previous, first + offset, self.time, next)
+                })
             {
                 // Keep capacitor voltages and inductor currents across the edit.
                 // Rebuild their companion history from the new component values.

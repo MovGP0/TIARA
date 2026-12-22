@@ -11,6 +11,7 @@ use tiara_circuit::schematic_file::TransientIntegration;
 /// Limit both the number of frames and the total readings sent in one update.
 pub const MAX_BATCH_FRAMES: usize = 1024;
 pub const MAX_BATCH_READINGS: usize = 65_536;
+const MAX_SOURCE_STEPS: u64 = 65_536;
 
 /// Analog integration between instrument ticks, independent of display rate.
 #[derive(Debug, Clone, Copy)]
@@ -63,6 +64,42 @@ pub struct AcquisitionJob {
     ticks: Vec<u64>,
     drives: Vec<DcDrive>,
     probes: Vec<Connection>,
+    sampled: Option<Sampled>,
+}
+
+struct Sampled {
+    step_ps: u64,
+    first: usize,
+    evaluate: Box<dyn Fn(u64) -> Result<Vec<DcDrive>, String> + Send>,
+}
+
+impl std::fmt::Debug for Sampled {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Sampled")
+            .field("step_ps", &self.step_ps)
+            .field("first", &self.first)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Sampled {
+    fn update(&self, drives: &mut [DcDrive], tick: u64) -> Result<(), String> {
+        let outputs = (self.evaluate)(tick)?;
+        let prior = &mut drives[self.first..];
+        if prior.len() != outputs.len()
+            || prior.iter().zip(&outputs).any(|(old, new)| {
+                old.connection != new.connection
+                    || std::mem::discriminant(&old.element) != std::mem::discriminant(&new.element)
+            })
+        {
+            return Err("Sampled drive connections changed during acquisition".into());
+        }
+        for (drive, new) in prior.iter_mut().zip(outputs) {
+            drive.element = new.element;
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug)]
@@ -174,6 +211,60 @@ impl Acquisition {
         Ok(self.job(ticks.to_vec(), drives, probes))
     }
 
+    /// Combine held branches with time-dependent instrument outputs. The
+    /// callback sees absolute picoseconds at the start and at every substep.
+    /// Only requested ticks are published. Connections and element kinds
+    /// must remain stable for the whole batch.
+    ///
+    /// # Errors
+    /// Rejects invalid batches, non-transient clocks, invalid source settings
+    /// and requests exceeding the bounded integration budget.
+    pub fn prepare_sampled_batch(
+        &mut self,
+        ticks: &[u64],
+        mut drives: Vec<DcDrive>,
+        probes: Vec<Connection>,
+        max_step_ps: u64,
+        evaluate: impl Fn(u64) -> Result<Vec<DcDrive>, String> + Send + 'static,
+    ) -> Result<AcquisitionJob, String> {
+        let options = self
+            .snapshot
+            .transient
+            .ok_or("Sampled drives require a transient clock")?;
+        // A validated positive step may be longer than the entire clock.
+        let step_ps = options.max_step_seconds.map_or(max_step_ps, |limit| {
+            max_step_ps.min(super::picoseconds(limit).unwrap_or(super::LAST_TICK))
+        });
+        if step_ps == 0 {
+            return Err("Sampled drive step is below clock resolution".into());
+        }
+        let start = self.last().map_or(0, Frame::at_ps);
+        let mut previous = start;
+        let mut steps = 0_u64;
+        for &tick in ticks {
+            steps = steps.saturating_add(tick.saturating_sub(previous).div_ceil(step_ps));
+            if steps > MAX_SOURCE_STEPS {
+                return Err(
+                    "Too many waveform steps. Reduce time per division or generator frequency."
+                        .into(),
+                );
+            }
+            previous = tick;
+        }
+        let first = drives.len();
+        drives.extend(evaluate(start)?);
+        if drives.len() == first {
+            return Err("No active sampled drives".into());
+        }
+        let mut job = self.prepare_batch(ticks, drives, probes)?;
+        job.sampled = Some(Sampled {
+            step_ps,
+            first,
+            evaluate: Box::new(evaluate),
+        });
+        Ok(job)
+    }
+
     fn clock(&self) -> Clock {
         Clock {
             circuit: self.circuit,
@@ -197,6 +288,7 @@ impl Acquisition {
             ticks,
             drives,
             probes,
+            sampled: None,
         }
     }
 
@@ -272,16 +364,7 @@ impl AcquisitionJob {
         }
         self.clock.check_tick(at_ps)?;
         let solution = if let Some(options) = self.snapshot.transient {
-            // check_tick restricts the integer to the exact binary64 range.
-            #[allow(clippy::cast_precision_loss)]
-            let seconds = at_ps as f64 / 1e12;
-            Some(self.snapshot.dc.sample_at(
-                &self.drives,
-                options,
-                &mut self.history,
-                seconds,
-                || self.owner.strong_count() == 0,
-            )?)
+            Some(self.transient_sample(options, at_ps)?)
         } else if !self.drives.is_empty()
             || self
                 .probes
@@ -317,12 +400,236 @@ impl AcquisitionJob {
         }
         self.clock.capture(at_ps, samples)
     }
+
+    fn transient_sample(
+        &mut self,
+        options: TransientOptions,
+        at_ps: u64,
+    ) -> Result<super::DcSolution, String> {
+        let mut previous = self.clock.last_ps.unwrap_or(0);
+        loop {
+            if self.owner.strong_count() == 0 {
+                return Err("Cancelled instrument acquisition".into());
+            }
+            let tick = if let Some(sampled) = &self.sampled {
+                if self.history.is_none() {
+                    // Initialize stored energy from the actual output at t=0,
+                    // even when the first requested sample is later.
+                    0
+                } else {
+                    let tick = at_ps.min(previous.saturating_add(sampled.step_ps));
+                    sampled.update(&mut self.drives, tick)?;
+                    tick
+                }
+            } else {
+                at_ps
+            };
+            // The simulation clock only permits exactly representable integers.
+            #[allow(clippy::cast_precision_loss)]
+            let seconds = tick as f64 / 1e12;
+            let solution = self.snapshot.dc.sample_at(
+                &self.drives,
+                options,
+                &mut self.history,
+                seconds,
+                self.sampled.as_ref().map(|state| state.first),
+                || self.owner.strong_count() == 0,
+            )?;
+            if tick == at_ps {
+                return Ok(solution);
+            }
+            previous = tick;
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::instrument::{ChannelId, InstrumentId};
+    use crate::instrument::{ChannelId, DcElement, InstrumentId};
+
+    fn terminal(channel: u16, node: &str) -> Result<Connection, String> {
+        let circuit = CircuitId(1);
+        circuit.connect(
+            ChannelId {
+                instrument: InstrumentId {
+                    circuit,
+                    instance: 1,
+                },
+                channel,
+            },
+            Port::Terminals([Some(node.into()), Some("0".into())]),
+        )
+    }
+
+    #[test]
+    fn sampled_drive_substeps_follow_rc_ramp_and_rollback_on_error() -> Result<(), String> {
+        use tiara_circuit::schematic_file::TransientIntegrationMethod;
+        let mut clock = Acquisition::transient(
+            CircuitId(1),
+            Netlist {
+                lines: vec!["R1 in out 1k".into(), "C1 out 0 1u".into()],
+                ..Netlist::default()
+            },
+            None,
+            TransientOptions {
+                initial_state: TransientInitialState::OperatingPoint,
+                integration: Some(TransientIntegration {
+                    method: TransientIntegrationMethod::Trapezoidal,
+                    order: 2,
+                }),
+                max_step_seconds: None,
+            },
+        )?;
+        let probe = terminal(2, "out")?;
+        let probes = vec![probe.clone()];
+        let ramp = |tick: u64| {
+            let t = f64::from(u32::try_from(tick).map_err(|why| why.to_string())?) * 1e-9;
+            Ok(vec![DcDrive {
+                connection: terminal(1, "in")?,
+                element: DcElement::Volts(1.0 + t),
+            }])
+        };
+        let current = clock.prepare_sampled_batch(
+            &[1_000_000_000],
+            vec![],
+            probes.clone(),
+            1_000_000,
+            ramp,
+        )?;
+        assert!(
+            clock
+                .prepare_sampled_batch(&[1_000_000_000], vec![], probes.clone(), 1, ramp)
+                .is_err()
+        );
+        let check = |frame: &Frame, time: f64| {
+            let Some(Sample::Volts(output)) = frame.sample(probe.channel()) else {
+                return Err("Missing capacitor sample".to_owned());
+            };
+            // u(t) = 1+t in units of RC. Therefore v(t) = t + exp(-t).
+            assert!((output - time - (-time).exp()).abs() < 2e-6);
+            Ok(())
+        };
+        check(clock.finish(current.execute())?, 1.0)?;
+        let failing = clock.prepare_sampled_batch(
+            &[2_000_000_000],
+            vec![],
+            probes.clone(),
+            1_000_000,
+            move |tick| {
+                if tick > 1_500_000_000 {
+                    return Err("Drive disconnected".into());
+                }
+                ramp(tick)
+            },
+        )?;
+        assert!(clock.finish(failing.execute()).is_err());
+        assert_eq!(clock.last().map(Frame::at_ps), Some(1_000_000_000));
+        let next =
+            clock.prepare_sampled_batch(&[2_000_000_000], vec![], probes, 1_000_000, ramp)?;
+        check(clock.finish(next.execute())?, 2.0)
+    }
+
+    #[test]
+    fn sampled_drive_does_not_turn_a_held_voltage_edit_into_a_ramp() -> Result<(), String> {
+        use tiara_circuit::schematic_file::TransientIntegrationMethod;
+        let mut clock = Acquisition::transient(
+            CircuitId(1),
+            Netlist {
+                lines: vec![
+                    "R1 in out 1k".into(),
+                    "C1 out 0 1u".into(),
+                    "R2 aux 0 1k".into(),
+                ],
+                ..Netlist::default()
+            },
+            None,
+            TransientOptions {
+                initial_state: TransientInitialState::OperatingPoint,
+                integration: Some(TransientIntegration {
+                    method: TransientIntegrationMethod::Trapezoidal,
+                    order: 2,
+                }),
+                max_step_seconds: None,
+            },
+        )?;
+        let probe = terminal(3, "out")?;
+        for (tick, level) in [(0, 0.0), (1_000_000_000, 5.0)] {
+            let held = DcDrive {
+                connection: terminal(1, "in")?,
+                element: DcElement::Volts(level),
+            };
+            let reply = clock
+                .prepare_sampled_batch(&[tick], vec![held], vec![probe.clone()], 1_000_000, |t| {
+                    Ok(vec![DcDrive {
+                        connection: terminal(2, "aux")?,
+                        element: DcElement::Amperes(if t == 0 { 0.0 } else { 0.001 }),
+                    }])
+                })?
+                .execute();
+            let frame = clock.finish(reply)?;
+            let Some(Sample::Volts(volts)) = frame.sample(probe.channel()) else {
+                return Err("Missing capacitor sample".into());
+            };
+            assert!(level.mul_add((-1.0_f64).exp_m1(), volts).abs() < 1e-5);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn sampled_and_held_drives_share_clock_and_refuse_changed_ports() -> Result<(), String> {
+        let mut clock = Acquisition::transient(
+            CircuitId(1),
+            Netlist {
+                lines: vec!["R1 in 0 100".into()],
+                ..Netlist::default()
+            },
+            None,
+            TransientOptions {
+                initial_state: TransientInitialState::OperatingPoint,
+                integration: None,
+                max_step_seconds: None,
+            },
+        )?;
+        let source = |tick| {
+            Ok(vec![DcDrive {
+                connection: terminal(1, "in")?,
+                element: DcElement::Amperes(if tick == 0 { -0.03 } else { -0.06 }),
+            }])
+        };
+        let shunt = DcDrive {
+            connection: terminal(2, "in")?,
+            element: DcElement::Ohms(50.0),
+        };
+        let probe = terminal(3, "in")?;
+        let job = clock.prepare_sampled_batch(
+            &[0, 1000],
+            vec![shunt],
+            vec![probe.clone()],
+            1000,
+            source,
+        )?;
+        for (frame, expected) in clock.finish_batch(job.execute())?.iter().zip([1.0, 2.0]) {
+            let Some(Sample::Volts(volts)) = frame.sample(probe.channel()) else {
+                return Err("Missing loaded voltage".into());
+            };
+            assert!((volts - expected).abs() < 1e-10);
+        }
+        let bad = clock.prepare_sampled_batch(&[2000], vec![], vec![], 1000, move |tick| {
+            let mut drives = source(tick)?;
+            if tick > 1000 {
+                drives[0].connection = terminal(4, "in")?;
+            }
+            Ok(drives)
+        })?;
+        assert!(
+            clock
+                .finish(bad.execute())
+                .is_err_and(|e| e.contains("changed"))
+        );
+        assert_eq!(clock.last().map(Frame::at_ps), Some(1000));
+        Ok(())
+    }
 
     #[test]
     fn cancellation_between_frames_stops_the_worker_before_the_next_solve() -> Result<(), String> {

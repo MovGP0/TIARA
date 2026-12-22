@@ -38,6 +38,16 @@ pub enum Action {
         channels: Vec<Channel>,
         settings: tiara_instrument_oscilloscope::Settings,
     },
+    AddGenerator {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_waveform_generator::Settings,
+    },
+    Generator {
+        target: Target,
+        instance: String,
+        control: super::generator::Control,
+    },
     Scope {
         target: Target,
         instance: String,
@@ -88,6 +98,19 @@ pub struct Target {
 }
 
 impl Target {
+    fn bind(
+        &self,
+        workspace: &mut Workspace,
+        channels: Vec<Channel>,
+        binding: super::Binding,
+    ) -> Result<Reply, String> {
+        let (editor, session) = self.resolve(workspace)?;
+        let channels: Vec<_> = channels.into_iter().map(InstrumentChannel::from).collect();
+        let added = !matches!(binding, super::Binding::Update(_));
+        let id = editor.bind_device(session, &channels, binding)?;
+        Ok(editor.instrument_report(added.then_some(id)))
+    }
+
     fn session(&self) -> Result<InstrumentSession, String> {
         let (circuit, serial) = self
             .session
@@ -233,6 +256,8 @@ struct DeviceStatus {
     channels: Vec<Capability>,
     #[serde(skip_serializing_if = "Option::is_none")]
     scope: Option<Box<Panel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    generator: Option<Box<super::generator::Panel>>,
 }
 
 #[derive(Serialize)]
@@ -327,6 +352,11 @@ impl Rack {
                     instance: id.instance.to_string(),
                     channels,
                     scope: device.scope.as_deref().map(Panel::from).map(Box::new),
+                    generator: device
+                        .generator
+                        .as_deref()
+                        .map(super::generator::Panel::from)
+                        .map(Box::new),
                 }
             })
             .collect()
@@ -408,20 +438,30 @@ impl Action {
                 (editor, None)
             }
             Self::Add { target, channels } => {
-                let (editor, session) = target.resolve(workspace)?;
-                let channels: Vec<_> = channels.into_iter().map(InstrumentChannel::from).collect();
-                let id = editor.add_instrument(session, &channels)?;
-                (editor, Some(id))
+                return target.bind(workspace, channels, super::Binding::Add);
             }
             Self::AddScope {
                 target,
                 channels,
                 settings,
             } => {
+                return target.bind(workspace, channels, super::Binding::AddScope(settings));
+            }
+            Self::AddGenerator {
+                target,
+                channels,
+                settings,
+            } => {
+                return target.bind(workspace, channels, super::Binding::AddGenerator(settings));
+            }
+            Self::Generator {
+                target,
+                instance: id,
+                control,
+            } => {
                 let (editor, session) = target.resolve(workspace)?;
-                let channels: Vec<_> = channels.into_iter().map(InstrumentChannel::from).collect();
-                let id = editor.add_scope(session, &channels, settings)?;
-                (editor, Some(id))
+                editor.control_generator(session, instance(session, &id)?, control)?;
+                (editor, None)
             }
             Self::Scope {
                 target,
@@ -437,10 +477,8 @@ impl Action {
                 instance: id,
                 channels,
             } => {
-                let (editor, session) = target.resolve(workspace)?;
-                let channels: Vec<_> = channels.into_iter().map(InstrumentChannel::from).collect();
-                editor.update_instrument(session, instance(session, &id)?, &channels)?;
-                (editor, None)
+                let id = instance(target.session()?, &id)?;
+                return target.bind(workspace, channels, super::Binding::Update(id));
             }
             Self::Lcr {
                 target,

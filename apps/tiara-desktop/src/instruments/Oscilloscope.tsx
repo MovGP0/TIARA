@@ -9,35 +9,10 @@ import { ScopeDisplay, colors } from "./ScopeDisplay";
 import { ScopeControls } from "./ScopeControls";
 import type { ScopeControl, ScopeSettings } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
-import type { Channel, Terminal } from "./types";
+import { connections, InstrumentLeads, voltageChannels, type Leads } from "./InstrumentLeads";
 import "./scope.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"oscilloscope">>, { settings: ScopeSettings }>;
-type Probe = { positive: string; reference: string };
-type Node = { label: string; terminal: Terminal };
-
-function connections(sheet: Snapshot)
-{
-  const nodes = new Map<string, Node>();
-  nodes.set("ground", { label: "Ground", terminal: { type: "ground" } });
-  for (const part of sheet.parts)
-  {
-    if (part.hidden) { continue; }
-    for (const { name } of part.pins)
-    {
-      nodes.set("pin/" + part.id + "/" + name, { label: (part.label || part.kind + " #" + part.id) + " · " + name,
-        terminal: { type: "pin", value: { part: part.id, name } } });
-    }
-  }
-  for (const wire of sheet.wires)
-  {
-    if (wire.kind !== "Wire") { continue; }
-    const label = sheet.netNames?.find(net => net.wire === wire.id)?.name;
-    nodes.set("wire/" + wire.id, { label: (label ? label + " · " : "") + "Wire " + wire.id,
-      terminal: { type: "wire", value: wire.id } });
-  }
-  return nodes;
-}
 
 export function Oscilloscope({ sheet, focusRequest, onClose }: {
   sheet: Snapshot; focusRequest: object; onClose: () => void;
@@ -60,7 +35,7 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
   const nodes = useMemo(() => connections(sheet), [sheet]);
   const [initial] = useState(prefs.settings);
   const [selected, select] = useState(0);
-  const [probes, connect] = useState<Probe[]>(() => colors.map((_, i) => ({
+  const [probes, connect] = useState<Leads[]>(() => colors.map((_, i) => ({
     positive: i === 0 && sheet.selected.length === 1 && nodes.has("wire/" + sheet.selected[0]) ? "wire/" + sheet.selected[0] : "",
     reference: "ground",
   })));
@@ -68,13 +43,7 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
   const [draft, setDraft] = useState<ScopeSettings>();
   const pending = useRef(0);
   const [retry, refresh] = useState(0);
-  const channels: Channel[] = [];
-  probes.forEach(({ positive, reference }, index) =>
-  {
-    const a = nodes.get(positive)?.terminal;
-    const b = nodes.get(reference)?.terminal;
-    if (a && b) { channels.push({ number: index + 1, port: { type: "voltage", leads: [a, b] } }); }
-  });
+  const channels = voltageChannels(nodes, probes);
   const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.notes]), [sheet, retry]);
   const { view, scope } = useControlledInstrument({
     channels, mode: { type: "waveform" }, scope: { initial, circuit }, frames: 1, stepPs: 1,
@@ -96,21 +65,6 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
     }
     catch (why) { report(why instanceof Error ? why.message : String(why)); }
     finally { if (typeof command === "object" && --pending.current === 0) { setDraft(undefined); } }
-  }
-  function lead(field: keyof Probe, label: string)
-  {
-    const id = probes[selected][field];
-    return <label>{label}<select aria-label={"CH" + (selected + 1) + " " + label.toLowerCase()}
-      value={id} onChange={event =>
-      {
-        const value = event.target.value;
-        report("");
-        connect(probes.map((probe, i) => i === selected ? { ...probe, [field]: value } : probe));
-      }}>
-      <option value="">Disconnected</option>
-      {id && !nodes.has(id) && <option value={id} disabled>Missing terminal</option>}
-      {[...nodes].map(([value, node]) => <option key={value} value={value}>{node.label}</option>)}
-    </select></label>;
   }
   return <>
     <div className="scope-actions">
@@ -145,7 +99,10 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
         </div>
       </div>
       <div className="scope-controls">
-        <div className="scope-pair">{lead("positive", "Probe")}{lead("reference", "Reference")}</div>
+        <div className="scope-pair">
+          <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Probe"
+            change={next => { report(""); connect(next); }} />
+        </div>
         <ScopeControls settings={settings} selected={selected} disabled={!panel} change={settings => send({ settings })} />
       </div>
     </div>

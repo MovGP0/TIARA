@@ -23,28 +23,34 @@ impl Device {
         }
     }
 
-    fn scope_connections(&self, id: InstrumentId) -> Result<[Connection; 4], String> {
+    pub(super) fn voltage_connections<const N: usize>(
+        &self,
+        id: InstrumentId,
+    ) -> Result<[Connection; N], String> {
+        let last = u16::try_from(N).map_err(|why| why.to_string())?;
         if !self.drives.is_empty()
             || self.probes.iter().any(|probe| {
-                !(1..=4).contains(&probe.channel().channel)
+                !(1..=last).contains(&probe.channel().channel)
                     || !matches!(probe.port(), Port::Terminals(_))
             })
         {
-            return Err("Use voltage probes on oscilloscope channels 1 through 4".into());
+            return Err(format!("Use voltage leads on channels 1 through {N}"));
         }
-        let [a, b, c, d] = [1, 2, 3, 4].map(|channel| {
-            if let Some(probe) = self.probes.iter().find(|p| p.channel().channel == channel) {
-                return Ok(probe.clone());
-            }
-            id.circuit.connect(
-                ChannelId {
-                    instrument: id,
-                    channel,
-                },
-                Port::Terminals([None, None]),
-            )
-        });
-        Ok([a?, b?, c?, d?])
+        let ports = (1..=last)
+            .map(|channel| {
+                if let Some(probe) = self.probes.iter().find(|p| p.channel().channel == channel) {
+                    return Ok(probe.clone());
+                }
+                id.circuit.connect(
+                    ChannelId {
+                        instrument: id,
+                        channel,
+                    },
+                    Port::Terminals([None, None]),
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        ports.try_into().map_err(|_| "Invalid channel count".into())
     }
 
     pub(super) fn attach_scope(
@@ -56,7 +62,7 @@ impl Device {
         if !matches!(mode, InstrumentMode::Waveform) {
             return Err("The oscilloscope requires a waveform instrument session".into());
         }
-        let mut scope = Scope::new(self.scope_connections(id)?)?;
+        let mut scope = Scope::new(self.voltage_connections(id)?)?;
         scope.configure(settings)?;
         scope.stop();
         self.scope = Some(Box::new(scope));
@@ -69,13 +75,25 @@ impl Device {
         previous: &Scope,
     ) -> Result<(), String> {
         let mut scope = previous.clone();
-        scope.reconnect(self.scope_connections(id)?)?;
+        scope.reconnect(self.voltage_connections(id)?)?;
         self.scope = Some(Box::new(scope));
         Ok(())
     }
 }
 
 impl Rack {
+    pub(super) fn restart_live_scopes(&mut self) {
+        for scope in self
+            .devices
+            .values_mut()
+            .filter_map(|d| d.scope.as_deref_mut())
+        {
+            if scope.mode() != Mode::Stop {
+                scope.reset();
+            }
+        }
+    }
+
     pub(super) fn update_scopes(&mut self, frames: &[Frame]) -> Result<(), String> {
         for scope in self
             .devices

@@ -3,8 +3,10 @@ import type { Action, Channel, Device, Frame, InstrumentPort, Mode, Settings, St
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
+import type { Generator, GeneratorControl } from "./generatorTypes";
 
 type KeyAction =
+  | { generator: GeneratorControl; resolve: (value: Generator) => void }
   | { scope: ScopeControl; resolve: (value: Scope) => void }
   | { control: LcrControl; resolve: (value: LcrPanel) => void }
   | { hold: boolean; resolve: () => void };
@@ -15,8 +17,19 @@ function signature(channels: Channel[], settings: Settings)
   return JSON.stringify([channels, settings.stepPs, settings.frames]);
 }
 
-type Panel = { rejected?: boolean; settings: Settings; publish: (view: View) => void; scope?: Pick<Scope, "settings" | "mode"> };
+type Panel = {
+  rejected?: boolean;
+  settings: Settings;
+  publish: (view: View) => void;
+  scope?: Pick<Scope, "settings" | "mode">;
+  generator?: Pick<Generator, "settings" | "enabled">;
+};
 type Bound = { instance: string; channels: string };
+
+function connectedPanel(settings: Settings)
+{
+  return !settings.paused && !!(settings.channels.length || settings.scope || settings.generator);
+}
 
 function sameMode(a: Mode | null, b: Mode): boolean
 {
@@ -77,9 +90,13 @@ export class InstrumentStream
   set(key: symbol, settings: Settings, publish: Panel["publish"])
   {
     const previous = this.panels.get(key);
-    if (settings.scope && previous && settings.scope.circuit !== previous.settings.scope?.circuit) { this.checkRevision = true; }
-    this.panels.set(key, { settings, publish, scope: previous?.scope });
-    publish({ state: settings.paused ? "paused" : settings.channels.length || settings.scope ? "connecting" : "disconnected" });
+    const waveform = settings.scope ?? settings.generator;
+    if (waveform && previous && waveform.circuit !== (previous.settings.scope ?? previous.settings.generator)?.circuit)
+    {
+      this.checkRevision = true;
+    }
+    this.panels.set(key, { settings, publish, scope: previous?.scope, generator: previous?.generator });
+    publish({ state: settings.paused ? "paused" : connectedPanel(settings) ? "connecting" : "disconnected" });
     this.changed();
   }
 
@@ -103,6 +120,11 @@ export class InstrumentStream
     return new Promise((resolve, reject) => this.enqueue(key, 0, { scope, resolve }, reject));
   }
 
+  generator(key: symbol, generator: GeneratorControl): Promise<Generator>
+  {
+    return new Promise((resolve, reject) => this.enqueue(key, 0, { generator, resolve }, reject));
+  }
+
   private enqueue(key: symbol, channel: number, action: KeyAction, reject: KeyPress["reject"])
   {
     const panel = this.panels.get(key);
@@ -119,6 +141,15 @@ export class InstrumentStream
     {
       if (!this.status || !bound || panel !== this.panels.get(key)) { throw new Error("Meter disconnected."); }
       const { instance } = bound;
+      if ("generator" in press)
+      {
+        const { status } = await this.command({ type: "generator", target: target(this.status), instance, control: press.generator });
+        const snapshot = status.devices.find(item => item.instance === instance)?.generator;
+        if (!snapshot || panel !== this.panels.get(key)) { throw new Error("Generator binding changed."); }
+        panel.generator = { settings: snapshot.settings, enabled: snapshot.enabled };
+        press.resolve(snapshot);
+        return;
+      }
       if ("scope" in press)
       {
         const { status } = await this.command({ type: "scope", target: target(this.status), instance, control: press.scope });
@@ -197,12 +228,27 @@ export class InstrumentStream
     if (next === prior?.channels) { return; }
     const result = await this.command(prior
       ? { type: "update", target: target(status), instance: prior.instance, channels }
+      : settings.generator
+      ? { type: "addGenerator", target: target(status), channels, settings: panel.generator?.settings ?? settings.generator.initial }
       : settings.scope
       ? { type: "addScope", target: target(status), channels, settings: panel.scope?.settings ?? settings.scope.initial }
       : { type: "add", target: target(status), channels });
     const instance = prior?.instance ?? result.added;
     if (!instance) { throw new Error("Missing instrument identity."); }
     this.bound.set(key, { instance, channels: next });
+    // Rebuild an existing live circuit after editing its values. A newly
+    // opened panel has no live output state to restore.
+    if (!prior && panel.generator)
+    {
+      let updated = result.status;
+      for (const channel of [1, 2] as const)
+      {
+        if (!panel.generator.enabled[channel - 1] || !channels.some(c => c.number === channel)) { continue; }
+        updated = (await this.command({ type: "generator", instance, target: target(updated),
+          control: { output: { channel, enabled: true } } })).status;
+        if (updated.session !== status.session) { throw new Error("Generator session changed."); }
+      }
+    }
     // Continue a running sweep across circuit edits. Never rearm a single shot.
     if (!prior && panel.scope?.mode === "run")
     {
@@ -321,7 +367,7 @@ export class InstrumentStream
     {
       const instance = this.bound.get(key)?.instance;
       const device = status.devices.find(item => item.instance === instance);
-      if (!panel.rejected && device && (device.channels.length || panel.settings.scope)) { active.push({ panel, device }); }
+      if (!panel.rejected && device && connectedPanel(panel.settings)) { active.push({ panel, device }); }
     }
     return active;
   }
@@ -335,9 +381,16 @@ export class InstrumentStream
     try
     {
       const request = target(status);
-      const scopes = active.filter(({ panel }) => panel.settings.scope);
-      if (scopes.length)
+      if (status.mode?.type === "waveform")
       {
+        for (const { panel, device } of active)
+        {
+          if (!panel.settings.generator) { continue; }
+          if (!device.generator) { throw new Error("Missing generator status."); }
+          panel.generator = { settings: device.generator.settings, enabled: device.generator.enabled };
+          panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
+        }
+        const scopes = active.filter(({ panel }) => panel.settings.scope);
         for (const { panel, device } of scopes)
         {
           if (!device.scope) { throw new Error("Missing oscilloscope status."); }
@@ -420,7 +473,7 @@ export class InstrumentStream
         this.bound.clear();
         for (const { settings, publish } of this.panels.values())
         {
-          if (!settings.paused && (settings.channels.length || settings.scope)) { publish({ state: "connecting" }); }
+          if (connectedPanel(settings)) { publish({ state: "connecting" }); }
         }
         this.changed();
         return;
@@ -428,7 +481,7 @@ export class InstrumentStream
     }
     for (const { settings, publish } of this.panels.values())
     {
-      if (!settings.paused && (settings.channels.length || settings.scope))
+      if (connectedPanel(settings))
       {
         publish({ state: "error", message: error instanceof Error ? error.message : String(error) });
       }

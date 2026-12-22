@@ -13,6 +13,7 @@ use tiara_simulation::instrument::{
 
 use super::{Editor, context::DocumentContext};
 
+mod generator;
 mod impedance;
 mod quick;
 mod scope;
@@ -37,6 +38,7 @@ pub struct InstrumentSession {
 
 #[derive(Debug, Clone, Default)]
 struct Device {
+    generator: Option<Box<tiara_instrument_waveform_generator::Generator>>,
     scope: Option<Box<tiara_instrument_oscilloscope::Scope>>,
     quick: Vec<quick::Meter>,
     displays: Vec<impedance::Display>,
@@ -45,9 +47,9 @@ struct Device {
     tests: Vec<ImpedanceTest>,
 }
 
-#[derive(Clone, Copy)]
 enum Binding {
     Add,
+    AddGenerator(tiara_instrument_waveform_generator::Settings),
     AddScope(tiara_instrument_oscilloscope::Settings),
     Update(InstrumentId),
 }
@@ -167,15 +169,25 @@ impl Editor {
         let mut device = Device::resolve(rack, id, channels)?;
         match binding {
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
+            Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
                 if let Some(scope) = &rack.devices[&id].scope {
                     device.reconnect_scope(id, scope)?;
+                }
+                if let Some(generator) = &rack.devices[&id].generator {
+                    device.reconnect_generator(id, generator)?;
                 }
             }
             Binding::Add => {}
         }
         rack.cancel()?;
-        rack.devices.insert(id, device);
+        if rack
+            .devices
+            .insert(id, device)
+            .is_some_and(|previous| previous.driving())
+        {
+            rack.restart_live_scopes();
+        }
         self.instrument_revision = self.instrument_revision.wrapping_add(1);
         Ok(id)
     }
@@ -188,7 +200,14 @@ impl Editor {
         id: InstrumentId,
     ) -> Result<(), String> {
         let rack = self.rack(session)?;
-        rack.devices.remove(&id).ok_or("Unknown instrument")?;
+        if rack
+            .devices
+            .remove(&id)
+            .ok_or("Unknown instrument")?
+            .driving()
+        {
+            rack.restart_live_scopes();
+        }
         rack.cancel()?;
         self.instrument_revision = self.instrument_revision.wrapping_add(1);
         Ok(())
@@ -220,7 +239,9 @@ impl Editor {
         let mut probes = Vec::new();
         for device in rack.devices.values() {
             drives.extend_from_slice(&device.drives);
-            device.append_probes(&mut probes);
+            if device.generator.is_none() {
+                device.append_probes(&mut probes);
+            }
             for meter in &device.quick {
                 match meter {
                     quick::Meter::Voltage(v) => {
@@ -229,6 +250,9 @@ impl Editor {
                     quick::Meter::Current(a) => probes.push(a.connection().clone()),
                 }
             }
+        }
+        if rack.devices.values().any(Device::driving) {
+            return rack.prepare_waveforms(ticks, drives, probes);
         }
         if probes.is_empty() && drives.is_empty() {
             return Err("No connected instrument channels".into());

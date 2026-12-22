@@ -1,0 +1,19 @@
+[package]
+name = "tiara-instrument-waveform-generator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TIARA two-channel function and arbitrary waveform generator"
+
+[dependencies]
+serde.workspace = true
+tiara-simulation.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tiara-circuit.workspace = true
+
+[lints]
+workspace = true

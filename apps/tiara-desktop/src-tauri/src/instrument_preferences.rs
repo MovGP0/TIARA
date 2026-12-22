@@ -6,6 +6,7 @@ use tiara_instrument_impedance_meter::Settings as Impedance;
 use tiara_instrument_lcr_meter::Profile as Lcr;
 use tiara_instrument_oscilloscope::Settings as Oscilloscope;
 use tiara_instrument_voltmeter::Settings as Voltmeter;
+use tiara_instrument_waveform_generator::Settings as Generator;
 
 const VERSION: u32 = 1;
 
@@ -17,6 +18,7 @@ pub enum Device {
     Impedance,
     Lcr,
     Oscilloscope,
+    Generator,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,7 +28,7 @@ pub struct Key {
     slot: NonZeroU16,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(
     tag = "device",
     content = "settings",
@@ -39,6 +41,7 @@ pub enum Profile {
     Impedance(Impedance),
     Lcr(Lcr),
     Oscilloscope(Oscilloscope),
+    Generator(Box<Generator>),
 }
 
 impl Device {
@@ -49,6 +52,7 @@ impl Device {
             Self::Impedance => Profile::Impedance(Impedance::default()),
             Self::Lcr => Profile::Lcr(Lcr::default()),
             Self::Oscilloscope => Profile::Oscilloscope(Oscilloscope::default()),
+            Self::Generator => Profile::Generator(Box::default()),
         }
     }
 
@@ -63,12 +67,13 @@ impl Device {
             }
             (Self::Lcr, Profile::Lcr(settings)) => settings.validate().map_err(String::from),
             (Self::Oscilloscope, Profile::Oscilloscope(settings)) => settings.validate(),
+            (Self::Generator, Profile::Generator(settings)) => settings.validate(),
             _ => Err("These settings belong to another instrument type".into()),
         }
     }
 }
 
-#[derive(Clone, Copy, Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Action {
     Read {
@@ -109,6 +114,7 @@ impl Store {
             Device::Ammeter => "ammeter",
             Device::Lcr => "lcr",
             Device::Oscilloscope => "oscilloscope",
+            Device::Generator => "generator",
             Device::Impedance => "impedance",
         };
         self.directory.join(format!("{name}-{}.json", key.slot))

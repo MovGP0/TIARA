@@ -11,6 +11,7 @@ members = [
   "crates/tiara-instrument-ammeter",
   "crates/tiara-instrument-voltmeter",
   "crates/tiara-instrument-oscilloscope",
+  "crates/tiara-instrument-waveform-generator",
   "crates/tiara-formats",
   "crates/tiara-runtime",
   "apps/tiara-desktop/src-tauri",
@@ -42,6 +43,7 @@ tiara-instrument-lcr-meter = { path = "crates/tiara-instrument-lcr-meter" }
 tiara-instrument-ammeter = { path = "crates/tiara-instrument-ammeter" }
 tiara-instrument-voltmeter = { path = "crates/tiara-instrument-voltmeter" }
 tiara-instrument-oscilloscope = { path = "crates/tiara-instrument-oscilloscope" }
+tiara-instrument-waveform-generator = { path = "crates/tiara-instrument-waveform-generator" }
 tiara-simulation = { path = "crates/tiara-simulation" }
 tiara-formats = { path = "crates/tiara-formats" }
 tiara-runtime = { path = "crates/tiara-runtime" }

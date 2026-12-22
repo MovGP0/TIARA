@@ -23,6 +23,7 @@ export interface Controls
   impedance: ImpedanceSettings;
   lcr: LcrProfile;
   oscilloscope: import("./scopeTypes").ScopeSettings;
+  generator: import("./generatorTypes").GeneratorSettings;
 }
 
 export type Device = keyof Controls;

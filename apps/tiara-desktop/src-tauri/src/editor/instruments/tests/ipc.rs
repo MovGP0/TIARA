@@ -1,5 +1,6 @@
 use super::*;
 
+mod generator;
 mod quick;
 mod scope;
 use serde_json::{Value, json};

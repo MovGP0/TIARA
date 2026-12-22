@@ -1,0 +1,51 @@
+.gen-window {
+  position: fixed; top: 60px; left: 12px; z-index: 31;
+  width: min(442px, 100vw - 24px); max-height: calc(100vh - 72px); overflow: auto;
+  box-shadow: 0 12px 40px #0007; border-radius: 9px; color-scheme: dark;
+}
+.scope-window[data-left="true"] ~ .gen-window { left: auto; right: 12px; }
+:is(.gen-window, .scope-window):focus-within { z-index: 32; }
+@media (min-width: 1230px) {
+  .scope-window:has(~ .gen-window) { width: min(932px, 100vw - 478px); }
+}
+.gen-window .vi-panel > header strong { font-size: 15px; }
+.gen-window .vi-panel > header { border-bottom: 1px solid #536a79; padding-bottom: 6px; }
+.gen-window .vi-panel, .gen-window fieldset { gap: 8px; }
+.gen-window fieldset { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
+.gen-window .vi-panel label select { font: 13px "Segoe UI", sans-serif; margin-top: 3px; }
+.gen-tabs, .gen-leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.gen-tabs .vi-key { border-bottom: 3px solid var(--vi-color); color: var(--vi-color); text-align: left; }
+.gen-tabs .vi-key[aria-selected="true"] { background: #101f2a; border-color: var(--vi-color); }
+.gen-tabs .vi-key small { float: right; }
+.gen-preview {
+  background: #0a151d; border: 1px solid #536a79; border-radius: 6px; padding: 8px;
+  box-shadow: inset 0 2px 6px #0008;
+}
+.gen-preview div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
+.gen-preview strong { color: #ff977e; }
+.gen-preview span { margin-left: auto; font: 14px Consolas, monospace; }
+.gen-preview svg {
+  background: linear-gradient(90deg, #334652 1px, transparent 1px), linear-gradient(#334652 1px, transparent 1px);
+  background-size: 10% 25%; width: 100%; height: clamp(72px, 10vh, 116px); display: block;
+}
+.gen-preview polyline { stroke: var(--vi-color); stroke-width: 1.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.gen-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gen-row .vi-key { flex: auto; padding: 5px 7px; }
+.gen-row .vi-key > .vi-lamp { margin-right: 4px; }
+.gen-row .vi-key[data-channel] { color: var(--vi-color); }
+.gen-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(184px, 100%), 1fr)); gap: 8px 12px; }
+.gen-fields .vi-dial { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 4px; }
+.gen-fields .vi-entry { gap: 5px; }
+.gen-window .vi-panel .vi-entry input:focus-visible { outline-offset: 0; }
+.gen-window .vi-panel .vi-entry input { font: 600 14px Consolas, monospace; }
+.gen-fields .vi-adjust { gap: 3px; font-size: 11px; text-align: center; }
+.gen-fields .vi-knob { width: 40px; height: 40px; }
+.gen-fields .vi-knob span { transform-origin: 50% 14px; height: 8px; top: 4px; }
+.gen-samples textarea {
+  display: block; width: 100%; resize: vertical; font: 13px Consolas, monospace; padding: 5px;
+  margin: 3px 0 6px; color: #e8eff4; background: #0c1820; border: 1px solid #536a79; border-radius: 4px;
+}
+.gen-samples textarea[aria-invalid="true"] { border-color: #ff977e; }
+.gen-samples small { flex: 1 1 180px; }
+.gen-leads { padding-top: 6px; border-top: 1px solid #536a79; }
+.gen-window [role="alert"] { overflow-wrap: anywhere; }

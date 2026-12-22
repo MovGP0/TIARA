@@ -21,6 +21,7 @@ tiara-instrument-lcr-meter.workspace = true
 tiara-instrument-oscilloscope.workspace = true
 tiara-instrument-ammeter.workspace = true
 tiara-instrument-voltmeter.workspace = true
+tiara-instrument-waveform-generator.workspace = true
 tiara-simulation.workspace = true
 tiara-text.workspace = true
 tiara-core = { path = "../../../crates/tiara-core" }

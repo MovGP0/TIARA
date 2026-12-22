@@ -128,6 +128,29 @@ fn ipc_scope_persists_controls_without_circuit_or_samples() -> Result<(), Box<dy
 }
 
 #[test]
+fn ipc_generator_restores_waveform_but_never_arms_outputs() -> Result<(), Box<dyn std::error::Error>>
+{
+    let dir = Scratch::new()?;
+    let send = client(&dir)?;
+    let key = json!({"device":"generator","slot":1});
+    let read = json!({"type":"read","key":key});
+    let mut profile = send(read.clone())?["profile"].clone();
+    let save =
+        |profile: &Value| send(json!({"type":"save","key":key,"revision":0,"profile":profile}));
+    profile["settings"]["channels"][1]["shape"] = json!("arbitrary");
+    profile["settings"]["channels"][1]["samples"] = json!([1.0]);
+    assert!(save(&profile).is_err());
+    profile["settings"]["channels"][1]["samples"] = json!([0, 1, 1, 0, 0, -1, -1, 0]);
+    let mut invalid = profile.clone();
+    invalid["settings"]["enabled"] = json!([false, true]);
+    assert!(save(&invalid).is_err());
+    let stored = save(&profile)?;
+    drop(send);
+    assert_eq!(client(&dir)?(read)?, stored);
+    Ok(())
+}
+
+#[test]
 fn ipc_validates_device_controls_and_slot_before_saving() -> Result<(), Box<dyn std::error::Error>>
 {
     let dir = Scratch::new()?;

@@ -6430,6 +6430,7 @@ dependencies = [
  "tiara-instrument-lcr-meter",
  "tiara-instrument-oscilloscope",
  "tiara-instrument-voltmeter",
+ "tiara-instrument-waveform-generator",
  "tiara-simulation",
  "tiara-text",
  "url",
@@ -6486,6 +6487,16 @@ dependencies = [
 
 [[package]]
 name = "tiara-instrument-voltmeter"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tiara-circuit",
+ "tiara-simulation",
+]
+
+[[package]]
+name = "tiara-instrument-waveform-generator"
 version = "0.1.0"
 dependencies = [
  "serde",

@@ -1,5 +1,6 @@
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl, ScopeSettings } from "./scopeTypes";
+import type { Generator, GeneratorControl, GeneratorSettings } from "./generatorTypes";
 import type { Controls, ImpedanceSettings, LcrProfile } from "./preferenceTypes";
 
 export interface QuickMeter {
@@ -48,6 +49,7 @@ export interface Target { session: string; revision: string }
 export interface Device {
   instance: string;
   scope?: Scope;
+  generator?: Generator;
   channels: { number: number; kind: Port["type"]; lcr?: LcrPanel; held?: boolean; units: string[]; frequencyHz: number | null }[];
 }
 
@@ -84,6 +86,8 @@ export type Action =
   | { type: "add"; target: Target; channels: Channel[] }
   | { type: "addScope"; target: Target; channels: Channel[]; settings: ScopeSettings }
   | { type: "scope"; target: Target; instance: string; control: ScopeControl }
+  | { type: "addGenerator"; target: Target; channels: Channel[]; settings: GeneratorSettings }
+  | { type: "generator"; target: Target; instance: string; control: GeneratorControl }
   | { type: "acquire"; target: Target; instance: string }
   | { type: "update"; target: Target; instance: string; channels: Channel[] }
   | { type: "lcr"; target: Target; instance: string; channel: number; control: LcrControl }
@@ -101,6 +105,7 @@ export type InstrumentPort = (action: Action) => Promise<Reply>;
 export interface Settings {
   mode: Mode;
   scope?: { initial: ScopeSettings; circuit: string };
+  generator?: { initial: GeneratorSettings; circuit: string };
   channels: Channel[];
   paused?: boolean;
   /** Requested maximum spacing between waveform samples. */

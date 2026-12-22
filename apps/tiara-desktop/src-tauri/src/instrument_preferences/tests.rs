@@ -106,6 +106,7 @@ fn corrupted_future_and_misplaced_records_are_preserved() -> Result<(), Box<dyn 
         b"{".to_vec(),
         serde_json::to_vec(&Record {
             version: 2,
+            profile: record.profile.clone(),
             ..record
         })?,
         serde_json::to_vec(&Record {

@@ -1,4 +1,4 @@
-use super::super::{InstrumentMode, quick::Meter};
+use super::super::{InstrumentMode, power, quick::Meter};
 use super::{ChannelId, Status, Target, Workspace};
 use crate::{ImpedanceJob, ImpedanceReply};
 use serde::Serialize;
@@ -8,6 +8,7 @@ use tiara_simulation::{
 };
 
 pub enum ReadJob {
+    Power(Target, Box<power::Job>),
     Frames(Target, AcquisitionJob),
     Waveform(Target, AcquisitionJob),
     Scope(Target, AcquisitionJob),
@@ -16,6 +17,7 @@ pub enum ReadJob {
 }
 
 pub enum Completed {
+    Power(Target, power::Completed),
     Frames(Target, AcquisitionReply),
     Waveform(Target, AcquisitionReply),
     Scope(Target, AcquisitionReply),
@@ -137,6 +139,9 @@ impl ReadJob {
         let (editor, session) = target.resolve(workspace)?;
         let id = super::instance(session, instance)?;
         let rack = editor.rack(session)?;
+        if matches!(rack.mode, InstrumentMode::Dc) {
+            return Ok(Self::Power(target, Box::new(rack.prepare_power(id)?)));
+        }
         if let Some(bench) = rack
             .devices
             .get(&id)
@@ -193,6 +198,7 @@ impl ReadJob {
     pub(crate) fn execute(self) -> Completed {
         match self {
             Self::Frames(target, job) => Completed::Frames(target, job.execute()),
+            Self::Power(target, job) => Completed::Power(target, job.execute()),
             Self::Waveform(target, job) => Completed::Waveform(target, job.execute()),
             Self::Scope(target, job) => Completed::Scope(target, job.execute()),
             Self::Resistance(target, job) => Completed::Resistance(target, job.execute()),
@@ -225,6 +231,11 @@ impl Completed {
                 // Scope records include both endpoints. Count a periodic boundary once.
                 rack.update_bench(&frames[..frames.len().saturating_sub(1)])?;
                 rack.update_scopes(&frames)?;
+                Ok(Accepted::Panels(editor.instrument_report(None)))
+            }
+            Self::Power(target, completed) => {
+                let (editor, session) = target.resolve(workspace)?;
+                completed.accept(editor, session)?;
                 Ok(Accepted::Panels(editor.instrument_report(None)))
             }
             Self::Waveform(target, reply) => {

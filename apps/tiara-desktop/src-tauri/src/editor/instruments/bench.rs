@@ -70,10 +70,15 @@ impl Device {
     ) -> Result<Self, String> {
         let resistance = settings.mode == Mode::Resistance;
         if !matches!(
-            (resistance, rack.mode),
-            (true, InstrumentMode::Impedance) | (false, InstrumentMode::Waveform)
+            (settings.mode, rack.mode),
+            (Mode::Resistance, InstrumentMode::Impedance)
+                | (Mode::DcAmperes | Mode::DcVolts, InstrumentMode::Dc)
+                | (
+                    Mode::AcAmperes | Mode::DcAmperes | Mode::AcVolts | Mode::DcVolts,
+                    InstrumentMode::Waveform
+                )
         ) {
-            return Err("Use a passive impedance session for resistance and a waveform session for voltage or current".into());
+            return Err("Use impedance mode for resistance, waveform for AC, or DC or waveform for DC readings".into());
         }
         let mut device = Self::default();
         let meter = match channels {

@@ -20,6 +20,7 @@ tiara-instrument-impedance-meter.workspace = true
 tiara-instrument-lcr-meter.workspace = true
 tiara-instrument-multimeter.workspace = true
 tiara-instrument-oscilloscope.workspace = true
+tiara-instrument-power-supply.workspace = true
 tiara-instrument-ammeter.workspace = true
 tiara-instrument-voltmeter.workspace = true
 tiara-instrument-waveform-generator.workspace = true

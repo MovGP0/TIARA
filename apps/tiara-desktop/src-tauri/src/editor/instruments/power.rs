@@ -1,0 +1,219 @@
+//! Snapshot DC sources and meter loads together. Only the converged operating
+//! point and its matching device states can be installed in the live rack.
+use super::{
+    AcquisitionJob, AcquisitionReply, ChannelId, DcDrive, Device, Editor, InstrumentId,
+    InstrumentMode, InstrumentSession, Rack,
+};
+use serde::{Deserialize, Serialize};
+use tiara_instrument_power_supply::{Reading, Settings, Supply};
+use tiara_simulation::instrument::DcSolution;
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub enum Control<T> {
+    Settings(T),
+    Output { channel: u16, enabled: bool },
+    All(bool),
+    Reset,
+}
+
+#[derive(Serialize)]
+pub(super) struct SupplyPanel {
+    settings: Settings,
+    enabled: [bool; 3],
+    readings: [Reading; 3],
+}
+
+impl From<&Supply> for SupplyPanel {
+    fn from(device: &Supply) -> Self {
+        Self {
+            settings: device.settings(),
+            enabled: device.enabled(),
+            readings: device.readings(),
+        }
+    }
+}
+
+impl Device {
+    pub(super) const fn regulated(&self) -> bool {
+        self.supply.is_some()
+    }
+
+    pub(super) fn attach_supply(
+        &mut self,
+        mode: InstrumentMode,
+        id: InstrumentId,
+        settings: Settings,
+    ) -> Result<(), String> {
+        if !matches!(mode, InstrumentMode::Dc) {
+            return Err("The power supply needs a DC session".into());
+        }
+        let mut supply = Supply::new(self.voltage_connections(id)?)?;
+        supply.configure(settings)?;
+        self.supply = Some(Box::new(supply));
+        Ok(())
+    }
+
+    pub(super) fn reconnect_supply(
+        &mut self,
+        id: InstrumentId,
+        prior: &Supply,
+    ) -> Result<(), String> {
+        let mut supply = prior.clone();
+        supply.reconnect(self.voltage_connections(id)?)?;
+        self.supply = Some(Box::new(supply));
+        Ok(())
+    }
+}
+
+impl Editor {
+    pub(super) fn control_supply(
+        &mut self,
+        session: InstrumentSession,
+        id: InstrumentId,
+        control: Control<Settings>,
+    ) -> Result<(), String> {
+        let rack = self.rack(session)?;
+        let supply = rack
+            .devices
+            .get_mut(&id)
+            .and_then(|d| d.supply.as_deref_mut())
+            .ok_or("Unknown power supply")?;
+        match control {
+            Control::Settings(settings) => supply.configure(settings)?,
+            Control::Output { channel, enabled } => {
+                let index = channel
+                    .checked_sub(1)
+                    .ok_or("Use supply channel 1, 2 or 3")?;
+                supply.set_enabled(usize::from(index), enabled)?;
+            }
+            Control::All(enabled) => supply.set_all(enabled)?,
+            Control::Reset => supply.reset(),
+        }
+        rack.cancel()?;
+        self.instrument_revision = self.instrument_revision.wrapping_add(1);
+        Ok(())
+    }
+}
+
+#[derive(Default)]
+struct Devices {
+    supplies: Vec<(InstrumentId, Box<Supply>)>,
+}
+
+pub struct Job {
+    acquisition: AcquisitionJob,
+    held: Vec<DcDrive>,
+    tick: u64,
+    devices: Devices,
+}
+
+pub struct Completed {
+    reply: AcquisitionReply,
+    devices: Devices,
+}
+
+impl Rack {
+    pub(super) fn prepare_power(&mut self, id: InstrumentId) -> Result<Job, String> {
+        let owner = self.devices.get(&id).ok_or("Unknown DC instrument")?;
+        if !owner.regulated()
+            && owner
+                .bench
+                .as_ref()
+                .and_then(|b| b.meter.as_ref())
+                .is_none_or(tiara_instrument_multimeter::Meter::is_held)
+        {
+            return Err("Select a connected instrument and release Hold".into());
+        }
+        let (held, mut probes) = self.connections()?;
+        let mut devices = Devices::default();
+        for (&key, d) in &self.devices {
+            if let Some(supply) = &d.supply {
+                devices.supplies.push((key, supply.clone()));
+            }
+            if d.regulated() {
+                // Keep a high-impedance sense input across each physical lead.
+                // A protection trip can remove the last branch while settling.
+                for lead in &d.probes {
+                    probes.push(key.circuit.connect(
+                        ChannelId {
+                            instrument: key,
+                            channel: 100 + lead.channel().channel,
+                        },
+                        lead.port().clone(),
+                    )?);
+                }
+            }
+        }
+        let tick = self
+            .clock_mut()?
+            .last()
+            .map_or(0, |frame| frame.at_ps() + 1_000_000_000);
+        let drives = devices.drives(tick, &held)?;
+        if drives.is_empty() && probes.is_empty() {
+            return Err("Connect a DC instrument before acquiring".into());
+        }
+        let acquisition = self.clock_mut()?.prepare_batch(&[tick], drives, probes)?;
+        Ok(Job {
+            acquisition,
+            held,
+            tick,
+            devices,
+        })
+    }
+}
+
+impl Devices {
+    fn drives(&self, tick: u64, held: &[DcDrive]) -> Result<Vec<DcDrive>, String> {
+        let mut drives = held.to_vec();
+        for (_, supply) in &self.supplies {
+            drives.extend(supply.drives(tick)?);
+        }
+        Ok(drives)
+    }
+
+    fn feedback(&mut self, tick: u64, point: &DcSolution) -> Result<bool, String> {
+        let mut retry = false;
+        for (_, supply) in &mut self.supplies {
+            retry |= supply.observe(tick, |channel| point.terminal(channel))?;
+        }
+        Ok(retry)
+    }
+}
+
+impl Job {
+    pub(super) fn execute(self) -> Completed {
+        let Self {
+            acquisition,
+            held,
+            tick,
+            mut devices,
+        } = self;
+        let reply = acquisition.execute_regulated(|point| {
+            if devices.feedback(tick, point)? {
+                Ok(Some(devices.drives(tick, &held)?))
+            } else {
+                Ok(None)
+            }
+        });
+        Completed { reply, devices }
+    }
+}
+
+impl Completed {
+    pub(super) fn accept(
+        self,
+        editor: &mut Editor,
+        session: InstrumentSession,
+    ) -> Result<(), String> {
+        editor.finish_instrument_batch(session, self.reply)?;
+        let rack = editor.rack(session)?;
+        for (id, supply) in self.devices.supplies {
+            rack.devices
+                .get_mut(&id)
+                .ok_or("Power supply removed")?
+                .supply = Some(supply);
+        }
+        Ok(())
+    }
+}

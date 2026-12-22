@@ -1,0 +1,37 @@
+.power-window {
+  position: fixed; top: 60px; z-index: 31;
+  width: min(492px, 100vw - 24px); max-height: calc(100vh - 72px); overflow: auto;
+  box-shadow: 0 12px 40px #0007; border-radius: 9px; color-scheme: dark;
+}
+.power-window[data-device="supply"] { left: 12px; }
+.power-window:focus-within { z-index: 32; }
+.power-window .vi-panel > header strong { font-size: 15px; }
+.power-window .vi-panel > header { border-bottom: 1px solid #536a79; padding-bottom: 6px; }
+.power-window .vi-panel, .power-window fieldset { gap: 8px; }
+.power-window fieldset { display: grid; min-width: 0; margin: 0; padding: 0; border: 0; }
+.power-window .vi-panel label select { font: 13px "Segoe UI", sans-serif; margin-top: 3px; }
+.power-leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 6px; border-top: 1px solid #536a79; }
+.power-monitor { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.power-monitor .vi-key { border-top: 3px solid var(--vi-color); text-align: left; }
+.power-monitor .vi-key strong { display: block; color: var(--vi-color); font: bold 16px/1.5 Consolas, monospace; }
+.power-monitor b { color: #b5cdda; float: right; }
+.power-monitor b[data-trip="true"] { color: #ff977e; }
+.power-keys { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.power-keys .vi-key { flex: auto; padding: 5px 7px; }
+.power-keys .vi-key > .vi-lamp { margin-right: 4px; }
+.power-keys .vi-key[data-channel] { color: var(--vi-color); }
+.power-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr)); gap: 8px 12px; }
+.power-window .vi-dial { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 4px; }
+.power-window .vi-entry { gap: 5px; }
+.power-window .vi-panel .vi-entry input:focus-visible { outline-offset: 0; }
+.power-window .vi-panel .vi-entry input { font: 600 14px Consolas, monospace; }
+.power-window .vi-adjust { gap: 3px; font-size: 11px; text-align: center; }
+.power-window .vi-knob { width: 40px; height: 40px; }
+.power-window .vi-knob span { transform-origin: 50% 14px; height: 8px; top: 4px; }
+.power-window [role="alert"] { overflow-wrap: anywhere; }
+.power-threshold { display: grid; gap: 12px; grid-template-columns: 80px minmax(0, 1fr); align-items: center; }
+.power-window:has(> [data-collapsed="true"]) { width: min(420px, 100vw - 24px); }
+@media (max-width: 420px) {
+  .power-monitor .vi-key strong { font-size: 13px; }
+  .power-threshold { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

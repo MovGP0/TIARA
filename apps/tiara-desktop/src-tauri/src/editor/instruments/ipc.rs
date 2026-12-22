@@ -38,6 +38,16 @@ pub enum Action {
         channels: Vec<Channel>,
         settings: tiara_instrument_oscilloscope::Settings,
     },
+    AddSupply {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_power_supply::Settings,
+    },
+    Supply {
+        target: Target,
+        instance: String,
+        control: super::power::Control<tiara_instrument_power_supply::Settings>,
+    },
     AddMeter {
         target: Target,
         channels: Vec<Channel>,
@@ -284,6 +294,8 @@ struct DeviceStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
     meter: Option<super::bench::Panel>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    supply: Option<Box<super::power::SupplyPanel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     generator: Option<Box<super::generator::Panel>>,
 }
 
@@ -380,6 +392,11 @@ impl Rack {
                     channels,
                     scope: device.scope.as_deref().map(Panel::from).map(Box::new),
                     meter: device.bench.as_ref().map(super::bench::Bench::panel),
+                    supply: device
+                        .supply
+                        .as_deref()
+                        .map(super::power::SupplyPanel::from)
+                        .map(Box::new),
                     generator: device
                         .generator
                         .as_deref()
@@ -487,12 +504,26 @@ impl Action {
                 channels,
                 settings,
             } => target.bind(workspace, channels, super::Binding::AddGenerator(settings)),
+            Self::AddSupply {
+                target,
+                channels,
+                settings,
+            } => target.bind(workspace, channels, super::Binding::AddSupply(settings)),
             other => other.controls(workspace),
         }
     }
 
     fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
         let editor = match self {
+            Self::Supply {
+                target,
+                instance: id,
+                control,
+            } => {
+                let (editor, session) = target.resolve(workspace)?;
+                editor.control_supply(session, instance(session, &id)?, control)?;
+                editor
+            }
             Self::Generator {
                 target,
                 instance: id,

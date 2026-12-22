@@ -6,6 +6,7 @@ use tiara_instrument_impedance_meter::Settings as Impedance;
 use tiara_instrument_lcr_meter::Profile as Lcr;
 use tiara_instrument_multimeter::Settings as Multimeter;
 use tiara_instrument_oscilloscope::Settings as Oscilloscope;
+use tiara_instrument_power_supply::Settings as Supply;
 use tiara_instrument_voltmeter::Settings as Voltmeter;
 use tiara_instrument_waveform_generator::Settings as Generator;
 
@@ -21,6 +22,7 @@ pub enum Device {
     Oscilloscope,
     Generator,
     Multimeter,
+    Supply,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,6 +47,7 @@ pub enum Profile {
     Oscilloscope(Oscilloscope),
     Generator(Box<Generator>),
     Multimeter(Multimeter),
+    Supply(Supply),
 }
 
 impl Device {
@@ -57,6 +60,7 @@ impl Device {
             Self::Oscilloscope => Profile::Oscilloscope(Oscilloscope::default()),
             Self::Generator => Profile::Generator(Box::default()),
             Self::Multimeter => Profile::Multimeter(Multimeter::default()),
+            Self::Supply => Profile::Supply(Supply::default()),
         }
     }
 
@@ -72,6 +76,7 @@ impl Device {
             (Self::Lcr, Profile::Lcr(settings)) => settings.validate().map_err(String::from),
             (Self::Oscilloscope, Profile::Oscilloscope(settings)) => settings.validate(),
             (Self::Generator, Profile::Generator(settings)) => settings.validate(),
+            (Self::Supply, Profile::Supply(settings)) => settings.validate(),
             _ => Err("These settings belong to another instrument type".into()),
         }
     }
@@ -120,6 +125,7 @@ impl Store {
             Device::Oscilloscope => "oscilloscope",
             Device::Generator => "generator",
             Device::Multimeter => "multimeter",
+            Device::Supply => "supply",
             Device::Impedance => "impedance",
         };
         self.directory.join(format!("{name}-{}.json", key.slot))

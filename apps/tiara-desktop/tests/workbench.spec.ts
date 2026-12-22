@@ -122,7 +122,7 @@ test("every reachable reference menu level retains item order and stays inside t
   {
     const button = page.locator(`.menu-root > [data-command-id="${root.id}"]`);
     await button.click();
-    await check(root.children, (await button.getAttribute("aria-controls"))!, ["mnFile", "View", "mnAnalysis"].includes(root.id));
+    await check(root.children, (await button.getAttribute("aria-controls"))!, ["mnFile", "View", "mnAnalysis", "mnTM"].includes(root.id));
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
   }

@@ -16,6 +16,8 @@ use super::{Editor, context::DocumentContext};
 mod bench;
 mod generator;
 mod impedance;
+#[cfg(feature = "desktop")]
+mod power;
 mod quick;
 mod scope;
 pub(super) use impedance::{MeterInfo, meter_info};
@@ -39,6 +41,8 @@ pub struct InstrumentSession {
 
 #[derive(Debug, Clone, Default)]
 struct Device {
+    #[cfg(feature = "desktop")]
+    supply: Option<Box<tiara_instrument_power_supply::Supply>>,
     bench: Option<bench::Bench>,
     generator: Option<Box<tiara_instrument_waveform_generator::Generator>>,
     scope: Option<Box<tiara_instrument_oscilloscope::Scope>>,
@@ -50,6 +54,8 @@ struct Device {
 }
 
 enum Binding {
+    #[cfg(feature = "desktop")]
+    AddSupply(tiara_instrument_power_supply::Settings),
     Add,
     AddGenerator(tiara_instrument_waveform_generator::Settings),
     AddScope(tiara_instrument_oscilloscope::Settings),
@@ -178,9 +184,15 @@ impl Editor {
         }
         let mut device = Device::resolve(rack, id, channels)?;
         match binding {
+            #[cfg(feature = "desktop")]
+            Binding::AddSupply(settings) => device.attach_supply(rack.mode, id, settings)?,
             Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
             Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
             Binding::Update(_) => {
+                #[cfg(feature = "desktop")]
+                if let Some(supply) = &rack.devices[&id].supply {
+                    device.reconnect_supply(id, supply)?;
+                }
                 if let Some(scope) = &rack.devices[&id].scope {
                     device.reconnect_scope(id, scope)?;
                 }
@@ -252,24 +264,11 @@ impl Editor {
         {
             return Err("Multimeter samples require a uniform time interval".into());
         }
-        let mut drives = Vec::new();
-        let mut probes = Vec::new();
-        for device in rack.devices.values() {
-            drives.extend_from_slice(&device.drives);
-            if let Some(bench) = &device.bench {
-                bench.append(&mut probes, &mut drives);
-            } else if device.generator.is_none() {
-                device.append_probes(&mut probes);
-            }
-            for meter in &device.quick {
-                match meter {
-                    quick::Meter::Voltage(v) => {
-                        drives.push(v.input_load().ok_or("Disconnected voltmeter")?);
-                    }
-                    quick::Meter::Current(a) => probes.push(a.connection().clone()),
-                }
-            }
+        #[cfg(feature = "desktop")]
+        if rack.devices.values().any(Device::regulated) {
+            return Err("Use acquire to settle DC regulation before reading".into());
         }
+        let (drives, probes) = rack.connections()?;
         if rack.devices.values().any(Device::driving) {
             return rack.prepare_waveforms(ticks, drives, probes);
         }
@@ -290,7 +289,7 @@ impl Editor {
         let frames = rack.clock_mut()?.finish_batch(reply)?;
         if matches!(rack.mode, InstrumentMode::Quick) {
             rack.update_meters(&frames)?;
-        } else if matches!(rack.mode, InstrumentMode::Waveform) {
+        } else if matches!(rack.mode, InstrumentMode::Waveform | InstrumentMode::Dc) {
             rack.update_bench(&frames)?;
             rack.update_scopes(&frames)?;
         }
@@ -305,7 +304,7 @@ impl Editor {
         reply: AcquisitionReply,
     ) -> Result<&Frame, String> {
         let rack = self.rack(session)?;
-        if !matches!(rack.mode, InstrumentMode::Waveform) {
+        if !matches!(rack.mode, InstrumentMode::Waveform | InstrumentMode::Dc) {
             return rack.clock_mut()?.finish(reply);
         }
         let frames = rack.clock_mut()?.finish_batch(reply)?;
@@ -326,6 +325,32 @@ impl Editor {
 }
 
 impl Rack {
+    fn connections(&self) -> Result<(Vec<DcDrive>, Vec<Connection>), String> {
+        let mut drives = Vec::new();
+        let mut probes = Vec::new();
+        for device in self.devices.values() {
+            #[cfg(feature = "desktop")]
+            if device.regulated() {
+                continue;
+            }
+            drives.extend_from_slice(&device.drives);
+            if let Some(bench) = &device.bench {
+                bench.append(&mut probes, &mut drives);
+            } else if device.generator.is_none() {
+                device.append_probes(&mut probes);
+            }
+            for meter in &device.quick {
+                match meter {
+                    quick::Meter::Voltage(v) => {
+                        drives.push(v.input_load().ok_or("Disconnected voltmeter")?);
+                    }
+                    quick::Meter::Current(a) => probes.push(a.connection().clone()),
+                }
+            }
+        }
+        Ok((drives, probes))
+    }
+
     fn engine_mut(&mut self) -> Result<&mut Engine, String> {
         self.engine
             .as_mut()

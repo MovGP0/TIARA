@@ -2,6 +2,7 @@ use super::*;
 
 mod bench;
 mod generator;
+mod power;
 mod quick;
 mod scope;
 use serde_json::{Value, json};

@@ -1,0 +1,109 @@
+import { useMemo, useRef, useState } from "react";
+import type { Snapshot } from "../types";
+import { connections, InstrumentLeads, voltageChannels, type Leads } from "./InstrumentLeads";
+import { useControlledInstrument } from "./InstrumentProvider";
+import { useInstrumentPreferences } from "./useInstrumentPreferences";
+import { InstrumentPanel } from "./controls/InstrumentPanel";
+import { Indicator, PanelKey } from "./controls/PanelControls";
+import { readingText } from "./controls/units";
+import type { PowerControl, PowerDevice, PowerReading, PowerSettings } from "./powerTypes";
+import { SupplyControls } from "./PowerControls";
+import "./power.css";
+
+type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<PowerDevice>>, { settings: PowerSettings }>;
+const colors = ["ch1", "ch2", "ch3"] as const;
+
+export function PowerPanel({ sheet, focusRequest, onClose, device }: {
+  sheet: Snapshot; focusRequest: object; onClose: () => void; device: PowerDevice;
+})
+{
+  const prefs = useInstrumentPreferences(device, 1);
+  const name = "DC power supply";
+  return <div className="power-window" data-device={device}>
+    <InstrumentPanel name={name} label={"Simulated " + name} model="Simulated"
+      closeLabel={"Close " + name} onClose={onClose} dismissOnEscape focusRequest={focusRequest} collapsible>
+      {prefs.state === "loading" ? <Indicator state="connecting" /> : prefs.state === "error" ?
+        <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></> :
+        <DevicePanel sheet={sheet} prefs={prefs} device={device} />}
+    </InstrumentPanel>
+  </div>;
+}
+
+function Readings({ reading }: { reading?: PowerReading })
+{
+  if (!reading) { return <small>—</small>; }
+  const show = !["off", "waiting", "open"].includes(reading.state);
+  return <>
+    <b data-trip={!!reading.trip}>{reading.trip ? reading.trip.toUpperCase() + " trip" : reading.state.toUpperCase()}</b>
+    <strong>{show ? readingText(reading.volts, "V") : "— V"}</strong>
+    <strong>{show ? readingText(reading.amperes, "A") : "— A"}</strong>
+    <strong>{show ? readingText(reading.watts, "W") : "— W"}</strong>
+  </>;
+}
+
+function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Preferences; device: PowerDevice })
+{
+  const nodes = useMemo(() => connections(sheet), [sheet]);
+  const [initial] = useState(prefs.settings);
+  const [selected, select] = useState(0);
+  const [probes, connect] = useState<Leads[]>(() =>
+    Array.from({ length: 3 }, () => ({ positive: "", reference: "ground" })));
+  const [error, report] = useState("");
+  const [draft, setDraft] = useState<PowerSettings>();
+  const pending = useRef(0);
+  const [retry, refresh] = useState(0);
+  const channels = voltageChannels(nodes, probes);
+  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.notes]), [sheet, retry]);
+  const { view, power } = useControlledInstrument({
+    channels, mode: { type: "dc" }, power: { initial, circuit, device }, frames: 1, stepPs: 1,
+  });
+  const panel = view.state === "live" ? view.device[device] : undefined;
+  const settings = draft ?? panel?.settings ?? prefs.settings;
+
+  async function send(command: PowerControl)
+  {
+    const edit = typeof command === "object" && "settings" in command;
+    if (edit) { pending.current++; setDraft(command.settings); }
+    try
+    {
+      const result = await power(command);
+      report("");
+      if (edit) { prefs.save(() => result.settings); }
+    }
+    catch (why) { report(why instanceof Error ? why.message : String(why)); }
+    finally { if (edit && --pending.current === 0) { setDraft(undefined); } }
+  }
+
+  return <>
+    {view.state === "error" ? <><span role="alert">{view.message}</span>
+      <PanelKey onPress={() => refresh(retry + 1)}>Retry</PanelKey></> :
+      !panel ? <Indicator state="connecting" /> : null}
+    <div className="power-monitor vi-summary">
+      {probes.map((_, i) => <PanelKey key={i} channel={colors[i]} pressed={selected === i} onPress={() => select(i)}>
+        CH{i + 1} <Readings reading={panel?.readings[i]} />
+      </PanelKey>)}
+    </div>
+    {error && <span role="alert">{error}</span>}
+      <SupplyControls key={selected} channel={settings.channels[selected]} selected={selected} disabled={!panel}
+        change={channel => send({ settings: { channels: settings.channels.map((c, i) => i === selected ? { ...c, ...channel } : c) } })} />
+    <div className="power-leads">
+      <InstrumentLeads nodes={nodes} probes={probes} selected={selected} label="Positive" reference="Negative"
+        change={next => { report(""); connect(next); }} />
+    </div>
+    <div className="power-keys">
+      {probes.map((_, i) =>
+      {
+        const channel = i + 1;
+        const enabled = !!panel?.enabled[i];
+        return <PanelKey key={i} channel={colors[i]} pressed={enabled}
+          disabled={!panel || (!enabled && !channels.some(c => c.number === channel))}
+          onPress={() => send({ output: { channel, enabled: !enabled } })}>
+          Out {channel}
+        </PanelKey>;
+      })}
+        <PanelKey disabled={!panel || !channels.length} onPress={() => send({ all: true })}>All on</PanelKey>
+        <PanelKey disabled={!panel} onPress={() => send({ all: false })}>All off</PanelKey>
+      <PanelKey disabled={!panel} onPress={() => send("reset")}>Reset trips</PanelKey>
+    </div>
+  </>;
+}

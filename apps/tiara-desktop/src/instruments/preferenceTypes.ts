@@ -25,6 +25,7 @@ export interface Controls
   lcr: LcrProfile;
   oscilloscope: import("./scopeTypes").ScopeSettings;
   generator: import("./generatorTypes").GeneratorSettings;
+  supply: import("./powerTypes").SupplySettings;
   multimeter: MultimeterSettings;
 }
 

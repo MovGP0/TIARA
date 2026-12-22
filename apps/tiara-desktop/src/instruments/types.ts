@@ -1,6 +1,7 @@
 import type { LcrControl, LcrPanel } from "./lcrTypes";
 import type { Scope, ScopeControl, ScopeSettings } from "./scopeTypes";
 import type { Generator, GeneratorControl, GeneratorSettings } from "./generatorTypes";
+import type { Power, PowerControl, PowerDevice, PowerSettings } from "./powerTypes";
 import type { Controls, ImpedanceSettings, LcrProfile, MultimeterSettings } from "./preferenceTypes";
 
 export interface QuickMeter {
@@ -56,6 +57,7 @@ export interface Device {
   scope?: Scope;
   generator?: Generator;
   meter?: BenchMeter;
+  supply?: Power;
   channels: { number: number; kind: Port["type"]; lcr?: LcrPanel; held?: boolean; units: string[]; frequencyHz: number | null }[];
 }
 
@@ -96,6 +98,8 @@ export type Action =
   | { type: "addMeter"; target: Target; channels: Channel[]; settings: MultimeterSettings }
   | { type: "meter"; target: Target; instance: string; channels: Channel[]; settings: MultimeterSettings }
   | { type: "generator"; target: Target; instance: string; control: GeneratorControl }
+  | { type: "addSupply"; target: Target; channels: Channel[]; settings: PowerSettings }
+  | { type: PowerDevice; target: Target; instance: string; control: PowerControl }
   | { type: "acquire"; target: Target; instance: string }
   | { type: "update"; target: Target; instance: string; channels: Channel[] }
   | { type: "lcr"; target: Target; instance: string; channel: number; control: LcrControl }
@@ -115,6 +119,7 @@ export interface Settings {
   scope?: { initial: ScopeSettings; circuit: string };
   generator?: { initial: GeneratorSettings; circuit: string };
   meter?: { initial: MultimeterSettings; circuit: string };
+  power?: { device: PowerDevice; initial: PowerSettings; circuit: string };
   channels: Channel[];
   paused?: boolean;
   /** Requested maximum spacing between waveform samples. */

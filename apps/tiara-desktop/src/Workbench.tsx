@@ -223,6 +223,10 @@ export function Workbench()
   const [markerDialog, setMarkerDialog] = useState<{ owner: string; previous: SheetNote } | null>(null);
   const [pictureProperties, setPictureProperties] = useState<{ owner: string; id: number; info: PicturePropertyInfo } | null>(null);
   const [display, setDisplay] = useState<DisplayOptions>({ grid: true, pins: true, labels: true, values: true });
+  // View > Show Digital Node States only filters what the sheet draws. It starts
+  // checked so step-by-step levels keep appearing as they did before the command
+  // existed, and it never touches the session that produces those levels.
+  const [digitalStates, setDigitalStates] = useState(true);
   const schematic = useRef<SchematicHandle>(null);
   const [probeReading, setProbeReading] = useState<NodalVoltageReading | string | null>(null);
   const probePick = useRef(0);
@@ -1625,6 +1629,7 @@ export function Workbench()
     mnComponentBar: { checked: library, run: () => changeLayout({ library: !library }) },
     mnToolBar: { checked: showToolbar, run: () => changeLayout({ showToolbar: !showToolbar }) },
     mnGrid: { checked: display.grid, run: () => setDisplay({ ...display, grid: !display.grid }) },
+    mnShowDigitalNodeStates: { checked: digitalStates, run: () => setDigitalStates((shown) => !shown) },
     mnShowWireIDs: { checked: wireIds === true, disabled: !available || wireIds == null, run: () =>
     {
       void rulesOperation(async () => setWireIds(await bridge.toggleWireIds())).catch((reason) => setError(String(reason)));
@@ -1890,7 +1895,7 @@ export function Workbench()
           {probePage && <NodalProbe reading={probeReading} onClose={() => { setTool("select"); schematic.current?.focus(); }} />}
           {steps.panel}
           {liveMeters?.length ? <LiveImpedances readings={liveMeters} /> : null}
-          <Schematic key={document.documentId ?? "preview"} document={document} logicMarkers={steps.markers} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
+          <Schematic key={document.documentId ?? "preview"} document={document} logicMarkers={digitalStates ? steps.markers : undefined} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
             meterValues={liveMeters && new Map(liveMeters.map((reading) => [reading.id, meterValue(reading)]))}
             pendingPicture={tool === "pastePicture" && clipboardPlacement?.type === "pastePicture" && clipboardPlacement.owner === document.interactiveOwner ? clipboardPlacement.preview : undefined}
             pendingSelection={duplicateWireIds.length ? undefined : selectionPreview}

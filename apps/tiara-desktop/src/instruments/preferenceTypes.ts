@@ -29,6 +29,7 @@ export interface Controls
   analyzer: import("./digitalTypes").LogicSettings;
   rf: import("./rfTypes").RFSettings;
   spectrum: import("./spectrumTypes").SpectrumSettings;
+  signal: import("./signalTypes").SignalSettings;
   network: import("./networkTypes").NetworkSettings;
   supply: import("./powerTypes").SupplySettings;
   load: import("./powerTypes").LoadSettings;

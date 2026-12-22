@@ -6436,6 +6436,7 @@ dependencies = [
  "tiara-instrument-pattern-generator",
  "tiara-instrument-power-supply",
  "tiara-instrument-rf-generator",
+ "tiara-instrument-signal-analyzer",
  "tiara-instrument-spectrum-analyzer",
  "tiara-instrument-voltmeter",
  "tiara-instrument-waveform-generator",
@@ -6560,6 +6561,15 @@ dependencies = [
  "serde",
  "serde_json",
  "tiara-circuit",
+ "tiara-simulation",
+]
+
+[[package]]
+name = "tiara-instrument-signal-analyzer"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
  "tiara-simulation",
 ]
 

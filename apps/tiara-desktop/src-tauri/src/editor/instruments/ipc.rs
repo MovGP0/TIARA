@@ -21,6 +21,16 @@ pub use readings::{ReadJob, Reply};
     deny_unknown_fields
 )]
 pub enum Action {
+    AddSignal {
+        target: Target,
+        channels: Vec<Channel>,
+        settings: tiara_instrument_signal_analyzer::Settings,
+    },
+    Signal {
+        target: Target,
+        instance: String,
+        control: super::signal::Control,
+    },
     AddNetwork {
         target: Target,
         channels: Vec<Channel>,
@@ -361,6 +371,8 @@ pub struct Status {
 #[derive(Serialize)]
 struct DeviceStatus {
     #[serde(skip_serializing_if = "Option::is_none")]
+    signal: Option<Box<super::signal::Panel>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     network: Option<Box<super::network::Panel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     spectrum: Option<Box<super::spectrum::Panel>>,
@@ -481,6 +493,11 @@ impl Rack {
                 let channels = device.capabilities();
                 DeviceStatus {
                     instance: id.instance.to_string(),
+                    signal: device
+                        .signal
+                        .as_deref()
+                        .map(super::signal::Panel::from)
+                        .map(Box::new),
                     network: device
                         .network
                         .as_deref()
@@ -654,12 +671,22 @@ impl Action {
                 channels,
                 settings,
             } => target.bind(workspace, channels, super::Binding::AddNetwork(settings)),
+            Self::AddSignal {
+                target,
+                channels,
+                settings,
+            } => target.bind(workspace, channels, super::Binding::AddSignal(settings)),
             other => other.controls(workspace),
         }
     }
 
     fn controls(self, workspace: &mut Workspace) -> Result<Reply, String> {
         match self {
+            Self::Signal {
+                target,
+                instance: id,
+                control,
+            } => target.control(workspace, &id, control, Editor::control_signal),
             Self::Network {
                 target,
                 instance: id,

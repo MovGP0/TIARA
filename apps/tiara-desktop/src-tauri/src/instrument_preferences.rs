@@ -12,6 +12,7 @@ use tiara_instrument_oscilloscope::Settings as Oscilloscope;
 use tiara_instrument_pattern_generator::Settings as Pattern;
 use tiara_instrument_power_supply::Settings as Supply;
 use tiara_instrument_rf_generator::Settings as Rf;
+use tiara_instrument_signal_analyzer::Settings as Signal;
 use tiara_instrument_spectrum_analyzer::Settings as Spectrum;
 use tiara_instrument_voltmeter::Settings as Voltmeter;
 use tiara_instrument_waveform_generator::Settings as Generator;
@@ -28,6 +29,7 @@ pub enum Device {
     Oscilloscope,
     Generator,
     Multimeter,
+    Signal,
     Network,
     Spectrum,
     Rf,
@@ -59,6 +61,7 @@ pub enum Profile {
     Oscilloscope(Oscilloscope),
     Generator(Box<Generator>),
     Multimeter(Multimeter),
+    Signal(Signal),
     Network(Network),
     Spectrum(Spectrum),
     Rf(Rf),
@@ -78,6 +81,7 @@ impl Device {
             Self::Oscilloscope => Profile::Oscilloscope(Oscilloscope::default()),
             Self::Generator => Profile::Generator(Box::default()),
             Self::Multimeter => Profile::Multimeter(Multimeter::default()),
+            Self::Signal => Profile::Signal(Signal::default()),
             Self::Network => Profile::Network(Network::default()),
             Self::Spectrum => Profile::Spectrum(Spectrum::default()),
             Self::Rf => Profile::Rf(Rf::default()),
@@ -100,6 +104,7 @@ impl Device {
             (Self::Lcr, Profile::Lcr(settings)) => settings.validate().map_err(String::from),
             (Self::Oscilloscope, Profile::Oscilloscope(settings)) => settings.validate(),
             (Self::Generator, Profile::Generator(settings)) => settings.validate(),
+            (Self::Signal, Profile::Signal(settings)) => settings.validate(),
             (Self::Network, Profile::Network(settings)) => settings.validate(),
             (Self::Spectrum, Profile::Spectrum(settings)) => settings.validate(),
             (Self::Rf, Profile::Rf(settings)) => settings.validate(),
@@ -155,6 +160,7 @@ impl Store {
             Device::Oscilloscope => "oscilloscope",
             Device::Generator => "generator",
             Device::Multimeter => "multimeter",
+            Device::Signal => "signal",
             Device::Network => "network",
             Device::Spectrum => "spectrum",
             Device::Rf => "rf",

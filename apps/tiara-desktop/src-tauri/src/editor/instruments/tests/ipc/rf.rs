@@ -3,6 +3,58 @@ use crate::editor::definition;
 use tiara_circuit::schematic_document::{Pin, WireKind};
 use tiara_instrument_network_analyzer::Settings as Network;
 use tiara_instrument_rf_generator::Settings;
+use tiara_instrument_signal_analyzer::Settings as Signal;
+
+#[test]
+fn ipc_signal_captures_rf_voltage_and_one_fft_bin_then_waits_for_trigger() -> Result<(), String> {
+    let (client, start, input, _) = fixture(false)?;
+    let generator = rf(&client, &start, &input, Settings::default())?;
+    let on = switch(
+        &client,
+        &generator,
+        &generator["added"],
+        &json!({"output":true}),
+    )?;
+    let mut settings = Signal {
+        sample_rate_hz: 16e6,
+        samples: 256,
+        fft_size: 64,
+        ..Signal::default()
+    };
+    let added = client.send(
+        &json!({"type":"addSignal","target":target(&on),"settings":settings,"channels":[input]}),
+    )?;
+    let id = &added["added"];
+    let run = |status: &Value, command: &Value| {
+        client
+            .send(&json!({"type":"signal","target":target(status),"instance":id,"control":command}))
+    };
+    let acquire = |status: &Value| {
+        client.send(&json!({"type":"acquire","target":target(status),"instance":id}))
+    };
+    let single = run(&added, &json!("single"))?;
+    let live = acquire(&single)?;
+    assert!(acquire(&live).is_err());
+    let record = &live["status"]["devices"][1]["signal"]["capture"];
+    let rms = (50.0_f64 * 10.0_f64.powi(-4)).sqrt();
+    level(&record["rmsVolts"], rms, 1e-8)?;
+    level(&record["binHz"], 16e6 / 64.0, 1e-6)?;
+    let bins = record["spectrogram"][0]["rmsVolts"]
+        .as_array()
+        .ok_or("Missing FFT rows")?;
+    let max = bins.iter().filter_map(Value::as_f64).fold(0.0, f64::max);
+    assert!((max - rms).abs() < 1e-8);
+    settings.trigger = tiara_instrument_signal_analyzer::Trigger::Rising;
+    settings.level_volts = 10.0;
+    let updated = run(&live, &json!({"settings":settings}))?;
+    let waiting = acquire(&run(&updated, &json!("single"))?)?;
+    let panel = &waiting["status"]["devices"][1]["signal"];
+    assert_eq!(panel["mode"], "single");
+    assert!(panel["capture"].is_null());
+    let reset = run(&waiting, &json!("reset"))?;
+    assert_eq!(reset["status"]["devices"][1]["signal"]["mode"], "stop");
+    Ok(())
+}
 
 #[test]
 fn ipc_network_sweep_releases_stimulus_before_live_rf_and_rejects_active_sources()

@@ -8,7 +8,7 @@ activation are outside the port scope. [DesignSoft documentation](https://www.ti
 
 `TIARA-diz.7.11` and `TIARA-diz.7.14` identify the original draft and migration
 work in historical notes.
-Branch: `draft/tauri-openidea-ui`.
+See the [implementation status and gaps](https://github.com/MovGP0/TIARA2/blob/main/TIARA/docs/implementation-status.md) for a dated comparison.
 
 This is a working UI draft. The existing Iced application is still available.
 The draft uses React and Tauri 2. Circuit edits, undo, formats, connectivity,
@@ -42,6 +42,31 @@ npm run desktop
 
 The installation is read at runtime. Its files are not bundled. An unset or
 invalid folder leaves native symbols as named placeholders.
+
+### Viewing Gerber artwork
+
+Choose **Open Gerber** beside **Open circuit** to inspect up to 16 RS-274X
+files together. Toggle individual layers, drag to pan, use the wheel to zoom
+at the pointer, and press **0** to fit or **Esc** to return to the circuit.
+Coordinates are in millimetres. This preview draws arc segments as chords.
+Unsupported artwork is reported before the viewer opens. See the
+[format guide](https://github.com/MovGP0/TIARA2/blob/main/TIARA/docs/format-adapters.md)
+for supported commands and limits.
+
+### Editing draft voltage and current signals
+
+In a `.tsm` draft, open a voltage or current source's **Properties** and
+select **Signal**. Choose pulse, sine, exponential, AM or FM. **Advanced
+parameters** exposes pulse edge timing and sine delay, damping and phase.
+Leave a pulse period blank for a single pulse. **Preview time** sets the
+plot duration in seconds and accepts engineering suffixes such as `2m`.
+
+The preview uses the same Rust evaluator as transient analysis. DC and AC
+clauses remain in the value. Review the resulting source text before accepting
+the signal, then accept **Properties** to commit one undoable edit. Cancel
+leaves the circuit unchanged. Unrecognized syntax requires explicit replacement
+in the Signal Editor. You can also keep editing the raw value. Native `.tsc`
+generators retain their own signal controls.
 
 ### Quick voltage and current readings
 
@@ -531,11 +556,9 @@ cargo check -p tiara-desktop --features desktop --jobs 2
 cargo clippy -p tiara-desktop --all-targets --features desktop --jobs 2 -- -D warnings
 ```
 
-The results-surface batch uses explicit `cargo +1.98.0` checks, tests and
-Clippy, matching the previously qualified compiler. The workstation's new
-default Rust/Clippy 1.99 reports warnings in existing code, including files
-that match main exactly. Toolchain qualification is tracked in
-`TIARA-diz.7.14.5`. No default toolchain or repository override was changed.
+The workspace uses the stable Rust channel, with Rust 1.100.1 as the
+minimum. Run `rustup update stable` if the installed toolchain is older.
+The repository requests rustfmt and Clippy in `rust-toolchain.toml`.
 
 The optional `desktop` feature keeps native Tauri dependencies out of normal
 headless core/adapter tests. Cargo versions are declared in the root manifest.

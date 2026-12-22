@@ -1,5 +1,7 @@
 # TIARA
 
+See the [Tauri implementation status and gaps](https://github.com/MovGP0/TIARA2/blob/main/TIARA/docs/implementation-status.md) for supported workflows, virtual instruments and the reference menu comparison.
+
 Keep [TIARA2](https://github.com/MovGP0/TIARA2) beside the TIARA source
 checkout. Its `TIARA/` directory contains the [documentation](../TIARA2/TIARA/README.md),
 the patched Iced renderer used by Cargo, and the circuit fixtures used by

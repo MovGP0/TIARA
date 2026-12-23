@@ -75,6 +75,10 @@ pub enum Model {
     /// One-terminal pulse, clock, high and indicator records require version 19.
     DigitalHigh,
     LogicIndicator,
+    /// Version 24 preserves the option on the second indicator symbol.
+    LogicIndicator2 {
+        option: bool,
+    },
     /// Version 18 adds transparent latches.
     Latch {
         number: String,

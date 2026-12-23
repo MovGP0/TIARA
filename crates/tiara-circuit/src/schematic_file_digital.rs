@@ -23,6 +23,7 @@ const AND4: u16 = 0x0aee;
 const CLOCK: u16 = 0x05ff;
 pub const DIGITAL_SUPPLY: u16 = 0x0660;
 pub const LOGIC_INDICATOR: u16 = 0x0661;
+pub const LOGIC_INDICATOR_2: u16 = 0x0662;
 pub const SINGLE_PULSE: u16 = 0x06b1;
 pub const SINGLE_CLOCK: u16 = 0x06b2;
 pub const DIGITAL_HIGH: u16 = 0x2b03;
@@ -39,7 +40,12 @@ pub(super) const fn has_gate_header(tag: u16, version: u16) -> bool {
 pub const fn single_terminal(tag: u16) -> bool {
     matches!(
         tag,
-        DIGITAL_SUPPLY | LOGIC_INDICATOR | SINGLE_PULSE | SINGLE_CLOCK | DIGITAL_HIGH
+        DIGITAL_SUPPLY
+            | LOGIC_INDICATOR
+            | LOGIC_INDICATOR_2
+            | SINGLE_PULSE
+            | SINGLE_CLOCK
+            | DIGITAL_HIGH
     )
 }
 
@@ -65,6 +71,7 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         CLOCK => Some(1022),
         DIGITAL_SUPPLY => Some(1119),
         LOGIC_INDICATOR => Some(1120),
+        LOGIC_INDICATOR_2 => Some(1121),
         SINGLE_PULSE => Some(1200),
         SINGLE_CLOCK => Some(1201),
         DIGITAL_HIGH => Some(10498),
@@ -126,6 +133,11 @@ pub enum Device {
         volts: f64,
     },
     LogicIndicator,
+    /// The second symbol stores an option bit. Both settings sample
+    /// the same terminal. Preserve it without inferring a display mode.
+    LogicIndicator2 {
+        option: bool,
+    },
 }
 
 /// Preserve the exact spelling from a one-pin source. The name is not
@@ -288,6 +300,7 @@ pub(super) const fn has_single_terminal_header(tag: u16, version: u16) -> bool {
         SINGLE_PULSE => matches!(version, 0x41..=0x47),
         SINGLE_CLOCK => matches!(version, 0x41..=0x46),
         LOGIC_INDICATOR => matches!(version, 0x42 | 0x44 | 0x46),
+        LOGIC_INDICATOR_2 => matches!(version, 0x42 | 0x44..=0x47),
         _ => false,
     }
 }
@@ -346,11 +359,17 @@ fn source_data(
 
 pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     let (data, reference) = source_data(record, data_start(record)?)?;
-    if record.tag == LOGIC_INDICATOR {
-        return match data {
-            [0 | 1, 0, 0, 0, 0] => Ok(Device::LogicIndicator),
-            _ => Err("unsupported logic indicator properties"),
+    if matches!(record.tag, LOGIC_INDICATOR | LOGIC_INDICATOR_2) {
+        let [option @ (0 | 1), 0, 0, 0, 0] = data else {
+            return Err("unsupported logic indicator properties");
         };
+        return Ok(if record.tag == LOGIC_INDICATOR {
+            Device::LogicIndicator
+        } else {
+            Device::LogicIndicator2 {
+                option: *option != 0,
+            }
+        });
     }
     if record.tag == DIGITAL_SUPPLY {
         let (volts, _, tail) = properties::NominalValue::read_scalar(record.version, data, false)
@@ -492,6 +511,7 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
             Ok(())
         }
         Device::LogicIndicator if tag == LOGIC_INDICATOR => Ok(()),
+        Device::LogicIndicator2 { .. } if tag == LOGIC_INDICATOR_2 => Ok(()),
         _ => Err("Digital model does not match the native component class."),
     }
 }
@@ -1985,6 +2005,44 @@ mod tests {
         assert_eq!(schematic_file::encode(outer.document()).unwrap(), bytes);
         outer.redo();
         check(outer.document().macro_body(host).unwrap());
+    }
+
+    #[test]
+    fn alternate_indicator_accepts_verified_revisions_and_options_only() {
+        for (name, version, options) in [
+            ("CNT4ASY.TSC", 0x42, vec![false; 3]),
+            ("HDL/VHDL/FlipFlops/vhd_dffpc.TSC", 0x44, vec![true]),
+            (
+                "HDL/SystemC/32bit/Half adder SystemC interactive.TSC",
+                0x45,
+                vec![false; 2],
+            ),
+            ("FPGA/Half_Adder.TSC", 0x46, vec![false, true]),
+            (
+                "Microcontrollers/ESP32/esp32c3_digitalread.TSC",
+                0x47,
+                vec![true],
+            ),
+        ] {
+            let records = nested_records(name, |tag, _| tag == super::LOGIC_INDICATOR_2);
+            assert_eq!(records.len(), options.len(), "{name}");
+            for (record, option) in records.into_iter().zip(options) {
+                assert_eq!(record.version, version);
+                assert_eq!(
+                    super::decode(&record),
+                    Ok(Device::LogicIndicator2 { option })
+                );
+                let at = data_start(&record).unwrap();
+                for offset in 0..8 {
+                    let mut bad = record.clone();
+                    bad.data[at + offset] = 2;
+                    assert!(super::decode(&bad).is_err());
+                }
+                let mut bad = record;
+                bad.version = 0x43;
+                assert!(super::decode(&bad).is_err());
+            }
+        }
     }
 
     #[test]

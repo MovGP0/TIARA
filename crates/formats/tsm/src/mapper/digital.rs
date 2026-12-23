@@ -14,6 +14,7 @@ use tiara_circuit::{
 const fn introduced(class: u16) -> u32 {
     use tiara_circuit::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
     match class {
+        tiara_circuit::schematic_file::digital::LOGIC_INDICATOR_2 => 24,
         tiara_circuit::schematic_file::digital::DIGITAL_SUPPLY => 21,
         tag if tiara_circuit::schematic_file::digital::single_terminal(tag) => 19,
         LATCH_TAG => 18,
@@ -137,6 +138,7 @@ fn decode(record: &Model) -> Result<DigitalModel, Error> {
         Model::DigitalHigh => Device::DigitalHigh,
         Model::DigitalSupply { volts } => Device::DigitalSupply { volts: *volts },
         Model::LogicIndicator => Device::LogicIndicator,
+        Model::LogicIndicator2 { option } => Device::LogicIndicator2 { option: *option },
         Model::Latch { number } => match number.as_str() {
             "SN74100" => Device::Sn74100,
             _ => return Err(Error::NotAMacro),
@@ -235,6 +237,9 @@ fn encode(model: DigitalModel) -> Result<Model, Error> {
         DigitalModel::Device(Device::DigitalHigh) => Model::DigitalHigh,
         DigitalModel::Device(Device::DigitalSupply { volts }) => Model::DigitalSupply { volts },
         DigitalModel::Device(Device::LogicIndicator) => Model::LogicIndicator,
+        DigitalModel::Device(Device::LogicIndicator2 { option }) => {
+            Model::LogicIndicator2 { option }
+        }
         DigitalModel::Device(Device::Sn74100) => Model::Latch {
             number: "SN74100".into(),
         },

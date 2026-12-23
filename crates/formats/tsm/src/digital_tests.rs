@@ -589,3 +589,51 @@ fn tsm_23_retains_coincident_rows_and_rejects_backdating_or_repetition() -> Test
     }
     Ok(())
 }
+
+#[test]
+fn tsm_24_preserves_both_alternate_indicator_options_and_symbol_class() -> TestResult {
+    let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/Half_Adder.TSC");
+    let bytes = export(schematic_file::read(&path)?)?;
+    let mut record: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(record["version"], 24);
+    let restored = Tsm.import(&bytes)?.circuit;
+    let saved: Value = serde_json::from_slice(&export(restored)?)?;
+    assert_eq!(record["digitalModels"], saved["digitalModels"]);
+    let indices = record["digitalModels"]
+        .as_array()
+        .ok_or("models")?
+        .iter()
+        .enumerate()
+        .filter_map(|(i, row)| (row["class"] == 0x0662).then_some(i))
+        .collect::<Vec<_>>();
+    assert_eq!(indices.len(), 2);
+    for (&i, option) in indices.iter().zip([false, true]) {
+        assert_eq!(
+            record["digitalModels"][i]["model"],
+            json!({"type":"logicIndicator2","data":{"option":option}})
+        );
+        for model in [
+            json!({"type":"logicIndicator"}),
+            json!({"type":"logicIndicator2","data":{"option":2}}),
+        ] {
+            let mut bad = record.clone();
+            bad["digitalModels"][i]["model"] = model;
+            assert!(Tsm.import(&serde_json::to_vec(&bad)?).is_err());
+        }
+    }
+    record["version"] = json!(23);
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    let models = record["digitalModels"].as_array_mut().ok_or("models")?;
+    models.retain(|row| row["class"] != 0x0662);
+    record["version"] = json!(15);
+    let upgraded: Value =
+        serde_json::from_slice(&export(Tsm.import(&serde_json::to_vec(&record)?)?.circuit)?)?;
+    let missing = upgraded["digitalModels"]
+        .as_array()
+        .ok_or("upgraded")?
+        .iter()
+        .filter(|row| row["class"] == 0x0662 && row["model"]["type"] == "unavailable")
+        .count();
+    assert_eq!(missing, 2);
+    Ok(())
+}

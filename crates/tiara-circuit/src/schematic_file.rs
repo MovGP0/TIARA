@@ -1004,7 +1004,7 @@ fn component_kind(tag: u16, label: &str) -> String {
     if tag == crate::symbol_library::D_FLIP_FLOP_TAG {
         return "DFlipFlop".into();
     }
-    if tag == digital::LOGIC_INDICATOR {
+    if matches!(tag, digital::LOGIC_INDICATOR | digital::LOGIC_INDICATOR_2) {
         return "LogicIndicator".into();
     }
     if tag == digital::DIGITAL_SUPPLY {

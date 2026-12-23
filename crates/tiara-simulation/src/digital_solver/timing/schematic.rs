@@ -478,7 +478,9 @@ fn run(
         }
         let class = document.native_component_class(part.id);
         let (gate, delay) = match devices.get(&part.id) {
-            Some(Device::LogicIndicator) => {
+            // FUN_015232c0 routes registry codes 1120 and 1121 alike
+            // to a passive observation of pin 1, independent of the option.
+            Some(Device::LogicIndicator | Device::LogicIndicator2 { .. }) => {
                 probes.push(probe(part, connections.digital_pin(part)?));
                 continue;
             }

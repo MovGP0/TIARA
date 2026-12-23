@@ -127,6 +127,18 @@ When you copy between drafts in the same TIARA session, the timing models
 and contacts move with the pasted parts. Pasting into a native circuit
 cannot supply the original records required to save a `.tsc` file.
 
+To see a four-stage register, open the MEAS digital example
+`TC-01030800 Shift Register.TSC` with the TINA library installed and
+set the end time to `250m`. QF1 through QF4 each shift one stage on
+a rising clock edge. Turn off **Ideal components** to include the saved
+device delays. SN7474, SN74LS74 and SN74HC74 have active-low preset and clear.
+Uninitialized storage and simultaneous changes of D and a rising clock
+can show X. Timing does not check setup and hold windows.
+
+TSM version 16 keeps these D flip-flop models, including inside nested
+macros. Re-export older drawings from the native file to recover missing
+models. Package numbers alone cannot select a timing model.
+
 TSM version 15 preserves supported gate models, clock settings, pulse
 sequences and direct pin contacts on digital sheets. The file keeps the
 pulse repeat point and all four levels. Unsupported devices remain

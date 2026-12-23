@@ -219,3 +219,99 @@ fn installed_half_adder_preserves_ideal_and_delayed_truth_tables() -> TestResult
     }
     Ok(())
 }
+
+fn check_register(
+    editor: &mut Editor,
+    library: &crate::ComponentLibrary,
+    rise: u64,
+    fall: u64,
+) -> TestResult {
+    // At 50 Hz the first positive edge is at 10 ms. DI goes high at
+    // 60 ms and low at 160 ms, so stages sample at 70/170 ms + n periods.
+    let ms = 1_000_000_000;
+    let owner = editor.interactive_owner();
+    let nodes = editor.digital_steps(library, &owner, &timing::Waveforms::new())?;
+    for ideal in [true, false] {
+        let (prepared, pages) = editor
+            .prepare_digital_timing(library, "250m", ideal)?
+            .execute()?;
+        let shown = editor
+            .finish_result_archive(&prepared, pages)?
+            .result
+            .ok_or("missing diagram")?;
+        let archive = serde_json::to_value(shown.archive.ok_or("missing archive")?)?;
+        let lanes = archive["plots"][0]["digital"]
+            .as_array()
+            .ok_or("missing lanes")?;
+        for stage in 0..4 {
+            let name = format!("QF{}", stage + 1);
+            let start = (70 + stage * 20) * ms;
+            let stop = start + 100 * ms;
+            let delayed = edges(&[(0, false), (start + rise, true), (stop + fall, false)]);
+            let node = nodes
+                .iter()
+                .find(|node| node.name == name)
+                .ok_or("missing step")?;
+            assert!(!node.input);
+            assert_eq!(node.edges, delayed);
+            let expected = if ideal {
+                edges(&[(0, false), (start, true), (stop, false)])
+            } else {
+                delayed
+            };
+            let signal = lanes
+                .iter()
+                .find(|lane| lane["name"] == name)
+                .ok_or("missing plot")?;
+            let events = signal["events"].as_array().ok_or("missing events")?;
+            assert_eq!(events.len(), expected.len());
+            for (event, edge) in events.iter().zip(expected) {
+                assert_eq!(
+                    timing::picoseconds(event["time"].as_f64().ok_or("time")?)?,
+                    edge.at_ps
+                );
+                assert_eq!(
+                    event["value"],
+                    if edge.level == PulseLevel::High {
+                        "1"
+                    } else {
+                        "0"
+                    }
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn installed_shift_register_preserves_clocked_stages_and_distinct_model_delays() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(
+        &Path::new(env!("TIARA_EXAMPLES"))
+            .join("MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC"),
+    )?;
+    let file = TempMacro::new("register");
+    export(&mut editor, &file.0)?;
+    check_register(&mut editor, &library, 25_000, 30_000)?;
+    let mut reopened = Editor::default();
+    reopened.open(&file.0)?;
+    check_register(&mut reopened, &library, 25_000, 30_000)?;
+
+    // Swap only the four saved LS devices for each variant on the
+    // same netlist. The drawing and visible names are unchanged.
+    let draft = std::fs::read_to_string(&file.0)?;
+    assert_eq!(draft.matches("SN74LS74").count(), 4);
+    for (number, rise, fall) in [("SN7474", 25_000, 40_000), ("SN74HC74", 30_000, 30_000)] {
+        let variant = TempMacro::new(number);
+        std::fs::write(&variant.0, draft.replace("SN74LS74", number))?;
+        let mut alternate = Editor::default();
+        alternate.open(&variant.0)?;
+        check_register(&mut alternate, &library, rise, fall)?;
+    }
+    Ok(())
+}

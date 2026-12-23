@@ -620,3 +620,172 @@ fn installed_mixed_ls_and_hc_gate_draft_keeps_each_propagation_delay() -> TestRe
     }
     Ok(())
 }
+
+// SHFT4 drives all four positive-edge LS74s through one LS04 inverter.
+// Their sampling edges therefore follow each falling edge of CLK.
+const MS: u64 = 1_000_000_000;
+
+fn ten_hertz_until(end_ps: u64) -> Vec<Transition> {
+    let half = 50 * MS;
+    let mut rows = vec![(0, false)];
+    let mut at = half;
+    let mut high = true;
+    while at <= end_ps {
+        rows.push((at, high));
+        at += half;
+        high = !high;
+    }
+    edges(&rows)
+}
+
+fn check_inverted_shift(doc: &Document, ideal: bool) -> TestResult {
+    let result = timing::analyze(doc, &|_| None, 1.8, ideal)?;
+    let names: Vec<_> = result.lanes.iter().map(|l| l.name.as_str()).collect();
+    assert_eq!(names, ["D", "CLK", "PRE", "CLR", "Q1", "Q2", "Q3", "Q4"]);
+    assert_eq!(lane(&result, "CLK")?, ten_hertz_until(result.end_ps));
+    assert_eq!(lane(&result, "PRE")?, edges(&[(0, true)]));
+    assert_eq!(
+        lane(&result, "D")?,
+        edges(&[
+            (0, false),
+            (250 * MS, true),
+            (750 * MS, false),
+            (1350 * MS, true)
+        ])
+    );
+    assert_eq!(
+        lane(&result, "CLR")?,
+        edges(&[
+            (0, false),
+            (100 * MS, true),
+            (400 * MS, false),
+            (420 * MS, true)
+        ])
+    );
+    let lag = |ps| if ideal { 0 } else { ps };
+    // At 300 ms only Q1 has sampled high. The clear pulse at 400 ms
+    // overrides the clock, so Q2 never sees that bit. Starting at 500 ms
+    // three consecutive ones move through the register, then another
+    // rising D at 1350 ms reaches Q1 on the 1400 ms clock.
+    for stage in 0..4 {
+        let mut expected = vec![(0, false)];
+        let rise = lag(10_000 + 25_000);
+        let fall = lag(10_000 + 30_000);
+        if stage == 0 {
+            expected.extend([(300 * MS + rise, true), (400 * MS + lag(30_000), false)]);
+        }
+        let offset = stage * 100 * MS;
+        expected.extend([
+            (500 * MS + offset + rise, true),
+            (800 * MS + offset + fall, false),
+            (1400 * MS + offset + rise, true),
+        ]);
+        let name = format!("Q{}", stage + 1);
+        assert_eq!(
+            lane(&result, &name)?,
+            edges(&expected),
+            "{name} ideal {ideal}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn shft4_replays_the_inverted_clock_clear_and_preset_after_export() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("SHFT4.TSC"))?;
+    let original = editor.sheet.project_document();
+    let file = TempMacro::new("shft4");
+    export(&mut editor, &file.0)?;
+    let mut reopened = Editor::default();
+    reopened.open(&file.0)?;
+    for ideal in [true, false] {
+        check_inverted_shift(&original, ideal)?;
+        check_inverted_shift(reopened.sheet.document(), ideal)?;
+    }
+    let owner = reopened.interactive_owner();
+    let nodes = reopened.digital_steps(&library, &owner, &timing::Waveforms::new())?;
+    let net = |name: &str| {
+        nodes
+            .iter()
+            .find(|n| n.name == name)
+            .map(|n| n.net)
+            .ok_or_else(|| format!("missing {name}"))
+    };
+    assert_eq!(nodes.iter().filter(|n| n.input).count(), 2);
+    for fixed in ["PRE", "CLK"] {
+        let forbidden = timing::Waveforms::from([(net(fixed)?, edges(&[(150 * MS, false)]))]);
+        assert!(
+            reopened
+                .digital_steps(&library, &owner, &forbidden)
+                .is_err()
+        );
+    }
+    // Hold CLR low from 750 ms as three ones travel down the register.
+    let edits = timing::Waveforms::from([(net("CLR")?, edges(&[(750 * MS, false)]))]);
+    let page = reopened.digital_step_page(&library, &owner, &edits, 750 * MS + 30_000)?;
+    for name in ["Q1", "Q2", "Q3", "Q4"] {
+        let q = page
+            .nodes
+            .iter()
+            .find(|n| n.name == name)
+            .ok_or("missing Q")?;
+        // Q4 has been low since startup. Only Q1 to Q3 fall on clear.
+        let last_change = if name == "Q4" { 0 } else { 750 * MS + 30_000 };
+        assert_eq!(q.edges, edges(&[(last_change, false)]), "{name}");
+    }
+    assert!(!reopened.snapshot().modified);
+    Ok(())
+}
+
+#[test]
+fn one_pin_reference_names_leave_counter_timing_and_input_roles_intact() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC"))?;
+    let file = TempMacro::new("counter-references");
+    export(&mut editor, &file.0)?;
+    let mut record: serde_json::Value = serde_json::from_slice(&std::fs::read(&file.0)?)?;
+    for row in record["digitalModels"]
+        .as_array_mut()
+        .ok_or("missing records")?
+    {
+        let reference = match row["model"]["type"].as_str() {
+            Some("pulse") => "DGND",
+            Some("clock") => "GND",
+            _ => continue,
+        };
+        row["model"]["data"]["reference"] = reference.into();
+    }
+    record["version"] = 22.into();
+    std::fs::write(&file.0, serde_json::to_vec(&record)?)?;
+    let mut reopened = Editor::default();
+    reopened.open(&file.0)?;
+    let traces = |editor: &Editor| -> Result<BTreeMap<_, _>, String> {
+        Ok(editor
+            .digital_steps(
+                &library,
+                &editor.interactive_owner(),
+                &timing::Waveforms::new(),
+            )?
+            .into_iter()
+            .map(|n| (n.name, (n.input, n.edges)))
+            .collect())
+    };
+    let expected = traces(&editor)?;
+    let actual = traces(&reopened)?;
+    for signal in ["PS", "CLK", "QA", "QB", "QC", "QD"] {
+        let (input, edges) = actual.get(signal).ok_or("missing channel")?;
+        assert_eq!(*input, signal == "PS");
+        assert!(edges.len() >= 2, "{signal}");
+        assert_eq!(actual[signal], expected[signal], "{signal}");
+    }
+    Ok(())
+}

@@ -146,10 +146,22 @@ In **Digital Step-by-Step**, PS holds clear low for the first 100 ns.
 Change PS to low to reset the counter and return it to high to resume.
 CLK and the fixed high source cannot be driven from the step controls.
 
+Open `SHFT4.TSC` and run to `1.8` seconds. The inverter makes each
+falling edge of CLK advance the register. Q1 rises at 300 ms, then CLR
+clears it at 400 ms. Q1 through Q4 rise in turn from 500 to 800 ms.
+With **Ideal components** off, each clocked rise includes 10 ns for the
+inverter and 25 ns for the flip-flop. In **Digital Step-by-Step**, you
+can change D and CLR. PRE stays high and CLK runs at 10 Hz.
+
 Open `HALFAVCC.TSC` with the symbol library installed. Run **Digital
 Timing Analysis** to `1m` (1 ms). With **Ideal components** off, Sum rises
 at 200.033 µs and Carry rises at 400.015 µs. In **Digital Step-by-Step**,
 hold Input_A low. Carry stays low and Sum follows Input_B after 33 ns.
+
+TSM version 22 retains the reference names `GND`, `Gnd` and `DGND` on
+one-pin clocks and pulse sources. These names survive pulse edits and
+copying between drafts. The clock settings or pulse rows determine
+digital timing. A reference name does not add a second pin.
 
 TSM version 21 retains the digital supply voltage. The 12 V supply on
 the VCC jumper drives a fixed high in digital timing. Grounding its pin

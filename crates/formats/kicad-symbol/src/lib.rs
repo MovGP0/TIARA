@@ -260,13 +260,16 @@ fn add_terminals(
     };
     let mut numbers = numbers.into_iter();
     primary.number = numbers.next().ok_or_else(|| invalid("Empty pin stack"))?;
-    primary.show_stack_numbers = numbers.len() > 0;
+    // A hidden power input names a rail on every pad. It has no visible
+    // anchor and must never acquire a passive pin at its source coordinates.
+    let implicit_supply = primary.hidden && electrical == "power_in";
+    primary.show_stack_numbers = !implicit_supply && numbers.len() > 0;
     pins.push(primary.clone());
     // Normalize to the same representation as an exploded stack. A group of
     // unconnected pads must stay electrically independent, even when hidden.
     primary.show_stack_numbers = false;
     primary.functions = Vec::new();
-    if electrical != "no_connect" {
+    if electrical != "no_connect" && !implicit_supply {
         primary.hidden = true;
         "passive".clone_into(&mut primary.electrical);
     }

@@ -591,3 +591,51 @@ fn recursive_check_keeps_drivers_and_targets_local_to_each_macro_instance() -> R
     assert_eq!(selected.selected, [id, marker]);
     Ok(())
 }
+
+#[test]
+fn hidden_supply_stack_uses_the_rail_even_over_a_signal() -> Result<(), String> {
+    let f = Fixture::new()?;
+    f.write(
+        "rails.kicad_sym",
+        r#"(kicad_symbol_lib(version 20251024)(symbol "Chip"
+      (symbol "Chip_1_1"
+        (pin input line(at 0 0 0)(length 2.54)(name "A")(number "1"))
+        (pin power_in line(at 0 0 0)(length 0)(hide yes)(name "VCC")(number "[2-4,9]")))))"#,
+    )?;
+    let items = files::load(&f.0.join("rails.kicad_sym"), None)?;
+    let mut editor = crate::Editor::default();
+    let from = Point::new(10, 10);
+    let chip = editor.place_model(&placement(&items[0], 1, 1)?, from)?;
+    let id = chip.parts[0].id;
+    let path = f.0.join("rails.tsm");
+    editor.edit(crate::Edit::Wire {
+        from,
+        to: Point::new(10, 15),
+    })?;
+    let doc = load(&mut editor, &path)?;
+    let supply = ["2", "3", "4", "9"].map(|n| (id, n.to_owned()));
+    // They form one implicit net, still missing a physical power label.
+    let nets = netlist::nets(&doc);
+    assert!(
+        nets.iter()
+            .any(|net| net.places.is_empty() && net.pins == supply)
+    );
+    assert_eq!(netlist::missing_supplies(&doc, &nets).len(), 4);
+    let rail = Point::new(20, 10);
+    editor.place_model(&power("VCC")?, rail)?;
+    let state = editor.edit(crate::Edit::Wire {
+        from: rail,
+        to: Point::new(20, 15),
+    })?;
+    let doc = load(&mut editor, &path)?;
+    assert_eq!(
+        netlist::net_at(&doc, from).ok_or("signal")?.pins,
+        [(id, "1".into())]
+    );
+    let vcc = netlist::net_at(&doc, rail).ok_or("rail")?;
+    assert!(supply.iter().all(|pad| vcc.pins.contains(pad)));
+    assert!(netlist::missing_supplies(&doc, &netlist::nets(&doc)).is_empty());
+    assert!(netlist::loose_pins(&doc).is_empty());
+    assert_eq!(crate::Editor::default().open(&path)?.parts, state.parts);
+    Ok(())
+}

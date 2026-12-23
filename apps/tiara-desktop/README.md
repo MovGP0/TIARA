@@ -45,13 +45,24 @@ invalid folder leaves native symbols as named placeholders.
 
 ### Viewing Gerber artwork
 
-Choose **Open Gerber** beside **Open circuit** to inspect up to 16 RS-274X
-files together. Toggle individual layers, drag to pan, use the wheel to zoom
-at the pointer, and press **0** to fit or **Esc** to return to the circuit.
-Coordinates are in millimetres. This preview draws arc segments as chords.
-Unsupported artwork is reported before the viewer opens. See the
+Choose **Open Gerber** beside **Open circuit**. Select up to 16 Gerber or
+drill files together, or open a single `.gbrjob` with local layer references.
+A layer can be up to 8 MiB and a job up to 1 MiB. **Solo** isolates one layer
+and **Show all** restores the stack. Negative film shows openings.
+
+Drag to pan, use the wheel to zoom at the pointer, and press **0** to fit
+or **Esc** to return to the circuit. Coordinates are in millimetres. This
+read-only preview draws arcs as chords. See the
 [format guide](https://github.com/MovGP0/TIARA2/blob/main/TIARA/docs/format-adapters.md)
-for supported commands and limits.
+for supported commands, file limits and export capabilities.
+
+### Showing component units
+
+Use **View → Units** to add units to numeric resistance, capacitance,
+inductance, voltage and current labels on the schematic and print page.
+Waveform expressions, model names and values that already have units stay
+unchanged. Turning **Values** off also clears **Units**. The display setting
+leaves the circuit and simulation inputs unchanged.
 
 ### Editing draft voltage and current signals
 

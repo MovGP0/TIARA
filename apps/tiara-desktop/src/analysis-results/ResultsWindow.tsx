@@ -29,6 +29,8 @@ import type { ResultTextContent, ResultTextDraft, ResultTextTools } from "./resu
 import { ObjectMenu as ResultObjectMenu } from "../shared/ObjectMenu";
 import type { ObjectMenuPosition } from "../shared/ObjectMenu";
 import { phasorClipboardImage } from "./phasorImage";
+import { useResultPrint } from "./useResultPrint";
+import "./result-print.css";
 import { playbackSelection, useResultPlayback } from "./useResultPlayback";
 
 export function ResultsWindow({ run, pages, onPageAction, onResult, session, helpAvailable, onHelp, onClose }: { run: AnalysisRun | null; pages: ResultPageInfo[]; onPageAction: (action: ResultPageAction) => Promise<void>; onResult: (status: AnalysisStatus) => void; session: ResultSession; helpAvailable: boolean; onHelp: () => Promise<void>; onClose: () => void })
@@ -141,6 +143,8 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   );
   const saveReason = pageHasText ? "Native archive saving for diagram text is pending." : undefined;
   const canSave = !saveReason && !!run?.id && (!!run.archive || (analogSave && plots.some((diagram) => diagram.curves.length > 0)));
+  const canPrint = !!run?.id && !pageBusy && (!!phasor || !!plot || (mode === "Table" && run.table.rows.length > 0));
+  const printResult = useResultPrint(ref, run, pageName, plotIndex, mode, !canPrint, setError);
   const canCopy = !!phasor && mode === "Curves" && !pageBusy && !copying && !drawing;
   async function copyDiagram()
   {
@@ -347,7 +351,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       { label: "Save", shortcut: "Ctrl+S", disabled: !canSave || pageBusy, run: () => saveArchive(false) },
       { label: "Save As...", shortcut: "Ctrl+Shift+S", disabled: !canSave || pageBusy, run: () => saveArchive(true) },
       { label: "Export", disabled: !run?.id || !plot || pageBusy, children: [{ label: "WAV...", run: exportWav }] },
-      pending("Print..."), { label: "Close", disabled: pageBusy, run: onClose },
+      { label: "Print...", shortcut: "Ctrl+P", disabled: !canPrint, run: printResult }, { label: "Close", disabled: pageBusy, run: onClose },
     ] },
     { id: "results-edit", label: "Edit", accelerator: 0, items: [
       { label: "Copy", shortcut: "Ctrl+C", disabled: !canCopy, run: copyDiagram },
@@ -417,6 +421,12 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       event.stopPropagation(); trapFocus(event, ref.current!);
       if (event.defaultPrevented) { return; }
       const control = event.ctrlKey || event.metaKey;
+      if (control && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "p")
+      {
+        event.preventDefault();
+        if (!event.repeat && (event.target as Element).closest("dialog") === ref.current) { void printResult(); }
+        return;
+      }
       if (control && event.key.toLowerCase() === "o") { event.preventDefault(); openArchive(); return; }
       if (control && event.key.toLowerCase() === "s") { event.preventDefault(); saveArchive(event.shiftKey); return; }
       if (control && event.key.toLowerCase() === "n") { event.preventDefault(); return; }
@@ -462,6 +472,13 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
         {groups.map((_, i) => <option key={i} value={i}>{i + 1}</option>)}</select></label>}
       {plot && <><label>Axis<select aria-label="Result axis" value={activeAxis} onChange={(event) => setAxisKey(event.target.value as AxisKey)}><option value="x">X</option>{!digital && <option value="y">Y</option>}</select></label>
         <button onClick={() => setAxisDialog(true)}>Axis properties...</button><button onClick={() => { if (active) { updateView(resetAxis(plot, active, activeAxis)); } }}>Automatic axis range</button></>}
+    </div>
+    <div className="result-print-summary">
+      <strong>{pageName}</strong>
+      <span>{[phasor ? run?.summary : plot?.title, run?.engine].filter(value => value && value !== pageName).join(" · ")}</span>
+      {mode === "Curves" && !digital && plot && state && <div className="result-print-legend">
+        {traces.map((_, index) => state.visible.has(index) && <span key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}>{style(index).title}</span>)}
+      </div>}
     </div>
     <div className="results-window-body">
       <div className="results-window-content" onContextMenu={(event) =>

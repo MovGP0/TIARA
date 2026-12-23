@@ -1,0 +1,42 @@
+.result-print-summary, .result-print-caption { display: none; }
+
+@media print
+{
+  html:has(.results-window[open]), body:has(.results-window[open]), #root:has(.results-window[open]),
+  .workbench:has(.results-window[open])
+  {
+    display: block; height: auto; overflow: visible; background: white; color: black; color-scheme: light;
+  }
+  .workbench:has(.results-window[open]) > :not(.results-window),
+  .results-window[open]::backdrop,
+  .results-window[open] > :not(.results-window-body, .result-print-summary),
+  .results-window[open] .results-curve-list,
+  .results-window[open] :is(button, .result-cursors, .result-selection, .result-zoom-box, .result-playback-position, .phasor-readout, .phasor-drawing-preview, [data-result-text-preview]),
+  .results-window[open] .run-results > label { display: none !important; }
+
+  .results-window[open]
+  {
+    --text: #111; --muted: #222; --sheet: white; --line: #bbb; --wire: #177260; --accent-bright: #47369e;
+    position: static; display: block; width: 100%; height: auto; max-width: none; max-height: none;
+    padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+    background: white; color: black; print-color-adjust: exact;
+  }
+  .results-window .result-print-summary { display: grid; gap: 4pt; margin-bottom: 10pt; overflow-wrap: anywhere; break-after: avoid; }
+  .result-print-summary strong { font-size: 15pt; white-space: pre-wrap; }
+  .result-print-legend { display: flex; flex-wrap: wrap; gap: 4pt 12pt; font-weight: 600; }
+  .result-print-legend span::before { content: ""; display: inline-block; vertical-align: middle; width: 13pt; margin-right: 4pt; border-bottom: 2pt solid; }
+  .results-window[open] :is(.results-window-body, .results-window-content, .run-results, .phasor-figure, .result-curve-stack section)
+  {
+    display: block; overflow: visible; height: auto; min-height: 0; padding: 0;
+  }
+  .results-window[open] :is(.result-curve-stack section, tr) { break-inside: avoid; }
+  .results-window[open] [data-result-canvas]
+  {
+    display: block; width: 100%; height: auto; min-height: 0; min-width: 0; max-height: 80vh;
+    outline: none; break-inside: avoid;
+  }
+  .results-window[open] .result-print-caption { display: table-caption; font-weight: 600; text-align: left; }
+  .results-window[open] table { white-space: normal; table-layout: fixed; overflow-wrap: anywhere; }
+  .results-window[open] :is(th, td) { padding: 3pt; color: black; }
+  .results-window[open] .table-pages { color: black; break-before: avoid; }
+}

@@ -433,6 +433,10 @@ export async function readResultDrawingPen(kind: DrawingKind): Promise<PlotPen> 
 export async function changeResultDrawingPen(kind: DrawingKind, pen: PlotPen): Promise<PlotPen> { return requireNative("change_result_drawing_pen", { kind, pen }); }
 
 export async function readAnalysisStatus(): Promise<AnalysisStatus> { return native ? invoke("analysis_status") : structuredClone(emptyAnalysis); }
+export async function validateResultPrint(id: string, name: string, sampleRevision?: string): Promise<void>
+{
+  return requireNative("validate_result_print", { id, name, sampleRevision });
+}
 export async function changeResultPage(action: ResultPageAction): Promise<AnalysisStatus> { return requireNative("change_result_page", { action }); }
 export async function openResultArchive(): Promise<AnalysisStatus | null> { return requireNative("open_result_archive"); }
 export async function saveResultArchive(pageId: string, saveAs: boolean, plots?: import("./analysis-results/resultPlot").ComputedArchivePlot[], sampleRevision?: string): Promise<AnalysisStatus | null>

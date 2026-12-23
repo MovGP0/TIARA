@@ -1664,6 +1664,18 @@ fn probe_nodal_voltage(
 }
 
 #[tauri::command]
+pub fn validate_result_print(
+    state: EditorState<'_>,
+    id: String,
+    name: String,
+    sample_revision: Option<String>,
+) -> Result<(), String> {
+    with_editor(&state, |editor| {
+        editor.validate_result_print(&id, &name, sample_revision.as_deref())
+    })
+}
+
+#[tauri::command]
 fn change_result_page(
     state: EditorState<'_>,
     action: crate::ResultPageAction,
@@ -2990,6 +3002,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     place_component,
     analysis_status,
     probe_nodal_voltage,
+    validate_result_print,
     change_result_page,
     open_result_archive,
     stage_result_archive_axis,

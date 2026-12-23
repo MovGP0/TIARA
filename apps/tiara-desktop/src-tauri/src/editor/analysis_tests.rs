@@ -3815,6 +3815,48 @@ fn real_transient_solver_tables_feed_fourier_without_a_javascript_signal_model()
 }
 
 #[test]
+fn result_print_requires_current_page_name_and_live_revision() -> Result<(), String> {
+    use super::super::ResultPageAction;
+
+    let mut editor = Editor::default();
+    editor.example();
+    assert!(editor.validate_result_print("absent", "", None).is_err());
+    let first = run(&mut editor, AnalysisRequest::OperatingPoint)?;
+    editor.validate_result_print(&first.id, &first.title, None)?;
+    let mut second = run(&mut editor, AnalysisRequest::Repeat)?;
+    assert!(
+        editor
+            .validate_result_print(&first.id, &first.title, None)
+            .is_err()
+    );
+    let name = "  named page  ";
+    editor.change_result_page(ResultPageAction::Rename { name: name.into() })?;
+    assert!(
+        editor
+            .validate_result_print(&second.id, &second.title, None)
+            .is_err()
+    );
+    editor.validate_result_print(&second.id, name, None)?;
+    second.sample_revision = Some("new".into());
+    editor.result_pages.replace(second.clone())?;
+    for stale in [None, Some("old")] {
+        assert!(
+            editor
+                .validate_result_print(&second.id, name, stale)
+                .is_err()
+        );
+    }
+    editor.validate_result_print(&second.id, name, Some("new"))?;
+    editor.change_result_page(ResultPageAction::Clear)?;
+    assert!(
+        editor
+            .validate_result_print(&second.id, name, Some("new"))
+            .is_err()
+    );
+    Ok(())
+}
+
+#[test]
 fn result_pages_keep_actual_runs_and_apply_activation_rename_and_deletion() -> Result<(), String> {
     use super::super::ResultPageAction;
     let mut editor = Editor::default();

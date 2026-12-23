@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) =>
     let result = { id: "owned-result-1", curveWidth: 0, title: point ? "DC operating point" : ac ? "AC Transfer Characteristic" : "DC Transfer Characteristic", domain: point ? "point" : ac ? "frequency" : "sweep",
       engine: "Built-in solver", summary: "Owned result fixture", table: point ? { columns: Array.from({ length: 10 }, (_, index) => `V(${index + 1})`), rows: [[10, 5, 1, 2, 3, 4, 6, 7, 8, 9]] }
         : ac ? { columns: ["frequency", "V(out)", "P(out)"], rows: [[10, 2, -170], [100, 0, 0], [1000, 1, 170]] }
-          : { columns: ["V1", "V(out)", "I(out)"], rows: fixture === "mixed" ? [[0, 1, 0.01], [1, -1, 0.02], [2, 10, 0.04], [3, 100, 0.08], [4, 0, 0.16]] : [[0, 1, 0.01], [1, 2, 0.02], [2, 4, 0.04], [3, 8, 0.08], [4, 16, 0.16]] },
+          : { columns: ["V1", "V(out)", "I(out)"], rows: fixture === "long" ? Array.from({ length: 101 }, (_, index) => [index, 2 * index, 3 * index]) : fixture === "mixed" ? [[0, 1, 0.01], [1, -1, 0.02], [2, 10, 0.04], [3, 100, 0.08], [4, 0, 0.16]] : [[0, 1, 0.01], [1, 2, 0.02], [2, 4, 0.04], [3, 8, 0.08], [4, 16, 0.16]] },
       ...(fixture === "indexed" || fixture === "families" ? {
         ...(fixture === "indexed" ? { curveGroups: [[1, 3], [0, 2]] } : {}),
         outputGroups: [[1, 3], [0, 2]],
@@ -201,6 +201,13 @@ test.beforeEach(async ({ page }) =>
         stored.push({ name: result.title, run: structuredClone(result) }); active = result.id; return structuredClone(result);
       }
       if (command === "help_contents") { return; }
+      if (command === "validate_result_print")
+      {
+        const printing = window as unknown as { __delayPrint?: boolean; __rejectPrint?: boolean };
+        if (printing.__delayPrint) { await new Promise((resolve) => Object.assign(window, { __finishPrint: resolve })); }
+        if (printing.__rejectPrint) { throw new Error("The result page cannot be printed."); }
+        return;
+      }
       return structuredClone(snapshot);
     } } });
   }, emptySnapshot);
@@ -1173,7 +1180,7 @@ test("results surface preserves reference controls, scopes menu focus and separa
   await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("title", "Grid axis rebinding is not connected yet.");
   await page.keyboard.press("Alt+f");
   await expect(dialog.getByRole("menu", { name: "File", exact: true })).toBeVisible();
-  expect(await dialog.getByRole("menu", { name: "File", exact: true }).getByRole("menuitem").allTextContents()).toEqual(["Open...Ctrl+O", "SaveCtrl+S", "Save As...Ctrl+Shift+S", "Export›", "Print...", "Close"]);
+  expect(await dialog.getByRole("menu", { name: "File", exact: true }).getByRole("menuitem").allTextContents()).toEqual(["Open...Ctrl+O", "SaveCtrl+S", "Save As...Ctrl+Shift+S", "Export›", "Print...Ctrl+P", "Close"]);
   await page.keyboard.press("Escape");
   await dialog.getByLabel("Show I(out)", { exact: true }).uncheck();
   await dialog.getByRole("img").focus(); await page.keyboard.press("Control+a");
@@ -1417,4 +1424,259 @@ test("a busy property modal blocks schematic commands even if disabled controls 
   expect(calls.some((call) => ["new_document", "analysis_run", "edit"].includes(call.command))).toBe(false);
   await page.evaluate(() => (globalThis as unknown as { __finishValidation: () => void }).__finishValidation());
   await expect(dialog).toHaveCount(0);
+});
+
+// Replaces window.print with a recorder that returns normally, as the native
+// print dialog does when the user prints or cancels. Each entry is the number
+// of validate_result_print requests already sent when printing started.
+async function observePrint(page: Page)
+{
+  await page.addInitScript(() =>
+  {
+    const prints: number[] = [];
+    Object.assign(window, { __prints: prints });
+    window.print = () =>
+    {
+      const calls = (window as unknown as { __calls?: { command: string }[] }).__calls ?? [];
+      prints.push(calls.filter(({ command }) => command === "validate_result_print").length);
+    };
+  });
+  return () => page.evaluate(() => [...(window as unknown as { __prints: number[] }).__prints]);
+}
+
+function printRequests(page: Page)
+{
+  return page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls
+    .filter(({ command }) => command === "validate_result_print").map(({ args }) => args));
+}
+
+async function printFromMenu(dialog: Locator)
+{
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true }).click();
+  await dialog.getByRole("menuitem", { name: /^Print\.\.\./ }).click();
+}
+
+async function expectPrintedSurface(page: Page, dialog: Locator, pageName: string, content: Locator)
+{
+  const menu = dialog.getByRole("menubar", { name: "Results menu", includeHidden: true });
+  const tools = dialog.getByRole("toolbar", { name: "Results tools", includeHidden: true });
+  const close = dialog.getByRole("button", { name: "Close Analysis results", exact: true, includeHidden: true });
+  for (const control of [menu, tools, close]) { await expect(control).toBeVisible(); }
+  await page.emulateMedia({ media: "print" });
+  await expect(content).toBeVisible();
+  await expect(dialog.locator(".result-print-summary strong")).toBeVisible();
+  await expect(dialog.locator(".result-print-summary strong")).toHaveText(pageName);
+  for (const control of [menu, tools, close]) { await expect(control).toBeHidden(); }
+  await page.emulateMedia({ media: "screen" });
+}
+
+test("File Print validates the named computed page and prints the open analog results", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  await dialog.getByRole("button", { name: "Page name...", exact: true }).click();
+  const rename = page.getByRole("dialog", { name: "Page name", exact: true });
+  await rename.getByLabel("Page name", { exact: true }).fill("Printed transfer");
+  await rename.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(rename).toHaveCount(0);
+  await printFromMenu(dialog);
+  await expect.poll(prints).toEqual([1]);
+  expect(await printRequests(page)).toEqual([{ id: "owned-result-1", name: "Printed transfer" }]);
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expectPrintedSurface(page, dialog, "Printed transfer", dialog.locator('[data-result-curve="0"] polyline.curve-line'));
+});
+
+test("Ctrl+P prints archived digital and analog pages by their current names", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  const tabs = dialog.getByRole("tablist", { name: "Result pages" });
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Saved digital");
+  await page.keyboard.press("Control+p");
+  await expect.poll(prints).toEqual([1]);
+  expect(await printRequests(page)).toEqual([{ id: "owned-result-3", name: "Saved digital" }]);
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  const waveforms = dialog.getByRole("img", { name: "Digital waveforms" });
+  await expectPrintedSurface(page, dialog, "Saved digital", waveforms.locator('g[aria-label="Bus (MSB, LSB)"]'));
+  await page.emulateMedia({ media: "print" });
+  await expect(waveforms.locator('g[aria-label="Clock"] > path').first()).toBeVisible();
+  await expect(waveforms.getByText("10", { exact: true })).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+
+  await tabs.getByRole("tab", { name: "Saved transfer" }).click();
+  await printFromMenu(dialog);
+  await expect.poll(prints).toEqual([1, 2]);
+  expect((await printRequests(page))[1]).toEqual({ id: "owned-result-2", name: "Saved transfer" });
+  await expectPrintedSurface(page, dialog, "Saved transfer", dialog.locator("polyline.curve-line").first());
+});
+
+test("a refused print request shows inline and never opens the print dialog", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __rejectPrint: true }));
+  await page.keyboard.press("Control+p");
+  await expect(dialog.getByRole("alert")).toContainText("The result page cannot be printed.");
+  expect(await prints()).toEqual([]);
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await page.evaluate(() => Object.assign(window, { __rejectPrint: false }));
+  await printFromMenu(dialog);
+  await expect.poll(prints).toEqual([2]);
+});
+
+test("cancelling the native print dialog keeps the results window and its state", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  const select = dialog.getByLabel("Select V(out)", { exact: true });
+  await select.check();
+  await page.keyboard.press("Control+p");
+  await expect.poll(prints).toEqual([1]);
+  await expect(dialog).toBeVisible();
+  await expect(select).toBeChecked();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await page.keyboard.press("Control+p");
+  await expect.poll(prints).toEqual([1, 2]);
+  expect(await printRequests(page)).toEqual([
+    { id: "owned-result-1", name: "DC Transfer Characteristic" },
+    { id: "owned-result-1", name: "DC Transfer Characteristic" },
+  ]);
+});
+
+test("a repeated Ctrl+P during pending validation sends one request and prints once", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __delayPrint: true }));
+  await page.keyboard.press("Control+p");
+  await expect.poll(async () => (await printRequests(page)).length).toBe(1);
+  await page.keyboard.press("Control+p");
+  expect(await prints()).toEqual([]);
+  await page.evaluate(() => Object.assign(window, { __delayPrint: false }));
+  await page.evaluate(() => (window as unknown as { __finishPrint: () => void }).__finishPrint());
+  await expect.poll(prints).toEqual([1]);
+  expect(await printRequests(page)).toHaveLength(1);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Control+p");
+  await expect.poll(prints).toEqual([1, 2]);
+});
+
+test("Print is disabled without a result page", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  await dialog.getByRole("button", { name: "Delete page", exact: true }).click();
+  await expect(dialog.getByText("No result pages.", { exact: true })).toBeVisible();
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "File", exact: true }).click();
+  await expect(dialog.getByRole("menuitem", { name: /^Print\.\.\./ })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+p");
+  await expect(dialog).toBeVisible();
+  expect(await printRequests(page)).toEqual([]);
+  expect(await prints()).toEqual([]);
+});
+
+test("a validation that resolves after the page changes does not print the stale page", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  const tabs = dialog.getByRole("tablist", { name: "Result pages" });
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Saved digital");
+  await page.evaluate(() => Object.assign(window, { __delayPrint: true }));
+  await page.keyboard.press("Control+p");
+  await expect.poll(() => printRequests(page)).toEqual([{ id: "owned-result-3", name: "Saved digital" }]);
+  await tabs.getByRole("tab", { name: "Saved transfer" }).click();
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Saved transfer");
+  await page.evaluate(() => Object.assign(window, { __delayPrint: false }));
+  await page.evaluate(() => (window as unknown as { __finishPrint: () => void }).__finishPrint());
+  await expect(dialog).toBeVisible();
+  expect(await prints()).toEqual([]);
+  await page.keyboard.press("Control+p");
+  await expect.poll(async () => (await printRequests(page)).length).toBe(2);
+  expect((await printRequests(page))[1]).toEqual({ id: "owned-result-2", name: "Saved transfer" });
+  await expect.poll(prints).toEqual([2]);
+});
+
+test("printed grouped plots preserve each row, and table mode prints the current values without controls", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "rows" }) && true);
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const rows = dialog.locator("[data-curve-row]");
+  await expect(rows).toHaveCount(2);
+  const lines = rows.locator("polyline.curve-line");
+  const points = await lines.evaluateAll(items => items.map(line => line.getAttribute("points")));
+  await printFromMenu(dialog);
+  await expect.poll(prints).toEqual([1]);
+  await page.emulateMedia({ media: "print" });
+  await expect(rows.getByRole("heading")).toHaveText(["V(2)", "V(1)"]);
+  expect(await lines.evaluateAll(items => items.map(line => line.getAttribute("points")))).toEqual(points);
+  await expect(rows.nth(1).locator("[data-axis-title=x]")).toBeVisible();
+  await expect(page.locator(".workbench > :not(.results-window):visible")).toHaveCount(0);
+  await page.emulateMedia({ media: "screen" });
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  const table = dialog.getByRole("table", { name: "Archived analysis values" });
+  const selected = await dialog.getByLabel("Curve", { exact: true }).locator("option:checked").innerText();
+  const cells = await table.getByRole("cell").allTextContents();
+  expect(cells.length).toBeGreaterThan(0);
+  await printFromMenu(dialog);
+  await expect.poll(prints).toEqual([1, 2]);
+  await page.emulateMedia({ media: "print" });
+  await expect(table.locator("caption")).toBeVisible();
+  await expect(table.locator("caption")).toHaveText(selected);
+  await expect(dialog.locator(".table-pages")).toBeVisible();
+  await expect(dialog.locator("button:visible, select:visible")).toHaveCount(0);
+  expect(await table.getByRole("cell").allTextContents()).toEqual(cells);
+});
+
+test("printing refuses empty graphs and reports a native dialog failure without losing the diagram", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page);
+  await dialog.getByLabel("Show V(out)", { exact: true }).uncheck();
+  await dialog.getByLabel("Show I(out)", { exact: true }).uncheck();
+  await printFromMenu(dialog);
+  await expect(dialog.getByRole("alert")).toContainText("no chart or table data");
+  expect(await printRequests(page)).toHaveLength(0);
+  await dialog.getByLabel("Show V(out)", { exact: true }).check();
+  await page.evaluate(() => { window.print = () => { throw new Error("Printer unavailable"); }; });
+  await printFromMenu(dialog);
+  await expect(dialog.getByRole("alert")).toContainText("Printer unavailable");
+  await expect(dialog.locator('[data-result-curve="0"] polyline.curve-line')).toBeVisible();
+  expect(await prints()).toHaveLength(0);
+});
+
+test("a change of table range cancels pending print and a retry prints the new range", async ({ page }) =>
+{
+  const prints = await observePrint(page);
+  const dialog = await open(page, "long");
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  await page.evaluate(() => Object.assign(window, { __delayPrint: true }));
+  await printFromMenu(dialog);
+  await expect.poll(async () => (await printRequests(page)).length).toBe(1);
+  await dialog.getByRole("button", { name: "Next analysis rows" }).click();
+  await page.evaluate(() =>
+  {
+    const state = window as unknown as { __delayPrint: boolean; __finishPrint: () => void };
+    state.__delayPrint = false;
+    state.__finishPrint();
+  });
+  await expect(dialog.getByRole("alert")).toContainText("displayed data changed");
+  expect(await prints()).toEqual([]);
+  await printFromMenu(dialog);
+  await expect.poll(prints).toEqual([2]);
+  await page.emulateMedia({ media: "print" });
+  await expect(dialog.locator(".table-pages")).toContainText("Rows 101–101 of 101");
+  await expect(dialog.getByRole("cell")).toHaveCount(3);
+  await expect(dialog.getByRole("cell").first()).toHaveText("100.0000");
 });

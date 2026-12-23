@@ -43,6 +43,11 @@ async function openPhasorWorkbench(page: Page, url = "/")
         if (command === "analysis_status") { return status(); }
         if (command === "interactive_status") { return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc", page: null, running: false, busy: false, session: null, notice: null, analysis: status() }; }
         if (command === "result_defaults") { return { curveWidth: 0, vectorStyle: style }; }
+        if (command === "validate_result_print")
+        {
+          Object.assign(window, { __requestedPage: args });
+          return;
+        }
         if (command === "copy_result_image")
         {
           if (clipboardBusy) { clipboardBusy = false; throw new Error("The system clipboard is busy."); }
@@ -550,4 +555,25 @@ test("phasor Copy sends the edited bitmap and vector artwork and can retry a bus
   await expect(copy).toBeDisabled();
   await page.keyboard.press("Control+c");
   expect(await readImages()).toHaveLength(3);
+});
+
+test("print keeps phasor axes, vectors and basis while omitting interactive readouts", async ({ page }) =>
+{
+  await openPhasorWorkbench(page);
+  const results = page.getByRole("dialog", { name: "Analysis results" });
+  const diagram = results.getByRole("figure", { name: "Phasor Diagram" });
+  await expect(diagram).toBeVisible();
+  await page.evaluate(() =>
+  {
+    window.print = () => Object.assign(window, { __printedPage: (window as unknown as { __requestedPage: unknown }).__requestedPage });
+  });
+  await diagram.locator("svg[data-result-canvas]").focus();
+  await page.keyboard.press("Control+p");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __printedPage?: unknown }).__printedPage))
+    .toEqual({ id: "1", name: "Phasor 1" });
+  await page.emulateMedia({ media: "print" });
+  await expect(results.locator(".result-print-summary")).toContainText("50 Hz · Cosine basis");
+  await expect(diagram.locator(".phasor-axes")).toBeVisible();
+  await expect(diagram.locator(".phasor-vector:visible")).toHaveCount(3);
+  await expect(diagram.locator(".phasor-readout")).toBeHidden();
 });

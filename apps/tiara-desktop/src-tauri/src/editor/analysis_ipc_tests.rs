@@ -94,27 +94,34 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
         .manage(Mutex::new(EditorPreferences::read(std::path::Path::new(
             "",
         ))))
-        .invoke_handler(tauri::generate_handler![crate::desktop::analysis_run])
+        .invoke_handler(tauri::generate_handler![
+            crate::desktop::analysis_run,
+            crate::desktop::validate_result_print
+        ])
         .build(test::mock_context(test::noop_assets()))
         .map_err(|why| why.to_string())?;
     let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default())
         .build()
         .map_err(|why| why.to_string())?;
-    let invoke = |request: Value| -> Result<Value, String> {
-        let response = test::get_ipc_response(
+    let command = |cmd: &str, body: Value| -> Result<Value, String> {
+        test::get_ipc_response(
             &window,
             InvokeRequest {
-                cmd: "analysis_run".into(),
+                cmd: cmd.into(),
                 callback: CallbackFn(0),
                 error: CallbackFn(1),
                 url: url::Url::parse("http://tauri.localhost").map_err(|why| why.to_string())?,
-                body: InvokeBody::Json(json!({"request":request})),
+                body: InvokeBody::Json(body),
                 headers: tauri::http::HeaderMap::new(),
                 invoke_key: test::INVOKE_KEY.to_owned(),
             },
         )
-        .map_err(|why| why.to_string())?;
-        let run: Value = response.deserialize().map_err(|why| why.to_string())?;
+        .map_err(|why| why.to_string())?
+        .deserialize()
+        .map_err(|why| why.to_string())
+    };
+    let invoke = |request: Value| -> Result<Value, String> {
+        let run = command("analysis_run", json!({"request": request}))?;
         assert_eq!(run["engine"], "Built-in solver");
         Ok(run)
     };
@@ -122,7 +129,25 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
     assert!((sample(&dc, "V(2)")? - 5.0).abs() < 1e-12);
     assert!((sample(&dc, "I(V1)")? + 10.0 / 2000.0).abs() < 1e-12);
 
+    // Static diagrams omit sampleRevision in the webview request.
+    let print = |page: &Value| {
+        command(
+            "validate_result_print",
+            json!({"id": page["id"], "name": page["title"]}),
+        )
+    };
+    print(&dc)?;
+    assert!(
+        command(
+            "validate_result_print",
+            json!({"id": dc["id"], "name": dc["title"], "sampleRevision": "stale"})
+        )
+        .is_err()
+    );
+
     let ac = invoke(json!({"type":"acNodal", "frequency":"1k"}))?;
+    assert!(print(&dc).is_err());
+    print(&ac)?;
     let tau = 500.0 * 1e-6;
     let wt = std::f64::consts::TAU * 1000.0 * tau;
     assert!((sample(&ac, "V(2)")? - 5.0 / wt.hypot(1.0)).abs() < 1e-10);

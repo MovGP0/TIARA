@@ -43,7 +43,7 @@ export function RunResults({ run, mode, session, phasorTools, textTools }: { run
   if (mode === "Table")
   {
     return <div className="run-results"><table aria-label="Analysis values"><thead><tr>{columns.map((name, index) => <th key={index}>{name}</th>)}</tr></thead>
-      <tbody>{rows.slice(page * 100, (page + 1) * 100).map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column} title={String(value)}>{value.toPrecision(7)}</td>)}</tr>)}</tbody></table>
+      <tbody>{rows.slice(page * 100, (page + 1) * 100).map((row, index) => <tr key={page * 100 + index}>{row.map((value, column) => <td key={column} title={String(value)}>{value.toPrecision(7)}</td>)}</tr>)}</tbody></table>
       <div className="table-pages"><button disabled={page === 0} aria-label="Previous analysis rows" onClick={() => setPage(page - 1)}>Previous</button><span>Rows {page * 100 + 1}–{Math.min((page + 1) * 100, rows.length)} of {rows.length}</span><button disabled={(page + 1) * 100 >= rows.length} aria-label="Next analysis rows" onClick={() => setPage(page + 1)}>Next</button></div>
     </div>;
   }

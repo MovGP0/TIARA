@@ -17,12 +17,13 @@ export function ArchiveTable({ plot }: { plot: AnalysisPlot })
     </select></label>}
     {count === 0 ? <p>No recorded values.</p> : <>
       <table aria-label={digital ? "Digital transitions" : "Archived analysis values"}>
+        <caption className="result-print-caption">{traces[index].name}</caption>
         <thead><tr><th>{plot.xLabel || "X"}</th>{digital?.members.length
           ? digital.members.map((member, bit) => <th key={bit}>{member}</th>)
           : <th>{plot.yLabel || "Value"}</th>}</tr></thead>
-        <tbody>{digital ? digital.events.slice(first, last).map(({ time, value }, row) => <tr key={row}>
+        <tbody>{digital ? digital.events.slice(first, last).map(({ time, value }, row) => <tr key={`${index}:${first + row}`}>
           <td>{String(time)}</td>{digital.members.length ? [...value].map((state, bit) => <td key={bit}>{state}</td>) : <td>{value || "—"}</td>}</tr>)
-          : points?.slice(first, last).map((point, row) => <tr key={row}><td>{point?.[0] ?? "—"}</td><td>{point?.[1] ?? "—"}</td></tr>)}</tbody>
+          : points?.slice(first, last).map((point, row) => <tr key={`${index}:${first + row}`}><td>{point?.[0] ?? "—"}</td><td>{point?.[1] ?? "—"}</td></tr>)}</tbody>
       </table>
       <div className="table-pages"><button disabled={first === 0} onClick={() => setPage(page - 1)}>Previous</button><span>Rows {first + 1}–{last} of {count}</span><button disabled={last === count} onClick={() => setPage(page + 1)}>Next</button></div>
     </>}

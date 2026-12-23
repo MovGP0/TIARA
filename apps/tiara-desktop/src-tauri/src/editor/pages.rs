@@ -182,6 +182,28 @@ impl ResultPages {
 }
 
 impl Editor {
+    /// Confirm the displayed page is still active, including the sample set
+    /// for interactive results whose ID survives a refresh.
+    ///
+    /// # Errors
+    /// Rejects requests from a closed, renamed, replaced or inactive result.
+    pub fn validate_result_print(
+        &self,
+        id: &str,
+        name: &str,
+        sample_revision: Option<&str>,
+    ) -> Result<(), String> {
+        let pages = &self.result_pages;
+        if let Some(page) = pages.active.and_then(|index| pages.entries.get(index))
+            && page.run.id == id
+            && page.name == name
+            && page.run.sample_revision.as_deref() == sample_revision
+        {
+            return Ok(());
+        }
+        Err("The result page changed. Review the current page before printing.".into())
+    }
+
     /// Changes result-page state without changing a circuit or simulation request.
     /// # Errors
     /// Refuses missing page IDs and renaming an empty collection.

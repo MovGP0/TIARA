@@ -212,6 +212,25 @@ require the desktop bridge; the preview does not simulate successful operations.
    dialog leaves the result open. If a live sample changes during validation,
    review the updated result before retrying.
 
+   Select traces in the curve list and press **Ctrl+C** or choose **Edit → Copy**.
+   Selection and visibility are independent, so you can copy a hidden trace.
+   **Edit → Copy all** includes every diagram and trace on the active page.
+   In **Table**, both commands copy tab-separated samples beyond the displayed
+   row range. Each trace keeps its own X values, including repeated times.
+   On a phasor table, use **Copy all** to copy every vector.
+
+   In **Curves**, copy sends an image to the clipboard. On Windows, analog
+   and digital plots also include the sample text and, when the drawing fits
+   the vector size limit, an enhanced metafile. If a selection is too large
+   for the clipboard, select fewer traces and retry.
+
+   To compare runs, copy an analog curve, open the destination results tab,
+   select a row in **Curves** and press **Ctrl+V**. You can rename and restyle
+   the pasted curves with **Edit → Curve properties**. Paste requires the
+   same TIARA session and unchanged clipboard contents. Choose **Edit →
+   Remove pasted curves** to restore the diagram before saving. Comparisons
+   leave the underlying simulation samples unchanged.
+
    To edit an impedance meter, open `examples/IMPPLOT.TSC`, select ZM1
    and choose **Edit component properties**. Set **Test frequency (Hz)**
    to `50`, then save a copy and reopen it. Each meter keeps its own
@@ -467,7 +486,7 @@ icons.
 | Draft persistence | TIARA `.tsm` format. Basic macros retain version 1. DDB catalogue identities use version 2. Registry parts, automatic packages, native macro references and component-catalogue references use version 3, including nested bodies. Older readers cannot silently discard identity. Unsupported native export is refused. |
 | Drawing scope | One sheet per circuit tab. Copy and Cut capture components, wires, buses, shapes, notes, and pictures together. Paste previews the selection in the active circuit. Click to place it or press Esc to cancel. On Windows, Paste also accepts clipboard metafiles and bitmaps. Select and drag a placed picture or double-click it to edit its properties. |
 | Analysis | Draft circuits support DC operating point, DC Transfer Characteristic, Transient Analysis and AC Transfer Characteristic. Supported native circuits can run DC operating point, AC nodal and transfer analyses, phasor diagrams and transient analysis. The solver checks the circuit and requested options before publishing results. An installed external simulator can handle some circuits beyond the built-in solvers. |
-| Results surface | Full-size chart/table surface with all five reference menu roots and ten toolbar slots. Real curve selection, visibility, rectangle zoom, core-rule zoom out, automatic ranges, live axes/grid visibility and A/B sample cursors. All measured point columns are drawn in both views. Persistent future-curve/vector-label defaults and staged standard curve presentation are connected. Stable result identities retain presentation across status refresh and reopen. File → Print sends the current diagram or displayed table range to the system print dialog. Phasor Diagram Copy publishes a bitmap and includes an enhanced metafile on Windows. The remaining file, clipboard, processing, annotation, axis, property and advanced cursor commands are tracked in Beads. |
+| Results surface | Full-size chart/table surface with all five reference menu roots and ten toolbar slots. Real curve selection, visibility, rectangle zoom, core-rule zoom out, automatic ranges, live axes/grid visibility and A/B sample cursors. All measured point columns are drawn in both views. Persistent future-curve/vector-label defaults and staged standard curve presentation are connected. Stable result identities retain presentation across status refresh and reopen. File → Print sends the current diagram or displayed table range to the system print dialog. Edit supports selected and full-page copy, tab-separated samples and temporary analog comparisons between results tabs. Phasor Diagram Copy publishes a bitmap and includes an enhanced metafile on Windows. The remaining file, processing, annotation, axis, property and advanced cursor commands are tracked in Beads. |
 | Layout | Side and bottom panel sizes, visibility and the toolbar preference persist in the workbench. Open circuits use document tabs. Drag docking and the full window catalogue remain open. |
 
 Unresolved model shapes, component parameter editors, complete native creation

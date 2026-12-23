@@ -31,4 +31,17 @@ On 2026-12-23 TIARA added rectangular alternatives to NL17SV16, 741G34, 741T34 a
 
 [Onsemi’s NL17SV16 pin table](https://www.onsemi.com/pdf/datasheet/nl17sv16-d.pdf#page=2) identifies pad 1 as NC on the five-pin SOT-553 device. TIARA changed that hidden pad from passive to no-connect. Pads 2 and 4 carry the input and output. Pads 3 and 5 retain their hidden GND and VCC connections. The footprint field remains empty.
 
+### Standard Logic gates
+
+On 2026-12-23 TIARA added rectangular alternatives to another 49 CERN symbols in `cern/SchLib/Standard Logic.kicad_sym`. The library now has 53 symbols with two styles across 131 units. Original outlines remain the defaults. Both styles use the same terminals, including the inversion bubbles. References and values moved clear of the drawings.
+
+| Logic function | IEC 60617 reference | Units added |
+| --- | --- | ---: |
+| AND and NAND | [S01567](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1263), [S01579](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1275) | 24 and 23 |
+| OR and NOR | [S01566](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1262), [S01580](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1276) | 23 and 21 |
+| Two-input XOR and XNOR | [S01574](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1270), with output negation for XNOR | 11 and 4 |
+| Inverter and buffer | [S01576](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1272), [S01575](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1271) | 18 and 2 |
+
+The [onsemi NC7WV16 datasheet](https://www.onsemi.com/pdf/datasheet/nc7wv16-d.pdf#page=1) specifies outputs that source and sink current. TIARA changed pins 6 and 4 from `open_collector` to `output` in both styles. NC7S34 remains unchanged pending verification of its exact device identity.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

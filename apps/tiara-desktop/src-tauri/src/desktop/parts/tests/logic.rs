@@ -1,0 +1,164 @@
+use super::{Fixture, files, placement};
+use std::path::Path;
+use tiara_circuit::{library_symbol, schematic_document::Point};
+use tiara_parts::drawing::{Drawing, Geometry};
+
+// Function, output shape, number of units and inputs per unit are independent
+// of the selected drawing. Recheck both styles after a library-free reload.
+#[test]
+fn standard_logic_units_keep_their_function_and_connections() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Standard Logic.kicad_sym");
+    let items = files::load(&path, None)?;
+    let saved = f.0.join("logic.tsm");
+    for (mark, shape, units, inputs, names) in [
+        ("&", "line", 4, 2, "4081 7408"),
+        ("&", "line", 3, 3, "4073 7411"),
+        ("&", "line", 2, 4, "4082 7421"),
+        ("&", "line", 2, 2, "742G08"),
+        ("&", "line", 1, 2, "741G08 NC7S08 NC7S08L6X"),
+        ("&", "line", 1, 3, "741G11"),
+        ("&", "inverted", 4, 2, "4011 7400"),
+        ("&", "inverted", 3, 3, "4023 7410"),
+        ("&", "inverted", 2, 4, "4012 7420"),
+        ("&", "inverted", 2, 2, "742G00"),
+        ("&", "inverted", 1, 2, "741G00 NC7S00L6X"),
+        ("&", "inverted", 1, 8, "7430"),
+        ("≥1", "line", 4, 2, "4071 7432 7411032"),
+        ("≥1", "line", 3, 3, "4075"),
+        ("≥1", "line", 2, 4, "4072"),
+        ("≥1", "line", 2, 2, "742G32"),
+        ("≥1", "line", 1, 2, "741G32 BU4S71G2 NC7S32"),
+        ("≥1", "line", 1, 3, "741G332"),
+        ("≥1", "inverted", 4, 2, "4001 7402"),
+        ("≥1", "inverted", 3, 3, "4025 7427"),
+        ("≥1", "inverted", 2, 4, "4002"),
+        ("≥1", "inverted", 2, 2, "742G02"),
+        ("≥1", "inverted", 1, 2, "741G02 NC7S02"),
+        ("≥1", "inverted", 1, 3, "741G27"),
+        ("=1", "line", 4, 2, "4030 7486"),
+        ("=1", "line", 2, 2, "742G86"),
+        ("=1", "line", 1, 2, "741G86"),
+        ("=1", "inverted", 4, 2, "4077"),
+        ("1", "inverted", 6, 1, "4049 4069 7404"),
+        ("1", "line", 2, 1, "NC7WV16"),
+    ] {
+        for name in names.split_whitespace() {
+            let item = items
+                .iter()
+                .find(|p| p.name == name)
+                .ok_or_else(|| format!("Missing {name}"))?;
+            for unit in 1..=units {
+                let mut original = None;
+                for style in [1, 2] {
+                    let entry = placement(item, unit, style)?;
+                    let mut editor = crate::Editor::default();
+                    let state = editor.place_model(&entry, Point::new(40, 40))?;
+                    editor.save(&saved)?;
+                    let restored = crate::Editor::default().open(&saved)?;
+                    assert_eq!(restored.parts, state.parts, "{name} unit {unit}");
+                    let part = &restored.parts[0];
+                    let body = library_symbol::embedded(part).ok_or("lost gate body")?;
+                    assert_eq!(body.style, style);
+                    verify_body(body, mark, shape, inputs);
+                    let wiring = (&part.pins, &body.pins, &body.supplies);
+                    if let Some((pins, pads, power)) = &original {
+                        assert_eq!(wiring, (pins, pads, power), "{name} unit {unit}");
+                    } else {
+                        original =
+                            Some((part.pins.clone(), body.pins.clone(), body.supplies.clone()));
+                    }
+                    if name == "NC7WV16" {
+                        let output = if unit == 1 { "6" } else { "4" };
+                        verify_output(&saved, output)?;
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn verify_body(body: &Drawing, mark: &str, shape: &str, inputs: usize) {
+    assert_eq!(body.pins.len(), inputs + 1);
+    assert_eq!(
+        body.pins
+            .iter()
+            .filter(|pin| pin.electrical == "input")
+            .count(),
+        inputs
+    );
+    assert!(
+        body.pins
+            .iter()
+            .any(|pin| pin.electrical == "output" && pin.shape == shape)
+    );
+    assert!(!body.supplies.is_empty());
+    assert!(
+        body.supplies
+            .iter()
+            .all(|p| p.hidden && p.electrical == "power_in")
+    );
+    let graphics = &body.artwork.graphics;
+    if body.style == 1 {
+        assert!(
+            graphics
+                .iter()
+                .any(|g| matches!(g.geometry, Geometry::Polyline { .. }))
+        );
+        return;
+    }
+    assert!(
+        graphics
+            .iter()
+            .any(|g| matches!(&g.geometry, Geometry::Text { label } if label.value == mark))
+    );
+    let border = graphics.iter().find_map(|g| match g.geometry {
+        Geometry::Rectangle { start, end } => Some((start, end)),
+        _ => None,
+    });
+    let Some(([left, top], [right, bottom])) = border else {
+        panic!("missing IEC rectangle")
+    };
+    for pin in &body.pins {
+        let [x, y] = pin.position_nm;
+        assert!(y > bottom && y < top);
+        if pin.electrical == "input" {
+            assert_eq!(x + pin.length_nm, left);
+        } else {
+            assert_eq!(x - pin.length_nm, right);
+        }
+    }
+}
+
+// Both NC7WV16 outputs can source and sink. Check the classification the
+// rules engine actually sees on a wire, including after a draft reload.
+fn verify_output(path: &Path, pad: &str) -> Result<(), String> {
+    use tiara_core::electrical_rules::PinElectricalType;
+    let mut editor = crate::Editor::default();
+    let snapshot = editor.open(path)?;
+    let from = snapshot.parts[0]
+        .pin_places()
+        .into_iter()
+        .find(|(number, _)| *number == pad)
+        .ok_or("missing output")?
+        .1;
+    editor.edit(crate::Edit::Wire {
+        from,
+        to: Point::new(from.x + 3, from.y),
+    })?;
+    editor.save(path)?;
+    let doc = tiara_core::macro_file::read(path)
+        .map_err(|why| why.to_string())?
+        .circuit;
+    let check = tiara_core::rules_check::schematic_of(&doc);
+    let [node] = check.connectivity_source.as_slice() else {
+        return Err("expected one output wire".into());
+    };
+    let [pin] = node.pins.as_slice() else {
+        return Err("expected one output pad".into());
+    };
+    assert_eq!(pin.electrical_type, PinElectricalType::Output);
+    Ok(())
+}

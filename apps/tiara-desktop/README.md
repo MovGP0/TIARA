@@ -436,6 +436,17 @@ up to 8 MiB. It refuses stale sources, ambiguous declarations, encrypted
 libraries and native TINA binary macros. Native `.tsc` placement, web
 downloads, and simulation of imported subcircuits remain unavailable.
 
+### Insert a saved macro
+
+On a TIARA draft, choose **Insert → Macro** or press **Ctrl+M**. Select
+a TIARA `.tsm` macro saved by the wizard (up to 64 MiB). Move the preview
+to the desired location and click or press **Enter**. Press **Esc** or
+switch tools to cancel. Choose the command again for another instance.
+
+The instance keeps its own body and pin mapping when you save the draft.
+Linked SPICE libraries remain linked. If the file has no saved terminal
+mapping, use **Tools → New Macro Wizard** to assign its Macro Pins first.
+
 ### Insert a title block
 
 Choose **Insert → Title Block** on an editable sheet and open a `.tbt`

@@ -51,7 +51,11 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByRole("button",{name:/Gate.*Logic/})).toHaveAttribute("aria-pressed","true");
   const preview = dialog.getByRole("img", {name:"Symbol preview"});
   await expect(preview.locator("rect")).toHaveAttribute("width","2000000");
-  await expect(preview.getByText("Y",{exact:true})).toBeVisible();
+  const name = preview.getByText("Y",{exact:true});
+  await expect(name).toBeVisible();
+  // Nanometre font sizes silently clamp in Chromium even on a visible element.
+  expect(await name.evaluate(text => text.getBoundingClientRect().height)).toBeGreaterThan(8);
+  expect(await preview.locator("text").first().evaluate(text => text.getBoundingClientRect().height)).toBeGreaterThan(8);
   await dialog.getByLabel("Body style").selectOption("2");
   await expect(preview.locator("rect")).toHaveCount(0);
   await expect(preview.locator("path")).toHaveAttribute("d", / A 1000000 /);

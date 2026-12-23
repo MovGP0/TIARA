@@ -10,6 +10,10 @@ function color(value: Color | null)
 const svg = ([x, y]: Point): Point => [x, -y];
 const patterns: Record<string, string> = { dash: "6 3", dot: "1 3", dash_dot: "6 3 1 3", dash_dot_dot: "6 3 1 3 1 3" };
 
+// Avoid the browser font-size cap for text in a nanometre viewBox.
+// A local unit of 0.1 mm keeps ordinary pin lettering near 15 font units.
+const textUnit = 100000;
+
 function Shape({ graphic }: { graphic: Graphic })
 {
   const { geometry: g, stroke, fill } = graphic;
@@ -43,11 +47,11 @@ function Shape({ graphic }: { graphic: Graphic })
       const y = top ? u : bottom ? h-b : (h+u-b)/2;
       return <g transform={`translate(${svg(t.at)}) rotate(${-t.angle/10})`}>
         {t.box_size && <rect {...props} width={w} height={h} />}
-        <text fill={color(t.color)} fontSize={dy} fontWeight={t.bold ? "bold" : undefined}
+        <text fill={color(t.color)} transform={`scale(${textUnit})`} fontSize={dy/textUnit} fontWeight={t.bold ? "bold" : undefined}
           fontStyle={t.italic ? "italic" : undefined} fontFamily={t.face ?? undefined}
           textAnchor={left ? "start" : right ? "end" : "middle"} dominantBaseline={top ? "hanging" : bottom ? "auto" : "central"}>
-          {lines.map((line,i) => <tspan key={i} x={left ? l : right ? w-r : (w+l-r)/2}
-            y={y + dy*(i-(top ? 0 : bottom ? lines.length-1 : (lines.length-1)/2))}>{line}</tspan>)}
+          {lines.map((line,i) => <tspan key={i} x={(left ? l : right ? w-r : (w+l-r)/2)/textUnit}
+            y={(y + dy*(i-(top ? 0 : bottom ? lines.length-1 : (lines.length-1)/2)))/textUnit}>{line}</tspan>)}
         </text>
       </g>;
     }
@@ -72,11 +76,11 @@ function Terminal({ pin, art }: { pin: Pin; art: Artwork })
       {pin.shape.includes("clock") && <path d={`M ${length} -508000 l 762000 508000 -762000 508000`} />}
     </g>
     <circle r={180000} />
-    {art.show_numbers && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize}
-      transform={`translate(${length/2} ${side*250000}) rotate(${flip ? 180 : 0})`}>{pin.number}</text>}
-    {art.show_names && pin.name !== "~" && <text fontSize={nameSize} dominantBaseline="central"
+    {art.show_numbers && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize/textUnit}
+      transform={`translate(${length/2} ${side*250000}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>{pin.number}</text>}
+    {art.show_names && pin.name !== "~" && <text fontSize={nameSize/textUnit} dominantBaseline="central"
       textAnchor={nameInside ? flip ? "end" : "start" : "middle"}
-      transform={`translate(${nameInside ? length + art.name_offset_nm : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0})`}>{pin.name}</text>}
+      transform={`translate(${nameInside ? length + Math.max(art.name_offset_nm, nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>{pin.name === "-" ? "−" : pin.name}</text>}
   </g>;
 }
 

@@ -238,7 +238,9 @@ pub(super) const fn has_single_terminal_header(tag: u16, version: u16) -> bool {
     match tag {
         DIGITAL_SUPPLY => matches!(version, 0x42 | 0x44 | 0x45),
         DIGITAL_HIGH => matches!(version, 0x39 | 0x41 | 0x42 | 0x44..=0x47),
-        SINGLE_PULSE | SINGLE_CLOCK | LOGIC_INDICATOR => version == 0x46,
+        SINGLE_PULSE => matches!(version, 0x41..=0x47),
+        SINGLE_CLOCK => matches!(version, 0x41..=0x46),
+        LOGIC_INDICATOR => matches!(version, 0x42 | 0x44 | 0x46),
         _ => false,
     }
 }
@@ -1716,6 +1718,101 @@ mod tests {
                     Err("unsupported digital property revision")
                 );
             }
+        }
+    }
+
+    #[test]
+    fn single_pin_stimuli_keep_their_property_envelope_across_row_edits() {
+        for (file, version, pulses, clocks, indicators) in [
+            ("Logic IC/4510.TSC", 0x41, 2, 1, 0),
+            ("BUS1.TSC", 0x42, 1, 1, 0),
+            ("ERCDEMO.TSC", 0x42, 0, 1, 1),
+            ("HDL/Verilog/verilog_counter.TSC", 0x43, 1, 1, 0),
+            ("Logic IC/4060.TSC", 0x44, 1, 1, 0),
+            ("Multimedia/Piece Count.tsc", 0x44, 0, 2, 11),
+            ("HDL/SystemC/32bit/sc_counter.TSC", 0x45, 1, 1, 0),
+            ("FPGA/counter/Binary_Counter.TSC", 0x46, 1, 1, 5),
+            ("Semtech/TS30012-M00QFNR AC.TSC", 0x47, 1, 0, 0),
+        ] {
+            let records = nested_records(file, |tag, _| {
+                matches!(
+                    tag,
+                    super::SINGLE_PULSE | super::SINGLE_CLOCK | super::LOGIC_INDICATOR
+                )
+            });
+            let mut counts = [0; 3];
+            for record in records {
+                assert_eq!(record.version, version);
+                let mut damaged = record.clone();
+                damaged.data.pop();
+                assert!(super::decode(&damaged).is_err());
+                match super::decode(&record).unwrap() {
+                    Device::Pulse(_) => {
+                        counts[0] += 1;
+                        check_row_edit(&record);
+                    }
+                    Device::Clock(clock) => {
+                        counts[1] += 1;
+                        assert!(clock.frequency_hz > 0.0);
+                    }
+                    Device::LogicIndicator => counts[2] += 1,
+                    other => panic!("{file}: {other:?}"),
+                }
+            }
+            assert_eq!(counts, [pulses, clocks, indicators], "{file}");
+        }
+    }
+
+    fn check_row_edit(record: &schematic_file::NativeRecord) {
+        let start = data_start(record).unwrap();
+        let data = super::source_data(record, start).unwrap();
+        let original = pulse(record.version, data).unwrap();
+        let at = start + original.count_at;
+        let end = at + 4 + original.sequence.rows.len() * 9;
+        let mut edited = record.clone();
+        let sequence = PulseSequence {
+            rows: vec![(0.0, Low), (0.5, High), (1.0, Low)],
+            repeat_from: 1,
+        };
+        super::write_sequence(&mut edited, &sequence).unwrap();
+        assert_eq!(edited.data[..at - 4], record.data[..at - 4]);
+        assert_eq!(
+            edited.data[at + 4 + sequence.rows.len() * 9..],
+            record.data[end..]
+        );
+        assert_eq!(super::decode(&edited), Ok(Device::Pulse(sequence)));
+    }
+
+    #[test]
+    fn unverified_indicator_options_and_invalid_pulse_times_stay_unavailable() {
+        for (file, tag) in [
+            (
+                "Multimedia/Hex Keypad and 7 Segment Display2 (MEM7DISP).TSC",
+                super::LOGIC_INDICATOR,
+            ),
+            (
+                "AD DA Converters/Sigma Delta/ad7400.TSC",
+                super::SINGLE_PULSE,
+            ),
+        ] {
+            let records = nested_records(file, |tag, _| {
+                matches!(tag, super::SINGLE_PULSE | super::LOGIC_INDICATOR)
+            });
+            let mut found = 0;
+            for mut record in records.into_iter().filter(|r| r.tag == tag) {
+                assert!(super::decode(&record).is_err());
+                let original = record.data.clone();
+                if tag == super::SINGLE_PULSE {
+                    let sequence = PulseSequence {
+                        rows: vec![(0.0, Low)],
+                        repeat_from: 0,
+                    };
+                    assert!(super::write_sequence(&mut record, &sequence).is_err());
+                    assert_eq!(record.data, original);
+                }
+                found += 1;
+            }
+            assert_eq!(found, if tag == super::SINGLE_PULSE { 1 } else { 4 });
         }
     }
 

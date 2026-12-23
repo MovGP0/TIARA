@@ -22,20 +22,47 @@ impl Import<Vec<Component>> for Symbols {
     }
 }
 
+impl Symbols {
+    /// Import the contents of one unpacked library in file order.
+    /// # Errors
+    /// All definitions must be unique and resolve within the selected folder.
+    pub fn import_folder(files: &[Vec<u8>]) -> Result<Vec<Component>> {
+        let mut budget = tiara_kicad_sexpr::MAX_BYTES;
+        let roots = files
+            .iter()
+            .map(|bytes| {
+                budget = budget
+                    .checked_sub(bytes.len())
+                    .ok_or_else(|| invalid("Unpacked symbol library exceeds 64 MiB"))?;
+                parse(bytes, "kicad_symbol_lib")
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let libraries = roots
+            .iter()
+            .map(SymbolLibrary::read)
+            .collect::<Result<Vec<_>>>()?;
+        SymbolMapper.to_model(libraries.as_slice())
+    }
+}
 impl ImportMapper<SymbolLibrary<'_>, Vec<Component>> for SymbolMapper {
     type Error = Error;
     fn to_model(&self, record: &SymbolLibrary<'_>) -> Result<Vec<Component>> {
+        self.to_model(std::slice::from_ref(record))
+    }
+}
+impl ImportMapper<[SymbolLibrary<'_>], Vec<Component>> for SymbolMapper {
+    type Error = Error;
+    fn to_model(&self, records: &[SymbolLibrary<'_>]) -> Result<Vec<Component>> {
+        let entries = || records.iter().flat_map(|record| &record.symbols);
         let mut definitions = BTreeMap::new();
-        for entry in &record.symbols {
+        for entry in entries() {
             let name = entry.name;
             if name.is_empty() || definitions.insert(name, entry).is_some() {
                 return Err(invalid(format!("Missing or duplicate symbol name {name}")));
             }
         }
         let mut budget = 128 * 1024 * 1024;
-        record
-            .symbols
-            .iter()
+        entries()
             .map(|entry| resolve(entry, &definitions, &mut budget))
             .collect()
     }
@@ -166,6 +193,20 @@ fn simulation(c: &Component) -> Option<Simulation> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn resolves_aliases_and_rejects_conflicts_across_folder_members() -> Result<()> {
+        let derived = br#"(kicad_symbol_lib(version 20260101)(symbol "A"(extends "B")))"#.to_vec();
+        let base =
+            br#"(kicad_symbol_lib(version 20240501)(symbol "B"(property "MPN" "part")))"#.to_vec();
+        let cycle = br#"(kicad_symbol_lib(version 20260101)(symbol "B"(extends "A")))"#.to_vec();
+        let symbols = Symbols::import_folder(&[derived.clone(), base.clone()])?;
+        assert_eq!(symbols[0].name, "A");
+        assert_eq!(symbols[0].field("MPN"), "part");
+        assert!(Symbols::import_folder(&[derived, cycle]).is_err());
+        assert!(Symbols::import_folder(&[base.clone(), base]).is_err());
+        Ok(())
+    }
+
     #[test]
     fn resolves_forward_derivation_and_preserves_simulation_and_units() -> Result<()> {
         let parts=Symbols.import(br#"(kicad_symbol_lib (version 20241209)

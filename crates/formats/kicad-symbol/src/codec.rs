@@ -25,6 +25,7 @@ pub struct Unit<'a> {
 }
 pub struct Property<'a> {
     pub raw: &'a Node,
+    pub private: bool,
     pub key: &'a str,
     pub value: &'a str,
 }
@@ -55,10 +56,15 @@ fn definition(raw: &Node) -> Result<Definition<'_>> {
     let properties = raw
         .children("property")
         .map(|p| {
+            // The optional private marker precedes both key and value.
+            // A literal "private" key only has one more positional atom.
+            let private = p.at(1) == Some("private") && p.at(3).is_some();
+            let key = 1 + usize::from(private);
             Ok(Property {
                 raw: p,
-                key: p.require(1)?,
-                value: p.require(2)?,
+                private,
+                key: p.require(key)?,
+                value: p.require(key + 1)?,
             })
         })
         .collect::<Result<_>>()?;

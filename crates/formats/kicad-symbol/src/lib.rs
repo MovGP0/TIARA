@@ -242,6 +242,19 @@ mod tests {
         Ok(())
     }
     #[test]
+    fn private_fields_keep_their_keys_and_values() -> Result<()> {
+        let data = br#"(kicad_symbol_lib (version 20251024)
+            (symbol "Dual" (property private "KLC_S4.1" "No output label" (hide yes))
+              (property private "KLC_S6.2" "Generic")
+              (property "private" "literal key" (at 0 0 0))))"#;
+        let parts = Symbols.import(data)?;
+        assert_eq!(parts[0].field("KLC_S4.1"), "No output label");
+        assert_eq!(parts[0].field("KLC_S6.2"), "Generic");
+        assert_eq!(parts[0].field("private"), "literal key");
+        Ok(())
+    }
+
+    #[test]
     fn invalid_relations_and_coordinates_fail_the_whole_library() {
         for fields in [
             r#"(extends "A")"#,

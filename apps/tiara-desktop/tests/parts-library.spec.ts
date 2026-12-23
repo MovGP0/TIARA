@@ -31,7 +31,11 @@ test("search, inspect model references and place one symbol unit from the librar
       }
       if (command === "library_part" && args.id === 0)
       {
-        return { asset: { kind: "symbol", data: { name: "Gate", artwork, body_styles:["Original","Inverted","IEC 60617"], fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [pin,{...pin,unit:1,number:"1"}] } },
+        return { asset: { kind: "symbol", data: { name: "Gate", artwork, body_styles:["Original","Inverted","IEC 60617"], fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [
+          pin,{...pin,unit:1,number:"1"},
+          {...pin,unit:0,number:"3",name:"NC",hidden:true,electrical:"no_connect"},
+          {...pin,unit:1,style:2,number:"4",name:"V+",hidden:true,electrical:"power_in"},
+        ] } },
           footprint_id: count === 2 ? 1 : null, links: [] };
       }
       if (command === "library_part")
@@ -60,6 +64,9 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByText("2=OUT")).toBeVisible();
   await expect(dialog.getByRole("button",{name:/Gate.*Logic/})).toHaveAttribute("aria-pressed","true");
   const preview = dialog.getByRole("img", {name:"Symbol preview"});
+  await expect(dialog.getByText(/NC · no_connect · line · hidden/)).toBeVisible();
+  await expect(preview.locator("title")).toHaveCount(1);
+  await expect(dialog.getByText("Place on draft")).toBeEnabled();
   await expect(preview.locator("rect")).toHaveAttribute("width","2000000");
   await expect(preview.locator("rect")).toHaveCSS("fill","rgb(57, 53, 44)");
   // Open the serialized preview on its own, without any application CSS or theme variables.
@@ -75,6 +82,8 @@ test("search, inspect model references and place one symbol unit from the librar
   expect(await name.evaluate(text => text.getBoundingClientRect().height)).toBeGreaterThan(8);
   expect(await preview.locator("text").first().evaluate(text => text.getBoundingClientRect().height)).toBeGreaterThan(8);
   await dialog.getByLabel("Body style").selectOption("2");
+  await expect(dialog.getByText("Place on draft")).toBeDisabled();
+  await expect(dialog.getByText(/Hidden electrical pins/)).toBeVisible();
   await expect(preview.locator("rect")).toHaveCount(0);
   await expect(preview.locator("path")).toHaveCSS("fill","none");
   await expect(preview.locator("path")).toHaveAttribute("d", / A 1000000 /);

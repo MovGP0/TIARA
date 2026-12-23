@@ -91,6 +91,11 @@ export function visible(item: { unit: number; style: number }, unit: number, sty
   return (!item.unit || item.unit === unit) && (!item.style || item.style === style);
 }
 
+export function schematicPins(symbol: SymbolPart, unit: number, style: number)
+{
+  return symbol.pins.filter(p => visible(p,unit,style) && !(p.hidden && p.electrical === "no_connect"));
+}
+
 export function LibraryDrawing({ pins, artwork }: { pins: Pin[]; artwork: Artwork })
 {
   return <g strokeLinejoin="round" strokeLinecap="round" fill="currentColor">
@@ -103,7 +108,7 @@ export function SymbolPreview({ symbol, unit, style }: { symbol: SymbolPart; uni
 {
   const group = useRef<SVGGElement>(null);
   const [box,setBox] = useState("0 0 1 1");
-  const pins = symbol.pins.filter(p => visible(p,unit,style));
+  const pins = schematicPins(symbol,unit,style);
   const graphics = symbol.artwork.graphics.filter(g => visible(g,unit,style));
   useLayoutEffect(() =>
   {

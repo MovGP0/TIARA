@@ -146,7 +146,8 @@ fn imported_styles_use_actual_pin_coordinates_and_survive_reopen() -> Result<(),
         "styles.kicad_sym",
         r#"(kicad_symbol_lib(version 20251024)
       (symbol "Gain"(body_styles "Original" "Alternate" "IEC 60617")
-        (symbol "Gain_0_0" (pin power_in line(at 0 7.62 270)(length 3.81)(name "V+")(number "3")))
+        (symbol "Gain_0_0" (pin power_in line(at 0 7.62 270)(length 3.81)(name "V+")(number "3"))
+          (pin no_connect line(at 0.000001 0 90)(length 2.54)(hide yes)(name "NC")(number "4")))
         (symbol "Gain_1_0" (pin input line(at -7.62 2.54 0)(length 2.54)(name "+")(number "1"))
           (pin output line(at 7.62 0 180)(length 2.54)(name "out")(number "2")))
         (symbol "Gain_1_1"(polyline (pts(xy -5.08 3.81)(xy 5.08 0)(xy -5.08 -3.81)(xy -5.08 3.81))))
@@ -176,6 +177,7 @@ fn imported_styles_use_actual_pin_coordinates_and_survive_reopen() -> Result<(),
     assert_eq!(second.symbols[1].primitives.len(), 1);
     let rendered = serde_json::to_value(&second.symbols[1]).map_err(|why| why.to_string())?;
     let drawing = &rendered["primitives"][0]["drawing"];
+    assert_eq!(drawing["pins"].as_array().map(Vec::len), Some(3));
     assert_eq!(drawing["style_name"], "IEC 60617");
     assert_eq!(
         drawing["artwork"]["graphics"][0]["geometry"]["kind"],
@@ -214,6 +216,40 @@ fn imported_styles_use_actual_pin_coordinates_and_survive_reopen() -> Result<(),
             .ok_or_else(|| format!("Missing {target}"))? = value.into();
         f.write("bad.tsm", &bad.to_string())?;
         assert!(crate::Editor::default().open(&f.0.join("bad.tsm")).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn only_hidden_no_connect_pads_can_be_omitted() -> Result<(), String> {
+    let f = Fixture::new()?;
+    for (electrical, hidden) in [
+        ("no_connect", true),
+        ("no_connect", false),
+        ("power_in", true),
+        ("passive", true),
+    ] {
+        let hide = if hidden { "(hide yes)" } else { "" };
+        f.write(
+            "pads.kicad_sym",
+            &format!(r#"(kicad_symbol_lib(version 20251024)
+              (symbol "Package"(symbol "Package_1_1"
+                (pin input line(at -2.54 0 0)(length 1.27)(name "IN")(number "1"))
+                (pin {electrical} line(at 2.54 0 180)(length 1.27){hide}(name "NC")(number "2")))))"#),
+        )?;
+        let items = files::load(&f.0.join("pads.kicad_sym"), None)?;
+        let Asset::Symbol(symbol) = &items[0].asset else {
+            return Err("Missing package".into());
+        };
+        assert_eq!(symbol.pins.len(), 2);
+        let result = placement(&items[0], 1, 1);
+        if !hidden {
+            assert_eq!(result?.pins, ["1", "2"]);
+        } else if electrical == "no_connect" {
+            assert_eq!(result?.pins, ["1"]);
+        } else {
+            assert!(result.is_err());
+        }
     }
     Ok(())
 }

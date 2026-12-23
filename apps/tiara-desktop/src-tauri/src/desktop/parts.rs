@@ -321,6 +321,9 @@ fn placement(
         .pins
         .iter()
         .filter(|pin| selected(pin.unit, pin.style))
+        // Hidden package pads of type no_connect have no schematic endpoint.
+        // A pin merely named NC can still be an electrical terminal.
+        .filter(|pin| !(pin.hidden && pin.electrical == "no_connect"))
         .cloned()
         .collect();
     let mut seen = BTreeSet::new();

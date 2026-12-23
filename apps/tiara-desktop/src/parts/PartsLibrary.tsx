@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
-import { visible, SymbolPreview } from "./LibraryDrawing";
+import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page } from "./types";
 import "./parts.css";
 
@@ -154,7 +154,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
   }
 
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
-  const pins = symbol ? symbol.pins.filter(p => visible(p,unit,style)) : [];
+  const pins = symbol ? schematicPins(symbol,unit,style) : [];
   const supported = pins.length > 0 && pins.length <= 512 && !pins.some(p => p.hidden || !p.number.trim()) &&
     new Set(pins.map(p => p.number)).size === pins.length &&
     new Set(pins.map(p => p.position_nm.join(","))).size === pins.length;
@@ -167,6 +167,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
       <button type="button" onClick={() => void add(true)}>Open library folder…</button>
     </div>
     {symbol && <p className="parts-hint">{!draft ? "Open a TIARA draft to place parts."
+      : pins.some(p => p.hidden) ? "Hidden electrical pins need a connection mapping before placement."
       : supported ? "Placement keeps this body and its pin positions. SPICE assignments are saved for inspection."
       : "Placement needs 1–512 visible pins with distinct numbers and positions."}</p>}
     <div className="parts-grid">

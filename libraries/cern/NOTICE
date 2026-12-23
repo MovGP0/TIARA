@@ -16,4 +16,6 @@ Würth 150080M153000 drawing includes green and blue protection diodes.
 On 2026-12-23 TIARA corrected 25 hidden LED pad names and ten descriptions
 in LEDs & Displays. Displaytech INT028ATFT now also shows 240 RGB columns
 in its drawing. All pin numbers, positions and unit assignments are unchanged.
+On 2026-12-23 TIARA added IEC 60617 alternatives for 28 more emitters and
+controllers. All 114 alternative symbols share the original terminals.
 See ../README.md for the source revision and attribution.

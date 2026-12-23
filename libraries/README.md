@@ -153,4 +153,21 @@ The original drawings and pin numbers are unchanged. Both styles use corrected h
 | [Kingbright green/yellow](https://www.kingbright.com/attachments/file/psearch/000/00/00/KPHBM-2012CGKSYKC%28Ver.12B%29.pdf) and [green/red](https://www.kingbrightusa.com/images/catalog/SPEC/APHB1608LCGKSURKC.pdf) | Green anode 1 and cathode 2. Yellow anode 4 and cathode 3. Red anode 3 and cathode 4. |
 | [Avago HLMP-2300, HLMP-2400 and HLMP-2500](https://docs.broadcom.com/doc/AV02-4479EN#page=3) | Cathodes 1 and 3 pair with anodes 2 and 4. The hidden name on pad 3 is now `2C`. |
 
+### CERN LED stacks and display previews
+
+TIARA added 28 alternatives on 2026-12-23. The 114 CERN symbols with both styles now contain 225 units. Each of the 568 terminals keeps its wire through a TSM save and reload in both styles. The six addressable parts keep their existing power, data and clock connections. The three emitters inside each controller describe its light output. They do not model serial timing.
+
+In a two-lead bicolour LED the two dies face opposite directions. The pin names refer to the upper die. In an independent pair each die has its own leads. For the [Lumex red and infrared pair](https://www.lumex.com/datasheet/files/SML-LX2530SRELC-TR.pdf), red runs from pad 4 to pad 1 and infrared from pad 2 to pad 3.
+
+| Original CERN symbol or manufacturer part | Correction and evidence |
+| --- | --- |
+| [OPTEK OVSRRGBCC3](https://www.ttelectronics.com/TTElectronics/media/ProductFiles/Datasheet/OVSRRGBCC3.pdf#page=1) | The common anode is pad 4. Cathodes 1, 2 and 3 drive red, green and blue. The original drawing already has this polarity. |
+| Kingbright KPTR-3216 [green](https://www.kingbright.com/attachments/file/psearch/000/00/00/KPTR-3216CGCK%28Ver.25B%29.pdf), [blue](https://www.kingbright.com/attachments/file/psearch/000/00/00/KPTR-3216QBC-D%28Ver.19B%29.pdf), [red](https://www.kingbright.com/attachments/file/psearch/000/00/00/KPTR-3216SURCK%28Ver.24A%29.pdf) and [yellow](https://www.kingbright.com/attachments/file/psearch/000/00/00/KPTR-3216SYCK%28Ver.18B%29.pdf) | The descriptions now agree with cathode 1 and anode 2. |
+| [Dialight 553-3511-600F](https://www.farnell.com/datasheets/3668967.pdf) | Pads 1 and 4 are green anodes. Pads 3 and 6 are red anodes. Pads 2 and 5 are common cathodes. |
+| Dialight 553-0744-200F and 564-0740-111F | The paired CERN footprints mark the yellow anode and green cathode respectively on the odd pads. The hidden names now follow the colours beside each upper die. |
+| [Dialight 568-0202-222F](https://www.farnell.com/datasheets/171773.pdf) | All four levels are green. Both the description and hidden names now match the green indicators. |
+| [Dialight 570-0100-112F](https://media.digikey.com/pdf/Data%20Sheets/Dialight%20PDFs/570-0100-zzz%28F%29_RevN_10-27-11.pdf) | **Odd pads are anodes.** The library identifier `LED x3 G-1C2A-BOT_R-3C4A_R-5C6A-TOP` reverses the letters. The identifier stays unchanged so the CERN database can still find the part. Use the corrected description and the pad assignments in the drawing. |
+
+The 24 pinless entries have 92 preview units. These include light pipes, lenses, display outlines and backlights. Printed labels do not establish electrical connections. TIARA corrected the [Displaytech INT028ATFT](https://www.seacomp.com/sites/default/files/datasheets/INT028ATFT-Displaytech-Spec.pdf#page=5) description and drawing to 240 RGB columns by 320 rows, the [EA LED78X64-W](https://www.displayvisions.us/fileadmin/eng/pdf/grafik/dogxl160-7e.pdf) description to 160 by 104 pixels and the 32-unit light pipe description to match its unit count.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

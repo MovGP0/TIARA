@@ -82,40 +82,38 @@ fn cern_led_styles_preserve_wiring_and_optical_direction() -> Result<(), String>
         let units = symbol.pins.iter().map(|pin| pin.unit).max().unwrap_or(1);
         for unit in 1..=units {
             let drawing = verify_wired_styles(&item, unit, &saved)?;
-            let emitters = match drawing.pins.len() {
-                2 | 3 => 1,
-                4 if drawing
-                    .pins
-                    .iter()
-                    .any(|p| matches!(p.name.as_str(), "AC" | "CC")) =>
-                {
-                    3
-                }
-                4 => 2,
-                6 => 3,
-                _ => panic!("unexpected emitter pinout on {}", item.name),
-            };
+            let emitters = check_cern_polarity(&item.name, &drawing);
             check_rays(&item.name, &drawing, emitters);
-            check_cern_polarity(&item.name, &drawing, emitters);
             check_cern_pad_names(&item.name, &drawing);
             counts.1 += 1;
             counts.2 += drawing.pins.len();
             counts.3 += emitters;
         }
     }
-    assert_eq!(counts, (86, 174, 413, 214));
+    assert_eq!(counts, (114, 225, 568, 324));
     Ok(())
 }
 
-fn check_cern_polarity(name: &str, drawing: &Drawing, emitters: usize) {
-    // Each package in this group has its emitters facing the same way.
-    // The light bars fold their cathode leads back to the left.
-    let left_cathodes = drawing
-        .pins
-        .iter()
-        .any(|p| p.angle == 0 && p.name.starts_with('C'));
-    let mut forward = 0;
-    let mut reverse = 0;
+// Counts are derived from the package terminals. A controller has one
+// internal RGB set, even when it also exposes a separate clock input.
+fn cern_emitter_count(name: &str, drawing: &Drawing) -> usize {
+    let has = |role: &str| drawing.pins.iter().any(|p| p.name == role);
+    match drawing.pins.len() {
+        2 if name.starts_with("LED_DIALIGHT_568-0202") => 1,
+        2 if has("AR") || has("AY") || has("AG") => 2,
+        3 if has("CC") => 2,
+        2 | 3 => 1,
+        4 if has("AC") || has("CC") || has("DIN") || has("DI") => 3,
+        4 => 2,
+        6 | 12 | 20 => drawing.pins.len() / 2,
+        _ => panic!("unexpected emitter pinout on {name}"),
+    }
+}
+
+fn check_cern_polarity(name: &str, drawing: &Drawing) -> usize {
+    let emitters = cern_emitter_count(name, drawing);
+    let mut right = Vec::new();
+    let mut left = Vec::new();
     for graphic in &drawing.artwork.graphics {
         let Geometry::Polyline { points } = &graphic.geometry else {
             continue;
@@ -133,31 +131,58 @@ fn check_cern_polarity(name: &str, drawing: &Drawing, emitters: usize) {
                     && lo[1] == b[1] && hi[1] == a[1]))
         });
         assert!(bar, "{name} missing cathode bar");
-        if (tip[0] < a[0]) == left_cathodes {
-            forward += 1;
+        assert_ne!(tip[0], a[0], "{name}");
+        if tip[0] < a[0] {
+            left.push(tip[1]);
         } else {
-            reverse += 1;
+            right.push(tip[1]);
         }
     }
-    assert_eq!(forward, emitters, "{name}");
-    // Würth 150080M153000 has protection diodes on green and blue.
-    assert_eq!(
-        reverse,
-        if name == "LED Red-Green-Blue 1CR_2CG_3CB_4AC" {
-            2
+    // Four-pad devices with opposed dies have independent leads. In a
+    // two-pad device both colours share a pair of leads in reverse order.
+    if emitters == 2 && drawing.pins.len() == 2 {
+        assert_eq!(right, [2_540_000], "{name}");
+        assert_eq!(left, [-2_540_000], "{name}");
+    } else if name == "LED_LUMEX_SML-LX2530SRELC" {
+        assert_eq!(left, [-5_080_000]);
+        assert_eq!(right, [-10_160_000]);
+    } else if name == "LED_DIALIGHT_592-3030-3XXF" {
+        assert_eq!(left, [2_540_000]);
+        assert_eq!(right, [-2_540_000]);
+    } else if name == "LED Red-Green-Blue 1CR_2CG_3CB_4AC" {
+        // Würth 150080M153000 has protection diodes on green and blue.
+        assert_eq!(right.len(), 3);
+        left.sort_unstable();
+        assert_eq!(left, [-2_530_000, 2_550_000]);
+    } else {
+        // CI on the APA102C is the clock input. A folded light bar has
+        // its cathode return on the left and its diode points right.
+        let left_cathodes = drawing
+            .pins
+            .iter()
+            .any(|p| p.angle == 0 && p.name.starts_with('C') && p.name != "CI");
+        let expected = if left_cathodes {
+            (emitters, 0)
         } else {
-            0
-        },
-        "{name}"
-    );
+            (0, emitters)
+        };
+        assert_eq!((left.len(), right.len()), expected, "{name}");
+    }
+    emitters
 }
 
 fn check_cern_pad_names(name: &str, drawing: &Drawing) {
     let pads = match name {
+        "LED_LUMEX_SML-LX2530SRELC" => ["CR", "AIR", "CIR", "AR"],
+        "LED_WORLDSEMI_WS2812B" => ["VDD", "DOUT", "VSS", "DIN"],
+        "LED_WURTH_1312020030000" => ["DOUT", "VDD", "DIN", "VSS"],
+        "LED_WURTH_1313210530000" => ["DOUT", "VSS", "VDD", "DIN"],
+        "LED_EVERLIGHT_19-C47_RSGHBHC-5V01_2T" => ["DOUT", "VDD", "DIN", "GND"],
+        "LED_HARVATEK_B3DQ3" => ["VSS", "VDD", "DI", "DO"],
         "LED Red-Blue-Green 1AR_2CC_3AB_4AG" => ["AR", "CC", "AB", "AG"],
         "LED Red-Green-Blue 1AC_2CR_3CG_4CB" => ["AC", "CR", "CG", "CB"],
         "LED Red-Green-Blue 1CR_2AC_3CG_4CB" => ["CR", "AC", "CG", "CB"],
-        "LED Red-Green-Blue 1CR_2CG_3CB_4AC" => ["CR", "CG", "CB", "AC"],
+        "LED_OPTEK_OVSRRGBCC3" | "LED Red-Green-Blue 1CR_2CG_3CB_4AC" => ["CR", "CG", "CB", "AC"],
         "LED x2 Blue-Red 1CB 2AB 3AR 4CR" => ["CB", "AB", "AR", "CR"],
         "LED x2 Blue-Yellow 1CB 2AB 3AY 4CY" => ["CB", "AB", "AY", "CY"],
         "LED x2 Green-Yellow 1AG 2CG 3CY 4AY" => ["AG", "CG", "CY", "AY"],

@@ -34,6 +34,8 @@ pub fn stock_symbol(kind: &str) -> Option<Symbol> {
     crate::stock_components::code_for_name(kind).map(|code| Symbol::Default(code.to_string()))
 }
 
+/// Three-terminal transparent D latch.
+pub const LATCH_TAG: u16 = 0x05f0;
 /// Seven-terminal JK storage with both asynchronous controls.
 pub const JK_FLIP_FLOP_TAG: u16 = 0x05f7;
 /// Six-terminal D storage with both asynchronous controls.

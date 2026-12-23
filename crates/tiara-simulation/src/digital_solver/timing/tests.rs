@@ -534,12 +534,18 @@ fn feedback_and_incomplete_gates_are_never_guessed() {
     assert!(simulate(&[], &[], 0).is_err());
 }
 
-fn register() -> super::Register {
-    super::Register {
-        inputs: super::storage::Inputs::D(1),
-        clock: 2,
+fn edge(inputs: super::storage::Inputs) -> super::storage::Trigger {
+    super::storage::Trigger::Edge {
+        inputs,
         clear: 3,
         preset: 4,
+    }
+}
+
+fn register() -> super::Register {
+    super::Register {
+        trigger: edge(super::storage::Inputs::D(1)),
+        clock: 2,
         outputs: [Some(5), Some(6)],
         delay: Delay::default(),
     }
@@ -651,11 +657,11 @@ fn d_storage_feedback_and_shift_use_the_same_snapshot() {
         levels(4, &[(0, High)]),
     ];
     let first = || super::Register {
-        inputs: super::storage::Inputs::D(6),
+        trigger: edge(super::storage::Inputs::D(6)),
         ..register()
     };
     let second = || super::Register {
-        inputs: super::storage::Inputs::D(5),
+        trigger: edge(super::storage::Inputs::D(5)),
         outputs: [Some(7), None],
         ..register()
     };
@@ -729,7 +735,7 @@ fn d_storage_pending_complement_can_be_cancelled_independently() {
 
 #[test]
 fn storage_catalogue_confirms_edge_polarity_and_both_delays() {
-    use super::storage::{LS112_DELAY, propagation};
+    use super::storage::{LATCH_DATA, LATCH_ENABLE, LS112_DELAY, propagation};
     use tiara_circuit::schematic_file::digital::DFlipFlop::{Sn74hc74, Sn74ls74, Sn7474};
     let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
         return;
@@ -737,6 +743,7 @@ fn storage_catalogue_confirms_edge_polarity_and_both_delays() {
     let cat = std::fs::read(std::path::Path::new(&home).join("clcf.cat")).unwrap();
     let rising = &b"\x06Rising"[..];
     for (number, edge, delay) in [
+        ("SN74100", &b"\x118x:digital<latch>"[..], LATCH_DATA),
         ("SN7474", rising, propagation(Sn7474)),
         ("SN74LS74", rising, propagation(Sn74ls74)),
         ("SN74HC74", rising, propagation(Sn74hc74)),
@@ -747,9 +754,13 @@ fn storage_catalogue_confirms_edge_polarity_and_both_delays() {
             usize::from(e[0]) == number.len() && &e[1..=number.len()] == number.as_bytes()
         }) {
             let at = u32::from_le_bytes(entry[22..26].try_into().unwrap()) as usize;
-            let rec = &cat[at..at + 47];
+            let rec = &cat[at..];
             assert!(rec.starts_with(edge));
-            for (offset, expected) in [(31, delay.rise_ps), (39, delay.fall_ps)] {
+            let mut paths = vec![(31, delay.rise_ps), (39, delay.fall_ps)];
+            if number == "SN74100" {
+                paths.extend([(47, LATCH_ENABLE.rise_ps), (55, LATCH_ENABLE.fall_ps)]);
+            }
+            for (offset, expected) in paths {
                 let seconds = f64::from_le_bytes(rec[offset..offset + 8].try_into().unwrap());
                 assert_eq!(super::picoseconds(seconds).unwrap(), expected);
             }
@@ -772,7 +783,7 @@ fn d_storage_derived_clock_cannot_capture_data_changed_in_the_same_tick() {
     // zero-delay settling round after the external data changed.
     for clock in [2, 5] {
         let other = super::Register {
-            inputs: super::storage::Inputs::D(8),
+            trigger: edge(super::storage::Inputs::D(8)),
             clock,
             outputs: [Some(7), None],
             ..register()
@@ -831,7 +842,7 @@ fn jk_storage_matches_an_enumerated_truth_table_on_falling_edges_only() {
                 let next = oracle(prev, j, k);
                 for (clock, captures) in [(&falling, true), (&rising, false)] {
                     let part = super::Register {
-                        inputs: super::storage::Inputs::Jk { j: 1, k: 7 },
+                        trigger: edge(super::storage::Inputs::Jk { j: 1, k: 7 }),
                         ..register()
                     };
                     let signals = [
@@ -863,7 +874,7 @@ fn jk_storage_matches_an_enumerated_truth_table_on_falling_edges_only() {
 fn jk_storage_feedback_uses_the_stored_bit_and_filters_irrelevant_changes() {
     use super::storage::{Inputs, LS112_DELAY};
     let base = |inputs, delay| super::Register {
-        inputs,
+        trigger: edge(inputs),
         delay,
         ..register()
     };
@@ -914,7 +925,7 @@ fn jk_storage_feedback_uses_the_stored_bit_and_filters_irrelevant_changes() {
 fn jk_direct_inputs_override_clock_and_simultaneous_release_is_unknown() {
     use super::storage::Inputs;
     let part = super::Register {
-        inputs: Inputs::Jk { j: 1, k: 1 },
+        trigger: edge(Inputs::Jk { j: 1, k: 1 }),
         ..register()
     };
     let waves = storage_run(
@@ -947,4 +958,111 @@ fn jk_direct_inputs_override_clock_and_simultaneous_release_is_unknown() {
         waves[&6],
         levels(6, &[(0, Low), (7, High), (11, X), (17, High), (20, X)]).edges
     );
+}
+
+fn latch() -> super::Register {
+    use super::storage::{LATCH_DATA, LATCH_ENABLE, Trigger};
+    super::Register {
+        trigger: Trigger::Transparent {
+            data: 1,
+            enable_delay: LATCH_ENABLE,
+        },
+        clock: 2,
+        outputs: [Some(5), None],
+        delay: LATCH_DATA,
+    }
+}
+
+#[test]
+fn latch_74100_distinguishes_enable_and_data_delays_and_holds_while_closed() {
+    const NS: u64 = 1_000;
+    let data = levels(
+        1,
+        &[
+            (0, Low),
+            (50 * NS, High),
+            (200 * NS, Low),
+            (300 * NS, High),
+            (450 * NS, Low),
+            (650 * NS, High),
+            (700 * NS, Low),
+            (750 * NS, High),
+            (900 * NS, Low),
+        ],
+    );
+    let enable = levels(
+        2,
+        &[
+            (0, Low),
+            (100 * NS, High),
+            (400 * NS, Low),
+            (500 * NS, High),
+            (600 * NS, Low),
+            (800 * NS, High),
+        ],
+    );
+    let waves = storage_run(&[latch()], &[data, enable]).unwrap();
+    // Only the changes at 200, 300 and 900 ns pass straight through.
+    // The other data values are captured when E next opens the latch.
+    assert_eq!(
+        waves[&5],
+        levels(
+            5,
+            &[
+                (0, X),
+                ((100 + 16) * NS, High),
+                ((200 + 14) * NS, Low),
+                ((300 + 16) * NS, High),
+                ((500 + 7) * NS, Low),
+                ((800 + 16) * NS, High),
+                ((900 + 14) * NS, Low),
+            ]
+        )
+        .edges
+    );
+}
+
+#[test]
+fn latch_enable_uncertainty_merges_hold_and_follow_and_rejects_floating_inputs() {
+    use super::storage::Trigger;
+    for uncertain in [X, Z] {
+        let part = || super::Register {
+            trigger: Trigger::Transparent {
+                data: 1,
+                enable_delay: Delay::default(),
+            },
+            delay: Delay::default(),
+            ..latch()
+        };
+        let data = levels(1, &[(0, High), (20, Low), (50, High), (80, uncertain)]);
+        let enable = levels(
+            2,
+            &[
+                (0, High),
+                (10, uncertain),
+                (30, High),
+                (50, Low),
+                (70, High),
+            ],
+        );
+        assert!(
+            storage_run(&[part()], std::slice::from_ref(&data))
+                .unwrap_err()
+                .contains("floating enable")
+        );
+        assert!(
+            storage_run(&[part()], std::slice::from_ref(&enable))
+                .unwrap_err()
+                .contains("floating D")
+        );
+        let waves = storage_run(&[part()], &[data, enable]).unwrap();
+        assert_eq!(
+            waves[&5],
+            levels(
+                5,
+                &[(0, High), (20, X), (30, Low), (50, X), (70, High), (80, X)]
+            )
+            .edges
+        );
+    }
 }

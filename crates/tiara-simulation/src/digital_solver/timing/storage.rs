@@ -1,4 +1,4 @@
-//! Edge-triggered storage. Keep logical state separate from the delayed
+//! Edge-triggered and transparent storage. Keep logical state separate from the delayed
 //! output pins. A short pulse can be cancelled on one output but not the other.
 use super::{BTreeMap, Circuit, Delay, High, Low, PulseLevel, Schedule, X, Z};
 use tiara_circuit::schematic_file::digital::DFlipFlop;
@@ -16,11 +16,34 @@ pub(super) const LS112_DELAY: Delay = Delay {
     fall_ps: 20_000,
 };
 
+// Both SN74100 latch entries in clcf.cat distinguish data and enable
+// paths. The direction is that of Q, even on a rising enable.
+pub(super) const LATCH_DATA: Delay = Delay {
+    rise_ps: 16_000,
+    fall_ps: 14_000,
+};
+pub(super) const LATCH_ENABLE: Delay = Delay {
+    rise_ps: 16_000,
+    fall_ps: 7_000,
+};
+
+#[derive(Clone, Copy)]
+pub(super) enum Trigger {
+    Edge {
+        inputs: Inputs,
+        clear: u32,
+        preset: u32,
+    },
+    Transparent {
+        data: u32,
+        enable_delay: Delay,
+    },
+}
+
 pub(super) struct Register {
-    pub inputs: Inputs,
+    pub trigger: Trigger,
+    // Clock for edge-triggered devices, enable for transparent latches.
     pub clock: u32,
-    pub clear: u32,
-    pub preset: u32,
     // Either pin may be left unloaded. Q and /Q need separate events.
     pub outputs: [Option<u32>; 2],
     pub delay: Delay,
@@ -70,6 +93,7 @@ pub(super) struct Memory {
     first: Sample,
     second: Sample,
     target: [PulseLevel; 2],
+    delay: Delay,
 }
 
 const fn inverted(level: PulseLevel) -> PulseLevel {
@@ -97,12 +121,45 @@ impl Memory {
         first: Sample::UNKNOWN,
         second: Sample::UNKNOWN,
         target: [X, X],
+        delay: Delay {
+            rise_ps: 0,
+            fall_ps: 0,
+        },
     };
 
     fn sample(&mut self, part: &Register, nets: &BTreeMap<u32, PulseLevel>, now: u64) {
+        self.delay = part.delay;
+        let (inputs, clear, preset) = match part.trigger {
+            Trigger::Edge {
+                inputs,
+                clear,
+                preset,
+            } => (inputs, clear, preset),
+            Trigger::Transparent { data, enable_delay } => {
+                let enable = nets[&part.clock];
+                let data = match nets[&data] {
+                    Z => X,
+                    value => value,
+                };
+                if enable != self.clock {
+                    self.delay = enable_delay;
+                }
+                let held = self.target[0];
+                self.target[0] = match enable {
+                    High => data,
+                    // A change coincident with closing the latch can
+                    // capture either value. A stable disabled latch holds.
+                    Low if self.clock == Low => held,
+                    Low | X | Z if held == data => held,
+                    Low | X | Z => X,
+                };
+                self.clock = enable;
+                return;
+            }
+        };
         // Normalize the active clock transition to low -> high, including
         // ambiguous edges. State is the stored bit, not the lagging Q net.
-        let (clock, bit) = match part.inputs {
+        let (clock, bit) = match inputs {
             Inputs::D(net) => (nets[&part.clock], self.first.at(nets[&net], now)),
             Inputs::Jk { j, k } => {
                 let j = self.first.at(nets[&j], now);
@@ -113,7 +170,7 @@ impl Memory {
         // TI SDLS119, SCLS094F and SDLS073. Both direct inputs
         // asserted drive both outputs high. Simultaneous release has
         // no guaranteed stored value.
-        self.target = match (nets[&part.preset], nets[&part.clear]) {
+        self.target = match (nets[&preset], nets[&clear]) {
             (Low, Low) => [High, High],
             (Low, High) => [High, Low],
             (High, Low) => [Low, High],
@@ -121,7 +178,7 @@ impl Memory {
                 _ if now == 0 => self.target,
                 (Low, High) => [bit, inverted(bit)],
                 (Low | X | Z, High | X | Z) if clock != self.clock => {
-                    if matches!(part.inputs, Inputs::Jk { .. }) && bit == self.target[0] {
+                    if matches!(inputs, Inputs::Jk { .. }) && bit == self.target[0] {
                         self.target
                     } else {
                         [X, X]
@@ -156,7 +213,7 @@ impl Schedule {
                 let delay = if now == 0 {
                     Delay::default()
                 } else {
-                    part.delay
+                    self.memory[index].delay
                 };
                 for (net, level) in part.outputs.into_iter().zip(self.memory[index].target) {
                     if let Some(net) = net {
@@ -175,7 +232,7 @@ impl Schedule {
             }
         }
         Err(format!(
-            "Digital flip-flop feedback did not settle at {now} ps"
+            "Digital storage feedback did not settle at {now} ps"
         ))
     }
 }

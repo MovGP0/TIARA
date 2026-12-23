@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 
 use super::{Error, NativeRecord, component_label, properties, read_obss_string, read_u32};
 use crate::schematic_document::{Document, Id};
-use crate::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG};
+use crate::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
 
 const INVERTER: u16 = 0x05ea;
 pub(super) const AND: u16 = 0x05eb;
@@ -32,6 +32,7 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         OR => Some(1003),
         PULSE => Some(1004),
         NAND2 => Some(1005),
+        LATCH_TAG => Some(1007),
         NOR2 => Some(1009),
         AND3 => Some(1010),
         NAND3 => Some(1011),
@@ -74,6 +75,7 @@ pub enum DFlipFlop {
 pub enum Device {
     Gate(GateModel),
     DFlipFlop(DFlipFlop),
+    Sn74100,
     Sn74ls112,
     Pulse(PulseSequence),
     Clock(Clock),
@@ -210,6 +212,12 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     let mut string = || read_obss_string(data, &mut at).map_err(|_| "invalid gate model name");
     let model = string()?;
     let family = string()?;
+    if record.tag == LATCH_TAG {
+        return match (model.as_str(), family.as_str()) {
+            ("SN74100", "TTL") => Ok(Device::Sn74100),
+            _ => Err("unsupported digital latch model"),
+        };
+    }
     if record.tag == JK_FLIP_FLOP_TAG {
         return match (model.as_str(), family.as_str()) {
             ("SN74LS112", "LS") => Ok(Device::Sn74ls112),
@@ -275,6 +283,7 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         {
             Ok(())
         }
+        Device::Sn74100 if tag == LATCH_TAG => Ok(()),
         Device::Sn74ls112 if tag == JK_FLIP_FLOP_TAG => Ok(()),
         Device::DFlipFlop(_) if tag == D_FLIP_FLOP_TAG => Ok(()),
         Device::Pulse(sequence) if tag == PULSE => validate_sequence(sequence),
@@ -899,7 +908,7 @@ mod tests {
     }
 
     #[test]
-    fn native_jk_storage_requires_exact_class_number_and_family() {
+    fn native_jk_and_latch_storage_require_exact_class_number_and_family() {
         let base = Path::new(env!("TIARA_EXAMPLES")).join("MEAS/Digital/Digital circuits");
         for (file, count) in [
             ("TC-01030500 Flip-Flops.TSC", 2),
@@ -910,22 +919,28 @@ mod tests {
         ] {
             let bytes = std::fs::read(base.join(file)).unwrap();
             let source = schematic_file::decode_container(&bytes).unwrap();
-            let records = source
-                .records
-                .iter()
-                .filter(|r| r.tag == super::JK_FLIP_FLOP_TAG);
-            assert_eq!(records.clone().count(), count);
-            for record in records {
-                assert_eq!(super::decode(record), Ok(Device::Sn74ls112));
-                let at = data_start(record).unwrap();
-                for index in [at + 1, at + 2 + usize::from(record.data[at])] {
+            for (tag, device, count) in [
+                (super::JK_FLIP_FLOP_TAG, Device::Sn74ls112, count),
+                (
+                    super::LATCH_TAG,
+                    Device::Sn74100,
+                    usize::from(file.starts_with("TC-01030500")),
+                ),
+            ] {
+                let records = source.records.iter().filter(|r| r.tag == tag);
+                assert_eq!(records.clone().count(), count);
+                for record in records {
+                    assert_eq!(super::decode(record).as_ref(), Ok(&device));
+                    let at = data_start(record).unwrap();
+                    for index in [at + 1, at + 2 + usize::from(record.data[at])] {
+                        let mut bad = record.clone();
+                        bad.data[index] = b'?';
+                        assert!(super::decode(&bad).is_err());
+                    }
                     let mut bad = record.clone();
-                    bad.data[index] = b'?';
+                    bad.tag = super::D_FLIP_FLOP_TAG;
                     assert!(super::decode(&bad).is_err());
                 }
-                let mut bad = record.clone();
-                bad.tag = super::D_FLIP_FLOP_TAG;
-                assert!(super::decode(&bad).is_err());
             }
             let doc = schematic_file::decode(&bytes).unwrap();
             assert_eq!(schematic_file::encode(&doc).unwrap(), bytes);

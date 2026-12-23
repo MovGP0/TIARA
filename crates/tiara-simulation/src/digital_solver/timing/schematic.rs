@@ -7,7 +7,7 @@ use tiara_circuit::schematic_file::digital::{self, Device, GateModel};
 
 use super::{
     Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_network,
-    storage::{Inputs, LS112_DELAY, Register, propagation},
+    storage::{Inputs, LATCH_DATA, LATCH_ENABLE, LS112_DELAY, Register, Trigger, propagation},
 };
 
 #[derive(Debug)]
@@ -77,6 +77,7 @@ fn title(part: &Part) -> String {
 enum Storage {
     D(digital::DFlipFlop),
     Sn74ls112,
+    Sn74100,
 }
 
 struct Connections {
@@ -158,15 +159,16 @@ impl Connections {
     fn register(&self, part: &Part, model: Storage, ideal: bool) -> Result<Register, String> {
         let (name, pins, delay) = match model {
             Storage::D(d) => (
-                "D",
+                "D flip-flop",
                 &["D", ">", "~C~", "~Q~", "Q", "~P~"][..],
                 propagation(d),
             ),
             Storage::Sn74ls112 => (
-                "JK",
+                "JK flip-flop",
                 &["J", ">", "K", "~C~", "~Q~", "Q", "~P~"][..],
                 LS112_DELAY,
             ),
+            Storage::Sn74100 => ("D latch", &["D", "E", "Q"][..], LATCH_DATA),
         };
         if part
             .pins
@@ -175,24 +177,44 @@ impl Connections {
             .ne(pins.iter().copied())
         {
             return Err(format!(
-                "{} has missing or ambiguous {name} flip-flop pins",
+                "{} has missing or ambiguous {name} pins",
                 title(part)
             ));
         }
         let outputs = ["Q", "~Q~"].map(|name| self.pins.get(&(part.id, name.to_owned())).copied());
-        let inputs = if matches!(model, Storage::D(_)) {
-            Inputs::D(self.net(part, "D")?)
+        let (trigger, clock) = if matches!(model, Storage::Sn74100) {
+            (
+                Trigger::Transparent {
+                    data: self.net(part, "D")?,
+                    enable_delay: if ideal {
+                        Delay::default()
+                    } else {
+                        LATCH_ENABLE
+                    },
+                },
+                self.net(part, "E")?,
+            )
         } else {
-            Inputs::Jk {
-                j: self.net(part, "J")?,
-                k: self.net(part, "K")?,
-            }
+            let inputs = if matches!(model, Storage::D(_)) {
+                Inputs::D(self.net(part, "D")?)
+            } else {
+                Inputs::Jk {
+                    j: self.net(part, "J")?,
+                    k: self.net(part, "K")?,
+                }
+            };
+            (
+                Trigger::Edge {
+                    inputs,
+                    clear: self.net(part, "~C~")?,
+                    preset: self.net(part, "~P~")?,
+                },
+                self.net(part, ">")?,
+            )
         };
         Ok(Register {
-            inputs,
-            clock: self.net(part, ">")?,
-            clear: self.net(part, "~C~")?,
-            preset: self.net(part, "~P~")?,
+            trigger,
+            clock,
             outputs,
             delay: if ideal { Delay::default() } else { delay },
         })
@@ -423,6 +445,10 @@ fn run(
                 registers.push(connections.register(part, Storage::D(*model), ideal)?);
                 continue;
             }
+            Some(Device::Sn74100) => {
+                registers.push(connections.register(part, Storage::Sn74100, ideal)?);
+                continue;
+            }
             Some(Device::Sn74ls112) => {
                 registers.push(connections.register(part, Storage::Sn74ls112, ideal)?);
                 continue;
@@ -624,7 +650,7 @@ mod tests {
     fn installed_storage_pins_follow_their_roles_in_every_pose() {
         use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
         use tiara_circuit::symbol_library::{
-            D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, stock_symbol_for_native_tag,
+            D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG, stock_symbol_for_native_tag,
         };
         let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
             return;
@@ -633,6 +659,7 @@ mod tests {
         for (tag, model) in [
             (D_FLIP_FLOP_TAG, Storage::D(digital::DFlipFlop::Sn7474)),
             (JK_FLIP_FLOP_TAG, Storage::Sn74ls112),
+            (LATCH_TAG, Storage::Sn74100),
         ] {
             let symbol = stock_symbol_for_native_tag(tag).unwrap();
             for turns in 0..4 {
@@ -658,22 +685,42 @@ mod tests {
                     let part = &sheet.document().parts()[0];
                     let bound = connections.register(part, model, true).unwrap();
                     let net = |name| connections.net(part, name).unwrap();
+                    if let Trigger::Transparent { data, enable_delay } = bound.trigger {
+                        assert!(matches!(model, Storage::Sn74100));
+                        assert_eq!(bound.outputs, [Some(net("Q")), None]);
+                        assert_eq!([data, bound.clock], ["D", "E"].map(net));
+                        assert_eq!(BTreeSet::from([data, bound.clock, net("Q")]).len(), 3);
+                        assert_eq!(enable_delay, Delay::default());
+                        let mut wrong = part.clone();
+                        wrong.pins.swap(0, 1);
+                        assert!(connections.register(&wrong, model, true).is_err());
+                        continue;
+                    }
+                    let Trigger::Edge {
+                        inputs,
+                        clear,
+                        preset,
+                    } = bound.trigger
+                    else {
+                        unreachable!()
+                    };
                     let mut actual = vec![
                         bound.clock,
-                        bound.clear,
-                        bound.preset,
+                        clear,
+                        preset,
                         bound.outputs[0].unwrap(),
                         bound.outputs[1].unwrap(),
                     ];
                     assert_eq!(actual, [">", "~C~", "~P~", "Q", "~Q~"].map(net));
                     match model {
+                        Storage::Sn74100 => panic!("missing latch"),
                         Storage::D(_) => {
-                            assert_eq!(bound.inputs, Inputs::D(net("D")));
+                            assert_eq!(inputs, Inputs::D(net("D")));
                             actual.push(net("D"));
                         }
                         Storage::Sn74ls112 => {
                             assert_eq!(
-                                bound.inputs,
+                                inputs,
                                 Inputs::Jk {
                                     j: net("J"),
                                     k: net("K")

@@ -84,7 +84,7 @@ impl<'a> Circuit<'a> {
             .flat_map(|part| part.outputs.into_iter().flatten())
         {
             if !driven.insert(net) {
-                return Err(format!("N{net} has conflicting flip-flop drivers"));
+                return Err(format!("N{net} has conflicting storage drivers"));
             }
         }
         let mut pending = BTreeMap::new();
@@ -110,23 +110,35 @@ impl<'a> Circuit<'a> {
             }
         }
         for part in registers {
-            let (kind, first, second) = match part.inputs {
-                storage::Inputs::D(net) => ("D", ("D", net), None),
-                storage::Inputs::Jk { j, k } => ("JK", ("J", j), Some(("K", k))),
+            let check = |role: &str, net| {
+                if driven.contains(&net) || pending.contains_key(&net) {
+                    Ok(())
+                } else {
+                    Err(format!(
+                        "N{net} is a floating {role} input to digital storage"
+                    ))
+                }
             };
-            for (role, net) in [
-                first,
-                ("clock", part.clock),
-                ("clear", part.clear),
-                ("preset", part.preset),
-            ]
-            .into_iter()
-            .chain(second)
-            {
-                if !driven.contains(&net) && !pending.contains_key(&net) {
-                    return Err(format!(
-                        "N{net} is a floating {role} input to a {kind} flip-flop"
-                    ));
+            match part.trigger {
+                storage::Trigger::Transparent { data, .. } => {
+                    check("D", data)?;
+                    check("enable", part.clock)?;
+                }
+                storage::Trigger::Edge {
+                    inputs,
+                    clear,
+                    preset,
+                } => {
+                    match inputs {
+                        storage::Inputs::D(net) => check("D", net)?,
+                        storage::Inputs::Jk { j, k } => {
+                            check("J", j)?;
+                            check("K", k)?;
+                        }
+                    }
+                    check("clock", part.clock)?;
+                    check("clear", clear)?;
+                    check("preset", preset)?;
                 }
             }
         }

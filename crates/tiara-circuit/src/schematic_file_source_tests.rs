@@ -1072,6 +1072,13 @@ fn native_probe_and_ic_body_rotation_is_independent_of_the_caption() {
             Rotation::None,
             false,
         ),
+        (
+            "MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC",
+            0x05f0,
+            "",
+            Rotation::None,
+            false,
+        ),
         ("SHFT4.TSC", 0x05f8, "D1", Rotation::None, false),
         ("Action Links.TSC", 0x0256, "", Rotation::Half, true),
     ] {

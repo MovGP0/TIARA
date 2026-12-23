@@ -942,6 +942,7 @@ fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
         crate::stock_components::VOLTAGE_TAP_TAG
             | crate::stock_components::CURRENT_ARROW_TAG
             | crate::stock_components::OP_AMP_TAG
+            | crate::symbol_library::LATCH_TAG
             | crate::symbol_library::JK_FLIP_FLOP_TAG
             | crate::symbol_library::D_FLIP_FLOP_TAG
     ) {
@@ -994,6 +995,9 @@ pub(crate) fn supports_package(tag: u16, kind: &str) -> bool {
 }
 
 fn component_kind(tag: u16, label: &str) -> String {
+    if tag == crate::symbol_library::LATCH_TAG {
+        return "DLatch".into();
+    }
     if tag == crate::symbol_library::JK_FLIP_FLOP_TAG {
         return "JKFlipFlop".into();
     }

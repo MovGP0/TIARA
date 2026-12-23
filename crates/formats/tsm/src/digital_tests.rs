@@ -227,7 +227,8 @@ fn jk_identity_is_separate_from_d_storage_and_older_omissions() -> TestResult {
             devices
         );
         let mut value: Value = serde_json::from_slice(&bytes)?;
-        assert_eq!(value["version"], 17);
+        let current = if old_version == 16 { 18 } else { 17 };
+        assert_eq!(value["version"], current);
         let records = value["digitalModels"].as_array().ok_or("missing records")?;
         let i = records
             .iter()
@@ -259,10 +260,10 @@ fn jk_identity_is_separate_from_d_storage_and_older_omissions() -> TestResult {
         value["digitalModels"]
             .as_array_mut()
             .ok_or("missing records")?
-            .retain(|r| r["class"] != 0x05f7);
+            .retain(|r| r["class"] != 0x05f7 && r["class"] != 0x05f0);
         let legacy = Tsm.import(&serde_json::to_vec(&value)?)?;
         let saved: Value = serde_json::from_slice(&export(legacy.circuit)?)?;
-        assert_eq!(saved["version"], 17);
+        assert_eq!(saved["version"], current);
         let saved_records = saved["digitalModels"].as_array().ok_or("missing records")?;
         assert_eq!(
             saved_records
@@ -295,5 +296,53 @@ fn ls_nand_uses_the_new_reader_and_cannot_downgrade_to_standard_ttl() -> TestRes
         saved["digitalModels"][2]["model"],
         record["digitalModels"][2]["model"]
     );
+    Ok(())
+}
+
+#[test]
+fn latch_requires_version_18_and_a_matching_model_in_nested_sheets() -> TestResult {
+    let path = Path::new(env!("TIARA_EXAMPLES"))
+        .join("MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC");
+    let mut sheet = Sheet::default();
+    let id = sheet.place("Macro", Point::new(0, 0));
+    assert!(sheet.set_macro_body(id, schematic_file::read(&path)?));
+    let mut record: Value = serde_json::from_slice(&export(sheet.project_document())?)?;
+    assert_eq!(record["version"], 18);
+    let i = record["digitalModels"]
+        .as_array()
+        .ok_or("missing records")?
+        .iter()
+        .position(|r| r["class"] == 0x05f0)
+        .ok_or("missing latch")?;
+    let latch = &record["digitalModels"][i];
+    let path = latch["path"].clone();
+    assert_eq!(
+        latch["model"],
+        json!({"type":"latch","data":{"number":"SN74100"}})
+    );
+    for model in [
+        json!({"type":"latch","data":{"number":"SN7474"}}),
+        json!({"type":"dFlipFlop","data":{"number":"SN7474"}}),
+    ] {
+        let mut bad = record.clone();
+        bad["digitalModels"][i]["model"] = model;
+        assert!(Tsm.import(&serde_json::to_vec(&bad)?).is_err());
+    }
+    record["version"] = json!(17);
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    record["digitalModels"]
+        .as_array_mut()
+        .ok_or("missing records")?
+        .remove(i);
+    let old = Tsm.import(&serde_json::to_vec(&record)?)?;
+    let upgraded: Value = serde_json::from_slice(&export(old.circuit)?)?;
+    assert_eq!(upgraded["version"], 18);
+    let binding = upgraded["digitalModels"]
+        .as_array()
+        .ok_or("missing records")?
+        .iter()
+        .find(|r| r["path"] == path)
+        .ok_or("missing unavailable latch")?;
+    assert_eq!(binding["model"], json!({"type":"unavailable"}));
     Ok(())
 }

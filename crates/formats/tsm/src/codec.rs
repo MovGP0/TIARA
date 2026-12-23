@@ -68,6 +68,10 @@ pub struct DigitalRecord {
     deny_unknown_fields
 )]
 pub enum Model {
+    /// Version 18 adds transparent latches.
+    Latch {
+        number: String,
+    },
     /// Version 17 adds negative-edge JK storage.
     JkFlipFlop {
         number: String,

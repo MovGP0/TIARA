@@ -6739,6 +6739,7 @@ dependencies = [
 name = "tiara-format-gif"
 version = "0.1.0"
 dependencies = [
+ "gif",
  "tiara-format-ports",
 ]
 

@@ -27,6 +27,8 @@ pub use batch_simulation::{
 };
 pub use noise_analysis::NoiseDialog;
 mod digital;
+#[cfg(test)]
+mod tsm_digital_tests;
 pub use digital::{DigitalNode, DigitalPage, DigitalReport};
 mod net_names;
 pub use net_names::NetName;

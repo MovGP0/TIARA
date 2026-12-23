@@ -101,13 +101,27 @@ when the database is missing or the saved pad swaps are invalid.
 To reuse the selection in a draft, enter the component selection or macro
 scope and use **Export Macro**. Save native projects as `.tsc` to keep
 their original records. TSM drafts and macros with package selections
-require version 14, even when only a nested part has one. Older drafts
+require at least version 14, even when only a nested part has one. Older drafts
 retain their previous minimum version when possible.
 
 The file keeps the component, footprint, unit and pin swaps. Reopening it
 looks up the pad labels in your current PCB library. An unavailable library
 leaves the labels blank and preserves the selection for later use.
-Package metadata alone cannot recreate a native digital simulation model.
+
+### Keeping digital timing in a macro
+
+Select the circuit, including its inputs, output probes, grounds and wires.
+Enter the selection and use **Export Macro**. Open the exported `.tsm`
+and run **Analysis → Digital Timing Analysis...** with the same end time
+and **Ideal components** setting. Saving a draft also keeps the models in
+nested macro bodies.
+
+TSM version 15 preserves supported gate models, clock settings, pulse
+sequences and direct pin contacts on digital sheets. The file keeps the
+pulse repeat point and all four levels. Unsupported devices remain
+unavailable. A rounded pin position cannot establish a direct connection.
+Older files that already lost their models must be exported again from
+the native circuit. This exchange does not include analog device models.
 
 ### Editing draft voltage and current signals
 

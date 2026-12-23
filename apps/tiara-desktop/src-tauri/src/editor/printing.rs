@@ -1,14 +1,37 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 use tiara_circuit::page_setup::PageSetup;
 use tiara_circuit::schematic_drawing::{Bounds, PrintItem, place_items};
 
-use super::{Editor, Snapshot, context::DocumentContext};
+use super::{Editor, Snapshot, context::DocumentContext, schematic_pictures};
 use crate::PageInfo;
 
 static NEXT_PRINT: AtomicU64 = AtomicU64::new(1);
+
+/// Renderer units per grid square, matching `GRID` in the frontend geometry.
+const RENDER_UNITS_PER_GRID: f64 = 12.0;
+
+impl schematic_pictures::PictureProjection {
+    /// Whether measured SVG bounds contain the whole projected frame, border included.
+    fn covered_by(&self, bounds: Bounds) -> bool {
+        let unit = RENDER_UNITS_PER_GRID;
+        let left = self.x * unit;
+        let top = self.y * unit;
+        let right = (self.x + self.width) * unit;
+        let bottom = (self.y + self.height) * unit;
+        f64::from(bounds.left) <= left + slack(left)
+            && f64::from(bounds.top) <= top + slack(top)
+            && f64::from(bounds.right) >= right - slack(right)
+            && f64::from(bounds.bottom) >= bottom - slack(bottom)
+    }
+}
+
+/// Allowance for the single-precision measurement of a double-precision frame.
+const fn slack(value: f64) -> f64 {
+    value.abs().mul_add(1e-6, 0.01)
+}
 
 #[derive(Debug)]
 pub(super) struct PrintSession {
@@ -97,6 +120,10 @@ impl Editor {
             session.revision = None;
         }
         let document = self.sheet.document();
+        let frames = schematic_pictures::project(document)
+            .into_iter()
+            .map(|frame| (frame.id, frame))
+            .collect::<BTreeMap<_, _>>();
         let expected = document
             .parts()
             .iter()
@@ -104,6 +131,7 @@ impl Editor {
             .chain(document.wires().iter().map(|item| item.id.number()))
             .chain(document.shapes().iter().map(|item| item.id.number()))
             .chain(document.notes().iter().map(|item| item.id.number()))
+            .chain(frames.keys().copied())
             .collect::<BTreeSet<_>>();
         let ids = measured.iter().map(|item| item.id).collect::<BTreeSet<_>>();
         if ids != expected || ids.len() != measured.len() {
@@ -132,6 +160,15 @@ impl Editor {
                 || bounds.bottom < bounds.top
             {
                 return Err(format!("Object {} has invalid print bounds.", item.id));
+            }
+            if frames
+                .get(&item.id)
+                .is_some_and(|frame| !frame.covered_by(bounds))
+            {
+                return Err(format!(
+                    "Picture {} was measured short of its frame.",
+                    item.id
+                ));
             }
             items.push(PrintItem {
                 svg: String::new(),

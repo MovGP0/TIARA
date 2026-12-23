@@ -32,10 +32,10 @@ enum Media {
 #[serde(rename_all = "camelCase")]
 pub struct PictureProjection {
     pub(super) id: u32,
-    x: f64,
-    y: f64,
-    width: f64,
-    height: f64,
+    pub(super) x: f64,
+    pub(super) y: f64,
+    pub(super) width: f64,
+    pub(super) height: f64,
     inset: f64,
     border_width: f64,
     border: Option<String>,

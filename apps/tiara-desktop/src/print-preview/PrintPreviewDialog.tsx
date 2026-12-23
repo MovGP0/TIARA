@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import * as bridge from "../bridge";
 import { PartDrawing } from "../Symbol";
 import { AnnotationDrawing } from "../AnnotationDrawing";
+import { SchematicPicture } from "../SchematicPicture";
 import { GRID } from "../geometry";
 import { draftLayoutMatches } from "../symbolGeometry";
 import { trapFocus, useModal } from "../shared/modal";
@@ -12,6 +13,14 @@ import type { OnSymbolBounds } from "../useSymbolBounds";
 import type { OnAnnotationBounds } from "../AnnotationDrawing";
 import type { PrintLayout, PrintMeasurement, PrintPreviewInfo } from "./types";
 import "./print-preview.css";
+
+/** Every sheet picture must be decoded and painted; a placeholder is never printed. */
+function pictureProblem(svg: SVGSVGElement, count: number): { error: string } | "loading" | undefined
+{
+  const error = svg.querySelector("[data-print-picture-error]")?.getAttribute("data-print-picture-error");
+  if (error) { return { error }; }
+  return svg.querySelectorAll('[data-print-picture-state="ready"]').length === count ? undefined : "loading";
+}
 
 export function PrintPreviewDialog({ initial, automatic = false, onClose, display }: { initial: PrintPreviewInfo; display: DisplayOptions; automatic?: boolean; onClose: () => void })
 {
@@ -42,6 +51,8 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
     partBounds.current.set(part.id, bounds); requestMeasurement();
   }, [requestMeasurement]);
   const onAnnotationBounds = useCallback<OnAnnotationBounds>(() => requestMeasurement(), [requestMeasurement]);
+  const onPictureStatus = useCallback(() => requestMeasurement(), [requestMeasurement]);
+  const pictureCount = initial.document.pictures?.length ?? 0;
   useEffect(() =>
   {
     closed.current = false;
@@ -64,18 +75,32 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
     // Native font probes report completion through PartDrawing's layout callback.
     // A hidden glyph has not supplied its final extent yet.
     if (svg.querySelector('[data-native-text][visibility="hidden"], [data-equation-text][visibility="hidden"]')) { return; }
+    const pictureState = pictureProblem(svg, pictureCount);
+    if (pictureState === "loading") { return; }
+    if (pictureState)
+    {
+      setReady(false); setError(pictureState.error); return;
+    }
+    const pictures = new Map((initial.document.pictures ?? []).map((picture) => [picture.id, picture]));
     const measured: PrintMeasurement[] = [];
     for (const element of svg.querySelectorAll<SVGGElement>("[data-print-item]"))
     {
       const id = Number(element.getAttribute("data-print-item"));
       const box = element.getBBox();
-      const source = partBounds.current.get(id);
+      const picture = pictures.get(id);
+      const part = partBounds.current.get(id);
+      // Source extents in sheet units. A picture frame is projected exactly,
+      // with its fractional anchor and border, whatever the decoded image covers.
+      const source = picture
+        ? { left: picture.x * GRID, top: picture.y * GRID, right: (picture.x + picture.width) * GRID, bottom: (picture.y + picture.height) * GRID }
+        : part && { left: part.left * GRID, top: part.top * GRID, right: part.right * GRID, bottom: part.bottom * GRID };
+      const drawn = picture && !box.width && !box.height ? undefined : box;
       const pad = Number(element.getAttribute("data-print-pad") ?? 1);
       measured.push({ id, bounds: {
-        left: Math.min(box.x, source ? source.left * GRID : box.x) - pad,
-        top: Math.min(box.y, source ? source.top * GRID : box.y) - pad,
-        right: Math.max(box.x + box.width, source ? source.right * GRID : box.x + box.width) + pad,
-        bottom: Math.max(box.y + box.height, source ? source.bottom * GRID : box.y + box.height) + pad,
+        left: Math.min(drawn?.x ?? Infinity, source?.left ?? box.x) - pad,
+        top: Math.min(drawn?.y ?? Infinity, source?.top ?? box.y) - pad,
+        right: Math.max(drawn ? drawn.x + drawn.width : -Infinity, source?.right ?? box.x + box.width) + pad,
+        bottom: Math.max(drawn ? drawn.y + drawn.height : -Infinity, source?.bottom ?? box.y + box.height) + pad,
       } });
     }
     setError("");
@@ -85,7 +110,7 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
       const next = await bridge.layoutPrintPreview(initial.session, measured);
       if (!closed.current && measurement === version.current) { setLayout(next); setReady(true); }
     }).catch((reason) => { if (!closed.current && measurement === version.current) { setError(String(reason)); } });
-  }, [initial.session, measurement]);
+  }, [initial.session, initial.document.pictures, pictureCount, measurement]);
   async function print()
   {
     if (!ready || !layout || running.current) { return; }
@@ -96,6 +121,8 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
       await bridge.validatePrintPreview(initial.session, layout.revision);
       const equationError = paper.current?.querySelector("[data-equation-error]")?.getAttribute("data-equation-error");
       if (equationError) { throw new Error(equationError); }
+      const pictureState = paper.current ? pictureProblem(paper.current, pictureCount) : "loading";
+      if (pictureState) { throw new Error(pictureState === "loading" ? "Schematic pictures are still loading. Wait for the current preview." : pictureState.error); }
       if (closed.current || measuredVersion !== version.current) { throw new Error("The print layout changed. Wait for the current preview."); }
       printRequested.current = true;
       window.print(); setStatus("Print dialog requested.");
@@ -156,6 +183,9 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
         viewBox={`0 0 ${page.widthUnits} ${page.heightUnits}`} role="img" aria-label={`Print page for ${snapshot.name}`}>
         <rect width="100%" height="100%" fill="white" />
         <g data-print-sheet transform={layout ? `translate(${layout.left} ${layout.top}) scale(${layout.scale})` : undefined}>
+          {snapshot.pictures?.map((picture) => <g key={`${snapshot.interactiveOwner}:${picture.id}`} data-print-item={picture.id} data-print-pad={0}>
+            <SchematicPicture picture={picture} owner={snapshot.interactiveOwner} print onStatus={onPictureStatus} />
+          </g>)}
           {snapshot.wires.map((wire) => <g key={wire.id} data-print-item={wire.id} data-print-pad={wire.kind === "Bus" ? 2 : 1}>
             <line x1={wire.from.x * GRID} y1={wire.from.y * GRID} x2={wire.to.x * GRID} y2={wire.to.y * GRID} stroke="black" strokeWidth={wire.kind === "Bus" ? 4 : 0.8} />
           </g>)}

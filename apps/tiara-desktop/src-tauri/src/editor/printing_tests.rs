@@ -243,6 +243,158 @@ fn page_orientation_and_no_printable_area_use_actual_page_settings() -> Result<(
     Ok(())
 }
 
+/// A native circuit with components and two GIF pictures at sub-grid positions.
+fn picture_editor() -> Result<(Editor, PrintPreviewInfo), String> {
+    let mut editor = Editor::default();
+    let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+        .join("Infineon/Products/ILD4001/SIM_ILD4001_DIMMING comp.TSC");
+    let opened = editor.open(&path)?;
+    assert!(!opened.pictures.is_empty());
+    let info = editor.open_print_preview(page())?;
+    Ok((editor, info))
+}
+
+#[allow(clippy::cast_possible_truncation)]
+fn units(grid: f64) -> f32 {
+    // Fixture frames are a few thousand units, well inside single precision.
+    (grid * 12.0) as f32
+}
+
+fn picture_frames(info: &PrintPreviewInfo) -> Vec<(u32, Bounds)> {
+    info.document
+        .pictures
+        .iter()
+        .map(|picture| {
+            let bounds = Bounds {
+                left: units(picture.x),
+                top: units(picture.y),
+                right: units(picture.x + picture.width),
+                bottom: units(picture.y + picture.height),
+            };
+            (picture.id, bounds)
+        })
+        .collect()
+}
+
+fn objects_and_pictures(editor: &Editor, frames: &[(u32, Bounds)]) -> Vec<PrintMeasurement> {
+    let mut items = measured(editor, bounds());
+    for &(id, bounds) in frames {
+        items.push(PrintMeasurement { id, bounds });
+    }
+    items
+}
+
+#[test]
+fn pictures_need_a_measurement_covering_their_fractional_framed_sheet_extent() -> Result<(), String>
+{
+    let (mut editor, info) = picture_editor()?;
+    let frames = picture_frames(&info);
+    assert!(frames.len() >= 2, "the fixture must place two pictures");
+    let (id, frame) = frames[0];
+    assert!(
+        (frame.left / 12.0).fract().abs() > 1e-6,
+        "the fixture picture must sit between grid points"
+    );
+    let complete = objects_and_pictures(&editor, &frames);
+    let layout = editor.layout_print_preview(&info.session, &info.page.setup, &complete)?;
+    editor.validate_print_preview(&info.session, &layout.revision, &info.page.setup)?;
+
+    // Without the pictures, the measured set no longer matches the circuit.
+    let objects = measured(&editor, bounds());
+    let without = editor
+        .layout_print_preview(&info.session, &info.page.setup, &objects)
+        .err()
+        .ok_or("A layout without pictures was accepted")?;
+    assert!(without.contains("every circuit object"));
+    assert!(
+        editor
+            .validate_print_preview(&info.session, &layout.revision, &info.page.setup)
+            .is_err()
+    );
+
+    // A picture measured short of its frame on any side is refused by ID.
+    for shrink in [
+        Bounds {
+            left: frame.left + 0.5,
+            ..frame
+        },
+        Bounds {
+            top: frame.top + 0.5,
+            ..frame
+        },
+        Bounds {
+            right: frame.right - 0.5,
+            ..frame
+        },
+        Bounds {
+            bottom: frame.bottom - 0.5,
+            ..frame
+        },
+    ] {
+        let short = complete
+            .iter()
+            .map(|item| PrintMeasurement {
+                id: item.id,
+                bounds: if item.id == id { shrink } else { item.bounds },
+            })
+            .collect::<Vec<_>>();
+        let error = editor
+            .layout_print_preview(&info.session, &info.page.setup, &short)
+            .err()
+            .ok_or("A picture measured inside its frame was accepted")?;
+        assert_eq!(
+            error,
+            format!("Picture {id} was measured short of its frame.")
+        );
+    }
+
+    // A duplicated picture measurement cannot stand in for another picture.
+    let mut duplicate = complete.clone();
+    if let Some(item) = duplicate.iter_mut().find(|item| item.id == frames[1].0) {
+        item.id = id;
+    }
+    assert!(
+        editor
+            .layout_print_preview(&info.session, &info.page.setup, &duplicate)
+            .is_err()
+    );
+
+    // Wider bounds (a frame stroke or padding) still lay out.
+    let padded = complete
+        .iter()
+        .map(|item| PrintMeasurement {
+            id: item.id,
+            bounds: Bounds {
+                left: item.bounds.left - 1.0,
+                top: item.bounds.top - 1.0,
+                right: item.bounds.right + 1.0,
+                bottom: item.bounds.bottom + 1.0,
+            },
+        })
+        .collect::<Vec<_>>();
+    editor.layout_print_preview(&info.session, &info.page.setup, &padded)?;
+    Ok(())
+}
+
+#[test]
+fn preview_pictures_belong_to_the_printed_sheet_owner() -> Result<(), String> {
+    let (mut editor, info) = picture_editor()?;
+    let owner = info.document.interactive_owner.clone();
+    assert_eq!(owner, editor.interactive_owner());
+    for picture in &info.document.pictures {
+        editor.prepare_picture_preview(&owner, picture.id)?;
+    }
+    let first = info.document.pictures[0].id;
+    let _ = editor.new_document();
+    assert!(editor.prepare_picture_preview(&owner, first).is_err());
+    assert!(
+        editor
+            .layout_print_preview(&info.session, &info.page.setup, &[])
+            .is_err()
+    );
+    Ok(())
+}
+
 #[test]
 fn workspace_preview_uses_tab_name_and_closes_its_session_after_tab_activation()
 -> Result<(), String> {

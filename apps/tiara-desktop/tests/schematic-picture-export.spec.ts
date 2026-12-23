@@ -23,7 +23,7 @@ function searchJson(value: unknown, id: string): ReferenceItem | undefined
 
 const pictureLabel = searchJson(mainUi, "ExportWMF")?.label ?? "";
 
-interface Export { source: string; width: number; height: number; svg: string; hasRed: boolean; pixelLength: number }
+interface Export { source: string; width: number; height: number; svg: string; hasRed: boolean; hasBlue: boolean; pixelLength: number }
 
 interface Options { empty?: boolean; picture?: boolean }
 
@@ -44,7 +44,9 @@ async function openSheet(page: Page, options: Options = {})
       netNames: nonEmpty ? [{ wire: 1, name: "OUT", at: { x: 2, y: 1 }, visible: true }] : [],
       notes: nonEmpty ? [{ id: 4, kind: "Text", at: { x: 12, y: 8 }, text: "Unselected note" }] : [],
       pictures: nonEmpty && options.picture
-        ? [{ id: 3, x: 20, y: 4, width: 4, height: 3, inset: 0, borderWidth: 0, background: null, border: null, media: "png" }]
+        // The red picture fits entirely inside the blue one. Sorting by id would hide it.
+        ? [{ id: 5, x: 19, y: 3, width: 6, height: 5, inset: 0, borderWidth: 0, background: null, border: null, media: "metafile" },
+           { id: 3, x: 20, y: 4, width: 4, height: 3, inset: 0, borderWidth: 0, background: null, border: null, media: "metafile" }]
         : [],
     };
     const commands: string[] = [];
@@ -73,7 +75,7 @@ async function openSheet(page: Page, options: Options = {})
           image.width = image.height = 1;
           const context = image.getContext("2d");
           if (!context) { throw new Error("Missing test canvas"); }
-          context.fillStyle = "#ff0000";
+          context.fillStyle = (args as { id: number }).id === 3 ? "#ff0000" : "#0000ff";
           context.fillRect(0, 0, 1, 1);
           const blob = await new Promise<Blob | null>((resolve) => image.toBlob(resolve));
           if (!blob) { throw new Error("Missing test picture"); }
@@ -90,12 +92,14 @@ async function openSheet(page: Page, options: Options = {})
           const artworkAt = pixelAt + width * height * 4;
           const pixels = args.subarray(pixelAt, artworkAt);
           const svg = new TextDecoder().decode(args.subarray(artworkAt));
-          let hasRed = false;
+          let hasRed = false, hasBlue = false;
           for (let index = 0; index < pixels.length; index += 4)
           {
-            if (pixels[index] > 200 && pixels[index + 1] < 60 && pixels[index + 2] < 60) { hasRed = true; break; }
+            if (pixels[index] > 200 && pixels[index + 1] < 60 && pixels[index + 2] < 60) { hasRed = true; }
+            if (pixels[index] < 60 && pixels[index + 1] < 60 && pixels[index + 2] > 200) { hasBlue = true; }
+            if (hasRed && hasBlue) { break; }
           }
-          pictures.push({ source, width, height, svg, hasRed, pixelLength: pixels.length });
+          pictures.push({ source, width, height, svg, hasRed, hasBlue, pixelLength: pixels.length });
           if (mode === "cancel") { return null; }
           if (mode === "error") { throw new Error("Could not write C:\\Pictures\\sheet.png: access denied."); }
           return "C:\\Pictures\\sheet.png";
@@ -221,18 +225,19 @@ test("the exported picture does not depend on the view's zoom or pan", async ({ 
   expect(await clipboard(page)).toEqual([]);
 });
 
-test("embedded pictures are rendered into the exported bitmap", async ({ page }) =>
+test("overlapping pictures retain document order in the exported bitmap", async ({ page }) =>
 {
   await openSheet(page, { picture: true });
   await expect(page.locator('[data-picture-id="3"] image')).toHaveAttribute("href", /^data:image\/png/);
   const saved = await exportPicture(page);
   expect(saved.source).toBe(SOURCE);
   expect(saved.hasRed).toBe(true);
+  expect(saved.hasBlue).toBe(true);
   // A vector companion is optional with raster content, but must be complete when sent.
   if (saved.svg)
   {
     const drawing = await inspect(page, saved.svg);
-    expect(drawing.pictures).toEqual(["3"]);
+    expect(drawing.pictures).toEqual(["5", "3"]);
     expect(drawing.wires.sort()).toEqual(["1", "2"]);
   }
   expect(await clipboard(page)).toEqual([]);

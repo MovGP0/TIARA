@@ -1,0 +1,16 @@
+[package]
+name = "tiara-format-tbt"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Title block template import adapter for TIARA"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+tiara-format-ports.workspace = true
+tiara-circuit.workspace = true

@@ -1,5 +1,6 @@
 //! File selection and read-only fabrication preview. No circuit is replaced.
 
+mod bundle;
 mod files;
 mod session;
 pub use session::{Preview, Store};
@@ -8,8 +9,11 @@ mod tests;
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use tiara_artwork::{Artwork, LayerKind, LayerPolarity};
+use tiara_artwork::{Artwork, LayerKind, LayerPolarity, LayerSource};
 use tiara_format_excellon::{Excellon, FORMAT as DRILL};
+use tiara_format_fabrication_archive::{
+    FORMAT as ZIP, FabricationArchive, MAX_BYTES as ARCHIVE_LIMIT,
+};
 use tiara_format_gerber::{FORMAT as GERBER, Gerber, MAX_BYTES};
 use tiara_format_gerber_job::{FORMAT as JOB, GerberJob, MAX_BYTES as JOB_LIMIT};
 use tiara_format_ports::{Format, Import};
@@ -78,86 +82,120 @@ fn sources(paths: Vec<PathBuf>) -> Result<Vec<Source>, String> {
             .into_iter()
             .map(|layer| {
                 let path = files::job_file(&root, &layer.path)?;
-                if matches(&path, JOB) {
-                    return Err("A fabrication job cannot contain another job.".into());
-                }
-                Ok(Source {
-                    path,
-                    name: layer.path,
-                    kind: layer.kind,
-                    function: layer.function,
-                    polarity: layer.polarity,
-                })
+                Source::listed(path, layer)
             })
             .collect();
     }
     Ok(paths
         .into_iter()
-        .map(|path| Source {
-            name: path
+        .map(|path| {
+            let name = path
                 .file_name()
                 .unwrap_or_default()
                 .to_string_lossy()
-                .into_owned(),
-            path,
-            kind: None,
-            function: None,
-            polarity: None,
+                .into_owned();
+            Source::loose(path, name)
         })
         .collect())
 }
 
+impl Source {
+    const fn loose(path: PathBuf, name: String) -> Self {
+        Self {
+            path,
+            name,
+            kind: None,
+            function: None,
+            polarity: None,
+        }
+    }
+
+    fn listed(path: PathBuf, layer: LayerSource) -> Result<Self, String> {
+        if matches(Path::new(&layer.path), JOB) || matches(Path::new(&layer.path), ZIP) {
+            return Err("A fabrication job cannot contain another job or archive.".into());
+        }
+        Ok(Self {
+            path,
+            name: layer.path,
+            kind: layer.kind,
+            function: layer.function,
+            polarity: layer.polarity,
+        })
+    }
+
+    fn decode(self, bytes: &[u8]) -> Result<Layer, String> {
+        let Self {
+            path,
+            name,
+            kind,
+            function,
+            polarity,
+        } = self;
+        let kind = kind.unwrap_or_else(|| {
+            if matches(Path::new(&name), DRILL) {
+                LayerKind::Drill
+            } else {
+                LayerKind::Artwork
+            }
+        });
+        let geometry = match kind {
+            LayerKind::Drill => Excellon
+                .import(bytes)
+                .map_err(|why| format!("{name}: {why}"))?,
+            LayerKind::Artwork => Gerber
+                .import(bytes)
+                .map_err(|why| format!("{name}: {why}"))?,
+        };
+        Ok(Layer {
+            source: path,
+            name,
+            kind,
+            function,
+            polarity,
+            geometry,
+        })
+    }
+}
+
 fn load(paths: Vec<PathBuf>) -> Result<Vec<Layer>, String> {
+    if let Some(path) = paths.iter().find(|p| matches(p, ZIP)) {
+        if paths.len() != 1 {
+            return Err("Open one fabrication ZIP on its own.".into());
+        }
+        let bytes = files::read(path, ARCHIVE_LIMIT)?;
+        let bundle = FabricationArchive
+            .import(&bytes)
+            .map_err(|why| format!("Cannot read fabrication ZIP. {why}"))?;
+        return bundle::layers(path, &bundle);
+    }
     let mut seen = HashSet::new();
     sources(paths)?
         .into_iter()
         .map(|source| {
-            let Source {
-                path,
-                name,
-                kind,
-                function,
-                polarity,
-            } = source;
-            let kind = kind.unwrap_or_else(|| {
-                if matches(&path, DRILL) {
-                    LayerKind::Drill
-                } else {
-                    LayerKind::Artwork
-                }
-            });
-            let bytes = files::read(&path, MAX_BYTES)?;
-            let identity =
-                same_file::Handle::from_path(&path).map_err(|why| format!("{name}: {why}"))?;
+            let bytes = files::read(&source.path, MAX_BYTES)?;
+            let identity = same_file::Handle::from_path(&source.path)
+                .map_err(|why| format!("{}: {why}", source.name))?;
             if !seen.insert(identity) {
-                return Err(format!("Layer included twice: {name}"));
+                return Err(format!("Layer included twice: {}", source.name));
             }
-            let geometry = match kind {
-                LayerKind::Drill => Excellon
-                    .import(&bytes)
-                    .map_err(|why| format!("{name}: {why}"))?,
-                LayerKind::Artwork => Gerber
-                    .import(&bytes)
-                    .map_err(|why| format!("{name}: {why}"))?,
-            };
-            Ok(Layer {
-                source: path,
-                name,
-                kind,
-                function,
-                polarity,
-                geometry,
-            })
+            source.decode(&bytes)
         })
         .collect()
 }
 
 #[tauri::command]
 pub async fn open_gerber_layers(state: tauri::State<'_, Store>) -> Result<Option<Preview>, String> {
-    let extensions = [GERBER.extensions, DRILL.extensions, JOB.extensions].concat();
+    let extensions = [
+        GERBER.extensions,
+        DRILL.extensions,
+        JOB.extensions,
+        ZIP.extensions,
+    ]
+    .concat();
     let Some(files) = rfd::AsyncFileDialog::new()
-        .set_title("Open a Gerber job or select artwork and drill layers")
-        .add_filter("Gerber, drill and job files", &extensions)
+        .set_title("Open one ZIP or Gerber job, or select artwork and drill layers")
+        .add_filter("Gerber, drill, job and ZIP files", &extensions)
+        .add_filter(ZIP.name, ZIP.extensions)
         .add_filter(JOB.name, JOB.extensions)
         .add_filter(GERBER.name, GERBER.extensions)
         .add_filter(DRILL.name, DRILL.extensions)

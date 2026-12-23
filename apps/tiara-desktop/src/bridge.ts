@@ -580,7 +580,7 @@ export async function openDocument(): Promise<Snapshot>
 {
   return requireNative("open_document");
 }
-/** Asks for Gerber files and returns their parsed layers, or null when the file dialog is cancelled. */
+/** Open selected layers, a job or an archive in a native preview session. */
 export async function openGerberLayers(): Promise<import("./gerber/types").GerberPreview | null>
 {
   return requireNative("open_gerber_layers");

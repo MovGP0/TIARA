@@ -206,3 +206,81 @@ fn reopening_or_closing_invalidates_an_outstanding_save() -> Result<(), Box<dyn 
     assert_eq!(fs::read(&target)?, b"previous");
     Ok(())
 }
+
+fn archive(files: &[(&str, &[u8])]) -> Result<Vec<super::Layer>, String> {
+    use tiara_artwork::{FabricationBundle, FabricationFile};
+    let files = files
+        .iter()
+        .map(|(path, bytes)| FabricationFile {
+            path: (*path).into(),
+            bytes: bytes.to_vec(),
+        })
+        .collect();
+    super::bundle::layers(
+        std::path::Path::new("panel.zip"),
+        &FabricationBundle { files },
+    )
+}
+
+#[test]
+fn loose_zip_keeps_member_order_and_ignores_unrelated_files() -> Result<(), String> {
+    let layers = archive(&[
+        ("README.txt", b"notes"),
+        ("out/vias.DRL", HOLES),
+        ("copper.GtL", COPPER),
+    ])?;
+    let [drill, copper] = layers.as_slice() else {
+        return Err("Expected two layers".into());
+    };
+    assert_eq!(drill.kind, LayerKind::Drill);
+    assert_eq!(drill.name, "out/vias.DRL");
+    assert_eq!(copper.kind, LayerKind::Artwork);
+    assert_eq!(copper.source, PathBuf::from("panel.zip"));
+    assert_eq!(drill.source, copper.source);
+    Ok(())
+}
+
+#[test]
+fn zip_job_controls_layer_order_names_and_formats_within_its_folder() -> Result<(), String> {
+    let job = br#"{"FilesAttributes":[
+        {"Path":"art/top.gbr","FileFunction":"Soldermask,Top","FilePolarity":"Negative"},
+        {"Path":"vias.dat","FileFormat":"XNC","FileFunction":"Plated,1,2,PTH"}
+    ]}"#;
+    let layers = archive(&[
+        ("art/top.gbr", b"unrelated"),
+        ("out/vias.dat", HOLES),
+        ("out/demo.GBRJOB", job),
+        ("out/art/top.gbr", COPPER),
+    ])?;
+    let [mask, drill] = layers.as_slice() else {
+        return Err("Expected mask and drill".into());
+    };
+    assert_eq!(mask.name, "art/top.gbr");
+    assert_eq!(mask.polarity, Some(LayerPolarity::Negative));
+    assert_eq!(mask.function.as_deref(), Some("Soldermask,Top"));
+    assert_eq!(drill.kind, LayerKind::Drill);
+    Ok(())
+}
+
+#[test]
+fn archive_requires_one_unambiguous_bounded_layer_set() {
+    let missing = br#"{"FilesAttributes":[{"Path":"top.gbr"}]}"#;
+    let traversal = br#"{"FilesAttributes":[{"Path":"../top.gbr"}]}"#;
+    assert!(
+        matches!(archive(&[("sub/a.gbrjob", missing), ("top.gbr", COPPER)]),
+        Err(message) if message.contains("missing from the ZIP: sub/top.gbr"))
+    );
+    assert!(archive(&[("sub/a.gbrjob", traversal), ("top.gbr", COPPER)]).is_err());
+    assert!(
+        archive(&[
+            ("a.gbrjob", missing),
+            ("b.gbrjob", missing),
+            ("top.gbr", COPPER)
+        ])
+        .is_err()
+    );
+    assert!(archive(&[("notes.txt", b"notes")]).is_err());
+    assert!(archive(&[("a.gbr", COPPER); MAX_LAYERS + 1]).is_err());
+    assert!(matches!(load(vec!["panel.ZIP".into(), "front.gbr".into()]),
+        Err(message) if message.contains("on its own")));
+}

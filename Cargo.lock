@@ -6557,6 +6557,7 @@ dependencies = [
  "tiara-circuit",
  "tiara-core",
  "tiara-format-excellon",
+ "tiara-format-fabrication-archive",
  "tiara-format-gerber",
  "tiara-format-gerber-job",
  "tiara-format-ports",

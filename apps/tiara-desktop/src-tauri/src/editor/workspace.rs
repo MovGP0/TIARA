@@ -214,7 +214,7 @@ impl Workspace {
         }
     }
 
-    pub(super) fn protect_output_path(&self, destination: &Path) -> Result<(), String> {
+    pub(crate) fn protect_output_path(&self, destination: &Path) -> Result<(), String> {
         for document in &self.open {
             document.editor.protect_output_path(destination)?;
         }
@@ -307,6 +307,13 @@ impl Workspace {
 
     pub fn active_mut(&mut self) -> &mut Editor {
         &mut self.open[self.active].editor
+    }
+
+    #[cfg(feature = "desktop")]
+    pub(crate) fn discard_wizard(&mut self, token: &str) {
+        for document in &mut self.open {
+            document.editor.discard_wizard(token);
+        }
     }
 
     #[cfg(feature = "desktop")]

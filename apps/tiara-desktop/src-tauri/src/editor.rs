@@ -78,6 +78,10 @@ pub use file_open::PreparedFileOpen;
 pub use file_open::examples_folder;
 mod fourier;
 mod macro_export;
+#[cfg(any(feature = "desktop", test))]
+mod macro_placement;
+#[cfg(feature = "desktop")]
+pub mod macro_wizard;
 mod materials;
 pub use materials::{MaterialsReport, PreparedMaterialsExport};
 mod optimization;
@@ -415,6 +419,8 @@ pub struct Editor {
     printing: Option<printing::PrintSession>,
     #[cfg(feature = "desktop")]
     title_session: Option<title_blocks::Session>,
+    #[cfg(feature = "desktop")]
+    wizard: Option<macro_wizard::Session>,
     spice_export: Option<spice_export::Session>,
     rules: rules::RulesState,
     targets: targets::Targets,
@@ -460,6 +466,8 @@ impl Default for Editor {
             printing: None,
             #[cfg(feature = "desktop")]
             title_session: None,
+            #[cfg(feature = "desktop")]
+            wizard: None,
             spice_export: None,
             rules: rules::RulesState::default(),
             targets: targets::Targets::default(),
@@ -999,6 +1007,7 @@ impl Editor {
             #[cfg(feature = "desktop")]
             {
                 self.title_session = None;
+                self.wizard = None;
             }
         }
         self.document_generation = NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed);

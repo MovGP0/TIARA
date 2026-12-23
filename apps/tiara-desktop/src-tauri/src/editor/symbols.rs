@@ -176,7 +176,11 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
             if let Some(class) = document.native_component_class(part.id) {
                 return Some(project_native_part(part, Some(class), symbols));
             }
-            let (name, symbol) = if let Some(identity) = &part.catalogue {
+            let interface = document.macro_body(part.id).and_then(Document::macro_interface);
+            let macro_symbol = interface.map(tiara_circuit::macro_interface::Interface::symbol);
+            let (name, symbol) = if let (Some(interface),Some(symbol))=(interface,macro_symbol.as_ref()) {
+                (&interface.name,symbol)
+            } else if let Some(identity) = &part.catalogue {
                 (&identity.name, &identity.symbol)
             } else {
                 let identity = part.registry.as_ref()?;
@@ -189,7 +193,11 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
             if matches!(symbol, tiara_circuit::device_catalogue::Symbol::Automatic(_)) {
                 result
                     .notices
-                    .push("TIARA automatic symbol. Terminals follow catalogue order.".into());
+                    .push(if interface.is_some() {
+                        "TIARA macro. Terminal order follows its saved mapping.".into()
+                    } else {
+                        "TIARA automatic symbol. Terminals follow catalogue order.".into()
+                    });
             }
             if matching.is_none() {
                 result.notices = vec![if drawing.is_some() {
@@ -212,7 +220,12 @@ pub(super) fn warm_catalogue(document: &Document, symbols: &mut SymbolLibrary) {
         let native = document
             .native_component_class(part.id)
             .and_then(stock_symbol_for_native_tag);
+        let macro_symbol = document
+            .macro_body(part.id)
+            .and_then(Document::macro_interface)
+            .map(tiara_circuit::macro_interface::Interface::symbol);
         for symbol in [
+            macro_symbol.as_ref(),
             native.as_ref(),
             part.catalogue.as_ref().map(|identity| &identity.symbol),
             part.registry.as_ref().map(|identity| &identity.symbol),

@@ -25,6 +25,7 @@ desktop = [
     "dep:tiara-format-jpeg",
     "dep:tiara-format-png",
     "dep:tiara-format-wmf",
+    "dep:tiara-format-spice-library",
     "dep:tiara-format-ports",
     "dep:tiara-instrument-electronic-load",
     "dep:tiara-instrument-logic-analyzer",
@@ -54,6 +55,7 @@ tiara-format-emf = { workspace = true, optional = true }
 tiara-format-gif = { workspace = true, optional = true }
 tiara-format-jpeg = { workspace = true, optional = true }
 tiara-format-png = { workspace = true, optional = true }
+tiara-format-spice-library = { workspace = true, optional = true }
 tiara-format-tbt.workspace = true
 tiara-format-wmf = { workspace = true, optional = true }
 tiara-format-ports = { workspace = true, optional = true }

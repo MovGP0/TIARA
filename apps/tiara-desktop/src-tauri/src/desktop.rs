@@ -15,6 +15,7 @@ mod gerber;
 mod graphics;
 pub mod instruments;
 mod interactive;
+mod macro_wizard;
 mod netlist_clipboard;
 mod netlist_editor;
 mod netlist_print;
@@ -2961,6 +2962,12 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     leave_macro_scope,
     export_macro,
     graphics::insert_graphics,
+    macro_wizard::browse_macro_source,
+    macro_wizard::macro_shapes,
+    macro_wizard::preview_macro,
+    macro_wizard::save_new_macro,
+    macro_wizard::place_new_macro,
+    macro_wizard::discard_macro_wizard,
     title_blocks::begin_title_block,
     title_blocks::commit_title_block,
     title_blocks::discard_title_block,

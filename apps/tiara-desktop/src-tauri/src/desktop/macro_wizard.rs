@@ -1,0 +1,85 @@
+//! Native file handles are selected by the user. The webview holds a session token.
+use super::{EditorState, with_editor, with_snapshot, with_workspace};
+use crate::editor::{
+    ModelPreview, Snapshot,
+    macro_wizard::{Draft, Loaded, Shape, Spec},
+};
+use tiara_circuit::{macro_file, schematic_document::Point};
+
+#[tauri::command]
+pub async fn browse_macro_source(
+    state: EditorState<'_>,
+    owner: String,
+) -> Result<Option<Draft>, String> {
+    let context = with_editor(&state, |editor| editor.wizard_context(&owner))?;
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title("Choose a macro source")
+        .add_filter(
+            "SPICE models and TIARA drafts",
+            &["lib", "mod", "cir", "sp", "spice", "sub", "tsm"],
+        )
+        .pick_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    let loaded = tauri::async_runtime::spawn_blocking(move || {
+        Loaded::read(file.path()).map_err(|why| format!("{} - {why}", file.file_name()))
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    with_editor(&state, |editor| editor.start_wizard(context, loaded)).map(Some)
+}
+
+#[tauri::command]
+pub fn macro_shapes(
+    state: EditorState<'_>,
+    token: String,
+    choice: usize,
+) -> Result<Vec<Shape>, String> {
+    with_editor(&state, |editor| editor.wizard_shapes(&token, choice))
+}
+
+#[tauri::command]
+pub fn preview_macro(state: EditorState<'_>, spec: Spec) -> Result<ModelPreview, String> {
+    with_editor(&state, |editor| editor.wizard_preview(&spec))
+}
+
+#[tauri::command]
+pub async fn save_new_macro(
+    state: EditorState<'_>,
+    spec: Spec,
+) -> Result<Option<ModelPreview>, String> {
+    with_editor(&state, |editor| editor.wizard_preview(&spec))?;
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title("Save TIARA macro")
+        .add_filter("TIARA macro", &["tsm"])
+        .set_file_name(format!("{}.tsm", spec.name))
+        .save_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    let path = macro_file::with_extension(file.path());
+    with_workspace(&state, |workspace| {
+        workspace.protect_output_path(&path)?;
+        workspace.active_mut().save_wizard(&spec, &path).map(Some)
+    })
+}
+
+#[tauri::command]
+pub fn place_new_macro(
+    state: EditorState<'_>,
+    token: String,
+    at: Point,
+) -> Result<Snapshot, String> {
+    with_snapshot(&state, |editor| editor.place_wizard(&token, at))
+}
+
+#[tauri::command]
+pub fn discard_macro_wizard(state: EditorState<'_>, token: String) -> Result<(), String> {
+    with_workspace(&state, |workspace| {
+        workspace.discard_wizard(&token);
+        Ok(())
+    })
+}

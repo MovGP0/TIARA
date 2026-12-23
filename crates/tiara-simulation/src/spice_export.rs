@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 use tiara_format_spice::Dialect;
 mod deck;
 pub use deck::DeckAdapter;
+mod project;
+pub use project::PSpiceArchive;
 mod stock;
 pub use stock::{StockCircuitExporter, StockExportAnalyses};
 mod analysis_groups;

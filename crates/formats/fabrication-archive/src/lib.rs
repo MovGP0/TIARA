@@ -1,4 +1,4 @@
-//! `Fabrication ZIP archive` import (TIARA-8a4.36.75).
+//! `Fabrication ZIP archive` import and export (TIARA-8a4.36.75, TIARA-xxkt).
 //!
 //! [`FabricationArchive::parse`] reads a ZIP archive in memory into
 //! [`record::ArchiveRecord`]s that keep member order, metadata and contents.
@@ -7,14 +7,15 @@
 //! filtered here: the application decides what each file is.
 #![forbid(unsafe_code)]
 
-use std::error::Error;
-use std::fmt;
 use tiara_artwork::FabricationBundle;
-use tiara_format_ports::{Format, Import};
+use tiara_format_ports::{Export, ExportMapper, Format, Import};
 
-mod codec;
+use tiara_zip::codec;
 mod mapper;
-pub mod record;
+pub use tiara_zip::{
+    ArchiveError as FabricationArchiveError, MAX_BYTES, MAX_ENTRIES, MAX_ENTRY_BYTES,
+    MAX_TOTAL_BYTES, record,
+};
 
 pub use mapper::BundleMapper;
 
@@ -24,80 +25,9 @@ pub const FORMAT: Format = Format {
     extensions: &["zip"],
 };
 
-/// Largest archive accepted, in bytes (32 `MiB`).
-pub const MAX_BYTES: usize = 32 * 1024 * 1024;
-/// Most central-directory entries accepted, directories included.
-pub const MAX_ENTRIES: usize = 256;
-/// Largest decompressed member, in bytes (8 `MiB`).
-pub const MAX_ENTRY_BYTES: usize = 8 * 1024 * 1024;
-/// Largest sum of decompressed members, in bytes (64 `MiB`).
-pub const MAX_TOTAL_BYTES: usize = 64 * 1024 * 1024;
-
 /// Import port for a ZIP archive of fabrication files.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct FabricationArchive;
-
-/// Why an archive could not be imported. No partial bundle is returned.
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum FabricationArchiveError {
-    /// More than [`MAX_BYTES`] of input.
-    TooLarge { len: usize },
-    /// More than [`MAX_ENTRIES`] entries, declared or listed.
-    TooManyEntries { count: usize },
-    /// A member over [`MAX_ENTRY_BYTES`], declared or decompressed.
-    EntryTooLarge { name: String },
-    /// Decompressed members over [`MAX_TOTAL_BYTES`] together.
-    TotalTooLarge,
-    /// Not a ZIP archive, or headers, sizes or checksums that disagree.
-    Malformed(String),
-    /// Valid ZIP outside this reader: ZIP64, another compression method or a
-    /// special file.
-    Unsupported(String),
-    /// A member that needs a password.
-    Encrypted { name: String },
-    /// A symbolic link, which could point anywhere.
-    Symlink { name: String },
-    /// A member path that is not a plain relative path.
-    UnsafePath { name: String },
-    /// A member path that repeats an earlier one, ignoring case.
-    DuplicatePath { name: String, first: String },
-}
-
-impl fmt::Display for FabricationArchiveError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::TooLarge { len } => write!(
-                f,
-                "Fabrication archive is {len} bytes; the limit is {MAX_BYTES} bytes."
-            ),
-            Self::TooManyEntries { count } => write!(
-                f,
-                "Fabrication archive has {count} entries; the limit is {MAX_ENTRIES}."
-            ),
-            Self::EntryTooLarge { name } => write!(
-                f,
-                "Archive member {name:?} exceeds {MAX_ENTRY_BYTES} bytes."
-            ),
-            Self::TotalTooLarge => write!(
-                f,
-                "Archive members exceed {MAX_TOTAL_BYTES} bytes together."
-            ),
-            Self::Malformed(why) => write!(f, "Invalid fabrication archive. {why}"),
-            Self::Unsupported(what) => write!(f, "Unsupported in fabrication archives: {what}."),
-            Self::Encrypted { name } => write!(f, "Archive member {name:?} is encrypted."),
-            Self::Symlink { name } => write!(f, "Archive member {name:?} is a symbolic link."),
-            Self::UnsafePath { name } => {
-                write!(f, "Archive member {name:?} is not a safe relative path.")
-            }
-            Self::DuplicatePath { name, first } => {
-                write!(f, "Archive member {name:?} repeats {first:?}.")
-            }
-        }
-    }
-}
-
-impl Error for FabricationArchiveError {}
 
 impl FabricationArchive {
     /// Reads archive bytes into external records without mapping them.
@@ -122,6 +52,20 @@ impl Import<FabricationBundle> for FabricationArchive {
     }
 }
 
+impl Export<FabricationBundle> for FabricationArchive {
+    type Error = std::io::Error;
+    fn export(
+        &self,
+        bundle: &FabricationBundle,
+        output: &mut dyn std::io::Write,
+    ) -> std::io::Result<()> {
+        let archive = BundleMapper
+            .to_record(bundle)
+            .map_err(std::io::Error::other)?;
+        output.write_all(archive.encode())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::FabricationArchiveError as E;
@@ -135,6 +79,33 @@ mod tests {
     use zip::{CompressionMethod, DateTime, ZipWriter};
 
     type Writer = ZipWriter<Cursor<Vec<u8>>>;
+
+    #[test]
+    fn bundle_export_preserves_order_and_checks_paths_before_writing()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut bundle = FabricationBundle {
+            files: vec![
+                FabricationFile {
+                    path: "layers/top.gtl".into(),
+                    bytes: vec![0, 255],
+                },
+                FabricationFile {
+                    path: "drill.drl".into(),
+                    bytes: b"M48\n".to_vec(),
+                },
+            ],
+        };
+        let mut bytes = Vec::new();
+        FabricationArchive.export(&bundle, &mut bytes)?;
+        assert_eq!(FabricationArchive.import(&bytes)?, bundle);
+        for bad in ["../drill.drl", "LAYERS/TOP.gtl"] {
+            bundle.files[1].path = bad.into();
+            let mut out = Vec::new();
+            assert!(FabricationArchive.export(&bundle, &mut out).is_err());
+            assert!(out.is_empty());
+        }
+        Ok(())
+    }
 
     const LOCAL: &[u8] = b"PK\x03\x04";
     const CENTRAL: &[u8] = b"PK\x01\x02";

@@ -14,5 +14,7 @@ workspace = true
 [dependencies]
 tiara-format-ports.workspace = true
 tiara-artwork.workspace = true
+tiara-zip.workspace = true
+
+[dev-dependencies]
 zip.workspace = true
-flate2.workspace = true

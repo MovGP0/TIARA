@@ -150,25 +150,38 @@ fn legacy_variant_codes_are_normalized_before_canonical_selection() {
         (6, 9),
         (7, 10),
     ] {
-        let mut body = vec![0; 48];
-        body[..4].copy_from_slice(&recorded.to_le_bytes());
-        let mut reader = super::Reader { data: &body, at: 0 };
-        assert_eq!(
-            reader
-                .element(0x100, || crate::obss::Error::NotAnObssFile)
-                .unwrap()
-                .count,
-            expected
-        );
-        let mut reader = super::Reader { data: &body, at: 0 };
-        assert_eq!(
-            reader
-                .element(0x101, || crate::obss::Error::NotAnObssFile)
-                .unwrap()
-                .count,
-            recorded
-        );
+        for (version, normalized) in [(0x100, expected), (0x101, recorded)] {
+            use tiara_format_ports::ExportMapper;
+            let mut data = vec![0; if version == 0x100 { 13 } else { 14 }];
+            data.extend(1u32.to_le_bytes());
+            data.extend(recorded.to_le_bytes());
+            data.extend([0; 44]);
+            let device = read_device(&data, version, 0).unwrap();
+            assert_eq!(device.elements[0].count, normalized);
+            let record = super::DeviceMapper { version }.to_record(&device).unwrap();
+            assert_eq!(record.elements[0].count, recorded);
+        }
     }
+}
+
+#[test]
+fn ddb_round_trip_preserves_geometry_and_rejects_lossy_conversion() {
+    use tiara_format_ports::{Export, ExportMapper, Import};
+    let mut device = read_device(&a_device(), 0x102, 0).unwrap();
+    let mut bytes = Vec::new();
+    super::Ddb
+        .export(std::slice::from_ref(&device), &mut bytes)
+        .unwrap();
+    assert_eq!(super::Ddb.import(&bytes).unwrap(), [device.clone()]);
+    assert!(
+        super::DeviceMapper { version: 0x100 }
+            .to_record(&device)
+            .is_err()
+    );
+    device.label = "x".repeat(255);
+    let mut out = Vec::new();
+    assert!(super::Ddb.export(&[device], &mut out).is_err());
+    assert!(out.is_empty());
 }
 
 #[test]

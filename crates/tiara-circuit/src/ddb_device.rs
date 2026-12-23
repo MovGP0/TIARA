@@ -31,16 +31,10 @@
 //! the end of its record, and a test walks every `.DDB` the installation has
 //! to make sure every one of them does.
 
-use crate::obss::{Container, Error, Record, read_string};
-
-/// The tag every device record carries.
-///
-/// `FUN_017960f0` asks for this one and nothing else when it walks a
-/// library.
-pub const DEVICE_TAG: u16 = 0x0301;
-
-/// The version above which the device carries one more byte.
-const EXTRA_BYTE_ABOVE: u16 = 0x0100;
+use crate::obss::{Container, Error, Record};
+use tiara_format_ddb as ddb;
+pub use tiara_format_ddb::DEVICE_TAG;
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
 
 /// A rectangle as a device draws one: four whole numbers, small enough that
 /// the file keeps them in sixteen bits.
@@ -176,167 +170,170 @@ pub fn read_all<R: std::io::Read + std::io::Seek>(
 /// [`Error::RecordRunsPastTheEnd`] if the record ends in the middle of
 /// something, or if anything is left over once the device has been read.
 pub fn read_device(data: &[u8], version: u16, at: u64) -> Result<Device, Error> {
-    let (device, consumed) = read_device_prefix(data, version, at)?;
-    if consumed != data.len() {
-        return Err(Error::RecordRunsPastTheEnd {
-            at,
-            size: u32::try_from(data.len()).unwrap_or(u32::MAX),
-        });
-    }
-    Ok(device)
+    let device = ddb::read_device(data, version, at)?;
+    DeviceMapper { version }.convert(&device, true)
 }
 
-/// Reads an embedded device followed by other macro fields.
-///
+/// Reads a DDB payload embedded at the start of a macro.
 /// # Errors
-/// Returns the same bounded decode errors as [`read_device`].
+/// Returns the same bounded decode errors as a standalone device.
 pub fn read_device_prefix(data: &[u8], version: u16, at: u64) -> Result<(Device, usize), Error> {
-    let mut reader = Reader { data, at: 0 };
-    let short = || Error::RecordRunsPastTheEnd {
-        at,
-        #[allow(
-            clippy::cast_possible_truncation,
-            reason = "a record is far smaller than four thousand million bytes"
-        )]
-        size: data.len() as u32,
-    };
-
-    let kind = reader.number().ok_or_else(short)?;
-    reader.skip(1).ok_or_else(short)?;
-    if version > EXTRA_BYTE_ABOVE {
-        reader.skip(1).ok_or_else(short)?;
-    }
-    let name = reader.text()?;
-    let label = reader.text()?;
-    reader.skip(2).ok_or_else(short)?;
-
-    let how_many = reader.number().ok_or_else(short)?;
-    let mut numbers = Vec::new();
-    for _ in 0..how_many {
-        numbers.push(reader.number().ok_or_else(short)?);
-    }
-
-    let how_many = reader.number().ok_or_else(short)?;
-    let mut elements = Vec::new();
-    for _ in 0..how_many {
-        elements.push(reader.element(version, short)?);
-    }
-
-    Ok((
-        Device {
-            kind,
-            name,
-            label,
-            numbers,
-            elements,
-        },
-        reader.at,
-    ))
+    let (device, used) = ddb::read_device_prefix(data, version, at)?;
+    Ok((DeviceMapper { version }.convert(&device, true)?, used))
 }
 
-/// Where the reading has got to in one record.
-struct Reader<'a> {
-    data: &'a [u8],
-    at: usize,
+/// The sub-number of the OBSS record determines the element style numbering.
+pub struct DeviceMapper {
+    pub version: u16,
 }
 
-impl Reader<'_> {
-    /// Steps past some bytes.
-    fn skip(&mut self, how_many: usize) -> Option<()> {
-        let to = self.at.checked_add(how_many)?;
-        (to <= self.data.len()).then(|| {
-            self.at = to;
-        })
-    }
+fn invalid(message: &str) -> Error {
+    Error::Io(message.to_owned())
+}
 
-    /// A four-byte number, which is what `FUN_01d31720` reads.
-    fn number(&mut self) -> Option<u32> {
-        let bytes = self.data.get(self.at..self.at + 4)?;
-        self.at += 4;
-        Some(u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
-    }
-
-    /// A two-byte number.
-    fn small(&mut self) -> Option<i16> {
-        let bytes = self.data.get(self.at..self.at + 2)?;
-        self.at += 2;
-        Some(i16::from_le_bytes([bytes[0], bytes[1]]))
-    }
-
-    /// A string, counted the way the container counts them.
-    fn text(&mut self) -> Result<String, Error> {
-        read_string(self.data, &mut self.at)
-    }
-
-    /// A rectangle: four small numbers.
-    fn bounds(&mut self) -> Option<Bounds> {
-        Some(Bounds {
-            left: self.small()?,
-            top: self.small()?,
-            right: self.small()?,
-            bottom: self.small()?,
-        })
-    }
-
-    /// One part of a device's drawing.
-    fn element(
-        &mut self,
-        version: u16,
-        short: impl Fn() -> Error + Copy,
-    ) -> Result<Element, Error> {
-        let recorded = self.number().ok_or_else(short)?;
-        let count = if version < 0x101 {
-            (recorded / 2)
-                .checked_mul(3)
-                .and_then(|value| value.checked_add(recorded & 1))
-                .ok_or_else(short)?
-        } else {
-            recorded
+impl DeviceMapper {
+    fn convert(&self, device: &ddb::Device, legacy: bool) -> Result<Device, Error> {
+        if device.extra.is_some() != (self.version > ddb::EXTRA_BYTE_ABOVE) {
+            return Err(invalid("DDB header/version mismatch"));
+        }
+        let text = |field: &ddb::ShortString| -> Result<String, Error> {
+            if legacy {
+                return Ok(String::from_utf8_lossy(field.text()).into_owned());
+            }
+            std::str::from_utf8(field.text())
+                .map(str::to_owned)
+                .map_err(|_| invalid("Non-UTF-8 device text"))
         };
-        let mut bounds = [Bounds::default(); 3];
-        for one in &mut bounds {
-            *one = self.bounds().ok_or_else(short)?;
+        let mut elements = Vec::with_capacity(device.elements.len());
+        for e in &device.elements {
+            let count = if self.version <= ddb::EXTRA_BYTE_ABOVE {
+                (e.count / 2)
+                    .checked_mul(3)
+                    .and_then(|v| v.checked_add(e.count & 1))
+                    .ok_or_else(|| invalid("DDB variant overflow"))?
+            } else {
+                e.count
+            };
+            elements.push(Element {
+                count,
+                bounds: e.bounds.map(|b| Bounds {
+                    left: b.left,
+                    top: b.top,
+                    right: b.right,
+                    bottom: b.bottom,
+                }),
+                numbers: e.numbers,
+                drawing: e.drawing.each_ref().map(|list| {
+                    list.iter()
+                        .map(|p| Primitive {
+                            kind: p.kind,
+                            version: p.version,
+                            body: p.body.clone(),
+                        })
+                        .collect()
+                }),
+            });
         }
-        let mut numbers = [0_u32; 3];
-        for one in &mut numbers {
-            *one = self.number().ok_or_else(short)?;
-        }
-        let drawing = [self.drawing(short)?, self.drawing(short)?];
-
-        Ok(Element {
-            count,
-            bounds,
-            numbers,
-            drawing,
+        Ok(Device {
+            kind: device.kind,
+            name: text(&device.name)?,
+            label: text(&device.label)?,
+            numbers: device.numbers.clone(),
+            elements,
         })
     }
-
-    /// One list of primitives.
-    fn drawing(&mut self, short: impl Fn() -> Error + Copy) -> Result<Vec<Primitive>, Error> {
-        let how_many = self.number().ok_or_else(short)?;
-        let mut found = Vec::new();
-        for _ in 0..how_many {
-            found.push(self.primitive(short)?);
-        }
-        Ok(found)
+}
+impl ImportMapper<ddb::Device, Device> for DeviceMapper {
+    type Error = Error;
+    fn to_model(&self, device: &ddb::Device) -> Result<Device, Error> {
+        self.convert(device, false)
     }
-
-    /// One primitive, which says how long it is.
-    fn primitive(&mut self, short: impl Fn() -> Error + Copy) -> Result<Primitive, Error> {
-        let kind = self.number().ok_or_else(short)?;
-        let version = self.number().ok_or_else(short)?;
-        let length = self.number().ok_or_else(short)? as usize;
-        let body = self
-            .data
-            .get(self.at..self.at + length)
-            .ok_or_else(short)?
-            .to_vec();
-        self.at += length;
-        Ok(Primitive {
-            kind,
-            version,
-            body,
+}
+impl ExportMapper<Device, ddb::Device> for DeviceMapper {
+    type Error = Error;
+    fn to_record(&self, device: &Device) -> Result<ddb::Device, Error> {
+        let mut elements = Vec::with_capacity(device.elements.len());
+        for e in &device.elements {
+            let count = if self.version <= ddb::EXTRA_BYTE_ABOVE {
+                if e.count % 3 == 2 {
+                    return Err(invalid("Legacy DDB cannot represent the third style"));
+                }
+                (e.count / 3) * 2 + e.count % 3
+            } else {
+                e.count
+            };
+            elements.push(ddb::Element {
+                count,
+                bounds: e.bounds.map(|b| ddb::Bounds {
+                    left: b.left,
+                    top: b.top,
+                    right: b.right,
+                    bottom: b.bottom,
+                }),
+                numbers: e.numbers,
+                drawing: e.drawing.each_ref().map(|list| {
+                    list.iter()
+                        .map(|p| ddb::Primitive {
+                            kind: p.kind,
+                            version: p.version,
+                            body: p.body.clone(),
+                        })
+                        .collect()
+                }),
+            });
+        }
+        Ok(ddb::Device {
+            kind: device.kind,
+            flags: 1,
+            extra: (self.version > ddb::EXTRA_BYTE_ABOVE).then_some(0),
+            name: ddb::ShortString::from_text(&device.name)?,
+            label: ddb::ShortString::from_text(&device.label)?,
+            reserved: 0,
+            numbers: device.numbers.clone(),
+            elements,
         })
+    }
+}
+
+/// Whole-library conversion. Fresh libraries use the two-byte device header.
+/// Edit a parsed DDB library directly to retain unmodeled records and flags.
+pub struct Ddb;
+impl ImportMapper<ddb::Library, Vec<Device>> for Ddb {
+    type Error = Error;
+    fn to_model(&self, library: &ddb::Library) -> Result<Vec<Device>, Error> {
+        let mut devices = Vec::new();
+        for record in &library.records {
+            if let ddb::Record::Device { version, device } = record {
+                devices.push(DeviceMapper { version: *version }.to_model(device)?);
+            }
+        }
+        Ok(devices)
+    }
+}
+impl ExportMapper<[Device], ddb::Library> for Ddb {
+    type Error = Error;
+    fn to_record(&self, devices: &[Device]) -> Result<ddb::Library, Error> {
+        let mapper = DeviceMapper { version: 0x102 };
+        let mut library = ddb::Library::default();
+        for device in devices {
+            library.records.push(ddb::Record::Device {
+                version: mapper.version,
+                device: mapper.to_record(device)?,
+            });
+        }
+        Ok(library)
+    }
+}
+impl Import<Vec<Device>> for Ddb {
+    type Error = Error;
+    fn import(&self, bytes: &[u8]) -> Result<Vec<Device>, Error> {
+        self.to_model(&ddb::Library::parse(bytes)?)
+    }
+}
+impl Export<[Device]> for Ddb {
+    type Error = Error;
+    fn export(&self, devices: &[Device], out: &mut dyn std::io::Write) -> Result<(), Error> {
+        Ok(out.write_all(&self.to_record(devices)?.encode()?)?)
     }
 }
 

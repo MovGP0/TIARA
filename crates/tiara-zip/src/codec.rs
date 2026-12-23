@@ -4,7 +4,7 @@
 //! member is decompressed. Contents are then read through a bound one byte
 //! past the member limit, so a declared size never sizes an allocation.
 
-use crate::FabricationArchiveError as Error;
+use crate::ArchiveError as Error;
 use crate::record::{ArchiveRecord, DosTimestamp, MemberKind, MemberRecord, StorageMethod};
 use std::io::{Cursor, Read};
 use zip::read::ZipFileEntry;
@@ -37,7 +37,12 @@ impl Limits {
 
 type Archive<'a> = ZipArchive<Cursor<&'a [u8]>>;
 
+/// # Errors
+/// Rejects invalid headers, unsupported entries, inconsistent checksums and limit violations.
 pub fn read(bytes: &[u8], limits: Limits) -> Result<ArchiveRecord, Error> {
+    if bytes.len() > crate::MAX_BYTES {
+        return Err(Error::TooLarge { len: bytes.len() });
+    }
     // Refuse a forged entry count before the zip crate sizes its tables.
     let declared = declared_entries(bytes)?;
     if declared > limits.entries {

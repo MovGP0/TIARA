@@ -47,17 +47,9 @@ pub struct Identity {
 /// What the registry is called in the installation.
 pub const REGISTRY_FILE: &str = "compregy.tcr";
 
-/// What a line that reads in another registry starts with.
-const INCLUDE_MARKER: char = '%';
-
-/// What a line that starts a group starts with.
-const GROUP_OPEN: char = '[';
-
-/// The marker that says a group is shown on the bar.
-const SHOWN_MARKER: char = '!';
-
-/// What a comment starts with.
-const COMMENT_MARKER: char = ';';
+use std::io::{Error, Result, Write};
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+use tiara_format_tcr as tcr;
 
 /// Where a button's parts come from.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -224,90 +216,135 @@ fn read_into(path: &Path, groups: &mut Vec<Group>, seen: &mut BTreeSet<PathBuf>)
     let Ok(bytes) = std::fs::read(path) else {
         return;
     };
-    // The installed file is single-byte text, and Latin-1 cannot fail.
-    let text: String = bytes.iter().map(|byte| char::from(*byte)).collect();
-
-    for line in text.lines() {
-        let line = line.trim();
-        if line.is_empty() || line.starts_with(COMMENT_MARKER) {
-            continue;
-        }
-        if let Some(named) = line.strip_prefix(INCLUDE_MARKER) {
-            let beside = path
-                .parent()
-                .unwrap_or_else(|| Path::new("."))
-                .join(named.trim());
-            read_into(&beside, groups, seen);
-            continue;
-        }
-        if line.starts_with(GROUP_OPEN) {
-            if let Some(group) = read_group(line) {
-                groups.push(group);
+    for row in tcr::File::read_installed(&bytes).rows {
+        match row {
+            tcr::Row::Include(name) => {
+                let beside = path.parent().unwrap_or_else(|| Path::new(".")).join(name);
+                read_into(&beside, groups, seen);
             }
-            continue;
-        }
-        if let Some(entry) = read_entry(line)
-            && let Some(group) = groups.last_mut()
-        {
-            group.entries.push(entry);
+            tcr::Row::Header(header) => groups.push(map_group(&header)),
+            tcr::Row::Button(button) => {
+                if let Some(group) = groups.last_mut() {
+                    group.entries.push(map_button(&button));
+                }
+            }
+            tcr::Row::Other(_) => {}
         }
     }
 }
 
-/// One group header.
-fn read_group(line: &str) -> Option<Group> {
-    let closed = line.find(']')?;
-    let inside = line.get(1..closed)?;
-    let marker = inside.chars().next()?;
-    let id = inside.get(1..)?.trim().to_owned();
-    if id.is_empty() {
-        return None;
-    }
-
-    let icon_path = line
-        .get(closed + 1..)
-        .and_then(|rest| rest.split_once('{'))
-        .and_then(|(_, rest)| rest.split_once('}'))
-        .map(|(inside, _)| inside.to_owned());
-
-    Some(Group {
-        id,
-        shown: marker == SHOWN_MARKER,
-        icon_path,
+fn map_group(h: &tcr::Header) -> Group {
+    Group {
+        id: h.id.clone(),
+        shown: h.marker == '!',
+        icon_path: h.icon.clone(),
         entries: Vec::new(),
-    })
+    }
+}
+fn source(field: &str) -> Source {
+    if field.starts_with('[') && field.ends_with(']') {
+        Source::Category(field.to_owned())
+    } else {
+        Source::Library(field.to_owned())
+    }
+}
+fn map_button(b: &tcr::Button) -> Entry {
+    Entry {
+        id: b.id.clone(),
+        code: b.code,
+        handler: b.handler.clone(),
+        source: source(&b.source),
+        icon: b.icon,
+        icon_path: b.path.clone().unwrap_or_default(),
+    }
 }
 
-/// One button.
+#[cfg(test)]
+fn read_group(line: &str) -> Option<Group> {
+    tcr::Header::parse(line).as_ref().map(map_group)
+}
+#[cfg(test)]
 fn read_entry(line: &str) -> Option<Entry> {
-    let fields: Vec<&str> = line.split(',').map(str::trim).collect();
-    // Six fields, or five where the button names no icon path.
-    if fields.len() < 5 {
-        return None;
-    }
-    let id = fields[0].to_owned();
-    if id.is_empty() {
-        return None;
-    }
-    let code = fields[1].parse().ok()?;
-    let handler = fields[2].to_owned();
-    let fourth = fields[3];
-    let source = if fourth.starts_with('[') && fourth.ends_with(']') {
-        Source::Category(fourth.to_owned())
+    if let tcr::Row::Button(b) = tcr::Row::installed(line) {
+        Some(map_button(&b))
     } else {
-        Source::Library(fourth.to_owned())
-    };
-    let icon = fields[4].parse().unwrap_or_default();
-    let icon_path = fields.get(5).copied().unwrap_or_default().to_owned();
+        None
+    }
+}
 
-    Some(Entry {
-        id,
-        code,
-        handler,
-        source,
-        icon,
-        icon_path,
-    })
+/// Standalone registry conversion. Trusted installation paths are resolved only
+/// by [`Registry::read`], which owns include order and cycle detection.
+pub struct Tcr;
+impl ImportMapper<tcr::File, Registry> for Tcr {
+    type Error = Error;
+    fn to_model(&self, file: &tcr::File) -> Result<Registry> {
+        let mut groups = Vec::new();
+        for row in &file.rows {
+            match row {
+                tcr::Row::Include(_) => {
+                    return Err(Error::other(
+                        "A registry include requires a source directory",
+                    ));
+                }
+                tcr::Row::Header(h) => groups.push(map_group(h)),
+                tcr::Row::Button(b) => {
+                    let group = groups
+                        .last_mut()
+                        .ok_or_else(|| Error::other("TCR button precedes its group"))?;
+                    group.entries.push(map_button(b));
+                }
+                tcr::Row::Other(_) => {}
+            }
+        }
+        Ok(Registry::holding(groups))
+    }
+}
+impl ExportMapper<Registry, tcr::File> for Tcr {
+    type Error = Error;
+    fn to_record(&self, registry: &Registry) -> Result<tcr::File> {
+        let mut rows = Vec::new();
+        for group in registry.groups() {
+            rows.push(tcr::Row::Header(tcr::Header {
+                marker: if group.shown { '!' } else { '$' },
+                id: group.id.clone(),
+                icon: group.icon_path.clone(),
+                before_icon: if group.icon_path.is_some() {
+                    ":".into()
+                } else {
+                    String::new()
+                },
+                after_icon: String::new(),
+            }));
+            for entry in &group.entries {
+                let (Source::Category(field) | Source::Library(field)) = &entry.source;
+                if source(field) != entry.source {
+                    return Err(Error::other("Ambiguous registry source"));
+                }
+                rows.push(tcr::Row::Button(tcr::Button {
+                    id: entry.id.clone(),
+                    code: entry.code,
+                    handler: entry.handler.clone(),
+                    source: field.clone(),
+                    icon: entry.icon,
+                    path: (!entry.icon_path.is_empty()).then(|| entry.icon_path.clone()),
+                    extra: Vec::new(),
+                }));
+            }
+        }
+        Ok(tcr::File::new(rows))
+    }
+}
+impl Import<Registry> for Tcr {
+    type Error = Error;
+    fn import(&self, bytes: &[u8]) -> Result<Registry> {
+        self.to_model(&tcr::File::parse(bytes)?)
+    }
+}
+impl Export<Registry> for Tcr {
+    type Error = Error;
+    fn export(&self, model: &Registry, out: &mut dyn Write) -> Result<()> {
+        out.write_all(&self.to_record(model)?.encode()?)
+    }
 }
 
 /// An identifier as words: underscores become spaces and each word is

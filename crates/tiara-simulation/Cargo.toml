@@ -11,6 +11,7 @@ description = "Circuit analyses, solver backends, result tables and SPICE export
 tiara-format-spice.workspace = true
 tiara-format-tina-spice.workspace = true
 tiara-format-pspice.workspace = true
+tiara-format-pspice-archive.workspace = true
 tiara-format-ltspice.workspace = true
 tiara-format-simetrix.workspace = true
 tiara-format-simplis.workspace = true

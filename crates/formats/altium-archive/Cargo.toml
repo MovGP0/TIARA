@@ -13,3 +13,5 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+tiara-zip.workspace = true
+tiara-format-ini.workspace = true

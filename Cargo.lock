@@ -6524,10 +6524,14 @@ dependencies = [
  "serde_json",
  "tiara-format-analysis-parameters",
  "tiara-format-asc",
+ "tiara-format-ddb",
  "tiara-format-ports",
  "tiara-format-pwl",
  "tiara-format-spice",
+ "tiara-format-tcr",
+ "tiara-format-tld",
  "tiara-format-tsc",
+ "tiara-format-webench-archive",
  "tiara-formats",
  "tiara-obss",
  "tiara-parts",
@@ -6644,7 +6648,9 @@ dependencies = [
 name = "tiara-format-altium-archive"
 version = "0.1.0"
 dependencies = [
+ "tiara-format-ini",
  "tiara-format-ports",
+ "tiara-zip",
 ]
 
 [[package]]
@@ -6689,6 +6695,7 @@ name = "tiara-format-ddb"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-obss",
 ]
 
 [[package]]
@@ -6744,9 +6751,9 @@ dependencies = [
 name = "tiara-format-fabrication-archive"
 version = "0.1.0"
 dependencies = [
- "flate2",
  "tiara-artwork",
  "tiara-format-ports",
+ "tiara-zip",
  "zip",
 ]
 
@@ -6941,6 +6948,8 @@ name = "tiara-format-pspice-archive"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-pspice",
+ "tiara-zip",
 ]
 
 [[package]]
@@ -7179,6 +7188,8 @@ name = "tiara-format-webench-archive"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-tsc",
+ "tiara-zip",
 ]
 
 [[package]]
@@ -7422,6 +7433,7 @@ dependencies = [
  "tiara-format-ltspice",
  "tiara-format-ports",
  "tiara-format-pspice",
+ "tiara-format-pspice-archive",
  "tiara-format-simetrix",
  "tiara-format-simplis",
  "tiara-format-spice",
@@ -7460,6 +7472,14 @@ dependencies = [
  "tiny-skia",
  "walkdir",
  "xmltree",
+]
+
+[[package]]
+name = "tiara-zip"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "zip",
 ]
 
 [[package]]

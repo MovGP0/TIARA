@@ -39,4 +39,5 @@ pub mod spice_netlist;
 pub mod stock_components;
 pub mod symbol_library;
 pub mod title_block;
+pub mod webench;
 pub mod wire_routing;

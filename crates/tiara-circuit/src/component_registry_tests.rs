@@ -198,3 +198,27 @@ fn the_installed_registry_holds_the_bar_the_port_draws() {
     assert!(registry.buttons() > 200);
     assert_eq!(registry.tabs()[0].id, "id_group_basic");
 }
+
+#[test]
+fn standalone_registry_maps_all_button_fields_and_refuses_unresolved_includes() {
+    use tiara_format_ports::{Export, Import};
+    let input = b"[!basic]:{basic}\r\nid,-3,Handler,[FET],7,x/y\r\n[$hidden]\r\nr,2,T,A.dll,1";
+    let registry = super::Tcr.import(input).unwrap();
+    let mut output = Vec::new();
+    super::Tcr.export(&registry, &mut output).unwrap();
+    assert_eq!(
+        super::Tcr.import(&output).unwrap().groups(),
+        registry.groups()
+    );
+    assert!(super::Tcr.import(b"%test.tcr").is_err());
+    assert!(super::Tcr.import(b"id,-3,H,S,0").is_err());
+    let mut groups = registry.groups().to_vec();
+    groups[0].entries[0].source = Source::Library("[FET]".into());
+    let mut out = Vec::new();
+    assert!(
+        super::Tcr
+            .export(&Registry::holding(groups), &mut out)
+            .is_err()
+    );
+    assert!(out.is_empty());
+}

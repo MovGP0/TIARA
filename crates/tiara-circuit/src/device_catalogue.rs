@@ -443,111 +443,122 @@ pub fn read_file(path: &Path) -> Vec<Entry> {
     let Ok(bytes) = std::fs::read(path) else {
         return Vec::new();
     };
-    let text = decode(&bytes);
-    let mut lines = text.lines();
-    // The first line is the maker, and is not an entry.
-    let maker = lines.next().unwrap_or_default().trim().to_owned();
-    lines
-        .filter_map(|line| read_line(line, &maker))
-        .map(|mut entry| {
-            path.clone_into(&mut entry.source);
-            entry
-        })
-        .collect()
+    let file = tld::File::read_installed(&bytes);
+    entries(&file, path)
 }
 
 /// One line, where it is an entry.
 #[must_use]
 pub fn read_line(line: &str, maker: &str) -> Option<Entry> {
-    // Whatever follows a semicolon is a comment, and every line has one.
-    let line = line.split(';').next().unwrap_or_default().trim();
+    Some(map_entry(&tld::Entry::parse(line)?, maker, Path::new("")))
+}
 
-    // The category is the last thing in brackets, and everything before it is
-    // the entry proper. A line without one is not an entry.
-    let opened = line.rfind('[')?;
-    let closed = line.rfind(']')?;
-    if closed < opened {
-        return None;
-    }
-    let category = line.get(opened + 1..closed)?.trim().to_owned();
+use std::io::{Error, Result, Write};
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+use tiara_format_tld as tld;
+pub(crate) use tiara_format_tld::decode_lossy as decode;
 
-    let mut words = line.get(..opened)?.split_whitespace();
-    let kind = Kind::from_word(words.next()?)?;
-    let name = words.next()?.to_owned();
-
-    // A part whose pinout was never resolved says so in words where the pins
-    // would be, so none of the rest of the line means anything.
-    if category.trim() == UNRESOLVED_CATEGORY.trim_matches(['[', ']']) {
-        return Some(Entry {
-            kind,
-            name,
-            pins: Vec::new(),
-            symbol: Symbol::Unresolved,
-            category,
-            maker: maker.to_owned(),
-            source: std::path::PathBuf::new(),
-        });
-    }
-
-    // What is left is the pins and then, last, where the symbol comes from.
-    let mut rest: Vec<&str> = words.collect();
-    let symbol = read_symbol(rest.pop()?)?;
-    let pins = rest.into_iter().map(ToOwned::to_owned).collect();
-
-    Some(Entry {
+fn map_entry(record: &tld::Entry, maker: &str, path: &Path) -> Entry {
+    let kind = match record.kind {
+        tld::Kind::Subcircuit => Kind::Subcircuit,
+        tld::Kind::Model => Kind::Model,
+        tld::Kind::VhdlMacro => Kind::VhdlMacro,
+        tld::Kind::NativeMacro => Kind::NativeMacro,
+    };
+    let symbol = match &record.symbol {
+        tld::Symbol::Stored { library, device } => Symbol::Stored {
+            library: library.clone(),
+            device: device.clone(),
+        },
+        tld::Symbol::Number(name) => Symbol::Default(name.clone()),
+        tld::Symbol::Drawn(name) => Symbol::Drawn(name.clone()),
+        tld::Symbol::Unresolved(_) => Symbol::Unresolved,
+    };
+    Entry {
         kind,
-        name,
-        pins,
+        name: record.name.clone(),
+        pins: record.pins.clone(),
         symbol,
-        category,
-        maker: maker.to_owned(),
-        source: std::path::PathBuf::new(),
-    })
+        category: record.category.clone(),
+        maker: maker.into(),
+        source: path.into(),
+    }
 }
-
-/// Where a symbol comes from, as the catalogue writes it.
-fn read_symbol(word: &str) -> Option<Symbol> {
-    if let Some(drawn) = word.strip_prefix('<').and_then(|it| it.strip_suffix('>')) {
-        return Some(Symbol::Drawn(drawn.to_owned()));
-    }
-    if !word.is_empty() && word.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Some(Symbol::Default(word.to_owned()));
-    }
-    let (library, device) = word.split_once(':')?;
-    if library.is_empty() || device.is_empty() {
-        return None;
-    }
-    Some(Symbol::Stored {
-        library: library.to_owned(),
-        device: device.to_owned(),
-    })
-}
-
-/// The text of a catalogue file.
-///
-/// Four of the installed files are UTF-16 with a mark at the front and the
-/// rest are single-byte, so the mark decides. A single-byte file is read as
-/// Latin-1, which cannot fail and keeps the makers' accented names - reading
-/// it as UTF-8 would throw them away.
-pub(crate) fn decode(bytes: &[u8]) -> String {
-    if let Some(rest) = bytes.strip_prefix(&[0xFF, 0xFE]) {
-        return decode_utf16(rest, u16::from_le_bytes);
-    }
-    if let Some(rest) = bytes.strip_prefix(&[0xFE, 0xFF]) {
-        return decode_utf16(rest, u16::from_be_bytes);
-    }
-    bytes.iter().map(|byte| char::from(*byte)).collect()
-}
-
-/// A UTF-16 file, one way round or the other.
-fn decode_utf16(bytes: &[u8], order: fn([u8; 2]) -> u16) -> String {
-    let units: Vec<u16> = bytes
-        .as_chunks::<2>()
-        .0
+fn entries(file: &tld::File, path: &Path) -> Vec<Entry> {
+    file.rows
         .iter()
-        .map(|pair| order([pair[0], pair[1]]))
-        .collect();
-    String::from_utf16_lossy(&units)
+        .filter_map(|row| match row {
+            tld::Row::Part(entry) => Some(map_entry(entry, &file.maker, path)),
+            tld::Row::Other(_) => None,
+        })
+        .collect()
+}
+
+/// Converts one manufacturer catalogue. The source path is assigned by the caller.
+#[derive(Debug, Default)]
+pub struct Tld {
+    pub source: PathBuf,
+    pub encoding: tld::Encoding,
+}
+impl ImportMapper<tld::File, Catalogue> for Tld {
+    type Error = Error;
+    fn to_model(&self, file: &tld::File) -> Result<Catalogue> {
+        Ok(Catalogue::holding(entries(file, &self.source)))
+    }
+}
+impl ExportMapper<Catalogue, tld::File> for Tld {
+    type Error = Error;
+    fn to_record(&self, catalogue: &Catalogue) -> Result<tld::File> {
+        let maker = &catalogue
+            .entries()
+            .first()
+            .ok_or_else(|| Error::other("Missing catalogue maker"))?
+            .maker;
+        let mut rows = Vec::new();
+        for entry in catalogue.entries() {
+            if &entry.maker != maker {
+                return Err(Error::other("A TLD file can only name one manufacturer"));
+            }
+            let symbol = match &entry.symbol {
+                Symbol::Default(n) => tld::Symbol::Number(n.clone()),
+                Symbol::Stored { library, device } => tld::Symbol::Stored {
+                    library: library.clone(),
+                    device: device.clone(),
+                },
+                Symbol::Drawn(name) => tld::Symbol::Drawn(name.clone()),
+                Symbol::Unresolved => tld::Symbol::Unresolved(String::new()),
+                _ => return Err(Error::other("Symbol has no equivalent TLD reference")),
+            };
+            let kind = match entry.kind {
+                Kind::Subcircuit => tld::Kind::Subcircuit,
+                Kind::Model => tld::Kind::Model,
+                Kind::VhdlMacro => tld::Kind::VhdlMacro,
+                Kind::NativeMacro => tld::Kind::NativeMacro,
+            };
+            rows.push(tld::Row::Part(tld::Entry {
+                kind,
+                name: entry.name.clone(),
+                pins: entry.pins.clone(),
+                symbol,
+                category: entry.category.clone(),
+                suffix: String::new(),
+                comment: None,
+            }));
+        }
+        Ok(tld::File::new(self.encoding, maker.clone(), rows))
+    }
+}
+impl Import<Catalogue> for Tld {
+    type Error = Error;
+    fn import(&self, bytes: &[u8]) -> Result<Catalogue> {
+        self.to_model(&tld::File::parse(bytes)?)
+    }
+}
+impl Export<Catalogue> for Tld {
+    type Error = Error;
+    fn export(&self, model: &Catalogue, output: &mut dyn Write) -> Result<()> {
+        output.write_all(&self.to_record(model)?.encode()?)
+    }
 }
 
 #[cfg(test)]

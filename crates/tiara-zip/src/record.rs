@@ -1,8 +1,6 @@
 //! External records for a ZIP archive, in the units and order the archive uses.
 //!
-//! Members appear in central-directory order. Sizes are bytes. Nothing here
-//! is interpreted: a fabrication layer is just bytes until a layer reader
-//! decodes it elsewhere.
+//! Members appear in central-directory order. Sizes are bytes.
 
 /// One archive as stored: its comment and every member that passed the reader.
 #[derive(Debug, Clone, PartialEq, Eq)]

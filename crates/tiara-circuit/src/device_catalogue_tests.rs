@@ -284,3 +284,30 @@ fn the_catalogue_is_the_library_the_recovered_sorting_asks() {
     let mut empty = Catalogue::default();
     assert_eq!(settle_category(&mut empty, "[NPN]"), "[NPN]");
 }
+
+#[test]
+fn tld_maps_file_origin_kinds_and_symbols_without_inventing_references() {
+    use tiara_format_ports::{Export, Import};
+    let port = super::Tld {
+        source: "items.tld".into(),
+        encoding: tiara_format_tld::Encoding::Utf16Le,
+    };
+    let catalogue=port.import(b"Maker\nSUBCKT X P N Lib:D [A]\nMODEL Y 001 [B]\nVHDLMACRO V <draw> [C]\nTSMMACRO U unresolved [-]").unwrap();
+    assert_eq!(catalogue.entries().len(), 4);
+    assert_eq!(catalogue.entries()[1].source, port.source);
+    let mut output = Vec::new();
+    port.export(&catalogue, &mut output).unwrap();
+    assert!(output.starts_with(&[255, 254]));
+    assert_eq!(port.import(&output).unwrap().entries(), catalogue.entries());
+    let mut entries = catalogue.entries().to_vec();
+    entries[1].maker = "Other".into();
+    let mut out = Vec::new();
+    assert!(
+        port.export(&Catalogue::holding(entries.clone()), &mut out)
+            .is_err()
+    );
+    entries[1].maker = "Maker".into();
+    entries[0].symbol = Symbol::Automatic(vec!["P".into(), "N".into()]);
+    assert!(port.export(&Catalogue::holding(entries), &mut out).is_err());
+    assert!(out.is_empty());
+}

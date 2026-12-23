@@ -1,0 +1,16 @@
+[package]
+name = "tiara-zip"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bounded in-memory ZIP records for TIARA project and fabrication files"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+zip.workspace = true
+flate2.workspace = true

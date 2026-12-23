@@ -26,6 +26,7 @@ members = [
   "crates/tiara-signals",
   "crates/tiara-obss",
   "crates/tiara-format-ports",
+  "crates/tiara-zip",
   "crates/tiara-hdl-syntax",
   "crates/tiara-parts",
   "crates/tiara-kicad-sexpr",
@@ -93,6 +94,12 @@ tiara-format-tbt = { path = "crates/formats/tbt" }
 tiara-format-pdb = { path = "crates/formats/pdb" }
 tiara-format-wmf = { path = "crates/formats/wmf" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
+tiara-zip = { path = "crates/tiara-zip" }
+tiara-format-pspice-archive = { path = "crates/formats/pspice-archive" }
+tiara-format-webench-archive = { path = "crates/formats/webench-archive" }
+tiara-format-tld = { path = "crates/formats/tld" }
+tiara-format-tcr = { path = "crates/formats/tcr" }
+tiara-format-ddb = { path = "crates/formats/ddb" }
 tiara-hdl-syntax = { path = "crates/tiara-hdl-syntax" }
 tiara-format-vhdl = { path = "crates/formats/vhdl" }
 tiara-format-verilog = { path = "crates/formats/verilog" }

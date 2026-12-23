@@ -25,6 +25,7 @@ pub mod model_library;
 mod native_macro_catalogue;
 pub mod netlist;
 pub mod obss;
+pub mod package;
 pub mod page_setup;
 pub mod pulse_level;
 pub mod schematic_document;

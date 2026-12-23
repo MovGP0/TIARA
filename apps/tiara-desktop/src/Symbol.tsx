@@ -49,7 +49,7 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
       <NativeTexts part={part} symbol={symbol} onLayout={measure} />
     </g>
     {display?.labels !== false && <text className="part-label" x="12" y={labelY}>{part.label}</text>}
-    {display?.values !== false && <text className="part-value" x="12" y={labelY + 15}>{liveValue ?? displayedPartValue(part, display?.units)}</text>}
+    {display?.values !== false && <text className="part-value" x="12" y={labelY + 15}>{liveValue ?? displayedPartValue(part, display?.units, display?.tolerance ? part.tolerancePercent : undefined)}</text>}
   </g>;
 }
 

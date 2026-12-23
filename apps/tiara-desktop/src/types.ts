@@ -31,6 +31,7 @@ export interface Part
   value: string;
   hidden: boolean;
   locked: boolean;
+  tolerancePercent?: number;
   catalogue?: CatalogueIdentity;
   registry?: RegistryIdentity;
   pins: { name: string; offset: Point }[];

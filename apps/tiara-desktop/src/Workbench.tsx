@@ -116,7 +116,7 @@ import type { Camera } from "./geometry";
 import { InteractiveController, INTERACTIVE_INTERVAL_MS } from "./interactive/controller";
 import { canStartInteractive, canStopInteractive, interactiveModeState } from "./interactive/availability";
 import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
-import { boundPanelSize, panelSizes, readWorkbenchLayout, saveWorkbenchLayout } from "./workbenchLayout";
+import { boundPanelSize, panelSizes, readTolerancePreference, readWorkbenchLayout, saveTolerancePreference, saveWorkbenchLayout } from "./workbenchLayout";
 import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
 
 interface DocumentView
@@ -230,7 +230,10 @@ export function Workbench()
   const [titleDraft, setTitleDraft] = useState<(bridge.TitleDraft & { owner: string }) | null>(null);
   const [titleError, setTitleError] = useState("");
   const [pictureProperties, setPictureProperties] = useState<{ owner: string; id: number; info: PicturePropertyInfo } | null>(null);
-  const [display, setDisplay] = useState<DisplayOptions>({ grid: true, pins: true, labels: true, values: true });
+  const [display, setDisplay] = useState<DisplayOptions>(() => ({
+    grid: true, pins: true, labels: true, values: true, tolerance: readTolerancePreference(),
+  }));
+  useEffect(() => saveTolerancePreference(!!display.tolerance), [display.tolerance]);
   // View > Show Digital Node States only filters what the sheet draws. It starts
   // checked so step-by-step levels keep appearing as they did before the command
   // existed, and it never touches the session that produces those levels.
@@ -1907,7 +1910,8 @@ export function Workbench()
     mnPinMarkers: { checked: display.pins, run: () => setDisplay({ ...display, pins: !display.pins }) },
     mnShowLabels: { checked: display.labels, run: () => setDisplay({ ...display, labels: !display.labels }) },
     // FUN_01c8e8b0 clears dependent annotations when values are hidden.
-    mnAppendValueToLabel: { checked: display.values, run: () => setDisplay({ ...display, values: !display.values, units: false }) },
+    mnAppendValueToLabel: { checked: display.values, run: () => setDisplay({ ...display, values: !display.values, units: false, tolerance: false }) },
+    mnAppendToleranceToLabel: { checked: !!display.tolerance, disabled: !display.values, run: () => setDisplay({ ...display, tolerance: !display.tolerance }) },
     mnAppendUnitToLabel: { checked: !!display.units, disabled: !display.values, run: () => setDisplay({ ...display, units: !display.units }) },
     ZoomIn: { run: () => schematic.current?.zoom(1.25) },
     ZoomOut: { run: () => schematic.current?.zoom(0.8) },

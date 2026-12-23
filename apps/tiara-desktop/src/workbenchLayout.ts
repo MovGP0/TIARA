@@ -58,3 +58,17 @@ export function saveWorkbenchLayout(layout: WorkbenchLayout)
   try { window.localStorage.setItem(WORKBENCH_LAYOUT_KEY, JSON.stringify(layout)); }
   catch { /* The active workbench still uses its live layout. */ }
 }
+
+const toleranceKey = "tiara.schematic-tolerance.v1";
+
+export function readTolerancePreference(): boolean
+{
+  try { return window.localStorage.getItem(toleranceKey) === "true"; }
+  catch { return false; }
+}
+
+export function saveTolerancePreference(enabled: boolean)
+{
+  try { window.localStorage.setItem(toleranceKey, String(enabled)); }
+  catch { /* Continue with the current session's display setting. */ }
+}

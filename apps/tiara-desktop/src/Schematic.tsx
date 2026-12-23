@@ -33,7 +33,7 @@ export interface SchematicHandle
   focus: () => void;
   copyArtwork: (ids: number[], wholeSheet?: boolean) => Promise<Uint8Array>;
 }
-export interface DisplayOptions { grid: boolean; pins: boolean; labels: boolean; values: boolean; units?: boolean; wireIds?: boolean }
+export interface DisplayOptions { grid: boolean; pins: boolean; labels: boolean; values: boolean; units?: boolean; tolerance?: boolean; wireIds?: boolean }
 interface ComponentGesture
 {
   pointer: number; id: number; from: Point; world: Point; screen: Point; camera: Camera;

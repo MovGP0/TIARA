@@ -1080,6 +1080,7 @@ fn native_probe_and_ic_body_rotation_is_independent_of_the_caption() {
             false,
         ),
         ("SHFT4.TSC", 0x05f8, "D1", Rotation::None, false),
+        ("SHFT4.TSC", 0x2b03, "U1", Rotation::ThreeQuarters, false),
         ("Action Links.TSC", 0x0256, "", Rotation::Half, true),
     ] {
         let bytes = example(name);

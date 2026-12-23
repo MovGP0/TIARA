@@ -237,7 +237,8 @@ pub fn devices(document: &Document) -> Result<BTreeMap<Id, Device>, String> {
 pub(super) const fn has_single_terminal_header(tag: u16, version: u16) -> bool {
     match tag {
         DIGITAL_SUPPLY => matches!(version, 0x42 | 0x44 | 0x45),
-        SINGLE_PULSE | SINGLE_CLOCK | DIGITAL_HIGH | LOGIC_INDICATOR => version == 0x46,
+        DIGITAL_HIGH => matches!(version, 0x39 | 0x41 | 0x42 | 0x44..=0x47),
+        SINGLE_PULSE | SINGLE_CLOCK | LOGIC_INDICATOR => version == 0x46,
         _ => false,
     }
 }
@@ -257,6 +258,9 @@ fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
     let header = &record.data[start..];
     let offset = properties::scalar_offset(record.version, header)
         .ok_or("invalid digital property header")?;
+    if single_terminal(record.tag) && !matches!(header, [0..=3, 0..=1, ..]) {
+        return Err("invalid single-terminal digital orientation");
+    }
     if properties::inactive(record.version, header) {
         return Err("deactivated digital component");
     }
@@ -304,7 +308,7 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
         if !tail.is_empty()
             || !volts.number.is_finite()
             || volts.number <= 0.0
-            || properties::numeric_value(&volts.display_text()).is_none()
+            || properties::numeric_value(&volts.display_text()) != Some(volts.number)
         {
             return Err("unsupported digital high source");
         }
@@ -1661,6 +1665,57 @@ mod tests {
             let mut short = record.clone();
             short.data.pop();
             assert!(super::decode(&short).is_err());
+        }
+    }
+
+    #[test]
+    fn fixed_high_accepts_only_verified_revisions_and_valid_scalars() {
+        for (file, version, count) in [
+            ("Texas Instruments/DAC/DAC8831_Settling_Time.TSC", 0x39, 1),
+            ("Logic IC/4510.TSC", 0x41, 1),
+            ("SHFT4.TSC", 0x42, 1),
+            ("Multimedia/Piece Count.tsc", 0x44, 6),
+            ("Multimedia/DISPKEY_com_an.TSC", 0x45, 2),
+            ("FPGA/counter/Binary_Counter.TSC", 0x46, 1),
+            ("Semtech/TS30012-M00QFNR AC.TSC", 0x47, 2),
+        ] {
+            let records = nested_records(file, |tag, _| tag == super::DIGITAL_HIGH);
+            assert_eq!(records.len(), count, "{file}");
+            for record in records {
+                assert_eq!(record.version, version);
+                assert_eq!(super::decode(&record), Ok(Device::DigitalHigh));
+                let at = data_start(&record).unwrap();
+                let (_, body) = super::component_label(record.version, &record.data).unwrap();
+                for (offset, byte) in [(body, 4), (body + 1, 2), (record.data.len() - 1, 1)] {
+                    let mut bad = record.clone();
+                    bad.data[offset] = byte;
+                    assert!(super::decode(&bad).is_err());
+                }
+                for volts in [f64::NAN, f64::INFINITY, 0.0, -1.0] {
+                    let mut bad = record.clone();
+                    bad.data[at..at + 8].copy_from_slice(&volts.to_le_bytes());
+                    assert!(super::decode(&bad).is_err());
+                }
+                if version >= 0x44 {
+                    let mut bad = record.clone();
+                    bad.data[at + 10] = b'8';
+                    assert!(super::decode(&bad).is_err());
+                }
+                if version == 0x47 {
+                    let flag = body
+                        + super::properties::scalar_offset(0x46, &record.data[body..]).unwrap()
+                        - 1;
+                    let mut bad = record.clone();
+                    bad.data[flag] = 1;
+                    assert_eq!(super::decode(&bad), Err("deactivated digital component"));
+                }
+                let mut bad = record;
+                bad.version = 0x43;
+                assert_eq!(
+                    super::decode(&bad),
+                    Err("unsupported digital property revision")
+                );
+            }
         }
     }
 

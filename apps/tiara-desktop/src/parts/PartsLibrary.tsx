@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
-import { pinStacks, schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
+import { pinStacks } from "./pinStacks";
+import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page } from "./types";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
@@ -175,7 +176,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
 
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
   const pins = symbol ? schematicPins(symbol,unit,style) : [];
-  const stacks = pinStacks(pins);
+  const { stacks, error:stackError } = pinStacks(pins);
   const supplies = symbol ? implicitPins(symbol,unit,style) : [];
   const pads = [...pins,...supplies];
   const validPower = !symbol?.power || (pins.length === 1 && !pins[0].functions?.length && ["power_in","power_out"].includes(pins[0].electrical));
@@ -194,10 +195,10 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
       : supported && symbol.power && pins[0].electrical === "power_out" ? "This power flag marks a driver. It does not join separate wires."
       : supported && symbol.power ? "This power symbol joins scalar wires by its editable value."
       : supported && supplies.length ? "Hidden power inputs connect by name. Check their pad numbers and supply names below."
-      : !stacks && pins.some(p => p.hidden) ? "Hidden electrical pins need a connection mapping before placement."
+      : stackError ? stackError
       : supported && stacks && stacks.size < pins.length ? `${pins.length} physical pins share ${stacks.size} connection ${stacks.size === 1 ? "point" : "points"}. A wire connects every pad in its stack.`
       : supported ? "Placement keeps this body and its pin positions. SPICE assignments are saved for inspection."
-      : "Placement needs 1–512 uniquely numbered pins and one visible pin per connection."}</p>}
+      : "Placement needs 1–512 uniquely numbered pins and a visible lead at each connection."}</p>}
     <div className="parts-grid">
       <div className="parts-index">
         <nav aria-label="Library results">{page.rows.map(row => <button type="button" key={row.id} aria-pressed={selected?.id === row.id} onClick={() => void open(row.id)}>

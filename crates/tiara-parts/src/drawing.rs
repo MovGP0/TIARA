@@ -1,7 +1,7 @@
 //! Symbol-local drawing data shared by the library preview and saved units.
 use crate::Terminal;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub type Point = [i32; 2];
 pub type Color = [u8; 4];
@@ -125,6 +125,30 @@ impl Drawing {
             .find(|p| p.number == number)
     }
 
+    /// A stack retains every source pad but occupies one physical endpoint.
+    #[must_use]
+    pub fn has_stacks(&self) -> bool {
+        let mut positions = BTreeSet::new();
+        self.pins
+            .iter()
+            .any(|pin| pin.hidden || !positions.insert(pin.position_nm))
+    }
+
+    /// The first visible pad represents the lead for electrical rules.
+    /// Implicit supplies are outside the physical pin list.
+    #[must_use]
+    pub fn is_stack_companion(&self, number: &str) -> bool {
+        let Some(pad) = self.pins.iter().find(|pin| pin.number == number) else {
+            return false;
+        };
+        pad.hidden
+            || self
+                .pins
+                .iter()
+                .find(|pin| !pin.hidden && pin.position_nm == pad.position_nm)
+                .is_some_and(|pin| pin.number != number)
+    }
+
     /// Source pad positions on hidden supplies are deliberately never projected.
     #[must_use]
     pub fn valid_connections(&self) -> bool {
@@ -211,20 +235,22 @@ const GRID_CANDIDATES_NM: [i32; 10] = [
     1_270_000, 1_000_000, 500_000, 250_000, 200_000, 100_000, 635_000, 317_500, 254_000, 127_000,
 ];
 
-// Modern stacks expand into passive companions. Older libraries sometimes
-// repeat the electrical role on coincident leads. Only accept that form
-// when the leads are identical and neither has an independent function.
-fn stack_member(pin: &Terminal, pad: &Terminal) -> bool {
-    if pin.electrical == "no_connect" || pin.name != pad.name || pin.angle != pad.angle {
-        return false;
-    }
+// Raw visibility must survive placement. A visible power input at a shared
+// endpoint still needs a wire, whereas a hidden power input names a rail.
+fn stack_conflict(pin: &Terminal, pad: &Terminal) -> Option<&'static str> {
     let named = !pin.name.trim().is_empty() && pin.name != "~";
-    if pad.electrical == "passive" && named {
-        return true;
-    }
-    (named || pin.electrical == "passive")
-        && pin.electrical == pad.electrical
-        && matches!(
+    if pin.electrical == "no_connect" || pad.electrical == "no_connect" {
+        Some("no-connect pads must stay separate")
+    } else if pin.name != pad.name || !(named || pad.hidden && pin.electrical == "passive") {
+        Some("pin names differ or are missing")
+    } else if pin.angle != pad.angle {
+        Some("lead directions differ")
+    } else if pad.hidden && pad.electrical == "passive" && named {
+        // KiCad expands a native number list into passive aliases. Only
+        // the anchor has a drawn shape and may have alternate functions.
+        None
+    } else if pin.electrical != pad.electrical
+        || !matches!(
             pin.electrical.as_str(),
             "passive"
                 | "input"
@@ -233,12 +259,19 @@ fn stack_member(pin: &Terminal, pad: &Terminal) -> bool {
                 | "tri_state"
                 | "open_collector"
                 | "open_emitter"
+                | "power_in"
                 | "power_out"
         )
-        && pin.shape == pad.shape
-        && pin.length_nm == pad.length_nm
-        && pin.functions.is_empty()
-        && pad.functions.is_empty()
+        || pad.hidden && pad.electrical == "power_in"
+    {
+        Some("electrical roles differ or cannot be stacked")
+    } else if pin.shape != pad.shape || pin.length_nm != pad.length_nm {
+        Some("lead shapes or lengths differ")
+    } else if !pin.functions.is_empty() || !pad.functions.is_empty() {
+        Some("pins with selectable functions require separate leads")
+    } else {
+        None
+    }
 }
 
 /// Picks the first supported grid on which every pin position lies exactly.
@@ -249,35 +282,64 @@ fn stack_member(pin: &Terminal, pad: &Terminal) -> bool {
 /// candidate grid divides every coordinate.
 #[must_use]
 pub fn grid_nm(pins: &[Terminal]) -> Option<i32> {
+    placement_grid_nm(pins).ok()
+}
+
+/// Select a grid and explain which leads prevent placement.
+///
+/// # Errors
+/// Returns a placement diagnostic for invalid pins, incompatible stacks or
+/// coordinates outside the supported grids.
+pub fn placement_grid_nm(pins: &[Terminal]) -> Result<i32, String> {
     if pins.is_empty()
         || pins.len() > MAX_GRID_PINS
         || pins
             .iter()
             .any(|pin| !matches!(pin.angle, 0 | 90 | 180 | 270) || !pin.valid_function())
     {
-        return None;
+        return Err("Placement needs 1–512 pins with valid directions and functions.".into());
     }
     // Hidden power inputs are implicit supplies and never stack members.
     // Resolve only within the selected unit/style, independent of file order.
-    let mut visible = BTreeMap::new();
+    let mut visible = BTreeMap::<Point, &Terminal>::new();
     for pin in pins.iter().filter(|pin| !pin.hidden) {
-        if visible.insert(pin.position_nm, pin).is_some() {
-            return None;
+        match visible.entry(pin.position_nm) {
+            std::collections::btree_map::Entry::Vacant(entry) => {
+                entry.insert(pin);
+            }
+            std::collections::btree_map::Entry::Occupied(entry) => {
+                let first = entry.get();
+                if let Some(reason) = stack_conflict(first, pin) {
+                    return Err(format!(
+                        "Pads {} and {} overlap but {reason}.",
+                        first.number, pin.number
+                    ));
+                }
+            }
         }
     }
     for pad in pins.iter().filter(|pin| pin.hidden) {
-        let pin = visible.get(&pad.position_nm)?;
-        if !stack_member(pin, pad) {
-            return None;
+        let Some(pin) = visible.get(&pad.position_nm) else {
+            return Err(format!("Hidden pad {} has no visible lead.", pad.number));
+        };
+        if let Some(reason) = stack_conflict(pin, pad) {
+            return Err(format!(
+                "Hidden pad {} overlaps pad {} but {reason}.",
+                pad.number, pin.number
+            ));
         }
     }
-    GRID_CANDIDATES_NM.iter().copied().find(|&grid| {
-        let cell = i64::from(grid);
-        visible.keys().flatten().all(|&coordinate| {
-            let value = i64::from(coordinate);
-            value % cell == 0 && value.abs() / cell <= MAX_GRID_CELLS
+    GRID_CANDIDATES_NM
+        .iter()
+        .copied()
+        .find(|&grid| {
+            let cell = i64::from(grid);
+            visible.keys().flatten().all(|&coordinate| {
+                let value = i64::from(coordinate);
+                value % cell == 0 && value.abs() / cell <= MAX_GRID_CELLS
+            })
         })
-    })
+        .ok_or_else(|| "Pin coordinates do not fit a supported grid.".into())
 }
 
 #[cfg(test)]
@@ -358,9 +420,47 @@ mod grid_tests {
     }
 
     #[test]
-    fn coincident_pins_are_refused() {
+    fn unidentified_coincident_pins_are_refused() {
         let set = pins(&[[1_270_000, 0], [0, 0], [1_270_000, 0]]);
         assert_eq!(grid_nm(&set), None);
+    }
+
+    #[test]
+    fn visible_leads_must_match_without_reclassifying_power_or_nc() {
+        let mut a = pin_at([0, 0], 90);
+        a.name = "GND".into();
+        a.number = "2".into();
+        a.electrical = "power_in".into();
+        a.shape = "line".into();
+        let mut b = a.clone();
+        b.number = "3".into();
+        let mut pair = [a, b];
+        for _ in 0..2 {
+            assert_eq!(grid_nm(&pair), Some(1_270_000));
+            pair.reverse();
+        }
+        let mut rejected = pair.clone();
+        rejected[1].angle = 270;
+        assert_eq!(grid_nm(&rejected), None);
+        rejected = pair.clone();
+        "output".clone_into(&mut rejected[1].electrical);
+        assert_eq!(grid_nm(&rejected), None);
+        rejected = pair.clone();
+        rejected[1].hidden = true;
+        assert_eq!(grid_nm(&rejected), None);
+        rejected = pair.clone();
+        for pin in &mut rejected {
+            "no_connect".clone_into(&mut pin.electrical);
+        }
+        assert_eq!(grid_nm(&rejected), None);
+        let role = crate::PinFunction {
+            name: "GND".into(),
+            electrical: "power_in".into(),
+            shape: "line".into(),
+        };
+        pair[1].functions = vec![role.clone(), role];
+        assert!(pair[1].valid_function());
+        assert_eq!(grid_nm(&pair), None);
     }
 
     #[test]

@@ -6,6 +6,7 @@ mod no_connect;
 mod passives;
 mod power;
 mod stacks;
+mod visible;
 use std::fs;
 
 struct Fixture(PathBuf);

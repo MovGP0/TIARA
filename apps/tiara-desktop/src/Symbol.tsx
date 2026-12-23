@@ -1,3 +1,4 @@
+import { pinStacks } from "./parts/pinStacks";
 import { displayedPartValue } from "./partValue";
 import type { DisplayOptions } from "./Schematic";
 import type { Part, PartSymbol } from "./types";
@@ -29,7 +30,10 @@ function Body({ part, symbol, native }: { part: Part; symbol?: PartSymbol; nativ
 function connectionPoints(part: Part, symbol?: PartSymbol)
 {
   const library = symbol?.primitives.find(p => p.type === "library");
-  return library ? part.pins.filter((_,i) => !library.drawing.pins[i]?.hidden) : part.pins;
+  if (!library) { return part.pins; }
+  const { pins } = library.drawing;
+  const { stacks } = pinStacks(pins);
+  return part.pins.filter((_,i) => stacks ? stacks.has(pins[i]) : !pins[i]?.hidden);
 }
 
 function PackageNumbers({ part, symbol }: { part: Part; symbol?: PartSymbol })

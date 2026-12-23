@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { pinStacks, visible } from "./LibraryDrawing";
+import { pinStacks } from "./pinStacks";
+import { visible } from "./LibraryDrawing";
 import type { Pin, SymbolPart } from "./types";
 
 export type Assignments = [number: string, choice: number][];
@@ -35,7 +36,7 @@ export function PinFunctions({ pins, disabled, onSelect, focus, onFocusPin }: {
   const [query,setQuery] = useState("");
   const configurable = pins.filter(pin => !pin.hidden && pin.functions?.length);
   if (!configurable.length) { return null; }
-  const stacks = pinStacks(pins);
+  const { stacks } = pinStacks(pins);
   const search = query.trim().toLowerCase();
   const matches = configurable.filter(p => !search || p.number.toLowerCase().includes(search) ||
     p.functions?.some(f => f.name.toLowerCase().includes(search)));

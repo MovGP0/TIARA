@@ -93,7 +93,7 @@ test("search, inspect model references and place one symbol unit from the librar
   expect(await preview.locator("text").first().evaluate(text => text.getBoundingClientRect().height)).toBeGreaterThan(8);
   await dialog.getByLabel("Body style").selectOption("2");
   await expect(dialog.getByText("Place on draft")).toBeDisabled();
-  await expect(dialog.getByText(/Hidden electrical pins/)).toBeVisible();
+  await expect(dialog.getByText(/Hidden pad 4 has no visible lead/)).toBeVisible();
   await expect(preview.locator("text").filter({hasText:"V~{BAD"})).toHaveCount(1);
   // An 80 mm body and a lead at its lower edge used to clamp at 33.55 mm.
   const extent = await preview.evaluate(svg =>
@@ -131,7 +131,7 @@ test("search, inspect model references and place one symbol unit from the librar
   {
     await dialog.getByLabel("Unit").selectOption(unit);
     await expect(dialog.getByText("Place on draft")).toBeDisabled();
-    await expect(dialog.getByText(/Hidden electrical pins/)).toBeVisible();
+    await expect(dialog.getByText(/Hidden pad 4 overlaps pad 2/)).toBeVisible();
   }
   await dialog.getByLabel("Unit").selectOption("2");
   await dialog.getByLabel("Body style").selectOption({label:"IEC 60617"});
@@ -168,6 +168,62 @@ test("search, inspect model references and place one symbol unit from the librar
   await page.getByRole("button", { name: "Toggle theme" }).click();
   await expect(background).toHaveCSS("fill","rgb(255, 243, 199)");
   await expect(body.locator("text").first()).toHaveCSS("fill","rgb(68, 78, 101)");
+});
+
+test("visible power pads stay wired and share a lead with a hidden thermal pad", async ({page}) =>
+{
+  await mockTauri(page, ({empty,analysis}) =>
+  {
+    const lead = { name:"GND", electrical:"power_in", shape:"line", hidden:false, unit:1, style:1,
+      angle:90, position_nm:[0,-2540000], length_nm:2540000, number_size_nm:1000000, name_size_nm:1000000 };
+    const pins = [{...lead, number:"2"}, {...lead, number:"3"}, {...lead, number:"9", electrical:"passive", hidden:true}];
+    const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[] };
+    const rows = ["Ground","Mismatch","Unconnected"].map((name,id) => ({id,name,library:"Regulators",kind:"symbol"}));
+    Object.assign(window, {isTauri:true, __TAURI_INTERNALS__:{ invoke:async (command:string,args:Record<string,unknown>={}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command === "find_library_parts") { return {rows,total:rows.length}; }
+      if (command === "library_part")
+      {
+        const id = Number(args.id);
+        const pads = id === 1 ? [pins[0],{...pins[1],name:"VIN"}] :
+          id === 2 ? pins.slice(0,2).map(p => ({...p,electrical:"no_connect"})) : pins;
+        return {asset:{kind:"symbol",data:{name:rows[id].name,artwork,body_styles:["Standard"],fields:[],pins:pads}},
+          footprint_id:null,links:[]};
+      }
+      if (command === "place_library_part")
+      {
+        const drawing = {style:1,style_name:"Standard",grid_nm:1270000,pins,artwork};
+        return {...empty, parts:[{id:1,kind:"Ground",at:args.at,rotation:"Quarter",mirrored:true,
+          label:"U1",value:"Ground",hidden:false,locked:false,pins:pins.map(p => ({name:p.number,offset:{x:0,y:2}}))}],
+          symbols:[{id:1,class:null,name:"Ground",available:true,notices:[],
+            bounds:{left:-1,top:-1,right:1,bottom:2},primitives:[{type:"library",drawing}]}]};
+      }
+      return structuredClone(empty);
+    }}});
+  },{empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  const place = dialog.getByText("Place on draft");
+  for (const [part,reason] of [["Mismatch","pin names differ"],["Unconnected","no-connect pads"]])
+  {
+    await dialog.getByRole("button",{name:new RegExp(part+".*Regulators")}).click();
+    await expect(place).toBeDisabled();
+    await expect(dialog.getByText(new RegExp("Pads 2 and 3 overlap but "+reason))).toBeVisible();
+  }
+  await dialog.getByRole("button",{name:/Ground.*Regulators/}).click();
+  await expect(dialog.getByText(/3 physical pins share 1 connection point/)).toBeVisible();
+  await expect(dialog.getByText("Hidden power inputs")).toHaveCount(0);
+  const preview=dialog.getByRole("img",{name:"Symbol preview"});
+  await expect(preview.locator("title")).toHaveText("2, 3, 9 GND");
+  await expect(preview.locator("tspan")).toHaveText(["2","3"]);
+  await place.click();
+  await page.locator(".schematic").click({position:{x:150,y:160}});
+  const sheet = page.locator(".schematic [data-part-geometry]");
+  await expect(sheet.locator(".pin")).toHaveCount(1);
+  await expect(sheet.locator("[data-library-pin] title")).toHaveText("2, 3, 9 GND");
 });
 
 test("preview, place and reassign an alternate pin without changing the physical pad", async ({page}) =>

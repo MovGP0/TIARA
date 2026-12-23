@@ -79,9 +79,10 @@ fn schematic_on_nets(
                     // The netlist tracks every physical pad. The ERC matrix
                     // compares logical endpoints, so a stack cannot drive
                     // itself. Implicit supplies live separately from pins.
-                    if item.and_then(library_symbol::embedded).is_some_and(|body| {
-                        body.pins.iter().any(|pad| pad.hidden && pad.number == *pin)
-                    }) {
+                    if item
+                        .and_then(library_symbol::embedded)
+                        .is_some_and(|body| body.is_stack_companion(pin))
+                    {
                         return None;
                     }
                     Some(ErcPin {

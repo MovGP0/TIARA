@@ -306,7 +306,7 @@ fn configured_placement(
     functions: &[(String, u16)],
 ) -> Result<tiara_circuit::device_catalogue::Entry, String> {
     use tiara_circuit::device_catalogue::{Entry, Kind as DeviceKind, Symbol};
-    use tiara_parts::drawing::{Drawing, grid_nm};
+    use tiara_parts::drawing::{Drawing, placement_grid_nm};
     let Asset::Symbol(component) = &item.asset else {
         return Err("Select a schematic symbol.".into());
     };
@@ -350,8 +350,7 @@ fn configured_placement(
     {
         return Err("Each physical pin needs a distinct number.".into());
     }
-    let grid_nm = grid_nm(&terminals)
-        .ok_or("Placement needs 1–512 pins on a supported grid. Only matching pads may share a visible terminal.")?;
+    let grid_nm = placement_grid_nm(&terminals)?;
     let mut assigned = BTreeSet::new();
     for (number, choice) in functions {
         if !assigned.insert(number) {

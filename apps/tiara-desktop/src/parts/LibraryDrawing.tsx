@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { pinStacks } from "./pinStacks";
 import { arcPath } from "./arc";
 import type { Artwork, Color, Graphic, Pin, Point, SymbolPart } from "./types";
 
@@ -104,7 +105,7 @@ function Shape({ graphic }: { graphic: Graphic })
 // one. Keep the full list in the tooltip if that would cover the next lead.
 function numberRows(pin: Pin, numbers: string[], pins: Pin[], size: number)
 {
-  if (!pin.show_stack_numbers || numbers.length < 2) { return [pin.number]; }
+  if (numbers.length < 2) { return numbers; }
   const compact = numbers.join(",");
   const label = `[${compact}]`;
   if (label.length * size * 0.6 <= units(pin.length_nm)) { return [label]; }
@@ -121,33 +122,36 @@ function numberRows(pin: Pin, numbers: string[], pins: Pin[], size: number)
   return [compact.length <= 5 ? compact : `${pin.number}…`];
 }
 
-function Terminal({ pin, art, numbers, pins }: { pin: Pin; art: Artwork; numbers: string[]; pins: Pin[] })
+function Terminal({ pin, art, group, pins }: { pin: Pin; art: Artwork; group: Pin[]; pins: Pin[] })
 {
   const length = units(pin.length_nm);
   const flip = pin.angle === 180 || pin.angle === 270;
   const nameInside = art.name_offset_nm > 0;
-  const numberSize = units(pin.number_size_nm) * 1.2;
-  const rows = numberRows(pin,numbers,pins,numberSize);
+  // An unsupported group is drawn as individual pins so its mismatched
+  // hidden members remain identifiable in the library preview.
+  const numbered = group.filter(p => p.number_size_nm > 0 && (p === pin || !p.hidden || pin.show_stack_numbers));
+  const numberSize = units(numbered[0]?.number_size_nm ?? 0) * 1.2;
+  const rows = numberRows(pin,numbered.map(p => p.number),pins,numberSize);
   const fit = rows.length === 1 && rows[0] !== pin.number && rows[0].length*numberSize*0.6 > length && length > 0;
-  const nameSize = units(pin.name_size_nm) * 1.2;
+  const nameSize = units(group.find(p => !p.hidden && p.name_size_nm > 0)?.name_size_nm ?? pin.name_size_nm) * 1.2;
   const invert = pin.shape.includes("inverted");
   const radius = Math.min(length / 2, 5.08);
   const side = flip ? 1 : -1;
   return <g data-library-pin={pin.number} transform={`translate(${svg(pin.position_nm)}) rotate(${-pin.angle})`} opacity={pin.hidden ? 0.4 : 1}>
-    <title>{numbers.join(", ")} {pin.name}</title>
+    <title>{group.map(p => p.number).join(", ")} {pin.name}</title>
     <g fill="none" stroke="currentColor" strokeWidth={1.524}>
       <line x2={invert ? length - 2*radius : length} />
       {invert && <circle cx={length-radius} r={radius} />}
       {pin.shape.includes("clock") && <path d={`M ${length} -5.08 l 7.62 5.08 -7.62 5.08`} />}
     </g>
     <circle r={1.8} />
-    {art.show_numbers && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize * (fit ? 0.85 : 1)}
+    {art.show_numbers && rows.length > 0 && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize * (fit ? 0.85 : 1)}
       textLength={fit ? length : undefined} lengthAdjust="spacingAndGlyphs"
       transform={`translate(${length/2} ${side*2.5}) rotate(${flip ? 180 : 0})`}>
       {rows.length > 1 ? rows.map((number,i) => <tspan key={i} x={0}
         y={(i+1-rows.length)*numberSize*1.1}>{number}</tspan>) : rows[0]}
     </text>}
-    {art.show_names && pin.name !== "~" && <text fontSize={nameSize} dominantBaseline="central"
+    {art.show_names && nameSize > 0 && pin.name !== "~" && <text fontSize={nameSize} dominantBaseline="central"
       textAnchor={nameInside ? flip ? "end" : "start" : "middle"}
       transform={`translate(${nameInside ? length + Math.max(units(art.name_offset_nm), nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0})`}>{pinLabel(pin.name)}</text>}
   </g>;
@@ -165,51 +169,13 @@ export function schematicPins(symbol: SymbolPart, unit: number, style: number)
   return pads.filter(p => !p.hidden || p.electrical !== "power_in");
 }
 
-// Keep legacy pin stacks consistent with tiara-parts' stack_member.
-// Passive aliases of a named lead need not have the same electrical role.
-const stackRoles = new Set(["passive", "input", "output", "bidirectional",
-  "tri_state", "open_collector", "open_emitter", "power_out"]);
-
-function stackMember(pin: Pin, pad: Pin)
-{
-  if (pin.electrical === "no_connect" || pin.name !== pad.name || pin.angle !== pad.angle) { return false; }
-  const named = pin.name.trim() !== "" && pin.name !== "~";
-  if (pad.electrical === "passive" && named) { return true; }
-  return (named || pin.electrical === "passive") && pin.electrical === pad.electrical &&
-    stackRoles.has(pin.electrical) && pin.shape === pad.shape && pin.length_nm === pad.length_nm &&
-    !pin.functions?.length && !pad.functions?.length;
-}
-
-// Mirror the grid rules in tiara-parts. The backend rechecks every pin on placement and load.
-export function pinStacks(pins: Pin[])
-{
-  const anchors = new Map<string, Pin>();
-  const stacks = new Map<Pin, string[]>();
-  for (const pin of pins)
-  {
-    if (pin.hidden) { continue; }
-    const key = pin.position_nm.join(",");
-    if (anchors.has(key)) { return null; }
-    anchors.set(key,pin);
-    stacks.set(pin,[pin.number]);
-  }
-  for (const pad of pins)
-  {
-    if (!pad.hidden) { continue; }
-    const pin = anchors.get(pad.position_nm.join(","));
-    if (!pin || !stackMember(pin,pad)) { return null; }
-    stacks.get(pin)?.push(pad.number);
-  }
-  return stacks;
-}
-
 export function LibraryDrawing({ pins, artwork }: { pins: Pin[]; artwork: Artwork })
 {
-  const stacks = pinStacks(pins);
+  const { stacks } = pinStacks(pins);
   return <g strokeLinejoin="round" strokeLinecap="round" fill="currentColor">
     {artwork.graphics.map((graphic,i) => <Shape key={i} graphic={graphic} />)}
-    {pins.map((pin,i) => stacks && pin.hidden ? null :
-      <Terminal key={i} pins={pins} pin={pin} art={artwork} numbers={stacks?.get(pin) ?? [pin.number]} />)}
+    {pins.map((pin,i) => stacks && !stacks.has(pin) ? null :
+      <Terminal key={i} pins={pins} pin={pin} art={artwork} group={stacks?.get(pin) ?? [pin]} />)}
   </g>;
 }
 
@@ -236,7 +202,8 @@ export function SymbolPreview({ symbol, unit, style, focus, reset }: {
   useLayoutEffect(() =>
   {
     if (!group.current) { return; }
-    const target = focus && pinBox(group.current,focus);
+    const anchor = focus && [...(pinStacks(pins).stacks ?? [])].find(([,pads]) => pads.some(p => p.number === focus))?.[0];
+    const target = focus && pinBox(group.current,anchor ? anchor.number : focus);
     const { x,y,width,height } = target || group.current.getBBox();
     const pad = Math.max(target ? units(3000000) : units(1000000), Math.max(width,height) * 0.05);
     setBox([x-pad,y-pad,width+2*pad,height+2*pad].join(" "));

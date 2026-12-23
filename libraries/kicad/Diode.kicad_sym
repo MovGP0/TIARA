@@ -13050,7 +13050,7 @@
 				)
 			)
 		)
-		(property "Description" "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-323"
+		(property "Description" "Vr 30V, If 200mA, Dual schottky barrier diode, in series, SOT-23"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13386,7 +13386,7 @@
 				)
 			)
 		)
-		(property "Description" "Schottky diode array 2 pair Com A, SOT-363"
+		(property "Description" "Dual series pairs of Schottky diodes, SOT-363"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16371,7 +16371,7 @@
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name "K"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16389,7 +16389,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "A"
+				(name "K2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16407,7 +16407,7 @@
 			(pin passive line
 				(at 0 -5.08 90)
 				(length 2.54)
-				(name "K"
+				(name "K1A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16657,7 +16657,7 @@
 			(pin passive line
 				(at 0 -5.08 90)
 				(length 2.54)
-				(name "K3A4"
+				(name "K1A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16689,7 +16689,7 @@
 			(pin passive line
 				(at 0 -5.08 90)
 				(length 2.54)
-				(name "K1A2"
+				(name "K3A4"
 					(effects
 						(font
 							(size 1.27 1.27)

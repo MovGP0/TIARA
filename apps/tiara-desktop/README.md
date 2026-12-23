@@ -116,6 +116,10 @@ and run **Analysis → Digital Timing Analysis...** with the same end time
 and **Ideal components** setting. Saving a draft also keeps the models in
 nested macro bodies.
 
+When you copy between drafts in the same TIARA session, the timing models
+and contacts move with the pasted parts. Pasting into a native circuit
+cannot supply the original records required to save a `.tsc` file.
+
 TSM version 15 preserves supported gate models, clock settings, pulse
 sequences and direct pin contacts on digital sheets. The file keeps the
 pulse repeat point and all four levels. Unsupported devices remain

@@ -24,6 +24,15 @@ fn contact(class: u16, part: &Part) -> bool {
             && (class == TEST_POINT_TAG || matches!(part.kind.as_str(), "GND" | "Output")))
 }
 
+impl Part {
+    /// A draft clipboard only carries data already validated by the circuit.
+    /// A native class by itself cannot create a timing model or a contact.
+    pub(super) fn retains_timing(&self, class: u16) -> bool {
+        (self.native_digital.is_some() && digital::symbol_code(class).is_some())
+            || (self.has_verified_grid_origin() && contact(class, self))
+    }
+}
+
 impl Document {
     /// A native timing sheet may include non-driving terminals such as
     /// ground, probes and jumpers. Only retain contacts used by timing.

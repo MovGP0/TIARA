@@ -118,6 +118,8 @@ pub fn with_extension(path: &Path) -> PathBuf {
 }
 
 #[cfg(test)]
+mod clipboard_tests;
+#[cfg(test)]
 mod digital_tests;
 #[cfg(test)]
 mod macro_file_tests;

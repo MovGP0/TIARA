@@ -293,11 +293,14 @@ impl Sheet {
             resolve_wire_id_collisions(&self.document.wires, &mut source.wires)?;
         }
         let notes = translated_notes(&self.document, &source, offset)?;
-        self.offset_selection(&mut source, notes, offset)?;
+        let native = std::iter::once(&self.document)
+            .chain(self.outer.iter().map(|frame| &frame.document))
+            .any(|document| document.native_source().is_some());
+        Self::offset_selection(&mut source, notes, offset, native)?;
         self.remember();
         self.document.selection.clear();
         for part in source.parts.iter().cloned() {
-            self.paste_part(&source, part, labels == PasteLabels::AssignNew);
+            self.paste_part(&source, part, labels == PasteLabels::AssignNew, native);
         }
         self.paste_wires(&source);
         for mut shape in source.shapes.iter().cloned() {
@@ -354,7 +357,13 @@ impl Sheet {
         id
     }
 
-    fn paste_part(&mut self, source: &Document, mut part: Part, assign_new_label: bool) {
+    fn paste_part(
+        &mut self,
+        source: &Document,
+        mut part: Part,
+        assign_new_label: bool,
+        native: bool,
+    ) {
         let id = self.pasted_id(source, part.id);
         let class = source.native_component_class(part.id);
         if let Some(class) = class {
@@ -367,20 +376,24 @@ impl Sheet {
             part.label = self.next_label(paste_designator(&part));
         }
         if source.native_paste_record(part.id).is_none() {
-            part.native_origin = NativeOrigin::Unverified;
+            // TSM timing data survives a draft-to-draft move. Only an actual
+            // native template can transfer that evidence to a TSC sheet.
+            if native || !class.is_some_and(|tag| part.retains_timing(tag)) {
+                part.native_origin = NativeOrigin::Unverified;
+                part.native_digital = None;
+            }
             part.native_linear_model = None;
             part.native_startup_field = None;
-            part.native_digital = None;
         }
         part.id = id;
         self.document.parts.push(part);
     }
 
     fn offset_selection(
-        &self,
         source: &mut Document,
         notes: Vec<Note>,
         offset: Point,
+        native: bool,
     ) -> Result<(), String> {
         let shift = |at: Point| at.moved(offset.x, offset.y);
         for part in &mut source.parts {
@@ -395,9 +408,6 @@ impl Sheet {
             shape.to = shift(shape.to);
         }
         source.notes = notes;
-        let native = std::iter::once(&self.document)
-            .chain(self.outer.iter().map(|frame| &frame.document))
-            .any(|document| document.native_source().is_some());
         if native {
             offset_native_records(source).map_err(|error| error.to_string())?;
         }

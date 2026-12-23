@@ -451,6 +451,7 @@ fn run(
     let mut gates = Vec::new();
     let mut registers = Vec::new();
     let mut sources = connections.ground_sources()?;
+    let grounds = sources.len();
     let mut probes = Vec::new();
     let mut inputs = BTreeMap::new();
     let mut shared = BTreeSet::new();
@@ -536,6 +537,11 @@ fn run(
     }
     if let Some(net) = changes.keys().find(|net| !inputs.contains_key(net)) {
         return Err(format!("N{net} is not a digital pulse input"));
+    }
+    // A probe wired directly to an active source needs no logic gate.
+    // Ground references alone do not form a timing experiment.
+    if gates.is_empty() && registers.is_empty() && (probes.is_empty() || sources.len() == grounds) {
+        return Err(super::Error::NothingDigital.to_string());
     }
     let (nets, next_ps) = run_network(&gates, &registers, sources, end_ps, after)?;
     let lanes = output_lanes(probes, &gates, &registers, &nets)?;
@@ -874,6 +880,85 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn alternate_indicators_probe_both_counter_clocks_in_sheet_order() {
+        use super::super::{High, Low};
+        use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let mut library = SymbolLibrary::at(Some(home.into()));
+        let path = Path::new(env!("TIARA_EXAMPLES")).join("CNT4ASY.TSC");
+        let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
+        // Keep only the two clock sources, their grounds and the two
+        // rotated indicators placed directly on those source terminals.
+        let mut sheet = Sheet::holding(doc.clone());
+        for part in doc.parts() {
+            if !matches!((part.at.x, part.at.y), (19 | 24, 51 | 56)) {
+                sheet.select(part.id, true);
+            }
+        }
+        for wire in doc.wires() {
+            sheet.select(wire.id, true);
+        }
+        sheet.delete_selection();
+        assert_eq!(sheet.document().parts().len(), 6);
+        let run = analyze(sheet.document(), &|_| None, 215e-6, true).unwrap();
+        let [second, first] = run.lanes.as_slice() else {
+            panic!("expected both clock indicators")
+        };
+        assert_eq!(
+            (second.name.as_str(), first.name.as_str()),
+            ("Clk2", "Clk1")
+        );
+        assert!(run.inputs.is_empty());
+        // The 200 kHz clock starts low at 10 us and stops at 100 us.
+        // The 300 kHz clock is low for the first 30% of each cycle.
+        let edge = |at_ps, level| Transition { at_ps, level };
+        let mut a = vec![edge(0, Low)];
+        for i in 0..18 {
+            a.extend([
+                edge(12_500_000 + i * 5_000_000, High),
+                edge(15_000_000 + i * 5_000_000, Low),
+            ]);
+        }
+        let mut b = vec![edge(0, Low)];
+        for i in 0..30 {
+            let period = |n: u64| (n * 10_000_000 + 1) / 3;
+            b.extend([
+                edge(111_000_000 + period(i), High),
+                edge(110_000_000 + period(i + 1), Low),
+            ]);
+        }
+        assert_eq!(run.nets[&first.net], a);
+        assert_eq!(run.nets[&second.net], b);
+        let changes = Waveforms::from([(first.net, vec![edge(0, High)])]);
+        assert!(step_sequence(sheet.document(), &|_| None, &changes, 0).is_err());
+        let page = step_sequence(sheet.document(), &|_| None, &Waveforms::new(), 0).unwrap();
+        assert_eq!(page.nets[&first.net], a);
+        assert_eq!(page.nets[&second.net], b);
+        // Keep each terminal on a wire even after its counterpart is
+        // removed, so the checks reach the driver and probe validation.
+        for x in [19, 24] {
+            for y in [51, 56] {
+                sheet.draw_wire(Point::new(x, y), Point::new(x + 1, y), WireKind::Wire);
+            }
+        }
+        for (remove, why) in [
+            (&["Clk1", "Clk2"][..], "no gates"),
+            (&["Clock 1", "Clock2"][..], "no gates"),
+            (&["Clock 1"][..], "undriven"),
+        ] {
+            let mut broken = Sheet::holding(sheet.document().clone());
+            for label in remove {
+                broken.select(broken.part_called(label).unwrap(), true);
+            }
+            broken.delete_selection();
+            let err = analyze(broken.document(), &|_| None, 215e-6, true).unwrap_err();
+            assert!(err.contains(why), "{err}");
         }
     }
 

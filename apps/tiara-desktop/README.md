@@ -158,6 +158,14 @@ Timing Analysis** to `1m` (1 ms). With **Ideal components** off, Sum rises
 at 200.033 µs and Carry rises at 400.015 µs. In **Digital Step-by-Step**,
 hold Input_A low. Carry stays low and Sum follows Input_B after 33 ns.
 
+A digital source connected directly to a logic indicator or an Output
+probe can run without a gate. The source still needs its reference pin
+where applicable. In **Digital Step-by-Step**, clock traces are read-only.
+
+TSM version 24 keeps the second logic indicator symbol (registry 1121)
+and its saved option bit. Both indicator styles observe pin 1. The option
+does not change the sampled logic level.
+
 TSM version 23 preserves coincident transitions in nonrepeating pulse
 sequences. In `ad7400.TSC` and `ad7401.TSC` the source starts high, goes
 low and returns high at 10 ns. Both rows remain editable and survive a

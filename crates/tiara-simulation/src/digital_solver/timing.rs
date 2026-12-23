@@ -150,7 +150,7 @@ impl<'a> Circuit<'a> {
         registers: &'a [Register],
         sources: &[Driver],
     ) -> Result<Self, String> {
-        if gates.is_empty() && registers.is_empty() {
+        if gates.is_empty() && registers.is_empty() && sources.is_empty() {
             return Err(Error::NothingDigital.to_string());
         }
         let (driven, mut pending) = Self::drivers(gates, registers, sources)?;

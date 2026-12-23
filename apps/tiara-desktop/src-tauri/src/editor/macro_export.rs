@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use tiara_circuit::macro_file::{self, Macro};
+use tiara_core::macro_file::{self, Macro};
 
 use super::{Editor, context::DocumentContext, has_extension};
 

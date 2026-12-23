@@ -142,12 +142,14 @@ pub const APPLICATION_NAME: &str = "TIARA";
 
 pub use tiara_text::{equation_file, equation_style, equation_text, symbol_font};
 
+pub use tiara_format_tsm as macro_file;
+
 pub use tiara_circuit::{
     component_catalogue, component_categories, component_registry, ddb_device, ddb_graphics,
     ddb_picture, device_catalogue, draft_symbols, expression, global_parameters, logic_gate,
-    ltspice_schematic, macro_file, macro_symbol, model_library, netlist, obss, page_setup,
-    schematic_document, schematic_drawing, schematic_file, schematic_workspace, spice_commands,
-    spice_netlist, stock_components, symbol_library, wire_routing,
+    ltspice_schematic, macro_symbol, model_library, netlist, obss, page_setup, schematic_document,
+    schematic_drawing, schematic_file, schematic_workspace, spice_commands, spice_netlist,
+    stock_components, symbol_library, wire_routing,
 };
 
 pub use tiara_simulation::{

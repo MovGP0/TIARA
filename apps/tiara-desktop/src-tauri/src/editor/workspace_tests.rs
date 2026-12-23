@@ -552,8 +552,7 @@ fn save_picker_writes_its_owner_after_switching_and_refuses_other_open_paths() -
     let saved = workspace.finish_save(&prepared, Some(&first_file.0))?;
     assert_eq!(saved.document_id, second.document_id);
     assert!(saved.modified);
-    let loaded =
-        tiara_circuit::macro_file::read(&first_file.0).map_err(|error| error.to_string())?;
+    let loaded = tiara_core::macro_file::read(&first_file.0).map_err(|error| error.to_string())?;
     assert_eq!(loaded.circuit.parts().len(), first.parts.len());
     workspace.active_mut().save(&second_file.0)?;
     let bytes = std::fs::read(&second_file.0).map_err(|error| error.to_string())?;
@@ -653,7 +652,7 @@ fn save_all_writes_each_owner_skips_clean_named_circuits_and_keeps_the_active_ta
         clean_bytes
     );
     assert_eq!(
-        tiara_circuit::macro_file::read(&first_file.0)
+        tiara_core::macro_file::read(&first_file.0)
             .map_err(|error| error.to_string())?
             .circuit
             .parts()[0]
@@ -661,7 +660,7 @@ fn save_all_writes_each_owner_skips_clean_named_circuits_and_keeps_the_active_ta
         "2k"
     );
     assert!(
-        tiara_circuit::macro_file::read(&third_file.0)
+        tiara_core::macro_file::read(&third_file.0)
             .map_err(|error| error.to_string())?
             .circuit
             .is_empty()

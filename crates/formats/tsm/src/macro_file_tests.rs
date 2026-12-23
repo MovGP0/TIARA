@@ -1,6 +1,6 @@
 use super::{EXTENSION, Error, Macro, read, with_extension, write};
-use crate::schematic_document::{Point, Sheet, WireKind};
 use std::path::{Path, PathBuf};
+use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
 
 fn a_path(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("tiara-macro-{}-{name}.tsm", std::process::id()))
@@ -40,14 +40,14 @@ fn what_was_written_is_what_comes_back() {
 fn title_blocks_require_version_nine_including_nested_sheets()
 -> Result<(), Box<dyn std::error::Error>> {
     let mut body = Sheet::default();
-    let data = crate::schematic_document::TitleData {
+    let data = tiara_circuit::schematic_document::TitleData {
         anchor: [3, -1],
         template: vec!["VER=1.2".into()],
         fields: vec![(0, "Test".into())],
         alignment: 0,
     };
     body.set_title_block(None, data).ok_or("missing block")?;
-    assert_eq!(super::document_version(body.document()), 9);
+    assert_eq!(super::mapper::document_version(body.document()), 9);
     let mut sheet = Sheet::default();
     let part = sheet.place("U", Point::new(0, 0));
     sheet.set_macro_body(part, body.document().clone());
@@ -76,14 +76,14 @@ fn title_blocks_require_version_nine_including_nested_sheets()
 fn formatted_notes_require_version_eight_including_inside_macro_bodies() {
     let mut body = Sheet::default();
     body.write_text(r"\f(n,d)".into(), Point::new(0, 0));
-    assert_eq!(super::document_version(body.document()), 1);
+    assert_eq!(super::mapper::document_version(body.document()), 1);
     body.write_equation_text(r"\f(n,d)".into(), Point::new(1, 2))
         .unwrap();
-    assert_eq!(super::document_version(body.document()), 8);
+    assert_eq!(super::mapper::document_version(body.document()), 8);
     let mut sheet = Sheet::default();
     let part = sheet.place("U", Point::new(3, 4));
     sheet.set_macro_body(part, body.document().clone());
-    assert_eq!(super::document_version(sheet.document()), 8);
+    assert_eq!(super::mapper::document_version(sheet.document()), 8);
 }
 
 #[test]
@@ -96,7 +96,7 @@ fn formatted_note_source_and_type_survive_an_actual_macro_file_round_trip() {
         circuit: sheet.document().clone(),
         ..Macro::default()
     };
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.temp/typed-note-macro");
+    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.temp/typed-note-macro");
     let path = directory.join(format!("equation-{}.tsm", std::process::id()));
     write(&path, &what).unwrap();
     let json: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
@@ -107,7 +107,7 @@ fn formatted_note_source_and_type_survive_an_actual_macro_file_round_trip() {
     assert!(loaded.circuit.same_contents(&what.circuit));
     assert_eq!(
         loaded.circuit.notes()[0].text_format,
-        crate::equation_text::TextFormat::Tina
+        tiara_text::equation_text::TextFormat::Tina
     );
 }
 
@@ -129,7 +129,8 @@ fn owned_macro_hierarchy_survives_export_and_reload() {
         circuit: sheet.document().clone(),
         ..Macro::default()
     };
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.temp/macro-hierarchy-export");
+    let folder =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.temp/macro-hierarchy-export");
     let path = folder.join(format!("pair-{}.tsm", std::process::id()));
     write(&path, &what).unwrap();
     let loaded = read(&path).unwrap();
@@ -147,7 +148,7 @@ fn owned_macro_hierarchy_survives_export_and_reload() {
 
 #[test]
 fn macro_scope_returned_document_saves_component_pins_values_and_boundary_wires() {
-    use crate::schematic_document::Pin;
+    use tiara_circuit::schematic_document::Pin;
     let mut sheet = Sheet::default();
     let selected = sheet.place_pinned(
         "R",
@@ -172,7 +173,7 @@ fn macro_scope_returned_document_saves_component_pins_values_and_boundary_wires(
         circuit: sheet.document().clone(),
         ..Macro::default()
     };
-    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.temp");
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.temp");
     std::fs::create_dir_all(&folder).unwrap();
     let path = folder.join(format!("macro-scope-round-trip-{}.tsm", std::process::id()));
     write(&path, &written).unwrap();
@@ -252,20 +253,24 @@ fn a_macro_of_nothing_still_writes_and_reads() {
 
 #[test]
 fn native_classes_survive_scoped_and_nested_macro_export_without_source_bytes() {
-    use crate::schematic_document::Pin;
+    use tiara_circuit::schematic_document::Pin;
     let mut child = Sheet::default();
     let inner = child.place_pinned("R", Point::new(2, 3), vec![Pin::new("1", Point::new(0, 0))]);
-    child.load_native_identity(inner, 0x7fff, vec![Pin::new("1", Point::new(0, 0))], true);
+    let mut json = serde_json::to_value(child.project_document()).unwrap();
+    json["native_classes"] = serde_json::json!([[inner, 0x7fff]]);
+    let child = Sheet::holding(serde_json::from_value(json).unwrap());
     let mut sheet = Sheet::default();
     let outer = sheet.place_pinned(
         "Renamed",
         Point::new(8, 9),
         vec![Pin::new("1", Point::new(0, 0))],
     );
-    sheet.load_native_identity(outer, 0x20a, vec![Pin::new("1", Point::new(0, 0))], true);
+    let mut json = serde_json::to_value(sheet.project_document()).unwrap();
+    json["native_classes"] = serde_json::json!([[outer, 0x20a]]);
+    let mut sheet = Sheet::holding(serde_json::from_value(json).unwrap());
     assert!(sheet.set_macro_body(outer, child.project_document()));
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!(
-        "../../.temp/native-class-export-{}.tsm",
+        "../../../.temp/native-class-export-{}.tsm",
         std::process::id()
     ));
     let what = Macro {
@@ -291,4 +296,25 @@ fn native_classes_survive_scoped_and_nested_macro_export_without_source_bytes() 
     );
     assert!(!text.contains("native_source") && !text.contains("native_ids"));
     assert!(loaded.circuit.same_contents(&what.circuit));
+}
+
+#[test]
+fn ports_map_a_minimal_legacy_draft_and_reject_lossy_envelopes() -> Result<(), Error> {
+    use crate::{Export, Import, Tsm};
+    let model = Tsm.import(br#"{"format":"TIARA macro","version":1,"name":"A","circuit":{}}"#)?;
+    assert_eq!(model.name, "A");
+    assert_eq!(model.label, "");
+    let mut encoded = Vec::new();
+    Tsm.export(&model, &mut encoded)?;
+    assert_eq!(Tsm.import(&encoded)?, model);
+    for input in [
+        r#"{"format":"TIARA macro","version":1,"circuit":{},"unknown":1}"#,
+        r#"{"format":"TIARA macro","version":1,"circuit":{"parts":[],"parts":[]}}"#,
+        r#"{"format":"TIARA macro","version":1}"#,
+        r#"{"format":"TIARA macro","version":0,"circuit":{}}"#,
+        r#"{"format":"Other","version":1,"circuit":{}}"#,
+    ] {
+        assert_eq!(Tsm.import(input.as_bytes()), Err(Error::NotAMacro));
+    }
+    Ok(())
 }

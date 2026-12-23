@@ -65,7 +65,7 @@ fn close_after_save_keeps_the_file_and_resets_the_last_tab() -> Result<(), Strin
     assert!(after.parts.is_empty());
     assert!(!after.modified && !after.can_undo && !after.can_redo);
     assert_eq!(
-        tiara_circuit::macro_file::read(&file.0)
+        tiara_core::macro_file::read(&file.0)
             .map_err(|error| error.to_string())?
             .circuit
             .parts()[0]
@@ -133,7 +133,7 @@ fn close_all_cancel_keeps_all_tabs_after_an_earlier_save() -> Result<(), String>
     assert!(!cancelled.documents[0].modified);
     assert!(cancelled.documents[1].modified);
     assert_eq!(
-        tiara_circuit::macro_file::read(&file.0)
+        tiara_core::macro_file::read(&file.0)
             .map_err(|error| error.to_string())?
             .circuit
             .parts()[0]

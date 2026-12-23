@@ -6,11 +6,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use tiara_circuit::{
-    macro_file::{self, Macro},
     macro_interface::{Interface, PinBinding, Source},
     schematic_document::{Document, Point},
     symbol_library::DEFAULT_LIBRARY,
 };
+use tiara_core::macro_file::{self, Macro};
 use tiara_core::macro_wizard::{MacroSource, source_page_complete};
 use tiara_format_ports::ImportMapper;
 use tiara_format_spice_library::{self as library, mapper::Signatures};

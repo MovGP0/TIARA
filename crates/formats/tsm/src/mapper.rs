@@ -1,0 +1,111 @@
+//! Map the TIARA JSON envelope and select the lowest lossless reader version.
+use crate::{Error, Macro, codec::Record};
+use tiara_circuit::schematic_document::Document;
+use tiara_format_ports::{ExportMapper, ImportMapper};
+
+const MAGIC: &str = "TIARA macro";
+const VERSION: u32 = 10;
+
+pub struct Mapper;
+
+impl ImportMapper<Record, Macro> for Mapper {
+    type Error = Error;
+
+    fn to_model(&self, record: &Record) -> Result<Macro, Error> {
+        if record.format != MAGIC || record.version == 0 {
+            return Err(Error::NotAMacro);
+        }
+        if record.version > VERSION {
+            return Err(Error::FromALaterVersion(record.version));
+        }
+        let raw = record.circuit.as_ref().ok_or(Error::NotAMacro)?;
+        let circuit: Document = serde_json::from_str(raw.get()).map_err(|_| Error::NotAMacro)?;
+        circuit
+            .validate_macro_interfaces()
+            .map_err(|_| Error::NotAMacro)?;
+        if record.version < 10 && document_version(&circuit) >= 10 {
+            return Err(Error::NotAMacro);
+        }
+        Ok(Macro {
+            name: record.name.clone(),
+            label: record.label.clone(),
+            parameters: record.parameters.clone(),
+            circuit,
+        })
+    }
+}
+
+impl ExportMapper<Macro, Record> for Mapper {
+    type Error = Error;
+
+    fn to_record(&self, model: &Macro) -> Result<Record, Error> {
+        model
+            .circuit
+            .validate_macro_interfaces()
+            .map_err(|why| Error::Io(why.into()))?;
+        Ok(Record {
+            format: MAGIC.into(),
+            version: document_version(&model.circuit),
+            name: model.name.clone(),
+            label: model.label.clone(),
+            parameters: model.parameters.clone(),
+            circuit: Some(
+                serde_json::value::to_raw_value(&model.circuit)
+                    .map_err(|err| Error::Io(err.to_string()))?,
+            ),
+        })
+    }
+}
+
+pub(super) fn document_version(document: &Document) -> u32 {
+    let minimum = if document.macro_interface().is_some() {
+        10
+    } else if !document.title_blocks().is_empty() {
+        9
+    } else if document
+        .notes()
+        .iter()
+        .any(|note| !note.text_format.is_plain())
+    {
+        8
+    } else if document.has_spice_command_data() {
+        7
+    } else if document
+        .notes()
+        .iter()
+        .any(tiara_circuit::schematic_document::Note::is_parameter_text)
+    {
+        6
+    } else if !document.global_parameters().is_empty() {
+        5
+    } else {
+        1
+    };
+    document
+        .parts()
+        .iter()
+        .map(|part| {
+            let own = if document.native_component_class(part.id).is_some() {
+                4
+            } else if part.registry.is_some()
+                || part.catalogue.as_ref().is_some_and(|identity| {
+                    matches!(
+                        identity.symbol,
+                        tiara_circuit::device_catalogue::Symbol::Automatic(_)
+                            | tiara_circuit::device_catalogue::Symbol::Macro(_)
+                            | tiara_circuit::device_catalogue::Symbol::Component(_)
+                    )
+                })
+            {
+                3
+            } else if part.catalogue.is_some() {
+                2
+            } else {
+                1
+            };
+            own.max(document.macro_body(part.id).map_or(1, document_version))
+        })
+        .max()
+        .unwrap_or(minimum)
+        .max(minimum)
+}

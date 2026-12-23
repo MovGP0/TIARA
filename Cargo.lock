@@ -6534,6 +6534,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tiara-circuit",
+ "tiara-format-tsm",
  "tiara-formats",
  "tiara-runtime",
  "tiara-simulation",
@@ -7039,7 +7040,11 @@ dependencies = [
 name = "tiara-format-tsm"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
+ "tiara-circuit",
  "tiara-format-ports",
+ "tiara-text",
 ]
 
 [[package]]

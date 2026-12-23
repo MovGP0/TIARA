@@ -16,6 +16,7 @@ tiara-formats = { workspace = true, features = ["legacy-hex"] }
 tiara-runtime.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+tiara-format-tsm.workspace = true
 xmltree.workspace = true
 
 [target.'cfg(windows)'.dependencies]

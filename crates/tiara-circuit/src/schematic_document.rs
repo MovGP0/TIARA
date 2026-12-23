@@ -1141,7 +1141,10 @@ impl Document {
         Ok(self)
     }
 
-    pub(crate) fn validate_macro_interfaces(&self) -> Result<(), &'static str> {
+    /// Check all saved interfaces and their owning symbols recursively.
+    /// # Errors
+    /// Reports invalid terminal assignments or a symbol with mismatched pins.
+    pub fn validate_macro_interfaces(&self) -> Result<(), &'static str> {
         if let Some(interface) = self.macro_interface() {
             interface.validate(self)?;
         }

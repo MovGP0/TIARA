@@ -4,7 +4,7 @@ use crate::editor::{
     ModelPreview, Snapshot,
     macro_wizard::{Draft, Loaded, Shape, Spec},
 };
-use tiara_circuit::{macro_file, schematic_document::Point};
+use tiara_core::{macro_file, schematic_document::Point};
 
 #[tauri::command]
 pub async fn browse_macro_source(

@@ -62,6 +62,7 @@ tiara-format-gif = { path = "crates/formats/gif" }
 tiara-format-jpeg = { path = "crates/formats/jpeg" }
 tiara-format-png = { path = "crates/formats/png" }
 tiara-format-spice-library = { path = "crates/formats/spice-library" }
+tiara-format-tsm = { path = "crates/formats/tsm" }
 tiara-format-tbt = { path = "crates/formats/tbt" }
 tiara-format-wmf = { path = "crates/formats/wmf" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }

@@ -12,4 +12,10 @@ publish = false
 workspace = true
 
 [dependencies]
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+tiara-circuit.workspace = true
 tiara-format-ports.workspace = true
+
+[dev-dependencies]
+tiara-text.workspace = true

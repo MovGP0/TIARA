@@ -549,7 +549,7 @@ impl Workspace {
         destination: Option<&Path>,
     ) -> Result<Option<PathBuf>, String> {
         if let Some(destination) = destination {
-            let path = tiara_circuit::macro_file::with_extension(destination);
+            let path = tiara_core::macro_file::with_extension(destination);
             self.protect_output_path(&path)?;
         }
         self.open[self.active]

@@ -1,0 +1,163 @@
+<!-- Synthetic schema 67 RC circuit with an opaque device and one open terminal. -->
+<MSMElectronicsWorkbench Schema="67">
+  <Project>
+    <Elements>
+      <Item Class="CiCircuit" CiID="1">
+        <CiCircuit LocalName="RC stage">
+          <Components>
+            <Item CiID="8"/>
+            <Item CiID="3"/>
+            <Item CiID="7"/>
+            <Item CiID="9"/>
+          </Components>
+          <Nodes>
+            <Item CiID="19"/>
+            <Item CiID="21"/>
+            <Item CiID="23"/>
+            <Item CiID="29"/>
+          </Nodes>
+        </CiCircuit>
+      </Item>
+      <Item Class="CiComponent" CiID="3">
+        <CiComponent Circuit="1" LocalName="&amp;ASCR1">
+          <Ports>
+            <Item CiID="43"/>
+            <Item CiID="41"/>
+          </Ports>
+          <Attributes>
+            <Item>
+              <CiaSpiceTmpltExprt String="r%p %t1 %t2 #1"/>
+            </Item>
+            <Item>
+              <CiaParamList>
+                <parameters>
+                  <Item Value=""/>
+                  <Item Value="2.2k"/>
+                </parameters>
+              </CiaParamList>
+            </Item>
+          </Attributes>
+        </CiComponent>
+      </Item>
+      <Item Class="CiPort" CiID="41">
+        <CiPort Component="3" LocalName="1"/>
+      </Item>
+      <Item Class="CiPort" CiID="43">
+        <CiPort Component="3" LocalName="2"/>
+      </Item>
+      <Item Class="CiComponent" CiID="7">
+        <CiComponent Circuit="1" LocalName="&amp;ASCC1">
+          <Ports>
+            <Item CiID="37"/>
+            <Item CiID="31"/>
+          </Ports>
+          <Attributes>
+            <Item>
+              <CiaSpiceTmpltExprt String="c%p %t1 %t2 #1"/>
+            </Item>
+            <Item>
+              <CiaParamList>
+                <parameters>
+                  <Item Value=""/>
+                  <Item Value="3n"/>
+                </parameters>
+              </CiaParamList>
+            </Item>
+          </Attributes>
+        </CiComponent>
+      </Item>
+      <Item Class="CiPort" CiID="31">
+        <CiPort Component="7" LocalName="1"/>
+      </Item>
+      <Item Class="CiPort" CiID="37">
+        <CiPort Component="7" LocalName="2"/>
+      </Item>
+      <Item Class="CiComponent" CiID="8">
+        <CiComponent Circuit="1" LocalName="&amp;ASCV1">
+          <Ports>
+            <Item CiID="53"/>
+            <Item CiID="51"/>
+          </Ports>
+          <Attributes>
+            <Item>
+              <CiaSpiceTmpltExprt String="v%p %t1 %t2 dc #3"/>
+            </Item>
+            <Item>
+              <CiaParamList>
+                <parameters>
+                  <Item Value=""/>
+                  <Item Value=""/>
+                  <Item Value=""/>
+                  <Item Value="7"/>
+                </parameters>
+              </CiaParamList>
+            </Item>
+          </Attributes>
+        </CiComponent>
+      </Item>
+      <Item Class="CiPort" CiID="51">
+        <CiPort Component="8" LocalName="1"/>
+      </Item>
+      <Item Class="CiPort" CiID="53">
+        <CiPort Component="8" LocalName="2"/>
+      </Item>
+      <Item Class="CiComponent" CiID="9">
+        <CiComponent Circuit="1" LocalName="&amp;ASCX1">
+          <Ports>
+            <Item CiID="83"/>
+            <Item CiID="81"/>
+          </Ports>
+          <Attributes>
+            <Item>
+              <CiaSpiceTmpltExprt String="opaque model"/>
+            </Item>
+            <Item>
+              <CiaParamList>
+                <parameters>
+                  <Item Value=""/>
+                </parameters>
+              </CiaParamList>
+            </Item>
+          </Attributes>
+        </CiComponent>
+      </Item>
+      <Item Class="CiPort" CiID="81">
+        <CiPort Component="9" LocalName="1"/>
+      </Item>
+      <Item Class="CiPort" CiID="83">
+        <CiPort Component="9" LocalName="2"/>
+      </Item>
+      <Item Class="CiNode" CiID="19">
+        <CiNode Circuit="1" LocalName="IN">
+          <Ports>
+            <Item CiID="51"/>
+            <Item CiID="41"/>
+          </Ports>
+        </CiNode>
+      </Item>
+      <Item Class="CiNode" CiID="21">
+        <CiNode Circuit="1" LocalName="OUT">
+          <Ports>
+            <Item CiID="43"/>
+            <Item CiID="31"/>
+            <Item CiID="81"/>
+          </Ports>
+        </CiNode>
+      </Item>
+      <Item Class="CiNode" CiID="23">
+        <CiNode Circuit="1" LocalName="0">
+          <Ports>
+            <Item CiID="37"/>
+            <Item CiID="53"/>
+          </Ports>
+        </CiNode>
+      </Item>
+      <Item Class="CiNode" CiID="29">
+        <CiNode Circuit="1" LocalName="0">
+          <Ports/>
+        </CiNode>
+      </Item>
+    </Elements>
+    <Unknown>retained drawing metadata</Unknown>
+  </Project>
+</MSMElectronicsWorkbench>

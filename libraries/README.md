@@ -138,4 +138,19 @@ The hidden cathode label for pin 6 changed from `KR` to `KG` on [CLS6B-FKW](http
 
 The [emitter regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/emitters.rs) checks optical direction, channel assignments and pad identity. The [wiring test helper](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/wiring.rs) probes 900 wire endpoints across 123 units in two styles after TSM reload. KiCad 10.0.9 reproduced all 123 original standard drawings and all 246 drawings after a native library save, excluding generated SVG titles.
 
+### CERN LEDs and light bars
+
+On 2026-12-23 TIARA added **IEC 60617** drawings to 86 entries in [LEDs & Displays](cern/SchLib/LEDs%20%26%20Displays.kicad_sym). Their 174 units include individual emitters, thermal pads, light bars, arrays and multicolour packages. The alternative uses [S01919](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1603) for light emission. **Standard** remains the default. Tests wire each of the 413 terminals in both styles and verify the resulting nets after saving and reopening the circuit.
+
+The original drawings and pin numbers are unchanged. Both styles use corrected hidden names for these packages.
+
+| Package | Pad assignments |
+| --- | --- |
+| [Kingbright L-154A4SUREQBFZGC](https://www.kingbright.com/attachments/file/psearch/000/00/00/L-154A4SUREQBFZGC%28Ver.10A%29.pdf#page=1) | Common cathode 2. Red, blue and green anodes on 1, 3 and 4. |
+| [Cree CLV1L-FKB](https://downloads.cree-led.com/files/ds/h/HB-CLV1L-FKB.pdf#page=7) and [Dialight 591-3501-833F](https://s3.us-west-2.amazonaws.com/catsy.557/C17620D.pdf) | Cree uses common anode 1 and red cathode 2. Dialight uses common anode 2 and red cathode 1. Both use green cathode 3 and blue cathode 4. |
+| [Würth 150080M153000](https://www.we-online.com/components/products/datasheet/150080M153000.pdf#page=1) | Common anode 4. Red, green and blue cathodes on 1, 2 and 3. The description now matches these numbers. Only the alternative shows the two protection diodes. |
+| [Kingbright blue/red](https://www.kingbrightusa.com/images/catalog/SPEC/APHBM2012LVBDSEKJ3C.pdf) and [blue/yellow](https://www.kingbrightusa.com/images/catalog/SPEC/APHBM2012LVBDSYKJ3C.pdf) | Blue anode 2 and cathode 1. Red or yellow anode 3 and cathode 4. |
+| [Kingbright green/yellow](https://www.kingbright.com/attachments/file/psearch/000/00/00/KPHBM-2012CGKSYKC%28Ver.12B%29.pdf) and [green/red](https://www.kingbrightusa.com/images/catalog/SPEC/APHB1608LCGKSURKC.pdf) | Green anode 1 and cathode 2. Yellow anode 4 and cathode 3. Red anode 3 and cathode 4. |
+| [Avago HLMP-2300, HLMP-2400 and HLMP-2500](https://docs.broadcom.com/doc/AV02-4479EN#page=3) | Cathodes 1 and 3 pair with anodes 2 and 4. The hidden name on pad 3 is now `2C`. |
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

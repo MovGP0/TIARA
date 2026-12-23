@@ -162,6 +162,18 @@ impl SymbolLibrary {
             }
             return self.read.get(&key)?.get("").cloned();
         }
+        if let Symbol::Library {
+            drawing: Some(_), ..
+        } = symbol
+        {
+            let key = format!("library:{}", serde_json::to_string(symbol).ok()?);
+            if !self.read.contains_key(&key) {
+                let drawing = crate::library_symbol::drawing(symbol)?;
+                self.read
+                    .insert(key.clone(), BTreeMap::from([(String::new(), drawing)]));
+            }
+            return self.read.get(&key)?.get("").cloned();
+        }
         if let Symbol::Automatic(pins) | Symbol::Library { numbers: pins, .. } = symbol {
             let key = format!("automatic:{}", serde_json::to_string(pins).ok()?);
             if !self.read.contains_key(&key) {
@@ -219,6 +231,15 @@ impl SymbolLibrary {
             return self
                 .read
                 .get(&format!("block:{}", serde_json::to_string(block).ok()?))?
+                .get("");
+        }
+        if let Symbol::Library {
+            drawing: Some(_), ..
+        } = symbol
+        {
+            return self
+                .read
+                .get(&format!("library:{}", serde_json::to_string(symbol).ok()?))?
                 .get("");
         }
         if let Symbol::Automatic(pins) | Symbol::Library { numbers: pins, .. } = symbol {

@@ -3,7 +3,7 @@ export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "GND" | "Voltmeter" | "Am
 export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
-export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `library:${number}:${number}` | `model:${number}` | `component:${string}`;
+export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `library:${number}:${number}:${number}` | `model:${number}` | `component:${string}`;
 export interface SheetShape { id: number; kind: ShapeKind; from: Point; to: Point }
 export interface SheetNote
 {
@@ -44,7 +44,9 @@ export interface CatalogueIdentity
   maker: string;
   category: string;
   kind: "Subcircuit" | "Model" | "VhdlMacro" | "NativeMacro";
-  symbol: { Stored: { library: string; device: string } } | { Default: string } | { Component: number } | { Drawn: string } | { Macro: string } | { Automatic: string[] } | "Unresolved";
+  symbol: { Stored: { library: string; device: string } } | { Default: string } | { Component: number } | { Drawn: string } | { Macro: string } | { Automatic: string[] }
+    | { Library: { unit: number; drawing?: import("./parts/types").Drawing; fields: [string, string][]; numbers: string[]; pin_names: string[];
+        exclude_from_sim: boolean; include_in_bom: boolean; on_board: boolean } } | "Unresolved";
   model_pins: string[];
 }
 export interface ModelPreview { part: Part; symbol: PartSymbol }
@@ -75,6 +77,7 @@ export interface Wire { id: number; from: Point; to: Point; kind: string }
 // Picture runs keep their source pixel coordinates.
 export interface Bounds { left: number; top: number; right: number; bottom: number }
 export type NativePrimitive =
+  | { type: "library"; drawing: import("./parts/types").Drawing }
   | { type: "line"; from: Point; to: Point }
   | { type: "shape"; mode: "rectangle" | "ellipse" | "quarterArc"; from: Point; to: Point;
       stroke: [number, number, number]; fill: [number, number, number] | null; width: number }
@@ -170,7 +173,7 @@ export interface PicturePropertyInfo
 export type Edit =
   | { type: "place"; kind: Kind; at: Point }
   | { type: "placeMacro"; at: Point }
-  | { type: "placeLibraryPart"; id: number; unit: number; at: Point }
+  | { type: "placeLibraryPart"; id: number; unit: number; style: number; at: Point }
   | { type: "placeModel"; id: number; at: Point }
   | { type: "placeComponent"; id: string; at: Point }
   | { type: "placePicture"; owner: string; id: number; at: Point }

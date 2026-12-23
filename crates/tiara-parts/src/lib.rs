@@ -43,6 +43,8 @@ pub struct Component {
     pub fields: Vec<Field>,
     pub pins: Vec<Terminal>,
     pub artwork: drawing::Artwork,
+    /// Names indexed by the one-based body style number minus one.
+    pub body_styles: Vec<String>,
     pub simulation: Option<Simulation>,
     pub include_in_bom: bool,
     pub on_board: bool,

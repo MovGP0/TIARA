@@ -366,8 +366,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     if (tool !== "select") { event.preventDefault(); }
     if (tool.startsWith("library:"))
     {
-      const [, id, unit] = tool.split(":");
-      onEdit({ type: "placeLibraryPart", id: Number(id), unit: Number(unit), at }); return;
+      const [, id, unit, style] = tool.split(":");
+      onEdit({ type: "placeLibraryPart", id: Number(id), unit: Number(unit), style: Number(style), at }); return;
     }
     if (tool.startsWith("model:")) { onEdit({ type: "placeModel", id: Number(tool.slice(6)), at }); return; }
     if (tool.startsWith("component:")) { onEdit({ type: "placeComponent", id: tool.slice(10), at }); return; }

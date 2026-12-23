@@ -42,7 +42,7 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign 
   const footprint = asset.kind === "footprint" ? asset.data : null;
   const source = asset.kind === "source" ? asset.data[0] : null;
   const members = symbol ? [...symbol.pins, ...symbol.artwork.graphics] : [];
-  const alternate = members.some(m => m.style === 2);
+  const styles = symbol?.body_styles ?? [];
   const units = [...new Set(members.map((p) => p.unit).filter(Boolean))].sort((a,b) => a-b);
   const fields = symbol?.fields ?? footprint?.fields ?? [];
   const pins = symbol && symbol.pins.filter(p => visible(p,unit,style));
@@ -52,9 +52,9 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign 
       <Values entries={[["Format", source.plugin], ["Description", source.description], ["Options", source.options], ["Visibility", source.hidden ? "Hidden" : "Listed"]]} />
       <button type="button" className="primary" onClick={load} disabled={!source.enabled || source.plugin !== "KiCad"}>{source.enabled ? "Load library" : "Disabled library"}</button>
     </>}
-    {units.length > 1 && <label>Unit <select value={unit} onChange={(e) => setUnit(Number(e.target.value))}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
-    {alternate && <label>Body style <select value={style} onChange={(e) => setStyle(Number(e.target.value))}>
-      <option value="1">Standard</option><option value="2">Alternate</option>
+    {units.length > 1 && <label>Unit <select value={unit} onChange={(e) => { setStyle(1); setUnit(Number(e.target.value)); }}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
+    {styles.length > 1 && <label>Body style <select value={style} onChange={(e) => setStyle(Number(e.target.value))}>
+      {styles.map((name,i) => <option key={i} value={i+1}>{name}</option>)}
     </select></label>}
     {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} /> : <Layout detail={detail} />}
     {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}
@@ -77,7 +77,7 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign 
 }
 
 export function PartsLibrary({ draft, onClose, onPlace }: {
-  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, name: string) => void;
+  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, style: number, name: string) => void;
 })
 {
   const [style, setStyle] = useState(1);
@@ -155,10 +155,11 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
 
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
   const pins = symbol ? symbol.pins.filter(p => visible(p,unit,style)) : [];
-  const supported = style === 1 && pins.length > 0 && pins.length <= 512 && !pins.some(p => p.hidden || !p.number.trim()) &&
-    new Set(pins.map(p => p.number)).size === pins.length;
+  const supported = pins.length > 0 && pins.length <= 512 && !pins.some(p => p.hidden || !p.number.trim()) &&
+    new Set(pins.map(p => p.number)).size === pins.length &&
+    new Set(pins.map(p => p.position_nm.join(","))).size === pins.length;
   return <Dialog title="Parts library" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
-    onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, symbol.name); } }}
+    onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name); } }}
     cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
     <div className="parts-actions">
       <input type="search" aria-label="Search parts" placeholder="Search by name, library or property" maxLength={200} value={query} onChange={e => { setQuery(e.target.value); changePage(0); }} />
@@ -166,8 +167,8 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
       <button type="button" onClick={() => void add(true)}>Open library folder…</button>
     </div>
     {symbol && <p className="parts-hint">{!draft ? "Open a TIARA draft to place parts."
-      : supported ? "Placement uses a numbered block. SPICE assignments are saved for inspection."
-      : "Placement needs 1–512 visible, uniquely numbered pins in the standard representation."}</p>}
+      : supported ? "Placement keeps this body and its pin positions. SPICE assignments are saved for inspection."
+      : "Placement needs 1–512 visible pins with distinct numbers and positions."}</p>}
     <div className="parts-grid">
       <div className="parts-index">
         <nav aria-label="Library results">{page.rows.map(row => <button type="button" key={row.id} aria-pressed={selected?.id === row.id} onClick={() => void open(row.id)}>

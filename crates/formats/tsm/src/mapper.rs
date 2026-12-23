@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 26;
+const VERSION: u32 = 27;
 
 mod digital;
 
@@ -37,7 +37,9 @@ impl ImportMapper<Record, Macro> for Mapper {
             .validate_macro_interfaces()
             .map_err(|_| Error::NotAMacro)?;
         let required = document_version(&circuit);
-        if (required >= 10 && record.version < required) || (record.version == 26 && required != 26)
+        if !tiara_circuit::library_symbol::valid(&circuit)
+            || (required >= 10 && record.version < required)
+            || (record.version >= 26 && required != record.version)
         {
             return Err(Error::NotAMacro);
         }
@@ -58,6 +60,11 @@ impl ExportMapper<Macro, Record> for Mapper {
             .circuit
             .validate_macro_interfaces()
             .map_err(|why| Error::Io(why.into()))?;
+        if !tiara_circuit::library_symbol::valid(&model.circuit) {
+            return Err(Error::Io(
+                "Saved library symbol does not match its terminals".into(),
+            ));
+        }
         let digital_models = digital::capture(&model.circuit)?;
         Ok(Record {
             format: MAGIC.into(),
@@ -118,35 +125,33 @@ pub(super) fn document_version(document: &Document) -> u32 {
         .parts()
         .iter()
         .map(|part| {
-            let own = if part.catalogue.as_ref().is_some_and(|id| {
-                matches!(
-                    id.symbol,
-                    tiara_circuit::device_catalogue::Symbol::Library { .. }
-                )
-            }) {
-                26
-            } else if part.native_package_selection().is_some() {
-                14
-            } else if part.native_tolerance_percent().is_some() {
-                13
-            } else if document.native_component_class(part.id).is_some() {
-                4
-            } else if part.registry.is_some()
-                || part.catalogue.as_ref().is_some_and(|identity| {
-                    matches!(
-                        identity.symbol,
-                        tiara_circuit::device_catalogue::Symbol::Automatic(_)
-                            | tiara_circuit::device_catalogue::Symbol::Macro(_)
-                            | tiara_circuit::device_catalogue::Symbol::Component(_)
-                    )
-                })
-            {
-                3
-            } else if part.catalogue.is_some() {
-                2
-            } else {
-                1
-            };
+            let own =
+                if let Some(tiara_circuit::device_catalogue::Symbol::Library { drawing, .. }) =
+                    part.catalogue.as_ref().map(|id| &id.symbol)
+                {
+                    if drawing.is_some() { 27 } else { 26 }
+                } else if part.native_package_selection().is_some() {
+                    14
+                } else if part.native_tolerance_percent().is_some() {
+                    13
+                } else if document.native_component_class(part.id).is_some() {
+                    4
+                } else if part.registry.is_some()
+                    || part.catalogue.as_ref().is_some_and(|identity| {
+                        matches!(
+                            identity.symbol,
+                            tiara_circuit::device_catalogue::Symbol::Automatic(_)
+                                | tiara_circuit::device_catalogue::Symbol::Macro(_)
+                                | tiara_circuit::device_catalogue::Symbol::Component(_)
+                        )
+                    })
+                {
+                    3
+                } else if part.catalogue.is_some() {
+                    2
+                } else {
+                    1
+                };
             own.max(document.macro_body(part.id).map_or(1, document_version))
         })
         .max()

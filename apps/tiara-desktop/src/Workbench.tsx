@@ -2345,7 +2345,7 @@ export function Workbench()
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
     {partsOpen && <PartsLibrary draft={document.format === "tsm"} onClose={() => setPartsOpen(false)}
-      onPlace={(id, unit, name) => { setModelName(name); choose(`library:${id}:${unit}`); setPartsOpen(false); }} />}
+      onPlace={(id, unit, style, name) => { setModelName(name); choose(`library:${id}:${unit}:${style}`); setPartsOpen(false); }} />}
     {gerberPreview && <GerberViewer key={gerberPreview.session} {...gerberPreview} onClose={() =>
     {
       void bridge.closeGerberLayers(gerberPreview.session).catch((reason) => setError(String(reason)));

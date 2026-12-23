@@ -290,43 +290,67 @@ pub async fn add_part_library(
 #[cfg(test)]
 mod tests;
 
-fn placement(item: &Item, unit: u16) -> Result<tiara_circuit::device_catalogue::Entry, String> {
+fn placement(
+    item: &Item,
+    unit: u16,
+    style: u16,
+) -> Result<tiara_circuit::device_catalogue::Entry, String> {
     use tiara_circuit::device_catalogue::{Entry, Kind as DeviceKind, Symbol};
+    use tiara_parts::drawing::{Drawing, grid_nm};
     let Asset::Symbol(component) = &item.asset else {
         return Err("Select a schematic symbol.".into());
     };
-    let standard = component.pins.iter().filter(|pin| pin.style <= 1);
-    let mut units = standard
-        .clone()
-        .filter(|p| p.unit != 0)
-        .map(|p| p.unit)
-        .collect::<BTreeSet<_>>();
-    if units.is_empty() {
-        units.insert(1);
+    let selected = |u, s| (u == 0 || u == unit) && (s == 0 || s == style);
+    let members = component
+        .pins
+        .iter()
+        .map(|p| (p.unit, p.style))
+        .chain(component.artwork.graphics.iter().map(|g| (g.unit, g.style)));
+    let style_name = component
+        .body_styles
+        .get(usize::from(style).wrapping_sub(1))
+        .ok_or("Unknown symbol body style.")?
+        .clone();
+    if unit == 0
+        || (!members.clone().any(|(u, s)| selected(u, s) && u == unit)
+            && (unit != 1 || members.clone().any(|(u, _)| u != 0)))
+    {
+        return Err("Select an available symbol unit and body style.".into());
     }
-    if !units.contains(&unit) {
-        return Err("Select a standard symbol unit.".into());
-    }
-    let mut pins = Vec::new();
-    let mut pin_names = Vec::new();
+    let terminals: Vec<_> = component
+        .pins
+        .iter()
+        .filter(|pin| selected(pin.unit, pin.style))
+        .cloned()
+        .collect();
     let mut seen = BTreeSet::new();
-    for pin in standard.filter(|p| p.unit == 0 || p.unit == unit) {
-        if pin.hidden || pin.number.trim().is_empty() || !seen.insert(pin.number.as_str()) {
-            return Err(
-                "Hidden, unnamed or stacked terminals require a custom symbol layout.".into(),
-            );
-        }
-        pins.push(pin.number.clone());
-        pin_names.push(pin.name.clone());
+    if terminals
+        .iter()
+        .any(|pin| pin.hidden || pin.number.trim().is_empty() || !seen.insert(&pin.number))
+    {
+        return Err(
+            "Hidden, unnamed or duplicate terminals require a custom symbol layout.".into(),
+        );
     }
-    if pins.is_empty() || pins.len() > 512 {
-        return Err("Choose a symbol with 1 to 512 terminals.".into());
-    }
+    let grid_nm = grid_nm(&terminals)
+        .ok_or("Placement needs 1–512 distinct terminals on an exact supported grid.")?;
+    let pins: Vec<_> = terminals.iter().map(|p| p.number.clone()).collect();
+    let pin_names = terminals.iter().map(|p| p.name.clone()).collect();
+    let mut artwork = component.artwork.clone();
+    artwork.graphics.retain(|g| selected(g.unit, g.style));
+    let drawing = Some(Box::new(Drawing {
+        style,
+        style_name,
+        grid_nm,
+        pins: terminals,
+        artwork,
+    }));
     Ok(Entry {
         name: component.name.clone(),
         kind: DeviceKind::Model,
         symbol: Symbol::Library {
             unit,
+            drawing,
             numbers: pins.clone(),
             pin_names,
             fields: component
@@ -351,9 +375,10 @@ pub fn place_library_part(
     store: tauri::State<'_, Store>,
     id: usize,
     unit: u16,
+    style: Option<u16>,
     at: tiara_circuit::schematic_document::Point,
 ) -> Result<super::Snapshot, String> {
-    let entry = placement(store.get()?.item(id)?, unit)?;
+    let entry = placement(store.get()?.item(id)?, unit, style.unwrap_or(1))?;
     super::with_snapshot(&state, |editor| editor.place_model(&entry, at))
 }
 

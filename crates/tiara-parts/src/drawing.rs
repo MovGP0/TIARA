@@ -95,7 +95,236 @@ pub struct Label {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Drawing {
     pub style: u16,
+    pub style_name: String,
     pub grid_nm: i32,
     pub pins: Vec<Terminal>,
     pub artwork: Artwork,
+}
+
+impl Drawing {
+    /// Local artwork bounds for initial fitting before the SVG has been measured.
+    #[must_use]
+    pub fn extents(&self) -> [Point; 2] {
+        let mut min = [i32::MAX; 2];
+        let mut max = [i32::MIN; 2];
+        let mut add = |p: Point| {
+            for i in 0..2 {
+                min[i] = min[i].min(p[i]);
+                max[i] = max[i].max(p[i]);
+            }
+        };
+        for pin in &self.pins {
+            add(pin.position_nm);
+        }
+        for g in &self.artwork.graphics {
+            match &g.geometry {
+                Geometry::Rectangle { start, end } => {
+                    add(*start);
+                    add(*end);
+                }
+                Geometry::Circle { center, radius_nm } => {
+                    add(center.map(|x| x.saturating_sub(*radius_nm)));
+                    add(center.map(|x| x.saturating_add(*radius_nm)));
+                }
+                Geometry::Arc { start, mid, end } => {
+                    add(*start);
+                    add(*mid);
+                    add(*end);
+                }
+                Geometry::Polyline { points } => points.iter().copied().for_each(&mut add),
+                Geometry::Bezier { points } => points.iter().copied().for_each(&mut add),
+                Geometry::Text { label } => add(label.at),
+            }
+        }
+        if min[0] > max[0] {
+            [[0; 2]; 2]
+        } else {
+            [min, max]
+        }
+    }
+}
+
+/// Most pins a single unit may carry before a grid is refused.
+const MAX_GRID_PINS: usize = 512;
+/// Largest pin offset from the origin, in grid cells, on either axis.
+const MAX_GRID_CELLS: i64 = 4095;
+/// Exact candidate grids in nanometres, in order of preference: the normal
+/// 1.27 mm grid, common metric grids at or below 1 mm, then imperial
+/// fractions (1/40, 1/80, 1/100 and 1/200 inch).
+const GRID_CANDIDATES_NM: [i32; 10] = [
+    1_270_000, 1_000_000, 500_000, 250_000, 200_000, 100_000, 635_000, 317_500, 254_000, 127_000,
+];
+
+/// Picks the first supported grid on which every pin position lies exactly.
+///
+/// Positions are never rounded. Returns `None` for no pins, more than 512
+/// pins, two pins at one position, a pin without a canonical cardinal
+/// direction, a pin more than 4095 cells from the origin on any axis, or when no
+/// candidate grid divides every coordinate.
+#[must_use]
+pub fn grid_nm(pins: &[Terminal]) -> Option<i32> {
+    if pins.is_empty()
+        || pins.len() > MAX_GRID_PINS
+        || pins
+            .iter()
+            .any(|pin| !matches!(pin.angle, 0 | 90 | 180 | 270))
+    {
+        return None;
+    }
+    let mut points: Vec<Point> = pins.iter().map(|pin| pin.position_nm).collect();
+    points.sort_unstable();
+    if points.windows(2).any(|pair| pair[0] == pair[1]) {
+        return None;
+    }
+    GRID_CANDIDATES_NM.iter().copied().find(|&grid| {
+        let cell = i64::from(grid);
+        points.iter().flatten().all(|&coordinate| {
+            let value = i64::from(coordinate);
+            value % cell == 0 && value.abs() / cell <= MAX_GRID_CELLS
+        })
+    })
+}
+
+#[cfg(test)]
+mod grid_tests {
+    use super::{Point, grid_nm};
+    use crate::Terminal;
+
+    fn pin_at(position_nm: Point, angle: u16) -> Terminal {
+        Terminal {
+            number: String::new(),
+            name: String::new(),
+            electrical: String::new(),
+            shape: String::new(),
+            hidden: false,
+            position_nm,
+            angle,
+            length_nm: 0,
+            name_size_nm: 0,
+            number_size_nm: 0,
+            unit: 0,
+            style: 0,
+        }
+    }
+
+    fn pins(points: &[Point]) -> Vec<Terminal> {
+        points.iter().map(|&point| pin_at(point, 0)).collect()
+    }
+
+    #[test]
+    fn empty_input_has_no_grid() {
+        assert_eq!(grid_nm(&[]), None);
+    }
+
+    #[test]
+    fn normal_grid_wins_for_multiples_of_1_27_mm() {
+        let set = pins(&[[0, 0], [-2_540_000, 1_270_000], [7_620_000, -3_810_000]]);
+        assert_eq!(grid_nm(&set), Some(1_270_000));
+    }
+
+    #[test]
+    fn single_pin_at_origin_uses_normal_grid() {
+        assert_eq!(grid_nm(&pins(&[[0, 0]])), Some(1_270_000));
+    }
+
+    #[test]
+    fn metric_grids_are_chosen_coarsest_first() {
+        assert_eq!(
+            grid_nm(&pins(&[[0, 0], [1_000_000, 2_000_000]])),
+            Some(1_000_000)
+        );
+        assert_eq!(
+            grid_nm(&pins(&[[0, 0], [500_000, 1_000_000]])),
+            Some(500_000)
+        );
+        assert_eq!(grid_nm(&pins(&[[0, 0], [250_000, 750_000]])), Some(250_000));
+        assert_eq!(grid_nm(&pins(&[[0, 0], [200_000, 600_000]])), Some(200_000));
+        assert_eq!(grid_nm(&pins(&[[0, 0], [100_000, 300_000]])), Some(100_000));
+    }
+
+    #[test]
+    fn imperial_fractions_are_used_when_metric_does_not_fit() {
+        assert_eq!(
+            grid_nm(&pins(&[[0, 0], [635_000, 1_905_000]])),
+            Some(635_000)
+        );
+        assert_eq!(grid_nm(&pins(&[[0, 0], [317_500, 0]])), Some(317_500));
+        assert_eq!(grid_nm(&pins(&[[0, 0], [254_000, 762_000]])), Some(254_000));
+        assert_eq!(grid_nm(&pins(&[[0, 0], [127_000, 381_000]])), Some(127_000));
+    }
+
+    #[test]
+    fn positions_are_never_rounded() {
+        assert_eq!(grid_nm(&pins(&[[0, 0], [1_270_001, 0]])), None);
+        assert_eq!(grid_nm(&pins(&[[123_400, 0]])), None);
+    }
+
+    #[test]
+    fn coincident_pins_are_refused() {
+        let set = pins(&[[1_270_000, 0], [0, 0], [1_270_000, 0]]);
+        assert_eq!(grid_nm(&set), None);
+    }
+
+    #[test]
+    fn noncardinal_angle_is_refused() {
+        let set = vec![pin_at([0, 0], 0), pin_at([1_270_000, 0], 45)];
+        assert_eq!(grid_nm(&set), None);
+        let set = vec![pin_at([0, 0], 0), pin_at([1_270_000, 0], 91)];
+        assert_eq!(grid_nm(&set), None);
+    }
+
+    #[test]
+    fn all_cardinal_angles_are_accepted() {
+        let set: Vec<Terminal> = [0_u16, 90, 180, 270]
+            .iter()
+            .enumerate()
+            .map(|(index, &angle)| {
+                let x = i32::try_from(index).unwrap_or(0) * 1_270_000;
+                pin_at([x, 0], angle)
+            })
+            .collect();
+        assert_eq!(grid_nm(&set), Some(1_270_000));
+    }
+
+    #[test]
+    fn pin_count_limit_is_512() {
+        let make = |count: i32| -> Vec<Terminal> {
+            (0..count)
+                .map(|index| pin_at([index * 1_270_000, 0], 0))
+                .collect()
+        };
+        assert_eq!(grid_nm(&make(512)), Some(1_270_000));
+        assert_eq!(grid_nm(&make(513)), None);
+    }
+
+    #[test]
+    fn offset_limit_is_4095_cells() {
+        // The y coordinate pins the choice to the 0.1 mm grid.
+        assert_eq!(grid_nm(&pins(&[[409_500_000, 100_000]])), Some(100_000));
+        assert_eq!(grid_nm(&pins(&[[-409_500_000, 100_000]])), Some(100_000));
+        assert_eq!(grid_nm(&pins(&[[409_600_000, 100_000]])), None);
+        assert_eq!(grid_nm(&pins(&[[100_000, -409_600_000]])), None);
+    }
+
+    #[test]
+    fn coarse_grid_is_preferred_over_one_that_exceeds_the_limit() {
+        // 409.6 mm is 2048 cells of 0.2 mm, so a coarser exact grid fits.
+        assert_eq!(grid_nm(&pins(&[[409_600_000, 0]])), Some(200_000));
+    }
+
+    #[test]
+    fn extreme_coordinates_do_not_overflow() {
+        assert_eq!(grid_nm(&pins(&[[i32::MIN, 0]])), None);
+        assert_eq!(grid_nm(&pins(&[[i32::MAX, i32::MAX]])), None);
+        assert_eq!(grid_nm(&pins(&[[i32::MIN, i32::MAX], [0, 0]])), None);
+    }
+
+    #[test]
+    fn mixed_unsupported_pitch_has_no_grid() {
+        // 1.27 mm and 1 mm share no supported common divisor.
+        assert_eq!(
+            grid_nm(&pins(&[[1_270_000, 0], [1_000_000, 1_000_000]])),
+            None
+        );
+    }
 }

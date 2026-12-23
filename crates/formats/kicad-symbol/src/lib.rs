@@ -96,6 +96,7 @@ fn resolve<'a, 'r>(
         name: entry.name.into(),
         fields: vec![],
         pins: vec![],
+        body_styles: vec![],
         artwork: tiara_parts::drawing::Artwork::default(),
         simulation: None,
         include_in_bom: true,
@@ -123,6 +124,15 @@ fn resolve<'a, 'r>(
                 });
             }
         }
+        if let Some(styles) = &node.body_styles {
+            component.body_styles = match styles {
+                codec::BodyStyles::DeMorgan => vec!["Standard".into(), "Alternate".into()],
+                codec::BodyStyles::Named(names) => {
+                    charge(budget, names.iter().map(|name| name.len() + 32).sum())?;
+                    names.iter().map(|s| (*s).to_owned()).collect()
+                }
+            };
+        }
         drawing::settings(node.raw, &mut component.artwork)?;
         for unit in &node.units {
             drawing::graphics(unit, &mut component.artwork, budget)?;
@@ -135,6 +145,23 @@ fn resolve<'a, 'r>(
         for pin in node.raw.children("pin") {
             component.pins.push(terminal(pin, 0, 0, budget)?);
         }
+    }
+    let highest = component
+        .pins
+        .iter()
+        .map(|p| p.style)
+        .chain(component.artwork.graphics.iter().map(|g| g.style))
+        .max()
+        .unwrap_or_default();
+    if component.body_styles.is_empty() {
+        // KiCad 9 and earlier signal an alternate by its numeric suffix.
+        component.body_styles.push("Standard".into());
+        if highest == 2 {
+            component.body_styles.push("Alternate".into());
+        }
+    }
+    if usize::from(highest) > component.body_styles.len() {
+        return Err(invalid("Undeclared symbol body style"));
     }
     component.simulation = simulation(&component);
     Ok(component)
@@ -241,6 +268,23 @@ mod tests {
         assert_eq!((&*sim.device, &*sim.pins), ("M", "1=D 2=G 3=S"));
         Ok(())
     }
+    #[test]
+    fn named_styles_are_inherited_and_legacy_alternates_are_inferred() -> Result<()> {
+        let parts = Symbols.import(
+            br#"(kicad_symbol_lib(version 20251024)
+        (symbol "Variant"(extends "A"))
+        (symbol "A"(body_styles "Original" "Inverted" "IEC 60617")
+          (symbol "A_1_3"(rectangle(start 0 0)(end 2 2))))
+        (symbol "B"(body_styles demorgan))
+        (symbol "C"(symbol "C_1_2"(rectangle(start 0 0)(end 1 1)))))"#,
+        )?;
+        assert_eq!(parts[0].body_styles, ["Original", "Inverted", "IEC 60617"]);
+        assert_eq!(parts[0].artwork.graphics[0].style, 3);
+        assert_eq!(parts[2].body_styles, ["Standard", "Alternate"]);
+        assert_eq!(parts[3].body_styles, parts[2].body_styles);
+        Ok(())
+    }
+
     #[test]
     fn private_fields_keep_their_keys_and_values() -> Result<()> {
         let data = br#"(kicad_symbol_lib (version 20251024)

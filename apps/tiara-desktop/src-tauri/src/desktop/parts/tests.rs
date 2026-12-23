@@ -82,9 +82,9 @@ fn draft_library_part_keeps_metadata_and_numbered_pins() -> Result<(), String> {
     use tiara_circuit::schematic_document::Point;
     let f = Fixture::new()?;
     let items = files::load(&f.0.join("chips.kicad_sym"), None)?;
-    assert!(placement(&items[0], 2).is_err());
+    assert!(placement(&items[0], 2, 1).is_err());
     let mut editor = crate::Editor::default();
-    let placed = editor.place_model(&placement(&items[0], 1)?, Point::new(4, 5))?;
+    let placed = editor.place_model(&placement(&items[0], 1, 1)?, Point::new(4, 5))?;
     assert_eq!(placed.parts[0].pins.len(), 2);
     assert_eq!(placed.parts[0].pins[1].name, "2");
     let path = f.0.join("gate.tsm");
@@ -123,7 +123,7 @@ fn unpacked_libraries_keep_the_folder_alias_and_resolve_across_files() -> Result
     let items = files::load(&folder, None)?;
     assert_eq!(items.len(), 2);
     assert_eq!(items[0].library, "Logic");
-    assert_eq!(placement(&items[0], 1)?.pins, ["1", "2"]);
+    assert_eq!(placement(&items[0], 1, 1)?.pins, ["1", "2"]);
     let table = files::load(&folder, Some(("NewName", Kind::Symbol)))?;
     assert_eq!(table[1].library, "NewName");
     f.write(
@@ -135,5 +135,109 @@ fn unpacked_libraries_keep_the_folder_alias_and_resolve_across_files() -> Result
         files::load(&folder, Some(("Logic", Kind::Symbol)))?.len(),
         2
     );
+    Ok(())
+}
+
+#[test]
+fn imported_styles_use_actual_pin_coordinates_and_survive_reopen() -> Result<(), String> {
+    use tiara_circuit::{ddb_device::Facing, schematic_document::Point};
+    let f = Fixture::new()?;
+    f.write(
+        "styles.kicad_sym",
+        r#"(kicad_symbol_lib(version 20251024)
+      (symbol "Gain"(body_styles "Original" "Alternate" "IEC 60617")
+        (symbol "Gain_0_0" (pin power_in line(at 0 7.62 270)(length 3.81)(name "V+")(number "3")))
+        (symbol "Gain_1_0" (pin input line(at -7.62 2.54 0)(length 2.54)(name "+")(number "1"))
+          (pin output line(at 7.62 0 180)(length 2.54)(name "out")(number "2")))
+        (symbol "Gain_1_1"(polyline (pts(xy -5.08 3.81)(xy 5.08 0)(xy -5.08 -3.81)(xy -5.08 3.81))))
+        (symbol "Gain_1_2"(circle(center 0 0)(radius 5.08)))
+        (symbol "Gain_1_3"(rectangle(start -5.08 3.81)(end 5.08 -3.81)))))"#,
+    )?;
+    let path = f.0.join("styles.kicad_sym");
+    let items = files::load(&path, None)?;
+    let mut editor = crate::Editor::default();
+    let at = Point::new(12, 10);
+    for bad in [0, 4, u16::MAX] {
+        assert!(placement(&items[0], 1, bad).is_err());
+    }
+    let first = editor.place_model(&placement(&items[0], 1, 1)?, at)?;
+    let second = editor.place_model(&placement(&items[0], 1, 3)?, Point::new(40, 20))?;
+    assert_eq!(
+        first.parts[0].pin_places(),
+        [
+            ("3", Point::new(12, 4)),
+            ("1", Point::new(6, 8)),
+            ("2", Point::new(18, 10))
+        ]
+    );
+    assert_eq!(first.parts[0].pins[0].facing, Facing::Up);
+    assert_eq!(first.parts[0].pins, second.parts[1].pins);
+    assert_ne!(second.symbols[0].primitives, second.symbols[1].primitives);
+    assert_eq!(second.symbols[1].primitives.len(), 1);
+    let rendered = serde_json::to_value(&second.symbols[1]).map_err(|why| why.to_string())?;
+    let drawing = &rendered["primitives"][0]["drawing"];
+    assert_eq!(drawing["style_name"], "IEC 60617");
+    assert_eq!(
+        drawing["artwork"]["graphics"][0]["geometry"]["kind"],
+        "rectangle"
+    );
+    editor.edit(crate::Edit::Rotate {})?;
+    let posed = editor.edit(crate::Edit::Mirror {})?;
+    let input = Point::new(42, 26);
+    assert_eq!(posed.parts[1].pin_places()[1], ("1", input));
+    let wired = editor.edit(crate::Edit::Wire {
+        from: input,
+        to: Point::new(42, 30),
+    })?;
+    assert!(!wired.wires.is_empty());
+    let saved = f.0.join("pose.tsm");
+    editor.save(&saved)?;
+    fs::remove_file(path).map_err(|why| why.to_string())?;
+    let reopened = crate::Editor::default().open(&saved)?;
+    assert_eq!(reopened.parts, wired.parts);
+    assert_eq!(reopened.symbols, wired.symbols);
+    assert_eq!(reopened.wires, wired.wires);
+    let bytes = fs::read(&saved).map_err(|why| why.to_string())?;
+    let record: serde_json::Value =
+        serde_json::from_slice(&bytes).map_err(|why| why.to_string())?;
+    assert_eq!(record["version"], 27);
+    for (target, value) in [
+        ("/version", 26),
+        (
+            "/circuit/parts/0/catalogue/symbol/Library/drawing/grid_nm",
+            0,
+        ),
+        ("/circuit/parts/0/pins/0/offset/y", 6),
+    ] {
+        let mut bad = record.clone();
+        *bad.pointer_mut(target)
+            .ok_or_else(|| format!("Missing {target}"))? = value.into();
+        f.write("bad.tsm", &bad.to_string())?;
+        assert!(crate::Editor::default().open(&f.0.join("bad.tsm")).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn legacy_automatic_library_layout_stays_version_26() -> Result<(), String> {
+    use tiara_circuit::{device_catalogue::Symbol, schematic_document::Point};
+    let f = Fixture::new()?;
+    let items = files::load(&f.0.join("chips.kicad_sym"), None)?;
+    let mut entry = placement(&items[0], 1, 1)?;
+    let Symbol::Library { drawing, .. } = &mut entry.symbol else {
+        return Err("Expected library".into());
+    };
+    *drawing = None;
+    let mut editor = crate::Editor::default();
+    let placed = editor.place_model(&entry, Point::default())?;
+    let path = f.0.join("legacy.tsm");
+    editor.save(&path)?;
+    let record: serde_json::Value =
+        serde_json::from_slice(&fs::read(&path).map_err(|why| why.to_string())?)
+            .map_err(|why| why.to_string())?;
+    assert_eq!(record["version"], 26);
+    let reopened = crate::Editor::default().open(&path)?;
+    assert_eq!(reopened.parts, placed.parts);
+    assert_eq!(reopened.symbols, placed.symbols);
     Ok(())
 }

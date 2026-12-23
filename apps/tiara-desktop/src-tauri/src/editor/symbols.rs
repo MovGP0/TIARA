@@ -55,6 +55,9 @@ pub struct PixelRun {
     rename_all_fields = "camelCase"
 )]
 pub enum Primitive {
+    Library {
+        drawing: Box<tiara_circuit::library_symbol::Drawing>,
+    },
     Line {
         from: LocalPoint,
         to: LocalPoint,
@@ -102,6 +105,8 @@ pub enum Primitive {
 impl Primitive {
     fn points(&self) -> Vec<LocalPoint> {
         match self {
+            // Embedded drawings are attached after saved terminals establish initial bounds.
+            Self::Library { .. } => Vec::new(),
             Self::Line { from, to } => vec![*from, *to],
             Self::Shape {
                 from, to, width, ..
@@ -210,8 +215,19 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
                     "macro"
                 });
             }
-            if let tiara_circuit::device_catalogue::Symbol::Library{unit,..}=symbol{
-                result.notices.push(format!("Imported unit {unit}. TIARA lays out numbered terminals automatically. SPICE binding unavailable."));
+            if let tiara_circuit::device_catalogue::Symbol::Library { unit, drawing, .. } = symbol {
+                if let Some(layout) = drawing && matching.is_some() {
+                    for [x,y] in layout.extents() {
+                        result.bounds.include(LocalPoint {
+                            x: f64::from(x) / f64::from(layout.grid_nm),
+                            y: -f64::from(y) / f64::from(layout.grid_nm),
+                        });
+                    }
+                    result.primitives.push(Primitive::Library { drawing: layout.clone() });
+                    result.notices.push(format!("Imported unit {unit}, body style {}. SPICE binding unavailable.", layout.style_name));
+                } else {
+                    result.notices.push(format!("Imported unit {unit}. TIARA lays out numbered terminals automatically. SPICE binding unavailable."));
+                }
             }
             if matches!(symbol, tiara_circuit::device_catalogue::Symbol::Automatic(_)) {
                 result

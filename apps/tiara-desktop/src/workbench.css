@@ -369,7 +369,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .rules-options { display: flex; flex-wrap: wrap; gap: 10px 16px; border: 0; margin: 0; padding: 10px 16px; font-size: 12px; }
 .rules-options label { display: inline-flex; align-items: center; gap: 5px; }
 .rules-window footer { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 16px; border-top: 1px solid var(--line); }
-.part text { stroke: none; fill: var(--symbol); font-family: "Segoe UI", sans-serif; font-size: 12px; }
+.part text:where(:not([data-library-unit] text)) { stroke: none; fill: var(--symbol); font-family: "Segoe UI", sans-serif; font-size: 12px; }
 .part .package-number { font-size: 9px; fill: var(--wire); pointer-events: none; }
 .part .part-value { font-size: 11px; fill: var(--muted); }
 .net-name { font-size: 9px; fill: var(--muted); pointer-events: none; user-select: none; }

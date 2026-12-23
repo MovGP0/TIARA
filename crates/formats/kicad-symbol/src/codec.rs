@@ -14,7 +14,13 @@ pub struct Definition<'a> {
     pub name: &'a str,
     pub extends: Option<&'a str>,
     pub properties: Vec<Property<'a>>,
+    pub body_styles: Option<BodyStyles<'a>>,
     pub units: Vec<Unit<'a>>,
+}
+
+pub enum BodyStyles<'a> {
+    DeMorgan,
+    Named(Vec<&'a str>),
 }
 
 pub struct Unit<'a> {
@@ -53,6 +59,28 @@ impl<'a> SymbolLibrary<'a> {
     }
 }
 fn definition(raw: &Node) -> Result<Definition<'_>> {
+    let body_styles = raw
+        .child("body_styles")
+        .map(|list| {
+            if list.items().len() == 2 && list.at(1) == Some("demorgan") {
+                return Ok(BodyStyles::DeMorgan);
+            }
+            let names = list
+                .items()
+                .iter()
+                .skip(1)
+                .map(|name| {
+                    name.text()
+                        .filter(|s| !s.trim().is_empty())
+                        .ok_or_else(|| invalid("Invalid body style name"))
+                })
+                .collect::<Result<Vec<_>>>()?;
+            if names.is_empty() || names.len() > usize::from(u16::MAX) {
+                return Err(invalid("Invalid number of symbol body styles"));
+            }
+            Ok(BodyStyles::Named(names))
+        })
+        .transpose()?;
     let properties = raw
         .children("property")
         .map(|p| {
@@ -90,6 +118,7 @@ fn definition(raw: &Node) -> Result<Definition<'_>> {
             .map(|base| base.require(1))
             .transpose()?,
         properties,
+        body_styles,
         units,
     })
 }

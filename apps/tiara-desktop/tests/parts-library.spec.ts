@@ -12,10 +12,11 @@ test("search, inspect model references and place one symbol unit from the librar
       { id: 0, name: "Gate", library: "Logic", kind: "symbol" },
       { id: 1, name: "DIP", library: "Sockets", kind: "footprint" },
     ];
-    const pin = { number: "2", name: "Y", electrical: "output", shape: "line", hidden: false, position_nm: [3000000,0], angle: 180, length_nm: 2000000, number_size_nm: 900000, name_size_nm: 900000, unit: 2, style: 1 };
+    const pin = { number: "2", name: "Y", electrical: "output", shape: "line", hidden: false, position_nm: [3000000,0], angle: 180, length_nm: 2000000, number_size_nm: 900000, name_size_nm: 900000, unit: 2, style: 0 };
     const line = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"}, unit:0 };
     const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[
       { ...line, style:1, geometry:{ kind:"rectangle", start:[-1000000,1500000], end:[1000000,-1500000] } },
+      { ...line, style:3, geometry:{ kind:"circle", center:[0,0], radius_nm:1000000 } },
       { ...line, style:2, geometry:{ kind:"arc", start:[0,1000000], mid:[1000000,0], end:[0,-1000000] } },
     ] };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
@@ -30,7 +31,7 @@ test("search, inspect model references and place one symbol unit from the librar
       }
       if (command === "library_part" && args.id === 0)
       {
-        return { asset: { kind: "symbol", data: { name: "Gate", artwork, fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [pin,{...pin,unit:1,number:"1"}] } },
+        return { asset: { kind: "symbol", data: { name: "Gate", artwork, body_styles:["Original","Inverted","IEC 60617"], fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [pin,{...pin,unit:1,number:"1"}] } },
           footprint_id: count === 2 ? 1 : null, links: [] };
       }
       if (command === "library_part")
@@ -39,7 +40,16 @@ test("search, inspect model references and place one symbol unit from the librar
           links: [{path:"body.step",status:"Unavailable"}], footprint_id: null };
       }
       if (command === "check_part_subcircuit") { return { name:"Gate", terminals:[["OUT","2"]], defaults:"" }; }
-      if (command === "place_library_part") { Object.assign(window,{__placement:args}); }
+      if (command === "place_library_part")
+      {
+        Object.assign(window,{__placement:args});
+        const drawing = { style:args.style, style_name:"IEC 60617", grid_nm:1000000, pins:[pin],
+          artwork:{ ...artwork, graphics:artwork.graphics.filter(g => g.style === args.style) } };
+        return { ...empty, parts:[{id:1, kind:"Gate", at:args.at, rotation:"Quarter", mirrored:true,
+          label:"U1", value:"Gate", hidden:false, locked:false, pins:[{name:"2",offset:{x:3,y:0}}]}],
+          symbols:[{id:1,class:null,name:"Gate",available:true,notices:[],
+            bounds:{left:-1,top:-1,right:3,bottom:1},primitives:[{type:"library",drawing}]}] };
+      }
       return structuredClone(empty);
     } } });
   }, { empty:emptySnapshot, analysis:emptyAnalysis });
@@ -73,8 +83,21 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByRole("heading",{name:"DIP"})).toBeVisible();
   await gate.click();
   await dialog.getByLabel("Unit").selectOption("2");
+  await dialog.getByLabel("Body style").selectOption({label:"IEC 60617"});
+  await expect(preview.locator("circle[r='1000000']")).toBeVisible();
   await dialog.getByText("Place on draft").click();
   await expect(dialog).toHaveCount(0);
   await page.locator(".schematic").click({position:{x:140,y:150}});
-  await expect.poll(() => page.evaluate(() => (window as unknown as {__placement: unknown}).__placement)).toMatchObject({id:0,unit:2});
+  await expect.poll(() => page.evaluate(() => (window as unknown as {__placement: unknown}).__placement)).toMatchObject({id:0,unit:2,style:3});
+  const body = page.locator(".schematic [data-library-unit='3']");
+  await expect(body.locator("circle[r='1000000']")).toBeVisible();
+  await expect(body.locator("rect")).toHaveCount(0);
+  const position = await body.evaluate(node =>
+  {
+    const endpoint = node.querySelector("circle[r='180000']")!.getBoundingClientRect();
+    const pin = node.closest("[data-part-geometry]")!.querySelector(".pin")!.getBoundingClientRect();
+    return Math.hypot(endpoint.x + endpoint.width / 2 - pin.x - pin.width / 2,
+      endpoint.y + endpoint.height / 2 - pin.y - pin.height / 2);
+  });
+  expect(position).toBeLessThan(0.01);
 });

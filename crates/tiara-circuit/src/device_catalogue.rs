@@ -110,6 +110,9 @@ pub enum Symbol {
     /// fields are descriptive data and never authorise opening a file.
     Library {
         unit: u16,
+        /// Version 26 files have only the automatic package layout.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        drawing: Option<Box<crate::library_symbol::Drawing>>,
         fields: Vec<(String, String)>,
         numbers: Vec<String>,
         pin_names: Vec<String>,
@@ -170,7 +173,7 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// Metadata retained by a placed part. Geometry stays in external libraries.
+    /// Metadata retained by a placed part, including any embedded unit artwork.
     #[must_use]
     pub fn identity(&self) -> Identity {
         Identity {

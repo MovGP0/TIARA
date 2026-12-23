@@ -1,3 +1,4 @@
+import { LibraryDrawing } from "./parts/LibraryDrawing";
 import { GRID } from "./geometry";
 import type { NativePrimitive, PartSymbol } from "./types";
 import { symbolPaint } from "./symbolPaint";
@@ -36,6 +37,10 @@ export function NativeBody({ symbol }: { symbol: PartSymbol })
     {
       switch (primitive.type)
       {
+        case "library": return <g key={index} data-library-unit={primitive.drawing.style}
+          color="var(--symbol)" stroke="none" transform={`scale(${GRID / primitive.drawing.grid_nm})`}>
+          <LibraryDrawing pins={primitive.drawing.pins} artwork={primitive.drawing.artwork} />
+        </g>;
         case "line": return <line key={index} data-native-line x1={primitive.from.x * GRID} y1={primitive.from.y * GRID}
           x2={primitive.to.x * GRID} y2={primitive.to.y * GRID} />;
         case "shape": return <NativeShape key={index} shape={primitive} />;

@@ -20,6 +20,7 @@ import { ComponentPlacementFields } from "./component-properties/ComponentPlacem
 import { ComponentReferenceField } from "./component-properties/ComponentReferenceField";
 import type { PulseDraft, SheetNote, StorageStartup } from "./types";
 import { MarkerLabelDialog, canSetMarkerLabel } from "./MarkerLabelDialog";
+import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { TitleBlockDialog } from "./title-block/TitleBlock";
 import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
 import { drawingTools, toolName } from "./drawingTools";
@@ -364,6 +365,52 @@ export function Workbench()
     setClipboardPlacement({ type: "pastePicture", owner, preview });
     setTool("pastePicture");
     schematic.current?.focus();
+  }
+  const [wizardOwner, setWizardOwner] = useState<string>();
+  const wizardToken = useRef<string | null>(null);
+  const [pendingMacro, setPendingMacro] = useState<{ owner: string; token: string; preview: import("./types").ModelPreview }>();
+  function discardWizard()
+  {
+    const token = wizardToken.current;
+    wizardToken.current = null;
+    setWizardOwner(undefined); setPendingMacro(undefined);
+    if (token) { void bridge.discardMacroWizard(token).catch((reason) => setError(String(reason))); }
+  }
+  useEffect(() =>
+  {
+    if ((wizardOwner && wizardOwner !== document.interactiveOwner) ||
+        (pendingMacro && (pendingMacro.owner !== document.interactiveOwner || tool !== "placeMacro")))
+    {
+      discardWizard();
+      if (tool === "placeMacro") { setTool("select"); }
+    }
+  }, [wizardOwner, pendingMacro, document.interactiveOwner, tool]);
+  async function browseMacro()
+  {
+    if (!wizardOwner) { return null; }
+    const source = await bridge.browseMacroSource(wizardOwner);
+    if (source && placementOwner.current !== wizardOwner)
+    {
+      await bridge.discardMacroWizard(source.token);
+      throw new Error("The active sheet changed. Reopen the wizard.");
+    }
+    if (source) { wizardToken.current = source.token; }
+    return source;
+  }
+  async function finishMacro(spec: import("./macro-wizard/types").MacroSpec)
+  {
+    if (!wizardOwner || spec.token !== wizardToken.current) { return false; }
+    const preview = await bridge.saveNewMacro(spec);
+    if (!preview) { return false; }
+    if (placementOwner.current !== wizardOwner)
+    {
+      await bridge.discardMacroWizard(spec.token);
+      throw new Error("The active sheet changed before macro placement.");
+    }
+    setPendingMacro({ token: spec.token, owner: wizardOwner, preview });
+    setTool("placeMacro"); setWizardOwner(undefined);
+    requestAnimationFrame(() => schematic.current?.focus());
+    return true;
   }
   async function openTitleBlock(id: number | null)
   {
@@ -1107,6 +1154,13 @@ export function Workbench()
       }
       return bridge.copySchematicArtwork(action.type === "cut", document.clipboardSource, artwork);
     }
+    if (action.type === "placeMacro")
+    {
+      if (!pendingMacro || pendingMacro.owner !== placementOwner.current) { throw new Error("The macro placement expired."); }
+      const result = await bridge.placeNewMacro(pendingMacro.token, action.at);
+      wizardToken.current = null; setPendingMacro(undefined); setTool("select");
+      return result;
+    }
     const selectionPlacement = action.type === "placeSelection" && clipboardPlacement?.type === "pasteSelection" &&
       clipboardPlacement.owner === action.owner && clipboardPlacement.preview.id === action.id;
     const snapshot = await bridge.editDocument(selectionPlacement && renameDuplicateWireIds != null
@@ -1738,6 +1792,10 @@ export function Workbench()
         reason: noOutputSlot ? "All 100 output marker slots are in use." : unsupported ? "Native annotation editing is not supported yet." : undefined,
         run: () => choose(item.tool) }];
     })),
+    mnMacroManager: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () =>
+    {
+      setError(""); setTool("select"); setWizardOwner(document.interactiveOwner);
+    } },
     mnTitleBlock: { disabled: !editable || !document.interactiveOwner || !!titleDraft, run: () => { void openTitleBlock(null); } },
     mnGraphics: { disabled: !editable || !document.interactiveOwner,
       run: () => { void insertGraphics().catch((reason) => setError(String(reason))); } },
@@ -2018,6 +2076,7 @@ export function Workbench()
           <Schematic key={document.documentId ?? "preview"} document={document} logicMarkers={digitalStates ? steps.markers : undefined} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
             meterValues={liveMeters && new Map(liveMeters.map((reading) => [reading.id, meterValue(reading)]))}
             pendingPicture={tool === "pastePicture" && clipboardPlacement?.type === "pastePicture" && clipboardPlacement.owner === document.interactiveOwner ? clipboardPlacement.preview : undefined}
+            pendingMacro={tool === "placeMacro" && pendingMacro?.owner === document.interactiveOwner ? pendingMacro?.preview : undefined}
             pendingSelection={duplicateWireIds.length ? undefined : selectionPreview}
             page={pageInfo}
             autoWire={autoWire}
@@ -2113,6 +2172,8 @@ export function Workbench()
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}
+    {wizardOwner && <MacroWizard onBrowse={browseMacro} onShapes={bridge.macroShapes}
+      onPreview={bridge.previewMacro} onFinish={finishMacro} onCancel={discardWizard} />}
     {titleDraft && <TitleBlockDialog key={titleDraft.token} block={titleDraft.block} busy={busy} error={titleError}
       onCommit={commitTitle} onClose={cancelTitle} />}
     {pictureProperties && <PicturePropertiesDialog key={`${pictureProperties.owner}:${pictureProperties.id}`} info={pictureProperties.info}
@@ -2228,10 +2289,10 @@ export function Workbench()
     {acOptimization && <AcOptimizationDialog key={acOptimization.session} initial={acOptimization} busy={busy} onSubmit={acceptAcOptimization} onCancel={cancelAcOptimization} />}
     {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
       revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.notes, document.shapes])}
-      blocked={busy || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
+      blocked={busy || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
       onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
       onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
     {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
-    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
+    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? "Place macro " + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
   </div></InstrumentProvider>;
 }

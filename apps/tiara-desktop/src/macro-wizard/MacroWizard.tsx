@@ -1,0 +1,301 @@
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Dialog } from "../shared/Dialog";
+import { SymbolPreview } from "../Symbol";
+import type { ModelPreview } from "../types";
+import type { MacroPin, MacroShape, MacroSource, MacroSpec, WizardProps } from "./types";
+import "./macro-wizard.css";
+
+type Step = 0 | 1 | 2;
+const STEPS = ["Source", "Symbol", "Pins"] as const;
+const TITLES = ["Choose a source", "Choose a symbol", "Map the pins"] as const;
+const PREVIEW_DELAY = 150;
+
+function message(error: unknown): string
+{
+  return error instanceof Error ? error.message : String(error);
+}
+
+function generatedPins(terminals: string[]): MacroPin[]
+{
+  return terminals.map((name, terminal) => ({ name, terminal }));
+}
+
+function compatible(shape: MacroShape, terminals: string[]): boolean
+{
+  return shape.pins.length === terminals.length;
+}
+
+export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel }: WizardProps)
+{
+  const id = useId();
+  const [step, setStep] = useState<Step>(0);
+  const [source, setSource] = useState<MacroSource | null>(null);
+  const [choice, setChoice] = useState(-1);
+  const [name, setName] = useState("");
+  const [embed, setEmbed] = useState(false);
+  const [shapes, setShapes] = useState<{ list: MacroShape[] | null; error: string } | null>(null);
+  const [device, setDevice] = useState<string | null>(null);
+  const [pins, setPins] = useState<MacroPin[]>([]);
+  const [preview, setPreview] = useState<{ key: string; data: ModelPreview | null; error: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const live = useRef(true);
+  const pending = useRef(false);
+  /** Bumped whenever the source or the selected entry changes, so late completions are dropped. */
+  const generation = useRef(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shown = useRef<Step>(0);
+
+  useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
+  useEffect(() =>
+  {
+    if (shown.current !== step) { shown.current = step; heading.current?.focus(); }
+  }, [step]);
+
+  const entry = source?.choices[choice];
+  const terminals = entry?.terminals ?? [];
+  const lines = useMemo(() => source?.text.split(/\r\n?|\n/) ?? [], [source]);
+  const excerpt = entry && !source?.schematic ? lines.slice(Math.max(0, entry.line - 1), Math.max(entry.line, entry.endLine)).join("\n") : "";
+  const embedded = !!source && (source.schematic || (source.canEmbed && embed));
+  const generated = device === null;
+
+  const trimmed = name.trim();
+  const nameError = !entry ? "" : !trimmed ? "Enter a macro name." : /\s/.test(trimmed) ? "The macro name cannot contain spaces." : "";
+  const pinErrors = pins.map((pin, index) =>
+  {
+    if (!generated) { return ""; }
+    const key = pin.name.trim().toLowerCase();
+    if (!key) { return "Enter a pin name."; }
+    return pins.findIndex((other) => other.name.trim().toLowerCase() === key) !== index ? "Pin names must be unique." : "";
+  });
+  const permutation = pins.length === terminals.length && new Set(pins.map((pin) => pin.terminal)).size === terminals.length
+    && pins.every((pin) => pin.terminal >= 0 && pin.terminal < terminals.length);
+  const pinsValid = permutation && pinErrors.every((problem) => !problem);
+  const shape = shapes?.list?.find((candidate) => candidate.device === device);
+  const symbolValid = shapes?.list != null && (generated || (!!shape && compatible(shape, terminals)));
+  const stepValid = [!!entry && !nameError, symbolValid, symbolValid && pinsValid && !nameError][step];
+
+  const spec = useMemo<MacroSpec | null>(() => source && entry
+    ? { token: source.token, choice, name: trimmed, embed: embedded, device, pins }
+    : null, [source, entry, choice, trimmed, embedded, device, pins]);
+  const specKey = spec && step > 0 && pinsValid && !nameError ? JSON.stringify(spec) : "";
+
+  function select(next: MacroSource, index: number)
+  {
+    generation.current += 1;
+    const chosen = next.choices[index];
+    setChoice(chosen ? index : -1);
+    setName(chosen?.name ?? "");
+    setDevice(null);
+    setPins(chosen ? generatedPins(chosen.terminals) : []);
+    setShapes(null);
+    setPreview(null);
+  }
+
+  async function browse()
+  {
+    if (pending.current) { return; }
+    pending.current = true; setBusy(true); setError("");
+    try
+    {
+      const next = await onBrowse();
+      if (!live.current || !next) { return; }
+      setSource(next);
+      setEmbed(next.schematic);
+      select(next, next.choices.length === 1 ? 0 : -1);
+      setStep(0);
+    }
+    catch (problem)
+    {
+      if (!live.current) { return; }
+      generation.current += 1;
+      setSource(null); setChoice(-1); setPins([]); setPreview(null); setShapes(null);
+      setError(message(problem));
+    }
+    finally { pending.current = false; if (live.current) { setBusy(false); } }
+  }
+
+  async function finish()
+  {
+    if (!spec || pending.current || !stepValid || preview?.key !== specKey || !preview.data) { return; }
+    pending.current = true; setBusy(true); setError("");
+    try { await onFinish(spec); }
+    catch (problem) { if (live.current) { setError(message(problem)); } }
+    finally { pending.current = false; if (live.current) { setBusy(false); } }
+  }
+
+  // Installed symbols are loaded once per selected entry, when the shape page is first reached.
+  useEffect(() =>
+  {
+    if (step === 0 || !source || !entry || shapes) { return; }
+    const token = generation.current;
+    setShapes({ list: null, error: "" });
+    onShapes(source.token, choice).then((list) => ({
+      list: source.schematic ? list.filter((item) => item.pins.every((name) => entry.terminals.includes(name))) : list,
+      error: "",
+    }), (problem) => ({ list: [], error: message(problem) }))
+      .then((result) => { if (live.current && token === generation.current) { setShapes(result); } });
+  }, [step, source, entry, choice, shapes, onShapes]);
+
+  useEffect(() =>
+  {
+    if (!specKey || preview?.key === specKey) { return; }
+    const token = generation.current;
+    let current = true;
+    const timer = setTimeout(() =>
+    {
+      onPreview(JSON.parse(specKey) as MacroSpec).then((data) => ({ data, error: "" }), (problem) => ({ data: null, error: message(problem) }))
+        .then((result) => { if (current && live.current && token === generation.current) { setPreview({ key: specKey, ...result }); } });
+    }, PREVIEW_DELAY);
+    return () => { current = false; clearTimeout(timer); };
+  }, [specKey, onPreview]);
+
+  function chooseShape(next: MacroShape | null)
+  {
+    setDevice(next?.device ?? null);
+    const matchNames = next?.pins.every((name) => terminals.includes(name));
+    setPins(next ? next.pins.map((pin, index) => ({ name: pin, terminal: matchNames ? terminals.indexOf(pin) : index })) : generatedPins(terminals));
+  }
+
+  /** Reassigning a terminal swaps it with the row that held it, so the mapping stays a permutation. */
+  function assign(row: number, terminal: number)
+  {
+    setPins((current) => current.map((pin, index) =>
+      index === row ? { ...pin, terminal } : pin.terminal === terminal ? { ...pin, terminal: current[row].terminal } : pin));
+  }
+
+  function move(row: number, offset: number)
+  {
+    setPins((current) =>
+    {
+      const target = row + offset;
+      if (target < 0 || target >= current.length) { return current; }
+      const next = [...current];
+      [next[row], next[target]] = [next[target], next[row]];
+      return next;
+    });
+  }
+
+  function rename(row: number, value: string)
+  {
+    setPins((current) => current.map((pin, index) => index === row ? { ...pin, name: value } : pin));
+  }
+
+  const back = step > 0 && <button type="button" disabled={busy} onClick={() => setStep((step - 1) as Step)}>Back</button>;
+
+  function sourcePage()
+  {
+    if (!source) { return <p className="macro-wizard-note">Choose a SPICE library, SPICE deck or TIARA draft (.tsm) with Macro Pins to turn into a macro.</p>; }
+    if (source.choices.length === 0) { return <p className="macro-wizard-note" role="status">No subcircuit models were found in this file. Choose another file.</p>; }
+    return <>
+      {source.choices.length > 1
+        ? <label className="macro-wizard-stack">Model
+          <select aria-label="Model" size={Math.min(6, source.choices.length)} value={choice < 0 ? "" : String(choice)}
+            onChange={(event) => select(source, Number(event.target.value))}>
+            {source.choices.map((item, index) =>
+              <option key={index} value={index}>{item.name} ({item.terminals.length} terminal{item.terminals.length === 1 ? "" : "s"})</option>)}
+          </select></label>
+        : <p className="macro-wizard-note">Model <strong>{entry?.name}</strong></p>}
+      {entry && <>
+        <label className="dialog-field">Macro name
+          <input aria-label="Macro name" value={name} spellCheck={false} aria-invalid={!!nameError || undefined}
+            aria-describedby={`${id}-name`} onChange={(event) => setName(event.target.value)} />
+        </label>
+        <p id={`${id}-name`} className={nameError ? "macro-wizard-problem" : "macro-wizard-hint"}>
+          {nameError || `Terminals: ${entry.terminals.join(", ") || "none"}`}</p>
+        <label className="macro-wizard-check">
+          <input type="checkbox" checked={embedded} disabled={source.schematic || !source.canEmbed}
+            aria-describedby={`${id}-embed`} onChange={(event) => setEmbed(event.target.checked)} />Embed source in the document</label>
+        <p id={`${id}-embed`} className="macro-wizard-hint">{source.schematic ? "Schematic macros are always embedded."
+          : !source.canEmbed ? "This source can only be linked." : embedded ? "A copy of the entire source file is stored in the macro." : "The macro links to the library file."}</p>
+        {!source.schematic && <figure className="macro-wizard-excerpt">
+          <figcaption>Lines {entry.line}–{entry.endLine}{entry.defaults && <> · Parameters <code>{entry.defaults}</code></>}</figcaption>
+          <pre aria-label="Source excerpt" tabIndex={0}>{excerpt}</pre>
+        </figure>}
+      </>}
+    </>;
+  }
+
+  function shapePage()
+  {
+    const list = shapes?.list;
+    return <fieldset className="macro-wizard-shapes">
+      <legend>Symbol</legend>
+      <label><input type="radio" name={`${id}-shape`} checked={generated} onChange={() => chooseShape(null)} />Generated symbol</label>
+      {!list ? <p className="macro-wizard-hint" role="status">Loading installed symbols…</p>
+        : shapes?.error ? <p className="macro-wizard-problem" role="alert">{shapes.error}{" "}
+          <button type="button" onClick={() => setShapes(null)}>Retry</button></p>
+          : list.length === 0 ? <p className="macro-wizard-hint">No compatible installed symbols.</p>
+            : list.map((item) =>
+              <label key={item.device}><input type="radio" name={`${id}-shape`} checked={device === item.device}
+                disabled={!compatible(item, terminals)} onChange={() => chooseShape(item)} />
+                {item.device} <small>({item.pins.length} pin{item.pins.length === 1 ? "" : "s"})</small></label>)}
+    </fieldset>;
+  }
+
+  function pinPage()
+  {
+    return <>
+      <p className="macro-wizard-hint">{generated ? "Move a row to change the symbol layout. " : ""}
+        Choosing another terminal swaps the two connections.</p>
+      <div className="macro-wizard-pins">
+      <table aria-label="Pin mapping">
+        <thead><tr><th scope="col">#</th><th scope="col">Pin</th><th scope="col">Terminal</th>{generated && <th scope="col"><span className="macro-wizard-hidden">Order</span></th>}</tr></thead>
+        <tbody>{pins.map((pin, row) =>
+        {
+          const label = `Pin ${row + 1}`;
+          return <tr key={row}>
+            <td>{row + 1}</td>
+            <td>{generated
+              ? <><input aria-label={`${label} name`} value={pin.name} spellCheck={false} aria-invalid={!!pinErrors[row] || undefined}
+                aria-describedby={pinErrors[row] ? `${id}-pin-${row}` : undefined} onChange={(event) => rename(row, event.target.value)} />
+                {pinErrors[row] && <span id={`${id}-pin-${row}`} className="macro-wizard-problem">{pinErrors[row]}</span>}</>
+              : <input aria-label={`${label} name`} value={pin.name} readOnly />}</td>
+            <td><select aria-label={`${label} terminal`} value={pin.terminal} onChange={(event) => assign(row, Number(event.target.value))}>
+              {terminals.map((terminal, index) => <option key={index} value={index}>{index + 1}. {terminal}</option>)}
+            </select></td>
+            {generated && <td className="macro-wizard-order">
+              <button type="button" aria-label={`Move ${label.toLowerCase()} up`} disabled={row === 0} onClick={() => move(row, -1)}>↑</button>
+              <button type="button" aria-label={`Move ${label.toLowerCase()} down`} disabled={row === pins.length - 1} onClick={() => move(row, 1)}>↓</button>
+            </td>}
+          </tr>;
+        })}</tbody>
+      </table>
+      {!permutation && <p className="macro-wizard-problem" role="alert">Every terminal must be bound to exactly one pin.</p>}
+      </div>
+      {!source?.schematic && <details className="macro-wizard-excerpt" open>
+        <summary>Source declaration</summary>
+        <pre aria-label="Source excerpt" tabIndex={0}>{excerpt}</pre>
+      </details>}
+      <p className="macro-wizard-limit">This saves a TIARA macro for placement. Simulation of imported macros is not available yet.</p>
+    </>;
+  }
+
+  function previewPanel()
+  {
+    const stale = !!specKey && preview?.key !== specKey;
+    return <aside className="macro-wizard-preview" aria-label="Macro symbol preview" aria-busy={stale}>
+      {preview?.data ? <div className="model-symbol-preview"><SymbolPreview part={preview.data.part} symbol={preview.data.symbol} native={false} /></div>
+        : <div className="macro-wizard-placeholder" />}
+      <p className={preview?.error && !stale ? "macro-wizard-problem" : "macro-wizard-hint"} role="status">
+        {!specKey ? "Fix the problems above to update the preview." : stale ? "Updating preview…" : preview?.error || (generated ? "Generated symbol" : device)}</p>
+    </aside>;
+  }
+
+  return <Dialog title="New Macro Wizard" className="macro-wizard" busy={busy} error={error} helpAvailable={false} showHelp={false}
+    initialFocus=".macro-wizard-browse" submitLabel={step === 2 ? "Save and place…" : "Next"} submitDisabled={!stepValid || (step === 2 && (preview?.key !== specKey || !preview.data))}
+    actions={back} onSubmit={() => step === 2 ? void finish() : setStep((step + 1) as Step)} onCancel={onCancel}>
+    <ol className="macro-wizard-steps" aria-label="Wizard steps">
+      {STEPS.map((label, index) => <li key={label} aria-current={index === step ? "step" : undefined}>{index + 1}. {label}</li>)}
+    </ol>
+    <h3 ref={heading} tabIndex={-1} className="macro-wizard-title">{TITLES[step]}</h3>
+    {step === 0 && <div className="macro-wizard-source">
+      <button type="button" className="macro-wizard-browse" onClick={() => void browse()}>Browse…</button>
+      <output aria-label="Source file" title={source?.file}>{source?.file ?? "No file selected"}</output>
+    </div>}
+    <div className={step > 0 ? "macro-wizard-body macro-wizard-split" : "macro-wizard-body"}>
+      <div className="macro-wizard-page">{step === 0 ? sourcePage() : step === 1 ? shapePage() : pinPage()}</div>
+      {step > 0 && previewPanel()}
+    </div>
+  </Dialog>;
+}

@@ -81,6 +81,7 @@ interface Props
   logicMarkers?: LogicMarker[];
   meterValues?: ReadonlyMap<number, string>;
   tool: Tool;
+  pendingMacro?: import("./types").ModelPreview;
   pendingPicture?: SheetPicture;
   pendingSelection?: SelectionPlacementPreview;
   enabled: boolean;
@@ -100,7 +101,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPictureProperties, onTitleBlockProperties, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPictureProperties, onTitleBlockProperties, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -274,6 +275,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
   {
     const owner = document.interactiveOwner;
     if (!editable || !owner) { return; }
+    if (pendingMacro) { void onEdit({ type: "placeMacro", at }); return; }
     if (pendingPicture) { void onEdit({ type: "placePicture", owner, id: pendingPicture.id, at }); }
     else if (pendingSelection) { void onEdit({ type: "placeSelection", owner, id: pendingSelection.id, at }); }
   }
@@ -331,7 +333,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       void onEdit({ type: "toggleWireCrossing", at });
       return;
     }
-    if (tool === "pastePicture" || tool === "pasteSelection")
+    if (tool === "placeMacro" || tool === "pastePicture" || tool === "pasteSelection")
     {
       event.preventDefault();
       placeClipboard(at);
@@ -540,7 +542,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       }}
       onContextMenu={(event) =>
       {
-        if (tool === "pastePicture" || tool === "pasteSelection") { event.preventDefault(); onEscape(); }
+        if (tool === "placeMacro" || tool === "pastePicture" || tool === "pasteSelection") { event.preventDefault(); onEscape(); }
         else if (markerDrag.current) { event.preventDefault(); cancelMarkerDrag(); onEscape(); }
         else if (componentDrag.current || selectionDrag.current || zoomWindow.current)
         { event.preventDefault(); cancelComponentDrag(); cancelSelectionDrag(); cancelZoomWindow(); }
@@ -594,7 +596,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
         if (["+", "="].includes(event.key)) { event.preventDefault(); setCamera((current) => zoomAt(current, 1.25, center)); }
         if (event.key === "-") { event.preventDefault(); setCamera((current) => zoomAt(current, 0.8, center)); }
         const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
-        if (pendingPicture || pendingSelection)
+        if (pendingMacro || pendingPicture || pendingSelection)
         {
           if (event.key === " ") { event.preventDefault(); }
           if (event.key === "Enter") { event.preventDefault(); placeClipboard(cursor); }
@@ -644,6 +646,9 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
         {wireStart && <path className="wire-preview" fill="none" d={`M${wireStart.x * GRID} ${wireStart.y * GRID} ${autoWire && (tool === "wire" || tool === "bus") ? `L${cursor.x * GRID} ${wireStart.y * GRID} ` : ""}L${cursor.x * GRID} ${cursor.y * GRID}`} />}
         {markerPreview && <g className="sheet-annotation selected marker-preview" data-marker-preview aria-hidden="true">
           <MarkerSpan {...markerPreview} />
+        </g>}
+        {pendingMacro && <g aria-hidden="true" className="pending-macro" pointerEvents="none" opacity={0.65}>
+          <PartDrawing part={{ ...pendingMacro.part, id: -1, at: cursor }} symbol={pendingMacro.symbol} selected={false} native={false} />
         </g>}
         {pendingPicture && <SchematicPicture key={`paste:${pendingPicture.id}`} pending
           picture={{ ...pendingPicture, x: cursor.x, y: cursor.y }} owner={document.interactiveOwner} />}

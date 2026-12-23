@@ -648,6 +648,33 @@ export async function copySchematicArtwork(cut: boolean, source: string, image: 
   frame.set(image, 4 + metadata.length);
   return requireNative("copy_schematic_artwork", frame);
 }
+import type { MacroShape, MacroSource, MacroSpec } from "./macro-wizard/types";
+
+export function browseMacroSource(owner: string): Promise<MacroSource | null>
+{
+  return requireNative("browse_macro_source", { owner });
+}
+export function macroShapes(token: string, choice: number): Promise<MacroShape[]>
+{
+  return requireNative("macro_shapes", { token, choice });
+}
+export function previewMacro(spec: MacroSpec): Promise<ModelPreview>
+{
+  return requireNative("preview_macro", { spec });
+}
+export function saveNewMacro(spec: MacroSpec): Promise<ModelPreview | null>
+{
+  return requireNative("save_new_macro", { spec });
+}
+export function placeNewMacro(token: string, at: Point): Promise<Snapshot>
+{
+  return requireNative("place_new_macro", { token, at });
+}
+export function discardMacroWizard(token: string): Promise<void>
+{
+  return requireNative("discard_macro_wizard", { token });
+}
+
 export type TitleDraft = { token: string; block: import("./title-block/TitleBlock").Block };
 export async function beginTitleBlock(owner: string, id: number | null): Promise<TitleDraft | null>
 {

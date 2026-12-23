@@ -3,7 +3,7 @@ export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "GND" | "Voltmeter" | "Am
 export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
-export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `model:${number}` | `component:${string}`;
+export type Tool = "select" | "pan" | "zoomWindow" | "wire" | "bus" | "hideReconnect" | "voltageProbe" | "optimizationTarget" | "controlObject" | "pastePicture" | "pasteSelection" | "placeMacro" | Kind | `shape:${ShapeKind}` | "note:Text" | `marker:${AnalysisMarkerKind}` | `model:${number}` | `component:${string}`;
 export interface SheetShape { id: number; kind: ShapeKind; from: Point; to: Point }
 export interface SheetNote
 {
@@ -165,6 +165,7 @@ export interface PicturePropertyInfo
 }
 export type Edit =
   | { type: "place"; kind: Kind; at: Point }
+  | { type: "placeMacro"; at: Point }
   | { type: "placeModel"; id: number; at: Point }
   | { type: "placeComponent"; id: string; at: Point }
   | { type: "placePicture"; owner: string; id: number; at: Point }

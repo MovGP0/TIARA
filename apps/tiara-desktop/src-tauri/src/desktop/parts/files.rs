@@ -30,7 +30,7 @@ pub(super) fn resolve(
     let file = file.strip_prefix("./").unwrap_or(file);
     relative_path(base, file)
 }
-fn name(path: &Path) -> Result<String, String> {
+pub(super) fn name(path: &Path) -> Result<String, String> {
     path.file_stem()
         .and_then(|n| n.to_str())
         .filter(|s| !s.is_empty())

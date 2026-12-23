@@ -11,7 +11,18 @@ export type PowerScope = "global" | "local";
 export type SymbolPart = { power?: PowerScope; bonds?: string[][]; name: string; fields: Field[]; pins: Pin[]; artwork: Artwork; body_styles: string[]; simulation: Record<string, string> | null; include_in_bom: boolean; on_board: boolean; exclude_from_sim: boolean };
 type Footprint = { name: string; description: string; tags: string; layer: string; fields: Field[]; pads: Pad[]; models: Model[] };
 type Asset = { kind: "source"; data: [Source, string] } | { kind: "symbol"; data: SymbolPart } | { kind: "footprint"; data: Footprint };
-export type Detail = { asset: Asset; links: { path: string; status: string }[]; footprint_id: number | null };
+export type FootprintComparison = {
+  library: string; name: string;
+  check: {
+    pin_numbers: number; copper_numbers: number; unnumbered_pins: number; unnumbered_copper: number;
+    missing: string[]; extra: string[]; ambiguous: string[]; non_copper: string[];
+    mapping: { number: string; indices: number[]; reserved: boolean }[] | null;
+  };
+};
+export type Detail = {
+  asset: Asset; links: { path: string; status: string }[]; footprint_id: number | null;
+  footprint_issue: string | null; footprint_check: FootprintComparison | null;
+};
 
 export type Color = [number, number, number, number];
 type Label = {

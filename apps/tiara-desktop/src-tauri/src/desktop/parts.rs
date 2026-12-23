@@ -47,8 +47,8 @@ impl Item {
             ),
             Asset::Footprint(f) => (
                 Kind::Footprint,
-                f.name.clone(),
-                format!("{} {}", f.description, f.tags),
+                files::name(path)?,
+                format!("{} {} {}", f.name, f.description, f.tags),
             ),
             Asset::Source(s, _) => (
                 Kind::Source,
@@ -71,6 +71,8 @@ impl Item {
 struct Catalogue {
     items: Vec<Item>,
     keys: BTreeMap<(Kind, String, String), usize>,
+    // An embedded name can differ from the filename. None marks a collision.
+    footprint_aliases: BTreeMap<(String, String), Option<usize>>,
     variables: BTreeMap<String, PathBuf>,
 }
 #[derive(Default)]
@@ -91,7 +93,15 @@ pub struct Page {
 pub struct Detail {
     asset: Asset,
     footprint_id: Option<usize>,
+    footprint_issue: Option<String>,
+    footprint_check: Option<FootprintComparison>,
     links: Vec<Link>,
+}
+#[derive(Serialize)]
+pub struct FootprintComparison {
+    library: String,
+    name: String,
+    check: tiara_parts::PadCheck,
 }
 #[derive(Serialize)]
 struct Link {
@@ -119,6 +129,14 @@ impl Catalogue {
         }
         let first = self.items.len();
         for item in items {
+            if let Asset::Footprint(f) = &item.asset
+                && f.name != item.name
+            {
+                self.footprint_aliases
+                    .entry((item.library.clone(), f.name.clone()))
+                    .and_modify(|id| *id = None)
+                    .or_insert(Some(self.items.len()));
+            }
             self.keys.insert(
                 (item.kind, item.library.clone(), item.name.clone()),
                 self.items.len(),
@@ -128,12 +146,15 @@ impl Catalogue {
         Ok(first)
     }
 
-    fn find(&self, query: &str, offset: usize) -> Page {
+    fn find(&self, query: &str, offset: usize, footprints_only: bool) -> Page {
         let text = query.to_lowercase();
         let terms = text.split_whitespace().collect::<Vec<_>>();
         let mut rows = Vec::new();
         let mut total = 0;
         for (id, item) in self.items.iter().enumerate() {
+            if footprints_only && item.kind != Kind::Footprint {
+                continue;
+            }
             if terms.iter().all(|word| item.search.contains(word)) {
                 if total >= offset && rows.len() < 100 {
                     rows.push(Row {
@@ -155,6 +176,43 @@ impl Catalogue {
             .ok_or_else(|| "Select a loaded library entry.".into())
     }
 
+    fn footprint(&self, reference: &str) -> Result<usize, String> {
+        let (library, name) = reference
+            .split_once(':')
+            .filter(|(l, n)| !l.is_empty() && !n.is_empty() && !n.contains(':'))
+            .ok_or_else(|| {
+                format!("Invalid footprint reference “{reference}”. Expected Library:Name.")
+            })?;
+        if let Some(id) = self
+            .keys
+            .get(&(Kind::Footprint, library.into(), name.into()))
+        {
+            return Ok(*id);
+        }
+        match self.footprint_aliases.get(&(library.into(), name.into())) {
+            Some(Some(id)) => Ok(*id),
+            Some(None) => Err(format!(
+                "Multiple footprints use the name “{reference}”. Select a file to compare."
+            )),
+            None => Err(format!("Footprint “{reference}” is not loaded.")),
+        }
+    }
+
+    fn compare(&self, symbol: usize, footprint: usize) -> Result<FootprintComparison, String> {
+        let Asset::Symbol(component) = &self.item(symbol)?.asset else {
+            return Err("Select a symbol.".into());
+        };
+        let item = self.item(footprint)?;
+        let Asset::Footprint(package) = &item.asset else {
+            return Err("Select a footprint.".into());
+        };
+        Ok(FootprintComparison {
+            library: item.library.clone(),
+            name: item.name.clone(),
+            check: component.check_pads(package),
+        })
+    }
+
     fn detail(&self, id: usize) -> Result<Detail, String> {
         let item = self.item(id)?;
         let mut links = Vec::new();
@@ -172,13 +230,15 @@ impl Catalogue {
             }
         };
         let mut footprint_id = None;
+        let mut footprint_issue = None;
         match &item.asset {
             Asset::Symbol(c) => {
-                if let Some((library, name)) = c.field("Footprint").split_once(':') {
-                    footprint_id = self
-                        .keys
-                        .get(&(Kind::Footprint, library.into(), name.into()))
-                        .copied();
+                let reference = c.field("Footprint");
+                if !matches!(reference, "" | "~") {
+                    match self.footprint(reference) {
+                        Ok(index) => footprint_id = Some(index),
+                        Err(why) => footprint_issue = Some(why),
+                    }
                 }
                 if let Some(sim) = &c.simulation {
                     check(&sim.library);
@@ -198,6 +258,8 @@ impl Catalogue {
         Ok(Detail {
             asset: item.asset.clone(),
             footprint_id,
+            footprint_issue,
+            footprint_check: footprint_id.map(|fp| self.compare(id, fp)).transpose()?,
             links,
         })
     }
@@ -216,8 +278,20 @@ pub fn find_library_parts(
     store: tauri::State<'_, Store>,
     query: String,
     offset: usize,
+    footprints_only: Option<bool>,
 ) -> Result<Page, String> {
-    Ok(store.get()?.find(&query, offset))
+    Ok(store
+        .get()?
+        .find(&query, offset, footprints_only.unwrap_or_default()))
+}
+
+#[tauri::command]
+pub fn compare_library_footprint(
+    store: tauri::State<'_, Store>,
+    symbol: usize,
+    footprint: usize,
+) -> Result<FootprintComparison, String> {
+    store.get()?.compare(symbol, footprint)
 }
 
 #[tauri::command]

@@ -4,7 +4,9 @@
 use serde::{Deserialize, Serialize};
 pub mod drawing;
 mod functions;
+mod pad_check;
 pub use functions::{PinFunction, select_function};
+pub use pad_check::{PadCheck, PadGroup};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Field {

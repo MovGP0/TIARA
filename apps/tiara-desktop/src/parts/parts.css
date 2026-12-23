@@ -46,3 +46,16 @@
 .power-pins li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; overflow-wrap: anywhere; }
 .power-pins b { color: var(--accent-bright); }
 .power-pins small, .pad-bonds small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+.footprint-check { margin: 10px 0; font-size: 12px; line-height: 1.5; }
+.pad-result { margin: 6px 0; padding: 8px 10px; background: var(--raised); border-left: 3px solid var(--warning); }
+.pad-result strong { color: var(--warning); font-size: 13px; }
+.pad-result[data-match=true] { border-color: var(--accent); }
+.pad-result[data-match=true] strong { color: var(--accent-bright); }
+.pad-result small, .footprint-check > small { font-size: 12px; margin: 3px 0; }
+.pad-result details { max-height: 100px; overflow: auto; }
+.pad-result summary { cursor: pointer; }
+.pad-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.pad-picker input { width: 100%; box-sizing: border-box; margin-top: 8px; }
+.pad-options { max-height: 160px; overflow: auto; margin: 4px 0; }
+.parts-library .pad-options button { width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }

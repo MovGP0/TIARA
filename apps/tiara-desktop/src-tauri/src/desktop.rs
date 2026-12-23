@@ -3010,6 +3010,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     parts::add_part_library,
     parts::find_library_parts,
     parts::library_part,
+    parts::compare_library_footprint,
     parts::check_part_subcircuit,
     parts::place_library_part,
     gerber::open_gerber_layers,

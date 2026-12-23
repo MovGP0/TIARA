@@ -6,6 +6,7 @@ import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page, SymbolPart } from "./types";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import { PadBonds } from "./PadBonds";
+import { FootprintCheck } from "./FootprintCheck";
 import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
 import "./parts.css";
 
@@ -55,13 +56,14 @@ function unitStyles(symbol: SymbolPart, unit: number)
   return symbol.body_styles.map((_,i) => i+1).filter(id => !styles.size || styles.has(0) || styles.has(id));
 }
 
-function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign, choices, select }: {
+function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, assign, choices, select }: {
+  id: number;
   choices: Map<string, number>; select: (number: string, choice: number) => void;
   detail: Detail; unit: number; style: number; setStyle: (style: number) => void; setUnit: (unit: number) => void; open: (id: number) => void; load: () => void; assign: (key: string) => void;
 })
 {
   const [focus,setFocus] = useState<string>();
-  const { asset, footprint_id, links } = detail;
+  const { asset, links } = detail;
   const symbol = asset.kind === "symbol" ? previewFunctions(asset.data,unit,style,choices) : null;
   const footprint = asset.kind === "footprint" ? asset.data : null;
   const source = asset.kind === "source" ? asset.data[0] : null;
@@ -78,21 +80,22 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign,
     </>}
     {symbol && units.length > 1 && <label>Unit <select value={unit} onChange={(e) => {
       const next = Number(e.target.value);
+      setFocus(undefined);
       const options = unitStyles(symbol, next);
       setStyle(options.includes(style) ? style : options[0] ?? 1);
       setUnit(next);
     }}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
-    {styles.length > 1 && <label>Body style <select value={style} onChange={(e) => setStyle(Number(e.target.value))}>
+    {styles.length > 1 && <label>Body style <select value={style} onChange={(e) => { setFocus(undefined); setStyle(Number(e.target.value)); }}>
       {styles.map((name,i) => <option key={i} value={i+1} disabled={!available.includes(i+1)}>{name}</option>)}
     </select></label>}
     {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : <Layout detail={detail} />}
     {symbol && <PowerPins pins={implicitPins(symbol,unit,style)} />}
     {symbol && pins && <PadBonds pins={pins} bonds={symbol.bonds} />}
-    {symbol && <PinFunctions focus={focus} onFocusPin={setFocus} pins={schematicPins(symbol,unit,style)}
+    {symbol && <PinFunctions key={unit + "-" + style} focus={focus} onFocusPin={setFocus} pins={schematicPins(symbol,unit,style)}
       onSelect={(pin,choice) => select(pin.number,choice)} />}
     {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}
     {footprint && <p>{footprint.description} · {footprint.layer} · {footprint.tags}</p>}
-    {footprint_id !== null && <button type="button" onClick={() => open(footprint_id)}>View linked footprint</button>}
+    {symbol && <FootprintCheck id={id} detail={detail} open={open} />}
     {symbol?.simulation && <><h4>SPICE assignment</h4><Values entries={Object.entries(symbol.simulation).filter(([,v]) => v !== "")} /></>}
     {footprint?.models.map((m,i) => <div key={i}><h4>3D model {i+1}</h4>
       <Values entries={[["File", m.path], ["Offset (mm)", m.offset_mm.join(", ")], ["Scale", m.scale.join(", ")], ["Rotation (°)", m.rotation_deg.join(", ")], ["Opacity", m.visible ? String(m.opacity) : "Hidden"]]} /></div>)}
@@ -244,7 +247,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
           {mapping.defaults && <p>{mapping.defaults}</p>}
         </>}
         {selected
-        ? <Inspector key={[selected.id,unit,style].join("-")} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
+        ? <Inspector id={selected.id} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
         : <><h3>KiCad libraries</h3><p>Open a .kicad_sym file, a .kicad_mod file, or a library folder (.kicad_symdir or .pretty). Use the All files filter to open sym-lib-table or fp-lib-table.</p><p>Loaded parts stay available for this session.</p></>}</section>
     </div>
   </Dialog>;

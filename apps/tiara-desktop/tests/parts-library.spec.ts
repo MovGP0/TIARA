@@ -495,3 +495,75 @@ test("hidden power uses a named pad outside the physical terminal list", async (
   await expect(page.getByLabel("Properties panel").locator(".power-pins li")).toHaveText("Pad 14VCC");
   await expect(page.locator(".schematic [data-part-geometry] .pin")).toHaveCount(1);
 });
+
+test("check a linked package and compare a candidate without changing the symbol", async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const rows = [
+      { id: 0, name: "Display", library: "Modules", kind: "symbol" },
+      { id: 1, name: "Unlinked", library: "Modules", kind: "symbol" },
+      { id: 2, name: "Corners", library: "LCD", kind: "footprint" },
+      { id: 3, name: "Header", library: "LCD", kind: "footprint" },
+    ];
+    const pin = { electrical:"passive", shape:"line", hidden:false, angle:0, length_nm:2000000,
+      number_size_nm:900000, name_size_nm:900000, style:0 };
+    const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[] };
+    const pins = [1,2].map(unit => ({ ...pin, unit, position_nm:[0,0], number:String(unit), name:"P"+unit }));
+    const counts = { pin_numbers:2, copper_numbers:2, ambiguous:[], unnumbered_pins:0, unnumbered_copper:0, non_copper:[] };
+    Object.assign(window, { isTauri:true, __TAURI_INTERNALS__:{ invoke:async (command:string, args:Record<string,unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed:false, totalModels:0, categories:[], groups:[] }; }
+      if (command === "add_part_library") { return 0; }
+      if (command === "find_library_parts")
+      {
+        const results = rows.filter(row => (!args.footprintsOnly || row.kind === "footprint") && row.name.includes(String(args.query)));
+        return { rows:results, total:results.length };
+      }
+      if (command === "library_part")
+      {
+        const row = rows[Number(args.id)];
+        const linked = row.id === 0;
+        return { asset:{ kind:"symbol", data:{ name:row.name, artwork, fields:[], body_styles:["Original","IEC"], pins, on_board:true } },
+          links:[], footprint_id:linked ? 2 : null, footprint_issue:null,
+          footprint_check:linked ? { library:"LCD", name:"Corners", check:{ ...counts, missing:["2"], extra:["8"], mapping:null } } : null };
+      }
+      if (command === "compare_library_footprint" && args.footprint === 3 && (args.symbol === 0 || args.symbol === 1))
+      {
+        return { library:"LCD", name:"Header", check:{ ...counts, missing:[], extra:[],
+          mapping:[{number:"1", indices:[0,2], reserved:false},{number:"2", indices:[1], reserved:true}] } };
+      }
+      return structuredClone(empty);
+    } } });
+  }, { empty:emptySnapshot, analysis:emptyAnalysis });
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByText("Open KiCad file…").click();
+  await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
+  await expect(dialog.getByText("Extra pads · 8")).toBeVisible();
+  await expect(dialog.getByText("Place on draft")).toBeEnabled();
+  await dialog.getByText("Compare footprint…").click();
+  await expect(dialog.locator(".pad-options button")).toHaveCount(2);
+  const search = dialog.getByLabel("Search footprints");
+  await search.fill("Header");
+  await search.press("Enter");
+  await expect(dialog.locator(".pad-options button")).toHaveCount(1);
+  await dialog.getByText("LCD:Header").click();
+  await expect(dialog.getByText("Pin and pad numbers match")).toBeVisible();
+  await dialog.getByLabel("Unit").selectOption("2");
+  await dialog.getByLabel("Body style").selectOption("2");
+  await expect(dialog.getByText("Reserved no-connects · 2")).toBeVisible();
+  await expect(dialog.getByText("Multiple pads per number · 1")).toBeVisible();
+  await dialog.getByText("Clear comparison").click();
+  await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
+  await dialog.getByText("Unlinked").click();
+  await expect(dialog.getByText("Missing pads · 2")).toHaveCount(0);
+  await dialog.getByText("Compare footprint…").click();
+  await dialog.getByText("LCD:Header").click();
+  await expect(dialog.getByText("Pin and pad numbers match")).toBeVisible();
+  await dialog.locator(".parts-index").getByText("Display").click();
+  await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
+  await expect(dialog.getByText("View candidate")).toHaveCount(0);
+});

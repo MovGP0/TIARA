@@ -6,6 +6,7 @@ mod diode_library;
 mod diodes;
 mod displays;
 mod emitters;
+mod footprints;
 mod kicad_logic;
 mod logic;
 mod no_connect;
@@ -67,8 +68,8 @@ fn tables_search_links_and_atomic_duplicate_rejection() -> Result<(), String> {
     };
     let path = files::resolve(&f.0, &src.uri, &db.variables)?;
     db.add(files::load(&path, Some((&src.nickname, *kind)))?)?;
-    assert_eq!(db.find("logic abc", 0).rows[0].name, "Gate");
-    assert_eq!(db.find("", 1).rows.len(), 1);
+    assert_eq!(db.find("logic abc", 0, false).rows[0].name, "Gate");
+    assert_eq!(db.find("", 1, false).rows.len(), 1);
     assert_eq!(db.detail(1)?.links[0].status, "Available");
     assert_eq!(db.detail(1)?.footprint_id, None);
     let folder = f.0.join("Sockets.pretty");

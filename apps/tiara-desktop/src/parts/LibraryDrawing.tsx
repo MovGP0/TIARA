@@ -144,7 +144,9 @@ function Terminal({ pin, art, group, pins }: { pin: Pin; art: Artwork; group: Pi
       {invert && <circle cx={length-radius} r={radius} />}
       {pin.shape.includes("clock") && <path d={`M ${length} -5.08 l 7.62 5.08 -7.62 5.08`} />}
     </g>
-    <circle r={1.8} />
+    {pin.electrical === "no_connect"
+      ? <path data-library-no-connect="" d="M -4 -4 L 4 4 M -4 4 L 4 -4" stroke="currentColor" strokeWidth={1.524} fill="none" />
+      : <circle r={1.8} />}
     {art.show_numbers && rows.length > 0 && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize * (fit ? 0.85 : 1)}
       textLength={fit ? length : undefined} lengthAdjust="spacingAndGlyphs"
       transform={`translate(${length/2} ${side*2.5}) rotate(${flip ? 180 : 0})`}>
@@ -172,8 +174,17 @@ export function schematicPins(symbol: SymbolPart, unit: number, style: number)
 export function LibraryDrawing({ pins, artwork }: { pins: Pin[]; artwork: Artwork })
 {
   const { stacks } = pinStacks(pins);
+  // KiCad may serialize the body after the segments or labels it surrounds.
+  // Preserve the order within each layer and leave the source drawing untouched.
+  const backgrounds: ReactNode[] = [], details: ReactNode[] = [];
+  artwork.graphics.forEach((graphic, i) =>
+  {
+    const layer = graphic.fill.kind === "background" ? backgrounds : details;
+    layer.push(<Shape key={i} graphic={graphic} />);
+  });
   return <g strokeLinejoin="round" strokeLinecap="round" fill="currentColor">
-    {artwork.graphics.map((graphic,i) => <Shape key={i} graphic={graphic} />)}
+    {backgrounds}
+    {details}
     {pins.map((pin,i) => stacks && !stacks.has(pin) ? null :
       <Terminal key={i} pins={pins} pin={pin} art={artwork} group={stacks?.get(pin) ?? [pin]} />)}
   </g>;

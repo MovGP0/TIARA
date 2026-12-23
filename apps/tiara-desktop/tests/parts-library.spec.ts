@@ -19,6 +19,9 @@ test("search, inspect model references and place one symbol unit from the librar
     ];
     const line = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"}, unit:0 };
     const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[
+      // Some CERN displays store their lit segments before the opaque case.
+      { ...line, style:1, fill:{kind:"outline"}, geometry:{kind:"polyline",points:[[-400000,0],[400000,0],[0,200000],[-400000,0]]} },
+      { ...line, style:3, fill:{kind:"outline"}, geometry:{kind:"polyline",points:[[-400000,0],[400000,0],[0,200000],[-400000,0]]} },
       { ...line, style:1, fill:{kind:"background"}, geometry:{ kind:"rectangle", start:[-1000000,1500000], end:[1000000,-1500000] } },
       { ...line, style:3, fill:{kind:"background"}, geometry:{ kind:"circle", center:[0,0], radius_nm:1000000 } },
       { ...line, style:2, geometry:{ kind:"rectangle", start:[-10000000,40000000], end:[10000000,-40000000] } },
@@ -84,6 +87,7 @@ test("search, inspect model references and place one symbol unit from the librar
   const markup = await preview.evaluate(svg => new XMLSerializer().serializeToString(svg));
   await standalone.goto("data:image/svg+xml;charset=utf-8," + encodeURIComponent(markup));
   await expect(standalone.locator("rect")).toHaveCSS("fill","rgb(255, 243, 199)");
+  await expect(standalone.locator("[data-library-background] + polyline")).toBeVisible();
   await expect(standalone.locator("text").first()).toHaveCSS("fill","rgb(0, 0, 0)");
   await standalone.close();
   const name = preview.getByText("Y",{exact:true});
@@ -166,6 +170,7 @@ test("search, inspect model references and place one symbol unit from the librar
   });
   expect(position).toBeLessThan(0.01);
   const background = body.locator("[data-library-background]");
+  await expect(body.locator("[data-library-background] + polyline")).toBeVisible();
   await expect(background).toHaveCSS("fill","rgb(57, 53, 44)");
   await expect(body.locator("text").first()).toHaveCSS("fill","rgb(199, 203, 215)");
   await page.getByRole("button", { name: "Toggle theme" }).click();
@@ -177,7 +182,8 @@ test("artwork-only units preview first and changing units preserves only compati
 {
   await mockTauri(page, ({empty,analysis}) =>
   {
-    const functions = [{name:"D",electrical:"input",shape:"line"},{name:"Clock",electrical:"input",shape:"clock"}];
+    const functions = [{name:"D",electrical:"input",shape:"line"},{name:"Clock",electrical:"input",shape:"clock"},
+      {name:"Reserved",electrical:"no_connect",shape:"line"}];
     const pin = { ...functions[0], functions, number:"1", hidden:false, angle:0, position_nm:[-3000000,0],
       length_nm:2000000, number_size_nm:900000, name_size_nm:900000, style:0 };
     const circle = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"},
@@ -210,7 +216,12 @@ test("artwork-only units preview first and changing units preserves only compati
   await expect(style).toHaveValue("2");
   await expect(dialog.getByText("Place on draft")).toBeEnabled();
   const role = dialog.getByLabel("Pin 1 function");
+  const cross = dialog.locator('[data-library-pin="1"] [data-library-no-connect]');
+  await expect(cross).toHaveCount(0);
+  await role.selectOption("2");
+  await expect(cross).toBeVisible();
   await role.selectOption("1");
+  await expect(cross).toHaveCount(0);
   await unit.selectOption("5");
   await expect(style).toHaveValue("2");
   await expect(role).toHaveValue("0");

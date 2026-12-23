@@ -34,8 +34,9 @@ pub fn stock_symbol(kind: &str) -> Option<Symbol> {
     crate::stock_components::code_for_name(kind).map(|code| Symbol::Default(code.to_string()))
 }
 
-/// `TDFlipFlop` is a sequential device with two outputs. Its installed drawing
-/// is independent of the combinational gate models used by digital timing.
+/// Seven-terminal JK storage with both asynchronous controls.
+pub const JK_FLIP_FLOP_TAG: u16 = 0x05f7;
+/// Six-terminal D storage with both asynchronous controls.
 pub const D_FLIP_FLOP_TAG: u16 = 0x05f8;
 
 /// The installed DDB symbol for a verified native record class.

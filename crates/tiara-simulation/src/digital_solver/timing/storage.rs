@@ -1,10 +1,23 @@
-//! Positive-edge storage. Keep logical state separate from the delayed
+//! Edge-triggered storage. Keep logical state separate from the delayed
 //! output pins. A short pulse can be cancelled on one output but not the other.
 use super::{BTreeMap, Circuit, Delay, High, Low, PulseLevel, Schedule, X, Z};
 use tiara_circuit::schematic_file::digital::DFlipFlop;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Inputs {
+    D(u32),
+    Jk { j: u32, k: u32 },
+}
+
+// Every SN74LS112 Falling record in clcf.cat has 20 ns in both
+// propagation fields. This is a fixed digital model.
+pub(super) const LS112_DELAY: Delay = Delay {
+    rise_ps: 20_000,
+    fall_ps: 20_000,
+};
+
 pub(super) struct Register {
-    pub data: u32,
+    pub inputs: Inputs,
     pub clock: u32,
     pub clear: u32,
     pub preset: u32,
@@ -25,46 +38,95 @@ pub(super) const fn propagation(part: DFlipFlop) -> Delay {
 }
 
 #[derive(Clone, Copy)]
+struct Sample {
+    level: PulseLevel,
+    changed_at: u64,
+}
+
+impl Sample {
+    const UNKNOWN: Self = Self {
+        level: X,
+        changed_at: 0,
+    };
+
+    fn at(&mut self, level: PulseLevel, now: u64) -> PulseLevel {
+        // Keep the entire tick ambiguous if a derived clock arrives
+        // in a later round, even if the data has since returned.
+        if self.level != level {
+            self.level = level;
+            self.changed_at = now;
+        }
+        if self.changed_at == now || level == Z {
+            X
+        } else {
+            level
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
 pub(super) struct Memory {
     clock: PulseLevel,
-    data: PulseLevel,
-    data_changed_at: u64,
+    first: Sample,
+    second: Sample,
     target: [PulseLevel; 2],
+}
+
+const fn inverted(level: PulseLevel) -> PulseLevel {
+    match level {
+        High => Low,
+        Low => High,
+        X | Z => X,
+    }
+}
+
+// TI SDLS073. With Q low only J matters. With Q high only K
+// matters. An unknown prior state can still be set or reset.
+fn jk_next(q: PulseLevel, j: PulseLevel, k: PulseLevel) -> PulseLevel {
+    match q {
+        Low => j,
+        High => inverted(k),
+        X | Z if j == inverted(k) => j,
+        X | Z => X,
+    }
 }
 
 impl Memory {
     pub const UNKNOWN: Self = Self {
         clock: X,
-        data: X,
-        data_changed_at: 0,
+        first: Sample::UNKNOWN,
+        second: Sample::UNKNOWN,
         target: [X, X],
     };
 
-    // TI SDLS119 and SCLS094F function tables. Both direct inputs asserted drive both
-    // outputs high. Simultaneous release has no guaranteed stored value.
     fn sample(&mut self, part: &Register, nets: &BTreeMap<u32, PulseLevel>, now: u64) {
-        let clock = nets[&part.clock];
-        let data = nets[&part.data];
-        // A derived clock can rise in a later settling round at the
-        // same tick. Remember that D moved even if it has since returned.
-        if self.data != data {
-            self.data_changed_at = now;
-            self.data = data;
-        }
+        // Normalize the active clock transition to low -> high, including
+        // ambiguous edges. State is the stored bit, not the lagging Q net.
+        let (clock, bit) = match part.inputs {
+            Inputs::D(net) => (nets[&part.clock], self.first.at(nets[&net], now)),
+            Inputs::Jk { j, k } => {
+                let j = self.first.at(nets[&j], now);
+                let k = self.second.at(nets[&k], now);
+                (inverted(nets[&part.clock]), jk_next(self.target[0], j, k))
+            }
+        };
+        // TI SDLS119, SCLS094F and SDLS073. Both direct inputs
+        // asserted drive both outputs high. Simultaneous release has
+        // no guaranteed stored value.
         self.target = match (nets[&part.preset], nets[&part.clear]) {
             (Low, Low) => [High, High],
             (Low, High) => [High, Low],
             (High, Low) => [Low, High],
             (High, High) if self.target != [High, High] => match (self.clock, clock) {
                 _ if now == 0 => self.target,
-                // Simultaneous data and clock changes have no established
-                // order. Do not invent a setup window or sample new data.
-                (Low, High) if self.data_changed_at != now => match data {
-                    High => [High, Low],
-                    Low => [Low, High],
-                    X | Z => [X, X],
-                },
-                (Low | X | Z, High | X | Z) if clock != self.clock => [X, X],
+                (Low, High) => [bit, inverted(bit)],
+                (Low | X | Z, High | X | Z) if clock != self.clock => {
+                    if matches!(part.inputs, Inputs::Jk { .. }) && bit == self.target[0] {
+                        self.target
+                    } else {
+                        [X, X]
+                    }
+                }
                 _ => self.target,
             },
             _ => [X, X],

@@ -1051,6 +1051,27 @@ fn native_probe_and_ic_body_rotation_is_independent_of_the_caption() {
             Rotation::ThreeQuarters,
             false,
         ),
+        (
+            "MEAS/Digital/Digital circuits/TC-01030600 Asynchronous binary counter.TSC",
+            0x05eb,
+            "",
+            Rotation::ThreeQuarters,
+            false,
+        ),
+        (
+            "MEAS/Digital/Digital circuits/TC-01030700 Synchronous Counter.TSC",
+            0x05eb,
+            "",
+            Rotation::Quarter,
+            false,
+        ),
+        (
+            "MEAS/Digital/Digital circuits/TC-01030700 Synchronous Counter.TSC",
+            0x05f7,
+            "F1",
+            Rotation::None,
+            false,
+        ),
         ("SHFT4.TSC", 0x05f8, "D1", Rotation::None, false),
         ("Action Links.TSC", 0x0256, "", Rotation::Half, true),
     ] {
@@ -1059,7 +1080,12 @@ fn native_probe_and_ic_body_rotation_is_independent_of_the_caption() {
         let id = document
             .parts()
             .iter()
-            .find(|p| p.label == label && document.native_component_class(p.id) == Some(tag))
+            .find(|p| {
+                p.label == label
+                    && document.native_component_class(p.id) == Some(tag)
+                    && (tag != 0x05eb
+                        || matches!(p.at, Point { x: 24, y: 37 } | Point { x: 26, y: 21 }))
+            })
             .unwrap()
             .id;
         let pose = |doc: &crate::schematic_document::Document| {

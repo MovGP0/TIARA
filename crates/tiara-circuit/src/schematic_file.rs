@@ -930,6 +930,11 @@ fn component_body_pose(tag: u16, version: u16, body: &[u8]) -> Option<(u8, bool)
 }
 
 fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
+    // The 7408 caption has the same direction in TC-01030600 and
+    // TC-01030700. The gate bodies point in opposite directions.
+    if tag == digital::AND && matches!(version, 0x42 | 0x44) {
+        return properties::scalar_offset(version, body).is_some();
+    }
     // The byte before the caption orients text, not the device. These
     // classes use the direction and mirror in the common property header.
     if matches!(
@@ -937,6 +942,7 @@ fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
         crate::stock_components::VOLTAGE_TAP_TAG
             | crate::stock_components::CURRENT_ARROW_TAG
             | crate::stock_components::OP_AMP_TAG
+            | crate::symbol_library::JK_FLIP_FLOP_TAG
             | crate::symbol_library::D_FLIP_FLOP_TAG
     ) {
         return (0x34..=0x47).contains(&version)
@@ -988,6 +994,9 @@ pub(crate) fn supports_package(tag: u16, kind: &str) -> bool {
 }
 
 fn component_kind(tag: u16, label: &str) -> String {
+    if tag == crate::symbol_library::JK_FLIP_FLOP_TAG {
+        return "JKFlipFlop".into();
+    }
     if tag == crate::symbol_library::D_FLIP_FLOP_TAG {
         return "DFlipFlop".into();
     }

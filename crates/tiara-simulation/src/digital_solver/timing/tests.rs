@@ -536,7 +536,7 @@ fn feedback_and_incomplete_gates_are_never_guessed() {
 
 fn register() -> super::Register {
     super::Register {
-        data: 1,
+        inputs: super::storage::Inputs::D(1),
         clock: 2,
         clear: 3,
         preset: 4,
@@ -651,11 +651,11 @@ fn d_storage_feedback_and_shift_use_the_same_snapshot() {
         levels(4, &[(0, High)]),
     ];
     let first = || super::Register {
-        data: 6,
+        inputs: super::storage::Inputs::D(6),
         ..register()
     };
     let second = || super::Register {
-        data: 5,
+        inputs: super::storage::Inputs::D(5),
         outputs: [Some(7), None],
         ..register()
     };
@@ -728,28 +728,27 @@ fn d_storage_pending_complement_can_be_cancelled_independently() {
 }
 
 #[test]
-fn d_storage_catalogue_confirms_rising_edge_and_both_delays() {
-    use tiara_circuit::schematic_file::digital::DFlipFlop::{Sn74ls74, Sn7474};
+fn storage_catalogue_confirms_edge_polarity_and_both_delays() {
+    use super::storage::{LS112_DELAY, propagation};
+    use tiara_circuit::schematic_file::digital::DFlipFlop::{Sn74hc74, Sn74ls74, Sn7474};
     let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
         return;
     };
     let cat = std::fs::read(std::path::Path::new(&home).join("clcf.cat")).unwrap();
-    for (part, number) in [
-        (Sn7474, "SN7474"),
-        (Sn74ls74, "SN74LS74"),
-        (
-            tiara_circuit::schematic_file::digital::DFlipFlop::Sn74hc74,
-            "SN74HC74",
-        ),
+    let rising = &b"\x06Rising"[..];
+    for (number, edge, delay) in [
+        ("SN7474", rising, propagation(Sn7474)),
+        ("SN74LS74", rising, propagation(Sn74ls74)),
+        ("SN74HC74", rising, propagation(Sn74hc74)),
+        ("SN74LS112", &b"\x07Falling"[..], LS112_DELAY),
     ] {
-        let delay = super::storage::propagation(part);
         let mut found = false;
         for entry in cat.windows(26).filter(|e| {
             usize::from(e[0]) == number.len() && &e[1..=number.len()] == number.as_bytes()
         }) {
             let at = u32::from_le_bytes(entry[22..26].try_into().unwrap()) as usize;
             let rec = &cat[at..at + 47];
-            assert!(rec.starts_with(b"\x06Rising"));
+            assert!(rec.starts_with(edge));
             for (offset, expected) in [(31, delay.rise_ps), (39, delay.fall_ps)] {
                 let seconds = f64::from_le_bytes(rec[offset..offset + 8].try_into().unwrap());
                 assert_eq!(super::picoseconds(seconds).unwrap(), expected);
@@ -773,7 +772,7 @@ fn d_storage_derived_clock_cannot_capture_data_changed_in_the_same_tick() {
     // zero-delay settling round after the external data changed.
     for clock in [2, 5] {
         let other = super::Register {
-            data: 8,
+            inputs: super::storage::Inputs::D(8),
             clock,
             outputs: [Some(7), None],
             ..register()
@@ -782,4 +781,170 @@ fn d_storage_derived_clock_cannot_capture_data_changed_in_the_same_tick() {
         assert_eq!(waves[&5], levels(5, &[(0, Low), (10, High)]).edges);
         assert_eq!(waves[&7], levels(7, &[(0, Low), (10, X)]).edges);
     }
+}
+
+#[test]
+fn jk_storage_matches_an_enumerated_truth_table_on_falling_edges_only() {
+    // X and Z stand for either binary level. A result is known only when
+    // every binary completion of the unknown inputs agrees.
+    fn binary(level: PulseLevel) -> &'static [bool] {
+        match level {
+            Low => &[false],
+            High => &[true],
+            X | Z => &[false, true],
+        }
+    }
+    fn agreed(mut values: impl Iterator<Item = bool> + Clone) -> PulseLevel {
+        match (values.clone().all(|v| v), values.any(|v| v)) {
+            (true, _) => High,
+            (false, true) => X,
+            (false, false) => Low,
+        }
+    }
+    // Check hold, reset, set and toggle. Returns [Q, /Q].
+    fn oracle(prev: PulseLevel, j: PulseLevel, k: PulseLevel) -> [PulseLevel; 2] {
+        let mut next = Vec::new();
+        for &q in binary(prev) {
+            for &bit_j in binary(j) {
+                for &bit_k in binary(k) {
+                    next.push((bit_j && !q) || (!bit_k && q));
+                }
+            }
+        }
+        [
+            agreed(next.iter().copied()),
+            agreed(next.iter().map(|v| !v)),
+        ]
+    }
+    let falling = levels(2, &[(0, High), (20, Low), (40, High)]);
+    let rising = levels(2, &[(0, Low), (20, High)]);
+    for prev in [Low, High, X] {
+        // Clear or preset at startup and released at 1 ps. X has both released.
+        let (clear, preset) = match prev {
+            Low => (vec![(0, Low), (1, High)], vec![(0, High)]),
+            High => (vec![(0, High)], vec![(0, Low), (1, High)]),
+            _ => (vec![(0, High)], vec![(0, High)]),
+        };
+        let start = [prev, agreed(binary(prev).iter().map(|v| !v))];
+        for j in [Low, High, X, Z] {
+            for k in [Low, High, X, Z] {
+                let next = oracle(prev, j, k);
+                for (clock, captures) in [(&falling, true), (&rising, false)] {
+                    let part = super::Register {
+                        inputs: super::storage::Inputs::Jk { j: 1, k: 7 },
+                        ..register()
+                    };
+                    let signals = [
+                        levels(1, &[(0, j)]),
+                        levels(7, &[(0, k)]),
+                        clock.clone(),
+                        levels(3, &clear),
+                        levels(4, &preset),
+                    ];
+                    let waves = storage_run(&[part], &signals).unwrap();
+                    for (index, net) in [5, 6].into_iter().enumerate() {
+                        let mut expected = vec![(0, start[index])];
+                        if captures && next[index] != start[index] {
+                            expected.push((20, next[index]));
+                        }
+                        assert_eq!(
+                            waves[&net],
+                            levels(net, &expected).edges,
+                            "Q {prev:?} J {j:?} K {k:?} net {net} falling {captures}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn jk_storage_feedback_uses_the_stored_bit_and_filters_irrelevant_changes() {
+    use super::storage::{Inputs, LS112_DELAY};
+    let base = |inputs, delay| super::Register {
+        inputs,
+        delay,
+        ..register()
+    };
+    let sources = [
+        levels(
+            2,
+            &[
+                (0, High),
+                (10, Low),
+                (12, High),
+                (20, Low),
+                (25, High),
+                (90_000, Low),
+            ],
+        ),
+        levels(3, &[(0, Low), (1, High)]),
+        levels(4, &[(0, High)]),
+    ];
+    let feedback = base(Inputs::Jk { j: 6, k: 5 }, Delay::default());
+    let waves = storage_run(&[feedback], &sources).unwrap();
+    assert_eq!(
+        waves[&5],
+        levels(5, &[(0, Low), (10, High), (20, Low), (90_000, High)]).edges
+    );
+    // Two toggles before Q can rise cancel the first pending transition.
+    let toggle = base(Inputs::Jk { j: 4, k: 4 }, LS112_DELAY);
+    let waves = storage_run(&[toggle], &sources).unwrap();
+    assert_eq!(waves[&5], levels(5, &[(0, Low), (110_000, High)]).edges);
+    assert_eq!(waves[&6], levels(6, &[(0, High), (110_000, Low)]).edges);
+    // J changes at the second edge. With Q high only K can affect the result.
+    let mut inputs = sources.to_vec();
+    inputs.push(levels(1, &[(0, High), (20, Low)]));
+    let jk = base(Inputs::Jk { j: 1, k: 4 }, Delay::default());
+    let waves = storage_run(&[jk], &inputs).unwrap();
+    assert_eq!(
+        waves[&5],
+        levels(5, &[(0, Low), (10, High), (20, Low)]).edges
+    );
+    let floating = base(Inputs::Jk { j: 4, k: 9 }, Delay::default());
+    assert!(
+        storage_run(&[floating], &inputs)
+            .unwrap_err()
+            .contains("floating K")
+    );
+}
+
+#[test]
+fn jk_direct_inputs_override_clock_and_simultaneous_release_is_unknown() {
+    use super::storage::Inputs;
+    let part = super::Register {
+        inputs: Inputs::Jk { j: 1, k: 1 },
+        ..register()
+    };
+    let waves = storage_run(
+        &[part],
+        &[
+            levels(1, &[(0, High)]),
+            levels(
+                2,
+                &[
+                    (0, High),
+                    (5, Low),
+                    (6, High),
+                    (14, Low),
+                    (16, High),
+                    (20, Z),
+                ],
+            ),
+            levels(3, &[(0, High), (7, Low), (11, High), (17, Low), (18, High)]),
+            levels(4, &[(0, Low), (11, High)]),
+        ],
+    )
+    .unwrap();
+    // Preset wins at the first falling edge. Releasing preset and clear
+    // together loses state. Toggling an unknown bit cannot initialize it.
+    assert_eq!(
+        waves[&5],
+        levels(5, &[(0, High), (11, X), (17, Low), (20, X)]).edges
+    );
+    assert_eq!(
+        waves[&6],
+        levels(6, &[(0, Low), (7, High), (11, X), (17, High), (20, X)]).edges
+    );
 }

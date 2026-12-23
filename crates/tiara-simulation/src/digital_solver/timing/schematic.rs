@@ -7,7 +7,7 @@ use tiara_circuit::schematic_file::digital::{self, Device, GateModel};
 
 use super::{
     Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_network,
-    storage::{Register, propagation},
+    storage::{Inputs, LS112_DELAY, Register, propagation},
 };
 
 #[derive(Debug)]
@@ -50,6 +50,7 @@ pub fn picoseconds(seconds: f64) -> Result<u64, String> {
 // delay in 74190.CIR. There is no analog supply input to these gates.
 const fn model(kind: GateModel) -> (Gate, Delay) {
     let (logic, inputs, rise_ps, fall_ps) = match kind {
+        GateModel::Sn74ls00 => (Logic::Nand, 2, 10_000, 10_000),
         GateModel::Sn7400 => (Logic::Nand, 2, 22_000, 15_000),
         GateModel::Sn7402 => (Logic::Nor, 2, 22_000, 15_000),
         GateModel::Sn7404 => (Logic::Not, 1, 22_000, 15_000),
@@ -70,6 +71,12 @@ fn title(part: &Part) -> String {
     } else {
         part.label.clone()
     }
+}
+
+#[derive(Clone, Copy)]
+enum Storage {
+    D(digital::DFlipFlop),
+    Sn74ls112,
 }
 
 struct Connections {
@@ -148,26 +155,46 @@ impl Connections {
         })
     }
 
-    fn register(&self, part: &Part, delay: Delay) -> Result<Register, String> {
-        if !part
+    fn register(&self, part: &Part, model: Storage, ideal: bool) -> Result<Register, String> {
+        let (name, pins, delay) = match model {
+            Storage::D(d) => (
+                "D",
+                &["D", ">", "~C~", "~Q~", "Q", "~P~"][..],
+                propagation(d),
+            ),
+            Storage::Sn74ls112 => (
+                "JK",
+                &["J", ">", "K", "~C~", "~Q~", "Q", "~P~"][..],
+                LS112_DELAY,
+            ),
+        };
+        if part
             .pins
             .iter()
             .map(|pin| pin.name.as_str())
-            .eq(["D", ">", "~C~", "~Q~", "Q", "~P~"])
+            .ne(pins.iter().copied())
         {
             return Err(format!(
-                "{} has missing or ambiguous D flip-flop pins",
+                "{} has missing or ambiguous {name} flip-flop pins",
                 title(part)
             ));
         }
         let outputs = ["Q", "~Q~"].map(|name| self.pins.get(&(part.id, name.to_owned())).copied());
+        let inputs = if matches!(model, Storage::D(_)) {
+            Inputs::D(self.net(part, "D")?)
+        } else {
+            Inputs::Jk {
+                j: self.net(part, "J")?,
+                k: self.net(part, "K")?,
+            }
+        };
         Ok(Register {
-            data: self.net(part, "D")?,
+            inputs,
             clock: self.net(part, ">")?,
             clear: self.net(part, "~C~")?,
             preset: self.net(part, "~P~")?,
             outputs,
-            delay,
+            delay: if ideal { Delay::default() } else { delay },
         })
     }
 
@@ -393,12 +420,11 @@ fn run(
                 continue;
             }
             Some(Device::DFlipFlop(model)) => {
-                let delay = if ideal {
-                    Delay::default()
-                } else {
-                    propagation(*model)
-                };
-                registers.push(connections.register(part, delay)?);
+                registers.push(connections.register(part, Storage::D(*model), ideal)?);
+                continue;
+            }
+            Some(Device::Sn74ls112) => {
+                registers.push(connections.register(part, Storage::Sn74ls112, ideal)?);
                 continue;
             }
             Some(Device::Gate(kind)) => model(*kind),
@@ -484,6 +510,7 @@ mod tests {
         let catalogue = std::fs::read(Path::new(&home).join("clcf.cat")).unwrap();
         let mut verified = BTreeSet::new();
         let models = [
+            ("SN74LS00", GateModel::Sn74ls00),
             ("SN7408", GateModel::Sn7408),
             ("SN7432", GateModel::Sn7432),
             ("SN7420", GateModel::Sn7420),
@@ -493,7 +520,7 @@ mod tests {
         // The catalogue index stores a length-prefixed name and a pointer
         // at byte 22. Check every matching General record, including aliases.
         for (i, &length) in catalogue.iter().enumerate() {
-            if !matches!(length, 4 | 6) {
+            if !matches!(length, 4 | 6 | 8) {
                 continue;
             }
             let Some(entry) = catalogue.get(i..i + 26) else {
@@ -532,6 +559,7 @@ mod tests {
         // Independently drive each pin while the other inputs are at
         // their non-controlling levels. Also exercise both XOR parities.
         for (kind, count, other, initial, rise, fall) in [
+            (GateModel::Sn74ls00, 2, true, true, 10_000, 10_000),
             (GateModel::Sn7400, 2, true, true, 22_000, 15_000),
             (GateModel::Sn7402, 2, false, true, 22_000, 15_000),
             (GateModel::Sn7410, 3, true, true, 22_000, 15_000),
@@ -593,50 +621,69 @@ mod tests {
     }
 
     #[test]
-    fn installed_d_storage_pins_follow_their_roles_in_every_pose() {
+    fn installed_storage_pins_follow_their_roles_in_every_pose() {
         use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
-        use tiara_circuit::symbol_library::{D_FLIP_FLOP_TAG, stock_symbol_for_native_tag};
+        use tiara_circuit::symbol_library::{
+            D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, stock_symbol_for_native_tag,
+        };
         let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
             return;
         };
         let mut library = SymbolLibrary::at(Some(home.into()));
-        let symbol = stock_symbol_for_native_tag(D_FLIP_FLOP_TAG).unwrap();
-        for turns in 0..4 {
-            for mirror in [false, true] {
-                let mut sheet = Sheet::default();
-                let id = sheet.place_pinned("U", Point::new(30, 30), library.pins_of(&symbol));
-                sheet.select(id, false);
-                for _ in 0..turns {
-                    sheet.rotate_selection(true);
+        for (tag, model) in [
+            (D_FLIP_FLOP_TAG, Storage::D(digital::DFlipFlop::Sn7474)),
+            (JK_FLIP_FLOP_TAG, Storage::Sn74ls112),
+        ] {
+            let symbol = stock_symbol_for_native_tag(tag).unwrap();
+            for turns in 0..4 {
+                for mirror in [false, true] {
+                    let mut sheet = Sheet::default();
+                    let id = sheet.place_pinned("U", Point::new(30, 30), library.pins_of(&symbol));
+                    sheet.select(id, false);
+                    for _ in 0..turns {
+                        sheet.rotate_selection(true);
+                    }
+                    if mirror {
+                        sheet.mirror_selection();
+                    }
+                    for at in sheet.document().parts()[0].joins() {
+                        let end = if turns % 2 == 0 {
+                            Point::new(at.x + 1, at.y)
+                        } else {
+                            Point::new(at.x, at.y + 1)
+                        };
+                        sheet.draw_wire(at, end, WireKind::Wire);
+                    }
+                    let connections = Connections::new(sheet.document()).unwrap();
+                    let part = &sheet.document().parts()[0];
+                    let bound = connections.register(part, model, true).unwrap();
+                    let net = |name| connections.net(part, name).unwrap();
+                    let mut actual = vec![
+                        bound.clock,
+                        bound.clear,
+                        bound.preset,
+                        bound.outputs[0].unwrap(),
+                        bound.outputs[1].unwrap(),
+                    ];
+                    assert_eq!(actual, [">", "~C~", "~P~", "Q", "~Q~"].map(net));
+                    match model {
+                        Storage::D(_) => {
+                            assert_eq!(bound.inputs, Inputs::D(net("D")));
+                            actual.push(net("D"));
+                        }
+                        Storage::Sn74ls112 => {
+                            assert_eq!(
+                                bound.inputs,
+                                Inputs::Jk {
+                                    j: net("J"),
+                                    k: net("K")
+                                }
+                            );
+                            actual.extend([net("J"), net("K")]);
+                        }
+                    }
+                    assert_eq!(actual.iter().collect::<BTreeSet<_>>().len(), actual.len());
                 }
-                if mirror {
-                    sheet.mirror_selection();
-                }
-                for at in sheet.document().parts()[0].joins() {
-                    let end = if turns % 2 == 0 {
-                        Point::new(at.x + 1, at.y)
-                    } else {
-                        Point::new(at.x, at.y + 1)
-                    };
-                    sheet.draw_wire(at, end, WireKind::Wire);
-                }
-                let connections = Connections::new(sheet.document()).unwrap();
-                let part = &sheet.document().parts()[0];
-                let bound = connections.register(part, Delay::default()).unwrap();
-                let actual = [
-                    bound.data,
-                    bound.clock,
-                    bound.clear,
-                    bound.outputs[1].unwrap(),
-                    bound.outputs[0].unwrap(),
-                    bound.preset,
-                ];
-                assert_eq!(actual.into_iter().collect::<BTreeSet<_>>().len(), 6);
-                assert_eq!(
-                    actual,
-                    ["D", ">", "~C~", "~Q~", "Q", "~P~"]
-                        .map(|name| connections.net(part, name).unwrap())
-                );
             }
         }
     }

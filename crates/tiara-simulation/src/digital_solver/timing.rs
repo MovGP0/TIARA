@@ -110,15 +110,22 @@ impl<'a> Circuit<'a> {
             }
         }
         for part in registers {
+            let (kind, first, second) = match part.inputs {
+                storage::Inputs::D(net) => ("D", ("D", net), None),
+                storage::Inputs::Jk { j, k } => ("JK", ("J", j), Some(("K", k))),
+            };
             for (role, net) in [
-                ("D", part.data),
+                first,
                 ("clock", part.clock),
                 ("clear", part.clear),
                 ("preset", part.preset),
-            ] {
+            ]
+            .into_iter()
+            .chain(second)
+            {
                 if !driven.contains(&net) && !pending.contains_key(&net) {
                     return Err(format!(
-                        "N{net} is a floating {role} input to a D flip-flop"
+                        "N{net} is a floating {role} input to a {kind} flip-flop"
                     ));
                 }
             }

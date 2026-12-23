@@ -7,10 +7,10 @@ use std::collections::BTreeMap;
 
 use super::{Error, NativeRecord, component_label, properties, read_obss_string, read_u32};
 use crate::schematic_document::{Document, Id};
-use crate::symbol_library::D_FLIP_FLOP_TAG;
+use crate::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG};
 
 const INVERTER: u16 = 0x05ea;
-const AND: u16 = 0x05eb;
+pub(super) const AND: u16 = 0x05eb;
 const OR: u16 = 0x05ec;
 pub(super) const PULSE: u16 = 0x05ed;
 const NAND2: u16 = 0x05ee;
@@ -35,6 +35,7 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         NOR2 => Some(1009),
         AND3 => Some(1010),
         NAND3 => Some(1011),
+        JK_FLIP_FLOP_TAG => Some(1014),
         D_FLIP_FLOP_TAG => Some(1015),
         NAND4 => Some(1016),
         XOR => Some(1017),
@@ -47,6 +48,7 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GateModel {
     Sn7400,
+    Sn74ls00,
     Sn7402,
     Sn7404,
     Sn7408,
@@ -72,6 +74,7 @@ pub enum DFlipFlop {
 pub enum Device {
     Gate(GateModel),
     DFlipFlop(DFlipFlop),
+    Sn74ls112,
     Pulse(PulseSequence),
     Clock(Clock),
 }
@@ -207,6 +210,12 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     let mut string = || read_obss_string(data, &mut at).map_err(|_| "invalid gate model name");
     let model = string()?;
     let family = string()?;
+    if record.tag == JK_FLIP_FLOP_TAG {
+        return match (model.as_str(), family.as_str()) {
+            ("SN74LS112", "LS") => Ok(Device::Sn74ls112),
+            _ => Err("unsupported digital JK flip-flop model"),
+        };
+    }
     if record.tag == D_FLIP_FLOP_TAG {
         return match (model.as_str(), family.as_str()) {
             ("SN7474", "TTL") => Ok(Device::DFlipFlop(DFlipFlop::Sn7474)),
@@ -225,7 +234,8 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
 }
 
 // The same class and part-number table validates native records and imports.
-const GATES: [(u16, &str, &str, GateModel); 10] = [
+const GATES: [(u16, &str, &str, GateModel); 11] = [
+    (NAND2, "SN74LS00", "LS", GateModel::Sn74ls00),
     (NAND2, "SN7400", "TTL", GateModel::Sn7400),
     (NOR2, "SN7402", "TTL", GateModel::Sn7402),
     (INVERTER, "SN7404", "TTL", GateModel::Sn7404),
@@ -265,6 +275,7 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         {
             Ok(())
         }
+        Device::Sn74ls112 if tag == JK_FLIP_FLOP_TAG => Ok(()),
         Device::DFlipFlop(_) if tag == D_FLIP_FLOP_TAG => Ok(()),
         Device::Pulse(sequence) if tag == PULSE => validate_sequence(sequence),
         Device::Clock(clock) if tag == CLOCK => clock.validate(),
@@ -888,6 +899,40 @@ mod tests {
     }
 
     #[test]
+    fn native_jk_storage_requires_exact_class_number_and_family() {
+        let base = Path::new(env!("TIARA_EXAMPLES")).join("MEAS/Digital/Digital circuits");
+        for (file, count) in [
+            ("TC-01030500 Flip-Flops.TSC", 2),
+            ("TC-01030600 Asynchronous binary counter.TSC", 4),
+            ("TC-01030600 Asynchronous counter.TSC", 4),
+            ("TC-01030600 Asynchronous decade counter.TSC", 4),
+            ("TC-01030700 Synchronous Counter.TSC", 4),
+        ] {
+            let bytes = std::fs::read(base.join(file)).unwrap();
+            let source = schematic_file::decode_container(&bytes).unwrap();
+            let records = source
+                .records
+                .iter()
+                .filter(|r| r.tag == super::JK_FLIP_FLOP_TAG);
+            assert_eq!(records.clone().count(), count);
+            for record in records {
+                assert_eq!(super::decode(record), Ok(Device::Sn74ls112));
+                let at = data_start(record).unwrap();
+                for index in [at + 1, at + 2 + usize::from(record.data[at])] {
+                    let mut bad = record.clone();
+                    bad.data[index] = b'?';
+                    assert!(super::decode(&bad).is_err());
+                }
+                let mut bad = record.clone();
+                bad.tag = super::D_FLIP_FLOP_TAG;
+                assert!(super::decode(&bad).is_err());
+            }
+            let doc = schematic_file::decode(&bytes).unwrap();
+            assert_eq!(schematic_file::encode(&doc).unwrap(), bytes);
+        }
+    }
+
+    #[test]
     fn native_d_storage_requires_matching_part_family_and_class() {
         use super::{
             D_FLIP_FLOP_TAG,
@@ -968,6 +1013,12 @@ mod tests {
                 GateModel::Cmos4082,
                 1,
             ),
+            (
+                "Digital/Digital circuits/TC-01030500 Flip-Flops.TSC",
+                super::NAND2,
+                GateModel::Sn74ls00,
+                2,
+            ),
             ("TC-0500.TSC", super::NAND2, GateModel::Sn7400, 7),
             ("TC-0500.TSC", super::NAND3, GateModel::Sn7410, 3),
             ("TC-0530.TSC", super::AND3, GateModel::Sn7411, 2),
@@ -992,7 +1043,7 @@ mod tests {
                 mismatch = record.clone();
                 mismatch.tag = super::NOR2;
                 assert!(super::decode(&mismatch).is_err());
-                if tag == super::NAND2 {
+                if model == GateModel::Sn7400 {
                     // SN7402 is specified in 74190.CIR. Construct a matching
                     // two-input record since the native NOR sample is CMOS.
                     let at = data_start(&mismatch).unwrap();

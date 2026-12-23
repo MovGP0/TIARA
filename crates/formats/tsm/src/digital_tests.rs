@@ -200,3 +200,100 @@ fn legacy_upgrade_cannot_hide_a_gate_assigned_to_a_flip_flop() -> TestResult {
     assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
     Ok(())
 }
+
+#[test]
+fn jk_identity_is_separate_from_d_storage_and_older_omissions() -> TestResult {
+    let examples = Path::new(env!("TIARA_EXAMPLES")).join("MEAS/Digital/Digital circuits");
+    for (name, old_version, count) in [
+        ("TC-01030500 Flip-Flops.TSC", 16, 2),
+        ("TC-01030700 Synchronous Counter.TSC", 15, 4),
+    ] {
+        let doc = schematic_file::read(&examples.join(name))?;
+        let bindings = |document: &Document| {
+            document
+                .parts()
+                .iter()
+                .map(|part| (part.id, document.digital_binding(part)))
+                .collect::<Vec<_>>()
+        };
+        let devices = bindings(&doc);
+        let mut sheet = Sheet::default();
+        let id = sheet.place("Macro", Point::new(0, 0));
+        assert!(sheet.set_macro_body(id, doc));
+        let bytes = export(sheet.project_document())?;
+        let restored = Tsm.import(&bytes)?;
+        assert_eq!(
+            bindings(restored.circuit.macro_body(id).ok_or("missing scope")?),
+            devices
+        );
+        let mut value: Value = serde_json::from_slice(&bytes)?;
+        assert_eq!(value["version"], 17);
+        let records = value["digitalModels"].as_array().ok_or("missing records")?;
+        let i = records
+            .iter()
+            .position(|r| r["class"] == 0x05f7)
+            .ok_or("JK")?;
+        assert_eq!(
+            records[i]["model"],
+            json!({"type":"jkFlipFlop","data":{"number":"SN74LS112"}})
+        );
+        for model in [
+            json!({"type":"jkFlipFlop","data":{"number":"SN7474"}}),
+            json!({"type":"dFlipFlop","data":{"number":"SN7474"}}),
+        ] {
+            let mut bad = value.clone();
+            bad["digitalModels"][i]["model"] = model;
+            assert!(Tsm.import(&serde_json::to_vec(&bad)?).is_err());
+        }
+        value["version"] = old_version.into();
+        // Pre-v17 drafts recorded the LS NAND as unavailable.
+        for r in value["digitalModels"]
+            .as_array_mut()
+            .ok_or("missing records")?
+        {
+            if r["model"]["data"]["number"] == "SN74LS00" {
+                r["model"] = json!({"type":"unavailable"});
+            }
+        }
+        assert!(Tsm.import(&serde_json::to_vec(&value)?).is_err());
+        value["digitalModels"]
+            .as_array_mut()
+            .ok_or("missing records")?
+            .retain(|r| r["class"] != 0x05f7);
+        let legacy = Tsm.import(&serde_json::to_vec(&value)?)?;
+        let saved: Value = serde_json::from_slice(&export(legacy.circuit)?)?;
+        assert_eq!(saved["version"], 17);
+        let saved_records = saved["digitalModels"].as_array().ok_or("missing records")?;
+        assert_eq!(
+            saved_records
+                .iter()
+                .filter(|r| r["class"] == 0x05f7 && r["model"]["type"] == "unavailable")
+                .count(),
+            count
+        );
+        if old_version == 16 {
+            assert!(
+                saved_records
+                    .iter()
+                    .any(|r| r["model"]["type"] == "dFlipFlop")
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn ls_nand_uses_the_new_reader_and_cannot_downgrade_to_standard_ttl() -> TestResult {
+    let mut record = signals()?;
+    record["digitalModels"][2]["model"]["data"]["number"] = json!("SN74LS00");
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    record["version"] = json!(17);
+    let model = Tsm.import(&serde_json::to_vec(&record)?)?;
+    let saved: Value = serde_json::from_slice(&export(model.circuit)?)?;
+    assert_eq!(saved["version"], 17);
+    assert_eq!(
+        saved["digitalModels"][2]["model"],
+        record["digitalModels"][2]["model"]
+    );
+    Ok(())
+}

@@ -21,6 +21,7 @@ test("search, inspect model references and place one symbol unit from the librar
     const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[
       { ...line, style:1, fill:{kind:"background"}, geometry:{ kind:"rectangle", start:[-1000000,1500000], end:[1000000,-1500000] } },
       { ...line, style:3, fill:{kind:"background"}, geometry:{ kind:"circle", center:[0,0], radius_nm:1000000 } },
+      { ...line, style:2, geometry:{ kind:"rectangle", start:[-10000000,40000000], end:[10000000,-40000000] } },
       { ...line, style:2, geometry:{ kind:"arc", start:[0,1000000], mid:[1000000,0], end:[0,-1000000] } },
     ] };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
@@ -38,7 +39,7 @@ test("search, inspect model references and place one symbol unit from the librar
         return { asset: { kind: "symbol", data: { name: "Gate", artwork, body_styles:["Original","Inverted","IEC 60617"], fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [
           ...stack,{...pin,unit:1,number:"1"},
           {...pin,unit:0,number:"3",name:"NC",hidden:true,electrical:"no_connect"},
-          {...pin,unit:1,style:2,number:"4",name:"V~{BAD",hidden:true,electrical:"power_in"},
+          {...pin,unit:1,style:2,position_nm:[12000000,-40000000],number:"4",name:"V~{BAD",hidden:true,electrical:"power_in"},
         ] } },
           footprint_id: count === 2 ? 1 : null, links: [] };
       }
@@ -71,7 +72,7 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByText(/NC · no_connect · line · hidden/)).toBeVisible();
   await expect(preview.locator("title")).toHaveCount(1);
   await expect(dialog.getByText("Place on draft")).toBeEnabled();
-  await expect(preview.locator("rect")).toHaveAttribute("width","2000000");
+  await expect(preview.locator("rect")).toHaveAttribute("width","20");
   await expect(preview.locator("rect")).toHaveCSS("fill","rgb(57, 53, 44)");
   // Open the serialized preview on its own, without any application CSS or theme variables.
   const standalone = await page.context().newPage();
@@ -89,9 +90,17 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByText("Place on draft")).toBeDisabled();
   await expect(dialog.getByText(/Hidden electrical pins/)).toBeVisible();
   await expect(preview.locator("text").filter({hasText:"V~{BAD"})).toHaveCount(1);
-  await expect(preview.locator("rect")).toHaveCount(0);
+  // An 80 mm body and a lead at its lower edge used to clamp at 33.55 mm.
+  const extent = await preview.evaluate(svg =>
+  {
+    const rect = svg.querySelector("rect")!.getBoundingClientRect();
+    const lead = svg.querySelector('g[opacity="0.4"] line')!.getBoundingClientRect();
+    return { ratio:rect.height/rect.width, gap:Math.hypot(rect.bottom-lead.bottom, rect.right-lead.left) };
+  });
+  expect(extent.ratio).toBeCloseTo(4,3);
+  expect(extent.gap).toBeLessThan(0.01);
   await expect(preview.locator("path")).toHaveCSS("fill","none");
-  await expect(preview.locator("path")).toHaveAttribute("d", / A 1000000 /);
+  await expect(preview.locator("path")).toHaveAttribute("d", / A 10 /);
   await dialog.getByLabel("Body style").selectOption("1");
   await dialog.getByText("Check SPICE subcircuit…").click();
   await expect(dialog.getByText("Pin 2", { exact:true })).toBeVisible();
@@ -114,7 +123,7 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(preview.locator('tspan[text-decoration="overline"]')).toHaveText("ENA");
   await expect(preview.locator('tspan[baseline-shift="sub"]')).toHaveText("A");
   await expect(preview.locator('tspan[baseline-shift="super"]')).toHaveText("2");
-  await expect(preview.locator("circle[r='1000000']")).toBeVisible();
+  await expect(preview.locator("circle[r='10']")).toBeVisible();
   await dialog.getByText("Place on draft").click();
   await expect(dialog).toHaveCount(0);
   await page.locator(".schematic").click({position:{x:140,y:150}});
@@ -124,11 +133,11 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(page.locator(".schematic [data-part-geometry] .pin")).toHaveCount(1);
   await expect(body.locator("text").first().locator("tspan")).toHaveText(["2","5"]);
   await expect(body.locator('tspan[text-decoration="overline"]')).toHaveText("ENA");
-  await expect(body.locator("circle[r='1000000']")).toBeVisible();
+  await expect(body.locator("circle[r='10']")).toBeVisible();
   await expect(body.locator("rect")).toHaveCount(0);
   const position = await body.evaluate(node =>
   {
-    const endpoint = node.querySelector("circle[r='180000']")!.getBoundingClientRect();
+    const endpoint = node.querySelector("circle[r='1.8']")!.getBoundingClientRect();
     const pin = node.closest("[data-part-geometry]")!.querySelector(".pin")!.getBoundingClientRect();
     return Math.hypot(endpoint.x + endpoint.width / 2 - pin.x - pin.width / 2,
       endpoint.y + endpoint.height / 2 - pin.y - pin.height / 2);

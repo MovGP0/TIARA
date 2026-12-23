@@ -7,12 +7,12 @@ function color(value: Color | null)
   return value && value[3] ? `rgba(${value[0]}, ${value[1]}, ${value[2]}, ${value[3] / 255})` : "currentColor";
 }
 
-const svg = ([x, y]: Point): Point => [x, -y];
+// Keep geometry and font sizes below browser layout limits. At one SVG unit
+// per 0.1 mm even large IC bodies and distant pins retain their positions.
+export const drawingUnitNm = 100000;
+const units = (nm: number) => nm/drawingUnitNm;
+const svg = ([x, y]: Point): Point => [units(x), -units(y)];
 const patterns: Record<string, string> = { dash: "6 3", dot: "1 3", dash_dot: "6 3 1 3", dash_dot_dot: "6 3 1 3 1 3" };
-
-// Avoid the browser font-size cap for text in a nanometre viewBox.
-// A local unit of 0.1 mm keeps ordinary pin lettering near 15 font units.
-const textUnit = 100000;
 
 // Keep the raw name in the inspector and pin map. Only the SVG interprets KiCad markup.
 function pinLabel(name: string): ReactNode
@@ -58,7 +58,7 @@ function Shape({ graphic }: { graphic: Graphic })
 {
   const { geometry: g, stroke, fill } = graphic;
   const ink = color(stroke.color);
-  const width = stroke.width_nm || 152400;
+  const width = units(stroke.width_nm || 152400);
   const props = {
     stroke: stroke.width_nm < 0 ? "none" : ink, strokeWidth: width,
     strokeDasharray: patterns[stroke.pattern]?.split(" ").map(n => Number(n) * width).join(" "),
@@ -69,10 +69,10 @@ function Shape({ graphic }: { graphic: Graphic })
   switch (g.kind)
   {
     case "rectangle":
-      return <rect {...props} x={Math.min(g.start[0],g.end[0])} y={-Math.max(g.start[1],g.end[1])}
-        width={Math.abs(g.end[0]-g.start[0])} height={Math.abs(g.end[1]-g.start[1])} />;
+      return <rect {...props} x={units(Math.min(g.start[0],g.end[0]))} y={-units(Math.max(g.start[1],g.end[1]))}
+        width={units(Math.abs(g.end[0]-g.start[0]))} height={units(Math.abs(g.end[1]-g.start[1]))} />;
     case "circle":
-      return <circle {...props} cx={g.center[0]} cy={-g.center[1]} r={g.radius_nm} />;
+      return <circle {...props} cx={units(g.center[0])} cy={-units(g.center[1])} r={units(g.radius_nm)} />;
     case "polyline":
       return <polyline {...props} points={g.points.map(svg).join(" ")} />;
     case "bezier":
@@ -83,17 +83,17 @@ function Shape({ graphic }: { graphic: Graphic })
       const t = g.label;
       const left = t.justify.includes("left"), right = t.justify.includes("right");
       const top = t.justify.includes("top"), bottom = t.justify.includes("bottom");
-      const [w,h] = t.box_size ?? [0,0], [l,u,r,b] = t.margins;
+      const [w,h] = (t.box_size ?? [0,0]).map(units), [l,u,r,b] = t.margins.map(units);
       const lines = t.value.split("\n");
-      const dy = t.size_nm[1] * 1.25;
+      const dy = units(t.size_nm[1]) * 1.25;
       const y = top ? u : bottom ? h-b : (h+u-b)/2;
       return <g transform={`translate(${svg(t.at)}) rotate(${-t.angle/10})`}>
         {t.box_size && <rect {...props} width={w} height={h} />}
-        <text fill={color(t.color)} transform={`scale(${textUnit})`} fontSize={dy/textUnit} fontWeight={t.bold ? "bold" : undefined}
+        <text fill={color(t.color)} fontSize={dy} fontWeight={t.bold ? "bold" : undefined}
           fontStyle={t.italic ? "italic" : undefined} fontFamily={t.face ?? undefined}
           textAnchor={left ? "start" : right ? "end" : "middle"} dominantBaseline={top ? "hanging" : bottom ? "auto" : "central"}>
-          {lines.map((line,i) => <tspan key={i} x={(left ? l : right ? w-r : (w+l-r)/2)/textUnit}
-            y={(y + dy*(i-(top ? 0 : bottom ? lines.length-1 : (lines.length-1)/2)))/textUnit}>{line}</tspan>)}
+          {lines.map((line,i) => <tspan key={i} x={left ? l : right ? w-r : (w+l-r)/2}
+            y={y + dy*(i-(top ? 0 : bottom ? lines.length-1 : (lines.length-1)/2))}>{line}</tspan>)}
         </text>
       </g>;
     }
@@ -107,7 +107,7 @@ function numberRows(pin: Pin, numbers: string[], pins: Pin[], size: number)
   if (!pin.show_stack_numbers || numbers.length < 2) { return [pin.number]; }
   const compact = numbers.join(",");
   const label = `[${compact}]`;
-  if (label.length * size * 0.6 <= pin.length_nm) { return [label]; }
+  if (label.length * size * 0.6 <= units(pin.length_nm)) { return [label]; }
   const vertical = pin.angle === 90 || pin.angle === 270;
   const [x,y] = pin.position_nm;
   const crowded = numbers.length > 6 || pins.length > 512 || pins.some(other =>
@@ -115,7 +115,7 @@ function numberRows(pin: Pin, numbers: string[], pins: Pin[], size: number)
     if (other.hidden || pin.angle !== other.angle) { return false; }
     const [ox,oy] = other.position_nm;
     const distance = vertical ? x-ox : oy-y;
-    return (vertical ? y === oy : x === ox) && distance > 0 && distance < numbers.length*size*1.1;
+    return (vertical ? y === oy : x === ox) && distance > 0 && units(distance) < numbers.length*size*1.1;
   });
   if (!crowded) { return numbers; }
   return [compact.length <= 5 ? compact : `${pin.number}…`];
@@ -123,33 +123,33 @@ function numberRows(pin: Pin, numbers: string[], pins: Pin[], size: number)
 
 function Terminal({ pin, art, numbers, pins }: { pin: Pin; art: Artwork; numbers: string[]; pins: Pin[] })
 {
-  const length = pin.length_nm;
+  const length = units(pin.length_nm);
   const flip = pin.angle === 180 || pin.angle === 270;
   const nameInside = art.name_offset_nm > 0;
-  const numberSize = pin.number_size_nm * 1.2;
+  const numberSize = units(pin.number_size_nm) * 1.2;
   const rows = numberRows(pin,numbers,pins,numberSize);
   const fit = rows.length === 1 && rows[0] !== pin.number && rows[0].length*numberSize*0.6 > length && length > 0;
-  const nameSize = pin.name_size_nm * 1.2;
+  const nameSize = units(pin.name_size_nm) * 1.2;
   const invert = pin.shape.includes("inverted");
-  const radius = Math.min(length / 2, 508000);
+  const radius = Math.min(length / 2, 5.08);
   const side = flip ? 1 : -1;
   return <g transform={`translate(${svg(pin.position_nm)}) rotate(${-pin.angle})`} opacity={pin.hidden ? 0.4 : 1}>
     <title>{numbers.join(", ")} {pin.name}</title>
-    <g fill="none" stroke="currentColor" strokeWidth={152400}>
+    <g fill="none" stroke="currentColor" strokeWidth={1.524}>
       <line x2={invert ? length - 2*radius : length} />
       {invert && <circle cx={length-radius} r={radius} />}
-      {pin.shape.includes("clock") && <path d={`M ${length} -508000 l 762000 508000 -762000 508000`} />}
+      {pin.shape.includes("clock") && <path d={`M ${length} -5.08 l 7.62 5.08 -7.62 5.08`} />}
     </g>
-    <circle r={180000} />
-    {art.show_numbers && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize/textUnit * (fit ? 0.85 : 1)}
-      textLength={fit ? length/textUnit : undefined} lengthAdjust="spacingAndGlyphs"
-      transform={`translate(${length/2} ${side*250000}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>
+    <circle r={1.8} />
+    {art.show_numbers && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize * (fit ? 0.85 : 1)}
+      textLength={fit ? length : undefined} lengthAdjust="spacingAndGlyphs"
+      transform={`translate(${length/2} ${side*2.5}) rotate(${flip ? 180 : 0})`}>
       {rows.length > 1 ? rows.map((number,i) => <tspan key={i} x={0}
-        y={(i+1-rows.length)*numberSize*1.1/textUnit}>{number}</tspan>) : rows[0]}
+        y={(i+1-rows.length)*numberSize*1.1}>{number}</tspan>) : rows[0]}
     </text>}
-    {art.show_names && pin.name !== "~" && <text fontSize={nameSize/textUnit} dominantBaseline="central"
+    {art.show_names && pin.name !== "~" && <text fontSize={nameSize} dominantBaseline="central"
       textAnchor={nameInside ? flip ? "end" : "start" : "middle"}
-      transform={`translate(${nameInside ? length + Math.max(art.name_offset_nm, nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>{pinLabel(pin.name)}</text>}
+      transform={`translate(${nameInside ? length + Math.max(units(art.name_offset_nm), nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0})`}>{pinLabel(pin.name)}</text>}
   </g>;
 }
 
@@ -207,7 +207,7 @@ export function SymbolPreview({ symbol, unit, style }: { symbol: SymbolPart; uni
   {
     if (!group.current) { return; }
     const { x,y,width,height } = group.current.getBBox();
-    const pad = Math.max(1000000, Math.max(width,height) * 0.05);
+    const pad = Math.max(units(1000000), Math.max(width,height) * 0.05);
     setBox([x-pad,y-pad,width+2*pad,height+2*pad].join(" "));
   }, [symbol,unit,style]);
   if (!pins.length && !graphics.length) { return null; }

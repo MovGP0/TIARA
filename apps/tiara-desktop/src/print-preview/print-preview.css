@@ -4,6 +4,7 @@
 .print-preview-paper svg { display: block; width: 100%; height: auto; max-height: 65vh; background: white; }
 .print-preview-paper { --symbol: black; --symbol-paper: white; --sheet: white; --wire: black; --muted: black; --warning: black; color: black; }
 .print-preview-paper .part { --symbol-paper: white; cursor: default; }
+.print-preview-paper .part [data-library-background] { fill: white; }
 .print-preview-paper .part .pin { fill: black; stroke: black; }
 .print-preview-paper .hidden-part { opacity: 1; }
 .print-preview-paper .sheet-annotation { cursor: default; }

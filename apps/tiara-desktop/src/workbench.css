@@ -343,6 +343,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .schematic[data-dragging="true"], .schematic[data-dragging="true"] .part { cursor: grabbing; }
 .schematic:not(.tool-select):not(.tool-pan) { cursor: crosshair; }
 .grid-dot { fill: var(--grid); }
+.workbench:where([data-theme="dark"]) [data-library-background] { fill: #39352c; }
 .part { --symbol-paper: var(--sheet); color: var(--symbol); stroke: var(--symbol); stroke-width: 1.8; fill: none; cursor: pointer; }
 .schematic.tool-voltageProbe .part { cursor: crosshair; }
 .nodal-probe { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; padding: 6px 12px; border-bottom: 1px solid var(--line); font-size: 12px; }

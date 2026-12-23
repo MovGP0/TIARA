@@ -15,8 +15,8 @@ test("search, inspect model references and place one symbol unit from the librar
     const pin = { number: "2", name: "Y", electrical: "output", shape: "line", hidden: false, position_nm: [3000000,0], angle: 180, length_nm: 2000000, number_size_nm: 900000, name_size_nm: 900000, unit: 2, style: 0 };
     const line = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"}, unit:0 };
     const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[
-      { ...line, style:1, geometry:{ kind:"rectangle", start:[-1000000,1500000], end:[1000000,-1500000] } },
-      { ...line, style:3, geometry:{ kind:"circle", center:[0,0], radius_nm:1000000 } },
+      { ...line, style:1, fill:{kind:"background"}, geometry:{ kind:"rectangle", start:[-1000000,1500000], end:[1000000,-1500000] } },
+      { ...line, style:3, fill:{kind:"background"}, geometry:{ kind:"circle", center:[0,0], radius_nm:1000000 } },
       { ...line, style:2, geometry:{ kind:"arc", start:[0,1000000], mid:[1000000,0], end:[0,-1000000] } },
     ] };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
@@ -61,6 +61,14 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(dialog.getByRole("button",{name:/Gate.*Logic/})).toHaveAttribute("aria-pressed","true");
   const preview = dialog.getByRole("img", {name:"Symbol preview"});
   await expect(preview.locator("rect")).toHaveAttribute("width","2000000");
+  await expect(preview.locator("rect")).toHaveCSS("fill","rgb(57, 53, 44)");
+  // Open the serialized preview on its own, without any application CSS or theme variables.
+  const standalone = await page.context().newPage();
+  const markup = await preview.evaluate(svg => new XMLSerializer().serializeToString(svg));
+  await standalone.goto("data:image/svg+xml;charset=utf-8," + encodeURIComponent(markup));
+  await expect(standalone.locator("rect")).toHaveCSS("fill","rgb(255, 243, 199)");
+  await expect(standalone.locator("text").first()).toHaveCSS("fill","rgb(0, 0, 0)");
+  await standalone.close();
   const name = preview.getByText("Y",{exact:true});
   await expect(name).toBeVisible();
   // Nanometre font sizes silently clamp in Chromium even on a visible element.
@@ -68,6 +76,7 @@ test("search, inspect model references and place one symbol unit from the librar
   expect(await preview.locator("text").first().evaluate(text => text.getBoundingClientRect().height)).toBeGreaterThan(8);
   await dialog.getByLabel("Body style").selectOption("2");
   await expect(preview.locator("rect")).toHaveCount(0);
+  await expect(preview.locator("path")).toHaveCSS("fill","none");
   await expect(preview.locator("path")).toHaveAttribute("d", / A 1000000 /);
   await dialog.getByLabel("Body style").selectOption("1");
   await dialog.getByText("Check SPICE subcircuit…").click();
@@ -100,4 +109,10 @@ test("search, inspect model references and place one symbol unit from the librar
       endpoint.y + endpoint.height / 2 - pin.y - pin.height / 2);
   });
   expect(position).toBeLessThan(0.01);
+  const background = body.locator("[data-library-background]");
+  await expect(background).toHaveCSS("fill","rgb(57, 53, 44)");
+  await expect(body.locator("text").first()).toHaveCSS("fill","rgb(199, 203, 215)");
+  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await expect(background).toHaveCSS("fill","rgb(255, 243, 199)");
+  await expect(body.locator("text").first()).toHaveCSS("fill","rgb(68, 78, 101)");
 });

@@ -22,7 +22,9 @@ function Shape({ graphic }: { graphic: Graphic })
   const props = {
     stroke: stroke.width_nm < 0 ? "none" : ink, strokeWidth: width,
     strokeDasharray: patterns[stroke.pattern]?.split(" ").map(n => Number(n) * width).join(" "),
-    fill: fill.kind === "background" ? "var(--sheet)" : fill.kind === "outline" ? ink : fill.kind === "color" ? color(fill.rgba) : "none",
+    // Keep an actual SVG paint value when the drawing is saved without the workbench stylesheet.
+    "data-library-background": fill.kind === "background" ? "" : undefined,
+    fill: fill.kind === "background" ? "#fff3c7" : fill.kind === "outline" ? ink : fill.kind === "color" ? color(fill.rgba) : "none",
   };
   switch (g.kind)
   {

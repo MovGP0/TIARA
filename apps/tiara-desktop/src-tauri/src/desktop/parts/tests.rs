@@ -3,6 +3,7 @@ mod amplifier;
 mod kicad_logic;
 mod logic;
 mod no_connect;
+mod passives;
 mod power;
 use std::fs;
 

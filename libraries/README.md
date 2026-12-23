@@ -58,4 +58,15 @@ On 2026-12-23 TIARA added **IEC 60617** to 18 designs in [4xxx](kicad/4xxx.kicad
 
 On 4009 and 4010, keep the separate VCC (1), VSS (8) and VDD (16) connections. On 4049 and 4050, the library calls the two supply pins VCC (1) and VSS (8). The gate marks describe the logic function only. Check the device data sheet for supply voltages and level translation. KiCad 10.0.9 exports and TIARA placement checks covered 225 unit and style combinations. The separate IEEE library, Schmitt inputs and compound functions remain unchanged.
 
+### Resistors, capacitors and inductors
+
+On 2026-12-23 TIARA reviewed 128 symbols covering 281 units. The original drawing remains the default on all 29 changed symbols. The other 99 keep their existing drawings, including the split resistor networks, resistor packs, divider banks and coils.
+
+- [KiCad Device](kicad/Device.kicad_sym) has 24 new **IEC 60617** choices. The 23 US-style designs use the corresponding KiCad drawing with the same wire endpoints. Both potentiometer trim variants show a movable wiper and a separate diagonal adjustment mark with a stop. The reference and value on `R_Small_US` move clear of both bodies.
+- [CERN Capacitors](cern/SchLib/Capacitors.kicad_sym) has five new **Alternate** drawings with parallel plates. Pad 1 is positive. Each negative pad keeps its own number and wire endpoint, including pads 0 and 5 and the extra terminals on the three- and four-pad parts. KiCad 10 exports this legacy second style with a `_demorgan` filename suffix.
+
+The resistor checks cover the [basic element](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=502), [adjustment arrow](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=503), [wiper](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=507), [preset stop](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=508) and [separate sense terminals](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=510). Other references cover [capacitors](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=513), [polarity](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=514) and [coils](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=521).
+
+TIARA and KiCad 10.0.9 each rendered 310 unit and style combinations. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/passives.rs) checks both styles of every changed part after placement, save and reload.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

@@ -293,3 +293,301 @@ fn generated_numbers_and_local_labels_do_not_bind_global_inputs() -> Result<(), 
     assert!(netlist::loose_pins(&doc).is_empty());
     Ok(())
 }
+
+fn check(document: &Document) -> tiara_core::electrical_rules::CheckReport {
+    tiara_core::rules_check::check(
+        document,
+        &tiara_core::electrical_rules::ElectricalRulesSettings::built_in_defaults(),
+    )
+}
+
+#[test]
+fn missing_and_undriven_supplies_have_distinct_counted_errors() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let path = f.0.join("supply.tsm");
+    let mut editor = crate::Editor::default();
+    let gate = entry("cern/SchLib/Standard Logic.kicad_sym", "7420", 1)?;
+    let id = editor.place_model(&gate, Point::new(40, 40))?.parts[0].id;
+    let missing = check(&load(&mut editor, &path)?);
+    assert_eq!(missing.packed_result, 1 + 2 * 100);
+    assert!(
+        missing
+            .rows
+            .iter()
+            .any(|r| r.message.contains("pad 14 has no wired VCC supply")
+                && r.metadata.as_deref() == Some("error"))
+    );
+    assert!(
+        missing
+            .rows
+            .iter()
+            .any(|r| r.message.contains("pad 7 has no wired GND supply"))
+    );
+    assert!(
+        missing
+            .rows
+            .iter()
+            .any(|r| r.message.contains("2 errors, 0 warnings"))
+    );
+    let vcc = Point::new(10, 10);
+    for (name, at) in [
+        ("VCC", vcc),
+        ("GND", Point::new(20, 10)),
+        ("PWR_FLAG", Point::new(30, 10)),
+    ] {
+        editor.place_model(&power(name)?, at)?;
+        editor.edit(crate::Edit::Wire {
+            from: at,
+            to: Point::new(at.x, at.y + 4),
+        })?;
+    }
+    let report = check(&load(&mut editor, &path)?);
+    let no_drive: Vec<_> = report
+        .rows
+        .iter()
+        .filter(|r| r.message.contains("no power driver"))
+        .collect();
+    assert_eq!(no_drive.len(), 1);
+    assert!(no_drive[0].message.contains("VCC") && no_drive[0].message.contains("pad 14"));
+    assert!(
+        no_drive[0]
+            .targets
+            .iter()
+            .any(|t| t.object.0 == u64::from(id.number()))
+    );
+    assert!(
+        !report
+            .rows
+            .iter()
+            .any(|r| r.message.contains("has no wired"))
+    );
+    editor.place_model(&power("PWR_FLAG")?, Point::new(10, 14))?;
+    let flagged = check(&load(&mut editor, &path)?);
+    assert!(
+        !flagged
+            .rows
+            .iter()
+            .any(|r| r.message.contains("no power driver"))
+    );
+    Ok(())
+}
+
+#[test]
+fn regulator_inputs_need_drive_and_outputs_conflict_even_with_a_flag() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let path = f.0.join("regulator.tsm");
+    let mut editor = crate::Editor::default();
+    let reg = entry("kicad/Regulator_Linear.kicad_sym", "L7805", 1)?;
+    let vcc = power("VCC")?;
+    let mut ids = Vec::new();
+    for x in [30, 60] {
+        let placed = editor.place_model(&reg, Point::new(x, 30))?;
+        let p = placed.parts.last().ok_or("regulator")?;
+        ids.push(u64::from(p.id.number()));
+        for (number, at) in p.pin_places() {
+            let other = match number {
+                "1" => Point::new(at.x - 4, at.y),
+                "2" => Point::new(at.x, at.y + 4),
+                "3" => Point::new(at.x + 4, at.y),
+                _ => return Err("unexpected L7805 pad".into()),
+            };
+            editor.edit(crate::Edit::Wire {
+                from: at,
+                to: other,
+            })?;
+            match number {
+                "1" => {}
+                "2" => {
+                    editor.place_model(&power("GND")?, other)?;
+                }
+                _ => {
+                    editor.place_model(&vcc, other)?;
+                }
+            }
+        }
+        let doc = load(&mut editor, &path)?;
+        let report = check(&doc);
+        let inputs: Vec<_> = report
+            .rows
+            .iter()
+            .filter(|r| r.message.contains("no power driver"))
+            .collect();
+        assert_eq!(inputs.len(), ids.len());
+        assert!(
+            inputs
+                .iter()
+                .all(|r| r.message.contains("pad 1") && !r.message.contains("pad 2"))
+        );
+        if ids.len() == 1 {
+            assert!(
+                !report
+                    .rows
+                    .iter()
+                    .any(|r| r.message.contains("conflicting power"))
+            );
+            let at = p
+                .pin_places()
+                .into_iter()
+                .find(|(n, _)| *n == "3")
+                .ok_or("output")?
+                .1;
+            editor.place_model(&power("PWR_FLAG")?, at)?;
+        } else {
+            let row = report
+                .rows
+                .iter()
+                .find(|r| r.message.contains("VCC has conflicting power outputs"))
+                .ok_or("missing output conflict")?;
+            assert_eq!(row.metadata.as_deref(), Some("error"));
+            assert_eq!(
+                row.targets.iter().map(|t| t.object.0).collect::<Vec<_>>(),
+                ids
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn voltage_sources_require_two_separate_nets_and_macro_ports_are_external() -> Result<(), String> {
+    use tiara_circuit::schematic_document::Pin;
+    let vcc = power("VCC")?;
+    let driven = |sheet: &Sheet| {
+        !check(sheet.document())
+            .rows
+            .iter()
+            .any(|r| r.message.contains("no power driver"))
+    };
+    for kind in ["V", "VS", "VG", "R", "BlockPin"] {
+        let mut sheet = Sheet::default();
+        let at = Point::new(3, 3);
+        let pin = || Pin::new("1", Point::default());
+        sheet.place_catalogue(vcc.identity(), at, vec![pin()]);
+        sheet.draw_wire(at, Point::new(6, 3), WireKind::Wire);
+        assert!(!driven(&sheet));
+        if kind == "BlockPin" {
+            sheet.place_pinned(kind, at, vec![pin()]);
+            assert!(driven(&sheet));
+            continue;
+        }
+        sheet.place_pinned(kind, at, vec![pin(), Pin::new("2", Point::new(0, 6))]);
+        assert!(!driven(&sheet));
+        sheet.draw_wire(Point::new(3, 9), Point::new(6, 9), WireKind::Wire);
+        assert_eq!(driven(&sheet), kind != "R");
+        sheet.draw_wire(Point::new(6, 3), Point::new(6, 9), WireKind::Wire);
+        assert!(!driven(&sheet));
+    }
+    Ok(())
+}
+
+#[test]
+fn automatic_check_counts_supply_errors_once_and_selects_the_correct_instance() -> Result<(), String>
+{
+    let mut editor = crate::Editor::default();
+    editor.change_rules_options(crate::RulesOptions {
+        automatic: true,
+        show_warnings: false,
+        recurse: false,
+    });
+    let gate = entry("cern/SchLib/Standard Logic.kicad_sym", "7420", 1)?;
+    let snapshot = editor.place_model(&gate, Point::new(40, 40))?;
+    let id = snapshot.parts[0].id.number();
+    let report = snapshot.rules.ok_or("automatic check")?;
+    assert!(report.has_issues && report.show_window);
+    assert!(report.summary.contains("2 errors"));
+    for (pad, rail) in [("14", "VCC"), ("7", "GND")] {
+        assert!(!report.rows.iter().any(|r| {
+            r.message
+                .contains(&format!("pin {pad} is joined to nothing"))
+        }));
+        let found: Vec<_> = report
+            .rows
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| {
+                r.message
+                    .contains(&format!("pad {pad} has no wired {rail}"))
+            })
+            .collect();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].1.kind, "error");
+        assert_eq!(
+            editor
+                .select_rules_result(&report.session, found[0].0)?
+                .selected,
+            [id]
+        );
+    }
+    assert!(
+        report
+            .rows
+            .iter()
+            .any(|r| r.message.contains("pin 5 is joined to nothing"))
+    );
+    Ok(())
+}
+
+#[test]
+fn recursive_check_keeps_drivers_and_targets_local_to_each_macro_instance() -> Result<(), String> {
+    use tiara_core::macro_file;
+    let f = Fixture::new()?;
+    let path = f.0.join("scopes.tsm");
+    let mut child = crate::Editor::default();
+    let gate = entry("cern/SchLib/Standard Logic.kicad_sym", "7420", 1)?;
+    let id = child.place_model(&gate, Point::new(40, 40))?.parts[0]
+        .id
+        .number();
+    let wire = Point::new(10, 10);
+    let flag = Point::new(10, 14);
+    let marker = child.place_model(&power("VCC")?, wire)?.parts[1]
+        .id
+        .number();
+    child.edit(crate::Edit::Wire {
+        from: wire,
+        to: flag,
+    })?;
+    let mut sheet = Sheet::default();
+    let block = sheet.place("Macro", Point::new(10, 10));
+    assert!(sheet.set_macro_body(block, load(&mut child, &path)?));
+    child.place_model(&power("PWR_FLAG")?, flag)?;
+    let supplied = sheet.place("Macro", Point::new(30, 10));
+    assert!(sheet.set_macro_body(supplied, load(&mut child, &path)?));
+    macro_file::write(
+        &path,
+        &macro_file::Macro {
+            circuit: sheet.project_document(),
+            ..macro_file::Macro::default()
+        },
+    )
+    .map_err(|why| why.to_string())?;
+    let mut editor = crate::Editor::default();
+    editor.open(&path)?;
+    assert!(
+        !editor
+            .check_rules()
+            .rows
+            .iter()
+            .any(|r| r.message.contains("no power driver"))
+    );
+    editor.change_rules_options(crate::RulesOptions {
+        recurse: true,
+        ..crate::RulesOptions::default()
+    });
+    let report = editor.check_rules();
+    let found: Vec<_> = report
+        .rows
+        .iter()
+        .enumerate()
+        .filter(|(_, row)| row.message.contains("VCC has no power driver"))
+        .collect();
+    assert_eq!(found.len(), 1);
+    let (index, row) = found[0];
+    assert_eq!(row.kind, "error");
+    assert_eq!(row.path, [block.number()]);
+    assert_eq!(row.ids, [id, marker]);
+    let selected = editor.select_rules_result(&report.session, index)?;
+    assert_eq!(selected.macro_depth, 1);
+    assert!(!selected.modified);
+    assert_eq!(selected.selected, [id, marker]);
+    Ok(())
+}

@@ -132,7 +132,7 @@ pub struct ErcSchematic {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum FindingSeverity {
+pub(super) enum FindingSeverity {
     Warning,
     Error,
 }
@@ -158,6 +158,17 @@ pub fn run_electrical_rules_check(
     settings: &ElectricalRulesSettings,
     _mode: u8,
 ) -> CheckReport {
+    check_with_findings(schematic, settings, std::iter::empty())
+}
+
+pub(super) type Finding = (FindingSeverity, String, Vec<ResultTarget>);
+
+/// Count adapter findings in the same summary and packed result as matrix findings.
+pub(super) fn check_with_findings(
+    schematic: &mut ErcSchematic,
+    settings: &ElectricalRulesSettings,
+    findings: impl IntoIterator<Item = Finding>,
+) -> CheckReport {
     schematic.engine_messages.clear();
     schematic
         .connectivity_cache
@@ -171,6 +182,15 @@ pub fn run_electrical_rules_check(
     let mut counts = FindingCounts::default();
     if schematic.detailed_checks_available {
         evaluate_schematic(schematic, settings, &mut counts);
+        for (severity, message, targets) in findings {
+            append_finding(
+                &mut schematic.engine_messages,
+                &mut counts,
+                severity,
+                message,
+                targets,
+            );
+        }
     } else {
         schematic.engine_messages.push(ResultRow {
             message: format!(

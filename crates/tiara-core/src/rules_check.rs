@@ -20,12 +20,14 @@
 
 use crate::electrical_rules::{
     CheckReport, ElectricalRulesSettings, ErcComponent, ErcNode, ErcPin, ErcSchematic, ErcWire,
-    ObjectId, PageId, PinElectricalType, ResultRow, ResultTarget, run_electrical_rules_check,
+    ObjectId, PageId, PinElectricalType, ResultRow, ResultTarget, check_with_findings,
 };
 use crate::netlist;
 use crate::schematic_document::{Document, Id, Part};
 use crate::spice_netlist::is_ground;
 use tiara_circuit::library_symbol;
+
+mod power;
 
 /// The mode the original passes for a check asked for by hand.
 pub const BY_HAND: u8 = crate::electrical_rules::MANUAL_RECHECK_MODE;
@@ -150,17 +152,11 @@ pub fn check_with_classes(
 ) -> CheckReport {
     let nets = netlist::nets(document);
     let mut schematic = schematic_on_nets(document, class_of, &nets);
-    let mut report = run_electrical_rules_check(&mut schematic, settings, BY_HAND);
-    for (part, pin) in netlist::missing_supplies(document, &nets) {
-        report.rows.push(ResultRow {
-            message: format!(
-                "{} pad {} has no wired {} supply",
-                part.label, pin.number, pin.name
-            ),
-            metadata: Some("supply".to_owned()),
-            targets: vec![target_for(part.id)],
-        });
-    }
+    let mut report = check_with_findings(
+        &mut schematic,
+        settings,
+        power::findings(document, &nets, class_of),
+    );
     let mut unknown = Vec::new();
     let mut targets = Vec::new();
     for part in document.parts().iter().filter(|part| !part.hidden) {
@@ -195,11 +191,7 @@ fn pin_type(
     class_of: &impl Fn(&str) -> Option<String>,
 ) -> Option<PinElectricalType> {
     if let Some(body) = library_symbol::embedded(part) {
-        let pad = body
-            .pins
-            .iter()
-            .chain(&body.supplies)
-            .find(|p| p.number == pin)?;
+        let pad = body.terminal(pin)?;
         return match pad.electrical.as_str() {
             "input" => Some(PinElectricalType::Input),
             "output" => Some(PinElectricalType::Output),
@@ -268,26 +260,44 @@ fn part_class(
     class_of(&part.kind).unwrap_or_else(|| part.kind.clone())
 }
 
-/// The findings the port can add that the recovered check cannot see.
-///
-/// The original works from a netlist it already had, so a pin joined to
-/// nothing never reached it. The port knows where every pin is, so it can
-/// say - and this is the first thing someone drawing a circuit gets wrong.
+/// Extra warnings for physical endpoints. Implicit supplies already have
+/// targeted errors in the main report, even when loose-pin warnings are off.
+#[must_use]
+pub fn loose_wire_pins(document: &Document) -> Vec<(Id, String)> {
+    loose_findings(document, false)
+}
+
+/// All loose pins, including an isolated hidden supply on an unpowered part.
 #[must_use]
 pub fn loose_pins(document: &Document) -> Vec<String> {
+    loose_findings(document, true)
+        .into_iter()
+        .map(|(_, message)| message)
+        .collect()
+}
+
+fn loose_findings(document: &Document, include_supplies: bool) -> Vec<(Id, String)> {
     netlist::loose_pins(document)
         .into_iter()
-        .map(|(part, pin)| {
-            let name = called(document, part);
-            if let Some(rail) = document
-                .parts()
+        .filter_map(|(id, pin)| {
+            let part = document.parts().iter().find(|p| p.id == id)?;
+            let name = if part.label.is_empty() {
+                &part.kind
+            } else {
+                &part.label
+            };
+            if let Some(rail) = library_symbol::supplies(part)
                 .iter()
-                .find(|p| p.id == part)
-                .and_then(|p| library_symbol::supplies(p).iter().find(|s| s.number == pin))
+                .find(|s| s.number == pin)
             {
-                return format!("{name} pin {pin} has no wired {} supply", rail.name);
+                return include_supplies.then(|| {
+                    (
+                        id,
+                        format!("{name} pin {pin} has no wired {} supply", rail.name),
+                    )
+                });
             }
-            format!("{name} pin {pin} is joined to nothing")
+            Some((id, format!("{name} pin {pin} is joined to nothing")))
         })
         .collect()
 }

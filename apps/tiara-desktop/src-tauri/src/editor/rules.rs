@@ -212,27 +212,15 @@ fn collect_rows(
             path: path.to_vec(),
         });
     }
-    for (id, pin) in tiara_circuit::netlist::loose_pins(document)
-        .into_iter()
-        .filter(|_| rules.warn_unconnected_pins)
-    {
-        let name = document
-            .parts()
-            .iter()
-            .find(|part| part.id == id)
-            .map_or("Component", |part| {
-                if part.label.is_empty() {
-                    &part.kind
-                } else {
-                    &part.label
-                }
+    if rules.warn_unconnected_pins {
+        for (id, message) in tiara_core::rules_check::loose_wire_pins(document) {
+            rows.push(RulesRow {
+                message: format!("{prefix}{message}"),
+                kind: "warning".into(),
+                ids: vec![id.number()],
+                path: path.to_vec(),
             });
-        rows.push(RulesRow {
-            message: format!("{prefix}{name} pin {pin} is joined to nothing"),
-            kind: "warning".into(),
-            ids: vec![id.number()],
-            path: path.to_vec(),
-        });
+        }
     }
     if options.recurse {
         for part in document.parts().iter().filter(|part| !part.hidden) {

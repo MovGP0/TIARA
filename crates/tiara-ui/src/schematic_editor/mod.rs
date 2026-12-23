@@ -2516,7 +2516,7 @@ impl SchematicEditor {
     /// which rules are live and which wait on a pin's electrical kind.
     fn run_the_rules_check(&mut self) {
         let document = self.sheet().document();
-        let loose = tiara_core::rules_check::loose_pins(document);
+        let loose = tiara_core::rules_check::loose_wire_pins(document);
         let report = tiara_core::rules_check::check_with_classes(
             document,
             &tiara_core::electrical_rules::ElectricalRulesSettings::built_in_defaults(),
@@ -2534,7 +2534,7 @@ impl SchematicEditor {
 
         self.said = Some(if found == 0 {
             "Electric Rules Check: nothing to report".to_owned()
-        } else if let Some(first) = loose.first() {
+        } else if let Some((_, first)) = loose.first() {
             format!("Electric Rules Check: {found} to look at, including {first}")
         } else {
             let detail = report

@@ -116,6 +116,15 @@ pub struct Drawing {
 }
 
 impl Drawing {
+    /// Resolve a physical pad, including supplies without a drawn endpoint.
+    #[must_use]
+    pub fn terminal(&self, number: &str) -> Option<&Terminal> {
+        self.pins
+            .iter()
+            .chain(&self.supplies)
+            .find(|p| p.number == number)
+    }
+
     /// Source pad positions on hidden supplies are deliberately never projected.
     #[must_use]
     pub fn valid_connections(&self) -> bool {

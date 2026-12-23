@@ -368,7 +368,7 @@ export function Workbench()
     schematic.current?.focus();
   }
   const [wizardOwner, setWizardOwner] = useState<string>();
-  const [blockDraft, setBlockDraft] = useState<{ token: string; name: string; preview: (spec: BlockSpec) => Promise<import("./types").ModelPreview> }>();
+  const [blockDraft, setBlockDraft] = useState<{ token: string; name: string; editing?: { spec: BlockSpec; kind: "macro" | "block" }; preview: (spec: BlockSpec) => Promise<import("./types").ModelPreview> }>();
   const wizardToken = useRef<string | null>(null);
   const [pendingMacro, setPendingMacro] = useState<{ owner: string; token: string; preview: import("./types").ModelPreview; block?: boolean }>();
   function discardWizard()
@@ -406,7 +406,7 @@ export function Workbench()
     if (!preview) { return false; }
     return stageMacro(wizardOwner, { token: spec.token, preview });
   }
-  async function openBlockWizard()
+  async function openBlockWizard(editId?: number)
   {
     const owner = document.interactiveOwner;
     if (!tsmEditable || !owner || wizardOwner) { return; }
@@ -415,15 +415,22 @@ export function Workbench()
     {
       await rulesOperation(async () =>
       {
-        const draft = await bridge.beginBlockWizard(owner);
+        const kind = editId === undefined ? undefined : symbolEditor;
+        if (editId !== undefined && (!kind || selectedParts[0]?.id !== editId)) { return; }
+        const draft = editId === undefined ? await bridge.beginBlockWizard(owner) : await bridge.beginSymbolEdit(owner, editId);
         if (placementOwner.current !== owner)
         {
           await bridge.discardMacroWizard(draft.token);
-          throw new Error("The active sheet changed. Open Block Wizard again.");
+          throw new Error("The active sheet changed. Reopen the symbol editor.");
         }
         wizardToken.current = draft.token;
         setPendingMacro(undefined); setTool("select");
-        setBlockDraft({ ...draft, preview: (spec) => bridge.previewBlock(draft.token, spec) });
+        const preview = (spec: BlockSpec) => bridge.previewBlock(draft.token, spec);
+        if ("spec" in draft && kind)
+        {
+          setBlockDraft({ token: draft.token, name: draft.spec.name, editing: { spec: draft.spec, kind }, preview });
+        }
+        else if ("name" in draft) { setBlockDraft({ ...draft, preview }); }
         setWizardOwner(owner);
       });
     }
@@ -434,6 +441,15 @@ export function Workbench()
     if (!wizardOwner || !blockDraft || blockDraft.token !== wizardToken.current)
     {
       throw new Error("The block session expired. Open Block Wizard again.");
+    }
+    if (blockDraft.editing)
+    {
+      const snapshot = await bridge.commitSymbolEdit(blockDraft.token, spec);
+      wizardToken.current = null;
+      setWizardOwner(undefined); setBlockDraft(undefined);
+      setDocument(snapshot); setNetlist(""); setTool("select");
+      requestAnimationFrame(() => schematic.current?.focus());
+      return;
     }
     const preview = await bridge.stageBlock(blockDraft.token, spec);
     await stageMacro(wizardOwner, { token: blockDraft.token, preview, block: true });
@@ -1356,6 +1372,9 @@ export function Workbench()
   const choose = (next: Tool) => { setTool(next); };
   const selectedParts = document.parts.filter((part) => document.selected.includes(part.id));
   const propertiesEditable = editable && document.selected.length === 1 && selectedParts.length === 1 && !selectedParts[0].locked;
+  const symbolEditor = tsmEditable && propertiesEditable && document.interactiveOwner && !wizardOwner &&
+    selectedParts[0].kind === "Macro" && !selectedParts[0].hidden
+    ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
   const picturePropertiesEditable = editable && document.selected.length === 1 && !!selectedPicture;
   const selectedMarker = selectedAnnotation && "text" in selectedAnnotation && selectedAnnotation.kind !== "Text"
@@ -1778,6 +1797,7 @@ export function Workbench()
       run: () => { void leaveMacroScope().catch((reason) => setError(String(reason))); } },
     mnERC: { disabled: !available, run: () => { void recheckRules().catch((reason) => setError(String(reason))); } },
     mnExit: { disabled: !available, run: () => { void bridge.closeApplication().catch((reason) => setError(String(reason))); } },
+    mnEditSymbol: { disabled: !symbolEditor, run: () => void openBlockWizard(selectedParts[0]?.id) },
     mnEditAttributes: { disabled: !propertiesEditable && !titleEditable && !picturePropertiesEditable && !textPropertiesEditable && !markerEditable, run: () =>
     {
       if (titleEditable && selectedTitle) { void openTitleBlock(selectedTitle.id); }
@@ -2130,7 +2150,7 @@ export function Workbench()
           {probePage && <NodalProbe reading={probeReading} onClose={() => { setTool("select"); schematic.current?.focus(); }} />}
           {steps.panel}
           {liveMeters?.length ? <LiveImpedances readings={liveMeters} /> : null}
-          <Schematic key={document.documentId ?? "preview"} document={document} logicMarkers={digitalStates ? steps.markers : undefined} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
+          <Schematic onEditSymbol={symbolEditor ? openBlockWizard : undefined} key={document.documentId ?? "preview"} document={document} logicMarkers={digitalStates ? steps.markers : undefined} tool={tool} enabled={available} controller={schematic} display={{ ...display, wireIds: wireIds === true }}
             meterValues={liveMeters && new Map(liveMeters.map((reading) => [reading.id, meterValue(reading)]))}
             pendingPicture={tool === "pastePicture" && clipboardPlacement?.type === "pastePicture" && clipboardPlacement.owner === document.interactiveOwner ? clipboardPlacement.preview : undefined}
             pendingMacro={tool === "placeMacro" && pendingMacro?.owner === document.interactiveOwner ? pendingMacro?.preview : undefined}
@@ -2229,7 +2249,7 @@ export function Workbench()
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}
-    {wizardOwner && blockDraft && <BlockWizard initialName={blockDraft.name} onPreview={blockDraft.preview}
+    {wizardOwner && blockDraft && <BlockWizard editing={blockDraft.editing} initialName={blockDraft.name} onPreview={blockDraft.preview}
       onPlace={finishBlock} onCancel={discardWizard} />}
     {wizardOwner && !blockDraft && <MacroWizard onBrowse={browseMacro} onShapes={bridge.macroShapes}
       onPreview={bridge.previewMacro} onFinish={finishMacro} onCancel={discardWizard} />}

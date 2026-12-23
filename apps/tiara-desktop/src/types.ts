@@ -88,6 +88,7 @@ export interface PartSymbol
   id: number;
   class: number | null;
   name: string;
+  symbolEditor?: "block" | "macro" | null;
   available: boolean;
   bounds: Bounds;
   primitives: NativePrimitive[];

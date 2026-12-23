@@ -91,6 +91,7 @@ interface Props
   onProbe?: (at: Point, wire?: number, part?: number) => void;
   onPictureProperties?: (id: number) => void;
   onTitleBlockProperties?: (id: number) => void;
+  onEditSymbol?: (id: number) => void;
   onTextProperties?: (id: number) => void;
   onTextLink?: (id: number, destination: string) => void;
   controller?: Ref<SchematicHandle>;
@@ -101,7 +102,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPictureProperties, onTitleBlockProperties, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -118,7 +119,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
   }, [page, size.width, size.height]);
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
   const [wireStart, setWireStart] = useState<Point | null>(null);
-  const [textMenu, setTextMenu] = useState<(ObjectMenuPosition & { id: number; owner: Snapshot["interactiveOwner"] }) | null>(null);
+  const [objectMenu, setObjectMenu] = useState<(ObjectMenuPosition & { component?: boolean; id: number; owner: Snapshot["interactiveOwner"] }) | null>(null);
   const measurements = useRef(new Map<number, PartMeasurement>());
   const annotations = useRef(new Map<number, AnnotationMeasurement>());
   const onAnnotationBounds = useCallback<OnAnnotationBounds>((id, measurement) => { annotations.current.set(id, measurement); }, []);
@@ -546,14 +547,24 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         else if (markerDrag.current) { event.preventDefault(); cancelMarkerDrag(); onEscape(); }
         else if (componentDrag.current || selectionDrag.current || zoomWindow.current)
         { event.preventDefault(); cancelComponentDrag(); cancelSelectionDrag(); cancelZoomWindow(); }
-        else if (editable && tool === "select" && onTextProperties)
+        else if (editable && tool === "select")
         {
+          const part = (event.target as Element).closest("[data-part-id]");
+          const id = Number(part?.getAttribute("data-part-id"));
+          if (part && document.selected.length === 1 && document.selected[0] === id)
+          {
+            event.preventDefault();
+            setObjectMenu({ source: event.currentTarget, x: event.clientX, y: event.clientY,
+              id, component: true, owner: document.interactiveOwner });
+            return;
+          }
+          if (!onTextProperties) { return; }
           const note = (event.target as Element).closest("[data-note-id]");
           const item = document.notes.find((candidate) => candidate.id === Number(note?.getAttribute("data-note-id")));
           if (item && editableAnnotationText(item, document.format === "tsc") && note?.querySelector("[data-equation-link]"))
           {
             event.preventDefault();
-            setTextMenu({ source: event.currentTarget, x: event.clientX, y: event.clientY,
+            setObjectMenu({ source: event.currentTarget, x: event.clientX, y: event.clientY,
               id: item.id, owner: document.interactiveOwner });
           }
         }
@@ -665,8 +676,11 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           height={Math.abs(zoomRectangle.to.y - zoomRectangle.from.y) * GRID} />}
       </g>
     </svg>
-    {textMenu && textMenu.owner === document.interactiveOwner && <ObjectMenu position={textMenu} label="Schematic text actions"
-      onClose={() => setTextMenu(null)} actions={[{ label: "Properties…", run: () => onTextProperties?.(textMenu.id) }]} />}
+    {objectMenu && objectMenu.owner === document.interactiveOwner && <ObjectMenu position={objectMenu}
+      label={objectMenu.component ? "Schematic component actions" : "Schematic text actions"}
+      onClose={() => setObjectMenu(null)} actions={objectMenu.component
+        ? [{ label: "Symbol…", disabled: !onEditSymbol, run: () => onEditSymbol?.(objectMenu.id) }]
+        : [{ label: "Properties…", run: () => onTextProperties?.(objectMenu.id) }]} />}
     {!pendingMacro && !pendingPicture && !pendingSelection &&
       document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 && <div className="canvas-hint">
       <span className="hint-mark">T</span><h2>A clear space for your next circuit</h2>

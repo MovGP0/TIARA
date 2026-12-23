@@ -650,6 +650,14 @@ export async function copySchematicArtwork(cut: boolean, source: string, image: 
 }
 import type { MacroShape, MacroSource, MacroSpec } from "./macro-wizard/types";
 
+export function beginSymbolEdit(owner: string, id: number): Promise<{ token: string; spec: import("./block-wizard/BlockWizard").BlockSpec }>
+{
+  return requireNative("begin_symbol_edit", { owner, id });
+}
+export function commitSymbolEdit(token: string, spec: import("./block-wizard/BlockWizard").BlockSpec): Promise<Snapshot>
+{
+  return requireNative("commit_symbol_edit", { token, spec });
+}
 export function beginBlockWizard(owner: string): Promise<{ token: string; name: string }>
 {
   return requireNative("begin_block_wizard", { owner });

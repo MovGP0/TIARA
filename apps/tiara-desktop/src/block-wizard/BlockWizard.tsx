@@ -12,6 +12,7 @@ type Step = 0 | 1;
 interface Props
 {
   initialName: string;
+  editing?: { spec: BlockSpec; kind: "macro" | "block" };
   onPreview: (spec: BlockSpec) => Promise<ModelPreview>;
   onPlace: (spec: BlockSpec) => Promise<void>;
   onCancel: () => void;
@@ -91,11 +92,11 @@ function plural(count: number): string
   return `${count} pin${count === 1 ? "" : "s"}`;
 }
 
-export function BlockWizard({ initialName, onPreview, onPlace, onCancel }: Props)
+export function BlockWizard({ initialName, editing, onPreview, onPlace, onCancel }: Props)
 {
   const id = useId();
-  const [step, setStep] = useState<Step>(0);
-  const [fields, setFields] = useState<BlockSpec>({ name: initialName, top: "", right: "", bottom: "", left: "" });
+  const [step, setStep] = useState<Step>(editing ? 1 : 0);
+  const [fields, setFields] = useState<BlockSpec>(editing?.spec ?? { name: initialName, top: "", right: "", bottom: "", left: "" });
   const [preview, setPreview] = useState<{ key: string; data: ModelPreview | null; error: string } | null>(null);
   const [checking, setChecking] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -107,7 +108,7 @@ export function BlockWizard({ initialName, onPreview, onPlace, onCancel }: Props
   const request = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
-  const shown = useRef<Step>(0);
+  const shown = useRef<Step>(step);
 
   useEffect(() => { live.current = true; return () => { live.current = false; request.current += 1; }; }, []);
   useEffect(() =>
@@ -230,7 +231,7 @@ export function BlockWizard({ initialName, onPreview, onPlace, onCancel }: Props
         ? <div className={`model-symbol-preview${current && !preview.error ? "" : " block-wizard-stale"}`}>
           <SymbolPreview part={preview.data.part} symbol={preview.data.symbol} native={false} /></div>
         : <div className="block-wizard-placeholder" aria-hidden="true" />}
-      <figcaption className={problem ? "block-wizard-problem" : "block-wizard-hint"} role="status">
+      <figcaption className={problem ? "block-wizard-problem" : "block-wizard-hint"} role={problem && editing ? "alert" : "status"}>
         {result.countError && result.count > 0 ? result.countError : status}</figcaption>
     </figure>;
   }
@@ -239,19 +240,19 @@ export function BlockWizard({ initialName, onPreview, onPlace, onCancel }: Props
     ? <p className="block-wizard-problem" role="alert">{result.countError}</p>
     : <p className="block-wizard-hint" role="status">{checking ? "Checking the block…" : plural(result.count)}</p>;
 
-  const actions = step === 0
+  const actions = editing ? undefined : step === 0
     ? <button type="button" className="block-wizard-skip" disabled={busy} onClick={skip}>Skip Wizard</button>
     : <button type="button" className="block-wizard-back" disabled={busy} onClick={back}>Back</button>;
 
-  return <Dialog title="Block Wizard" className="block-wizard" busy={busy} error={error} helpAvailable={false} showHelp={false}
+  return <Dialog title={editing ? "Edit Symbol" : "Block Wizard"} className="block-wizard" busy={busy} error={error} helpAvailable={false} showHelp={false}
     initialFocus=".block-wizard-name input" actions={actions}
-    submitLabel={step === 0 ? (checking ? "Checking…" : "OK") : "Place"}
+    submitLabel={editing ? "Apply" : step === 0 ? (checking ? "Checking…" : "OK") : "Place"}
     submitDisabled={step === 0 ? checking : !canPlace}
     onSubmit={() => void (step === 0 ? confirm() : place())} onCancel={onCancel}>
-    <ol className="block-wizard-steps" aria-label="Wizard steps">
+    {!editing && <ol className="block-wizard-steps" aria-label="Wizard steps">
       {STEPS.map((label, index) => <li key={label} aria-current={index === step ? "step" : undefined}>{index + 1}. {label}</li>)}
-    </ol>
-    <h3 ref={heading} tabIndex={-1} className="block-wizard-title">{TITLES[step]}</h3>
+    </ol>}
+    <h3 ref={heading} tabIndex={-1} className="block-wizard-title">{editing ? "Move pins by name or rename them in place" : TITLES[step]}</h3>
     <div className={`block-wizard-layout${step === 1 ? " block-wizard-editor" : ""}`} aria-busy={checking || undefined}>
       {EDGES.map(edgeField)}
       <div className="block-wizard-center">
@@ -261,6 +262,7 @@ export function BlockWizard({ initialName, onPreview, onPlace, onCancel }: Props
       </div>
     </div>
     <p id={`${id}-hint`} className="block-wizard-hint">
+      {editing && (editing.kind === "macro" ? "Keep one pin per source terminal. " : "Disconnect a pin on both sheets before removing it. ")}
       Separate pin names with commas or new lines. Wrap text in paired tildes, like <code>~Q~</code>, to draw an overbar. Edges may be left empty. Ctrl+Enter confirms from a pin list.</p>
     {step === 0 && countNote}
   </Dialog>;

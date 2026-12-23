@@ -364,6 +364,11 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     // Keep the browser's default mouse focus from overriding the inspector
     // if placement finishes before pointer-up.
     if (tool !== "select") { event.preventDefault(); }
+    if (tool.startsWith("library:"))
+    {
+      const [, id, unit] = tool.split(":");
+      onEdit({ type: "placeLibraryPart", id: Number(id), unit: Number(unit), at }); return;
+    }
     if (tool.startsWith("model:")) { onEdit({ type: "placeModel", id: Number(tool.slice(6)), at }); return; }
     if (tool.startsWith("component:")) { onEdit({ type: "placeComponent", id: tool.slice(10), at }); return; }
     if (tool !== "select")

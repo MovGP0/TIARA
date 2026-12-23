@@ -1,0 +1,31 @@
+.workbench-dialog.parts-library { width: min(940px, calc(100vw - 32px)); font-size: 13px; }
+.parts-library .dialog-fields { padding: 14px; }
+.parts-library .dialog-fields button, .parts-library select, .parts-library input {
+  border: 1px solid var(--line); border-radius: 5px; background: var(--raised); padding: 7px 10px; color: var(--text); font: inherit;
+}
+.parts-library .dialog-fields button:hover:enabled, .parts-library button[aria-pressed=true] {
+  border-color: var(--accent); background: var(--accent-soft); color: var(--accent-bright);
+}
+.parts-actions { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.parts-actions input { min-width: 140px; flex: 1; background: var(--sheet); }
+.parts-grid { display: grid; grid-template-columns: minmax(195px, 34%) 1fr; gap: 12px; margin-top: 12px; height: clamp(240px, 58vh, 590px); }
+.parts-index { display: flex; flex-direction: column; min-height: 0; gap: 6px; }
+.parts-grid nav, .parts-grid section { min-width: 0; overflow: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); overflow-wrap: anywhere; }
+.parts-grid nav { flex: 1; padding: 4px; }
+.parts-library nav button { display: block; width: 100%; text-align: left; background: transparent; border-color: transparent; white-space: normal; }
+.parts-grid small { display: block; margin-top: 4px; color: var(--muted); }
+.parts-grid section { padding: 14px; }
+.parts-grid figure { margin: 10px 0; text-align: center; border: 1px solid var(--line); border-radius: 5px; padding: 8px; }
+.parts-grid svg { width: 100%; height: 150px; color: var(--accent-bright); }
+.parts-grid p, .parts-grid figcaption, .parts-grid dt, .parts-index span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.parts-grid h3 { margin: 0 0 10px; font-size: 16px; }
+.parts-grid h4 { margin: 16px 0 6px; color: var(--accent-bright); }
+.parts-grid dl { margin: 0; }
+.parts-grid dl div { display: grid; grid-template-columns: 30% 1fr; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+.parts-grid dd { margin: 0; white-space: pre-wrap; font-variant-numeric: tabular-nums; }
+.parts-link { padding: 6px 0; }
+.parts-link p { margin: 2px 0; }
+@media (max-width: 640px) {
+  .parts-grid { grid-template-columns: 1fr; grid-template-rows: 150px 1fr; height: 54vh; }
+}
+.parts-hint { color: var(--muted); font-size: 12px; margin: 10px 0 0; }

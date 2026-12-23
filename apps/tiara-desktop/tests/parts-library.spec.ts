@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+import { mockTauri } from "./fixtures/tauri";
+import { emptyAnalysis } from "../src/analysis";
+import { emptySnapshot } from "../src/types";
+
+test("search, inspect model references and place one symbol unit from the library", async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    let count = 0;
+    const rows = [
+      { id: 0, name: "Gate", library: "Logic", kind: "symbol" },
+      { id: 1, name: "DIP", library: "Sockets", kind: "footprint" },
+    ];
+    const pin = { number: "2", name: "Y", electrical: "output", shape: "line", hidden: false, position_mm: [3,0], angle: 180, length_mm: 2, unit: 2, style: 1 };
+    Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+      if (command === "add_part_library") { return count++; }
+      if (command === "find_library_parts")
+      {
+        const results = rows.slice(0, count).filter(row => row.name.includes(String(args.query)));
+        return { rows: results, total: results.length };
+      }
+      if (command === "library_part" && args.id === 0)
+      {
+        return { asset: { kind: "symbol", data: { name: "Gate", fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [pin,{...pin,unit:1,number:"1"}] } },
+          footprint_id: count === 2 ? 1 : null, links: [] };
+      }
+      if (command === "library_part")
+      {
+        return { asset: { kind: "footprint", data: { name: "DIP", pads: [], fields: [], models: [{ path: "body.step", offset_mm: [1,2,3], scale: [1,1,1], rotation_deg: [0,0,90], visible: true, opacity: 1 }] } },
+          links: [{path:"body.step",status:"Unavailable"}], footprint_id: null };
+      }
+      if (command === "check_part_subcircuit") { return { name:"Gate", terminals:[["OUT","2"]], defaults:"" }; }
+      if (command === "place_library_part") { Object.assign(window,{__placement:args}); }
+      return structuredClone(empty);
+    } } });
+  }, { empty:emptySnapshot, analysis:emptyAnalysis });
+  await page.goto("/");
+  await page.getByRole("button", {name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByText("Open KiCad file…").click();
+  await expect(dialog.getByText("2=OUT")).toBeVisible();
+  await expect(dialog.getByRole("button",{name:/Gate.*Logic/})).toHaveAttribute("aria-pressed","true");
+  await dialog.getByText("Check SPICE subcircuit…").click();
+  await expect(dialog.getByText("Pin 2", { exact:true })).toBeVisible();
+  await dialog.getByText("Open library folder…").click();
+  await expect(dialog.getByText("0, 0, 90")).toBeVisible();
+  await expect(dialog.getByText("Unavailable")).toBeVisible();
+  await expect(dialog.getByText("Place on draft")).toBeDisabled();
+  await dialog.getByRole("searchbox").fill("Gate");
+  const gate = dialog.getByRole("button",{name:/Gate.*Logic/});
+  await gate.click();
+  await dialog.getByText("View linked footprint").click();
+  await expect(dialog.getByRole("heading",{name:"DIP"})).toBeVisible();
+  await gate.click();
+  await dialog.getByLabel("Unit").selectOption("2");
+  await dialog.getByText("Place on draft").click();
+  await expect(dialog).toHaveCount(0);
+  await page.locator(".schematic").click({position:{x:140,y:150}});
+  await expect.poll(() => page.evaluate(() => (window as unknown as {__placement: unknown}).__placement)).toMatchObject({id:0,unit:2});
+});

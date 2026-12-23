@@ -14,6 +14,10 @@ desktop = [
     "dep:tauri-build",
     "dep:rfd",
     "dep:tauri-plugin-clipboard-manager",
+    "dep:tiara-parts",
+    "dep:tiara-format-kicad-footprint",
+    "dep:tiara-format-kicad-symbol",
+    "dep:tiara-format-kicad-library-table",
     "dep:tiara-artwork",
     "dep:tiara-format-gerber",
     "dep:tiara-format-excellon",
@@ -44,6 +48,10 @@ ipc-tests = ["desktop", "tauri/test"]
 custom-protocol = ["tauri?/custom-protocol"]
 
 [dependencies]
+tiara-parts = { workspace = true, optional = true }
+tiara-format-kicad-footprint = { workspace = true, optional = true }
+tiara-format-kicad-symbol = { workspace = true, optional = true }
+tiara-format-kicad-library-table = { workspace = true, optional = true }
 tiara-circuit.workspace = true
 tiara-artwork = { workspace = true, optional = true }
 tiara-format-gerber = { workspace = true, optional = true }

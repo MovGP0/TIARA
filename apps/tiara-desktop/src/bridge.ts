@@ -546,6 +546,7 @@ export async function editDocument(edit: Edit): Promise<Snapshot>
 {
   if (edit.type === "optimizationTarget") { return requireNative("set_optimization_target", { id: edit.id }); }
   if (edit.type === "controlObject") { return requireNative("set_control_object", { id: edit.id }); }
+  if (edit.type === "placeLibraryPart") { return requireNative("place_library_part", { id: edit.id, unit: edit.unit, at: edit.at }); }
   if (edit.type === "placeModel") { return requireNative("place_model", { id: edit.id, at: edit.at }); }
   if (edit.type === "placeComponent") { return requireNative("place_component", { id: edit.id, at: edit.at }); }
   if (edit.type === "placePicture") { return requireNative("place_schematic_picture", { owner: edit.owner, id: edit.id, at: edit.at }); }
@@ -748,3 +749,11 @@ function requireNative<T>(command: string, args?: Record<string, unknown> | Uint
   }
   return invoke<T>(command, args);
 }
+
+export const partsLibrary = {
+  check: (id: number) => requireNative<{ name: string; terminals: [string, string][]; defaults: string } | null>("check_part_subcircuit", { id }),
+  add: (folder: boolean, source?: number, variable?: string) =>
+    requireNative<number | null>("add_part_library", { folder, source, variable }),
+  search: (query: string, offset: number) => requireNative<import("./parts/types").Page>("find_library_parts", { query, offset }),
+  detail: (id: number) => requireNative<import("./parts/types").Detail>("library_part", { id }),
+};

@@ -1,0 +1,203 @@
+import { useEffect, useRef, useState } from "react";
+import { partsLibrary } from "../bridge";
+import { Dialog } from "../shared/Dialog";
+import type { Detail, Page, SymbolPart } from "./types";
+import "./parts.css";
+
+function Values({ entries }: { entries: [string, string][] })
+{
+  return <dl>{entries.map(([key, value], i) => <div key={i}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}</dl>;
+}
+
+function symbolPins(symbol: SymbolPart, unit: number)
+{
+  return symbol.pins.filter((p) => (!p.unit || p.unit === unit) && p.style <= 1);
+}
+
+function Layout({ detail, unit }: { detail: Detail; unit: number })
+{
+  const { asset } = detail;
+  if (asset.kind === "source") { return null; }
+  const pins = asset.kind === "symbol" ? symbolPins(asset.data, unit) : [];
+  const pads = asset.kind === "footprint" ? asset.data.pads : [];
+  if (!pins.length && !pads.length) { return null; }
+  const x: number[] = [], y: number[] = [];
+  const marks = pins.map((pin, i) =>
+  {
+    const [a, b] = pin.position_mm, radians = pin.angle * Math.PI / 180;
+    const c = a + Math.cos(radians) * pin.length_mm, d = -b - Math.sin(radians) * pin.length_mm;
+    x.push(a, c); y.push(-b, d);
+    return <g key={i} opacity={pin.hidden ? 0.4 : 1}><title>{pin.number} {pin.name}</title>
+      <line x1={a} y1={-b} x2={c} y2={d} stroke="currentColor" strokeWidth={0.14} />
+      <circle cx={a} cy={-b} r={0.23} fill="currentColor" />
+      <text x={(a + c) / 2} y={(-b + d) / 2 - 0.32} textAnchor="middle" fill="currentColor" fontSize={0.8}>{pin.number}</text>
+    </g>;
+  });
+  const copper = pads.map((pad, i) =>
+  {
+    const [a, b] = pad.position_mm, [w, h] = pad.size_mm, r = Math.hypot(w, h) / 2;
+    x.push(a - r, a + r); y.push(b - r, b + r);
+    return <g key={i} transform={"translate(" + a + " " + b + ") rotate(" + -pad.angle + ")"}>
+      <title>{pad.number} {pad.shape}</title>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={["circle", "oval"].includes(pad.shape) ? Math.min(w, h) / 2 : 0} fill="currentColor" />
+      {pad.drill_mm && <ellipse rx={pad.drill_mm[0] / 2} ry={pad.drill_mm[1] / 2} fill="var(--sheet)" />}
+    </g>;
+  });
+  const min = (v: number[]) => v.reduce((a,b) => Math.min(a,b));
+  const max = (v: number[]) => v.reduce((a,b) => Math.max(a,b));
+  const box = [min(x) - 2, min(y) - 2, max(x) - min(x) + 4, max(y) - min(y) + 4];
+  return <figure><svg role="img" aria-label={pins.length ? "Pin locations" : "Pad locations"} viewBox={box.join(" ")}>{marks}{copper}</svg>
+    <figcaption>{pins.length ? "Pin locations · mm" : "Pad layout · approximate shapes · mm"}</figcaption></figure>;
+}
+
+function Inspector({ detail, unit, setUnit, open, load, assign }: {
+  detail: Detail; unit: number; setUnit: (unit: number) => void; open: (id: number) => void; load: () => void; assign: (key: string) => void;
+})
+{
+  const { asset, footprint_id, links } = detail;
+  const symbol = asset.kind === "symbol" ? asset.data : null;
+  const footprint = asset.kind === "footprint" ? asset.data : null;
+  const source = asset.kind === "source" ? asset.data[0] : null;
+  const units = [...new Set(symbol?.pins.map((p) => p.unit).filter(Boolean))].sort((a,b) => a-b);
+  const fields = symbol?.fields ?? footprint?.fields ?? [];
+  const pins = symbol && symbolPins(symbol, unit);
+  return <>
+    <h3>{symbol?.name ?? footprint?.name ?? source?.nickname}</h3>
+    {source && <>
+      <Values entries={[["Format", source.plugin], ["Description", source.description], ["Options", source.options], ["Visibility", source.hidden ? "Hidden" : "Listed"]]} />
+      <button type="button" className="primary" onClick={load} disabled={!source.enabled || source.plugin !== "KiCad"}>{source.enabled ? "Load library" : "Disabled library"}</button>
+    </>}
+    {units.length > 1 && <label>Unit <select value={unit} onChange={(e) => setUnit(Number(e.target.value))}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
+    <Layout detail={detail} unit={unit} />
+    {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}
+    {footprint && <p>{footprint.description} · {footprint.layer} · {footprint.tags}</p>}
+    {footprint_id !== null && <button type="button" onClick={() => open(footprint_id)}>View linked footprint</button>}
+    {symbol?.simulation && <><h4>SPICE assignment</h4><Values entries={Object.entries(symbol.simulation).filter(([,v]) => v !== "")} /></>}
+    {footprint?.models.map((m,i) => <div key={i}><h4>3D model {i+1}</h4>
+      <Values entries={[["File", m.path], ["Offset (mm)", m.offset_mm.join(", ")], ["Scale", m.scale.join(", ")], ["Rotation (°)", m.rotation_deg.join(", ")], ["Opacity", m.visible ? String(m.opacity) : "Hidden"]]} /></div>)}
+    {links.length > 0 && <h4>Local files</h4>}
+    {links.map(({path,status},i) =>
+    {
+      const variable = path.match(/^\$\{(\w+)\}/)?.[1];
+      return <div key={i} className="parts-link">{path}<p>{status}</p>
+        {variable && variable !== "KIPRJMOD" && <button type="button" onClick={() => assign(variable)}>Set {variable} folder…</button>}</div>;
+    })}
+    {fields.length > 0 && <><h4>Properties</h4><Values entries={fields.map(f => [f.name, f.value])} /></>}
+    {pins && <><h4>Pins ({pins.length})</h4><Values entries={pins.map(p => [p.number, [p.name,p.electrical,p.shape,p.hidden ? "hidden" : "",p.position_mm.join(", ") + " mm"].filter(Boolean).join(" · ")])} /></>}
+    {footprint && <><h4>Pads ({footprint.pads.length})</h4><Values entries={footprint.pads.map(p => [p.number || "Mechanical", [p.kind,p.shape,p.size_mm.join(" × ") + " mm",p.layers.join(", ")].join(" · ")])} /></>}
+  </>;
+}
+
+export function PartsLibrary({ draft, onClose, onPlace }: {
+  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, name: string) => void;
+})
+{
+  const [query, setQuery] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [page, setPage] = useState<Page>({ rows: [], total: 0 });
+  const [selected, setSelected] = useState<{ id: number; detail: Detail }>();
+  const [unit, setUnit] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const latestSearch = useRef(0);
+  const latest = useRef(0);
+  const [mapping, setMapping] = useState<Awaited<ReturnType<typeof partsLibrary.check>>>(null);
+
+  async function checkModel(id: number)
+  {
+    setBusy(true); setError(""); setMapping(null);
+    try { setMapping(await partsLibrary.check(id)); }
+    catch (why) { setError(String(why)); }
+    finally { setBusy(false); }
+  }
+
+  useEffect(() =>
+  {
+    const request = ++latestSearch.current;
+    const timer = setTimeout(() => {
+      if (request !== latestSearch.current) { return; }
+      partsLibrary.search(query, offset).then(result => { if (request === latestSearch.current) { setPage(result); } })
+        .catch(why => { if (request === latestSearch.current) { setError(String(why)); } });
+    }, query ? 100 : 0);
+    return () => { latestSearch.current++; clearTimeout(timer); };
+  }, [query, offset]);
+
+  function changePage(next: number)
+  {
+    latest.current++; setSelected(undefined); setOffset(next);
+  }
+
+  async function open(id: number)
+  {
+    setMapping(null);
+    const request = ++latest.current;
+    setError(""); setSelected(undefined);
+    try
+    {
+      const detail = await partsLibrary.detail(id);
+      if (request !== latest.current) { return; }
+      const units = detail.asset.kind === "symbol" ? detail.asset.data.pins.map(p => p.unit).filter(Boolean) : [];
+      setUnit(units.length ? units.reduce((a,b) => Math.min(a,b)) : 1);
+      setSelected({ id, detail });
+    }
+    catch (why) { if (request === latest.current) { setError(String(why)); } }
+  }
+
+  async function add(folder: boolean, source?: number, variable?: string)
+  {
+    setBusy(true); setError("");
+    try
+    {
+      const first = await partsLibrary.add(folder, source, variable);
+      if (first !== null)
+      {
+        const start = Math.floor(first / 100) * 100;
+        latestSearch.current++;
+        const results = await partsLibrary.search("", start);
+        setQuery(""); setOffset(start); setPage(results);
+        await open(first);
+      }
+      else if (variable && selected) { await open(selected.id); }
+    }
+    catch (why) { setError(String(why)); }
+    finally { setBusy(false); }
+  }
+
+  const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
+  const pins = symbol ? symbolPins(symbol, unit) : [];
+  const supported = pins.length > 0 && pins.length <= 512 && !pins.some(p => p.hidden || !p.number.trim()) &&
+    new Set(pins.map(p => p.number)).size === pins.length;
+  return <Dialog title="Parts library" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
+    onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, symbol.name); } }}
+    cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
+    <div className="parts-actions">
+      <input type="search" aria-label="Search parts" placeholder="Search by name, library or property" maxLength={200} value={query} onChange={e => { setQuery(e.target.value); changePage(0); }} />
+      <button type="button" onClick={() => void add(false)}>Open KiCad file…</button>
+      <button type="button" onClick={() => void add(true)}>Open library folder…</button>
+    </div>
+    {symbol && <p className="parts-hint">{!draft ? "Open a TIARA draft to place parts."
+      : supported ? "Placement uses a numbered block. SPICE assignments are saved for inspection."
+      : "Placement needs 1–512 visible, uniquely numbered pins in the standard representation."}</p>}
+    <div className="parts-grid">
+      <div className="parts-index">
+        <nav aria-label="Library results">{page.rows.map(row => <button type="button" key={row.id} aria-pressed={selected?.id === row.id} onClick={() => void open(row.id)}>
+          <strong>{row.name}</strong><small>{row.library} · {row.kind}</small></button>)}</nav>
+        <div className="parts-actions">
+          <button type="button" aria-label="Previous results" disabled={!offset} onClick={() => changePage(offset-100)}>‹</button>
+          <span>{page.total ? (offset+1) + "–" + (offset+page.rows.length) + " of " + page.total : "No results"}</span>
+          <button type="button" aria-label="Next results" disabled={offset+100>=page.total} onClick={() => changePage(offset+100)}>›</button>
+        </div>
+      </div>
+      <section key={selected?.id}>
+        {selected && symbol?.simulation && <button type="button" onClick={() => void checkModel(selected.id)}>Check SPICE subcircuit…</button>}
+        {selected && mapping && <>
+          <h4>{mapping.name} · terminal order</h4>
+          <Values entries={mapping.terminals.map(([terminal,pin]) => [terminal,"Pin " + pin])} />
+          {mapping.defaults && <p>{mapping.defaults}</p>}
+        </>}
+        {selected
+        ? <Inspector detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
+        : <><h3>KiCad libraries</h3><p>Open a .kicad_sym file, a .kicad_mod file, or a library folder (.kicad_symdir or .pretty). Use the All files filter to open sym-lib-table or fp-lib-table.</p><p>Loaded parts stay available for this session.</p></>}</section>
+    </div>
+  </Dialog>;
+}

@@ -88,6 +88,7 @@ import type { FinderChoice, FinderInfo } from "./find-component/types";
 import { PageSetupDialog } from "./page-setup/PageSetupDialog";
 import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
+import { PartsLibrary } from "./parts/PartsLibrary";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
 import type { GerberPreview } from "./gerber/types";
 import type { PrintPreviewInfo } from "./print-preview/types";
@@ -268,6 +269,7 @@ export function Workbench()
   const [pageSetupVisible, setPageSetupVisible] = useState(false);
   const [printPreview, setPrintPreview] = useState<PrintPreviewInfo | null>(null);
   const [gerberPreview, setGerberPreview] = useState<GerberPreview | null>(null);
+  const [partsOpen, setPartsOpen] = useState(false);
   const [gerberOpening, setGerberOpening] = useState(false);
   async function openGerber()
   {
@@ -1279,7 +1281,7 @@ export function Workbench()
     }
     if (action.type === "optimizationTarget" || action.type === "controlObject" || action.type === "placePicture" || action.type === "placeSelection" ||
         (clipboardPlacement && (action.type === "copy" || action.type === "cut"))) { setTool("select"); }
-    if (!autoRepeat && ["place", "placeModel", "placeComponent"].includes(action.type))
+    if (!autoRepeat && ["place", "placeModel", "placeLibraryPart", "placeComponent"].includes(action.type))
     {
       setTool("select");
     }
@@ -2136,6 +2138,11 @@ export function Workbench()
             <button title="Rotate (Space)" aria-label="Rotate clockwise" disabled={!transformable} onClick={() => edit({ type: "rotate" })}><Icon name="rotate" /></button>
             <span className="toolbar-spacer" />
             <button title="Open circuit" aria-label="Open circuit" disabled={!available} onClick={() => { setTool("select"); void perform(() => fileAction(bridge.openDocument)); }}><Icon name="open" /></button>
+            <button title="KiCad parts library" aria-label="Parts library" disabled={!available} onClick={() => setPartsOpen(true)}>
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <rect x="5" y="4" width="10" height="12" rx="1" /><path d="M2 6h3m-3 4h3m-3 4h3M15 6h3m-3 4h3m-3 4h3M8 7h4" />
+              </svg>
+            </button>
             <button title="Open Gerber layers, drill files, a Gerber job or a fabrication ZIP" aria-label="Open Gerber" disabled={!available || gerberOpening} onClick={() => { void openGerber(); }}><GerberIcon /></button>
             <button title="Save circuit (Ctrl+S)" aria-label="Save circuit" disabled={!available} onClick={() => { void perform(bridge.saveDocument); }}><Icon name="save" /></button>
             <span className="separator" />
@@ -2337,6 +2344,8 @@ export function Workbench()
     {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
+    {partsOpen && <PartsLibrary draft={document.format === "tsm"} onClose={() => setPartsOpen(false)}
+      onPlace={(id, unit, name) => { setModelName(name); choose(`library:${id}:${unit}`); setPartsOpen(false); }} />}
     {gerberPreview && <GerberViewer key={gerberPreview.session} {...gerberPreview} onClose={() =>
     {
       void bridge.closeGerberLayers(gerberPreview.session).catch((reason) => setError(String(reason)));
@@ -2383,6 +2392,6 @@ export function Workbench()
       onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
       onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
     {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
-    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
+    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
   </div></InstrumentProvider>;
 }

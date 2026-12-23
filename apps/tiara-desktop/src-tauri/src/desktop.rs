@@ -15,10 +15,12 @@ mod gerber;
 mod graphics;
 pub mod instruments;
 mod interactive;
+mod library_files;
 mod macro_wizard;
 mod netlist_clipboard;
 mod netlist_editor;
 mod netlist_print;
+mod parts;
 mod picture_export;
 mod printer_setup;
 mod result_clipboard;
@@ -2868,6 +2870,7 @@ pub fn run() -> tauri::Result<()> {
         >::default()))
         .manage(Mutex::new(crate::SteadyStateState::default()))
         .manage(Mutex::new(crate::InteractiveOptionsState::default()))
+        .manage(parts::Store::default())
         .manage(gerber::Store::default())
         .manage(ExitPending::default())
         .manage(Mutex::new(ComponentLibrary::from_environment()))
@@ -3004,6 +3007,11 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     component_properties,
     preview_component_signal,
     preview_draft_source,
+    parts::add_part_library,
+    parts::find_library_parts,
+    parts::library_part,
+    parts::check_part_subcircuit,
+    parts::place_library_part,
     gerber::open_gerber_layers,
     gerber::close_gerber_layers,
     gerber::export_gerber_layer,

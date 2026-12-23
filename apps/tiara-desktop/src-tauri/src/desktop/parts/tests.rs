@@ -2,6 +2,7 @@ use super::*;
 mod amplifier;
 mod kicad_logic;
 mod logic;
+mod no_connect;
 mod power;
 use std::fs;
 

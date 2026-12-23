@@ -20,7 +20,8 @@
 
 use crate::electrical_rules::{
     CheckReport, ElectricalRulesSettings, ErcComponent, ErcNode, ErcPin, ErcSchematic, ErcWire,
-    ObjectId, PageId, PinElectricalType, ResultRow, ResultTarget, check_with_findings,
+    Finding, FindingSeverity, ObjectId, PageId, PinElectricalType, ResultRow, ResultTarget,
+    check_with_findings,
 };
 use crate::netlist;
 use crate::schematic_document::{Document, Id, Part};
@@ -152,11 +153,9 @@ pub fn check_with_classes(
 ) -> CheckReport {
     let nets = netlist::nets(document);
     let mut schematic = schematic_on_nets(document, class_of, &nets);
-    let mut report = check_with_findings(
-        &mut schematic,
-        settings,
-        power::findings(document, &nets, class_of),
-    );
+    let mut findings = power::findings(document, &nets, class_of);
+    check_no_connect_pads(&mut schematic, &mut findings);
+    let mut report = check_with_findings(&mut schematic, settings, findings);
     let mut unknown = Vec::new();
     let mut targets = Vec::new();
     for part in document.parts().iter().filter(|part| !part.hidden) {
@@ -182,6 +181,33 @@ pub fn check_with_classes(
         });
     }
     report
+}
+
+// In the document adapter only a declared library no_connect pad maps
+// to Unconnected. Its presence on a net is itself the fault. The native
+// matrix uses the same index to describe a missing peer on an ordinary pin.
+fn check_no_connect_pads(schematic: &mut ErcSchematic, findings: &mut Vec<Finding>) {
+    schematic.connectivity_source.retain_mut(|node| {
+        let before = node.pins.len();
+        node.pins.retain(|pin| {
+            if pin.electrical_type != PinElectricalType::Unconnected {
+                return true;
+            }
+            findings.push((
+                FindingSeverity::Error,
+                format!("{} must remain unconnected", pin.name),
+                vec![pin.target.clone()],
+            ));
+            false
+        });
+        if node.pins.len() == before {
+            return true;
+        }
+        // A wire stub on an NC pad needs only the targeted error. Other
+        // pins on this net still need their own connectivity checks.
+        node.floating = node.pins.len() == 1 && !node.grounded;
+        !node.pins.is_empty()
+    });
 }
 
 fn pin_type(
@@ -281,6 +307,12 @@ fn loose_findings(document: &Document, include_supplies: bool) -> Vec<(Id, Strin
         .into_iter()
         .filter_map(|(id, pin)| {
             let part = document.parts().iter().find(|p| p.id == id)?;
+            if library_symbol::embedded(part)
+                .and_then(|body| body.terminal(&pin))
+                .is_some_and(|pad| pad.electrical == "no_connect")
+            {
+                return None;
+            }
             let name = if part.label.is_empty() {
                 &part.kind
             } else {

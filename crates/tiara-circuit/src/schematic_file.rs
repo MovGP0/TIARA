@@ -54,6 +54,8 @@ pub(crate) mod speaker;
 mod stock;
 #[path = "schematic_file_text.rs"]
 pub(crate) mod texts;
+#[path = "schematic_file_title_blocks.rs"]
+mod title_blocks;
 #[path = "schematic_file_transient.rs"]
 mod transient;
 #[path = "schematic_file_wire_ids.rs"]
@@ -616,6 +618,8 @@ fn decode_records_at_depth(
         } else if record.tag == pictures::TAG {
             let (anchor, image) = pictures::decode(record)?;
             sheet.load_picture(anchor, image);
+        } else if let Some(data) = title_blocks::project(record) {
+            sheet.load_title_block(data);
         } else if (FIRST_COMPONENT_TAG..FIRST_ANALYSIS_TAG).contains(&record.tag) {
             load_component_record(&mut sheet, record, depth, symbols.as_deref_mut())?;
         }
@@ -1189,7 +1193,10 @@ fn selection_templates(
         } else if is_projected_native_object(&record) {
             let id = document.native_id(index);
             index += 1;
-            if record.tag != pictures::TAG && ids.is_none_or(|ids| ids.contains(&id)) {
+            if record.tag != pictures::TAG
+                && record.tag != title_blocks::TAG
+                && ids.is_none_or(|ids| ids.contains(&id))
+            {
                 records.push((id, record));
             }
         }
@@ -1199,6 +1206,7 @@ fn selection_templates(
 
 fn is_projected_native_object(record: &NativeRecord) -> bool {
     record.tag == pictures::TAG
+        || title_blocks::project(record).is_some()
         || markers::kind(record.tag).is_some()
         || (record.tag == texts::TAG && texts::project(record).is_some())
         || ((FIRST_COMPONENT_TAG..FIRST_ANALYSIS_TAG).contains(&record.tag)
@@ -1367,6 +1375,18 @@ fn encode_original_records(
                 encoded.push(pictures::encode(picture));
                 encoded_ids.push(id);
             }
+        } else if title_blocks::project(record).is_some() {
+            let id = document.native_id(next_id);
+            next_id += 1;
+            original_ids.insert(id);
+            if let Some(block) = document
+                .title_blocks()
+                .iter()
+                .find(|block| block.id.number() == id)
+            {
+                encoded.push(title_blocks::encode(&block.data)?);
+                encoded_ids.push(id);
+            }
         } else if (FIRST_COMPONENT_TAG..FIRST_ANALYSIS_TAG).contains(&record.tag) {
             encode_original_component_record(
                 &mut encoded,
@@ -1452,6 +1472,14 @@ fn append_new_records(
             },
         );
         encoded_ids.push(note.id.number());
+    }
+    for block in document
+        .title_blocks()
+        .iter()
+        .filter(|block| !original_ids.contains(&block.id.number()))
+    {
+        encoded.push(title_blocks::encode(&block.data)?);
+        encoded_ids.push(block.id.number());
     }
     for picture in document
         .pictures()

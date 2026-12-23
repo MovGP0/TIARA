@@ -120,6 +120,7 @@ pub fn encode_clipboard(selection: &SchematicClipboard) -> Result<Vec<u8>, Error
 fn validate_record(record: &NativeRecord) -> Result<(), Error> {
     match record.tag {
         WIRE_RECORD_TAG if (0x11..=0x18).contains(&record.version) => validate_wire(record),
+        super::title_blocks::TAG if super::title_blocks::project(record).is_some() => Ok(()),
         pictures::TAG if record.version <= 0x17 => Ok(()),
         texts::TAG => texts::decode(record)?
             .map(|_| ())

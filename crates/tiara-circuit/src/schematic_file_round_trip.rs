@@ -21,6 +21,7 @@ pub(super) fn validate(document: &Document, reopened: &Document, ids: &[u32]) ->
     if reopened.parts().len() != document.parts().len()
         || reopened.wires().len() != document.wires().len()
         || reopened.notes().len() != document.notes().len()
+        || reopened.title_blocks().len() != document.title_blocks().len()
         || reopened.pictures().len() != document.pictures().len()
         || reopened.global_parameters() != document.global_parameters()
         || reopened.native_analysis_records != document.native_analysis_records
@@ -89,6 +90,16 @@ pub(super) fn validate(document: &Document, reopened: &Document, ids: &[u32]) ->
             .ok_or(Error::NativeWriteUnsupported)?;
         actual.id = expected.id;
         if &actual != expected {
+            return Err(Error::NativeWriteUnsupported);
+        }
+    }
+    let blocks: BTreeMap<_, _> = document
+        .title_blocks()
+        .iter()
+        .map(|block| (block.id.number(), &block.data))
+        .collect();
+    for actual in reopened.title_blocks() {
+        if blocks.get(&mapped(actual.id, ids)) != Some(&&actual.data) {
             return Err(Error::NativeWriteUnsupported);
         }
     }

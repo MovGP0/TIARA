@@ -47863,7 +47863,7 @@
 			(pin passive line
 				(at -7.62 0 0)
 				(length 3.81)
-				(name "AC"
+				(name "CC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -47881,7 +47881,7 @@
 			(pin passive line
 				(at 7.62 5.08 180)
 				(length 5.08)
-				(name "CB"
+				(name "AR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -47899,7 +47899,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 5.08)
-				(name "CR"
+				(name "AB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -47917,7 +47917,7 @@
 			(pin passive line
 				(at 7.62 -5.08 180)
 				(length 5.08)
-				(name "CG"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49531,7 +49531,7 @@
 			(pin passive line
 				(at 7.62 5.08 180)
 				(length 5.08)
-				(name "CB"
+				(name "CR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49567,7 +49567,7 @@
 			(pin passive line
 				(at 7.62 -5.08 180)
 				(length 5.08)
-				(name "CR"
+				(name "CB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50017,7 +50017,7 @@
 			(pin passive line
 				(at 7.62 5.08 180)
 				(length 5.08)
-				(name "CB"
+				(name "CR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50035,7 +50035,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 5.08)
-				(name "CR"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50053,7 +50053,7 @@
 			(pin passive line
 				(at 7.62 -5.08 180)
 				(length 5.08)
-				(name "CG"
+				(name "CB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50117,7 +50117,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Tricolor LEDs 1 Common Anode, 2 Cathode Red, 3 Cathode Green, 4 Cathode Blue"
+		(property "Description" "Tricolor LEDs 1 Cathode Red, 2 Cathode Green, 3 Cathode Blue, 4 Common Anode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -50539,7 +50539,7 @@
 			(pin passive line
 				(at 7.62 -5.08 180)
 				(length 5.08)
-				(name "CR"
+				(name "CB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54087,7 +54087,7 @@
 			(pin passive line
 				(at -2.54 -10.16 0)
 				(length 3.81)
-				(name "CG"
+				(name "CB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54123,7 +54123,7 @@
 			(pin passive line
 				(at 12.7 -10.16 180)
 				(length 3.81)
-				(name "AG"
+				(name "AB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54393,7 +54393,7 @@
 			(pin passive line
 				(at -2.54 -5.08 0)
 				(length 3.81)
-				(name "CR"
+				(name "CY"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54411,7 +54411,7 @@
 			(pin passive line
 				(at -2.54 -10.16 0)
 				(length 3.81)
-				(name "CG"
+				(name "CB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54429,7 +54429,7 @@
 			(pin passive line
 				(at 12.7 -5.08 180)
 				(length 3.81)
-				(name "AR"
+				(name "AY"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54447,7 +54447,7 @@
 			(pin passive line
 				(at 12.7 -10.16 180)
 				(length 3.81)
-				(name "AG"
+				(name "AB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56721,7 +56721,7 @@
 			(pin passive line
 				(at -2.54 -5.08 0)
 				(length 3.81)
-				(name "AY"
+				(name "CY"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56739,7 +56739,7 @@
 			(pin passive line
 				(at -2.54 -10.16 0)
 				(length 3.81)
-				(name "AG"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56757,7 +56757,7 @@
 			(pin passive line
 				(at 12.7 -5.08 180)
 				(length 3.81)
-				(name "CY"
+				(name "AY"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56775,7 +56775,7 @@
 			(pin passive line
 				(at 12.7 -10.16 180)
 				(length 3.81)
-				(name "CG"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -58030,7 +58030,7 @@
 			(pin passive line
 				(at -2.54 -5.08 0)
 				(length 3.81)
-				(name "AY"
+				(name "CR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -58048,7 +58048,7 @@
 			(pin passive line
 				(at -2.54 -10.16 0)
 				(length 3.81)
-				(name "AG"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -58066,7 +58066,7 @@
 			(pin passive line
 				(at 12.7 -5.08 180)
 				(length 3.81)
-				(name "CY"
+				(name "AR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -58084,7 +58084,7 @@
 			(pin passive line
 				(at 12.7 -10.16 180)
 				(length 3.81)
-				(name "CG"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)

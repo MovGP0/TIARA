@@ -7,4 +7,7 @@ moved for clearance. Pin numbers, coordinates and polarity are unchanged.
 In SchLib/LEDs & Displays.kicad_sym, TIARA corrected the hidden name of
 pad 3 from 3C to 2C for HLMP-2300, HLMP-2400 and HLMP-2500 on 2026-12-23.
 The original pad numbers, positions and wiring are unchanged.
+On 2026-12-23 TIARA also corrected hidden pin names on four RGB and four
+dual-colour LEDs and the description of LED Red-Green-Blue 1CR_2CG_3CB_4AC.
+These corrections preserve the drawings, pin numbers and positions.
 See ../README.md for the source revision and attribution.

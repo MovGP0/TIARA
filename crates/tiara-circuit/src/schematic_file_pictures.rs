@@ -98,6 +98,43 @@ impl EmbeddedPicture {
         })
     }
 
+    /// Wraps standard WMF records in a revision 0x12 native picture. The
+    /// legacy envelope uses signed bounds in hundredths of a millimetre.
+    ///
+    /// # Errors
+    /// Rejects empty frames or an inconsistent standard header.
+    pub fn from_legacy_metafile(bytes: &[u8], extent: [u16; 2]) -> Result<Self, Error> {
+        if extent.contains(&0) {
+            return Err(Error::Corrupt("Empty WMF placement.".into()));
+        }
+        let mut data = new_picture_prefix(false);
+        data.truncate(25);
+        data.extend([1, 0]); // Empty action link, before the later caption fields.
+        let start = data.len();
+        data.extend(PLACEABLE_MAGIC.to_le_bytes());
+        data.extend(0_u16.to_le_bytes());
+        // Keep small frames at the origin. Shift large frames so both endpoints
+        // fit in signed WORDs without reducing the original width or height.
+        let origin = extent.map(|span| {
+            if span > i16::MAX.cast_unsigned() {
+                i16::MIN
+            } else {
+                0
+            }
+        });
+        for value in origin {
+            data.extend(value.to_le_bytes());
+        }
+        for (base, span) in origin.into_iter().zip(extent) {
+            data.extend(base.wrapping_add_unsigned(span).to_le_bytes());
+        }
+        data.extend(2540_u16.to_le_bytes());
+        data.extend(0_u32.to_le_bytes());
+        data.extend(checksum(&data[start..]).to_le_bytes());
+        data.extend(bytes);
+        Self::from_native(0x12, data.into())
+    }
+
     /// Builds the native placeable wrapper for an enhanced metafile.
     ///
     /// # Errors

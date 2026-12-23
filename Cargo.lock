@@ -7090,6 +7090,7 @@ dependencies = [
 name = "tiara-format-wmf"
 version = "0.1.0"
 dependencies = [
+ "tiara-circuit",
  "tiara-format-ports",
 ]
 

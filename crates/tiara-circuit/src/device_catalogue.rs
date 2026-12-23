@@ -106,6 +106,8 @@ pub enum Symbol {
     Macro(String),
     /// TIARA's automatic package symbol, with terminals in catalogue order.
     Automatic(Vec<String>),
+    /// A user-defined rectangular block with pins on four edges.
+    Block(crate::schematic_document::block::BlockSymbol),
     /// One the original draws itself, named in angle brackets.
     Drawn(String),
     /// The catalogue says the part's pinout was never resolved.

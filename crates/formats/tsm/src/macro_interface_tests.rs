@@ -91,3 +91,46 @@ fn macro_placement_copy_history_and_nested_version() -> Result<(), Box<dyn std::
     std::fs::remove_file(path)?;
     Ok(())
 }
+
+#[test]
+fn nested_block_layout_requires_version_eleven_and_matching_pin_geometry()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{Export, Import, Tsm};
+    use tiara_circuit::schematic_document::{Point, Sheet, block::BlockSymbol};
+    let body = BlockSymbol::body("Latch", ["Vcc", "Q, ~Q~", "GND", "S\nR"])?;
+    let mut library = tiara_circuit::symbol_library::SymbolLibrary::at(None);
+    let drawing = library
+        .drawing_of(&body.macro_interface().ok_or("missing interface")?.symbol())
+        .ok_or("missing drawing")?;
+    let mut sheet = Sheet::default();
+    let id = sheet.place_macro(body.clone(), drawing.pins, Point::new(1, 2))?;
+    let mut bytes = Vec::new();
+    Tsm.export(
+        &Macro {
+            circuit: sheet.project_document(),
+            ..Macro::default()
+        },
+        &mut bytes,
+    )?;
+    let reopened = Tsm.import(&bytes)?;
+    assert_eq!(reopened.circuit.macro_body(id), Some(&body));
+    let mut json: serde_json::Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(json["version"], 11);
+    json["version"] = 10.into();
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    json["version"] = 11.into();
+    json["circuit"]["parts"][0]["pins"][0]["offset"]["x"] = 999.into();
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    let mut bytes = Vec::new();
+    Tsm.export(
+        &Macro {
+            circuit: body,
+            ..Macro::default()
+        },
+        &mut bytes,
+    )?;
+    let mut json: serde_json::Value = serde_json::from_slice(&bytes)?;
+    json["circuit"]["macro_interface"]["source"]["Block"]["counts"][0] = 512.into();
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    Ok(())
+}

@@ -101,7 +101,7 @@ pub struct Text {
     pub italic: bool,
     pub color: [u8; 3],
     scale_bits: u64,
-    owned: Option<String>,
+    owned: Option<FormattedText>,
     right_center: Option<bool>,
 }
 
@@ -122,6 +122,17 @@ impl Text {
     /// Creates Unicode text for a TIARA-owned symbol in native drawing units.
     #[must_use]
     pub fn owned(text: String, at: Place) -> Self {
+        Self::owned_label(
+            FormattedText {
+                text,
+                overbars: Vec::new(),
+            },
+            at,
+            6.0,
+        )
+    }
+
+    pub(crate) fn owned_label(text: FormattedText, at: Place, units: f64) -> Self {
         Self {
             bytes: Vec::new(),
             font: "Segoe UI".into(),
@@ -129,7 +140,7 @@ impl Text {
             bold: false,
             italic: false,
             color: [0, 0, 0],
-            scale_bits: (6.0_f64 * 3.0 / 32.0).to_bits(),
+            scale_bits: (units * 3.0 / 32.0).to_bits(),
             owned: Some(text),
             right_center: None,
         }
@@ -250,10 +261,7 @@ impl Text {
     /// bytes remain available; no replacement character is invented.
     pub fn formatted(&self) -> Result<FormattedText, &'static str> {
         if let Some(text) = &self.owned {
-            return Ok(FormattedText {
-                text: text.clone(),
-                overbars: Vec::new(),
-            });
+            return Ok(text.clone());
         }
         let mut bytes = Vec::new();
         let mut marks = Vec::new();

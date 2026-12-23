@@ -26,6 +26,9 @@ use serde::{Deserialize, Serialize};
 #[path = "schematic_catalogue_tests.rs"]
 mod catalogue_tests;
 
+#[path = "schematic_block.rs"]
+pub mod block;
+
 #[path = "schematic_clipboard.rs"]
 mod clipboard;
 pub use clipboard::{PasteLabels, SchematicClipboard};

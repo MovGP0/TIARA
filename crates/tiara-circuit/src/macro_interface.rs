@@ -16,6 +16,8 @@ pub enum Source {
         /// None keeps a reference to the original library.
         embedded: Option<Arc<str>>,
     },
+    /// Editable hierarchical block with counts in top, right, bottom, left order.
+    Block { ports: Vec<Id>, counts: [usize; 4] },
     Schematic {
         /// IDs on the inner sheet, in terminal declaration order.
         ports: Vec<Id>,
@@ -48,6 +50,13 @@ fn valid_name(name: &str) -> bool {
 impl Interface {
     #[must_use]
     pub fn symbol(&self) -> Symbol {
+        if let Source::Block { counts, .. } = self.source {
+            return Symbol::Block(crate::schematic_document::block::BlockSymbol {
+                name: self.name.clone(),
+                counts,
+                pins: self.pins.iter().map(|pin| pin.name.clone()).collect(),
+            });
+        }
         self.device.as_ref().map_or_else(
             || Symbol::Automatic(self.pins.iter().map(|pin| pin.name.clone()).collect()),
             |device| Symbol::Default(device.clone()),
@@ -99,7 +108,37 @@ impl Interface {
                     return Err("A SPICE macro cannot also contain schematic components.");
                 }
             }
-            Source::Schematic { ports } => {
+            Source::Schematic { ports } | Source::Block { ports, .. } => {
+                if matches!(self.source, Source::Block { .. }) {
+                    if self.device.is_some()
+                        || self
+                            .pins
+                            .iter()
+                            .enumerate()
+                            .any(|(i, pin)| pin.terminal != i || pin.name != self.terminals[i])
+                    {
+                        return Err("The block terminal assignments do not match its symbol.");
+                    }
+                    let Symbol::Block(block) = self.symbol() else {
+                        return Err("Missing block symbol.");
+                    };
+                    block.drawing()?;
+                    let valid = body
+                        .parts()
+                        .iter()
+                        .filter(|p| p.kind == "BlockPin")
+                        .all(|part| {
+                            part.pins.len() == 1
+                                && part.pins[0].name == part.label
+                                && part.pins[0].offset
+                                    == crate::schematic_document::Point::new(0, 0)
+                        });
+                    if !valid
+                        || body.parts().iter().filter(|p| p.kind == "BlockPin").count() != count
+                    {
+                        return Err("An inner block terminal changed.");
+                    }
+                }
                 let actual = body.macro_ports();
                 if ports.len() != count
                     || actual.len() != count
@@ -117,6 +156,11 @@ impl Interface {
 
     #[must_use]
     pub fn matches_pins(&self, pins: &[Pin]) -> bool {
+        if matches!(self.source, Source::Block { .. })
+            && let Symbol::Block(block) = self.symbol()
+        {
+            return block.drawing().is_ok_and(|drawing| drawing.pins == pins);
+        }
         self.pins
             .iter()
             .map(|p| &p.name)
@@ -156,11 +200,12 @@ impl Document {
             .iter()
             .filter(|part| {
                 !part.hidden
-                    && part.registry.as_ref().is_some_and(|r| {
-                        r.code == 58
-                            && r.id.eq_ignore_ascii_case("id_component_macro_pin")
-                            && r.handler.eq_ignore_ascii_case("TMacroPin")
-                    })
+                    && (part.kind == "BlockPin"
+                        || part.registry.as_ref().is_some_and(|r| {
+                            r.code == 58
+                                && r.id.eq_ignore_ascii_case("id_component_macro_pin")
+                                && r.handler.eq_ignore_ascii_case("TMacroPin")
+                        }))
             })
             .map(|p| (p.id, p.label.clone()))
             .collect()

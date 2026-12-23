@@ -146,6 +146,15 @@ impl SymbolLibrary {
             }
             return self.components.as_ref()?.get(code).cloned();
         }
+        if let Symbol::Block(block) = symbol {
+            let key = format!("block:{}", serde_json::to_string(block).ok()?);
+            if !self.read.contains_key(&key) {
+                let drawing = block.drawing().ok()?;
+                self.read
+                    .insert(key.clone(), BTreeMap::from([(String::new(), drawing)]));
+            }
+            return self.read.get(&key)?.get("").cloned();
+        }
         if let Symbol::Automatic(pins) = symbol {
             let key = format!("automatic:{}", serde_json::to_string(pins).ok()?);
             if !self.read.contains_key(&key) {
@@ -180,7 +189,11 @@ impl SymbolLibrary {
                 "TinaICs".to_owned(),
                 format!("<{}>", name.trim_matches(['<', '>'])),
             ),
-            Symbol::Component(_) | Symbol::Automatic(_) | Symbol::Macro(_) | Symbol::Unresolved => {
+            Symbol::Component(_)
+            | Symbol::Automatic(_)
+            | Symbol::Block(_)
+            | Symbol::Macro(_)
+            | Symbol::Unresolved => {
                 return None;
             }
         };
@@ -193,6 +206,12 @@ impl SymbolLibrary {
     pub fn cached_drawing_of(&self, symbol: &Symbol) -> Option<&SymbolDrawing> {
         if let Symbol::Component(code) = symbol {
             return self.components.as_ref()?.get(code);
+        }
+        if let Symbol::Block(block) = symbol {
+            return self
+                .read
+                .get(&format!("block:{}", serde_json::to_string(block).ok()?))?
+                .get("");
         }
         if let Symbol::Automatic(pins) = symbol {
             return self
@@ -215,7 +234,11 @@ impl SymbolLibrary {
             Symbol::Stored { library, device } => (library.as_str(), device.as_str()),
             Symbol::Default(device) => (DEFAULT_LIBRARY, device.as_str()),
             Symbol::Drawn(_) => ("TinaICs", drawn.as_str()),
-            Symbol::Component(_) | Symbol::Automatic(_) | Symbol::Macro(_) | Symbol::Unresolved => {
+            Symbol::Component(_)
+            | Symbol::Automatic(_)
+            | Symbol::Block(_)
+            | Symbol::Macro(_)
+            | Symbol::Unresolved => {
                 return None;
             }
         };

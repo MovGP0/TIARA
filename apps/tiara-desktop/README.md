@@ -447,6 +447,24 @@ The instance keeps its own body and pin mapping when you save the draft.
 Linked SPICE libraries remain linked. If the file has no saved terminal
 mapping, use **Tools → New Macro Wizard** to assign its Macro Pins first.
 
+### Create a hierarchical block
+
+1. On a TIARA draft, choose **Insert → Block**. Give the block a name.
+2. Enter pin names on each edge, separated by commas or new lines. For
+   example, put `Vcc` on top, `A, B` on the left, `Q, ~Q~` on the right
+   and `GND` on the bottom. Paired tildes draw an overbar.
+3. Choose **OK** to review and edit the symbol. **Skip Wizard** starts
+   the symbol editor with an empty layout. Enter 1 to 512 unique pin names
+   that fit on the drawing grid.
+4. Choose **Place**, then click or press **Enter** on the sheet. **Esc**
+   cancels placement. Select the block and use **Enter Macro** to wire
+   the inner terminals. **Back to parent sheet** returns to the circuit.
+
+Drafts containing blocks require version 11. **Export Macro** from the
+inner sheet saves a reusable block for **Insert → Macro**. This command
+supports rectangular symbols on TIARA drafts. Hierarchical simulation
+and native TSC placement are still unavailable.
+
 ### Insert a title block
 
 Choose **Insert → Title Block** on an editable sheet and open a `.tbt`

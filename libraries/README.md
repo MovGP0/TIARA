@@ -97,4 +97,20 @@ The [TSM24A pin table](https://www.ti.com/lit/ds/symlink/tsm24a.pdf#page=3) iden
 
 KiCad 10.0.9 exported identical standard SVGs before and after the edit, excluding the generated title. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/suppressors.rs) checks both styles of each device after placement and TSM reload. It also checks the physical pad numbers reached by wires on the two three-pin devices.
 
+## Schottky, switching and trigger diodes
+
+On 2026-12-23 TIARA completed the alternative drawings for [Diode.kicad_sym](kicad/Diode.kicad_sym). All 763 parts now offer **Standard** and **IEC 60617**. The final 53 parent symbols cover 277 Schottky and 42 other parts. **Standard** keeps the original graphics. The alternatives use the original electrical endpoints and support multiple units.
+
+| Family | Reference | Example |
+| --- | --- | --- |
+| Schottky | [S00636](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=566) applied to [S00641](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=571) | BAT54A has a common anode, BAT54C a common cathode and BAT54S a series junction. |
+| Switching and recovery | [S00641](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=571) | BAV756S unit 1 has a common cathode. Unit 2 has a common anode. |
+| Zener | [S00646](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=575) | 2BZX84Cxx shares the anode between two Zener diodes. |
+| Bidirectional trigger | [S00649](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=578) | DB3 has two opposing triangles. |
+
+The [library test](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/diode_library.rs) places and reopens both styles for all 820 units. It checks all active pins, including the eight wired pads of IDDD04G65C6. KiCad 10.0.9 exported identical standard graphics for all 820 units before and after the full library review. The comparison excluded the generated SVG title, which contains the filename and timestamp. The original KiCad terminal names and package descriptions have the following corrections.
+
+- On BAV99 the input anode is pad 1, the output cathode is pad 2 and the junction is pad 3. On BAV99S the junctions are pad 6 for diodes 1 and 2 and pad 3 for diodes 3 and 4. The hidden names follow the [Nexperia pin table](https://assets.nexperia.com/documents/data-sheet/BAV99_SER.pdf#page=2).
+- [BAT54SDW](https://www.diodes.com/part/view/BAT54SDW) contains two series pairs. [BAT54S](https://www.diodes.com/part/view/BAT54S) uses SOT-23. BAT54SW retains its SOT-323 footprint.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

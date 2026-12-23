@@ -1,5 +1,6 @@
 use super::*;
 mod amplifier;
+mod diode_library;
 mod diodes;
 mod kicad_logic;
 mod logic;

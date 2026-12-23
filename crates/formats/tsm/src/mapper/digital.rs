@@ -23,10 +23,21 @@ const fn introduced(class: u16) -> u32 {
     }
 }
 
+// Versions through 22 only allow a tie between the default and row 2.
+#[allow(
+    clippy::float_cmp,
+    reason = "The file format distinguishes exact ties from adjacent timestamps"
+)]
+fn coincident_rows(rows: &[(f64, u8)]) -> bool {
+    rows.get(1..)
+        .is_some_and(|events| events.windows(2).any(|pair| pair[0].0 == pair[1].0))
+}
+
 pub(super) fn version(records: &[DigitalRecord]) -> u32 {
     records
         .iter()
         .map(|record| match &record.model {
+            Model::Pulse { rows, .. } if coincident_rows(rows) => 23,
             Model::Pulse {
                 reference: Some(_), ..
             }

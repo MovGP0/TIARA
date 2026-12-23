@@ -559,3 +559,33 @@ fn tsm_22_preserves_only_verified_references_on_single_pin_sources() -> TestResu
     }
     Ok(())
 }
+
+#[test]
+fn tsm_23_retains_coincident_rows_and_rejects_backdating_or_repetition() -> TestResult {
+    for name in ["ad7400.TSC", "ad7401.TSC"] {
+        let path = Path::new(env!("TIARA_EXAMPLES"))
+            .join("AD DA Converters/Sigma Delta")
+            .join(name);
+        let source = export(schematic_file::read(&path)?)?;
+        let mut record: Value = serde_json::from_slice(&source)?;
+        assert_eq!(record["version"], 23);
+        let saved: Value = serde_json::from_slice(&export(Tsm.import(&source)?.circuit)?)?;
+        assert_eq!(saved["digitalModels"], record["digitalModels"]);
+        let index = record["digitalModels"]
+            .as_array()
+            .ok_or("missing models")?
+            .iter()
+            .position(|row| row["model"]["type"] == "pulse")
+            .ok_or("missing source")?;
+        assert_eq!(
+            record["digitalModels"][index]["model"]["data"]["rows"],
+            json!([[0.0, 1], [1e-8, 0], [1e-8, 1]])
+        );
+        record["version"] = json!(19);
+        assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+        record["version"] = json!(23);
+        record["digitalModels"][index]["model"]["data"]["repeatFrom"] = json!(1);
+        assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    }
+    Ok(())
+}

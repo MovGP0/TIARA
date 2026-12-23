@@ -272,30 +272,41 @@ impl Connections {
         changes: &Waveforms,
     ) -> Result<Driver, String> {
         let net = self.source_net(part, class)?;
-        let mut repeat_from = pulse.repeat_from;
-        // The default applies before any real time-zero point. The solver
-        // settles once with the final level at zero.
-        let mut rows = pulse.rows.as_slice();
-        if rows.get(1).is_some_and(|row| row.0 == 0.0) {
-            rows = &rows[1..];
-            if repeat_from > 1 {
-                repeat_from -= 1;
-            }
-        }
-        let edges = rows
-            .iter()
-            .map(|&(time, level)| {
-                let at_ps = picoseconds(time).map_err(|why| format!("{}: {why}", title(part)))?;
-                Ok(Transition { at_ps, level })
-            })
-            .collect::<Result<_, String>>()?;
-        Driver::new(
-            Signal { net, edges },
-            repeat_from,
-            changes.get(&net).map(Vec::as_slice),
-        )
-        .map_err(|why| format!("{}: {why}", title(part)))
+        pulse_driver(net, pulse, changes.get(&net).map(Vec::as_slice))
+            .map_err(|why| format!("{}: {why}", title(part)))
     }
+}
+
+#[allow(
+    clippy::float_cmp,
+    reason = "Only identical source times can share a sample"
+)]
+fn pulse_driver(
+    net: u32,
+    pulse: &digital::PulseSequence,
+    manual: Option<&[Transition]>,
+) -> Result<Driver, String> {
+    // FUN_00de9350 and FUN_00de94b0 read through the last row due at
+    // the sample time. Group before rounding so Driver still rejects
+    // distinct physical times that collide at picosecond precision.
+    let edges = pulse
+        .rows
+        .chunk_by(|a, b| a.0 == b.0)
+        .filter_map(|group| group.last())
+        .map(|&(time, level)| {
+            Ok(Transition {
+                at_ps: picoseconds(time)?,
+                level,
+            })
+        })
+        .collect::<Result<_, String>>()?;
+    // In a repeating table only the initial default and first event can
+    // coincide. Their shared sample moves later repeat indices back by one.
+    let mut repeat_from = pulse.repeat_from;
+    if repeat_from > 1 && pulse.rows.get(1).is_some_and(|row| row.0 == 0.0) {
+        repeat_from -= 1;
+    }
+    Driver::new(Signal { net, edges }, repeat_from, manual)
 }
 
 fn fixed_source(net: u32, level: digital::PulseLevel) -> Result<Driver, String> {
@@ -913,6 +924,52 @@ mod tests {
                     .to_lowercase()
                     .contains("time")
             );
+        }
+    }
+
+    #[test]
+    fn coincident_pulses_sample_only_the_final_level_before_rounding() {
+        use super::super::{High, Low, X, Z};
+        let edge = |at_ps, level| Transition { at_ps, level };
+        let mut pulse = digital::PulseSequence {
+            rows: vec![(0.0, X), (0.0, Z), (0.0, High), (1e-8, Low), (1e-8, High)],
+            repeat_from: 0,
+        };
+        let mut source = pulse_driver(1, &pulse, None).unwrap();
+        assert_eq!(source.level, High);
+        assert_eq!(source.next_change(0).unwrap(), None);
+        pulse.rows.extend([(2e-8, Low), (2e-8, X), (2e-8, Z)]);
+        let mut source = pulse_driver(1, &pulse, None).unwrap();
+        assert_eq!(source.next_change(0).unwrap(), Some(edge(20_000, Z)));
+        let mut edited = pulse_driver(1, &pulse, Some(&[edge(20_000, Low)])).unwrap();
+        assert_eq!(edited.next_change(0).unwrap(), Some(edge(20_000, Low)));
+        assert!(pulse_driver(1, &pulse, Some(&[edge(1, Low), edge(1, High)])).is_err());
+        pulse.rows.push((2e-8 + 1e-13, High));
+        let Err(why) = pulse_driver(1, &pulse, None) else {
+            panic!("distinct times rounded into one sample")
+        };
+        assert!(
+            why.contains("simultaneous source values at 20000 ps"),
+            "{why}"
+        );
+    }
+
+    #[test]
+    fn converter_sources_hold_high_across_the_coincident_ten_ns_rows() {
+        use super::super::High;
+        for name in ["ad7400.TSC", "ad7401.TSC"] {
+            let path = Path::new(env!("TIARA_EXAMPLES"))
+                .join("AD DA Converters/Sigma Delta")
+                .join(name);
+            let doc = schematic_file::read(&path).unwrap();
+            let pulse = doc
+                .parts()
+                .iter()
+                .find_map(|p| p.native_pulse_sequence())
+                .unwrap();
+            let mut source = pulse_driver(1, pulse, None).unwrap();
+            assert_eq!(source.level, High);
+            assert_eq!(source.next_change(0).unwrap(), None);
         }
     }
 

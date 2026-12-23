@@ -524,18 +524,20 @@ pub(crate) fn validate_sequence(sequence: &PulseSequence) -> Result<(), &'static
     if rows.first().is_none_or(|(time, _)| *time != 0.0) {
         return Err("The digital pulse sequence must start at zero.");
     }
-    // The first point supplies the default. TC-0500 also has a real
-    // transition at time zero. Only that first pair may share an instant.
-    if rows
-        .iter()
-        .any(|(time, _)| !time.is_finite() || *time < 0.0)
-        || rows[1..].windows(2).any(|pair| pair[0].0 >= pair[1].0)
+    // ad7400 and ad7401 store two transitions at 10 ns. FUN_00de9350
+    // samples all rows due at the same time in file order. Keep every
+    // row for editing and let digital timing sample the final level.
+    if rows.iter().any(|(time, _)| !time.is_finite())
+        || rows.windows(2).any(|pair| pair[0].0 > pair[1].0)
     {
-        return Err(
-            "Pulse times after the default must be finite, nonnegative and strictly increasing.",
-        );
+        return Err("Pulse times must be finite and in nondecreasing order.");
     }
     if let Some(index) = sequence.repeat_from.checked_sub(1) {
+        // TC-0500 can start a repeating sequence with a default and a
+        // real transition at zero. Further ties could change the cycle.
+        if rows[1..].windows(2).any(|pair| pair[0].0 >= pair[1].0) {
+            return Err("Repeating pulse times after the default must be strictly increasing.");
+        }
         let start = rows
             .get(index as usize)
             .ok_or("Repeat from must refer to an existing row.")?;
@@ -1020,13 +1022,42 @@ mod tests {
     }
 
     #[test]
+    fn zero_time_rows_are_editable_only_without_a_repeat_after_the_default() {
+        let mut sheet = Sheet::holding(schematic_file::decode(&half_adder()).unwrap());
+        let id = sheet.part_called("PSG0").unwrap();
+        let mut sequence = PulseSequence {
+            rows: vec![(0.0, Low), (0.0, High), (0.0, Low), (1e-6, High)],
+            repeat_from: 1,
+        };
+        assert!(
+            sheet
+                .set_pulse_sequence(id, "Input".into(), sequence.clone())
+                .is_err()
+        );
+        assert!(!sheet.can_undo());
+        sequence.repeat_from = 0;
+        sheet
+            .set_pulse_sequence(id, "Input".into(), sequence.clone())
+            .unwrap();
+        let (saved, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+        let doc = schematic_file::decode(&saved).unwrap();
+        assert_eq!(
+            doc.parts()
+                .iter()
+                .find(|p| p.label == "Input")
+                .unwrap()
+                .native_pulse_sequence(),
+            Some(&sequence)
+        );
+    }
+
+    #[test]
     fn refused_and_unchanged_sequence_edits_keep_history_clean() {
         let mut sheet = Sheet::holding(schematic_file::decode(&half_adder()).unwrap());
         let id = sheet.part_called("PSG0").unwrap();
         for rows in [
             vec![],
             vec![(1.0, High)],
-            vec![(0.0, Low), (0.0, High), (0.0, Low)],
             vec![(0.0, High), (-1.0, Low)],
             vec![(0.0, High), (2.0, Low), (1.0, High)],
             vec![(0.0, Low), (f64::INFINITY, High)],
@@ -1957,35 +1988,62 @@ mod tests {
     }
 
     #[test]
-    fn unverified_indicator_options_and_invalid_pulse_times_stay_unavailable() {
-        for (file, tag) in [
-            (
-                "Multimedia/Hex Keypad and 7 Segment Display2 (MEM7DISP).TSC",
-                super::LOGIC_INDICATOR,
-            ),
-            (
-                "AD DA Converters/Sigma Delta/ad7400.TSC",
-                super::SINGLE_PULSE,
-            ),
-        ] {
-            let records = nested_records(file, |tag, _| {
-                matches!(tag, super::SINGLE_PULSE | super::LOGIC_INDICATOR)
-            });
-            let mut found = 0;
-            for mut record in records.into_iter().filter(|r| r.tag == tag) {
-                assert!(super::decode(&record).is_err());
-                let original = record.data.clone();
-                if tag == super::SINGLE_PULSE {
-                    let sequence = PulseSequence {
-                        rows: vec![(0.0, Low)],
-                        repeat_from: 0,
-                    };
-                    assert!(super::write_sequence(&mut record, &sequence).is_err());
-                    assert_eq!(record.data, original);
-                }
-                found += 1;
+    fn unverified_indicator_options_stay_unavailable() {
+        let records = nested_records(
+            "Multimedia/Hex Keypad and 7 Segment Display2 (MEM7DISP).TSC",
+            |tag, _| tag == super::LOGIC_INDICATOR,
+        );
+        assert_eq!(records.len(), 4);
+        for record in records {
+            assert!(super::decode(&record).is_err());
+        }
+    }
+
+    #[test]
+    fn coincident_pulse_rows_survive_native_edits_and_undo() {
+        for name in ["ad7400.TSC", "ad7401.TSC"] {
+            let path = Path::new(env!("TIARA_EXAMPLES"))
+                .join("AD DA Converters/Sigma Delta")
+                .join(name);
+            let bytes = std::fs::read(path).unwrap();
+            let mut sheet = Sheet::holding(schematic_file::decode(&bytes).unwrap());
+            let part = sheet
+                .document()
+                .parts()
+                .iter()
+                .find(|p| p.native_pulse_sequence().is_some())
+                .unwrap();
+            let id = part.id;
+            let mut sequence = PulseSequence {
+                rows: vec![(0.0, High), (1e-8, Low), (1e-8, High)],
+                repeat_from: 0,
+            };
+            assert_eq!(part.native_pulse_sequence(), Some(&sequence));
+            for (time, repeat_from) in [(9e-9, 0), (1e-8, 1)] {
+                let mut invalid = sequence.clone();
+                invalid.repeat_from = repeat_from;
+                invalid.rows[2].0 = time;
+                assert!(
+                    sheet
+                        .set_pulse_sequence(id, "Input".into(), invalid)
+                        .is_err()
+                );
             }
-            assert_eq!(found, if tag == super::SINGLE_PULSE { 1 } else { 4 });
+            sequence.rows[2].1 = HighImpedance;
+            sheet
+                .set_pulse_sequence(id, "Input".into(), sequence.clone())
+                .unwrap();
+            let (saved, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+            let reopened = schematic_file::decode(&saved).unwrap();
+            assert_eq!(
+                reopened
+                    .parts()
+                    .iter()
+                    .find_map(|p| p.native_pulse_sequence()),
+                Some(&sequence)
+            );
+            sheet.undo();
+            assert_eq!(schematic_file::encode(sheet.document()).unwrap(), bytes);
         }
     }
 

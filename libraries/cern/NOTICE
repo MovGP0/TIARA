@@ -1,7 +1,7 @@
 Copyright 2024-2025 CERN. Licensed under CERN-OHL-P-2.0.
 Modified by TIARA on 2026-12-23. The local sym-lib-table uses relative
 paths and omits the database plugin. In SchLib/Operational Amplifiers.kicad_sym,
-53 symbols gained an alternate rectangular body with a gain qualifier.
+65 symbols gained an alternate rectangular body with a gain qualifier.
 The original drawing remains the default. Shared reference and value labels
 moved for clearance. Pin numbers, coordinates and polarity are unchanged.
 See ../README.md for the source revision and attribution.

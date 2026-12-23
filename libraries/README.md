@@ -21,6 +21,8 @@ On 2026-12-23 TIARA modified `cern/SchLib/Operational Amplifiers.kicad_sym` and 
 
 In TIARA, select the unit in **Parts library**, then choose **Body style** before placing it. The KiCad 10 library names the second style **IEC 60617**. The CERN library keeps its older two-style format, so TIARA calls the second style **Alternate**. CERN designs marked `[alt]` remain separate parts with their own pin assignments.
 
-Pin numbers, polarity, connection coordinates, unit membership and field values are unchanged. Some shared field positions moved to clear both drawings. KiCad 10.0.9 exported both styles of 716 affected units. The visible supply and signal leads meet the rectangular outlines, including the separate supply units.
+The next batch added alternatives for 12 CERN designs, 51 KiCad base designs and 75 KiCad derivatives. In total 404 symbols offer both drawings. Pin numbers, polarity, connection coordinates, unit membership and field values are unchanged. Some shared field positions moved to clear both drawings. The alternate style adjusts auxiliary lead lengths and label sizes for trim, compensation, exposed pads and shutdown inputs. KiCad 10.0.9 exported both styles of 954 affected units. The visible supply, signal and auxiliary leads meet the rectangular outlines, including the separate supply units.
+
+Two derivatives inherit an alternate drawing but still need electrical review. The [AD8655](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8655_8656.pdf#page=1) inherits LM741 trim pins 1 and 5, and the [OPA134](https://www.ti.com/lit/ds/symlink/opa134.pdf#page=3) inherits OP07 trim pins 1 and 8. The linked data sheets mark those pins as NC. Leave them unconnected. Both reviews remain open under `TIARA-thzb.20` and `TIARA-thzb.249`.
 
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

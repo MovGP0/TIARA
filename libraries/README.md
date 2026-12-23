@@ -27,7 +27,7 @@ Two derivatives inherit an alternate drawing but still need electrical review. T
 
 ### Non-inverting buffers
 
-On 2026-12-23 TIARA added a rectangular alternative to NL17SV16 in `cern/SchLib/Standard Logic.kicad_sym` based on [IEC 60617 S01575](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1271). Both styles share all five pads and retain the original signal endpoints. The triangle remains the default. The reference and value moved outside both outlines.
+On 2026-12-23 TIARA added rectangular alternatives to NL17SV16, 741G34, 741T34 and both units of 742G34 in `cern/SchLib/Standard Logic.kicad_sym` based on [IEC 60617 S01575](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1271). Both styles share the same terminals and retain the original signal endpoints. The triangles remain the defaults. The reference and value moved outside both outlines. Examples of the logic functions are [SN74LVC1G34](https://www.ti.com/lit/ds/symlink/sn74lvc1g34.pdf), [SN74LV1T34](https://www.ti.com/lit/ds/symlink/sn74lv1t34-q1.pdf#page=9) and [74LVC2G34](https://assets.nexperia.com/documents/data-sheet/74LVC2G34.pdf#page=2).
 
 [Onsemi’s NL17SV16 pin table](https://www.onsemi.com/pdf/datasheet/nl17sv16-d.pdf#page=2) identifies pad 1 as NC on the five-pin SOT-553 device. TIARA changed that hidden pad from passive to no-connect. Pads 2 and 4 carry the input and output. Pads 3 and 5 retain their hidden GND and VCC connections. The footprint field remains empty.
 

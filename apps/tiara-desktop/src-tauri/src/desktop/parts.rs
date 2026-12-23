@@ -296,6 +296,24 @@ pub fn compare_library_footprint(
 }
 
 #[tauri::command]
+pub async fn preview_footprint_model(
+    store: tauri::State<'_, Store>,
+    footprint: usize,
+    model: usize,
+) -> Result<tiara_parts::mesh::Mesh, String> {
+    let (path, placement) = {
+        let db = store.get()?;
+        (
+            db.model_path(footprint, model)?,
+            db.model(footprint, model)?.clone(),
+        )
+    };
+    tauri::async_runtime::spawn_blocking(move || models::preview(&path, &placement))
+        .await
+        .map_err(|_| "Model preview stopped unexpectedly.".to_owned())?
+}
+
+#[tauri::command]
 pub async fn inspect_footprint_model(
     store: tauri::State<'_, Store>,
     footprint: usize,

@@ -8,7 +8,9 @@ use x3d::vrml97::scene::NodeKind;
 pub use x3d::vrml97::scene::{Field, Node};
 pub use x3d::{self, Scene};
 
+mod mesh;
 mod placement;
+pub use mesh::MeshMapper;
 pub use placement::Placements;
 
 fn invalid(s: &'static str) -> io::Error {

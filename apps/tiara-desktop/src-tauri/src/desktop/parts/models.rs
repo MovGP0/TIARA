@@ -5,11 +5,12 @@ use super::{Asset, Catalogue, files};
 use crate::desktop::library_files::read;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
-use tiara_format_ports::Import;
+use tiara_format_ports::{Import, ImportMapper};
 use tiara_format_step::{Exchange, Step};
 use tiara_format_vrml::Vrml;
 use tiara_format_x3d::X3d;
-use tiara_scene::{NodeId, Scene, Value};
+use tiara_parts::{Model3d, mesh::Mesh};
+use tiara_scene::{MeshMapper, NodeId, Scene, Value};
 
 pub(super) const MAX_BYTES: usize = 32 * 1024 * 1024;
 type Reader = fn(&[u8]) -> std::io::Result<Counts>;
@@ -23,25 +24,56 @@ pub struct Inspection {
 }
 
 impl Catalogue {
-    pub(super) fn model_path(&self, footprint: usize, model: usize) -> Result<PathBuf, String> {
+    pub(super) fn model(&self, footprint: usize, model: usize) -> Result<&Model3d, String> {
         let item = self.item(footprint)?;
         let Asset::Footprint(package) = &item.asset else {
             return Err("Select a footprint.".into());
         };
-        let reference = package
+        package
             .models
             .get(model)
-            .ok_or("Select a model on this footprint.")?;
-        files::resolve(&item.root, &reference.path, &self.variables)
+            .ok_or_else(|| "Select a model on this footprint.".into())
+    }
+
+    pub(super) fn model_path(&self, footprint: usize, model: usize) -> Result<PathBuf, String> {
+        let reference = self.model(footprint, model)?;
+        files::resolve(
+            &self.item(footprint)?.root,
+            &reference.path,
+            &self.variables,
+        )
     }
 }
 
-pub(super) fn inspect(path: &Path) -> Result<Inspection, String> {
-    let ext = path
-        .extension()
+fn extension(path: &Path) -> String {
+    path.extension()
         .and_then(|s| s.to_str())
         .unwrap_or_default()
-        .to_ascii_lowercase();
+        .to_ascii_lowercase()
+}
+
+pub(super) fn preview(path: &Path, placement: &Model3d) -> Result<Mesh, String> {
+    let ext = extension(path);
+    let (mapper, scene) = if tiara_format_vrml::FORMAT.extensions.contains(&ext.as_str()) {
+        (MeshMapper::KiCadVrml, Vrml.import(&read(path, MAX_BYTES)?))
+    } else if tiara_format_x3d::FORMAT.extensions.contains(&ext.as_str()) {
+        (MeshMapper::Metres, X3d.import(&read(path, MAX_BYTES)?))
+    } else {
+        return Err("Geometry preview supports VRML and X3D files.".into());
+    };
+    scene
+        .and_then(|scene| mapper.to_model(&scene))
+        .and_then(|mesh| placement.place_mesh(mesh))
+        .map_err(|why| {
+            format!(
+                "Preview unavailable. {}",
+                why.to_string().chars().take(240).collect::<String>()
+            )
+        })
+}
+
+pub(super) fn inspect(path: &Path) -> Result<Inspection, String> {
+    let ext = extension(path);
     let (format, decode): (&str, Reader) =
         if tiara_format_step::FORMAT.extensions.contains(&ext.as_str()) {
             ("STEP", |data| {

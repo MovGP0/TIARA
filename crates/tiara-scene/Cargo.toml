@@ -12,6 +12,7 @@ publish = false
 workspace = true
 
 [dependencies]
+glam.workspace = true
 tiara-format-ports.workspace = true
 tiara-parts.workspace = true
 x3d.workspace = true

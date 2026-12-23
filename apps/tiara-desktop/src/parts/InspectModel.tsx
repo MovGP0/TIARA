@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { partsLibrary } from "../bridge";
+import { ModelPreview } from "./ModelPreview";
 import type { ModelInspection } from "./types";
 
 type State = { status: "idle" | "loading" } | { status: "error"; message: string }
@@ -7,7 +8,7 @@ type State = { status: "idle" | "loading" } | { status: "error"; message: string
 
 // Each model owns its request. The inspector is remounted for a new footprint,
 // so late responses cannot replace a different model's summary.
-export function InspectModel({ footprint, index }: { footprint: number; index: number })
+export function InspectModel({ footprint, index, path }: { footprint: number; index: number; path: string })
 {
   const [state, setState] = useState<State>({ status: "idle" });
   async function inspect()
@@ -23,6 +24,7 @@ export function InspectModel({ footprint, index }: { footprint: number; index: n
       disabled={loading} onClick={() => void inspect()}>
       {loading ? "Inspecting…" : result ? "Inspect again" : "Inspect 3D model"}
     </button>
+    {/\.(wrl|vrml|x3d)$/i.test(path) && <ModelPreview footprint={footprint} index={index} />}
     {state.status === "error" && <p role="alert">{state.message}</p>}
     {result && <div role="status">
       <strong>{result.format}</strong> · {result.bytes.toLocaleString()} bytes

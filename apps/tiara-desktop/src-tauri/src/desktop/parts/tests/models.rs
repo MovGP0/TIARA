@@ -1,5 +1,5 @@
 use super::{Catalogue, Fixture, files};
-use crate::desktop::parts::models::{Inspection, MAX_BYTES, inspect};
+use crate::desktop::parts::models::{Inspection, MAX_BYTES, inspect, preview};
 
 fn count(summary: &Inspection, key: &str) -> Option<usize> {
     summary
@@ -32,6 +32,7 @@ fn inspect_by_footprint_and_model_index_only() -> Result<(), String> {
     assert_eq!(summary.bytes, source.len());
     assert_eq!(count(&summary, "Entities"), Some(2));
     assert_eq!(count(&summary, "Cartesian points"), Some(1));
+    assert!(preview(&db.model_path(fp, 0)?, db.model(fp, 0)?).is_err());
     assert!(db.model_path(part, 0).is_err());
     assert!(db.model_path(fp, 1).is_err());
     assert!(db.model_path(999, 0).is_err());
@@ -82,8 +83,35 @@ fn scene_counts_shared_geometry_once_and_leaves_inline_unopened() -> Result<(), 
     assert_eq!(x3d.format, "X3D");
     assert_eq!(count(&x3d, "Distinct nodes"), Some(3));
     assert_eq!(count(&x3d, "Shapes"), Some(1));
+    let mesh = preview(&db.model_path(fp, 1)?, db.model(fp, 1)?)?;
+    assert_eq!(mesh.surfaces.len(), 2);
+    assert_eq!(mesh.surfaces[0].positions[0], [-500., -1000., -1500.]);
+    assert!(preview(&db.model_path(fp, 0)?, db.model(fp, 0)?).is_err_and(|e| e.contains("Inline")));
     assert!(db.model_path(fp, 2).is_err());
     assert!(db.model_path(fp, 3).is_err());
+    Ok(())
+}
+
+#[test]
+fn vrml_placement_keeps_orientation_units_opacity_and_visibility() -> Result<(), String> {
+    let f = Fixture::new()?;
+    f.write("Sockets.pretty/DIP.kicad_mod",r#"(footprint "DIP" (layer "F.Cu")
+        (model "body.wrl" (hide yes) (opacity 0.5) (offset (xyz 5 1 4)) (scale (xyz 2 1 1)) (rotate (xyz 0 0 90))))"#)?;
+    f.write("Sockets.pretty/body.wrl",r"#VRML V2.0 utf8
+        Shape { appearance Appearance {material Material {transparency 0.25}}
+        geometry IndexedFaceSet {coord Coordinate {point [1 0 0,0 1 0,0 0 0]} coordIndex [0 1 2 -1]}}")?;
+    let mut db = Catalogue::default();
+    let fp = db.add(files::load(&f.0.join("Sockets.pretty"), None)?)?;
+    let mesh = preview(&db.model_path(fp, 0)?, db.model(fp, 0)?)?;
+    assert!(!mesh.visible);
+    let shape = &mesh.surfaces[0];
+    assert!((shape.material.opacity - 0.375).abs() < 1e-8);
+    let [x, y, z] = shape.positions[0];
+    assert!(
+        (x - 5.).abs() < 1e-8
+            && (y - 2.0_f64.mul_add(-2.54, 1.)).abs() < 1e-8
+            && (z - 4.).abs() < 1e-8
+    );
     Ok(())
 }
 

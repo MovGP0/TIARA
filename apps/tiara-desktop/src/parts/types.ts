@@ -44,3 +44,14 @@ export type Graphic = {
 };
 export type Drawing = { power?: PowerScope; supplies?: Pin[]; bonds?: string[][]; style: number; style_name: string; grid_nm: number; pins: Pin[]; artwork: Artwork };
 export type Artwork = { graphics: Graphic[]; show_names: boolean; show_numbers: boolean; name_offset_nm: number };
+
+export type Mesh = {
+  visible: boolean;
+  surfaces: {
+    positions: number[][];
+    normals: number[][];
+    triangles: number[][];
+    solid: boolean;
+    material: { diffuse: number[]; emissive: number[]; specular: number[]; shininess: number; opacity: number };
+  }[];
+};

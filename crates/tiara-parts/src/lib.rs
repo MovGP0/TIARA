@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 pub mod drawing;
 mod functions;
+pub mod mesh;
 mod pad_check;
 pub use functions::{PinFunction, select_function};
 pub use pad_check::{PadCheck, PadGroup};

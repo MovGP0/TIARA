@@ -100,7 +100,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     {symbol?.simulation && <><h4>SPICE assignment</h4><Values entries={Object.entries(symbol.simulation).filter(([,v]) => v !== "")} /></>}
     {footprint?.models.map((m,i) => <div key={i}><h4>3D model {i+1}</h4>
       <Values entries={[["File", m.path], ["Offset (mm)", m.offset_mm.join(", ")], ["Scale", m.scale.join(", ")], ["Rotation (°)", m.rotation_deg.join(", ")], ["Opacity", m.visible ? String(m.opacity) : "Hidden"]]} />
-      <InspectModel footprint={id} index={i} />
+      <InspectModel footprint={id} index={i} path={m.path} />
     </div>)}
     {links.length > 0 && <h4>Local files</h4>}
     {links.map(({path,status},i) =>

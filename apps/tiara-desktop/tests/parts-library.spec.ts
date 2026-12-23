@@ -657,3 +657,88 @@ test("inspects each footprint model separately and discards a stale retry", asyn
   await expect(dialog.getByRole("button", { name: /^Inspect 3D model/ })).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, "__calls"))).toHaveLength(3);
 });
+
+test("previews only requested Web3D models and supports rotation, zoom and hidden files", async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const rows = ["Housing", "Socket"].map((name, id) => ({ id, name, library: "Cases", kind: "footprint" }));
+    const calls: unknown[] = [];
+    let retry = false;
+    Object.assign(window, { __calls: calls, isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+      if (command === "add_part_library") { return 0; }
+      if (command === "find_library_parts") { return { rows, total: rows.length }; }
+      if (command === "library_part")
+      {
+        const models = (args.id === 0 ? ["Shell.WRL", "Clip.x3d", "Case.step"] : []).map((path, i) =>
+          ({ path, visible: i !== 1, offset_mm: [0,0,0], scale: [1,1,1], rotation_deg: [0,0,0], opacity: 1 }));
+        return { asset: { kind: "footprint", data: { name: rows[Number(args.id)].name, description: "", layer: "F.Cu",
+          tags: "", pads: [], fields: [], models } }, links: [], footprint_id: null };
+      }
+      if (command === "preview_footprint_model")
+      {
+        calls.push(structuredClone(args));
+        if (args.model === 1 && !retry) { retry = true; throw "Unsupported geometry"; }
+        return { visible: args.model === 0, surfaces: [{
+          positions: [[0,0,0],[4,0,0],[4,2,0],[0,2,0],[0,0,1],[4,0,1],[4,2,1],[0,2,1]],
+          normals: [], solid: false,
+          triangles: [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]],
+          material: { diffuse: [0.2,0.5,0.9], emissive: [0,0,0], specular: [0,0,0], shininess: 0, opacity: 1 },
+        }] };
+      }
+      return structuredClone(empty);
+    } } });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Parts library", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Parts library" });
+  const button = (name: string) => dialog.getByRole("button", { name, exact: true });
+  await button("Open KiCad file…").click();
+  await expect(button("Inspect 3D model 3")).toBeVisible();
+  await expect(button("Preview 3D model 3")).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "__calls"))).toEqual([]);
+
+  await button("Preview 3D model 1").click();
+  const canvas = dialog.getByRole("img", { name: "3D model 1" });
+  await expect(canvas).toBeVisible();
+  await expect(dialog.getByText(/12 triangles/)).toBeVisible();
+  const before = await canvas.screenshot();
+  const bounds = (await canvas.boundingBox())!;
+  await page.mouse.move(bounds.x + 70, bounds.y + 75);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 145, bounds.y + 100);
+  await page.mouse.up();
+  expect((await canvas.screenshot()).equals(before)).toBe(false);
+  await canvas.press("+");
+  await expect(dialog.getByText("125%", { exact: true })).toBeVisible();
+  await canvas.press("Home");
+  await expect(dialog.getByText("100%", { exact: true })).toBeVisible();
+  await button("Top").click();
+  const top = await canvas.screenshot();
+  await button("Front").click();
+  expect((await canvas.screenshot()).equals(top)).toBe(false);
+
+  await button("Preview 3D model 2").click();
+  await expect(dialog.getByText("Unsupported geometry")).toBeVisible();
+  await expect(canvas).toBeVisible();
+  await button("Preview 3D model 2").click();
+  await expect(dialog.getByText("Unsupported geometry")).toHaveCount(0);
+  await expect(dialog.locator("canvas")).toHaveCount(1);
+  await button("Show hidden model").click();
+  await expect(dialog.locator("canvas")).toHaveCount(2);
+  await button("Close preview 1").click();
+  await expect(canvas).toHaveCount(0);
+  await page.evaluate(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await button("Preview 3D model 1").click();
+  await expect(dialog.getByText(/needs WebGL 2/)).toBeVisible();
+  await expect(button("Preview 3D model 1")).toBeEnabled();
+  await expect(button("Inspect 3D model 1")).toBeEnabled();
+  await dialog.getByRole("button", { name: /Socket.*Cases/ }).click();
+  await expect(dialog.locator("canvas")).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "__calls"))).toEqual([
+    { footprint: 0, model: 0 }, { footprint: 0, model: 1 }, { footprint: 0, model: 1 }, { footprint: 0, model: 0 },
+  ]);
+});

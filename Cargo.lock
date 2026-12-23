@@ -7689,6 +7689,7 @@ version = "0.1.0"
 name = "tiara-parts"
 version = "0.1.0"
 dependencies = [
+ "glam",
  "serde",
 ]
 
@@ -7700,6 +7701,7 @@ version = "0.1.0"
 name = "tiara-scene"
 version = "0.1.0"
 dependencies = [
+ "glam",
  "tiara-format-ports",
  "tiara-parts",
  "x3d",

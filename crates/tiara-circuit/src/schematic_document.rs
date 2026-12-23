@@ -698,6 +698,36 @@ pub struct Shape {
     pub to: Point,
 }
 
+/// A sheet-owned title block keeps its template and numbered overrides together.
+/// Unchanged field order and sub-grid placement survive native saves.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TitleBlock {
+    pub id: Id,
+    pub data: TitleData,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TitleData {
+    pub anchor: [i16; 2],
+    pub template: Vec<String>,
+    pub fields: Vec<(u16, String)>,
+    pub alignment: u8,
+}
+
+impl TitleData {
+    fn moved_anchor(&self, dx: i32, dy: i32) -> Option<[i16; 2]> {
+        offset_anchor(self.anchor, dx, dy)
+    }
+}
+
+fn offset_anchor([x, y]: [i16; 2], dx: i32, dy: i32) -> Option<[i16; 2]> {
+    let units = crate::schematic_file::NATIVE_UNITS_PER_GRID_SQUARE;
+    let moved = |value, delta: i32| {
+        i16::try_from(i32::from(value).checked_add(delta.checked_mul(units)?)?).ok()
+    };
+    Some([moved(x, dx)?, moved(y, dy)?])
+}
+
 /// One picture on a native schematic. Its anchor keeps the original
 /// one-eighth-grid coordinates used in the TSC record.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -727,11 +757,7 @@ impl Picture {
     }
 
     fn moved_anchor(&self, dx: i32, dy: i32) -> Option<[i16; 2]> {
-        let units = crate::schematic_file::NATIVE_UNITS_PER_GRID_SQUARE;
-        let moved = |value, delta: i32| {
-            i16::try_from(i32::from(value).checked_add(delta.checked_mul(units)?)?).ok()
-        };
-        Some([moved(self.anchor[0], dx)?, moved(self.anchor[1], dy)?])
+        offset_anchor(self.anchor, dx, dy)
     }
 }
 
@@ -751,6 +777,8 @@ pub struct Document {
     notes: Vec<Note>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pictures: Vec<Picture>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    title_blocks: Vec<TitleBlock>,
     /// Each instance owns its circuit. Copies must not share editable bodies.
     #[serde(
         serialize_with = "serialize_macro_bodies",
@@ -946,6 +974,12 @@ impl Document {
                 .filter(|note| self.selection.contains(&note.id))
                 .cloned()
                 .collect(),
+            title_blocks: self
+                .title_blocks
+                .iter()
+                .filter(|block| self.selection.contains(&block.id))
+                .cloned()
+                .collect(),
             pictures: self
                 .pictures
                 .iter()
@@ -970,6 +1004,7 @@ impl Document {
             && self.shapes == other.shapes
             && self.notes == other.notes
             && self.pictures == other.pictures
+            && self.title_blocks == other.title_blocks
             && self.macro_bodies.len() == other.macro_bodies.len()
             && self.macro_bodies.iter().all(|(id, body)| {
                 other
@@ -987,6 +1022,7 @@ impl Document {
             .chain(self.shapes.iter().map(|shape| shape.id))
             .chain(self.notes.iter().map(|note| note.id))
             .chain(self.pictures.iter().map(|picture| picture.id))
+            .chain(self.title_blocks.iter().map(|block| block.id))
             .collect()
     }
 
@@ -1002,6 +1038,12 @@ impl Document {
         merge_scope_items(&mut self.wires, &edited.wires, &owned, |wire| wire.id);
         merge_scope_items(&mut self.shapes, &edited.shapes, &owned, |shape| shape.id);
         merge_scope_items(&mut self.notes, &edited.notes, &owned, |note| note.id);
+        merge_scope_items(
+            &mut self.title_blocks,
+            &edited.title_blocks,
+            &owned,
+            |block| block.id,
+        );
         merge_scope_items(&mut self.pictures, &edited.pictures, &owned, |picture| {
             picture.id
         });
@@ -1033,6 +1075,7 @@ impl Document {
             && self.shapes.is_empty()
             && self.notes.is_empty()
             && self.pictures.is_empty()
+            && self.title_blocks.is_empty()
     }
 
     #[must_use]
@@ -1136,6 +1179,11 @@ impl Document {
     #[must_use]
     pub fn pictures(&self) -> &[Picture] {
         &self.pictures
+    }
+
+    #[must_use]
+    pub fn title_blocks(&self) -> &[TitleBlock] {
+        &self.title_blocks
     }
 
     /// Whether anything is selected.
@@ -2190,6 +2238,34 @@ impl Sheet {
         Some(id)
     }
 
+    pub(crate) fn load_title_block(&mut self, data: TitleData) -> Id {
+        let id = self.document.take_id();
+        self.document.title_blocks.push(TitleBlock { id, data });
+        id
+    }
+
+    /// Insert or replace a sheet-owned title block as a single undo step.
+    /// A stale object id leaves the document and its history unchanged.
+    pub fn set_title_block(&mut self, target: Option<Id>, data: TitleData) -> Option<Id> {
+        let id = if let Some(id) = target {
+            let at = self
+                .document
+                .title_blocks
+                .iter()
+                .position(|block| block.id == id)?;
+            if self.document.title_blocks[at].data != data {
+                self.remember();
+                self.document.title_blocks[at].data = data;
+            }
+            id
+        } else {
+            self.remember();
+            self.load_title_block(data)
+        };
+        self.select(id, false);
+        Some(id)
+    }
+
     /// Places a picture at a grid point. A location outside the native
     /// coordinate range leaves the sheet and history untouched.
     pub fn place_picture(
@@ -2313,6 +2389,7 @@ impl Sheet {
             .chain(self.document.shapes.iter().map(|shape| shape.id))
             .chain(self.document.notes.iter().map(|note| note.id))
             .chain(self.document.pictures.iter().map(|picture| picture.id))
+            .chain(self.document.title_blocks.iter().map(|block| block.id))
             .collect();
     }
 
@@ -2340,6 +2417,9 @@ impl Sheet {
         self.document
             .pictures
             .retain(|picture| !going.contains(&picture.id));
+        self.document
+            .title_blocks
+            .retain(|block| !going.contains(&block.id));
         self.document
             .macro_bodies
             .retain(|id, _| self.document.parts.iter().any(|part| part.id == *id));
@@ -2391,7 +2471,7 @@ impl Sheet {
         }
     }
 
-    /// Checks the native coordinate range for the selected pictures.
+    /// Checks the native coordinate range for selected pictures and title blocks.
     #[must_use]
     pub fn pictures_fit_movement(&self, dx: i32, dy: i32) -> bool {
         self.document
@@ -2399,6 +2479,12 @@ impl Sheet {
             .iter()
             .filter(|picture| self.document.is_selected(picture.id))
             .all(|picture| picture.moved_anchor(dx, dy).is_some())
+            && self
+                .document
+                .title_blocks
+                .iter()
+                .filter(|block| self.document.is_selected(block.id))
+                .all(|block| block.data.moved_anchor(dx, dy).is_some())
     }
 
     /// Moves the selection by whole grid units, retaining any sub-grid picture offsets.
@@ -2434,6 +2520,17 @@ impl Sheet {
                 if let Some(marker) = &mut note.marker {
                     marker.reference = marker.reference.moved(dx, dy);
                 }
+            }
+        }
+        for block in self
+            .document
+            .title_blocks
+            .iter_mut()
+            .filter(|block| selected.contains(&block.id))
+        {
+            if let Some(anchor) = block.data.moved_anchor(dx, dy) {
+                block.data.anchor = anchor;
+                block.data.alignment = 0;
             }
         }
         for picture in self

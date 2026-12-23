@@ -35,4 +35,5 @@ pub mod spice_macro_index;
 pub mod spice_netlist;
 pub mod stock_components;
 pub mod symbol_library;
+pub mod title_block;
 pub mod wire_routing;

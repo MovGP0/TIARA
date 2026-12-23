@@ -62,12 +62,17 @@ impl SchematicClipboard {
     pub fn anchor(&self) -> Point {
         let units = schematic_file::NATIVE_UNITS_PER_GRID_SQUARE;
         points(&self.0)
-            .chain(self.0.pictures.iter().map(|picture| {
-                let [x, y] = picture
-                    .native_anchor()
-                    .map(|value| i32::from(value).div_euclid(units));
-                Point::new(x, y)
-            }))
+            .chain(
+                self.0
+                    .pictures
+                    .iter()
+                    .map(super::Picture::native_anchor)
+                    .chain(self.0.title_blocks.iter().map(|block| block.data.anchor))
+                    .map(|anchor| {
+                        let [x, y] = anchor.map(|value| i32::from(value).div_euclid(units));
+                        Point::new(x, y)
+                    }),
+            )
             .reduce(|first, next| Point::new(first.x.min(next.x), first.y.min(next.y)))
             .unwrap_or_default()
     }
@@ -80,6 +85,11 @@ impl SchematicClipboard {
             .pictures
             .iter()
             .all(|picture| picture.moved_anchor(offset.x, offset.y).is_some())
+            && self
+                .0
+                .title_blocks
+                .iter()
+                .all(|block| block.data.moved_anchor(offset.x, offset.y).is_some())
     }
 }
 
@@ -155,6 +165,12 @@ impl Sheet {
                 .notes
                 .iter()
                 .filter(|note| source.is_selected(note.id))
+                .cloned()
+                .collect(),
+            title_blocks: source
+                .title_blocks
+                .iter()
+                .filter(|block| source.is_selected(block.id))
                 .cloned()
                 .collect(),
             pictures: source
@@ -291,6 +307,17 @@ impl Sheet {
         for mut note in source.notes.iter().cloned() {
             note.id = self.pasted_id(&source, note.id);
             self.document.notes.push(note);
+        }
+        for block in &source.title_blocks {
+            if let Some(anchor) = block.data.moved_anchor(offset.x, offset.y) {
+                let id = self.pasted_id(&source, block.id);
+                let mut data = block.data.clone();
+                data.anchor = anchor;
+                data.alignment = 0;
+                self.document
+                    .title_blocks
+                    .push(super::TitleBlock { id, data });
+            }
         }
         for picture in &source.pictures {
             if let Some(anchor) = picture.moved_anchor(offset.x, offset.y) {

@@ -37,6 +37,42 @@ fn what_was_written_is_what_comes_back() {
 }
 
 #[test]
+fn title_blocks_require_version_nine_including_nested_sheets()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mut body = Sheet::default();
+    let data = crate::schematic_document::TitleData {
+        anchor: [3, -1],
+        template: vec!["VER=1.2".into()],
+        fields: vec![(0, "Test".into())],
+        alignment: 0,
+    };
+    body.set_title_block(None, data).ok_or("missing block")?;
+    assert_eq!(super::document_version(body.document()), 9);
+    let mut sheet = Sheet::default();
+    let part = sheet.place("U", Point::new(0, 0));
+    sheet.set_macro_body(part, body.document().clone());
+    let path = a_path("title-v9");
+    let stored = Macro {
+        circuit: sheet.document().clone(),
+        ..Macro::default()
+    };
+    write(&path, &stored)?;
+    let json: serde_json::Value = serde_json::from_slice(&std::fs::read(&path)?)?;
+    assert_eq!(json["version"], 9);
+    let reopened = read(&path)?;
+    assert_eq!(
+        reopened
+            .circuit
+            .macro_body(part)
+            .ok_or("missing nested sheet")?
+            .title_blocks(),
+        body.document().title_blocks()
+    );
+    std::fs::remove_file(path)?;
+    Ok(())
+}
+
+#[test]
 fn formatted_notes_require_version_eight_including_inside_macro_bodies() {
     let mut body = Sheet::default();
     body.write_text(r"\f(n,d)".into(), Point::new(0, 0));

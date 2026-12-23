@@ -30,7 +30,7 @@ pub const FILTER_NAME: &str = "TINA Macro";
 const FORMAT: &str = "TIARA macro";
 
 /// Which shape those contents are in.
-const VERSION: u32 = 8;
+const VERSION: u32 = 9;
 
 /// A circuit that stands for a part.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -133,7 +133,9 @@ pub fn write(path: &Path, what: &Macro) -> Result<(), Error> {
 }
 
 fn document_version(document: &Document) -> u32 {
-    let minimum = if document
+    let minimum = if !document.title_blocks().is_empty() {
+        9
+    } else if document
         .notes()
         .iter()
         .any(|note| !note.text_format.is_plain())

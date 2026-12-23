@@ -8,11 +8,10 @@ use usvg::{ClipPath, FillRule, Group, Node, Paint, PaintOrder};
 use windows_sys::Win32::Foundation::{POINT, RECT};
 use windows_sys::Win32::Graphics::Gdi::{
     ALTERNATE, BeginPath, CloseEnhMetaFile, CloseFigure, CreateCompatibleDC, CreateEnhMetaFileW,
-    CreateSolidBrush, DeleteDC, DeleteEnhMetaFile, DeleteObject, EndPath, FillPath, GetDeviceCaps,
-    GetEnhMetaFileBits, HDC, HENHMETAFILE, HORZRES, HORZSIZE, IntersectClipRect, LineTo,
-    MM_ANISOTROPIC, MoveToEx, PolyBezierTo, RGN_AND, RestoreDC, SaveDC, SelectClipPath,
-    SelectObject, SetMapMode, SetPolyFillMode, SetViewportExtEx, SetWindowExtEx, VERTRES, VERTSIZE,
-    WINDING,
+    CreateSolidBrush, DeleteDC, DeleteEnhMetaFile, DeleteObject, EndPath, FillPath,
+    GetEnhMetaFileBits, HDC, HENHMETAFILE, IntersectClipRect, LineTo, MM_ANISOTROPIC, MoveToEx,
+    PolyBezierTo, RGN_AND, RestoreDC, SaveDC, SelectClipPath, SelectObject, SetEnhMetaFileBits,
+    SetMapMode, SetPolyFillMode, SetViewportExtEx, SetWindowExtEx, WINDING,
 };
 
 use super::last_error;
@@ -28,6 +27,13 @@ static SYSTEM_FONTS: OnceLock<Arc<usvg::fontdb::Database>> = OnceLock::new();
 pub(super) struct Metafile(HENHMETAFILE);
 
 impl Metafile {
+    fn css_bytes(&self) -> Result<Vec<u8>, String> {
+        // SAFETY: This guard owns the live recording throughout the copy.
+        let mut data = unsafe { bytes(self.handle())? };
+        tiara_format_emf::set_css_reference(&mut data).map_err(|why| why.to_string())?;
+        Ok(data)
+    }
+
     pub(super) const fn handle(&self) -> HENHMETAFILE {
         self.0
     }
@@ -147,16 +153,14 @@ pub(super) fn record(svg: &str, bitmap_width: u32, bitmap_height: u32) -> Result
     )?;
 
     let reference = Reference::new(RECORD_ERROR)?;
-    let target_x = device_pixels(reference.0, frame.right, HORZRES, HORZSIZE)?;
-    let target_y = device_pixels(reference.0, frame.bottom, VERTRES, VERTSIZE)?;
     let recording = Recording::new(&reference, &frame, RECORD_ERROR)?;
     let dc = recording.0;
     // SAFETY: The recording DC is still live. The viewport and logical bounds
-    // describe the same frame at the reference device resolution.
+    // use the 96-dpi reference written to the completed recording.
     if unsafe {
         SetMapMode(dc, MM_ANISOTROPIC) == 0
             || SetWindowExtEx(dc, logical.x, logical.y, null_mut()) == 0
-            || SetViewportExtEx(dc, target_x, target_y, null_mut()) == 0
+            || SetViewportExtEx(dc, width, height, null_mut()) == 0
             || IntersectClipRect(dc, 0, 0, logical.x, logical.y) == 0
     } {
         return Err(RECORD_ERROR.into());
@@ -171,7 +175,16 @@ pub(super) fn record(svg: &str, bitmap_width: u32, bitmap_height: u32) -> Result
         FillRule::NonZero,
     )?;
     draw_group(dc, tree.root(), Transform::identity(), 1.0)?;
-    recording.finish(RECORD_ERROR)
+    // GDI writes the current monitor resolution into the header even when
+    // the recording viewport was specified independently of that monitor.
+    let data = recording.finish(RECORD_ERROR)?.css_bytes()?;
+    let len = u32::try_from(data.len()).map_err(|why| why.to_string())?;
+    // SAFETY: Windows copies the live buffer. The guard owns the new handle.
+    let handle = unsafe { SetEnhMetaFileBits(len, data.as_ptr()) };
+    if handle.is_null() {
+        return Err(last_error(RECORD_ERROR));
+    }
+    Ok(Metafile(handle))
 }
 
 fn parse(svg: &str) -> Result<usvg::Tree, String> {
@@ -213,24 +226,6 @@ fn parse(svg: &str) -> Result<usvg::Tree, String> {
     }
     usvg::Tree::from_str(svg, &options)
         .map_err(|error| format!("The diagram vector artwork could not be read: {error}"))
-}
-
-fn device_resolution(dc: HDC, pixels: u32, millimetres: u32) -> Result<(i64, i64), String> {
-    let pixels = i32::try_from(pixels).map_err(|error| error.to_string())?;
-    let millimetres = i32::try_from(millimetres).map_err(|error| error.to_string())?;
-    // SAFETY: The caller owns a valid reference DC for both capability queries.
-    let (pixels, millimetres) =
-        unsafe { (GetDeviceCaps(dc, pixels), GetDeviceCaps(dc, millimetres)) };
-    if millimetres <= 0 || pixels <= 0 {
-        return Err("Windows could not determine the picture device resolution.".into());
-    }
-    Ok((i64::from(pixels), 100 * i64::from(millimetres)))
-}
-
-fn device_pixels(dc: HDC, length: i32, pixels: u32, millimetres: u32) -> Result<i32, String> {
-    let (pixels, units) = device_resolution(dc, pixels, millimetres)?;
-    let result = (i64::from(length) * pixels + units / 2) / units;
-    i32::try_from(result.max(1)).map_err(|error| error.to_string())
 }
 
 fn draw_group(dc: HDC, group: &Group, parent: Transform, opacity: f32) -> Result<(), String> {

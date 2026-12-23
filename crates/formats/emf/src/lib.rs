@@ -25,6 +25,36 @@ pub struct Metafile {
     bytes: Vec<u8>,
 }
 
+/// Set the reference device for a newly recorded 96-dpi drawing.
+///
+/// The frame must be in 0.01 mm and the viewport in CSS pixels. Never apply
+/// this conversion to an imported stream with its own coordinate system.
+///
+/// # Errors
+/// Rejects an incomplete header or extension data that would overlap a
+/// description or an embedded pixel format.
+pub fn set_css_reference(bytes: &mut [u8]) -> io::Result<()> {
+    let (header, _) = read_record(bytes)?;
+    let size = header.bytes.len();
+    if header.kind != 1
+        || size < 88
+        || field(bytes, 40)? != 0x464d_4520
+        || field(bytes, 60)? != 0
+        || (size >= 100 && field(bytes, 88)? != 0)
+    {
+        return Err(invalid());
+    }
+    // A ten-inch square provides an exact integer ratio in both units.
+    for offset in [72, 76] {
+        bytes[offset..offset + 4].copy_from_slice(&960_u32.to_le_bytes());
+        bytes[offset + 8..offset + 12].copy_from_slice(&254_u32.to_le_bytes());
+        if size >= 108 {
+            bytes[offset + 28..offset + 32].copy_from_slice(&254_000_u32.to_le_bytes());
+        }
+    }
+    Ok(())
+}
+
 fn invalid() -> io::Error {
     io::Error::new(
         io::ErrorKind::InvalidData,
@@ -282,6 +312,34 @@ impl Export<Raster> for Emf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn css_reference_respects_each_header_boundary() -> io::Result<()> {
+        for size in [88_u32, 100, 108] {
+            let mut bytes = [0_u8; 116];
+            bytes[..4].copy_from_slice(&1_u32.to_le_bytes());
+            bytes[4..8].copy_from_slice(&size.to_le_bytes());
+            bytes[40..44].copy_from_slice(b" EMF");
+            let end = usize::try_from(size).map_err(|_| invalid())?;
+            bytes[end..].fill(0xab);
+            set_css_reference(&mut bytes)?;
+            assert!(bytes[end..].iter().all(|&b| b == 0xab));
+            for axis in [0, 4] {
+                assert_eq!(field(&bytes, 72 + axis)?, 960);
+                assert_eq!(field(&bytes, 80 + axis)?, 254);
+                if size == 108 {
+                    assert_eq!(field(&bytes, 100 + axis)?, 254_000);
+                }
+            }
+            assert!(set_css_reference(&mut bytes[..end - 1]).is_err());
+            bytes[60] = 1;
+            let original = bytes;
+            assert!(set_css_reference(&mut bytes).is_err());
+            assert_eq!(bytes, original);
+        }
+        Ok(())
+    }
+
     #[test]
     fn raster_in_metafile_has_top_down_pixels_and_physical_frame() -> io::Result<()> {
         let image = Raster::new(192, 2, [255, 0, 10, 255].repeat(384))?;

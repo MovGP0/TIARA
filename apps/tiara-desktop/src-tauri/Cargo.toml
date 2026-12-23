@@ -111,6 +111,7 @@ tiara-instrument-xy-recorder.workspace = true
 url.workspace = true
 
 [target.'cfg(windows)'.dev-dependencies]
+tiara-format-emf.workspace = true
 png.workspace = true
 usvg.workspace = true
 

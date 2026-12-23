@@ -4,11 +4,10 @@ use tiara_circuit::schematic_file::EmbeddedPicture;
 use windows_sys::Win32::Foundation::RECT;
 use windows_sys::Win32::Graphics::Gdi::{
     BI_RGB, BITMAP, BITMAPINFO, BITMAPINFOHEADER, DIB_RGB_COLORS, GetDIBits, GetObjectW, HBITMAP,
-    HORZRES, HORZSIZE, HPALETTE, RealizePalette, SRCCOPY, SelectPalette, StretchDIBits, VERTRES,
-    VERTSIZE,
+    HPALETTE, RealizePalette, SRCCOPY, SelectPalette, StretchDIBits,
 };
 
-use super::{Recording, Reference, bytes, device_resolution, last_error};
+use super::{Recording, Reference, last_error};
 
 const RECORD_ERROR: &str = "Windows could not record the clipboard bitmap.";
 
@@ -95,16 +94,14 @@ impl Bitmap {
 
     pub(in super::super) fn into_picture(self) -> Result<EmbeddedPicture, String> {
         let reference = Reference::new(RECORD_ERROR)?;
-        let frame_length = |length, pixels, millimetres| {
-            let (pixels, units) = device_resolution(reference.0, pixels, millimetres)?;
-            i32::try_from(((i64::from(length) * units + pixels / 2) / pixels).max(1))
-                .map_err(|error| error.to_string())
+        let frame_length = |length| {
+            i32::try_from((i64::from(length) * 2540 + 48) / 96).map_err(|why| why.to_string())
         };
         let frame = RECT {
             left: 0,
             top: 0,
-            right: frame_length(self.width, HORZRES, HORZSIZE)?,
-            bottom: frame_length(self.height, VERTRES, VERTSIZE)?,
+            right: frame_length(self.width)?,
+            bottom: frame_length(self.height)?,
         };
         let recording = Recording::new(&reference, &frame, RECORD_ERROR)?;
         let info = bitmap_info(self.width, self.height)?;
@@ -131,8 +128,7 @@ impl Bitmap {
             return Err(last_error(RECORD_ERROR));
         }
         let metafile = recording.finish(RECORD_ERROR)?;
-        // SAFETY: The guard owns the metafile until the bytes are copied.
-        let bytes = unsafe { bytes(metafile.handle())? };
+        let bytes = metafile.css_bytes()?;
         EmbeddedPicture::from_bitmap_metafile(&bytes).map_err(|error| error.to_string())
     }
 }

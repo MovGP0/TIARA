@@ -16,6 +16,8 @@ desktop = [
     "dep:tauri-plugin-clipboard-manager",
     "dep:tiara-artwork",
     "dep:tiara-format-gerber",
+    "dep:tiara-format-excellon",
+    "dep:tiara-format-gerber-job",
     "dep:tiara-format-ports",
     "dep:tiara-instrument-electronic-load",
     "dep:tiara-instrument-logic-analyzer",
@@ -37,6 +39,8 @@ custom-protocol = ["tauri?/custom-protocol"]
 tiara-circuit.workspace = true
 tiara-artwork = { workspace = true, optional = true }
 tiara-format-gerber = { workspace = true, optional = true }
+tiara-format-excellon = { workspace = true, optional = true }
+tiara-format-gerber-job = { workspace = true, optional = true }
 tiara-format-ports = { workspace = true, optional = true }
 tiara-formats.workspace = true
 tiara-instrument-electronic-load = { workspace = true, optional = true }
@@ -90,7 +94,7 @@ tauri-build = { workspace = true, optional = true }
 [target.'cfg(windows)'.dependencies]
 png = { workspace = true, optional = true }
 usvg = { workspace = true, optional = true }
-windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Globalization", "Win32_Graphics_Gdi", "Win32_Storage_FileSystem", "Win32_Storage_Xps", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [[bin]]
 name = "tiara-desktop"

@@ -20,5 +20,8 @@ export interface GerberLayer
 {
   /** File name of the layer as opened by the user. */
   name: string;
+  kind?: "artwork" | "drill";
+  function?: string;
+  polarity?: "positive" | "negative";
   geometry: { bounds: GerberBounds; primitives: GerberPrimitive[] };
 }

@@ -1886,7 +1886,7 @@ export function Workbench()
             <button title="Rotate (Space)" aria-label="Rotate clockwise" disabled={!transformable} onClick={() => edit({ type: "rotate" })}><Icon name="rotate" /></button>
             <span className="toolbar-spacer" />
             <button title="Open circuit" aria-label="Open circuit" disabled={!available} onClick={() => { setTool("select"); void perform(() => fileAction(bridge.openDocument)); }}><Icon name="open" /></button>
-            <button title="Open Gerber (read-only artwork viewer)" aria-label="Open Gerber" disabled={!available || gerberOpening} onClick={() => { void openGerber(); }}><GerberIcon /></button>
+            <button title="Open Gerber layers, drill files or a Gerber job (read-only)" aria-label="Open Gerber" disabled={!available || gerberOpening} onClick={() => { void openGerber(); }}><GerberIcon /></button>
             <button title="Save circuit (Ctrl+S)" aria-label="Save circuit" disabled={!available} onClick={() => { void perform(bridge.saveDocument); }}><Icon name="save" /></button>
             <span className="separator" />
             <button className="run-button" title="DC operating point (Ctrl+Alt+D)" disabled={!canRunDc} onClick={() => { void runAnalysis({ type: "operatingPoint" }); }}><Icon name="run" /><span>Run DC</span></button>

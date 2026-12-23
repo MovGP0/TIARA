@@ -53,6 +53,8 @@ expect_used = "warn"
 gerber_parser = "=0.5.0"
 tiara-artwork = { path = "crates/tiara-artwork" }
 tiara-format-gerber = { path = "crates/formats/gerber" }
+tiara-format-excellon = { path = "crates/formats/excellon" }
+tiara-format-gerber-job = { path = "crates/formats/gerber-job" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
 tiara-format-hex-text = { path = "crates/formats/hex-text" }
 spicesharp = { path = "crates/spicesharp" }

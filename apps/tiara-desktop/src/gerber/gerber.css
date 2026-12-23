@@ -5,7 +5,11 @@
 .gerber-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr); }
 .gerber-layers { padding: 12px 0; overflow: auto; border-right: 1px solid var(--line); }
 .gerber-layers ul { margin: 0; padding: 0; list-style: none; }
-.gerber-layers label { display: flex; align-items: center; gap: 8px; padding: 5px 14px; font-size: 12px; cursor: pointer; }
+.gerber-layer-actions { display: flex; align-items: center; justify-content: space-between; padding-right: 8px; margin-bottom: 6px; }
+.gerber-layers li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 4px 8px 4px 0; }
+.gerber-layers button { font-size: 11px; height: 24px; padding: 0 6px; }
+.gerber-layers small { grid-column: 1 / -1; margin: 1px 0 3px 35px; color: var(--muted); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.gerber-layers label { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 14px; font-size: 12px; cursor: pointer; }
 .gerber-layers label:hover { background: var(--hover); }
 .gerber-layers input { margin: 0; accent-color: var(--accent); }
 .gerber-layers li[data-hidden] .gerber-layer-name { color: var(--muted); }

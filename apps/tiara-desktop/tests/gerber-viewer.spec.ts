@@ -29,7 +29,7 @@ const layers: GerberLayer[] = [
   ] } },
 ];
 
-async function start(page: Page, reply: Reply)
+async function start(page: Page, reply: Reply, selection = layers)
 {
   await mockTauri(page, ({ empty, analysis, layers, reply }) =>
   {
@@ -48,7 +48,7 @@ async function start(page: Page, reply: Reply)
       }
       return structuredClone(empty);
     } } });
-  }, { empty: emptySnapshot, analysis: emptyAnalysis, layers, reply });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis, layers: selection, reply });
   await page.goto("/");
 }
 
@@ -255,4 +255,34 @@ test("cancelling Open Gerber shows nothing and a native error is reported withou
   await expect(page.getByRole("alert")).toContainText("Unsupported aperture macro in board-B_Cu.gbr");
   await expect(ui.viewer).toHaveCount(0);
   await expect(ui.open).toBeEnabled();
+});
+
+test("job layers show polarity and registered drill hits and slots, with solo and restore", async ({ page }) =>
+{
+  await start(page, "layers", [
+    { ...layers[0], function: "Soldermask,Top", polarity: "negative" },
+    { name: "vias.drl", kind: "drill", geometry: {
+      bounds: { min: { x: 19, y: 9 }, max: { x: 29, y: 11 } },
+      primitives: [
+        { kind: "flash", polarity: "dark", position: { x: 20, y: 10 }, aperture: { kind: "circle", diameter: 2 } },
+        { kind: "stroke", polarity: "dark", start: { x: 25, y: 10 }, end: { x: 28, y: 10 }, width: 2 },
+      ],
+    } },
+  ]);
+  const ui = locate(page);
+  await ui.open.click();
+  const mask = ui.layer(layers[0].name);
+  await expect(mask).toHaveAccessibleDescription("Soldermask · Top · Negative film · openings shown");
+  await expect(ui.layer("vias.drl")).toHaveAccessibleDescription("1 hole · 1 slot");
+  const original = await mapping(ui.artwork);
+  await ui.viewer.getByRole("button", { name: "Isolate vias.drl" }).click();
+  await expect(mask).not.toBeChecked();
+  await expect.poll(() => alpha(ui.artwork, { x: 10, y: 10 })).toBe(0);
+  expect(await alpha(ui.artwork, { x: 20, y: 10 })).toBeGreaterThan(0);
+  expect(await alpha(ui.artwork, { x: 26, y: 10 })).toBeGreaterThan(0);
+  expect(await alpha(ui.artwork, { x: 22, y: 10 })).toBe(0);
+  await ui.viewer.getByRole("button", { name: "Show all" }).click();
+  await expect(mask).toBeChecked();
+  await expect.poll(() => alpha(ui.artwork, { x: 10, y: 10 })).toBeGreaterThan(0);
+  expect(await mapping(ui.artwork)).toEqual(original);
 });

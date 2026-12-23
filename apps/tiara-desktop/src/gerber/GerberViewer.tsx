@@ -18,6 +18,23 @@ export function GerberIcon()
   </svg>;
 }
 
+function layerDetails(layer: GerberLayer)
+{
+  const parts: string[] = [];
+  if (layer.function) { parts.push(layer.function.split(",").join(" · ")); }
+  if (layer.kind === "drill")
+  {
+    const marks = layer.geometry.primitives;
+    const holes = marks.reduce((count, mark) => count + Number(mark.kind === "flash"), 0);
+    const slots = marks.length - holes;
+    parts.push(holes + (holes === 1 ? " hole" : " holes"));
+    if (slots) { parts.push(slots + (slots === 1 ? " slot" : " slots")); }
+  }
+  if (layer.polarity === "negative") { parts.push("Negative film · openings shown"); }
+  if (layer.polarity === "positive") { parts.push("Positive film"); }
+  return parts.join(" · ");
+}
+
 interface StageSize { width: number; height: number; pixelRatio: number }
 
 /** Read-only viewer for parsed Gerber layers. Layers are stacked in list order, the first one at the bottom. */
@@ -27,6 +44,7 @@ export function GerberViewer({ layers, onClose }: { layers: GerberLayer[]; onClo
   const title = useId();
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const details = useMemo(() => layers.map(layerDetails), [layers]);
   const operations = useMemo(() => layers.map(compileLayer), [layers]);
   const extent = useMemo(() => artworkExtent(layers), [layers]);
   const [visible, setVisible] = useState(() => layers.map(() => true));
@@ -159,11 +177,14 @@ export function GerberViewer({ layers, onClose }: { layers: GerberLayer[]; onClo
       <button type="button" aria-label="Close Gerber Viewer" title="Close (Esc)" onClick={onClose}>×</button></header>
     <div className="gerber-body">
       <aside className="gerber-layers" aria-label="Gerber layers">
-        <div className="section-label">LAYERS · {shown}/{layers.length}</div>
+        <div className="gerber-layer-actions">
+          <div className="section-label">LAYERS · {shown}/{layers.length}</div>
+          <button type="button" disabled={shown === layers.length} onClick={() => setVisible(layers.map(() => true))}>Show all</button>
+        </div>
         <ul>
           {layers.map((layer, index) => <li key={index} data-hidden={!visible[index] || undefined}>
             <label title={layer.name}>
-              <input type="checkbox" checked={visible[index]} onChange={(event) =>
+              <input type="checkbox" checked={visible[index]} aria-describedby={details[index] ? title + "-" + index : undefined} onChange={(event) =>
               {
                 const checked = event.currentTarget.checked;
                 setVisible((current) => current.map((value, item) => item === index ? checked : value));
@@ -171,6 +192,9 @@ export function GerberViewer({ layers, onClose }: { layers: GerberLayer[]; onClo
               <span className="gerber-swatch" data-gerber-swatch style={{ background: layerColor(index) }} aria-hidden="true" />
               <span className="gerber-layer-name">{layer.name}</span>
             </label>
+            <button type="button" aria-label={"Isolate " + layer.name} disabled={visible[index] && shown === 1}
+              onClick={() => setVisible(layers.map((_, item) => item === index))}>Solo</button>
+            {details[index] && <small id={title + "-" + index}>{details[index]}</small>}
           </li>)}
         </ul>
       </aside>

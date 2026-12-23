@@ -43,16 +43,22 @@ npm run desktop
 The installation is read at runtime. Its files are not bundled. An unset or
 invalid folder leaves native symbols as named placeholders.
 
-### Viewing Gerber artwork
+### Viewing and exporting Gerber artwork
 
 Choose **Open Gerber** beside **Open circuit**. Select up to 16 Gerber or
-drill files together, or open a single `.gbrjob` with local layer references.
+drill files together, one `.gbrjob` with local references or one fabrication
+`.zip` up to 32 MiB. TIARA reads the ZIP in memory. A job inside the archive
+sets the layer order. Without a job, the viewer uses archive order.
 A layer can be up to 8 MiB and a job up to 1 MiB. **Solo** isolates one layer
 and **Show all** restores the stack. Negative film shows openings.
 
 Drag to pan, use the wheel to zoom at the pointer, and press **0** to fit
-or **Esc** to return to the circuit. Coordinates are in millimetres. This
-read-only preview draws arcs as chords. See the
+or **Esc** to return to the circuit. Coordinates are in millimetres.
+
+Choose one layer beside **Export Gerber…**, review the conversion and save
+a separate `.gbr`. The output contains plotted geometry with arcs approximated
+by straight segments. It omits comments, layer functions and film polarity.
+Keep the original drill files for machining. See the
 [format guide](https://github.com/MovGP0/TIARA2/blob/main/TIARA/docs/format-adapters.md)
 for supported commands, file limits and export capabilities.
 

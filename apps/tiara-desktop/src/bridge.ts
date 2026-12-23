@@ -757,5 +757,7 @@ export const partsLibrary = {
   search: (query: string, offset: number, footprintsOnly = false) => requireNative<import("./parts/types").Page>("find_library_parts", { query, offset, footprintsOnly }),
   compare: (symbol: number, footprint: number) =>
     requireNative<import("./parts/types").FootprintComparison>("compare_library_footprint", { symbol, footprint }),
+  inspectModel: (footprint: number, model: number) =>
+    requireNative<import("./parts/types").ModelInspection>("inspect_footprint_model", { footprint, model }),
   detail: (id: number) => requireNative<import("./parts/types").Detail>("library_part", { id }),
 };

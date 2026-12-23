@@ -1,5 +1,6 @@
 //! In-memory parts catalogue. The webview addresses loaded records only by ID.
 mod files;
+mod models;
 mod simulation;
 use serde::Serialize;
 use std::{
@@ -292,6 +293,18 @@ pub fn compare_library_footprint(
     footprint: usize,
 ) -> Result<FootprintComparison, String> {
     store.get()?.compare(symbol, footprint)
+}
+
+#[tauri::command]
+pub async fn inspect_footprint_model(
+    store: tauri::State<'_, Store>,
+    footprint: usize,
+    model: usize,
+) -> Result<models::Inspection, String> {
+    let path = store.get()?.model_path(footprint, model)?;
+    tauri::async_runtime::spawn_blocking(move || models::inspect(&path))
+        .await
+        .map_err(|_| "Model inspection stopped unexpectedly.".to_owned())?
 }
 
 #[tauri::command]

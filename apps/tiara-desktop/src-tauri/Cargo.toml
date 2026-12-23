@@ -18,6 +18,10 @@ desktop = [
     "dep:tiara-format-kicad-footprint",
     "dep:tiara-format-kicad-symbol",
     "dep:tiara-format-kicad-library-table",
+    "dep:tiara-format-step",
+    "dep:tiara-format-vrml",
+    "dep:tiara-format-x3d",
+    "dep:tiara-scene",
     "dep:tiara-artwork",
     "dep:tiara-format-gerber",
     "dep:tiara-format-excellon",
@@ -51,6 +55,10 @@ tiara-parts = { workspace = true, optional = true }
 tiara-format-kicad-footprint = { workspace = true, optional = true }
 tiara-format-kicad-symbol = { workspace = true, optional = true }
 tiara-format-kicad-library-table = { workspace = true, optional = true }
+tiara-format-step = { workspace = true, optional = true }
+tiara-format-vrml = { workspace = true, optional = true }
+tiara-format-x3d = { workspace = true, optional = true }
+tiara-scene = { workspace = true, optional = true }
 tiara-circuit.workspace = true
 tiara-artwork = { workspace = true, optional = true }
 tiara-format-gerber = { workspace = true, optional = true }

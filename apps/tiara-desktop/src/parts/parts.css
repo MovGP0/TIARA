@@ -59,3 +59,11 @@
 .pad-picker input { width: 100%; box-sizing: border-box; margin-top: 8px; }
 .pad-options { max-height: 160px; overflow: auto; margin: 4px 0; }
 .parts-library .pad-options button { width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+
+.model-inspection { margin: 6px 0 12px; }
+.model-inspection [role=alert] { color: var(--warning); }
+.model-inspection [role=status] { margin-top: 8px; padding: 10px 12px; background: var(--raised); border-left: 3px solid var(--accent); }
+.model-inspection strong { color: var(--accent-bright); }
+.model-inspection dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr)); gap: 0 20px; margin: 8px 0; }
+.model-inspection dl div { grid-template-columns: 1fr auto; align-items: baseline; }
+.model-inspection small { font-size: 12px; line-height: 1.5; }

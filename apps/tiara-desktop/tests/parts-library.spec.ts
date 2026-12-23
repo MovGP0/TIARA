@@ -567,3 +567,93 @@ test("check a linked package and compare a candidate without changing the symbol
   await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
   await expect(dialog.getByText("View candidate")).toHaveCount(0);
 });
+
+test("inspects each footprint model separately and discards a stale retry", async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const rows = [
+      { id: 0, name: "DIP", library: "Sockets", kind: "footprint" },
+      { id: 1, name: "SOIC", library: "Packages", kind: "footprint" },
+    ];
+    const model = { offset_mm: [0,0,0], scale: [1,1,1], rotation_deg: [0,0,0], opacity: 1 };
+    const calls: unknown[] = [];
+    let failures = 0;
+    Object.assign(window, { __calls: calls, isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+      if (command === "add_part_library") { return 0; }
+      if (command === "find_library_parts") { return { rows, total: rows.length }; }
+      if (command === "library_part")
+      {
+        const models = args.id === 0
+          ? [{ ...model, path: "hidden.step", visible: false }, { ...model, path: "body.step", visible: true }]
+          : [];
+        return { asset: { kind: "footprint", data: { name: rows[Number(args.id)].name, description: "", layer: "F.Cu", tags: "",
+          pads: [], fields: [], models } },
+          links: models.map(m => ({ path: m.path, status: "Available" })), footprint_id: null };
+      }
+      if (command === "inspect_footprint_model")
+      {
+        calls.push(structuredClone(args));
+        const success = { format: "STEP", bytes: 512, counts: [["Entities", 4]] };
+        if (args.model === 0) { return success; }
+        if (failures++ === 0) { throw "body.step could not be read"; }
+        return new Promise(resolve => Object.assign(window, { __release: () => resolve(success) }));
+      }
+      return structuredClone(empty);
+    } } });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Parts library", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Parts library" });
+  await dialog.getByRole("button", { name: "Open KiCad file…" }).click();
+  const dip = dialog.getByRole("navigation", { name: "Library results" }).getByRole("button", { name: /DIP.*Sockets/ });
+  const soic = dialog.getByRole("navigation", { name: "Library results" }).getByRole("button", { name: /SOIC.*Packages/ });
+  await expect(dip).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByRole("heading", { name: "3D model 1" })).toBeVisible();
+  await expect(dialog.getByText("Hidden", { exact: true })).toBeVisible();
+
+  const first = dialog.getByRole("button", { name: "Inspect 3D model 1", exact: true });
+  const second = dialog.getByRole("button", { name: "Inspect 3D model 2", exact: true });
+
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "__calls"))).toEqual([]);
+  // A hidden model is still a local reference and can be inspected.
+  await first.click();
+  await expect(dialog.getByText("Entities", { exact: true })).toHaveCount(1);
+  await expect(dialog.getByText("STEP", { exact: true })).toHaveCount(1);
+
+  // A failure in model 2 stays with model 2 and leaves model 1's result alone.
+  await second.click();
+  await expect(dialog.getByText("body.step could not be read")).toBeVisible();
+  await expect(dialog.getByText("Entities", { exact: true })).toHaveCount(1);
+  await expect(dialog.getByText("STEP", { exact: true })).toHaveCount(1);
+  await expect(first).toBeEnabled();
+  await expect(second).toBeEnabled();
+
+  // Retry model 2, then move to another footprint while the reply is pending.
+  await second.click();
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, "__calls"))).toEqual([
+    { footprint: 0, model: 0 },
+    { footprint: 0, model: 1 },
+    { footprint: 0, model: 1 },
+  ]);
+  await soic.click();
+  await expect(soic).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByRole("heading", { name: "SOIC" })).toBeVisible();
+  await expect(dialog.getByText("body.step could not be read")).toHaveCount(0);
+
+  await page.evaluate(async () =>
+  {
+    (Reflect.get(window, "__release") as () => void)();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+  await expect(dialog.getByRole("heading", { name: "SOIC" })).toBeVisible();
+  await expect(dialog.getByText("Entities", { exact: true })).toHaveCount(0);
+  await expect(dialog.getByText("STEP", { exact: true })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: /^Inspect 3D model/ })).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, "__calls"))).toHaveLength(3);
+});

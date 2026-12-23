@@ -9,6 +9,7 @@ mod emitters;
 mod footprints;
 mod kicad_logic;
 mod logic;
+mod models;
 mod no_connect;
 mod passives;
 mod power;

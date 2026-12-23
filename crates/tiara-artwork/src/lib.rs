@@ -6,6 +6,37 @@
 #![forbid(unsafe_code)]
 use serde::Serialize;
 
+/// Files to overlay in the order specified by a fabrication job.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LayerManifest {
+    pub layers: Vec<LayerSource>,
+}
+
+/// Relative reference, resolved only by the application opening the job.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LayerSource {
+    pub path: String,
+    pub function: Option<String>,
+    pub polarity: Option<LayerPolarity>,
+    pub kind: Option<LayerKind>,
+}
+
+/// A negative film depicts openings rather than material.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LayerPolarity {
+    Positive,
+    Negative,
+}
+
+/// Selects the artwork or hole reader when file names are ambiguous.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LayerKind {
+    Artwork,
+    Drill,
+}
+
 /// A point in Cartesian space, expressed in millimetres.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
 pub struct Point {

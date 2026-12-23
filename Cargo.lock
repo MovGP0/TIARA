@@ -6698,6 +6698,9 @@ dependencies = [
 name = "tiara-format-gerber-job"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
+ "tiara-artwork",
  "tiara-format-ports",
 ]
 

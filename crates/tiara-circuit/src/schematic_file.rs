@@ -897,15 +897,16 @@ fn decode_component(tag: u16, version: u16, data: &[u8]) -> Option<NativeCompone
     }
     let orientation = data.get(8).copied()?;
     let (label, after_label) = component_label(version, data)?;
-    let (rotation, mirrored) =
-        if let Some((direction, mirrored)) = linear_body_pose(tag, version, &data[after_label..]) {
-            (Rotation::ALL[usize::from(direction)], mirrored)
-        } else {
-            (
-                Rotation::ALL[usize::from(orientation & 3)],
-                orientation & 4 != 0,
-            )
-        };
+    let (rotation, mirrored) = if let Some((direction, mirrored)) =
+        component_body_pose(tag, version, &data[after_label..])
+    {
+        (Rotation::ALL[usize::from(direction)], mirrored)
+    } else {
+        (
+            Rotation::ALL[usize::from(orientation & 3)],
+            orientation & 4 != 0,
+        )
+    };
     let kind = component_kind(tag, &label);
     let value = component_value(tag, version, data, after_label);
     Some(NativeComponent {
@@ -921,14 +922,26 @@ fn decode_component(tag: u16, version: u16, data: &[u8]) -> Option<NativeCompone
 
 // FUN_01cf7770 reads the body direction and mirror after the caption.
 // FUN_01cf1450 applies its counterclockwise frame to the installed drawing.
-fn linear_body_pose(tag: u16, version: u16, body: &[u8]) -> Option<(u8, bool)> {
-    if !has_linear_body_pose(tag, version, body) {
+fn component_body_pose(tag: u16, version: u16, body: &[u8]) -> Option<(u8, bool)> {
+    if !has_component_body_pose(tag, version, body) {
         return None;
     }
     Some((reverse_quarter_turn(body[0])?, body[1] != 0))
 }
 
-fn has_linear_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
+fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
+    // The byte before the caption orients text, not the device. These
+    // classes use the direction and mirror in the common property header.
+    if matches!(
+        tag,
+        crate::stock_components::VOLTAGE_TAP_TAG
+            | crate::stock_components::CURRENT_ARROW_TAG
+            | crate::stock_components::OP_AMP_TAG
+            | crate::symbol_library::D_FLIP_FLOP_TAG
+    ) {
+        return (0x34..=0x47).contains(&version)
+            && properties::scalar_offset(version, body).is_some();
+    }
     !stock::is_legacy(tag, version, body)
         && (nominal_offset(tag, version, body).is_some()
             || (tag == speaker::TAG && speaker::nominal_offset(version, body).is_some()))
@@ -965,11 +978,19 @@ fn component_label(version: u16, data: &[u8]) -> Option<(String, usize)> {
 pub(crate) fn supports_package(tag: u16, kind: &str) -> bool {
     (FIRST_COMPONENT_TAG..FIRST_ANALYSIS_TAG).contains(&tag)
         && tag != GROUND_RECORD_TAG
-        && (tag == crate::stock_components::JUMPER_TAG
+        // Earlier TSM files derived probe and op-amp kinds from editable captions.
+        // Their retained native class identifies the package owner.
+        && (matches!(tag, crate::stock_components::JUMPER_TAG
+            | crate::stock_components::VOLTAGE_TAP_TAG
+            | crate::stock_components::CURRENT_ARROW_TAG
+            | crate::stock_components::OP_AMP_TAG)
             || crate::stock_components::kind_for_native_tag(tag).is_none_or(|name| name == kind))
 }
 
 fn component_kind(tag: u16, label: &str) -> String {
+    if tag == crate::symbol_library::D_FLIP_FLOP_TAG {
+        return "DFlipFlop".into();
+    }
     if tag == digital::PULSE {
         return "PSG".into();
     }
@@ -1744,9 +1765,9 @@ fn encode_component_from_template(
     } else {
         replace_component_label(record.version, &mut data, part.label.as_str())?
     };
-    if has_linear_body_pose(record.tag, record.version, &data[after_label..]) {
+    if has_component_body_pose(record.tag, record.version, &data[after_label..]) {
         if (part.rotation != original.rotation || part.mirrored != original.mirrored)
-            && linear_body_pose(record.tag, record.version, &data[after_label..]).is_none()
+            && component_body_pose(record.tag, record.version, &data[after_label..]).is_none()
         {
             return Err(Error::NativeWriteUnsupported);
         }

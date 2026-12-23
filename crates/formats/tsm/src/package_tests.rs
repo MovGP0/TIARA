@@ -161,3 +161,23 @@ fn native_resistor_without_package_still_exports_version_four()
     assert!(reloaded.circuit.same_contents(&model.circuit));
     Ok(())
 }
+
+#[test]
+fn older_probe_selections_keep_caption_derived_kinds_without_inventing_pins()
+-> Result<(), Box<dyn std::error::Error>> {
+    for (class, kind) in [(0x0222, "Out"), (0x0223, "I"), (0x0256, "TSC-0256")] {
+        let mut source = fixture()?;
+        source["circuit"]["native_classes"][0][1] = json!(class);
+        source["circuit"]["parts"][0]["kind"] = json!(kind);
+        source["packageSelections"][0]["class"] = json!(class);
+        let model = Tsm.import(&serde_json::to_vec(&source)?)?;
+        let part = &model.circuit.parts()[0];
+        assert_eq!(part.kind, kind);
+        assert!(part.pins.is_empty());
+        assert_eq!(
+            part.native_package().ok_or("lost package")?.footprint,
+            "Case1"
+        );
+    }
+    Ok(())
+}

@@ -17,12 +17,18 @@ pub(crate) const VOLTMETER: u16 = 5;
 pub(crate) const AMMETER: u16 = 6;
 pub(crate) const POWER_METER: u16 = 7;
 pub(crate) const OHMMETER: u16 = 8;
+pub(crate) const VOLTAGE_TAP: u16 = 33;
+pub(crate) const CURRENT_ARROW: u16 = 34;
+pub const VOLTAGE_TAP_TAG: u16 = 0x201 + VOLTAGE_TAP;
+pub const CURRENT_ARROW_TAG: u16 = 0x201 + CURRENT_ARROW;
 const CHARGED_CAPACITOR: u16 = 37;
 const ENERGY_STORING_INDUCTOR: u16 = 38;
 const TEST_POINT: u16 = 39;
 pub const TEST_POINT_TAG: u16 = 0x201 + TEST_POINT;
 pub(crate) const CHARGED_CAPACITOR_TAG: u16 = 0x201 + CHARGED_CAPACITOR;
 pub(crate) const ENERGY_STORING_INDUCTOR_TAG: u16 = 0x201 + ENERGY_STORING_INDUCTOR;
+const OP_AMP: u16 = 85;
+pub const OP_AMP_TAG: u16 = 0x201 + OP_AMP;
 const INITIAL_CONDITION_1: u16 = 81;
 pub(crate) const INITIAL_CONDITION_1_TAG: u16 = 0x201 + INITIAL_CONDITION_1;
 const NODESET_1: u16 = 83;
@@ -30,7 +36,7 @@ pub(crate) const NODESET_1_TAG: u16 = 0x201 + NODESET_1;
 pub(crate) const SPEAKER: u16 = 60;
 pub(crate) const IMPEDANCE_METER: u16 = 98;
 
-const STOCK: [StockComponent; 22] = [
+const STOCK: [StockComponent; 25] = [
     StockComponent {
         code: 2,
         kind: "GND",
@@ -107,6 +113,16 @@ const STOCK: [StockComponent; 22] = [
         aliases: &["Voltage generator"],
     },
     StockComponent {
+        code: VOLTAGE_TAP,
+        kind: "VoltageTap",
+        aliases: &["Open circuit"],
+    },
+    StockComponent {
+        code: CURRENT_ARROW,
+        kind: "CurrentArrow",
+        aliases: &["Current arrow"],
+    },
+    StockComponent {
         code: CHARGED_CAPACITOR,
         kind: "ChargedCapacitor",
         aliases: &["Charged capacitor"],
@@ -125,6 +141,11 @@ const STOCK: [StockComponent; 22] = [
         code: SPEAKER,
         kind: "Speaker",
         aliases: &["Loud-speaker"],
+    },
+    StockComponent {
+        code: OP_AMP,
+        kind: "OpAmp",
+        aliases: &[],
     },
     StockComponent {
         code: INITIAL_CONDITION_1,

@@ -1033,3 +1033,59 @@ fn native_internal_resistance_and_fault_are_recognized_from_separate_fields() {
     let model = sources::read_model(current.tag, current.version, &changed).unwrap();
     assert_eq!(model.resistance(), Some(20.0));
 }
+
+#[test]
+fn native_probe_and_ic_body_rotation_is_independent_of_the_caption() {
+    for (name, tag, label, rotation, mirror) in [
+        (
+            "Noise analysis/Relaxation Oscillator Noise.TSC",
+            0x0223,
+            "Id1",
+            Rotation::Quarter,
+            false,
+        ),
+        (
+            "DIFFAMP.TSC",
+            0x0222,
+            "Vout",
+            Rotation::ThreeQuarters,
+            false,
+        ),
+        ("SHFT4.TSC", 0x05f8, "D1", Rotation::None, false),
+        ("Action Links.TSC", 0x0256, "", Rotation::Half, true),
+    ] {
+        let bytes = example(name);
+        let document = decode(&bytes).unwrap();
+        let id = document
+            .parts()
+            .iter()
+            .find(|p| p.label == label && document.native_component_class(p.id) == Some(tag))
+            .unwrap()
+            .id;
+        let pose = |doc: &crate::schematic_document::Document| {
+            let part = doc.parts().iter().find(|p| p.id == id).unwrap();
+            (part.rotation, part.mirrored)
+        };
+        assert_eq!(pose(&document), (rotation, mirror), "{name}");
+        assert_eq!(checked::encode(&document).unwrap().0, bytes, "{name}");
+        let mut sheet = Sheet::holding(document);
+        sheet.select(id, false);
+        sheet.rotate_selection(true);
+        sheet.mirror_selection();
+        let edited = pose(sheet.document());
+        assert_ne!(edited.0, rotation);
+        assert_ne!(edited.1, mirror);
+        let saved = checked::encode(sheet.document()).unwrap().0;
+        assert_eq!(pose(&decode(&saved).unwrap()), edited);
+        let captions = |data: &[u8]| {
+            decode_container(data)
+                .unwrap()
+                .records
+                .iter()
+                .filter(|r| r.tag == tag)
+                .map(|r| r.data[8])
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(captions(&bytes), captions(&saved), "{name}");
+    }
+}

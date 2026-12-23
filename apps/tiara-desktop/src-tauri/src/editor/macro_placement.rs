@@ -4,14 +4,20 @@ use tiara_circuit::schematic_document::{Document, Point, Sheet};
 
 impl Editor {
     pub(super) fn preview_macro_body(&mut self, body: Document) -> Result<ModelPreview, String> {
+        Self::resolve_preview(&mut self.symbols, body)
+    }
+
+    pub(super) fn resolve_preview(
+        library: &mut tiara_circuit::symbol_library::SymbolLibrary,
+        body: Document,
+    ) -> Result<ModelPreview, String> {
         let interface = body.macro_interface().ok_or("Missing macro interface.")?;
-        let drawing = self
-            .symbols
+        let drawing = library
             .drawing_of(&interface.symbol())
             .ok_or("This macro symbol is unavailable.")?;
         let mut sheet = Sheet::default();
         sheet.place_macro(body, drawing.pins, Point::new(0, 0))?;
-        let symbol = symbols::project_catalogue(sheet.document(), &self.symbols)
+        let symbol = symbols::project_catalogue(sheet.document(), library)
             .pop()
             .filter(|s| s.available && !s.primitives.is_empty())
             .ok_or("The selected symbol cannot be drawn.")?;

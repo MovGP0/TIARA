@@ -15,6 +15,9 @@ use tiara_core::macro_wizard::{MacroSource, source_page_complete};
 use tiara_format_ports::ImportMapper;
 use tiara_format_spice_library::{self as library, mapper::Signatures};
 
+#[path = "block_wizard.rs"]
+pub mod block;
+
 const STALE: &str = "The schematic or macro selection changed. Choose the macro again.";
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
@@ -65,6 +68,7 @@ pub struct Session {
 
 #[derive(Debug)]
 enum Stage {
+    Block,
     Wizard(Loaded),
     Placement {
         body: Document,
@@ -77,7 +81,7 @@ impl Session {
     fn source(&self) -> Result<&Loaded, String> {
         match &self.stage {
             Stage::Wizard(source) => Ok(source),
-            Stage::Placement { .. } => Err(STALE.into()),
+            Stage::Block | Stage::Placement { .. } => Err(STALE.into()),
         }
     }
 }

@@ -176,6 +176,12 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
             if let Some(class) = document.native_component_class(part.id) {
                 return Some(project_native_part(part, Some(class), symbols));
             }
+            if part.kind == "BlockPin" {
+                let drawing = tiara_circuit::schematic_document::block::terminal_drawing(&part.pins);
+                let mut symbol = project_part(part.id.number(), None, Some(&drawing), &part.pins);
+                symbol.name.clone_from(&part.label);
+                return Some(symbol);
+            }
             let interface = document.macro_body(part.id).and_then(Document::macro_interface);
             let macro_symbol = interface.map(tiara_circuit::macro_interface::Interface::symbol);
             let (name, symbol) = if let (Some(interface),Some(symbol))=(interface,macro_symbol.as_ref()) {

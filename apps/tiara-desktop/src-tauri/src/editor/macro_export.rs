@@ -31,7 +31,11 @@ impl Editor {
         Ok(PreparedMacroExport {
             suggested_name: format!("{name}.tsm"),
             what: Macro {
-                name,
+                name: self
+                    .sheet
+                    .document()
+                    .macro_interface()
+                    .map_or(name, |interface| interface.name.clone()),
                 circuit: self.sheet.document().clone(),
                 ..Macro::default()
             },

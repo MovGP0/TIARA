@@ -1,10 +1,34 @@
 //! Native file handles are selected by the user. The webview holds a session token.
 use super::{EditorState, with_editor, with_snapshot, with_workspace};
+use crate::editor::macro_wizard::block::{BlockDraft, BlockSpec};
 use crate::editor::{
     ModelPreview, Snapshot,
     macro_wizard::{Draft, Loaded, Placement, SavedMacro, Shape, Spec},
 };
 use tiara_core::{macro_file, schematic_document::Point};
+
+#[tauri::command]
+pub fn begin_block_wizard(state: EditorState<'_>, owner: String) -> Result<BlockDraft, String> {
+    with_editor(&state, |editor| editor.begin_block(&owner))
+}
+
+#[tauri::command]
+pub fn preview_block(
+    state: EditorState<'_>,
+    token: String,
+    spec: BlockSpec,
+) -> Result<ModelPreview, String> {
+    with_editor(&state, |editor| editor.block_preview(&token, &spec, false))
+}
+
+#[tauri::command]
+pub fn stage_block(
+    state: EditorState<'_>,
+    token: String,
+    spec: BlockSpec,
+) -> Result<ModelPreview, String> {
+    with_editor(&state, |editor| editor.block_preview(&token, &spec, true))
+}
 
 #[tauri::command]
 pub async fn begin_insert_macro(

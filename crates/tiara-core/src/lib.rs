@@ -72,6 +72,7 @@ pub mod longer_sequences;
 pub mod loop_routines;
 pub mod looping_routines;
 pub mod macro_picker;
+pub mod macro_wizard;
 pub mod matrix_storage;
 pub mod measurement_choices;
 pub mod message_dialog;

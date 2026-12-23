@@ -81,6 +81,24 @@ tolerance, including General distributions with potentially asymmetric
 limits, keep their original value labels. These display options leave
 component values, parameter sweeps and simulation inputs unchanged.
 
+### Showing physical pad numbers
+
+Open a native `.tsc` circuit and choose **File → PCB library** to match
+the catalogue used for the board. For example, select **TINA** for
+`TINA.PCB/TINA.PDB` under `TIARA_TINA_HOME`. The TINA option also looks
+for imported databases when the installed file is absent.
+
+**View → Package Numbers** shows physical pad identifiers beside the
+corresponding pins on the sheet and in print preview. The setting starts
+on and persists independently of **Values**. Several pads on one pin
+appear together. Switching libraries refreshes the labels without editing
+the circuit.
+
+A label requires a supported stock symbol, matching pins, and a known
+footprint and unit. Unmapped pins stay blank. TIARA also omits numbers
+when the database is missing or the saved pad swaps are invalid.
+Exporting a TSM macro currently drops the package selection.
+
 ### Editing draft voltage and current signals
 
 In a `.tsm` draft, open a voltage or current source's **Properties** and

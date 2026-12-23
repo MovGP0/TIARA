@@ -52,4 +52,10 @@ The same function references above cover 19 AND, 42 NAND, 14 OR, 33 NOR, 20 two-
 
 KiCad 10.0.9 exported 559 unit and style combinations. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic.rs) places them, saves them to TSM and checks the restored terminals and body style. The review excludes compound functions, Schmitt inputs, three-state and open-collector or open-drain outputs.
 
+### KiCad 4xxx CMOS logic
+
+On 2026-12-23 TIARA added **IEC 60617** to 18 designs in [4xxx](kicad/4xxx.kicad_sym). Eleven retain their De Morgan drawing as style two. The 72 gate units comprise 7 AND, 9 NAND, 9 OR, 9 NOR, 4 XOR, 4 XNOR, 18 inverter and 12 buffer units. On 4077 the output bubble negates the two-input `=1` function. All 18 supply units are shared across styles.
+
+On 4009 and 4010, keep the separate VCC (1), VSS (8) and VDD (16) connections. On 4049 and 4050, the library calls the two supply pins VCC (1) and VSS (8). The gate marks describe the logic function only. Check the device data sheet for supply voltages and level translation. KiCad 10.0.9 exports and TIARA placement checks covered 225 unit and style combinations. The separate IEEE library, Schmitt inputs and compound functions remain unchanged.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

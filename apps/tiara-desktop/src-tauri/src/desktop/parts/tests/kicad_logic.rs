@@ -7,8 +7,8 @@ use tiara_parts::drawing::{Drawing, Geometry};
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    let mut reviewed = 0;
-    for lib in ["74xx", "74xGxx"] {
+    for (lib, minimum) in [("74xx", 26), ("74xGxx", 66), ("4xxx", 18)] {
+        let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
         for item in files::load(&path, None)? {
@@ -21,7 +21,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
             }
             reviewed += 1;
             let last = u16::try_from(names.len()).map_err(|e| e.to_string())?;
-            if item.name == "7400" {
+            if matches!(item.name.as_str(), "7400" | "4001") {
                 assert_eq!(names, &["Standard", "De Morgan", "IEC 60617"]);
             }
             let units = component
@@ -69,8 +69,8 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                 }
             }
         }
+        assert!(reviewed >= minimum, "{lib}");
     }
-    assert!(reviewed >= 92);
     Ok(())
 }
 
@@ -87,12 +87,31 @@ fn verify_iec(body: &Drawing, name: &str) {
         _ => None,
     });
     if body.pins.iter().all(|p| p.electrical == "power_in") {
-        assert_eq!(body.pins.len(), 2);
+        if matches!(name, "4009" | "4010") {
+            let rails: std::collections::BTreeMap<_, _> = body
+                .pins
+                .iter()
+                .map(|p| (p.number.as_str(), p.name.as_str()))
+                .collect();
+            assert_eq!(
+                rails,
+                std::collections::BTreeMap::from([("1", "VCC"), ("8", "VSS"), ("16", "VDD")])
+            );
+        } else {
+            assert_eq!(body.pins.len(), 2);
+        }
         assert!(mark.is_none());
     } else {
         assert!(matches!(mark, Some("1" | "&" | "≥1" | "=1")));
-        if name == "7400" {
-            assert_eq!(mark, Some("&"));
+        if matches!(name, "7400" | "4001" | "4077") {
+            assert_eq!(
+                mark,
+                Some(match name {
+                    "4001" => "≥1",
+                    "4077" => "=1",
+                    _ => "&",
+                })
+            );
             assert!(
                 body.pins
                     .iter()

@@ -293,3 +293,176 @@ fn digital_4082_uses_the_counter_clock_and_fixed_digital_delay() -> Result<(), S
     }
     Ok(())
 }
+
+const MS: u64 = 1_000_000_000;
+const STAGE: u64 = 20_000;
+
+fn high_at(traces: &Traces, name: &str, tick: u64) -> bool {
+    let events = &traces[name];
+    let last = events.partition_point(|edge| edge.at_ps <= tick) - 1;
+    match events[last].level {
+        Low => false,
+        High => true,
+        other => panic!("unexpected {name} state {other:?}"),
+    }
+}
+
+fn check_count(traces: &Traces, tick: u64, count: u64) {
+    for bit in 0..4 {
+        let name = format!("QF{}", bit + 1);
+        assert_eq!(
+            high_at(traces, &name, tick),
+            count & (1 << bit) != 0,
+            "{name} at {tick} ps"
+        );
+    }
+}
+
+fn compare_counter_capture(traces: &Traces) {
+    let bytes = std::fs::read(example(
+        "TC-01030700 Synchronous Counter_meas_digital_1.tdr",
+    ))
+    .unwrap();
+    let archive = tdr::decode(&bytes).unwrap();
+    let provider = archive
+        .objects
+        .iter()
+        .find(|object| {
+            matches!(
+                object.kind,
+                tdr::ObjectKind::Provider {
+                    signals: tdr::Signals::Digital,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    // The archived input channels do not reproduce the saved clock and
+    // clear indices. Compare only the settled output sequence before ENP
+    // changes. The capture quantizes some edges 0.2 ms before the tick.
+    let clock = provider.digital_transitions(15).unwrap();
+    assert_eq!(clock.len(), 1);
+    assert_eq!(clock[0].state, tdr::DigitalState::Low);
+    assert!(high_at(traces, "CLK", 6 * MS));
+    for (channel, name) in ["QF1", "QF2", "QF3", "QF4", "RCO", "TF2", "TF3", "TF4"]
+        .into_iter()
+        .enumerate()
+    {
+        let saved = provider.digital_transitions(channel).unwrap();
+        for count in 0..20 {
+            let at = (count * 10 + 5) * MS;
+            let sample = saved
+                .iter()
+                .rev()
+                .find(|e| timing::picoseconds(e.time).unwrap() <= at)
+                .unwrap();
+            let level = if high_at(traces, name, at) {
+                tdr::DigitalState::High
+            } else {
+                tdr::DigitalState::Low
+            };
+            assert_eq!(sample.state, level, "{name} at {at} ps");
+        }
+    }
+}
+
+#[test]
+fn synchronous_counter_samples_together_and_inhibits_after_the_enable_gate() -> Result<(), String> {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(&example("TC-01030700 Synchronous Counter.TSC"))?;
+    let traces = delayed(&mut editor, &library, "335m", 0.335)?;
+    let ideal = diagram(&mut editor, &library, "295m", true)?;
+    assert!(!high_at(&traces, "CLR", 4 * MS));
+    assert!(high_at(&traces, "CLR", 5 * MS));
+    // ENP falls at the 30th clock edge. The 7408 takes another
+    // 19 ns to reach the JK inputs. The 30th edge still counts.
+    for n in 0..=33 {
+        let tick = n * 10 * MS;
+        let count = n.min(30);
+        let sample = tick + MS;
+        check_count(&traces, sample, count);
+        if n > 0 {
+            check_count(&traces, tick + STAGE - 1, (n - 1).min(30));
+            check_count(&traces, tick + STAGE, count);
+        }
+        if n < 30 {
+            check_count(&ideal, tick, n);
+        }
+        assert_eq!(high_at(&traces, "ENP", sample), n < 30);
+        assert!(high_at(&traces, "ENT", sample));
+        for (mask, name) in [(1, "TF2"), (3, "TF3"), (7, "TF4")] {
+            assert_eq!(
+                high_at(&traces, name, sample),
+                n < 30 && count & mask == mask
+            );
+        }
+        assert_eq!(high_at(&traces, "RCO", sample), count & 15 == 15);
+    }
+    // TF4 follows the four-input 4082. RCO follows two levels
+    // of TTL AND gates from Q. Both rise and fall paths matter.
+    for (name, start, finish, rise, fall) in [
+        ("TF2", 10, 20, 27_000, 19_000),
+        ("TF3", 30, 40, 27_000, 19_000),
+        ("TF4", 70, 80, 210_000, 210_000),
+        ("RCO", 150, 160, 2 * 27_000, 2 * 19_000),
+    ] {
+        assert_eq!(
+            traces[name][1],
+            Transition {
+                at_ps: start * MS + STAGE + rise,
+                level: High
+            }
+        );
+        assert_eq!(
+            traces[name][2],
+            Transition {
+                at_ps: finish * MS + STAGE + fall,
+                level: Low
+            }
+        );
+    }
+    compare_counter_capture(&traces);
+    Ok(())
+}
+
+#[test]
+fn native_ripple_counters_count_with_cascaded_delays_and_asynchronous_preset() -> Result<(), String>
+{
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = ComponentLibrary::at(Some(Path::new(&home)));
+    for (file, modulus) in [
+        ("TC-01030600 Asynchronous binary counter.TSC", 16),
+        ("TC-01030600 Asynchronous counter.TSC", 16),
+        ("TC-01030600 Asynchronous decade counter.TSC", 10),
+    ] {
+        let mut editor = Editor::default();
+        editor.open(&example(file))?;
+        let traces = delayed(&mut editor, &library, "1950m", 1.95)?;
+        // Clear passes through a NAND and is still active at the
+        // first falling edge. Count starts with the second edge.
+        check_count(&traces, 101 * MS, 0);
+        for n in 1..=17 {
+            check_count(&traces, ((n + 1) * 100 + 1) * MS, n % modulus);
+        }
+        if modulus == 16 {
+            // Carry through four Q outputs at the 7 -> 8 transition.
+            for stage in 1..=4 {
+                let name = format!("QF{stage}");
+                let tick = 900 * MS + stage * STAGE;
+                assert_eq!(high_at(&traces, &name, tick - 1), stage != 4);
+                assert_eq!(high_at(&traces, &name, tick), stage == 4);
+            }
+        }
+        // The active-low preset follows a 7400 falling delay.
+        assert!(!high_at(&traces, "PR", 1899 * MS));
+        assert!(high_at(&traces, "PR", 1900 * MS));
+        check_count(&traces, 1900 * MS + 15_000 + STAGE, 15);
+    }
+    Ok(())
+}

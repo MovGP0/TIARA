@@ -135,7 +135,8 @@ device delays. SN7474, SN74LS74 and SN74HC74 have active-low preset and clear.
 Uninitialized storage and simultaneous changes of D and a rising clock
 can show X. Timing does not check setup and hold windows.
 
-TSM version 16 keeps these D flip-flop models, including inside nested
+TSM version 17 adds SN74LS112 JK flip-flops and SN74LS00 NAND gates.
+TSM version 16 keeps the D flip-flop models, including inside nested
 macros. Re-export older drawings from the native file to recover missing
 models. Package numbers alone cannot select a timing model.
 
@@ -418,8 +419,21 @@ require the desktop bridge; the preview does not simulate successful operations.
    data inputs during selection. To reproduce the companion measurement
    through 790 ms, hold C0 through C3 high throughout the run.
    The four-input CMOS 4082 AND uses the fixed 210 ns digital delay on
-   each edge from `examples/Spice/74190.CIR`. The synchronous counter
-   also needs SN74LS112 flip-flops, which are still unsupported.
+   each edge from `examples/Spice/74190.CIR`.
+
+   Open `TC-01030700 Synchronous Counter.TSC` and run to `335m` with
+   **Ideal components** off. All four SN74LS112 stages sample together on
+   the falling clock edge. Each changes its outputs 20 ns later. RCO goes
+   high at count 15. ENP falls on the 30th clock edge. The enable gate
+   takes another 19 ns to respond, so the register counts once more and
+   holds 1110. In ideal mode the enable and clock changes coincide and
+   the affected stages show X. For **Digital Step-by-Step**, set ENP low
+   between clock edges to stop counting without a timing conflict.
+
+   In `TC-01030600 Asynchronous binary counter.TSC`, run to `1950m`
+   with delays enabled. Each stage clocks the next, so the carry from 7
+   to 8 travels through four stages in 80 ns. The decade example wraps
+   after 9. Both examples assert preset at 1.9 s.
 
    The solver uses the strong 0, 1, X and Z subset of the
    [IEEE 1164 logic tables](https://github.com/ghdl/ghdl/blob/master/libraries/ieee/std_logic_1164-body.vhdl).

@@ -315,3 +315,79 @@ fn installed_shift_register_preserves_clocked_stages_and_distinct_model_delays()
     }
     Ok(())
 }
+
+#[test]
+fn installed_jk_counter_draft_replays_manual_inhibit_and_clear() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(
+        &Path::new(env!("TIARA_EXAMPLES"))
+            .join("MEAS/Digital/Digital circuits/TC-01030700 Synchronous Counter.TSC"),
+    )?;
+    let file = TempMacro::new("jk-counter");
+    export(&mut editor, &file.0)?;
+    let mut reopened = Editor::default();
+    reopened.open(&file.0)?;
+    let original = timing::analyze(editor.sheet.document(), &|_| None, 0.335, false)?;
+    let restored = timing::analyze(reopened.sheet.document(), &|_| None, 0.335, false)?;
+    for signal in &original.lanes {
+        assert_eq!(
+            lane(&original, &signal.name)?,
+            lane(&restored, &signal.name)?
+        );
+    }
+    let owner = reopened.interactive_owner();
+    let nodes = reopened.digital_steps(&library, &owner, &timing::Waveforms::new())?;
+    let input = |name: &str| {
+        nodes
+            .iter()
+            .find(|node| node.name == name && node.input)
+            .map(|node| node.net)
+            .ok_or("missing input")
+    };
+    let ms = 1_000_000_000;
+    // Inhibit at 35 ms with the register holding 0011. Clear the
+    // register between clock edges without editing the saved pulse rows.
+    let changes = timing::Waveforms::from([
+        (input("ENP")?, edges(&[(35 * ms, false)])),
+        (input("CLR")?, edges(&[(65 * ms, false)])),
+    ]);
+    let controlled = reopened.digital_steps(&library, &owner, &changes)?;
+    let output = |name: &str| {
+        controlled
+            .iter()
+            .find(|node| node.name == name)
+            .map(|node| node.edges.as_slice())
+            .ok_or("missing output")
+    };
+    let q = |tick: u64| tick * ms + 20_000;
+    assert_eq!(
+        output("QF1")?,
+        edges(&[
+            (0, false),
+            (q(10), true),
+            (q(20), false),
+            (q(30), true),
+            (q(65), false)
+        ])
+    );
+    assert_eq!(
+        output("QF2")?,
+        edges(&[(0, false), (q(20), true), (q(65), false)])
+    );
+    for name in ["QF3", "QF4"] {
+        assert_eq!(output(name)?, edges(&[(0, false)]));
+    }
+    let replay = reopened.digital_step_page(&library, &owner, &changes, 65 * ms + 1)?;
+    let first = replay
+        .nodes
+        .iter()
+        .find(|node| node.name == "QF1")
+        .ok_or("missing QF1")?;
+    assert_eq!(first.edges, edges(&[(q(30), true), (q(65), false)]));
+    assert!(!reopened.snapshot().modified);
+    Ok(())
+}

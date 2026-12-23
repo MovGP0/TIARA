@@ -190,13 +190,21 @@ pub fn devices(document: &Document) -> Result<BTreeMap<Id, Device>, String> {
 }
 
 fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
-    if !matches!(record.version, 0x42 | 0x44) {
+    let supported = match record.tag {
+        D_FLIP_FLOP_TAG => matches!(record.version, 0x42 | 0x44 | 0x46 | 0x47),
+        LATCH_TAG => matches!(record.version, 0x42 | 0x44 | 0x46),
+        _ => matches!(record.version, 0x42 | 0x44),
+    };
+    if !supported {
         return Err("unsupported digital property revision");
     }
     let (_, start) = component_label(record.version, &record.data).ok_or("missing caption")?;
     let header = &record.data[start..];
     let offset = properties::scalar_offset(record.version, header)
         .ok_or("invalid digital property header")?;
+    if properties::inactive(record.version, header) {
+        return Err("deactivated digital component");
+    }
     Ok(start + offset)
 }
 
@@ -947,6 +955,119 @@ mod tests {
         }
     }
 
+    fn nested_storage(file: &str) -> Vec<schematic_file::NativeRecord> {
+        fn collect(
+            records: Vec<schematic_file::NativeRecord>,
+            result: &mut Vec<schematic_file::NativeRecord>,
+        ) {
+            for record in records {
+                match record.tag {
+                    super::D_FLIP_FLOP_TAG | super::LATCH_TAG => result.push(record),
+                    schematic_file::MACRO_RECORD_TAG => {
+                        if let Some(range) = schematic_file::embedded_range(&record.data).unwrap() {
+                            let nested =
+                                schematic_file::decode_embedded_container(&record.data[range])
+                                    .unwrap();
+                            collect(nested.records, result);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        let bytes = std::fs::read(Path::new(env!("TIARA_EXAMPLES")).join(file)).unwrap();
+        let source = schematic_file::decode_container(&bytes).unwrap();
+        let mut result = Vec::new();
+        collect(source.records, &mut result);
+        let document = schematic_file::decode(&bytes).unwrap();
+        assert_eq!(schematic_file::encode(&document).unwrap(), bytes);
+        result
+    }
+
+    #[test]
+    fn newer_storage_models_keep_their_nested_class_family_and_active_state() {
+        use super::DFlipFlop::{Sn74hc74, Sn7474};
+        for (file, version, ttl, hc, latch) in [
+            (
+                "Infineon/Applications/Motor control and drives/Brushed DC motor/motor_brushed_IFX9201SG_ind.tsc",
+                0x46,
+                1,
+                3,
+                1,
+            ),
+            ("Semtech/TS30012-M00QFNR Steady.TSC", 0x47, 0, 9, 0),
+            ("Design Tool/TLS4120.TSC", 0x47, 1, 23, 0),
+        ] {
+            let records = nested_storage(file);
+            let mut actual = [0; 3];
+            for record in &records {
+                assert_eq!(record.version, version);
+                let index = match super::decode(record).unwrap() {
+                    Device::DFlipFlop(Sn7474) => 0,
+                    Device::DFlipFlop(Sn74hc74) => 1,
+                    Device::Sn74100 => 2,
+                    other => panic!("{other:?}"),
+                };
+                actual[index] += 1;
+                let start = data_start(record).unwrap();
+                let family = start + 1 + usize::from(record.data[start]);
+                for i in [start + 1, family + 1] {
+                    let mut bad = record.clone();
+                    bad.data[i] = b'?';
+                    assert!(super::decode(&bad).is_err());
+                }
+                for tag in [
+                    super::JK_FLIP_FLOP_TAG,
+                    super::NAND2,
+                    super::CLOCK,
+                    super::PULSE,
+                ] {
+                    let mut bad = record.clone();
+                    bad.tag = tag;
+                    assert_eq!(
+                        data_start(&bad),
+                        Err("unsupported digital property revision")
+                    );
+                }
+            }
+            assert_eq!(actual, [ttl, hc, latch], "{file}");
+        }
+    }
+
+    #[test]
+    fn revision_47_rejects_deactivation_and_truncated_utf16_headers() {
+        let records = nested_storage("Semtech/TS30012-M00QFNR Steady.TSC");
+        let record = &records[0];
+        let (_, body) = super::component_label(record.version, &record.data).unwrap();
+        // The 0x47 extension is immediately before the final common flag.
+        let flag = body + super::properties::scalar_offset(0x46, &record.data[body..]).unwrap() - 1;
+        let start = data_start(record).unwrap();
+        let units = super::read_u32(&record.data, flag + 1).unwrap() as usize;
+        assert_eq!(flag + 5 + units * 2 + 1, start);
+        let expected = Ok(Device::DFlipFlop(super::DFlipFlop::Sn74hc74));
+        let mut text = record.clone();
+        text.data
+            .splice(flag + 1..start - 1, [2, 0, 0, 0, 0x3d, 0xd8, 0x00, 0xde]);
+        assert_eq!(super::decode(&text), expected);
+        for value in [1, 0x80, 0xff] {
+            let mut inactive = text.clone();
+            inactive.data[flag] = value;
+            assert_eq!(
+                super::decode(&inactive),
+                Err("deactivated digital component")
+            );
+        }
+        let at = data_start(&text).unwrap();
+        let family = at + 1 + usize::from(text.data[at]);
+        for len in 0..family + 1 + usize::from(text.data[family]) {
+            let mut short = text.clone();
+            short.data.truncate(len);
+            assert!(super::decode(&short).is_err(), "{len}");
+        }
+        text.data[flag + 1..flag + 5].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(data_start(&text), Err("invalid digital property header"));
+    }
+
     #[test]
     fn native_d_storage_requires_matching_part_family_and_class() {
         use super::{
@@ -956,6 +1077,7 @@ mod tests {
         let base = Path::new(env!("TIARA_EXAMPLES"));
         for (file, model, count) in [
             ("SHFT4.TSC", Sn74ls74, 4),
+            ("FPGA/counter/Binary_Counter.TSC", Sn7474, 4),
             ("Communication/PSK demodulator.tsc", Sn74hc74, 4),
             (
                 "MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC",

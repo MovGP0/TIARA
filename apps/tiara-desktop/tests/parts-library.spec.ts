@@ -32,9 +32,9 @@ test("search, inspect model references and place one symbol unit from the librar
       if (command === "library_part" && args.id === 0)
       {
         return { asset: { kind: "symbol", data: { name: "Gate", artwork, body_styles:["Original","Inverted","IEC 60617"], fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [
-          pin,{...pin,unit:1,number:"1"},
+          {...pin,name:"~{EN_{A}}B^{2}"},{...pin,unit:1,number:"1"},
           {...pin,unit:0,number:"3",name:"NC",hidden:true,electrical:"no_connect"},
-          {...pin,unit:1,style:2,number:"4",name:"V+",hidden:true,electrical:"power_in"},
+          {...pin,unit:1,style:2,number:"4",name:"V~{BAD",hidden:true,electrical:"power_in"},
         ] } },
           footprint_id: count === 2 ? 1 : null, links: [] };
       }
@@ -47,7 +47,7 @@ test("search, inspect model references and place one symbol unit from the librar
       if (command === "place_library_part")
       {
         Object.assign(window,{__placement:args});
-        const drawing = { style:args.style, style_name:"IEC 60617", grid_nm:1000000, pins:[pin],
+        const drawing = { style:args.style, style_name:"IEC 60617", grid_nm:1000000, pins:[{...pin,name:"~{EN_{A}}B^{2}"}],
           artwork:{ ...artwork, graphics:artwork.graphics.filter(g => g.style === args.style) } };
         return { ...empty, parts:[{id:1, kind:"Gate", at:args.at, rotation:"Quarter", mirrored:true,
           label:"U1", value:"Gate", hidden:false, locked:false, pins:[{name:"2",offset:{x:3,y:0}}]}],
@@ -84,6 +84,7 @@ test("search, inspect model references and place one symbol unit from the librar
   await dialog.getByLabel("Body style").selectOption("2");
   await expect(dialog.getByText("Place on draft")).toBeDisabled();
   await expect(dialog.getByText(/Hidden electrical pins/)).toBeVisible();
+  await expect(preview.locator("text").filter({hasText:"V~{BAD"})).toHaveCount(1);
   await expect(preview.locator("rect")).toHaveCount(0);
   await expect(preview.locator("path")).toHaveCSS("fill","none");
   await expect(preview.locator("path")).toHaveAttribute("d", / A 1000000 /);
@@ -102,12 +103,18 @@ test("search, inspect model references and place one symbol unit from the librar
   await gate.click();
   await dialog.getByLabel("Unit").selectOption("2");
   await dialog.getByLabel("Body style").selectOption({label:"IEC 60617"});
+  await expect(preview.locator("title")).toHaveText("2 ~{EN_{A}}B^{2}");
+  await expect(preview.locator("text").last()).toHaveText("ENAB2");
+  await expect(preview.locator('tspan[text-decoration="overline"]')).toHaveText("ENA");
+  await expect(preview.locator('tspan[baseline-shift="sub"]')).toHaveText("A");
+  await expect(preview.locator('tspan[baseline-shift="super"]')).toHaveText("2");
   await expect(preview.locator("circle[r='1000000']")).toBeVisible();
   await dialog.getByText("Place on draft").click();
   await expect(dialog).toHaveCount(0);
   await page.locator(".schematic").click({position:{x:140,y:150}});
   await expect.poll(() => page.evaluate(() => (window as unknown as {__placement: unknown}).__placement)).toMatchObject({id:0,unit:2,style:3});
   const body = page.locator(".schematic [data-library-unit='3']");
+  await expect(body.locator('tspan[text-decoration="overline"]')).toHaveText("ENA");
   await expect(body.locator("circle[r='1000000']")).toBeVisible();
   await expect(body.locator("rect")).toHaveCount(0);
   const position = await body.evaluate(node =>

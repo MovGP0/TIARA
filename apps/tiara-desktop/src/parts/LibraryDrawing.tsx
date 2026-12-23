@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { arcPath } from "./arc";
 import type { Artwork, Color, Graphic, Pin, Point, SymbolPart } from "./types";
 
@@ -13,6 +13,46 @@ const patterns: Record<string, string> = { dash: "6 3", dot: "1 3", dash_dot: "6
 // Avoid the browser font-size cap for text in a nanometre viewBox.
 // A local unit of 0.1 mm keeps ordinary pin lettering near 15 font units.
 const textUnit = 100000;
+
+// Keep the raw name in the inspector and pin map. Only the SVG interprets KiCad markup.
+function pinLabel(name: string): ReactNode
+{
+  if (name === "-") { return "−"; }
+  if (!/[~_^]\{/.test(name)) { return name; }
+  const stack: { start: number; mark: string; children: ReactNode[] }[] = [];
+  let children: ReactNode[] = [];
+  let cursor = 0;
+  for (const token of name.matchAll(/([~_^]?)\{|\}/g))
+  {
+    const start = token.index;
+    if (start > cursor) { children.push(name.slice(cursor,start)); }
+    cursor = start + token[0].length;
+    if (token[0] !== "}")
+    {
+      if (stack.length === 16) { return name; }
+      stack.push({ start, mark:token[1], children });
+      children = [];
+      continue;
+    }
+    const frame = stack.pop();
+    if (!frame) { return name; }
+    if (!frame.mark) { frame.children.push("{", ...children, "}"); }
+    else if (!children.length) { return name; }
+    else if (frame.mark === "~")
+    {
+      frame.children.push(<tspan key={frame.start} textDecoration="overline">{children}</tspan>);
+    }
+    else
+    {
+      frame.children.push(<tspan key={frame.start} fontSize="75%"
+        baselineShift={frame.mark === "^" ? "super" : "sub"}>{children}</tspan>);
+    }
+    children = frame.children;
+  }
+  if (stack.length) { return name; }
+  children.push(name.slice(cursor));
+  return children;
+}
 
 function Shape({ graphic }: { graphic: Graphic })
 {
@@ -82,7 +122,7 @@ function Terminal({ pin, art }: { pin: Pin; art: Artwork })
       transform={`translate(${length/2} ${side*250000}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>{pin.number}</text>}
     {art.show_names && pin.name !== "~" && <text fontSize={nameSize/textUnit} dominantBaseline="central"
       textAnchor={nameInside ? flip ? "end" : "start" : "middle"}
-      transform={`translate(${nameInside ? length + Math.max(art.name_offset_nm, nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>{pin.name === "-" ? "−" : pin.name}</text>}
+      transform={`translate(${nameInside ? length + Math.max(art.name_offset_nm, nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>{pinLabel(pin.name)}</text>}
   </g>;
 }
 

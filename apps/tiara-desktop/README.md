@@ -62,13 +62,24 @@ Keep the original drill files for machining. See the
 [format guide](https://github.com/MovGP0/TIARA2/blob/main/TIARA/docs/format-adapters.md)
 for supported commands, file limits and export capabilities.
 
-### Showing component units
+### Showing component units and tolerances
 
 Use **View → Units** to add units to numeric resistance, capacitance,
 inductance, voltage and current labels on the schematic and print page.
 Waveform expressions, model names and values that already have units stay
-unchanged. Turning **Values** off also clears **Units**. The display setting
-leaves the circuit and simulation inputs unchanged.
+unchanged.
+
+Use **View → Tolerance** to show the saved relative tolerance of a native
+resistor, capacitor or inductor. For example, with **Units** enabled a
+resistor can read **4.7 kΩ ±5%**. The same label appears in print preview.
+Drafts and exported macros that carry these percentages need TSM version 13.
+The workbench remembers the tolerance setting between sessions. Turning
+**Values** off clears both **Units** and **Tolerance**.
+
+Only positive symmetric limits are shown. Components without a verified
+tolerance, including General distributions with potentially asymmetric
+limits, keep their original value labels. These display options leave
+component values, parameter sweeps and simulation inputs unchanged.
 
 ### Editing draft voltage and current signals
 

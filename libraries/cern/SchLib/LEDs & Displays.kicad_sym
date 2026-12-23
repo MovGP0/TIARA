@@ -407,7 +407,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "7-Segment Red Display Common Anode"
+		(property "Description" "7-Segment Red Display Common Cathode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -771,7 +771,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "7-Segment Red Display Common Anode"
+		(property "Description" "7-Segment Red Display Common Cathode"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2723,10 +2723,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -2.54 180)
 				(length 5.08)
-				(name "NC"
+				(name "IC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2741,10 +2741,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -5.08 180)
 				(length 5.08)
-				(name "NC"
+				(name "IC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2759,10 +2759,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -7.62 180)
 				(length 5.08)
-				(name "NC"
+				(name "IC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2777,10 +2777,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -10.16 180)
 				(length 5.08)
-				(name "NC"
+				(name "IC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2795,10 +2795,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -12.7 180)
 				(length 5.08)
-				(name "NC"
+				(name "IC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -6496,7 +6496,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Graphic LCD Display Module White OLED - Passive Matrix I2C, SPI 128 x 64"
+		(property "Description" "White OLED Display Module, Passive Matrix, I2C and SPI, 128 x 64"
 			(at 0 0 0)
 			(effects
 				(font
@@ -6556,7 +6556,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "NC"
@@ -6574,7 +6574,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "NC"
@@ -6592,7 +6592,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -45.72 0)
 				(length 5.08)
 				(name "NC"
@@ -6610,7 +6610,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -48.26 0)
 				(length 5.08)
 				(name "NC"
@@ -6771,8 +6771,10 @@
 						)
 					)
 				)
+				(alternate "NC" no_connect line)
+				(alternate "SDA_OUT" output line)
 			)
-			(pin output line
+			(pin input line
 				(at 35.56 -20.32 180)
 				(length 5.08)
 				(name "D1"
@@ -6789,6 +6791,8 @@
 						)
 					)
 				)
+				(alternate "MOSI" input line)
+				(alternate "SDA_IN" input line)
 			)
 			(pin input line
 				(at 35.56 -22.86 180)
@@ -6807,8 +6811,10 @@
 						)
 					)
 				)
+				(alternate "SCL" input line)
+				(alternate "SCLK" input line)
 			)
-			(pin passive line
+			(pin input line
 				(at 35.56 -25.4 180)
 				(length 5.08)
 				(name "D/C"
@@ -6825,6 +6831,7 @@
 						)
 					)
 				)
+				(alternate "SA0" input line)
 			)
 			(pin input line
 				(at 35.56 -27.94 180)
@@ -6880,7 +6887,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 35.56 -35.56 180)
 				(length 5.08)
 				(name "BS1"
@@ -6898,7 +6905,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 35.56 -38.1 180)
 				(length 5.08)
 				(name "BS0"
@@ -8206,7 +8213,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "160x104-Pixel  LCD Graphics Display"
+		(property "Description" "160x104-Pixel LCD Graphics Display"
 			(at 0 0 0)
 			(effects
 				(font
@@ -8348,7 +8355,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "SDA"
@@ -8365,6 +8372,7 @@
 						)
 					)
 				)
+				(alternate "SI" input line)
 			)
 			(pin input line
 				(at -5.08 -12.7 0)
@@ -8419,6 +8427,7 @@
 						)
 					)
 				)
+				(alternate "A2" input line)
 			)
 			(pin input line
 				(at -5.08 -20.32 0)
@@ -17284,7 +17293,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4½ Digit LCD Voltmeter With 12.5mm (0.5\") Digit Height"
+		(property "Description" "3½ Digit Backlit LCD Voltmeter with 9.75 mm Digit Height"
 			(at 0 0 0)
 			(effects
 				(font
@@ -17720,7 +17729,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "RO"
@@ -17738,7 +17747,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin output line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "COM"
@@ -17756,7 +17765,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -20.32 0)
 				(length 5.08)
 				(name "NC"
@@ -19061,7 +19070,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -5.08 -30.48 0)
 				(length 5.08)
 				(name "SDA"
@@ -19150,6 +19159,7 @@
 						)
 					)
 				)
+				(alternate "VDD_OUT" power_out line)
 			)
 			(pin power_in line
 				(at 43.18 -26.67 180)
@@ -19517,7 +19527,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LCD Display, Display Color White, I2C Bus Data Interface, 128 x 64 Dots Matrix"
+		(property "Description" "White OLED Display, I2C Bus Data Interface, 128 x 64 Dots Matrix"
 			(at 0 0 0)
 			(effects
 				(font
@@ -25389,7 +25399,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "IC"
@@ -25407,7 +25417,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "IC"

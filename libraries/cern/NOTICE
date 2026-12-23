@@ -18,4 +18,7 @@ in LEDs & Displays. Displaytech INT028ATFT now also shows 240 RGB columns
 in its drawing. All pin numbers, positions and unit assignments are unchanged.
 On 2026-12-23 TIARA added IEC 60617 alternatives for 28 more emitters and
 controllers. All 114 alternative symbols share the original terminals.
+On 2026-12-23 TIARA corrected descriptions and electrical roles on nine
+display symbols and added ten selectable pin functions. All pad numbers,
+locations and unit assignments are unchanged.
 See ../README.md for the source revision and attribution.

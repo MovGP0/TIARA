@@ -3,6 +3,7 @@ mod amplifier;
 mod bridges;
 mod diode_library;
 mod diodes;
+mod displays;
 mod emitters;
 mod kicad_logic;
 mod logic;

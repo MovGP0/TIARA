@@ -170,4 +170,18 @@ In a two-lead bicolour LED the two dies face opposite directions. The pin names 
 
 The 24 pinless entries have 92 preview units. These include light pipes, lenses, display outlines and backlights. Printed labels do not establish electrical connections. TIARA corrected the [Displaytech INT028ATFT](https://www.seacomp.com/sites/default/files/datasheets/INT028ATFT-Displaytech-Spec.pdf#page=5) description and drawing to 240 RGB columns by 320 rows, the [EA LED78X64-W](https://www.displayvisions.us/fileadmin/eng/pdf/grafik/dogxl160-7e.pdf) description to 160 by 104 pixels and the 32-unit light pipe description to match its unit count.
 
+### CERN displays and meters
+
+The nine display corrections keep the original graphics and all 131 terminal positions. The table describes the pin functions to select for a particular configuration. TIARA saves those selections in the circuit. It does not infer a mode from the voltage on another pin.
+
+| Device and source | What to check |
+| --- | --- |
+| [HDSP-3353, drawing K](https://docs.broadcom.com/doc/AV02-2554EN#page=4) and [HDSP-A103, drawing B](https://docs.broadcom.com/doc/AV02-2554EN#page=2) | Both red displays have common cathodes. Type 1 uses pads 3 and 14. Type 2 uses 1 and 6. |
+| [Burroughs B-5440, Table 1](https://www.tube-tester.com/sites/nixie/dat_arch/Burroughs_Bulletin_1104C.pdf#page=3) and [Philips ZM1000, bottom view](https://frank.pocnet.net/sheets/013/z/ZM1000_7b_1979-05.pdf#page=1) | Leave the IC contacts open. The B-5440 uses 6, 8, 11, 15 and 16 internally. The decimal points on 6 and 11 belong to the B-5441. The ZM1000 uses contacts 3 and 6 internally in the CERN numbering. Its primer is on 7. |
+| [Lascar SP 200](https://lascarelectronics.com/intl/wp-content/uploads/sp-200.pdf#page=3) | This is a 3½-digit LCD meter. Leave 2 open. Reference input RI is 7 and reference output RO is 8. The meter drives analogue common COM on 10. Keep it separate from GND on 3. |
+| [Midas MCCOG42005A6W](https://datasheet.octopart.com/MCCOG42005A6W-BNMLWI-Midas-datasheet-14421358.pdf#page=6) | With VDDREG low, pad 8 is the VDD input. For 5 V I/O with VDDREG high, select `VDD_OUT` on 8 for the regulator's 3 V output. VDDIO remains on 10. SDA on 13 also returns acknowledgements. |
+| [EA OLEDL128-6LWA](https://www.displayvisions.us/fileadmin/eng/pdf/grafik/oledl128-6e.pdf#page=10) | Leave 2, 3, 18 and 19 open. For SPI choose SCLK, MOSI and NC on 32–34. For I²C choose SA0, SCL, SDA_IN and SDA_OUT on 31–34. Follow the [application diagrams](https://www.displayvisions.us/fileadmin/eng/pdf/grafik/oledl128-6e.pdf#page=3) for the external SDA connection. |
+| [EA DOGXL160-7](https://www.displayvisions.us/fileadmin/eng/pdf/grafik/dogxl160-7e.pdf#page=5) | For SPI keep CS0 on 28 and select SI on 31. For I²C select A2 on 28 and keep bidirectional SDA on 31. |
+| [Midas MDOB128064V2V-WI](https://midasdisplays.com/wp-content/uploads/2024/12/MDOB128064V2V-WI.pdf#page=4) | The description now identifies the white OLED. The four leads remain VCC, GND, SCL and SDA. |
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

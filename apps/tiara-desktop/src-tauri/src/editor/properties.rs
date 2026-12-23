@@ -79,6 +79,10 @@ fn display_pulse(rows: &[(f64, PulseLevel)]) -> Vec<PulseRow> {
         .collect()
 }
 
+#[allow(
+    clippy::float_cmp,
+    reason = "Different physical times cannot share a digital tick"
+)]
 fn parse_pulse(rows: &[PulseRow]) -> Result<Vec<(f64, PulseLevel)>, String> {
     if rows.is_empty() {
         return Err("The pulse sequence needs an initial level at zero.".into());
@@ -95,13 +99,18 @@ fn parse_pulse(rows: &[PulseRow]) -> Result<Vec<(f64, PulseLevel)>, String> {
         if index == 0 && time != 0.0 {
             return Err("Row 1: the initial level must start at zero.".into());
         }
-        if previous.is_some_and(|last| last >= tick) && !(index == 1 && time == 0.0) {
-            return Err(format!(
-                "Row {number}: enter a later time, distinct at picosecond precision."
-            ));
+        if let Some((last_time, last_tick)) = previous {
+            if time < last_time {
+                return Err(format!("Row {number}: time cannot go backwards."));
+            }
+            if time != last_time && tick == last_tick {
+                return Err(format!(
+                    "Row {number}: distinct times must resolve to different picoseconds."
+                ));
+            }
         }
         values.push((time, row.level));
-        previous = Some(tick);
+        previous = Some((time, tick));
     }
     Ok(values)
 }

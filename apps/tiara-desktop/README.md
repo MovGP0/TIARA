@@ -158,6 +158,11 @@ Timing Analysis** to `1m` (1 ms). With **Ideal components** off, Sum rises
 at 200.033 µs and Carry rises at 400.015 µs. In **Digital Step-by-Step**,
 hold Input_A low. Carry stays low and Sum follows Input_B after 33 ns.
 
+TSM version 23 preserves coincident transitions in nonrepeating pulse
+sequences. In `ad7400.TSC` and `ad7401.TSC` the source starts high, goes
+low and returns high at 10 ns. Both rows remain editable and survive a
+PSG file transfer. The digital trace stays high throughout.
+
 TSM version 22 retains the reference names `GND`, `Gnd` and `DGND` on
 one-pin clocks and pulse sources. These names survive pulse edits and
 copying between drafts. The clock settings or pulse rows determine
@@ -389,12 +394,15 @@ require the desktop bridge; the preview does not simulate successful operations.
    Set row 2 to `300u` and **High**, then choose **Insert** beside that row.
    Set row 3 to `0.5m` and **Low**. Times are absolute seconds from the start
    of the run. The first row defines the default level at zero. Row 2 can
-   also start at zero to change that level immediately. All subsequent rows
-   need distinct increasing times. Choose **OK** and run the
+   also start at zero to change that level immediately. With **Repeat** off,
+   several rows can share a time. Digital timing uses the last of those rows.
+   With **Repeat** on, each time after row 2 must increase. Distinct times
+   must resolve to different picoseconds. Choose **OK** and run the
    analysis again. Carry rises at 300.027 µs and falls at 500.019 µs with
    the modeled delays. The label and sequence share one undo step. Saving
    the TSC preserves the sequence. Editing is available for verified
-   absolute-time pulse records (revisions `0x42` and `0x44`). Choose
+   absolute-time pulse records, including two-pin revisions `0x42` and
+   `0x44` and one-pin revisions `0x41` through `0x47`. Choose
    **Low**, **High**, **Dontcare (X)** or **HighZ (Z)** for any row,
    including the default. X means undefined. Z releases the line.
    Some files, including `CNT4ASY.TSC`, store `1.0` in the unused time

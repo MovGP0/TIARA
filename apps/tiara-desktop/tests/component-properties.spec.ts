@@ -276,6 +276,27 @@ test("digital pulse rows support cancel, correction and one combined edit with t
   expect((await applies()).at(-1)?.args).toEqual({ session: "owned-session", label: "InputB", value: "" });
 });
 
+test("nonrepeating pulses keep both levels at one instant in the entered order", async ({ page }) =>
+{
+  await start(page, "digital-pulse");
+  const command = page.getByRole("button", { name: "Edit component properties" });
+  await command.click();
+  const dialog = page.getByRole("dialog", { name: "Properties of PSG" });
+  await expect(dialog).toContainText("the last level applies");
+  await dialog.getByRole("button", { name: "Insert after row 2" }).click();
+  await dialog.getByLabel("Time for row 2").fill("10n");
+  await dialog.getByLabel("Time for row 3").fill("10n");
+  await dialog.getByLabel("Level for row 3").selectOption("low");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect((await calls(page)).find(({ command }) => command === "apply_component_properties")?.args.digitalPulse)
+    .toEqual({ rows: [{ time: "0", level: "low" }, { time: "10n", level: "high" }, { time: "10n", level: "low" }], repeatFrom: 0 });
+  await command.click();
+  await expect(dialog.getByLabel("Time for row 3")).toHaveValue("10n");
+  await expect(dialog.getByLabel("Level for row 2")).toHaveValue("high");
+  await expect(dialog.getByLabel("Level for row 3")).toHaveValue("low");
+});
+
 test("digital pulse unknown and released levels survive save, reopen and cancel", async ({ page }) =>
 {
   await start(page, "digital-pulse");

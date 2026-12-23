@@ -229,7 +229,7 @@ fn digital_pulse_file_load_preserves_the_draft_on_bad_input() -> Result<(), Stri
         ("Default\nLow\n1\nHighZZ", "HighZZ"),
         ("Default\nDontCare", "DontCare"),
         ("Default\nLow\nNaN\nHigh", "Row 2"),
-        ("Default\nLow\n1\nHigh\n1\nLow", "Row 3"),
+        ("Default\nLow\n1\nHigh\n0.5\nLow", "Row 3"),
     ] {
         std::fs::write(&invalid.0, format!("header\n{body}\n.@ end of file\n")).unwrap();
         let error = editor.load_psg_file(&session, &invalid.0).unwrap_err();
@@ -329,6 +329,71 @@ fn digital_pulse_file_export_verifies_paths_and_preserves_circuits() -> Result<(
 }
 
 #[test]
+fn coincident_converter_rows_survive_properties_psg_and_native_save() -> Result<(), String> {
+    use super::super::output_path_tests::TestFile;
+    for name in ["ad7400.TSC", "ad7401.TSC"] {
+        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+            .join("AD DA Converters/Sigma Delta")
+            .join(name);
+        let mut editor = Editor::default();
+        editor.open(&path)?;
+        let id = editor
+            .sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|p| p.native_pulse_sequence().is_some())
+            .ok_or("missing converter source")?
+            .id
+            .number();
+        editor.edit(Edit::Select { id: Some(id) })?;
+        let source = editor.component_properties(id)?;
+        let mut draft = source.digital_pulse.ok_or("pulse unavailable")?;
+        assert_eq!(draft.rows.len(), 3);
+        assert_eq!(draft.rows[1].time, draft.rows[2].time);
+        assert_eq!(draft.rows[1].level, Low);
+        assert_eq!(draft.rows[2].level, High);
+        let file = TestFile::new("psg");
+        let bytes = editor.prepare_psg_file(&source.session, &draft.rows)?;
+        std::fs::write(&file.0, bytes).unwrap();
+        assert_eq!(
+            editor.load_psg_file(&source.session, &file.0)?.rows,
+            draft.rows
+        );
+        draft.repeat_from = 1;
+        assert!(
+            editor
+                .apply_pulse_properties(&source.session, "Input".into(), &source.part.value, &draft)
+                .is_err()
+        );
+        assert!(!editor.snapshot().modified);
+        draft.repeat_from = 0;
+        draft.rows[2].level = HighImpedance;
+        editor.apply_pulse_properties(
+            &source.session,
+            "Input".into(),
+            &source.part.value,
+            &draft,
+        )?;
+        let saved = TestFile::new("tsc");
+        editor.save(&saved.0)?;
+        let mut reopened = Editor::default();
+        reopened.open(&saved.0)?;
+        let id = reopened
+            .sheet
+            .part_called("Input")
+            .ok_or("source label")?
+            .number();
+        reopened.edit(Edit::Select { id: Some(id) })?;
+        assert_eq!(
+            reopened.component_properties(id)?.digital_pulse,
+            Some(draft)
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn digital_pulse_properties_refuse_invalid_rows_and_stale_edits() -> Result<(), String> {
     let (mut editor, id) = pulse_editor()?;
     let original = editor.snapshot();
@@ -343,7 +408,6 @@ fn digital_pulse_properties_refuse_invalid_rows_and_stale_edits() -> Result<(), 
         (1, "-2u"),
         (1, "0.1p"),
         (2, "100u"),
-        (2, "300u"),
         (2, "0.00030000000001"),
     ] {
         invalid.rows[index].time = time.into();

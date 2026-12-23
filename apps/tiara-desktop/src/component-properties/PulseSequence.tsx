@@ -67,7 +67,9 @@ export function PulseSequence({ rows, fileName, repeat, rowText, onRepeat, onRow
 
   return <section className="pulse-sequence">
     <h3>Pulse sequence</h3>
-    <p>Row 1 sets the default level. Row 2 can start at zero. Enter later times in increasing order, for example 200u for 200 µs.</p>
+    <p>Row 1 sets the default level. Row 2 can start at zero. {repeat
+      ? "Each following time must be later than the previous one."
+      : "If several rows have the same time, the last level applies."} Enter 200u for 200 µs.</p>
     <div className="pulse-rows">
       <table aria-label="Pulse sequence">
         <thead><tr><th scope="col">Row</th><th scope="col">Time (s)</th><th scope="col">Level</th><th scope="col">Actions</th></tr></thead>

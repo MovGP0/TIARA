@@ -39,6 +39,16 @@ pub use parameters::{BoundParameter, ModelParameters, apply_parameter_values};
 /// What an encrypted library starts with.
 pub const ENCRYPTED: &str = "<Encrypted Library>";
 
+/// A named subcircuit offered as a macro source. Terminals stay in electrical
+/// order even when the wizard later rearranges the visual pin positions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubcircuitSignature {
+    pub name: String,
+    pub terminals: Vec<String>,
+    /// Uninterpreted parameter defaults, without the header marker.
+    pub defaults: String,
+}
+
 /// What a readable library is worth to a netlist.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Model {

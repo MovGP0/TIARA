@@ -13,3 +13,6 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+explode.workspace = true
+pklib.workspace = true
+roxmltree.workspace = true

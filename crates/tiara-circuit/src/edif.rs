@@ -3,8 +3,9 @@
 //! The editable sheet uses a connection grid: one column per pin and one
 //! horizontal row per net. This deliberately does not trace page graphics.
 //! Retain the EDIF document to preserve layout, libraries and vendor fields.
+use crate::connection_grid::Grid;
 use crate::netlist::nets;
-use crate::schematic_document::{Document, Id, Pin, Point, Sheet};
+use crate::schematic_document::{Document, Id, Point, Sheet};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use tiara_format_edif::{Instance, Net, Netlist, PinRef};
@@ -24,52 +25,11 @@ fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
-struct Grid<'a> {
-    row: BTreeMap<&'a PinRef, usize>,
-    lines: Vec<Vec<Point>>,
-    column: i32,
-}
-
-impl<'a> Grid<'a> {
-    fn new(model: &'a Netlist) -> Self {
-        Self {
-            row: model
-                .nets
-                .iter()
-                .enumerate()
-                .flat_map(|(i, net)| net.joined.iter().map(move |pin| (pin, i)))
-                .collect(),
-            lines: vec![Vec::new(); model.nets.len()],
-            column: 0,
-        }
-    }
-
-    fn pin(&mut self, at: Point, key: &PinRef, name: &str) -> io::Result<Pin> {
-        let x = self.column;
-        self.column = self
-            .column
-            .checked_add(2)
-            .ok_or_else(|| invalid("Too many EDIF pins"))?;
-        let y = if let Some(&row) = self.row.get(key) {
-            let y = i32::try_from(row)
-                .ok()
-                .and_then(|i| i.checked_mul(2))
-                .and_then(|y| y.checked_add(2))
-                .ok_or_else(|| invalid("Too many EDIF nets"))?;
-            self.lines[row].push(Point::new(x, y));
-            y
-        } else {
-            -2
-        };
-        Ok(Pin::new(name, Point::new(x - at.x, y)))
-    }
-}
-
 impl ImportMapper<Netlist, Circuit> for Mapper {
     type Error = io::Error;
     fn to_model(&self, model: &Netlist) -> io::Result<Circuit> {
         model.validate()?;
-        let mut grid = Grid::new(model);
+        let mut grid = Grid::new(model.nets.iter().map(|net| net.joined.as_slice()));
         let mut sheet = Sheet::default();
         for part in &model.instances {
             let at = Point::new(grid.column, 0);
@@ -105,13 +65,7 @@ impl ImportMapper<Netlist, Circuit> for Mapper {
             )?;
             terminals.push(sheet.load_pinned_part("EDIF terminal", at, port, "", vec![pin]));
         }
-        for (mut line, net) in grid.lines.into_iter().zip(&model.nets) {
-            if let [point] = line.as_slice() {
-                // Keep a single-ended net distinct from an unwired pin.
-                line.push(Point::new(point.x + 1, point.y));
-            }
-            sheet.load_wire(&line, Some((net.name.clone(), true)));
-        }
+        grid.wire(&mut sheet, model.nets.iter().map(|net| net.name.as_str()))?;
         let circuit = Circuit {
             name: model.name.clone(),
             sheet,

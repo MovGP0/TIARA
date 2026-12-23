@@ -113,6 +113,7 @@ tiara-format-tfc = { path = "crates/formats/tfc" }
 tiara-format-tlr = { path = "crates/formats/tlr" }
 tiara-format-tld = { path = "crates/formats/tld" }
 tiara-format-tcr = { path = "crates/formats/tcr" }
+tiara-format-ms14 = { path = "crates/formats/ms14" }
 tiara-format-qsc = { path = "crates/formats/qsc" }
 tiara-format-edif = { path = "crates/formats/edif" }
 tiara-format-ddb = { path = "crates/formats/ddb" }
@@ -183,6 +184,8 @@ walkdir = "2.5.0"
 winreg = "0.56.0"
 windows-sys = "=0.61.2"
 xmltree = "0.12.0"
+explode = "0.1.2"
+pklib = "0.2.0"
 roxmltree = "0.20.0"
 
 [package]

@@ -11,6 +11,7 @@ description = "Circuit documents, native circuit files, connectivity and symbol 
 tiara-format-tlr.workspace = true
 tiara-format-tld.workspace = true
 tiara-format-tcr.workspace = true
+tiara-format-ms14.workspace = true
 tiara-format-qsc.workspace = true
 tiara-format-edif.workspace = true
 tiara-format-ddb.workspace = true

@@ -1,5 +1,5 @@
 use super::*;
-use crate::schematic_document::WireKind;
+use crate::schematic_document::{Pin, WireKind};
 use tiara_format_edif::Edif;
 use tiara_format_ports::{Export, Import};
 

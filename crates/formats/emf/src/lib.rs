@@ -146,74 +146,120 @@ impl Export<EmbeddedPicture> for Emf {
     }
 }
 
+// A single full-sheet, top-down 32-bit BI_RGB DIB, at two samples per CSS pixel.
+fn bitmap_header(w: u32, h: u32) -> io::Result<Vec<u8>> {
+    Raster::check_size(w, h)?;
+    let size = w * h * 4;
+    let length = 88 + 120 + size + 20;
+    if length > 64 * 1024 * 1024 {
+        return Err(invalid());
+    }
+    let frame =
+        |pixels: u32| u32::try_from((u64::from(pixels) * 2540 + 96) / 192).unwrap_or(u32::MAX);
+    // A 1920 pixel reference device spans 254 mm at 192 dpi.
+    let header = [
+        1,
+        88,
+        0,
+        0,
+        w - 1,
+        h - 1,
+        0,
+        0,
+        frame(w),
+        frame(h),
+        0x464d_4520,
+        0x10000,
+        length,
+        3,
+        1,
+        0,
+        0,
+        0,
+        1920,
+        1920,
+        254,
+        254,
+    ];
+    let stretch = [
+        81,
+        120 + size,
+        0,
+        0,
+        w - 1,
+        h - 1,
+        0,
+        0,
+        0,
+        0,
+        w,
+        h,
+        80,
+        40,
+        120,
+        size,
+        0,
+        0x00cc_0020,
+        w,
+        h,
+    ];
+    let dib = [40, w, h.wrapping_neg(), 0x0020_0001, 0, size, 0, 0, 0, 0];
+    let bytes: Vec<_> = header
+        .into_iter()
+        .chain(stretch)
+        .chain(dib)
+        .flat_map(u32::to_le_bytes)
+        .collect();
+    Ok(bytes)
+}
+
+const END: [u32; 5] = [14, 20, 0, 16, 20];
+
+/// Check the exact standalone bitmap representation without allocating its pixels.
+/// Arbitrary drawing records require a native metafile renderer.
+#[must_use]
+pub fn bitmap_size(bytes: &[u8]) -> Option<[u32; 2]> {
+    let w = field(bytes, 172).ok()?;
+    let h = field(bytes, 176).ok()?.wrapping_neg();
+    let prefix = bitmap_header(w, h).ok()?;
+    let size = usize::try_from(w * h * 4).ok()?;
+    let rest = bytes.strip_prefix(prefix.as_slice())?;
+    let suffix = rest.get(size..)?;
+    suffix
+        .iter()
+        .copied()
+        .eq(END.into_iter().flat_map(u32::to_le_bytes))
+        .then_some([w, h])
+}
+
+/// Portable decoder for the single bitmap record emitted by this adapter.
+pub struct Bitmap;
+impl ImportMapper<Metafile, Raster> for Bitmap {
+    type Error = io::Error;
+    fn to_model(&self, file: &Metafile) -> io::Result<Raster> {
+        let [w, h] = bitmap_size(&file.bytes)
+            .ok_or_else(|| io::Error::other("This metafile requires Windows vector playback."))?;
+        let pixels = &file.bytes[208..file.bytes.len() - 20];
+        let rgba = pixels
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .flat_map(|&[b, g, r, _]| [r, g, b, 255])
+            .collect();
+        Raster::new(w, h, rgba)
+    }
+}
+impl Import<Raster> for Bitmap {
+    type Error = io::Error;
+    fn import(&self, bytes: &[u8]) -> io::Result<Raster> {
+        self.to_model(&Metafile::parse(bytes)?)
+    }
+}
+
 impl ExportMapper<Raster, Metafile> for Mapper {
     type Error = io::Error;
     fn to_record(&self, model: &Raster) -> io::Result<Metafile> {
-        // One top-down 32-bit BI_RGB DIB, preserving embedded images when
-        // a complete vector recording is unavailable. Two samples per CSS pixel.
-        let w = model.width();
-        let h = model.height();
-        let size = w * h * 4;
-        let length = 88 + 120 + size + 20;
-        if length > 64 * 1024 * 1024 {
-            return Err(invalid());
-        }
-        let frame =
-            |pixels: u32| u32::try_from((u64::from(pixels) * 2540 + 96) / 192).unwrap_or(u32::MAX);
-        // A 1920 pixel reference device spans 254 mm at 192 dpi.
-        let header = [
-            1,
-            88,
-            0,
-            0,
-            w - 1,
-            h - 1,
-            0,
-            0,
-            frame(w),
-            frame(h),
-            0x464d_4520,
-            0x10000,
-            length,
-            3,
-            1,
-            0,
-            0,
-            0,
-            1920,
-            1920,
-            254,
-            254,
-        ];
-        let stretch = [
-            81,
-            120 + size,
-            0,
-            0,
-            w - 1,
-            h - 1,
-            0,
-            0,
-            0,
-            0,
-            w,
-            h,
-            80,
-            40,
-            120,
-            size,
-            0,
-            0x00cc_0020,
-            w,
-            h,
-        ];
-        let dib = [40, w, h.wrapping_neg(), 0x0020_0001, 0, size, 0, 0, 0, 0];
-        let mut bytes: Vec<_> = header
-            .into_iter()
-            .chain(stretch)
-            .chain(dib)
-            .flat_map(u32::to_le_bytes)
-            .collect();
+        let mut bytes = bitmap_header(model.width(), model.height())?;
         bytes.extend(
             model
                 .rgb_on_white()
@@ -222,11 +268,7 @@ impl ExportMapper<Raster, Metafile> for Mapper {
                 .iter()
                 .flat_map(|&[r, g, b]| [b, g, r, 0]),
         );
-        bytes.extend(
-            [14_u32, 20, 0, 16, 20]
-                .into_iter()
-                .flat_map(u32::to_le_bytes),
-        );
+        bytes.extend(END.into_iter().flat_map(u32::to_le_bytes));
         Ok(Metafile { bytes })
     }
 }
@@ -250,6 +292,11 @@ mod tests {
             return Err(invalid());
         };
         assert_eq!(extent, [2540, 26]);
+        assert_eq!(Bitmap.import(&file)?, image);
+        assert_eq!(bitmap_size(&file), Some([192, 2]));
+        let mut modified = file.clone();
+        modified[88 + 70] = 0;
+        assert!(Bitmap.import(&modified).is_err());
         let parsed = Metafile::parse(&file)?;
         assert_eq!(
             parsed.records().map(|r| r.kind).collect::<Vec<_>>(),

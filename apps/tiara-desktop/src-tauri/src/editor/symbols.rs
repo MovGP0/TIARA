@@ -276,6 +276,14 @@ fn project_native_part(part: &Part, class: Option<u16>, symbols: &SymbolLibrary)
 }
 
 fn native_name(class: u16) -> Option<&'static str> {
+    use tiara_circuit::schematic_file::digital;
+    match class {
+        digital::SINGLE_PULSE => return Some("Pulse source"),
+        digital::SINGLE_CLOCK => return Some("Clock"),
+        digital::DIGITAL_HIGH => return Some("Digital high"),
+        digital::LOGIC_INDICATOR => return Some("Logic indicator"),
+        _ => {}
+    }
     if class == tiara_circuit::symbol_library::LATCH_TAG {
         return Some("D latch");
     }

@@ -21,6 +21,18 @@ const NAND4: u16 = 0x05f9;
 const XOR: u16 = 0x05fa;
 const AND4: u16 = 0x0aee;
 const CLOCK: u16 = 0x05ff;
+pub const LOGIC_INDICATOR: u16 = 0x0661;
+pub const SINGLE_PULSE: u16 = 0x06b1;
+pub const SINGLE_CLOCK: u16 = 0x06b2;
+pub const DIGITAL_HIGH: u16 = 0x2b03;
+
+#[must_use]
+pub const fn single_terminal(tag: u16) -> bool {
+    matches!(
+        tag,
+        LOGIC_INDICATOR | SINGLE_PULSE | SINGLE_CLOCK | DIGITAL_HIGH
+    )
+}
 
 // Registry identities from compregy.tcr. The registered class determines
 // the symbol independently of the specific TTL or CMOS model.
@@ -42,6 +54,10 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         XOR => Some(1017),
         AND4 => Some(2285),
         CLOCK => Some(1022),
+        LOGIC_INDICATOR => Some(1120),
+        SINGLE_PULSE => Some(1200),
+        SINGLE_CLOCK => Some(1201),
+        DIGITAL_HIGH => Some(10498),
         _ => None,
     }
 }
@@ -79,6 +95,8 @@ pub enum Device {
     Sn74ls112,
     Pulse(PulseSequence),
     Clock(Clock),
+    DigitalHigh,
+    LogicIndicator,
 }
 
 /// The first phase lasts for the duty fraction of each period.
@@ -193,6 +211,7 @@ fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
     let supported = match record.tag {
         D_FLIP_FLOP_TAG => matches!(record.version, 0x42 | 0x44 | 0x46 | 0x47),
         LATCH_TAG => matches!(record.version, 0x42 | 0x44 | 0x46),
+        tag if single_terminal(tag) => record.version == 0x46,
         _ => matches!(record.version, 0x42 | 0x44),
     };
     if !supported {
@@ -208,12 +227,43 @@ fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
     Ok(start + offset)
 }
 
+// Binary_Counter uses the same pulse table and clock properties as
+// the two-terminal sources followed by three additional bytes. Keep
+// unknown modes unavailable and leave the suffix intact on row edits.
+fn source_data(record: &NativeRecord, start: usize) -> Result<&[u8], &'static str> {
+    let data = &record.data[start..];
+    if single_terminal(record.tag) {
+        data.strip_suffix(&[0, 1, 0])
+            .ok_or("unsupported single-terminal digital mode")
+    } else {
+        Ok(data)
+    }
+}
+
 pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
-    let data = &record.data[data_start(record)?..];
-    if record.tag == CLOCK {
+    let data = source_data(record, data_start(record)?)?;
+    if record.tag == LOGIC_INDICATOR {
+        return match data {
+            [0 | 1, 0, 0, 0, 0] => Ok(Device::LogicIndicator),
+            _ => Err("unsupported logic indicator properties"),
+        };
+    }
+    if record.tag == DIGITAL_HIGH {
+        let (volts, _, tail) = properties::NominalValue::read_scalar(record.version, data, false)
+            .ok_or("invalid digital high source")?;
+        if !tail.is_empty()
+            || !volts.number.is_finite()
+            || volts.number <= 0.0
+            || properties::numeric_value(&volts.display_text()).is_none()
+        {
+            return Err("unsupported digital high source");
+        }
+        return Ok(Device::DigitalHigh);
+    }
+    if matches!(record.tag, CLOCK | SINGLE_CLOCK) {
         return clock(record.version, data).map(Device::Clock);
     }
-    if record.tag == PULSE {
+    if matches!(record.tag, PULSE | SINGLE_PULSE) {
         return pulse(record.version, data).map(|table| Device::Pulse(table.sequence));
     }
     let mut at = 0;
@@ -294,8 +344,12 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         Device::Sn74100 if tag == LATCH_TAG => Ok(()),
         Device::Sn74ls112 if tag == JK_FLIP_FLOP_TAG => Ok(()),
         Device::DFlipFlop(_) if tag == D_FLIP_FLOP_TAG => Ok(()),
-        Device::Pulse(sequence) if tag == PULSE => validate_sequence(sequence),
-        Device::Clock(clock) if tag == CLOCK => clock.validate(),
+        Device::Pulse(sequence) if matches!(tag, PULSE | SINGLE_PULSE) => {
+            validate_sequence(sequence)
+        }
+        Device::Clock(clock) if matches!(tag, CLOCK | SINGLE_CLOCK) => clock.validate(),
+        Device::DigitalHigh if tag == DIGITAL_HIGH => Ok(()),
+        Device::LogicIndicator if tag == LOGIC_INDICATOR => Ok(()),
         _ => Err("Digital model does not match the native component class."),
     }
 }
@@ -356,12 +410,15 @@ pub(super) fn write_sequence(
     record: &mut NativeRecord,
     sequence: &PulseSequence,
 ) -> Result<(), Error> {
-    if record.tag != PULSE {
+    if !matches!(record.tag, PULSE | SINGLE_PULSE) {
         return Err(Error::NativeWriteUnsupported);
     }
     let start = data_start(record).map_err(|_| Error::NativeWriteUnsupported)?;
-    let original =
-        pulse(record.version, &record.data[start..]).map_err(|_| Error::NativeWriteUnsupported)?;
+    let original = pulse(
+        record.version,
+        source_data(record, start).map_err(|_| Error::NativeWriteUnsupported)?,
+    )
+    .map_err(|_| Error::NativeWriteUnsupported)?;
     if original.sequence == *sequence {
         return Ok(());
     }
@@ -1334,5 +1391,73 @@ mod tests {
             table[27..35].copy_from_slice(&invalid.to_le_bytes());
             assert!(pulse(0x42, &table).is_err());
         }
+    }
+
+    #[test]
+    fn fpga_counter_validates_one_pin_sources_and_preserves_pulse_edits() {
+        let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC");
+        let bytes = std::fs::read(path).unwrap();
+        let container = schematic_file::decode_container(&bytes).unwrap();
+        let rows = vec![(0.0, Low), (100.0 * 1e-9, High)];
+        let mut counts = [0; 4];
+        for record in container
+            .records
+            .iter()
+            .filter(|r| super::single_terminal(r.tag))
+        {
+            let model = super::decode(record).unwrap();
+            let index = match record.tag {
+                super::SINGLE_CLOCK => {
+                    let Device::Clock(clock) = model else {
+                        panic!()
+                    };
+                    assert_eq!((clock.frequency_hz, clock.duty), (1.0, 0.5));
+                    assert_eq!((clock.odd, clock.even), (Low, High));
+                    0
+                }
+                super::SINGLE_PULSE => {
+                    assert_eq!(model, single_run(rows.clone()));
+                    1
+                }
+                super::DIGITAL_HIGH => {
+                    assert_eq!(model, Device::DigitalHigh);
+                    2
+                }
+                super::LOGIC_INDICATOR => {
+                    assert_eq!(model, Device::LogicIndicator);
+                    3
+                }
+                _ => unreachable!(),
+            };
+            counts[index] += 1;
+            let mut bad = record.clone();
+            bad.version = 0x47;
+            assert!(super::decode(&bad).is_err());
+            bad.version = record.version;
+            bad.data.pop();
+            assert!(super::decode(&bad).is_err());
+            let mut bad = record.clone();
+            let at = data_start(record).unwrap();
+            bad.data[at..at + 8].copy_from_slice(&f64::NAN.to_le_bytes());
+            assert!(super::decode(&bad).is_err());
+        }
+        assert_eq!(counts, [1, 1, 1, 5]);
+        let mut sheet = Sheet::holding(schematic_file::decode(&bytes).unwrap());
+        assert_eq!(schematic_file::encode(sheet.document()).unwrap(), bytes);
+        let source = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|p| p.native_pulse_sequence().is_some())
+            .unwrap();
+        let id = source.id;
+        let mut edited = source.native_pulse_sequence().unwrap().clone();
+        edited.rows.push((1.25, Low));
+        sheet
+            .set_pulse_sequence(id, "Reset".into(), edited.clone())
+            .unwrap();
+        let (saved, _) = schematic_file::checked::encode(sheet.document()).unwrap();
+        let reopened = schematic_file::decode(&saved).unwrap();
+        assert_eq!(devices(&reopened).unwrap()[&id], Device::Pulse(edited));
     }
 }

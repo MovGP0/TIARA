@@ -223,28 +223,28 @@ impl Connections {
     fn ground_sources(&self) -> Result<Vec<Driver>, String> {
         self.grounds
             .iter()
-            .map(|&net| {
-                Driver::new(
-                    Signal {
-                        net,
-                        edges: vec![Transition {
-                            at_ps: 0,
-                            level: digital::PulseLevel::Low,
-                        }],
-                    },
-                    0,
-                    None,
-                )
-            })
+            .map(|&net| fixed_source(net, digital::PulseLevel::Low))
             .collect()
     }
 
-    fn source_net(&self, part: &Part) -> Result<u32, String> {
-        let reference = self.net(part, "1")?;
-        if !self.grounds.contains(&reference) {
-            return Err(format!("{} needs a ground reference at pin 1", title(part)));
+    fn digital_pin(&self, part: &Part) -> Result<u32, String> {
+        if !matches!(part.pins.as_slice(), [pin] if pin.name == "1") {
+            return Err(format!("{} needs a single digital pin 1", title(part)));
         }
-        let net = self.net(part, "2")?;
+        self.net(part, "1")
+    }
+
+    fn source_net(&self, part: &Part, class: Option<u16>) -> Result<u32, String> {
+        // Only a verified native single-terminal class can omit ground.
+        let net = if class.is_some_and(digital::single_terminal) {
+            self.digital_pin(part)?
+        } else {
+            let reference = self.net(part, "1")?;
+            if !self.grounds.contains(&reference) {
+                return Err(format!("{} needs a ground reference at pin 1", title(part)));
+            }
+            self.net(part, "2")?
+        };
         if self.grounds.contains(&net) {
             return Err(format!("{} drives a grounded net N{net}", title(part)));
         }
@@ -255,9 +255,10 @@ impl Connections {
         &self,
         part: &Part,
         pulse: &digital::PulseSequence,
+        class: Option<u16>,
         changes: &Waveforms,
     ) -> Result<Driver, String> {
-        let net = self.source_net(part)?;
+        let net = self.source_net(part, class)?;
         let mut repeat_from = pulse.repeat_from;
         // The default applies before any real time-zero point. The solver
         // settles once with the final level at zero.
@@ -282,6 +283,17 @@ impl Connections {
         )
         .map_err(|why| format!("{}: {why}", title(part)))
     }
+}
+
+fn fixed_source(net: u32, level: digital::PulseLevel) -> Result<Driver, String> {
+    Driver::new(
+        Signal {
+            net,
+            edges: vec![Transition { at_ps: 0, level }],
+        },
+        0,
+        None,
+    )
 }
 
 fn is_ground(document: &Document, part: &Part) -> bool {
@@ -415,16 +427,28 @@ fn run(
             connections.single(part)?;
             continue;
         }
-        if part.kind.eq_ignore_ascii_case("Output")
+        if !devices.contains_key(&part.id)
+            && part.kind.eq_ignore_ascii_case("Output")
             && part.catalogue.is_none()
             && part.registry.is_none()
         {
             probes.push(probe(part, connections.single(part)?));
             continue;
         }
+        let class = document.native_component_class(part.id);
         let (gate, delay) = match devices.get(&part.id) {
+            Some(Device::LogicIndicator) => {
+                probes.push(probe(part, connections.digital_pin(part)?));
+                continue;
+            }
+            Some(Device::DigitalHigh) => {
+                let net = connections.source_net(part, class)?;
+                sources.push(fixed_source(net, digital::PulseLevel::High)?);
+                shared.insert(net);
+                continue;
+            }
             Some(Device::Clock(clock)) => {
-                let net = connections.source_net(part)?;
+                let net = connections.source_net(part, class)?;
                 sources.push(
                     Driver::clock(net, *clock).map_err(|why| format!("{}: {why}", title(part)))?,
                 );
@@ -434,7 +458,7 @@ fn run(
                 continue;
             }
             Some(Device::Pulse(pulse)) => {
-                let signal = connections.pulse(part, pulse, changes)?;
+                let signal = connections.pulse(part, pulse, class, changes)?;
                 if inputs.insert(signal.net, title(part)).is_some() {
                     shared.insert(signal.net);
                 }
@@ -814,7 +838,8 @@ mod tests {
             let Device::Clock(model) = digital::devices(&doc).unwrap()[&clock.id] else {
                 panic!("missing clock")
             };
-            let mut source = Driver::clock(connections.source_net(clock).unwrap(), model).unwrap();
+            let mut source =
+                Driver::clock(connections.source_net(clock, Some(0x05ff)).unwrap(), model).unwrap();
             let frequency = if file == "TC-0500.TSC" { 53.0 } else { 103.0 };
             assert_eq!(
                 source.next_change(0).unwrap().unwrap().at_ps,

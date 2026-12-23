@@ -274,6 +274,7 @@ fn key_for(part: &Part, symbol: &super::super::PartSymbol) -> Option<Key> {
     } else if tiara_circuit::stock_components::kind_for_native_tag(tag).is_some() {
         SectionKind::Mixed
     } else if tiara_circuit::symbol_library::stock_symbol_for_native_tag(tag).is_some()
+        && !tiara_circuit::schematic_file::digital::single_terminal(tag)
         && !matches!(tag, 0x05ed | 0x05ff)
     {
         // Of the verified digital symbols, pulse and clock are sources.

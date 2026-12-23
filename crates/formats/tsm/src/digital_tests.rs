@@ -346,3 +346,56 @@ fn latch_requires_version_18_and_a_matching_model_in_nested_sheets() -> TestResu
     assert_eq!(binding["model"], json!({"type":"unavailable"}));
     Ok(())
 }
+
+#[test]
+fn one_terminal_sources_require_matching_classes_and_version_19() -> TestResult {
+    use tiara_circuit::schematic_file::digital::{
+        DIGITAL_HIGH, LOGIC_INDICATOR, SINGLE_CLOCK, SINGLE_PULSE,
+    };
+    let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC");
+    let doc = schematic_file::read(&path)?;
+    let devices = tiara_circuit::schematic_file::digital::devices(&doc)?;
+    let bytes = export(doc)?;
+    let restored = Tsm.import(&bytes)?;
+    assert_eq!(
+        tiara_circuit::schematic_file::digital::devices(&restored.circuit)?,
+        devices
+    );
+    let mut record: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(record["version"], 19);
+    let records = record["digitalModels"]
+        .as_array()
+        .ok_or("missing records")?;
+    for (class, kind, wrong) in [
+        (SINGLE_PULSE, "pulse", "digitalHigh"),
+        (SINGLE_CLOCK, "clock", "logicIndicator"),
+        (DIGITAL_HIGH, "digitalHigh", "logicIndicator"),
+        (LOGIC_INDICATOR, "logicIndicator", "digitalHigh"),
+    ] {
+        let i = records
+            .iter()
+            .position(|r| r["class"] == class)
+            .ok_or("missing class")?;
+        assert_eq!(records[i]["model"]["type"], kind);
+        let mut bad = record.clone();
+        bad["digitalModels"][i]["model"] = json!({"type":wrong});
+        assert!(Tsm.import(&serde_json::to_vec(&bad)?).is_err());
+    }
+    record["version"] = json!(16);
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    // The old draft writer recorded the four unrecognized D models and
+    // left out the one-terminal devices entirely. Never infer either.
+    let rows = record["digitalModels"].as_array_mut().ok_or("records")?;
+    rows.retain(|r| r["class"] == 0x05f8);
+    for row in rows {
+        row["model"] = json!({"type":"unavailable"});
+    }
+    let old = Tsm.import(&serde_json::to_vec(&record)?)?;
+    let upgraded: Value = serde_json::from_slice(&export(old.circuit)?)?;
+    let models = upgraded["digitalModels"]
+        .as_array()
+        .ok_or("missing upgraded models")?;
+    assert_eq!(models.len(), devices.len());
+    assert!(models.iter().all(|r| r["model"]["type"] == "unavailable"));
+    Ok(())
+}

@@ -932,7 +932,9 @@ fn component_body_pose(tag: u16, version: u16, body: &[u8]) -> Option<(u8, bool)
 fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
     // The 7408 caption has the same direction in TC-01030600 and
     // TC-01030700. The gate bodies point in opposite directions.
-    if tag == digital::AND && matches!(version, 0x42 | 0x44) {
+    if (tag == digital::AND && matches!(version, 0x42 | 0x44))
+        || (digital::single_terminal(tag) && version == 0x46)
+    {
         return properties::scalar_offset(version, body).is_some();
     }
     // The byte before the caption orients text, not the device. These
@@ -1004,7 +1006,16 @@ fn component_kind(tag: u16, label: &str) -> String {
     if tag == crate::symbol_library::D_FLIP_FLOP_TAG {
         return "DFlipFlop".into();
     }
-    if tag == digital::PULSE {
+    if tag == digital::LOGIC_INDICATOR {
+        return "LogicIndicator".into();
+    }
+    if tag == digital::DIGITAL_HIGH {
+        return "DigitalHigh".into();
+    }
+    if tag == digital::SINGLE_CLOCK {
+        return "Clock".into();
+    }
+    if matches!(tag, digital::PULSE | digital::SINGLE_PULSE) {
         return "PSG".into();
     }
     let known = crate::stock_components::kind_for_native_tag(tag);

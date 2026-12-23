@@ -68,6 +68,9 @@ pub struct DigitalRecord {
     deny_unknown_fields
 )]
 pub enum Model {
+    /// One-terminal digital parts require version 19.
+    DigitalHigh,
+    LogicIndicator,
     /// Version 18 adds transparent latches.
     Latch {
         number: String,

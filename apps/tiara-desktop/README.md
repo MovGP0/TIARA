@@ -98,6 +98,13 @@ A label requires a supported stock symbol, matching pins, and a known
 footprint and unit. Unmapped pins stay blank. TIARA also omits numbers
 when the database is missing or the saved pad swaps are invalid.
 
+Native D flip-flops can show package numbers even when their timing model
+is unavailable. For a shared 7474, the saved unit selects the corresponding
+half of the package. If the drawing uses `DIL*14`, select the EDS library
+under **File → PCB library** to use its pin assignments. For the UA741,
+TIARA can display the five signal and supply pins and their DIP8 numbers.
+The native op-amp model cannot yet run in the simulator.
+
 To reuse the selection in a draft, enter the component selection or macro
 scope and use **Export Macro**. Save native projects as `.tsc` to keep
 their original records. TSM drafts and macros with package selections
@@ -143,6 +150,13 @@ in the Signal Editor. You can also keep editing the raw value. Native `.tsc`
 generators retain their own signal controls.
 
 ### Quick voltage and current readings
+
+TIARA recognizes the native open-circuit voltage tap and current arrow
+when their symbol pins are available. The tap reads the difference between
+**+** and **−** without drawing current. The arrow measures series current,
+positive from terminal 1 to terminal 2 in the direction of the arrow.
+Select either probe to see its quick meter. A reading requires a circuit
+the simulator can solve.
 
 Select **Voltmeter** or **Ammeter** from **Meters** to place one in a
 draft. Selecting a schematic meter opens its panel in Properties. You can

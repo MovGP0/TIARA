@@ -11,7 +11,9 @@ use std::{
 
 use tiara_circuit::{
     package::{Package, PackageSelection},
-    schematic_document::Part,
+    schematic_document::{Part, Pin},
+    stock_components::{CURRENT_ARROW_TAG, OP_AMP_TAG, VOLTAGE_TAP_TAG},
+    symbol_library::D_FLIP_FLOP_TAG,
 };
 use tiara_format_pdb::{
     Pdb, SectionKind,
@@ -143,24 +145,7 @@ impl Libraries {
             let Some(Some(package)) = cache.get(&key) else {
                 continue;
             };
-            let pads: Vec<_> = part
-                .pins
-                .iter()
-                .enumerate()
-                .map(|(index, pin)| {
-                    if key.0 == SectionKind::DigitalIcs {
-                        // Native logical order is verified by the matching DDB
-                        // drawing. Visible names on gates may be zero-based.
-                        package.pads_by_number(u32::try_from(index + 1).unwrap_or_default())
-                    } else {
-                        package.pads_by_name(&pin.name)
-                    }
-                    .to_vec()
-                })
-                .collect();
-            if pads.iter().any(|p| !p.is_empty()) {
-                symbol.package_pads = pads;
-            }
+            symbol.package_pads = pads_for(&part.pins, symbol.class, key.0, package);
         }
     }
 
@@ -198,6 +183,68 @@ impl Libraries {
     }
 }
 
+fn pads_for(
+    pins: &[Pin],
+    class: Option<u16>,
+    section: SectionKind,
+    package: &Package,
+) -> Vec<Vec<String>> {
+    let names = || pins.iter().map(|pin| pin.name.as_str());
+    match class {
+        Some(CURRENT_ARROW_TAG | VOLTAGE_TAP_TAG) => {
+            let arrow = class == Some(CURRENT_ARROW_TAG);
+            // The TCurrentArrow symbol points from terminal 1 to 2. Amet
+            // declares that pair by polarity, unlike the numbered drawing.
+            let expected = if arrow { ["1", "2"] } else { ["+", "-"] };
+            if names().ne(expected) {
+                return Vec::new();
+            }
+            let pair = |keys: [&str; 2]| keys.map(|name| package.pads_by_name(name));
+            let polar = pair(["+", "-"]);
+            let numbered = pair(["1", "2"]);
+            let pads = if arrow && polar.iter().all(|p| p.is_empty()) {
+                numbered
+            } else if numbered.iter().all(|p| p.is_empty()) {
+                polar
+            } else {
+                return Vec::new();
+            };
+            if pads.iter().any(|p| p.is_empty()) {
+                return Vec::new();
+            }
+            return pads.map(<[String]>::to_vec).into();
+        }
+        Some(OP_AMP_TAG) if names().ne(["In+", "In-", "Out", "V+", "V-"]) => {
+            return Vec::new();
+        }
+        // The two outputs have different polarity. A substituted drawing
+        // with reordered pins must not inherit the 7474 terminal order.
+        Some(D_FLIP_FLOP_TAG) if names().ne(["D", ">", "~C~", "~Q~", "Q", "~P~"]) => {
+            return Vec::new();
+        }
+        _ => {}
+    }
+    let pads: Vec<_> = names()
+        .enumerate()
+        .map(|(index, name)| {
+            if section == SectionKind::DigitalIcs {
+                // Visible gate names may be zero-based.
+                package.pads_by_number(u32::try_from(index + 1).unwrap_or_default())
+            } else {
+                package.pads_by_name(name)
+            }
+            .to_vec()
+        })
+        .collect();
+    if pads.iter().all(Vec::is_empty)
+        || (matches!(class, Some(D_FLIP_FLOP_TAG | OP_AMP_TAG)) && pads.iter().any(Vec::is_empty))
+    {
+        Vec::new()
+    } else {
+        pads
+    }
+}
+
 fn library_key(component: &str) -> (&str, &str) {
     component.split_once(':').unwrap_or(("TINA", component))
 }
@@ -207,7 +254,16 @@ fn key_for(part: &Part, symbol: &super::super::PartSymbol) -> Option<Key> {
         return None;
     }
     let tag = symbol.class?;
-    let section = if tiara_circuit::stock_components::kind_for_native_tag(tag).is_some() {
+    let selected = part.native_package_selection()?;
+    let section = if tag == OP_AMP_TAG {
+        // This analog part is filed under DigitalICs with ordinal terminals.
+        // Do not infer the section for a different op-amp from the drawing.
+        let (_, component) = library_key(&selected.id.component);
+        if !component.eq_ignore_ascii_case("UA741") {
+            return None;
+        }
+        SectionKind::DigitalIcs
+    } else if tiara_circuit::stock_components::kind_for_native_tag(tag).is_some() {
         SectionKind::Mixed
     } else if tiara_circuit::symbol_library::stock_symbol_for_native_tag(tag).is_some()
         && !matches!(tag, 0x05ed | 0x05ff)
@@ -217,7 +273,7 @@ fn key_for(part: &Part, symbol: &super::super::PartSymbol) -> Option<Key> {
     } else {
         return None;
     };
-    Some((section, part.native_package_selection()?.clone()))
+    Some((section, selected.clone()))
 }
 
 #[cfg(test)]

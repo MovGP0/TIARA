@@ -230,3 +230,262 @@ fn export_scope_and_reopen_nested_draft_use_the_current_catalogue() -> TestResul
     fs::remove_dir(home)?;
     Ok(())
 }
+
+fn package_pins(snapshot: &Snapshot, class: u16) -> impl Iterator<Item = &[Vec<String>]> {
+    snapshot
+        .symbols
+        .iter()
+        .filter(move |s| s.class == Some(class))
+        .map(|symbol| symbol.package_pads.as_slice())
+}
+
+#[test]
+fn installed_probe_symbols_match_polarity_on_rotated_and_renamed_parts() -> TestResult {
+    if std::env::var_os("TIARA_TINA_HOME").is_none() {
+        return Ok(());
+    }
+    let mut workspace = Workspace::default();
+    workspace.configure_pcb_library("TINA");
+    let base = Path::new(env!("TIARA_EXAMPLES"));
+    for (name, tag, count) in [
+        ("Action Links.TSC", VOLTAGE_TAP_TAG, 1),
+        ("1st Steps/power_12V_sync_buck.tsc", CURRENT_ARROW_TAG, 3),
+        (
+            "Controlled sources/TPS61041 behavioral model.TSC",
+            CURRENT_ARROW_TAG,
+            1,
+        ),
+    ] {
+        let snapshot = workspace.open(&base.join(name))?;
+        let labels: Vec<_> = package_pins(&snapshot, tag).collect();
+        assert_eq!(labels.len(), count, "{name}");
+        for pads in labels {
+            assert_eq!(pads, [["1"], ["2"]], "{name}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn installed_shift_register_has_six_ordered_signal_pads_per_flip_flop() -> TestResult {
+    if std::env::var_os("TIARA_TINA_HOME").is_none() {
+        return Ok(());
+    }
+    let mut workspace = Workspace::default();
+    workspace.configure_pcb_library("TINA");
+    let base = Path::new(env!("TIARA_EXAMPLES"));
+    let snapshot = workspace.open(&base.join("SHFT4.TSC"))?;
+    let first = snapshot
+        .symbols
+        .iter()
+        .find(|s| s.class == Some(D_FLIP_FLOP_TAG))
+        .ok_or("missing flip-flop")?;
+    assert_eq!(first.name, "D flip-flop");
+    let pads: Vec<_> = package_pins(&snapshot, D_FLIP_FLOP_TAG).collect();
+    assert_eq!(pads.len(), 4);
+    for unit in pads {
+        // DIP14 is wired /CLR, D, CLK, /PRE, Q, /Q, GND on the first side.
+        assert_eq!(unit, [["2"], ["3"], ["1"], ["6"], ["5"], ["4"]]);
+    }
+    // A verified drawing does not provide a sequential timing model.
+    let mut sheet = workspace.active_mut().sheet.clone();
+    let part = snapshot
+        .parts
+        .iter()
+        .find(|p| p.id.number() == first.id)
+        .ok_or("missing device")?;
+    sheet.select(part.id, false);
+    sheet.capture_selection()?;
+    let circuit = sheet.clipboard().document();
+    for ideal in [true, false] {
+        let run =
+            tiara_simulation::digital_solver::timing::analyze(circuit, &|_| None, 1e-6, ideal);
+        assert!(run.is_err_and(
+            |why| why.contains("unsupported in digital timing") && why.contains(&part.label)
+        ));
+    }
+    let snapshot = workspace
+        .open(&base.join("MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC"))?;
+    let symbols: Vec<_> = snapshot
+        .symbols
+        .iter()
+        .filter(|s| s.class == Some(D_FLIP_FLOP_TAG))
+        .collect();
+    assert_eq!(symbols.len(), 4);
+    assert!(
+        symbols
+            .iter()
+            .all(|s| s.available && s.package_pads.is_empty())
+    );
+    Ok(())
+}
+
+#[test]
+fn installed_eds_library_resolves_both_halves_of_a_shared_dil_package() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    if !Path::new(&home).join("EDS.PCB/TINA.PDB").is_file() {
+        return Ok(());
+    }
+    let mut workspace = Workspace::default();
+    let base = Path::new(env!("TIARA_EXAMPLES"));
+    workspace.configure_pcb_library("TINA");
+    let before = workspace.open(&base.join("Communication/PSK demodulator.tsc"))?;
+    assert!(package_pins(&before, D_FLIP_FLOP_TAG).all(<[Vec<String>]>::is_empty));
+    workspace.configure_pcb_library("EDS");
+    let snapshot = workspace.snapshot();
+    let mut units = Vec::new();
+    for symbol in snapshot
+        .symbols
+        .iter()
+        .filter(|s| s.class == Some(D_FLIP_FLOP_TAG))
+    {
+        let selection = snapshot
+            .parts
+            .iter()
+            .find(|p| p.id.number() == symbol.id)
+            .and_then(Part::native_package);
+        let Some(package) = selection else {
+            assert!(symbol.package_pads.is_empty());
+            continue;
+        };
+        let expected = match package.unit {
+            1 => [["2"], ["3"], ["1"], ["6"], ["5"], ["4"]],
+            2 => [["12"], ["11"], ["13"], ["8"], ["9"], ["10"]],
+            _ => return Err("unknown unit".into()),
+        };
+        assert_eq!(symbol.package_pads, expected);
+        units.push(package.unit);
+    }
+    units.sort_unstable();
+    assert_eq!(units, [1, 2]);
+    assert_eq!(snapshot.parts, before.parts);
+    Ok(())
+}
+
+fn pins(names: &[&str]) -> Vec<Pin> {
+    names
+        .iter()
+        .map(|name| Pin::new(*name, Point::new(0, 0)))
+        .collect()
+}
+
+#[test]
+fn flip_flop_pad_order_depends_on_unit_and_verified_terminals() -> TestResult {
+    let source = b"[DigitalICs]\nExample=DIP14 (3/1@CLR 1/1@D 2/1@CLK 6/1@PRE 5/1@Q 4/1@NQ 8@GND 4/2@NQ 5/2@Q 6/2@PRE 2/2@CLK 1/2@D 3/2@CLR 7@VCC);\n";
+    let database = Document::parse(source)?;
+    let section = SectionKind::DigitalIcs;
+    let lookup = |unit| {
+        PackageMapper(Pdb {
+            section,
+            component: "Example",
+            footprint: "DIP14",
+            unit,
+        })
+        .with_permutations(&database, &[])
+    };
+    let mut drawing = pins(&["D", ">", "~C~", "~Q~", "Q", "~P~"]);
+    let second = lookup(2)?;
+    let project = |pins: &[Pin]| pads_for(pins, Some(D_FLIP_FLOP_TAG), section, &second);
+    assert_eq!(
+        project(&drawing),
+        [["12"], ["11"], ["13"], ["8"], ["9"], ["10"]]
+    );
+    drawing.swap(3, 4);
+    assert!(project(&drawing).is_empty());
+    assert!(lookup(3).is_err());
+    Ok(())
+}
+
+#[test]
+fn current_arrow_polarity_requires_one_unambiguous_complete_pair() -> TestResult {
+    let section = SectionKind::Mixed;
+    let tag = Some(CURRENT_ARROW_TAG);
+    for (tokens, valid) in [
+        ("A@- B@+", true),
+        ("A@2 B@1", true),
+        ("A@- B@1", false),
+        ("A@- B@+ C@1 D@2", false),
+        ("A@+ B@NC", false),
+    ] {
+        let source = format!("[Mixed]\nExample=Pair ({tokens});\n");
+        let database = Document::parse(source.as_bytes())?;
+        let package = PackageMapper(Pdb {
+            section,
+            component: "Example",
+            footprint: "Pair",
+            unit: 1,
+        })
+        .with_permutations(&database, &[])?;
+        let result = pads_for(&pins(&["1", "2"]), tag, section, &package);
+        if valid {
+            assert_eq!(result, [["B"], ["A"]]);
+        } else {
+            assert!(result.is_empty(), "{tokens}");
+        }
+        assert!(pads_for(&pins(&["2", "1"]), tag, section, &package).is_empty());
+        assert!(pads_for(&pins(&["-", "+"]), Some(VOLTAGE_TAP_TAG), section, &package).is_empty());
+    }
+    Ok(())
+}
+
+#[test]
+fn installed_probe_body_pose_and_op_amp_terminals_land_on_wires() -> TestResult {
+    if std::env::var_os("TIARA_TINA_HOME").is_none() {
+        return Ok(());
+    }
+    let base = Path::new(env!("TIARA_EXAMPLES"));
+    let mut workspace = Workspace::default();
+    workspace.configure_pcb_library("TINA");
+    for (name, label, pins) in [
+        (
+            "Noise analysis/Relaxation Oscillator Noise.TSC",
+            "Id1",
+            [("1", 16, 26), ("2", 16, 31)],
+        ),
+        ("DIFFAMP.TSC", "Vout", [("+", 51, 19), ("-", 56, 19)]),
+    ] {
+        let snapshot = workspace.open(&base.join(name))?;
+        let probe = snapshot
+            .parts
+            .iter()
+            .find(|p| p.label == label)
+            .ok_or("missing probe")?;
+        assert_eq!(
+            probe.pin_places(),
+            pins.map(|(pin, x, y)| (pin, Point::new(x, y)))
+        );
+        for (_, at) in probe.pin_places() {
+            assert!(snapshot.wires.iter().any(|w| w.from == at || w.to == at));
+        }
+    }
+    for name in ["Action Links.TSC", "ACTFILT.TSC"] {
+        let snapshot = workspace.open(&base.join(name))?;
+        let op = snapshot
+            .parts
+            .iter()
+            .find(|p| p.kind == "OpAmp")
+            .ok_or("missing op-amp")?;
+        assert_eq!(
+            op.pin_places(),
+            [
+                ("In+", Point::new(36, 23)),
+                ("In-", Point::new(36, 27)),
+                ("Out", Point::new(44, 25)),
+                ("V+", Point::new(39, 22)),
+                ("V-", Point::new(39, 28))
+            ]
+        );
+        for (_, at) in op.pin_places() {
+            assert!(snapshot.wires.iter().any(|w| w.from == at || w.to == at));
+        }
+        if name == "Action Links.TSC" {
+            let pads = package_pins(&snapshot, OP_AMP_TAG)
+                .next()
+                .ok_or("missing UA741")?;
+            assert_eq!(pads, [["3"], ["2"], ["6"], ["7"], ["4"]]);
+        }
+    }
+    Ok(())
+}

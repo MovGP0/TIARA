@@ -275,6 +275,13 @@ fn project_native_part(part: &Part, class: Option<u16>, symbols: &SymbolLibrary)
     result
 }
 
+fn native_name(class: u16) -> Option<&'static str> {
+    if class == tiara_circuit::symbol_library::D_FLIP_FLOP_TAG {
+        return Some("D flip-flop");
+    }
+    tiara_circuit::stock_components::kind_for_native_tag(class)
+}
+
 fn project_part(
     id: u32,
     class: Option<u16>,
@@ -285,7 +292,7 @@ fn project_part(
         id,
         class,
         name: class
-            .and_then(tiara_circuit::stock_components::kind_for_native_tag)
+            .and_then(native_name)
             .unwrap_or("Unknown native symbol")
             .to_owned(),
         available: false,
@@ -306,21 +313,15 @@ fn project_part(
         }
         result.available = !result.primitives.is_empty() || !pins.is_empty();
     } else {
-        result.notices.push(
-            class
-                .and_then(tiara_circuit::stock_components::kind_for_native_tag)
-                .map_or_else(
-                    || {
-                        class.map_or_else(
-                            || "Native symbol class unavailable.".into(),
-                            |class| {
-                                format!("Native class 0x{class:04X} has no verified stock symbol.")
-                            },
-                        )
-                    },
-                    |kind| format!("Installed {kind} symbol unavailable."),
-                ),
-        );
+        result.notices.push(class.and_then(native_name).map_or_else(
+            || {
+                class.map_or_else(
+                    || "Native symbol class unavailable.".into(),
+                    |class| format!("Native class 0x{class:04X} has no verified stock symbol."),
+                )
+            },
+            |kind| format!("Installed {kind} symbol unavailable."),
+        ));
     }
     let mut points = result
         .primitives

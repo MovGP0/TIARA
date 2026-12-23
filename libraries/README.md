@@ -83,4 +83,18 @@ On 2026-12-23 TIARA added an **IEC 60617** alternative to `ZPYxx` in [Diode.kica
 
 Two catalog corrections accompany the review. The [Nexperia BZV55 series datasheet, table 9](https://assets.nexperia.com/documents/data-sheet/BZV55_SER.pdf#page=6) gives a working voltage of 26.5 to 27.5 V at 2 mA for BZV55B27. Its description now says 27 V. BZV55B2V4 remains 2.4 V. The [PESD5V0L1ULD datasheet link](https://assets.nexperia.com/documents/data-sheet/PESD5V0L1ULD.pdf) now opens without a stray leading quote.
 
+## Transient voltage suppression and ESD protection
+
+On 2026-12-23 TIARA added **IEC 60617** as the second drawing for 191 more symbols in [Diode.kicad_sym](kicad/Diode.kicad_sym). Seven parent drawings cover 118 unidirectional devices, 72 bidirectional devices and one two-line protection array. Five variants inherit through an intermediate parent. **Standard** remains the default. Neither drawing changes the pin names, numbers, positions or electrical types.
+
+| Drawing | Parent symbols | Reference |
+| --- | --- | --- |
+| Single triangle and bent cathode bar | `SM6T6V8A`, `1.5KExxA`, `TSM24A` | [S00646](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=575) |
+| Opposing triangles and a bar bent at both ends | `SD05C-01F`, `1.5KExxCA`, `ESD9B5.0ST5G` | [S00647](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=576) |
+| Two bidirectional branches with a common junction | `SM712_SOT23` | Two instances of [S00647](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=576) |
+
+The [TSM24A pin table](https://www.ti.com/lit/ds/symlink/tsm24a.pdf#page=3) identifies pins 1 and 2 as ground and pin 3 as the protected signal. The [SM712 diagram](https://www.littelfuse.com/assetdocs/tvs-diode-array-spa-sm712-datasheet?assetguid=8313a28c-8802-4d47-a2a7-e30b5b1f67d8#page=1) shows pins 1 and 2 on separate branches with pin 3 in common. Its 7 V and 12 V ratings are asymmetric. The drawing shows topology only.
+
+KiCad 10.0.9 exported identical standard SVGs before and after the edit, excluding the generated title. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/suppressors.rs) checks both styles of each device after placement and TSM reload. It also checks the physical pad numbers reached by wires on the two three-pin devices.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

@@ -7,6 +7,7 @@ mod no_connect;
 mod passives;
 mod power;
 mod stacks;
+mod suppressors;
 mod visible;
 use std::fs;
 

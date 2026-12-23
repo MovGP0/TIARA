@@ -113,4 +113,13 @@ The [library test](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/diode
 - On BAV99 the input anode is pad 1, the output cathode is pad 2 and the junction is pad 3. On BAV99S the junctions are pad 6 for diodes 1 and 2 and pad 3 for diodes 3 and 4. The hidden names follow the [Nexperia pin table](https://assets.nexperia.com/documents/data-sheet/BAV99_SER.pdf#page=2).
 - [BAT54SDW](https://www.diodes.com/part/view/BAT54SDW) contains two series pairs. [BAT54S](https://www.diodes.com/part/view/BAT54S) uses SOT-23. BAT54SW retains its SOT-323 footprint.
 
+## Bridge rectifiers
+
+On 2026-12-23 TIARA added an **IEC 60617** alternative to each of the 20 parent drawings in [Diode_Bridge.kicad_sym](kicad/Diode_Bridge.kicad_sym). Another 194 parts inherit those drawings. **Standard** remains the default. Both styles use the same terminals.
+
+- The 207 single-phase bridges use [S00895](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=744). The diode inside the diamond points toward the positive DC output. The upper and lower pins are the AC inputs.
+- The seven three-phase bridges use six [S00641](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=571) diodes. Each AC input connects to its own pair. A dot marks the connection. Other crossings stay separate.
+
+The [bridge regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/bridges.rs) wires every pad, saves each style and reads the nets back from the TSM file. It checks all nine single-phase pin arrangements, including the reversed AC order on some packages. For example, MB2S uses pads 3 and 4 for positive and negative, while MB8S uses 1 and 2. The comparison covers all 428 placements and 1,726 wire endpoints. KiCad 10.0.9 exported identical standard drawings for all 214 parts after excluding generated SVG titles.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

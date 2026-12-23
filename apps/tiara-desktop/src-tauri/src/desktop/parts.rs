@@ -327,7 +327,7 @@ fn configured_placement(
     {
         return Err("Select an available symbol unit and body style.".into());
     }
-    let mut terminals: Vec<_> = component
+    let (mut terminals, supplies): (Vec<_>, Vec<_>) = component
         .pins
         .iter()
         .filter(|pin| selected(pin.unit, pin.style))
@@ -335,10 +335,17 @@ fn configured_placement(
         // A pin merely named NC can still be an electrical terminal.
         .filter(|pin| !(pin.hidden && pin.electrical == "no_connect"))
         .cloned()
-        .collect();
+        .partition(|p| component.power.is_some() || !(p.hidden && p.electrical == "power_in"));
+    if component.power.is_some()
+        && let [pin] = terminals.as_mut_slice()
+    {
+        // Older libraries hid the sole physical pin on a power symbol.
+        pin.hidden = false;
+    }
     let mut seen = BTreeSet::new();
     if terminals
         .iter()
+        .chain(&supplies)
         .any(|pin| pin.number.trim().is_empty() || !seen.insert(&pin.number))
     {
         return Err("Each physical pin needs a distinct number.".into());
@@ -352,17 +359,24 @@ fn configured_placement(
         }
         tiara_parts::select_function(&mut terminals, number, *choice)?;
     }
-    let pins: Vec<_> = terminals.iter().map(|p| p.number.clone()).collect();
-    let pin_names = terminals.iter().map(|p| p.name.clone()).collect();
+    let all = terminals.iter().chain(&supplies);
+    let pins: Vec<_> = all.clone().map(|p| p.number.clone()).collect();
+    let pin_names = all.map(|p| p.name.clone()).collect();
     let mut artwork = component.artwork.clone();
     artwork.graphics.retain(|g| selected(g.unit, g.style));
-    let drawing = Some(Box::new(Drawing {
+    let body = Drawing {
         style,
         style_name,
         grid_nm,
         pins: terminals,
+        supplies,
+        power: component.power,
         artwork,
-    }));
+    };
+    if !body.valid_connections() {
+        return Err("Invalid power symbol or ambiguous hidden power input.".into());
+    }
+    let drawing = Some(Box::new(body));
     Ok(Entry {
         name: component.name.clone(),
         kind: DeviceKind::Model,

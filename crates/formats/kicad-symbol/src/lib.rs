@@ -94,6 +94,7 @@ fn resolve<'a, 'r>(
     }
     let mut component = Component {
         name: entry.name.into(),
+        power: None,
         fields: vec![],
         pins: vec![],
         body_styles: vec![],
@@ -104,6 +105,9 @@ fn resolve<'a, 'r>(
         exclude_from_sim: false,
     };
     for node in chain.into_iter().rev() {
+        if let Some(power) = node.raw.child("power") {
+            component.power = Some(codec::power_scope(power)?);
+        }
         component.include_in_bom = node.raw.flag("in_bom", component.include_in_bom)?;
         component.on_board = node.raw.flag("on_board", component.on_board)?;
         component.exclude_from_sim = node

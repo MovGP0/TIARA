@@ -399,7 +399,7 @@ fn compile(
     let numbers = number_the_nodes(document, &nets);
 
     let mut lines = Vec::new();
-    let mut wanting = Vec::new();
+    let mut wanting = missing_supply_messages(document, &nets);
     let environment = native::Environment {
         excitation: transfer_input.map_or(
             native::Excitation::Saved(analysis.as_ref()),
@@ -419,7 +419,7 @@ fn compile(
         if part.hidden {
             continue;
         }
-        if document.is_jumper(part) {
+        if document.is_jumper(part) || crate::library_symbol::power_marker(part) {
             if let Err(reason) = netlist::validate_jumper(part, &nets) {
                 wanting.push(reason);
             }
@@ -484,6 +484,18 @@ fn compile(
         wanting,
         asking: analysis,
     }
+}
+
+fn missing_supply_messages(document: &Document, nets: &[Net]) -> Vec<String> {
+    netlist::missing_supplies(document, nets)
+        .into_iter()
+        .map(|(part, pin)| {
+            format!(
+                "{} pad {} has no wired {} supply",
+                part.label, pin.number, pin.name
+            )
+        })
+        .collect()
 }
 
 fn draft_references(document: &Document) -> BTreeSet<String> {
@@ -1543,11 +1555,12 @@ fn number_the_nodes(document: &Document, nets: &[Net]) -> BTreeMap<u32, String> 
         .iter()
         .filter(|part| {
             !part.hidden
-                && part.catalogue.is_none()
-                && part.registry.is_none()
-                && document
-                    .native_component_class(part.id)
-                    .map_or_else(|| is_ground(&part.kind), native_ground)
+                && (crate::library_symbol::power_ground(part)
+                    || (part.catalogue.is_none()
+                        && part.registry.is_none()
+                        && document
+                            .native_component_class(part.id)
+                            .map_or_else(|| is_ground(&part.kind), native_ground)))
         })
         .flat_map(|part| {
             nets.iter()
@@ -1601,6 +1614,21 @@ fn nodes_of(
         match node_at(name, at) {
             Some(node) => nodes.push(node),
             None => loose.push(name.to_owned()),
+        }
+    }
+    for pin in crate::library_symbol::supplies(part) {
+        if let Some(node) = nets
+            .iter()
+            .find(|net| {
+                net.pins
+                    .iter()
+                    .any(|(id, name)| *id == part.id && name == &pin.number)
+            })
+            .and_then(|net| numbers.get(&net.number))
+        {
+            nodes.push(node.clone());
+        } else {
+            loose.push(format!("{} ({})", pin.number, pin.name));
         }
     }
     (nodes, loose)

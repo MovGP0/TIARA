@@ -50,6 +50,8 @@ pub struct Simulation {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Component {
     pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub power: Option<drawing::PowerScope>,
     pub fields: Vec<Field>,
     pub pins: Vec<Terminal>,
     pub artwork: drawing::Artwork,

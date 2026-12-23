@@ -1,4 +1,5 @@
 use super::*;
+mod power;
 use std::fs;
 
 struct Fixture(PathBuf);

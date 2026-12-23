@@ -5,6 +5,21 @@ use tiara_kicad_sexpr::{Node, invalid};
 mod stack;
 pub(crate) use stack::stack_numbers;
 
+/// # Errors
+/// A legacy bare power marker is global. Unknown scopes must not join nets.
+pub fn power_scope(node: &Node) -> Result<tiara_parts::drawing::PowerScope> {
+    use tiara_parts::drawing::PowerScope;
+    match node.items().len() {
+        1 => Ok(PowerScope::Global),
+        2 => match node.require(1)? {
+            "global" => Ok(PowerScope::Global),
+            "local" => Ok(PowerScope::Local),
+            _ => Err(invalid("Unknown power symbol scope")),
+        },
+        _ => Err(invalid("Invalid power symbol scope")),
+    }
+}
+
 pub struct Alternate<'a> {
     pub name: &'a str,
     pub electrical: &'a str,

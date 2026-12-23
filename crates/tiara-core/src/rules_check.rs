@@ -25,6 +25,7 @@ use crate::electrical_rules::{
 use crate::netlist;
 use crate::schematic_document::{Document, Id, Part};
 use crate::spice_netlist::is_ground;
+use tiara_circuit::library_symbol;
 
 /// The mode the original passes for a check asked for by hand.
 pub const BY_HAND: u8 = crate::electrical_rules::MANUAL_RECHECK_MODE;
@@ -45,8 +46,14 @@ pub fn schematic_with_classes(
     document: &Document,
     class_of: &impl Fn(&str) -> Option<String>,
 ) -> ErcSchematic {
-    let nets = netlist::nets(document);
+    schematic_on_nets(document, class_of, &netlist::nets(document))
+}
 
+fn schematic_on_nets(
+    document: &Document,
+    class_of: &impl Fn(&str) -> Option<String>,
+    nets: &[netlist::Net],
+) -> ErcSchematic {
     let grounded_nets: Vec<u32> = document
         .parts()
         .iter()
@@ -141,8 +148,19 @@ pub fn check_with_classes(
     settings: &ElectricalRulesSettings,
     class_of: &impl Fn(&str) -> Option<String>,
 ) -> CheckReport {
-    let mut schematic = schematic_with_classes(document, class_of);
+    let nets = netlist::nets(document);
+    let mut schematic = schematic_on_nets(document, class_of, &nets);
     let mut report = run_electrical_rules_check(&mut schematic, settings, BY_HAND);
+    for (part, pin) in netlist::missing_supplies(document, &nets) {
+        report.rows.push(ResultRow {
+            message: format!(
+                "{} pad {} has no wired {} supply",
+                part.label, pin.number, pin.name
+            ),
+            metadata: Some("supply".to_owned()),
+            targets: vec![target_for(part.id)],
+        });
+    }
     let mut unknown = Vec::new();
     let mut targets = Vec::new();
     for part in document.parts().iter().filter(|part| !part.hidden) {
@@ -176,6 +194,25 @@ fn pin_type(
     pin: &str,
     class_of: &impl Fn(&str) -> Option<String>,
 ) -> Option<PinElectricalType> {
+    if let Some(body) = library_symbol::embedded(part) {
+        let pad = body
+            .pins
+            .iter()
+            .chain(&body.supplies)
+            .find(|p| p.number == pin)?;
+        return match pad.electrical.as_str() {
+            "input" => Some(PinElectricalType::Input),
+            "output" => Some(PinElectricalType::Output),
+            "bidirectional" => Some(PinElectricalType::Bidirectional),
+            "power_in" | "power_out" => Some(PinElectricalType::Power),
+            "passive" => Some(PinElectricalType::Passive),
+            "tri_state" => Some(PinElectricalType::ThreeState),
+            "open_collector" => Some(PinElectricalType::OpenCollector),
+            "open_emitter" => Some(PinElectricalType::OpenEmitter),
+            "no_connect" => Some(PinElectricalType::Unconnected),
+            _ => None,
+        };
+    }
     let class = part_class(document, part, class_of);
     if is_ground(&class)
         || class == "TGnd"
@@ -209,7 +246,7 @@ fn ground_part(
     class_of: &impl Fn(&str) -> Option<String>,
 ) -> bool {
     let class = part_class(document, part, class_of);
-    is_ground(&class) || class == "TGnd"
+    library_symbol::power_ground(part) || is_ground(&class) || class == "TGnd"
 }
 
 fn part_class(
@@ -240,7 +277,18 @@ fn part_class(
 pub fn loose_pins(document: &Document) -> Vec<String> {
     netlist::loose_pins(document)
         .into_iter()
-        .map(|(part, pin)| format!("{} pin {pin} is joined to nothing", called(document, part)))
+        .map(|(part, pin)| {
+            let name = called(document, part);
+            if let Some(rail) = document
+                .parts()
+                .iter()
+                .find(|p| p.id == part)
+                .and_then(|p| library_symbol::supplies(p).iter().find(|s| s.number == pin))
+            {
+                return format!("{name} pin {pin} has no wired {} supply", rail.name);
+            }
+            format!("{name} pin {pin} is joined to nothing")
+        })
         .collect()
 }
 

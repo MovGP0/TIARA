@@ -92,6 +92,14 @@ pub struct Label {
     pub margins: [i32; 4],
 }
 
+/// Only designated power symbols name a network by the placed value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PowerScope {
+    Global,
+    Local,
+}
+
 /// Self-contained unit. No references to the original library are needed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Drawing {
@@ -99,10 +107,35 @@ pub struct Drawing {
     pub style_name: String,
     pub grid_nm: i32,
     pub pins: Vec<Terminal>,
+    /// Implicit inputs have a pad identity but no physical connection point.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub supplies: Vec<Terminal>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power: Option<PowerScope>,
     pub artwork: Artwork,
 }
 
 impl Drawing {
+    /// Source pad positions on hidden supplies are deliberately never projected.
+    #[must_use]
+    pub fn valid_connections(&self) -> bool {
+        self.pins.len() + self.supplies.len() <= MAX_GRID_PINS
+            && grid_nm(&self.pins) == Some(self.grid_nm)
+            && (self.power.is_none()
+                || (self.supplies.is_empty()
+                    && matches!(self.pins.as_slice(), [p]
+                    if !p.hidden && p.functions.is_empty() && matches!(p.electrical.as_str(), "power_in" | "power_out"))))
+            && self.supplies.iter().all(|p| {
+                p.hidden
+                    && p.electrical == "power_in"
+                    && p.functions.is_empty()
+                    && p.valid_function()
+                    && !p.show_stack_numbers
+                    && matches!(p.angle, 0 | 90 | 180 | 270)
+                    && valid_supply_name(&p.name)
+            })
+    }
+
     /// Local artwork bounds for initial fitting before the SVG has been measured.
     #[must_use]
     pub fn extents(&self) -> [Point; 2] {
@@ -147,6 +180,19 @@ impl Drawing {
 
 /// Most pins a single unit may carry before a grid is refused.
 const MAX_GRID_PINS: usize = 512;
+
+/// Do not infer a shared rail from a placeholder, mechanical pad or exposed pad.
+#[must_use]
+pub fn valid_supply_name(name: &str) -> bool {
+    name.len() <= 128
+        && name.trim() == name
+        && !name.chars().any(char::is_control)
+        && !name.contains("${")
+        && !matches!(
+            name.to_ascii_uppercase().as_str(),
+            "" | "~" | "NC" | "N/C" | "MECH" | "EP"
+        )
+}
 /// Largest pin offset from the origin, in grid cells, on either axis.
 const MAX_GRID_CELLS: i64 = 4095;
 /// Exact candidate grids in nanometres, in order of preference: the normal

@@ -1706,7 +1706,12 @@ impl Sheet {
         }
         tiara_parts::select_function(&mut body.pins, number, choice)?;
         if previous != choice {
-            *pin_names = body.pins.iter().map(|p| p.name.clone()).collect();
+            *pin_names = body
+                .pins
+                .iter()
+                .chain(&body.supplies)
+                .map(|p| p.name.clone())
+                .collect();
             self.remember();
             self.document.parts[index].catalogue = Some(identity);
         }

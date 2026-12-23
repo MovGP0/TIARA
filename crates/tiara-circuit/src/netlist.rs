@@ -17,7 +17,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::library_symbol::{power_label, supplies};
 use crate::schematic_document::{Document, Id, Part, Point, Wire, WireKind};
+use tiara_parts::drawing::PowerScope;
 
 /// One net: everything that is electrically the same point.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -139,18 +141,21 @@ pub fn wire_nets(wires: &[Wire]) -> Vec<Net> {
 /// The nets of a sheet, with attached component pins, in the order found.
 #[must_use]
 pub fn nets(document: &Document) -> Vec<Net> {
-    connected(document, document.parts().iter())
+    let mut found = connected(document, document.parts().iter());
+    attach_supplies(document, &mut found);
+    found
 }
 
 /// Wire segments joined by jumpers, in the same order as the wired
 /// portion of [`nets`]. Display and selection need no other part geometry.
 #[must_use]
 pub fn connected_wires(document: &Document) -> Vec<Net> {
+    let ground = has_ground_supply(document);
     let jumpers = document.parts().iter().filter(|part| {
         let [pin] = part.pins.as_slice() else {
             return false;
         };
-        if !document.is_jumper(part) || part.hidden {
+        if label(document, part, ground).is_none() {
             return false;
         }
         // Rotation can negate either coordinate. A malformed terminal
@@ -204,20 +209,97 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
     join_jumpers(document, found)
 }
 
+// A draft ground is a reference for an imported GND rail. Never give a
+// native jumper called GND this meaning just because of its display name.
+fn has_ground_supply(document: &Document) -> bool {
+    document.parts().iter().any(|part| {
+        !part.hidden
+            && (power_label(part) == Some((PowerScope::Global, "GND"))
+                || supplies(part).iter().any(|p| p.name == "GND"))
+    })
+}
+
+fn label<'a>(document: &Document, part: &'a Part, ground: bool) -> Option<(PowerScope, &'a str)> {
+    if part.hidden || part.pins.len() != 1 {
+        return None;
+    }
+    if document.is_jumper(part) && !part.label.trim().is_empty() {
+        return Some((PowerScope::Global, &part.label));
+    }
+    if ground
+        && part.kind == "GND"
+        && part.catalogue.is_none()
+        && part.registry.is_none()
+        && document.native_component_class(part.id).is_none()
+    {
+        return Some((PowerScope::Global, "GND"));
+    }
+    power_label(part)
+}
+
+fn labels(document: &Document) -> BTreeMap<Id, (PowerScope, &str)> {
+    let ground = has_ground_supply(document);
+    document
+        .parts()
+        .iter()
+        .filter_map(|p| Some((p.id, label(document, p, ground)?)))
+        .collect()
+}
+
+// Resolve logical pads only after physical nets and labels have settled.
+// Never consult the hidden pin's source coordinate or a generated N number.
+fn attach_supplies(document: &Document, nets: &mut Vec<Net>) {
+    let mut pads = BTreeMap::<&str, Vec<(Id, String)>>::new();
+    for part in document.parts().iter().filter(|p| !p.hidden) {
+        for pin in supplies(part) {
+            pads.entry(&pin.name)
+                .or_default()
+                .push((part.id, pin.number.clone()));
+        }
+    }
+    if pads.is_empty() {
+        return;
+    }
+    let labels = labels(document);
+    for net in nets.iter_mut().filter(|n| !n.is_a_bus) {
+        let rails: BTreeSet<_> = net
+            .parts
+            .iter()
+            .filter_map(|id| {
+                let &(scope, name) = labels.get(id)?;
+                (scope == PowerScope::Global).then_some(name)
+            })
+            .collect();
+        for name in rails {
+            if let Some(members) = pads.remove(name) {
+                for (id, number) in members {
+                    if !net.parts.contains(&id) {
+                        net.parts.push(id);
+                    }
+                    net.pins.push((id, number));
+                }
+            }
+        }
+    }
+    // A group of hidden supply pins shares a logical net even without a
+    // drawn supply. A single unmatched pin remains loose.
+    for pins in pads.into_values().filter(|p| p.len() > 1) {
+        let parts: BTreeSet<_> = pins.iter().map(|p| p.0).collect();
+        nets.push(Net {
+            number: u32::try_from(nets.len() + 1).unwrap_or(u32::MAX),
+            places: Vec::new(),
+            contacts: Vec::new(),
+            is_a_bus: false,
+            parts: parts.into_iter().collect(),
+            pins,
+        });
+    }
+}
+
 // TINA 17 manual, p. 98 (PDF). A jumper connects all occurrences
 // of the same label. Different labels can also share a physical net.
 fn join_jumpers(document: &Document, physical: Vec<Net>) -> Vec<Net> {
-    let labels: BTreeMap<_, _> = document
-        .parts()
-        .iter()
-        .filter(|part| {
-            !part.hidden
-                && part.pins.len() == 1
-                && !part.label.trim().is_empty()
-                && document.is_jumper(part)
-        })
-        .map(|part| (part.id, part.label.as_str()))
-        .collect();
+    let labels = labels(document);
     if labels.len() < 2 {
         return physical;
     }
@@ -260,18 +342,32 @@ fn join_jumpers(document: &Document, physical: Vec<Net>) -> Vec<Net> {
 /// # Errors
 /// Reports an invalid pin count, a disconnected jumper or a bus connection.
 pub fn validate_jumper(part: &crate::schematic_document::Part, nets: &[Net]) -> Result<(), String> {
+    let kind = if crate::library_symbol::power_marker(part) {
+        if crate::library_symbol::embedded(part)
+            .is_some_and(|body| body.pins.iter().any(|pin| pin.electrical == "power_in"))
+            && power_label(part).is_none()
+        {
+            return Err(format!(
+                "Power symbol {} needs a valid net name",
+                part.label
+            ));
+        }
+        "Power symbol"
+    } else {
+        "Jumper"
+    };
     let [pin] = part.pins.as_slice() else {
-        return Err(format!("Jumper {} needs one terminal", part.label));
+        return Err(format!("{kind} {} needs one terminal", part.label));
     };
     let Some(net) = nets.iter().find(|net| {
         net.pins
             .iter()
             .any(|(id, name)| *id == part.id && *name == pin.name)
     }) else {
-        return Err(format!("Jumper {} is not connected", part.label));
+        return Err(format!("{kind} {} is not connected", part.label));
     };
     if net.is_a_bus {
-        return Err(format!("Jumper {} needs a scalar wire", part.label));
+        return Err(format!("{kind} {} needs a scalar wire", part.label));
     }
     Ok(())
 }
@@ -362,6 +458,31 @@ pub fn unjoined(document: &Document) -> Vec<Id> {
         .collect()
 }
 
+/// Implicit inputs that have no matching scalar supply wire in this scope.
+/// Two hidden pads can share an isolated logical net and still need a supply.
+#[must_use]
+pub fn missing_supplies<'a>(
+    document: &'a Document,
+    nets: &[Net],
+) -> Vec<(&'a Part, &'a tiara_parts::Terminal)> {
+    document
+        .parts()
+        .iter()
+        .filter(|part| !part.hidden)
+        .flat_map(|part| supplies(part).iter().map(move |pin| (part, pin)))
+        .filter(|(part, pin)| {
+            !nets.iter().any(|net| {
+                !net.places.is_empty()
+                    && !net.is_a_bus
+                    && net
+                        .pins
+                        .iter()
+                        .any(|(id, number)| *id == part.id && number == &pin.number)
+            })
+        })
+        .collect()
+}
+
 /// The pins that are on no net, as part and pin name.
 ///
 /// A rules check wants these: a chip whose other pins are wired but whose
@@ -373,6 +494,15 @@ pub fn loose_pins(document: &Document) -> Vec<(Id, String)> {
     for part in document.parts() {
         if part.hidden {
             continue;
+        }
+        for pin in supplies(part) {
+            if !found.iter().any(|net| {
+                net.pins
+                    .iter()
+                    .any(|(id, number)| *id == part.id && number == &pin.number)
+            }) {
+                loose.push((part.id, pin.number.clone()));
+            }
         }
         for (name, at) in part.pin_places() {
             if !found.iter().any(|net| net.holds_pin(at, part.id, name)) {

@@ -89,6 +89,7 @@ import { PageSetupDialog } from "./page-setup/PageSetupDialog";
 import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
 import { PartsLibrary } from "./parts/PartsLibrary";
+import { PinFunctions, type Assignments } from "./parts/PinFunctions";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
 import type { GerberPreview } from "./gerber/types";
 import type { PrintPreviewInfo } from "./print-preview/types";
@@ -208,6 +209,7 @@ export function Workbench()
   const [explorerActivation, setExplorerActivation] = useState(0);
   const [explorerReveal, setExplorerReveal] = useState<{ owner: string; at: Point } | null>(null);
   const [modelName, setModelName] = useState("");
+  const [libraryFunctions, setLibraryFunctions] = useState<Assignments>([]);
   const placementOwner = useRef(document.interactiveOwner);
   placementOwner.current = document.interactiveOwner;
   const [cursor, setCursor] = useState<Point>({ x: 0, y: 0 });
@@ -1241,7 +1243,8 @@ export function Workbench()
     const selectionPlacement = action.type === "placeSelection" && clipboardPlacement?.type === "pasteSelection" &&
       clipboardPlacement.owner === action.owner && clipboardPlacement.preview.id === action.id;
     const snapshot = await bridge.editDocument(selectionPlacement && renameDuplicateWireIds != null
-      ? { ...action, renameDuplicateWireIds } : action);
+      ? { ...action, renameDuplicateWireIds }
+      : action.type === "placeLibraryPart" ? { ...action, functions:libraryFunctions } : action);
     if (action.type === "paste" && snapshot.interactiveOwner)
     {
       const owner = snapshot.interactiveOwner;
@@ -2201,6 +2204,14 @@ export function Workbench()
                   previous: selected.label, label }); }
               }} />
             <dl><dt>Pins</dt><dd>{selected.pins.length}</dd></dl>
+            {selected.catalogue && typeof selected.catalogue.symbol === "object" && "Library" in selected.catalogue.symbol &&
+              selected.catalogue.symbol.Library.drawing && <PinFunctions key={JSON.stringify([componentOwner,selected.id])}
+                pins={selected.catalogue.symbol.Library.drawing.pins} disabled={!tsmEditable || !propertiesEditable || !componentOwner}
+                onSelect={(pin,choice) =>
+                {
+                  if (componentOwner) { void edit({ type:"pinFunction", owner:componentOwner, id:selected.id,
+                    number:pin.number, previous:pin.function ?? 0, choice }); }
+                }} />}
             <ComponentPlacementFields key={JSON.stringify([componentOwner, document.documentId, document.selected.length, selected.id, selected.at, selected.rotation])}
               part={selected} disabled={!propertiesEditable || !componentOwner} rotationDisabled={nativeGround}
               onApply={(at, rotation) =>
@@ -2345,7 +2356,7 @@ export function Workbench()
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
     {partsOpen && <PartsLibrary draft={document.format === "tsm"} onClose={() => setPartsOpen(false)}
-      onPlace={(id, unit, style, name) => { setModelName(name); choose(`library:${id}:${unit}:${style}`); setPartsOpen(false); }} />}
+      onPlace={(id, unit, style, name, functions) => { setLibraryFunctions(functions); setModelName(name); choose(`library:${id}:${unit}:${style}`); setPartsOpen(false); }} />}
     {gerberPreview && <GerberViewer key={gerberPreview.session} {...gerberPreview} onClose={() =>
     {
       void bridge.closeGerberLayers(gerberPreview.session).catch((reason) => setError(String(reason)));

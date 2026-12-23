@@ -173,7 +173,7 @@ export interface PicturePropertyInfo
 export type Edit =
   | { type: "place"; kind: Kind; at: Point }
   | { type: "placeMacro"; at: Point }
-  | { type: "placeLibraryPart"; id: number; unit: number; style: number; at: Point }
+  | { type: "placeLibraryPart"; functions?: [string,number][]; id: number; unit: number; style: number; at: Point }
   | { type: "placeModel"; id: number; at: Point }
   | { type: "placeComponent"; id: string; at: Point }
   | { type: "placePicture"; owner: string; id: number; at: Point }
@@ -192,6 +192,7 @@ export type Edit =
   | { type: "selectMany"; ids: number[]; add: boolean }
   | { type: "value"; id: number; value: string }
   | { type: "componentPlacement"; owner: string; id: number; from: Point; fromRotation: Part["rotation"]; at: Point; rotation: Part["rotation"] }
+  | { type: "pinFunction"; owner: string; id: number; number: string; previous: number; choice: number }
   | { type: "componentReference"; owner: string; id: number; previous: string; label: string }
   | { type: "move"; dx: number; dy: number }
   | { type: "drag"; id: number; from: Point; to: Point; selected: number[] }

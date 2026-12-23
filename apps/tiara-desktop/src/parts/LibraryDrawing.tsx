@@ -133,7 +133,7 @@ function Terminal({ pin, art, numbers, pins }: { pin: Pin; art: Artwork; numbers
   const invert = pin.shape.includes("inverted");
   const radius = Math.min(length / 2, 5.08);
   const side = flip ? 1 : -1;
-  return <g transform={`translate(${svg(pin.position_nm)}) rotate(${-pin.angle})`} opacity={pin.hidden ? 0.4 : 1}>
+  return <g data-library-pin={pin.number} transform={`translate(${svg(pin.position_nm)}) rotate(${-pin.angle})`} opacity={pin.hidden ? 0.4 : 1}>
     <title>{numbers.join(", ")} {pin.name}</title>
     <g fill="none" stroke="currentColor" strokeWidth={1.524}>
       <line x2={invert ? length - 2*radius : length} />
@@ -197,7 +197,21 @@ export function LibraryDrawing({ pins, artwork }: { pins: Pin[]; artwork: Artwor
   </g>;
 }
 
-export function SymbolPreview({ symbol, unit, style }: { symbol: SymbolPart; unit: number; style: number })
+// Include the measured name and number, even for rotated leads and nested markup.
+function pinBox(group: SVGGElement, number: string)
+{
+  const pin = [...group.querySelectorAll<SVGGElement>("[data-library-pin]")].find(p => p.dataset.libraryPin === number);
+  const inverse = group.getScreenCTM()?.inverse();
+  if (!pin || !inverse) { return undefined; }
+  const bounds = pin.getBoundingClientRect();
+  const start = new DOMPoint(bounds.left,bounds.top).matrixTransform(inverse);
+  const end = new DOMPoint(bounds.right,bounds.bottom).matrixTransform(inverse);
+  return new DOMRect(start.x,start.y,end.x-start.x,end.y-start.y);
+}
+
+export function SymbolPreview({ symbol, unit, style, focus, reset }: {
+  symbol: SymbolPart; unit: number; style: number; focus?: string; reset?: () => void;
+})
 {
   const group = useRef<SVGGElement>(null);
   const [box,setBox] = useState("0 0 1 1");
@@ -206,12 +220,13 @@ export function SymbolPreview({ symbol, unit, style }: { symbol: SymbolPart; uni
   useLayoutEffect(() =>
   {
     if (!group.current) { return; }
-    const { x,y,width,height } = group.current.getBBox();
-    const pad = Math.max(units(1000000), Math.max(width,height) * 0.05);
+    const target = focus && pinBox(group.current,focus);
+    const { x,y,width,height } = target || group.current.getBBox();
+    const pad = Math.max(target ? units(3000000) : units(1000000), Math.max(width,height) * 0.05);
     setBox([x-pad,y-pad,width+2*pad,height+2*pad].join(" "));
-  }, [symbol,unit,style]);
+  }, [symbol,unit,style,focus]);
   if (!pins.length && !graphics.length) { return null; }
   return <figure><svg role="img" aria-label="Symbol preview" viewBox={box}>
     <g ref={group}><LibraryDrawing pins={pins} artwork={{ ...symbol.artwork, graphics }} /></g>
-  </svg><figcaption>Symbol preview · mm</figcaption></figure>;
+  </svg><figcaption>{focus ? <>Pin {focus}<button type="button" onClick={reset}>Show whole symbol</button></> : "Symbol preview · mm"}</figcaption></figure>;
 }

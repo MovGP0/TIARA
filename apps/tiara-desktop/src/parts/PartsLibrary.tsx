@@ -3,6 +3,7 @@ import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { pinStacks, schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page } from "./types";
+import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
 import "./parts.css";
 
 function Values({ entries }: { entries: [string, string][] })
@@ -33,12 +34,14 @@ function Layout({ detail }: { detail: Detail })
     <figcaption>Pad layout · approximate shapes · mm</figcaption></figure>;
 }
 
-function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign }: {
+function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign, choices, select }: {
+  choices: Map<string, number>; select: (number: string, choice: number) => void;
   detail: Detail; unit: number; style: number; setStyle: (style: number) => void; setUnit: (unit: number) => void; open: (id: number) => void; load: () => void; assign: (key: string) => void;
 })
 {
+  const [focus,setFocus] = useState<string>();
   const { asset, footprint_id, links } = detail;
-  const symbol = asset.kind === "symbol" ? asset.data : null;
+  const symbol = asset.kind === "symbol" ? previewFunctions(asset.data,unit,style,choices) : null;
   const footprint = asset.kind === "footprint" ? asset.data : null;
   const source = asset.kind === "source" ? asset.data[0] : null;
   const members = symbol ? [...symbol.pins, ...symbol.artwork.graphics] : [];
@@ -56,7 +59,9 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign 
     {styles.length > 1 && <label>Body style <select value={style} onChange={(e) => setStyle(Number(e.target.value))}>
       {styles.map((name,i) => <option key={i} value={i+1}>{name}</option>)}
     </select></label>}
-    {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} /> : <Layout detail={detail} />}
+    {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : <Layout detail={detail} />}
+    {symbol && <PinFunctions focus={focus} onFocusPin={setFocus} pins={schematicPins(symbol,unit,style)}
+      onSelect={(pin,choice) => select(pin.number,choice)} />}
     {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}
     {footprint && <p>{footprint.description} · {footprint.layer} · {footprint.tags}</p>}
     {footprint_id !== null && <button type="button" onClick={() => open(footprint_id)}>View linked footprint</button>}
@@ -77,10 +82,23 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign 
 }
 
 export function PartsLibrary({ draft, onClose, onPlace }: {
-  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, style: number, name: string) => void;
+  draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, style: number, name: string, functions: Assignments) => void;
 })
 {
   const [style, setStyle] = useState(1);
+  const [choices,setChoices] = useState(new Map<string,number>());
+  function select(number: string, choice: number)
+  {
+    const next = new Map(choices);
+    if (choice) { next.set(number,choice); }
+    else { next.delete(number); }
+    setChoices(next);
+  }
+  function changeStyle(value: number)
+  {
+    setChoices(new Map());
+    setStyle(value);
+  }
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
   const [page, setPage] = useState<Page>({ rows: [], total: 0 });
@@ -126,7 +144,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
       const detail = await partsLibrary.detail(id);
       if (request !== latest.current) { return; }
       const units = detail.asset.kind === "symbol" ? detail.asset.data.pins.map(p => p.unit).filter(Boolean) : [];
-      setStyle(1);
+      changeStyle(1);
       setUnit(units.length ? units.reduce((a,b) => Math.min(a,b)) : 1);
       setSelected({ id, detail });
     }
@@ -159,7 +177,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
   const supported = stacks !== null && pins.length > 0 && pins.length <= 512 && pins.every(p => p.number.trim()) &&
     new Set(pins.map(p => p.number)).size === pins.length;
   return <Dialog title="Parts library" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
-    onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name); } }}
+    onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name, [...choices]); } }}
     cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
     <div className="parts-actions">
       <input type="search" aria-label="Search parts" placeholder="Search by name, library or property" maxLength={200} value={query} onChange={e => { setQuery(e.target.value); changePage(0); }} />
@@ -189,7 +207,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
           {mapping.defaults && <p>{mapping.defaults}</p>}
         </>}
         {selected
-        ? <Inspector style={style} setStyle={setStyle} detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
+        ? <Inspector key={[selected.id,unit,style].join("-")} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
         : <><h3>KiCad libraries</h3><p>Open a .kicad_sym file, a .kicad_mod file, or a library folder (.kicad_symdir or .pretty). Use the All files filter to open sym-lib-table or fp-lib-table.</p><p>Loaded parts stay available for this session.</p></>}</section>
     </div>
   </Dialog>;

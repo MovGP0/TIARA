@@ -546,7 +546,7 @@ export async function editDocument(edit: Edit): Promise<Snapshot>
 {
   if (edit.type === "optimizationTarget") { return requireNative("set_optimization_target", { id: edit.id }); }
   if (edit.type === "controlObject") { return requireNative("set_control_object", { id: edit.id }); }
-  if (edit.type === "placeLibraryPart") { return requireNative("place_library_part", { id: edit.id, unit: edit.unit, style: edit.style, at: edit.at }); }
+  if (edit.type === "placeLibraryPart") { return requireNative("place_library_part", { id: edit.id, unit: edit.unit, style: edit.style, functions: edit.functions, at: edit.at }); }
   if (edit.type === "placeModel") { return requireNative("place_model", { id: edit.id, at: edit.at }); }
   if (edit.type === "placeComponent") { return requireNative("place_component", { id: edit.id, at: edit.at }); }
   if (edit.type === "placePicture") { return requireNative("place_schematic_picture", { owner: edit.owner, id: edit.id, at: edit.at }); }

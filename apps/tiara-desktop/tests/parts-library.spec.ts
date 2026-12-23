@@ -150,3 +150,106 @@ test("search, inspect model references and place one symbol unit from the librar
   await expect(background).toHaveCSS("fill","rgb(255, 243, 199)");
   await expect(body.locator("text").first()).toHaveCSS("fill","rgb(68, 78, 101)");
 });
+
+test("preview, place and reassign an alternate pin without changing the physical pad", async ({page}) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[] };
+    const pins = Array.from({length:8},(_,n) =>
+    {
+      const functions = [
+        {name:"D"+n, electrical:"input", shape:"line"},
+        {name:"CLK"+n, electrical:"output", shape:"clock"},
+      ];
+      return { ...functions[0], functions, number:String(n+1), hidden:false, position_nm:[-3000000,n*3000000],
+        angle:0, length_nm:2000000, number_size_nm:900000, name_size_nm:900000, unit:1, style:0 };
+    });
+    let chosen = 0;
+    Object.assign(window, { isTauri:true, __TAURI_INTERNALS__: { invoke: async (command:string,args:Record<string,unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command === "add_part_library") { return 0; }
+      if (command === "find_library_parts") { return {rows:[{id:0,name:"Mux",library:"Logic",kind:"symbol"}],total:1}; }
+      if (command === "library_part") { return {asset:{kind:"symbol",data:{name:"Mux",pins,artwork,fields:[],body_styles:["A","B"]}},links:[],footprint_id:null}; }
+      if (command === "place_library_part" || command === "edit")
+      {
+        if (command === "place_library_part")
+        {
+          Object.assign(window,{__placement:args});
+          chosen=(args.functions as [string,number][])[0][1];
+        }
+        else
+        {
+          const edit=args.edit as {choice:number};
+          Object.assign(window,{__assignment:edit});
+          chosen=edit.choice;
+        }
+        const resolved=pins.map((pin,i) => i===3 ? {...pin,...pin.functions[chosen],function:chosen} : pin);
+        const drawing={style:1,style_name:"A",grid_nm:1000000,artwork,pins:resolved};
+        const catalogue={name:"Mux",category:"Logic",symbol:{Library:{unit:1,drawing,fields:[],numbers:[],pin_names:[]}}};
+        return {...empty,interactiveOwner:"test:sheet", selected:[1], parts:[{id:1,catalogue,kind:"Mux",at:{x:12,y:26},
+          label:"U1",value:"Mux",hidden:false,locked:false,rotation:"None",mirrored:false,
+          pins:pins.map((p,n)=>({name:p.number,offset:{x:-3,y:-3*n}}))}],
+          symbols:[{id:1,class:null,name:"Mux",available:true,notices:[],
+            bounds:{left:-3,top:-21,right:3,bottom:0},primitives:[{type:"library",drawing}]}]};
+      }
+      return structuredClone(empty);
+    } } });
+  }, {empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog=page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByText("Open KiCad file…").click();
+  const preview=dialog.getByRole("img",{name:"Symbol preview"});
+  const role=dialog.getByLabel("Pin 4 function");
+  await dialog.getByLabel("Filter pin functions").fill("clk3");
+  await expect(dialog.getByLabel("Pin 3 function")).toHaveCount(0);
+  const bounds = () => preview.evaluate(svg => svg.getAttribute("viewBox")!.split(" ").map(Number));
+  const whole = await bounds();
+  async function expectWholeSymbol()
+  {
+    // Chromium rounds glyph bounds differently at each zoom level. Compare
+    // geometry within one drawing unit and require every lead to fit.
+    const current = await bounds();
+    current.forEach((value,i) => expect(Math.abs(value-whole[i])).toBeLessThan(1));
+    expect(await preview.evaluate(svg =>
+    {
+      const area = svg.getBoundingClientRect();
+      return [...svg.querySelectorAll("line")].every(line =>
+      {
+        const rect = line.getBoundingClientRect();
+        return rect.left >= area.left && rect.right <= area.right && rect.top >= area.top && rect.bottom <= area.bottom;
+      });
+    })).toBe(true);
+  }
+  const zoom = dialog.getByRole("button",{name:"Zoom to pin 4"});
+  await zoom.click();
+  await expect(zoom).toHaveAttribute("aria-pressed","true");
+  await expect(role).toHaveValue("0");
+  expect((await bounds())[3]).toBeLessThan(whole[3]/2);
+  await role.selectOption("1");
+  await expect(preview.getByText("CLK3",{exact:true})).toBeVisible();
+  await expect(preview.locator("path")).toHaveCount(1);
+  await dialog.getByLabel("Body style").selectOption("2");
+  await expect(role).toHaveValue("0");
+  await expectWholeSymbol();
+  await zoom.click();
+  await dialog.getByRole("button",{name:"Show whole symbol"}).click();
+  await expectWholeSymbol();
+  await expect(preview.locator("path")).toHaveCount(0);
+  await dialog.getByLabel("Body style").selectOption("1");
+  await role.selectOption("1");
+  await dialog.getByText("Place on draft").click();
+  await page.locator(".schematic").click({position:{x:140,y:150}});
+  await expect.poll(()=>page.evaluate(()=>Reflect.get(window,"__placement"))).toMatchObject({functions:[["4",1]]});
+  const panel=page.getByLabel("Properties panel");
+  await expect(panel.getByLabel("Pin 4 function")).toHaveValue("1");
+  await panel.getByLabel("Pin 4 function").selectOption("0");
+  await expect.poll(()=>page.evaluate(()=>Reflect.get(window,"__assignment"))).toEqual({
+    type:"pinFunction",owner:"test:sheet",id:1,number:"4",previous:1,choice:0,
+  });
+  await expect(panel.getByLabel("Pin 4 function")).toHaveValue("0");
+  await expect(page.locator(".schematic [data-library-unit] title").filter({hasText:"4 D3"})).toHaveCount(1);
+});

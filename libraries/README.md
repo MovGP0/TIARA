@@ -155,7 +155,7 @@ The original drawings and pin numbers are unchanged. Both styles use corrected h
 
 ### CERN LED stacks and display previews
 
-TIARA added 28 alternatives on 2026-12-23. The 114 CERN emitter and controller symbols with both styles now contain 225 units. Each of the 568 terminals keeps its wire through a TSM save and reload in both styles. The six addressable parts keep their existing power, data and clock connections. The three emitters inside each controller describe its light output. They do not model serial timing.
+TIARA added 28 alternatives and then six more on 2026-12-23. The 120 CERN emitter and controller symbols with both styles now contain 240 units. Each of the 600 terminals keeps its wire through a TSM save and reload in both styles. The six addressable parts keep their existing power, data and clock connections. The three emitters inside each controller describe its light output. They do not model serial timing.
 
 In a two-lead bicolour LED the two dies face opposite directions. The pin names refer to the upper die. In an independent pair each die has its own leads. For the [Lumex red and infrared pair](https://www.lumex.com/datasheet/files/SML-LX2530SRELC-TR.pdf), red runs from pad 4 to pad 1 and infrared from pad 2 to pad 3.
 
@@ -209,6 +209,18 @@ The eight multidigit alternatives use DIN EN 60617 examples 12-52-01 and 12-53-0
 | [BC56-13CGKWA](https://www.kingbright.com/attachments/file/psearch/000/00/20131112/BC56-13CGKWA%28Ver.5A%29.pdf) | D1 uses cathode 26, D2 uses both 8 and 21, and D3 uses 15. The decimal points use 4, 9 and 13. |
 | [CC56-11CGKWA](https://www.kingbrightusa.com/images/catalog/SPEC/CC56-11CGKWA.pdf) | The four units use cathodes 32, 31, 23 and 22 and decimal points 4, 9, 13 and 18. |
 | [LDD-C812RI](https://www.lumex.com/datasheet/files/LDD-C812RI.pdf#page=1) | This through-hole package uses cathodes 14 and 13 and decimal points 4 and 9. TIARA corrected the mounting description. |
+
+### LED arrays and thermal terminals
+
+The IEC drawings of six additional symbols cover 15 units with 32 pads. They follow DIN EN 60617 examples 05-03-02 for the emitting diode and 05-03-06 for the protection diodes. The original drawings remain selectable.
+
+| Package | Wiring and appearance |
+| --- | --- |
+| [Dialight 570-0100-220F and 330F, C-16625](https://media.digikey.com/pdf/Data%20Sheets/Dialight%20PDFs/570-0100-zzz%28F%29_RevN_10-27-11.pdf) | The bottom position is blank. The IEC drawing keeps pads 1 and 2 as separate passive contacts with no LED. Pads 3 and 5 are anodes for the middle and upper LEDs. Pads 4 and 6 are cathodes. The 220F uses green LEDs and the 330F uses yellow. |
+| [Avago ASMT-MYB9, page 2](https://www.farnell.com/datasheets/75573.pdf#page=2) | The metal slug on pad 3 shares the anode on pad 1. Its name is `A_HS`. The two protection diodes face each other across the parallel branch. Wire pads 1 and 3 to the same net in TIARA. Drawing the internal link alone does not join the external nets. |
+| [Lumileds LUXEON CZ cyan](https://otmm.lumileds.com/adaptivemedia/9c21449c25a32f401ecccf9de6d4fdd6bc8533af#page=5) | Pad 1 is the cathode and pad 3 the anode. Pad 2, `TH`, is an [electrically isolated thermal pad](https://otmm.lumileds.com/adaptivemedia/e852a4f24f50f6aa99d35926e72b80315e37c96c#page=5). It stays passive so the board can provide thermal copper. |
+
+Two entries have no matching manufacturer row in the pinned CERN catalogue. `LED x6 Red` is the original identifier. All six source units say Green. The IEC drawing uses D1 through D6 without assigning a colour. Even pads are anodes and odd pads are cathodes. `LED Green 1C 2A + Hidden Thermal Pad [alt]` exposes only cathode 1 and anode 2. Its companion entry has a separate THPAD terminal. Both drawings of the two-terminal entry keep its original pad count.
 
 ### Signal lamps and protected indicators
 

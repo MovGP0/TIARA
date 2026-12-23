@@ -2,6 +2,8 @@ use super::{Asset, Fixture, files, verify_wired_styles};
 use std::path::Path;
 use tiara_parts::drawing::{Drawing, Fill, Geometry};
 
+mod packages;
+
 #[test]
 fn emitter_styles_preserve_wiring_and_optical_direction() -> Result<(), String> {
     let fixture = Fixture::new()?;
@@ -89,7 +91,8 @@ fn cern_light_sources_preserve_wiring_and_optical_symbols() -> Result<(), String
         let units = symbol.pins.iter().map(|pin| pin.unit).max().unwrap_or(1);
         for unit in 1..=units {
             let drawing = verify_wired_styles(&item, unit, &saved)?;
-            let emitters = check_cern_polarity(&item.name, &drawing);
+            let emitters = packages::check(&item.name, unit, &drawing)
+                .unwrap_or_else(|| check_cern_polarity(&item.name, &drawing));
             check_rays(&item.name, &drawing, emitters);
             check_cern_pad_names(&item.name, &drawing);
             counts.1 += 1;
@@ -98,7 +101,7 @@ fn cern_light_sources_preserve_wiring_and_optical_symbols() -> Result<(), String
         }
     }
     assert_eq!(lamps, 6);
-    assert_eq!(counts, (114, 225, 568, 324));
+    assert_eq!(counts, (120, 240, 600, 337));
     Ok(())
 }
 

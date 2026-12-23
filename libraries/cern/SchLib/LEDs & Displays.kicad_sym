@@ -38732,6 +38732,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LED Green 1C 2A + Hidden Thermal Pad [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -38777,7 +38778,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Green 1C 2A + Thermal Pad"
+		(property "Description" "Green LED, pads 1 cathode and 2 anode. This alternate symbol has no separate thermal terminal"
 			(at 0 0 0)
 			(effects
 				(font
@@ -38787,6 +38788,44 @@
 			)
 		)
 		(symbol "LED Green 1C 2A + Hidden Thermal Pad [alt]_1_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LED Green 1C 2A + Hidden Thermal Pad [alt]_1_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -38871,40 +38910,103 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LED Green 1C 2A + Hidden Thermal Pad [alt]_1_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.458 2.182)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.578 3.302)
+					(xy 0.997 3.064)
+					(xy 1.34 2.721)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.102 1.538)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.222 2.658)
+					(xy 1.641 2.42)
+					(xy 1.984 2.077)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -85779,6 +85881,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -85825,7 +85928,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED x3  Top Green, Middle Green, Bottom Blank"
+		(property "Description" "Dialight 570-0100-220F, green top and middle LEDs, blank bottom position"
 			(at 0 0 0)
 			(effects
 				(font
@@ -85835,6 +85938,44 @@
 			)
 		)
 		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_1_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "PAD1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "PAD2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_1_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -85935,6 +86076,48 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_1_2"
+			(circle
+				(center -1.04 0)
+				(radius 0.23)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.04 0)
+				(radius 0.23)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "BOT"
+				(at -3.49 1.04 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "Blank"
+				(at 0 -1.62 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -85945,7 +86128,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -85963,7 +86146,7 @@
 						)
 					)
 				)
-				(number "2"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -85972,7 +86155,7 @@
 				)
 			)
 		)
-		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_2_0"
+		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_2_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -86073,6 +86256,123 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_2_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.458 2.182)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.578 3.302)
+					(xy 0.997 3.064)
+					(xy 1.34 2.721)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.102 1.538)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.222 2.658)
+					(xy 1.641 2.42)
+					(xy 1.984 2.077)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "MID"
+				(at -3.49 1.04 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "Green"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_3_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -86083,7 +86383,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86101,7 +86401,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86110,7 +86410,7 @@
 				)
 			)
 		)
-		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_3_0"
+		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_3_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -86211,39 +86511,118 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_G-3A4C_G-5A6C-TOP_3_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.458 2.182)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.578 3.302)
+					(xy 0.997 3.064)
+					(xy 1.34 2.721)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.102 1.538)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.222 2.658)
+					(xy 1.641 2.42)
+					(xy 1.984 2.077)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "TOP"
+				(at -3.49 1.04 0)
+				(effects
+					(font
+						(size 0.74 0.74)
 					)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "Green"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
 					)
 				)
 			)
@@ -86251,6 +86630,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -86297,7 +86677,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED x3  Top Yellow, Middle Yellow, Bottom Blank"
+		(property "Description" "Dialight 570-0100-330F, yellow top and middle LEDs, blank bottom position"
 			(at 0 0 0)
 			(effects
 				(font
@@ -86307,6 +86687,44 @@
 			)
 		)
 		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_1_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "PAD1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "PAD2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_1_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -86407,6 +86825,48 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_1_2"
+			(circle
+				(center -1.04 0)
+				(radius 0.23)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.04 0)
+				(radius 0.23)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "BOT"
+				(at -3.49 1.04 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "Blank"
+				(at 0 -1.62 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -86417,7 +86877,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86435,7 +86895,7 @@
 						)
 					)
 				)
-				(number "2"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86444,7 +86904,7 @@
 				)
 			)
 		)
-		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_2_0"
+		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_2_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -86545,6 +87005,123 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_2_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.458 2.182)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.578 3.302)
+					(xy 0.997 3.064)
+					(xy 1.34 2.721)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.102 1.538)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.222 2.658)
+					(xy 1.641 2.42)
+					(xy 1.984 2.077)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "MID"
+				(at -3.49 1.04 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "Yellow"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_3_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -86555,7 +87132,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86573,7 +87150,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86582,7 +87159,7 @@
 				)
 			)
 		)
-		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_3_0"
+		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_3_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -86683,39 +87260,118 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LED x3 BK-1A2C-BOT_Y-3A4C_Y-5A6C-TOP_3_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.458 2.182)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.578 3.302)
+					(xy 0.997 3.064)
+					(xy 1.34 2.721)
+					(xy 1.578 3.302)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.102 1.538)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.222 2.658)
+					(xy 1.641 2.42)
+					(xy 1.984 2.077)
+					(xy 2.222 2.658)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "TOP"
+				(at -3.49 1.04 0)
+				(effects
+					(font
+						(size 0.74 0.74)
 					)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "Yellow"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
 					)
 				)
 			)
@@ -102998,6 +103654,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LED x6 Red"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -103041,7 +103698,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Green LED Array x6"
+		(property "Description" "Six independent LEDs, even anodes and odd cathodes. Colour unverified (Red identifier, Green drawing)"
 			(at 0 0 0)
 			(effects
 				(font
@@ -103051,98 +103708,6 @@
 			)
 		)
 		(symbol "LED x6 Red_1_0"
-			(polyline
-				(pts
-					(xy -1.27 0) (xy 1.27 0)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.762 -1.524) (xy 0.762 0) (xy -0.762 1.524) (xy -0.762 -1.524)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 2.032 3.556)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 1.524) (xy 0.762 -1.524)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.032 3.556) (xy 1.27 3.302) (xy 1.778 2.794) (xy 2.032 3.556)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.032 2.032) (xy 3.302 3.302)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 3.302) (xy 2.54 3.048) (xy 3.048 2.54) (xy 3.302 3.302)
-				)
-				(stroke
-					(width -0.0001)
-					(type solid)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "Green"
-				(at 0 -2.54 0)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-				)
-			)
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -103180,7 +103745,7 @@
 				)
 			)
 		)
-		(symbol "LED x6 Red_2_0"
+		(symbol "LED x6 Red_1_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -103273,6 +103838,115 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x6 Red_1_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.082 2.422)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.038 3.542)
+					(xy 0.457 3.304)
+					(xy 0.8 2.961)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.562 1.778)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.682 2.898)
+					(xy 1.101 2.66)
+					(xy 1.444 2.317)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D1"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+		)
+		(symbol "LED x6 Red_2_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -103310,7 +103984,7 @@
 				)
 			)
 		)
-		(symbol "LED x6 Red_3_0"
+		(symbol "LED x6 Red_2_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -103403,6 +104077,115 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x6 Red_2_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.082 2.422)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.038 3.542)
+					(xy 0.457 3.304)
+					(xy 0.8 2.961)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.562 1.778)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.682 2.898)
+					(xy 1.101 2.66)
+					(xy 1.444 2.317)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D2"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+		)
+		(symbol "LED x6 Red_3_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -103440,7 +104223,7 @@
 				)
 			)
 		)
-		(symbol "LED x6 Red_4_0"
+		(symbol "LED x6 Red_3_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -103533,6 +104316,115 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x6 Red_3_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.082 2.422)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.038 3.542)
+					(xy 0.457 3.304)
+					(xy 0.8 2.961)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.562 1.778)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.682 2.898)
+					(xy 1.101 2.66)
+					(xy 1.444 2.317)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D3"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+		)
+		(symbol "LED x6 Red_4_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -103570,7 +104462,7 @@
 				)
 			)
 		)
-		(symbol "LED x6 Red_5_0"
+		(symbol "LED x6 Red_4_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -103663,6 +104555,115 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x6 Red_4_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.082 2.422)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.038 3.542)
+					(xy 0.457 3.304)
+					(xy 0.8 2.961)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.562 1.778)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.682 2.898)
+					(xy 1.101 2.66)
+					(xy 1.444 2.317)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D4"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+		)
+		(symbol "LED x6 Red_5_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -103700,7 +104701,7 @@
 				)
 			)
 		)
-		(symbol "LED x6 Red_6_0"
+		(symbol "LED x6 Red_5_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -103793,6 +104794,115 @@
 					)
 				)
 			)
+		)
+		(symbol "LED x6 Red_5_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.082 2.422)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.038 3.542)
+					(xy 0.457 3.304)
+					(xy 0.8 2.961)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.562 1.778)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.682 2.898)
+					(xy 1.101 2.66)
+					(xy 1.444 2.317)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D5"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+		)
+		(symbol "LED x6 Red_6_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)
@@ -103826,6 +104936,207 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "LED x6 Red_6_1"
+			(polyline
+				(pts
+					(xy -1.27 0) (xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.762 -1.524) (xy 0.762 0) (xy -0.762 1.524) (xy -0.762 -1.524)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 2.032 3.556)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.524) (xy 0.762 -1.524)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.032 3.556) (xy 1.27 3.302) (xy 1.778 2.794) (xy 2.032 3.556)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.032 2.032) (xy 3.302 3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 3.302) (xy 2.54 3.048) (xy 3.048 2.54) (xy 3.302 3.302)
+				)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "Green"
+				(at 0 -2.54 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+				)
+			)
+		)
+		(symbol "LED x6 Red_6_2"
+			(polyline
+				(pts
+					(xy -1.27 0)
+					(xy 1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.98 1.1316)
+					(xy -0.98 -1.1316)
+					(xy 0.98 0)
+					(xy -0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.98 -1.1316)
+					(xy 0.98 1.1316)
+				)
+				(stroke
+					(width 0.215)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.082 2.422)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.038 3.542)
+					(xy 0.457 3.304)
+					(xy 0.8 2.961)
+					(xy 1.038 3.542)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.562 1.778)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.126)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.682 2.898)
+					(xy 1.101 2.66)
+					(xy 1.444 2.317)
+					(xy 1.682 2.898)
+				)
+				(stroke
+					(width 0.07)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D6"
+				(at 0 -2.36 0)
+				(effects
+					(font
+						(size 0.95 0.95)
 					)
 				)
 			)
@@ -105804,6 +107115,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LED_AVAGO_ASMT-MYB9"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -105846,7 +107158,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "White LED with Exposed Pad"
+		(property "Description" "White LED with protection diodes. Exposed pad 3 is connected to anode 1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -105856,6 +107168,62 @@
 			)
 		)
 		(symbol "LED_AVAGO_ASMT-MYB9_1_0"
+			(pin passive line
+				(at -8.89 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -8.89 -2.54 0)
+				(length 3.81)
+				(name "A_HS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 8.89 0 180)
+				(length 3.81)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LED_AVAGO_ASMT-MYB9_1_1"
 			(rectangle
 				(start -5.08 3.81)
 				(end 5.08 -8.89)
@@ -106101,58 +107469,241 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -8.89 0 0)
-				(length 3.81)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LED_AVAGO_ASMT-MYB9_1_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 5.08 -7.62)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.08 0)
+					(xy 5.08 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1 1.1547)
+					(xy -1 -1.1547)
+					(xy 1 0)
+					(xy -1 1.1547)
+				)
+				(stroke
+					(width 0.2194)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1 -1.1547)
+					(xy 1 1.1547)
+				)
+				(stroke
+					(width 0.2194)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.2456 2.1156)
+					(xy 1.1304 3.4916)
+				)
+				(stroke
+					(width 0.1548)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.1304 3.4916)
+					(xy 0.4166 3.1992)
+					(xy 0.838 2.7778)
+					(xy 1.1304 3.4916)
+				)
+				(stroke
+					(width 0.086)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.5456 1.3244)
+					(xy 1.9216 2.7004)
+				)
+				(stroke
+					(width 0.1548)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.9216 2.7004)
+					(xy 1.2078 2.408)
+					(xy 1.6292 1.9866)
+					(xy 1.9216 2.7004)
+				)
+				(stroke
+					(width 0.086)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "White"
+				(at 0 -2.46 0)
+				(effects
+					(font
+						(size 0.96 0.96)
 					)
 				)
 			)
-			(pin passive line
-				(at -8.89 -2.54 0)
-				(length 3.81)
-				(name "HS"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -5.08 -2.54)
+					(xy -3.81 -2.54)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 8.89 0 180)
-				(length 3.81)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -3.81 0)
+					(xy -3.81 -5.08)
+					(xy 3.81 -5.08)
+					(xy 3.81 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -3.81 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center -3.81 -2.54)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 3.81 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.44 -4.0408)
+					(xy -2.44 -6.1192)
+					(xy -0.64 -5.08)
+					(xy -2.44 -4.0408)
+				)
+				(stroke
+					(width 0.1974)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.64 -6.1192)
+					(xy -0.64 -4.0408)
+					(xy -0.21 -4.0408)
+				)
+				(stroke
+					(width 0.1974)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.44 -4.0408)
+					(xy 2.44 -6.1192)
+					(xy 0.64 -5.08)
+					(xy 2.44 -4.0408)
+				)
+				(stroke
+					(width 0.1974)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.64 -6.1192)
+					(xy 0.64 -4.0408)
+					(xy 0.21 -4.0408)
+				)
+				(stroke
+					(width 0.1974)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -131737,6 +133288,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LED_LUMILEDS_L1CU"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 			(hide yes)
@@ -131779,7 +133331,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Led Cyan 1C 2NC 3A"
+		(property "Description" "LUXEON CZ cyan LED, cathode 1, isolated thermal pad 2, anode 3"
 			(at 0 0 0)
 			(effects
 				(font
@@ -131789,6 +133341,62 @@
 			)
 		)
 		(symbol "LED_LUMILEDS_L1CU_1_0"
+			(pin passive line
+				(at -2.54 0 0)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 0 180)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "TH"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LED_LUMILEDS_L1CU_1_1"
 			(rectangle
 				(start 0 4.445)
 				(end 10.16 -6.985)
@@ -131893,58 +133501,143 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -2.54 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LED_LUMILEDS_L1CU_1_2"
+			(rectangle
+				(start 0 4.445)
+				(end 10.16 -5.08)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.8 1.1547)
+					(xy 3.8 -1.1547)
+					(xy 5.8 0)
+					(xy 3.8 1.1547)
+				)
+				(stroke
+					(width 0.2194)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.8 -1.1547)
+					(xy 5.8 1.1547)
+				)
+				(stroke
+					(width 0.2194)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.5544 2.1156)
+					(xy 5.9304 3.4916)
+				)
+				(stroke
+					(width 0.1548)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.9304 3.4916)
+					(xy 5.2166 3.1992)
+					(xy 5.638 2.7778)
+					(xy 5.9304 3.4916)
+				)
+				(stroke
+					(width 0.086)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.3456 1.3244)
+					(xy 6.7216 2.7004)
+				)
+				(stroke
+					(width 0.1548)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.7216 2.7004)
+					(xy 6.0078 2.408)
+					(xy 6.4292 1.9866)
+					(xy 6.7216 2.7004)
+				)
+				(stroke
+					(width 0.086)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "Cyan"
+				(at 3.31 -2.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 0 180)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "TH"
+				(at 8.04 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.34 -2.54)
+					(xy 10.16 -2.54)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

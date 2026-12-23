@@ -69,6 +69,7 @@ pub struct Session {
 #[derive(Debug)]
 enum Stage {
     Block,
+    SymbolEdit(tiara_circuit::schematic_document::Id),
     Wizard(Loaded),
     Placement {
         body: Document,
@@ -81,7 +82,7 @@ impl Session {
     fn source(&self) -> Result<&Loaded, String> {
         match &self.stage {
             Stage::Wizard(source) => Ok(source),
-            Stage::Block | Stage::Placement { .. } => Err(STALE.into()),
+            Stage::Block | Stage::SymbolEdit(_) | Stage::Placement { .. } => Err(STALE.into()),
         }
     }
 }

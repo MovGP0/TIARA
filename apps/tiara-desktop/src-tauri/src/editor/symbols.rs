@@ -155,6 +155,8 @@ pub struct PartSymbol {
     pub class: Option<u16>,
     pub name: String,
     pub available: bool,
+    #[serde(rename = "symbolEditor", skip_serializing_if = "Option::is_none")]
+    pub symbol_editor: Option<&'static str>,
     pub bounds: Bounds,
     pub primitives: Vec<Primitive>,
     pub notices: Vec<String>,
@@ -196,6 +198,15 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
             let matching = drawing.filter(|drawing| drawing.pins == part.pins);
             let mut result = project_part(part.id.number(), None, matching, &part.pins);
             result.name.clone_from(name);
+            if let Some(interface) = interface
+                && matching.is_some() && interface.device.is_none() && part.kind == "Macro"
+            {
+                result.symbol_editor = Some(if matches!(interface.source, tiara_circuit::macro_interface::Source::Block { .. }) {
+                    "block"
+                } else {
+                    "macro"
+                });
+            }
             if matches!(symbol, tiara_circuit::device_catalogue::Symbol::Automatic(_)) {
                 result
                     .notices
@@ -275,6 +286,7 @@ fn project_part(
             .unwrap_or("Unknown native symbol")
             .to_owned(),
         available: false,
+        symbol_editor: None,
         bounds: Bounds {
             left: -3.5,
             top: -3.5,

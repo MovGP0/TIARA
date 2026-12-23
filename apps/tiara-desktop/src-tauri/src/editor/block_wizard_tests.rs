@@ -91,3 +91,67 @@ fn invalid_cancelled_and_stale_blocks_do_not_publish() -> Result<(), String> {
     assert!(editor.begin_block(&owner).is_err());
     Ok(())
 }
+
+#[test]
+fn edit_keeps_instance_and_stages_only_until_apply() -> Result<(), Box<dyn std::error::Error>> {
+    let mut editor = Editor::default();
+    let draft = editor.begin_block(&editor.interactive_owner())?;
+    editor.block_preview(&draft.token, &spec(), true)?;
+    let placed = editor.place_wizard(&draft.token, Point::new(1, 2))?;
+    let owner = editor.interactive_owner();
+    let id = placed.selected[0];
+    assert_eq!(placed.symbols[0].symbol_editor, Some("block"));
+    assert!(editor.begin_symbol_edit("stale", id).is_err());
+    assert!(editor.begin_symbol_edit(&owner, id + 1).is_err());
+    let mut edit = editor.begin_symbol_edit(&owner, id)?;
+    assert_eq!(edit.spec.left, "A\nB");
+    assert_eq!(edit.spec.right, "Q\n~Q~");
+    edit.spec.name = "Latch".into();
+    edit.spec.bottom = "GND, EN".into();
+    let preview = editor.block_preview(&edit.token, &edit.spec, false)?;
+    assert_eq!(preview.part.pins.len(), 7);
+    assert_eq!(editor.snapshot().parts, placed.parts);
+    assert!(editor.block_preview(&edit.token, &edit.spec, true).is_err());
+    assert!(editor.place_wizard(&edit.token, Point::new(3, 5)).is_err());
+    let changed = editor.commit_symbol_edit(&edit.token, &edit.spec)?;
+    assert!(editor.commit_symbol_edit(&edit.token, &edit.spec).is_err());
+    assert_eq!(changed.selected, [id]);
+    assert_eq!(changed.parts[0].at, placed.parts[0].at);
+    assert_eq!(changed.parts[0].label, "U1");
+    assert_eq!(changed.parts[0].value, "Latch");
+    assert_eq!(changed.symbols[0].primitives, preview.symbol.primitives);
+    assert!(!changed.notices.iter().any(|n| n.contains("placeholder")));
+    editor.sheet.undo();
+    assert_eq!(editor.sheet.document().parts(), placed.parts);
+    editor.sheet.redo();
+    let path = std::env::temp_dir().join(format!("tiara-edited-{}.tsm", std::process::id()));
+    editor.save(&path)?;
+    let reopened = Editor::default().open(&path)?;
+    assert_eq!(reopened.symbols, changed.symbols);
+    std::fs::remove_file(path)?;
+    Ok(())
+}
+
+#[test]
+fn cancelled_stale_and_locked_symbols_are_unchanged() -> Result<(), String> {
+    let mut editor = Editor::default();
+    let draft = editor.begin_block(&editor.interactive_owner())?;
+    editor.block_preview(&draft.token, &spec(), true)?;
+    let placed = editor.place_wizard(&draft.token, Point::new(1, 2))?;
+    let owner = editor.interactive_owner();
+    let id = placed.selected[0];
+    let mut edit = editor.begin_symbol_edit(&owner, id)?;
+    edit.spec.top = "A".into();
+    assert!(editor.commit_symbol_edit(&edit.token, &edit.spec).is_err());
+    editor.discard_wizard(&edit.token);
+    assert!(editor.commit_symbol_edit(&edit.token, &spec()).is_err());
+    let edit = editor.begin_symbol_edit(&owner, id)?;
+    editor.sheet.clear_selection();
+    assert!(editor.commit_symbol_edit(&edit.token, &spec()).is_err());
+    editor.sheet.select(placed.parts[0].id, false);
+    assert_eq!(editor.sheet.document().parts(), placed.parts);
+    editor.sheet.set_selection_locked(true);
+    assert!(editor.begin_symbol_edit(&owner, id).is_err());
+    assert!(editor.commit_symbol_edit(&edit.token, &spec()).is_err());
+    Ok(())
+}

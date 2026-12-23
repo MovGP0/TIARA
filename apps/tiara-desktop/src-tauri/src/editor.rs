@@ -486,12 +486,8 @@ impl Editor {
         )
     }
 
-    #[must_use]
-    pub fn snapshot(&self) -> Snapshot {
+    fn append_notices(&self, notices: &mut Vec<String>) {
         let document = self.sheet.document();
-        let selected = selected_ids(document);
-        let formatted = formatted_text::project(document);
-        let mut notices = formatted.notices;
         let opaque_text_records = document.opaque_native_text_records();
         if opaque_text_records > 0 {
             notices.push(format!(
@@ -530,12 +526,25 @@ impl Editor {
                     && part.registry.is_none()
                     && document.native_component_class(part.id).is_none()
                     && !draft_layout_supported(part)
+                    && !self
+                        .projected_symbols
+                        .iter()
+                        .any(|s| s.id == part.id.number() && s.available)
             })
         {
             notices.push("A saved component pin layout differs from the draft symbol. Its saved pins and a marked placeholder are shown.".into());
         }
         notices.sort();
         notices.dedup();
+    }
+
+    #[must_use]
+    pub fn snapshot(&self) -> Snapshot {
+        let document = self.sheet.document();
+        let selected = selected_ids(document);
+        let formatted = formatted_text::project(document);
+        let mut notices = formatted.notices;
+        self.append_notices(&mut notices);
         Snapshot {
             document_id: format!("document-{}", self.document_generation),
             interactive_owner: self.interactive_owner(),

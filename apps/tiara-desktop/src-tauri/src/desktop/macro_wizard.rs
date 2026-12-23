@@ -1,11 +1,29 @@
 //! Native file handles are selected by the user. The webview holds a session token.
 use super::{EditorState, with_editor, with_snapshot, with_workspace};
-use crate::editor::macro_wizard::block::{BlockDraft, BlockSpec};
+use crate::editor::macro_wizard::block::{BlockDraft, BlockSpec, SymbolDraft};
 use crate::editor::{
     ModelPreview, Snapshot,
     macro_wizard::{Draft, Loaded, Placement, SavedMacro, Shape, Spec},
 };
 use tiara_core::{macro_file, schematic_document::Point};
+
+#[tauri::command]
+pub fn begin_symbol_edit(
+    state: EditorState<'_>,
+    owner: String,
+    id: u32,
+) -> Result<SymbolDraft, String> {
+    with_editor(&state, |editor| editor.begin_symbol_edit(&owner, id))
+}
+
+#[tauri::command]
+pub fn commit_symbol_edit(
+    state: EditorState<'_>,
+    token: String,
+    spec: BlockSpec,
+) -> Result<Snapshot, String> {
+    with_snapshot(&state, |editor| editor.commit_symbol_edit(&token, &spec))
+}
 
 #[tauri::command]
 pub fn begin_block_wizard(state: EditorState<'_>, owner: String) -> Result<BlockDraft, String> {

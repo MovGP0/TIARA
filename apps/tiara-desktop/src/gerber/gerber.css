@@ -28,3 +28,24 @@
 .gerber-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: #9298a9; font-size: 12px; }
 .gerber-viewer footer output { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gerber-viewer footer output[aria-label="Cursor position"] { min-width: 220px; color: var(--text); }
+/* Single-layer export: picker in the footer, confirmation and outcome as thin rows above it. */
+.gerber-export { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; }
+.gerber-export select { flex: 0 1 220px; min-width: 90px; max-width: 220px; height: 30px; padding: 0 6px; color: var(--text); background: var(--sheet); border: 1px solid var(--line); border-radius: 5px; font: inherit; font-size: 12px; text-overflow: ellipsis; }
+.gerber-export select:disabled { opacity: 0.6; }
+.gerber-export select:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.gerber-export button { flex: none; white-space: nowrap; }
+.gerber-export-confirm { flex: none; max-height: 45%; overflow: auto; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--raised); }
+.gerber-export-confirm:focus { outline: none; }
+.gerber-export-confirm h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+.gerber-export-layer { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 12px; }
+.gerber-export-layer .gerber-swatch { margin-top: 2px; }
+.gerber-export-layer span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.gerber-export-confirm ul { margin: 8px 0 10px; padding-left: 18px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.gerber-export-confirm strong { color: var(--text); font-weight: 600; }
+.gerber-export-confirm[data-drill] li:last-child strong { color: var(--warning); }
+.gerber-export-buttons { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.gerber-export-buttons [role="status"] { margin-right: auto; color: var(--muted); font-size: 11px; }
+.gerber-export-buttons button { padding: 6px 14px; border: 1px solid var(--line); font-size: 12px; }
+.gerber-export-message { flex: none; margin: 0; padding: 6px 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.gerber-export-message[data-kind="saved"] { color: var(--text); }
+.gerber-export-message[data-kind="error"] { color: var(--warning); }

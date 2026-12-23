@@ -6,7 +6,10 @@ import { emptySnapshot } from "../src/types";
 import type { GerberLayer } from "../src/gerber/types";
 
 type Reply = "layers" | "cancel" | "error";
+/** How the mocked native `export_gerber_layer` answers: a saved basename, a dialog cancel, a failure, or held open until the test finishes it. */
+type ExportReply = "saved" | "cancel" | "error" | "hold";
 type Point = { x: number; y: number };
+type Invocation = { command: string; args?: Record<string, unknown> };
 
 // Copper: a 40 × 20 mm dark plane with a clear 6 mm hole flashed at its centre.
 // Outline: four 0.2 mm strokes around (-5, -5)…(45, 25); bounds include the half stroke width.
@@ -34,20 +37,32 @@ async function start(page: Page, reply: Reply, selection = layers)
   await mockTauri(page, ({ empty, analysis, layers, reply }) =>
   {
     const calls: string[] = [];
-    Object.assign(window, { isTauri: true, __gerberCalls: calls, __gerberReply: reply, __TAURI_INTERNALS__: { invoke: async (command: string) =>
-    {
-      calls.push(command);
-      if (command === "analysis_status") { return analysis; }
-      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
-      if (command === "open_gerber_layers")
+    const invocations: { command: string; args?: Record<string, unknown> }[] = [];
+    let sessions = 0;
+    const state = window as unknown as { __gerberReply: string; __exportReply: string; __finishExport?: (saved: string | null) => void };
+    Object.assign(window, { isTauri: true, __gerberCalls: calls, __gerberInvocations: invocations, __gerberReply: reply, __exportReply: "saved",
+      __TAURI_INTERNALS__: { invoke: async (command: string, args?: Record<string, unknown>) =>
       {
-        const mode = (window as unknown as { __gerberReply: Reply }).__gerberReply;
-        if (mode === "cancel") { return null; }
-        if (mode === "error") { throw new Error("Unsupported aperture macro in board-B_Cu.gbr"); }
-        return structuredClone(layers);
-      }
-      return structuredClone(empty);
-    } } });
+        calls.push(command);
+        if (command.includes("gerber")) { invocations.push({ command, args: args && JSON.parse(JSON.stringify(args)) }); }
+        if (command === "analysis_status") { return analysis; }
+        if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+        if (command === "open_gerber_layers")
+        {
+          if (state.__gerberReply === "cancel") { return null; }
+          if (state.__gerberReply === "error") { throw new Error("Unsupported aperture macro in board-B_Cu.gbr"); }
+          return { session: "gerber-session-" + ++sessions, layers: structuredClone(layers) };
+        }
+        if (command === "close_gerber_layers") { return null; }
+        if (command === "export_gerber_layer")
+        {
+          if (state.__exportReply === "cancel") { return null; }
+          if (state.__exportReply === "error") { throw new Error("Access is denied: D:\\boards\\locked.gbr"); }
+          if (state.__exportReply === "hold") { return new Promise((resolve) => { state.__finishExport = resolve; }); }
+          return "board-copy.gbr";
+        }
+        return structuredClone(empty);
+      } } });
   }, { empty: emptySnapshot, analysis: emptyAnalysis, layers: selection, reply });
   await page.goto("/");
 }
@@ -55,6 +70,10 @@ async function start(page: Page, reply: Reply, selection = layers)
 // Interactive-mode status polling is independent of the viewer, so it is left out of the command log.
 const calls = async (page: Page) => (await page.evaluate(() => (window as unknown as { __gerberCalls: string[] }).__gerberCalls.slice()))
   .filter((command) => !command.startsWith("interactive_"));
+/** Gerber commands with the arguments the renderer sent. */
+const gerberInvocations = (page: Page) => page.evaluate(() => (window as unknown as { __gerberInvocations: Invocation[] }).__gerberInvocations.slice());
+const exportCalls = async (page: Page) => (await gerberInvocations(page)).filter((call) => call.command === "export_gerber_layer");
+const setExportReply = (page: Page, reply: ExportReply) => page.evaluate((value) => Object.assign(window, { __exportReply: value }), reply);
 
 function locate(page: Page)
 {
@@ -69,6 +88,12 @@ function locate(page: Page)
     zoom: viewer.locator('output[aria-label="Zoom"]'),
     cursor: viewer.locator('output[aria-label="Cursor position"]'),
     extent: viewer.locator('output[aria-label="Artwork extent"]'),
+    exportLayer: viewer.getByRole("combobox", { name: "Layer to export" }),
+    exportGerber: viewer.getByRole("button", { name: "Export Gerber…", exact: true }),
+    confirmation: viewer.getByRole("region", { name: "Export one layer as Gerber" }),
+    confirmExport: viewer.getByRole("button", { name: /^Export(…|ing…)$/ }),
+    close: viewer.getByRole("button", { name: "Close", exact: true }),
+    closeHeader: viewer.getByRole("button", { name: "Close Gerber Viewer" }),
   };
 }
 
@@ -214,7 +239,7 @@ test("Gerber view zooms about the pointer, pans, fits and reports the cursor in 
   await expect.poll(async () => (await mapping(ui.artwork)).offsetX).toBeCloseTo(keyed.offsetX - 48, 6);
 });
 
-test("Gerber viewer closes with Escape, the header button and Close without touching the circuit", async ({ page }) =>
+test("Gerber viewer closes with Escape, the header button and Close, releasing each native session without touching the circuit", async ({ page }) =>
 {
   await start(page, "layers");
   const ui = locate(page);
@@ -228,14 +253,19 @@ test("Gerber viewer closes with Escape, the header button and Close without touc
   await expect(ui.viewer).toHaveCount(0);
 
   await ui.open.click();
-  await ui.viewer.getByRole("button", { name: "Close Gerber Viewer" }).click();
+  await ui.closeHeader.click();
   await expect(ui.viewer).toHaveCount(0);
 
   await ui.open.click();
-  await ui.viewer.getByRole("button", { name: "Close", exact: true }).click();
+  await ui.close.click();
   await expect(ui.viewer).toHaveCount(0);
 
-  expect((await calls(page)).slice(opened)).toEqual(["open_gerber_layers", "open_gerber_layers"]);
+  const expected = ["close_gerber_layers", "open_gerber_layers", "close_gerber_layers", "open_gerber_layers", "close_gerber_layers"];
+  await expect.poll(async () => (await calls(page)).slice(opened)).toEqual(expected);
+  // Each close names the session its own open returned.
+  expect((await gerberInvocations(page)).filter((call) => call.command === "close_gerber_layers")).toEqual([1, 2, 3].map((session) =>
+    ({ command: "close_gerber_layers", args: { session: "gerber-session-" + session } })));
+  expect(await exportCalls(page)).toEqual([]);
   await expect(tab).toHaveText(tabName ?? "");
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
@@ -255,6 +285,8 @@ test("cancelling Open Gerber shows nothing and a native error is reported withou
   await expect(page.getByRole("alert")).toContainText("Unsupported aperture macro in board-B_Cu.gbr");
   await expect(ui.viewer).toHaveCount(0);
   await expect(ui.open).toBeEnabled();
+  // Neither a cancelled nor a failed open has a session to release.
+  expect(await calls(page)).not.toContain("close_gerber_layers");
 });
 
 test("job layers show polarity and registered drill hits and slots, with solo and restore", async ({ page }) =>
@@ -285,4 +317,174 @@ test("job layers show polarity and registered drill hits and slots, with solo an
   await expect(mask).toBeChecked();
   await expect.poll(() => alpha(ui.artwork, { x: 10, y: 10 })).toBeGreaterThan(0);
   expect(await mapping(ui.artwork)).toEqual(original);
+});
+
+test("Export Gerber… sends only the session and the chosen layer index, after an explicit confirmation", async ({ page }) =>
+{
+  await start(page, "layers");
+  const ui = locate(page);
+  await ui.open.click();
+
+  // The picker sits in the footer, apart from the visibility list, and starts with no layer chosen.
+  await expect(ui.viewer.locator(".gerber-layers").getByRole("combobox")).toHaveCount(0);
+  await expect(ui.viewer.locator("footer").getByRole("combobox", { name: "Layer to export" })).toBeVisible();
+  await expect(ui.exportLayer).toHaveValue("");
+  await expect(ui.exportLayer.locator("option:not([disabled])")).toHaveText(layers.map((layer) => layer.name));
+  await expect(ui.exportGerber).toBeDisabled();
+
+  await ui.exportLayer.selectOption({ label: "board-Edge_Cuts.gm1" });
+  await expect(ui.exportGerber).toBeEnabled();
+  // Choosing a layer to export leaves visibility alone.
+  for (const layer of layers) { await expect(ui.layer(layer.name)).toBeChecked(); }
+  await expect(ui.artwork).toHaveAccessibleName("Gerber artwork, 3 of 3 layers visible");
+
+  await ui.exportGerber.click();
+  await expect(ui.confirmation).toBeVisible();
+  await expect(ui.confirmation).toBeFocused();
+  await expect(ui.confirmation).toContainText("board-Edge_Cuts.gm1");
+  await expect(ui.confirmation).toHaveAccessibleDescription(
+    /Geometry only\..*millimetres.*Arcs are approximated.*omits metadata.*film polarity.*Dark and clear objects retain their plotted order/);
+  await expect(ui.exportGerber).toBeDisabled();
+  await expect(ui.exportLayer).toBeDisabled();
+  expect(await exportCalls(page)).toEqual([]);
+
+  // Cancel in the confirmation writes nothing and returns to the picker.
+  await ui.confirmation.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(ui.confirmation).toHaveCount(0);
+  await expect(ui.exportGerber).toBeFocused();
+  await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveCount(0);
+
+  // Escape dismisses only the confirmation, not the viewer.
+  await ui.exportGerber.click();
+  await expect(ui.confirmation).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(ui.confirmation).toHaveCount(0);
+  await expect(ui.viewer).toBeVisible();
+  await expect(ui.exportGerber).toBeFocused();
+  expect(await exportCalls(page)).toEqual([]);
+
+  await ui.exportGerber.click();
+  await ui.confirmExport.click();
+  await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveText("Exported board-Edge_Cuts.gm1 as board-copy.gbr.");
+  await expect(ui.confirmation).toHaveCount(0);
+  await expect(ui.exportGerber).toBeFocused();
+  // Zero-based index of the chosen layer and the session from open: no path and no geometry.
+  expect(await exportCalls(page)).toEqual([{ command: "export_gerber_layer", args: { session: "gerber-session-1", index: 1 } }]);
+  await expect(ui.viewer.getByRole("alert")).toHaveCount(0);
+  await expect(ui.viewer).toBeVisible();
+  expect(await calls(page)).not.toContain("close_gerber_layers");
+});
+
+test("a cancelled native save and a failed export are reported inline and the viewer stays usable", async ({ page }) =>
+{
+  await start(page, "layers");
+  const ui = locate(page);
+  await ui.open.click();
+
+  await setExportReply(page, "cancel");
+  await ui.exportLayer.selectOption({ label: "board-F_Cu.gbr" });
+  await ui.exportGerber.click();
+  await ui.confirmExport.click();
+  await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveText("Export cancelled. No file was written for board-F_Cu.gbr.");
+  await expect(ui.viewer.getByRole("alert")).toHaveCount(0);
+  await expect(ui.exportGerber).toBeEnabled();
+
+  await setExportReply(page, "error");
+  await ui.exportGerber.click();
+  // A new attempt clears the previous outcome.
+  await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveCount(0);
+  await ui.confirmExport.click();
+  const alert = ui.viewer.getByRole("alert");
+  await expect(alert).toContainText("Could not export board-F_Cu.gbr:");
+  await expect(alert).toContainText("Access is denied: D:\\boards\\locked.gbr");
+  await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveCount(0);
+  await expect(ui.viewer).toBeVisible();
+  await expect(ui.exportGerber).toBeFocused();
+  // The workbench shows no error of its own for an export the viewer reported.
+  await expect(page.getByRole("alert")).toHaveCount(1);
+
+  // Choosing another layer clears the error; the next export succeeds.
+  await ui.exportLayer.selectOption({ label: "board-F_Mask.gts" });
+  await expect(alert).toHaveCount(0);
+  await setExportReply(page, "saved");
+  await ui.exportGerber.click();
+  await ui.confirmExport.click();
+  await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveText("Exported board-F_Mask.gts as board-copy.gbr.");
+  expect((await exportCalls(page)).map((call) => call.args)).toEqual([0, 0, 2].map((index) => ({ session: "gerber-session-1", index })));
+});
+
+test("while the native save dialog is open the viewer cannot close and the export cannot be submitted twice", async ({ page }) =>
+{
+  await start(page, "layers");
+  const ui = locate(page);
+  await ui.open.click();
+  await setExportReply(page, "hold");
+  await ui.exportLayer.selectOption({ label: "board-F_Cu.gbr" });
+  await ui.exportGerber.click();
+  await ui.confirmExport.click();
+
+  await expect(ui.confirmExport).toHaveText("Exporting…");
+  await expect(ui.confirmExport).toBeDisabled();
+  await expect(ui.confirmation.getByRole("button", { name: "Cancel", exact: true })).toBeDisabled();
+  await expect(ui.confirmation.getByRole("status")).toHaveText("Waiting for the save dialog…");
+  await expect(ui.viewer).toHaveAttribute("aria-busy", "true");
+  for (const control of [ui.close, ui.closeHeader, ui.exportLayer, ui.exportGerber]) { await expect(control).toBeDisabled(); }
+
+  // Escape, Enter and a synthetic click change nothing while the save is pending.
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Enter");
+  await ui.confirmExport.dispatchEvent("click");
+  await expect(ui.viewer).toBeVisible();
+  await expect(ui.confirmation).toBeVisible();
+  expect(await exportCalls(page)).toHaveLength(1);
+  expect(await calls(page)).not.toContain("close_gerber_layers");
+
+  await page.evaluate(() => (window as unknown as { __finishExport: (saved: string | null) => void }).__finishExport("board-F_Cu-film.gbr"));
+  await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveText("Exported board-F_Cu.gbr as board-F_Cu-film.gbr.");
+  await expect(ui.viewer).not.toHaveAttribute("aria-busy", /.*/);
+  await expect(ui.close).toBeEnabled();
+  await expect(ui.exportGerber).toBeFocused();
+  expect(await exportCalls(page)).toHaveLength(1);
+
+  await page.keyboard.press("Escape");
+  await expect(ui.viewer).toHaveCount(0);
+  await expect.poll(async () => (await calls(page)).filter((command) => command === "close_gerber_layers")).toHaveLength(1);
+});
+
+test("long layer names keep the export picker and confirmation inside the viewer, and drill layers are marked", async ({ page }) =>
+{
+  const long = "panel-" + "very-long-fabrication-output-layer-name-".repeat(8) + "F_Cu.gbr";
+  await start(page, "layers", [
+    { ...layers[0], name: long },
+    { name: "vias.drl", kind: "drill", geometry: {
+      bounds: { min: { x: 19, y: 9 }, max: { x: 21, y: 11 } },
+      primitives: [{ kind: "flash", polarity: "dark", position: { x: 20, y: 10 }, aperture: { kind: "circle", diameter: 2 } }],
+    } },
+  ]);
+  const ui = locate(page);
+  await ui.open.click();
+  await expect(ui.exportLayer.locator("option:not([disabled])")).toHaveText([long, "vias.drl (drill)"]);
+
+  await ui.exportLayer.selectOption({ label: long });
+  await expect(ui.exportLayer).toHaveAttribute("title", long);
+  expect((await ui.exportLayer.boundingBox())!.width).toBeLessThanOrEqual(221);
+  const footer = ui.viewer.locator("footer");
+  expect(await footer.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  for (const control of [ui.exportGerber, ui.close]) { await expect(control).toBeInViewport({ ratio: 1 }); }
+
+  await ui.exportGerber.click();
+  await expect(ui.confirmation).toContainText(long);
+  expect(await ui.confirmation.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  for (const control of [ui.confirmExport, ui.confirmation.getByRole("button", { name: "Cancel", exact: true }), ui.close]) { await expect(control).toBeInViewport({ ratio: 1 }); }
+  await expect(ui.confirmation).not.toHaveAttribute("data-drill", /.*/);
+  await ui.confirmation.getByRole("button", { name: "Cancel", exact: true }).click();
+
+  await ui.exportLayer.selectOption({ label: "vias.drl (drill)" });
+  await ui.exportGerber.click();
+  await expect(ui.confirmation).toHaveAttribute("data-drill", "true");
+  await expect(ui.confirmation).toContainText("Drill marks become artwork. A drilling machine needs the original drill file.");
+  await ui.confirmExport.click();
+  await expect(ui.viewer.getByRole("status", { name: "Export result" })).toHaveText("Exported vias.drl as board-copy.gbr.");
+  expect((await exportCalls(page)).map((call) => call.args)).toEqual([{ session: "gerber-session-1", index: 1 }]);
 });

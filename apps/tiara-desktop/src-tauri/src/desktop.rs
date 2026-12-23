@@ -2837,6 +2837,7 @@ pub fn run() -> tauri::Result<()> {
         >::default()))
         .manage(Mutex::new(crate::SteadyStateState::default()))
         .manage(Mutex::new(crate::InteractiveOptionsState::default()))
+        .manage(gerber::Store::default())
         .manage(ExitPending::default())
         .manage(Mutex::new(ComponentLibrary::from_environment()))
         .invoke_handler(COMMAND_HANDLER)
@@ -2956,6 +2957,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     preview_component_signal,
     preview_draft_source,
     gerber::open_gerber_layers,
+    gerber::close_gerber_layers,
+    gerber::export_gerber_layer,
     open_psg_file,
     save_psg_file,
     open_pwl_signal,

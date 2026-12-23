@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
+import { exportGerberLayer } from "../bridge";
 import { trapFocus, useModal } from "../shared/modal";
 import { LAYER_OPACITY, ZOOM_STEP, artworkExtent, compileLayer, fitView, formatMillimetres, layerColor, paintLayer, toArtwork, zoomView } from "./render";
 import type { GerberView } from "./render";
@@ -37,11 +38,38 @@ function layerDetails(layer: GerberLayer)
 
 interface StageSize { width: number; height: number; pixelRatio: number }
 
-/** Read-only viewer for parsed Gerber layers. Layers are stacked in list order, the first one at the bottom. */
-export function GerberViewer({ layers, onClose }: { layers: GerberLayer[]; onClose: () => void })
+/** Outcome of the last single-layer export, shown inline above the footer. */
+type ExportFeedback = { kind: "saved" | "cancelled" | "error"; text: string };
+
+function exportOptionLabel(layer: GerberLayer)
+{
+  return layer.kind === "drill" ? layer.name + " (drill)" : layer.name;
+}
+
+function reasonText(reason: unknown)
+{
+  return reason instanceof Error ? reason.message : String(reason);
+}
+
+/**
+ * Read-only viewer for parsed Gerber layers. Layers are stacked in list order, the first one at the bottom.
+ * One layer at a time can be exported: the renderer sends only the native session and the layer index;
+ * the native side owns the geometry, the save dialog and the write.
+ */
+export function GerberViewer({ layers, session, onClose }: { layers: GerberLayer[]; session: string; onClose: () => void })
 {
   const ref = useModal("[data-gerber-stage]");
   const title = useId();
+  const [exportChoice, setExportChoice] = useState("");
+  const [confirming, setConfirming] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [feedback, setFeedback] = useState<ExportFeedback | null>(null);
+  // The ref closes the gap between a click and the re-render that disables the controls.
+  const exportBusy = useRef(false);
+  const restoreExportFocus = useRef(false);
+  const exportButton = useRef<HTMLButtonElement>(null);
+  const confirmPanel = useRef<HTMLElement>(null);
+  const chosen = exportChoice === "" ? null : Number(exportChoice);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const details = useMemo(() => layers.map(layerDetails), [layers]);
@@ -169,12 +197,68 @@ export function GerberViewer({ layers, onClose }: { layers: GerberLayer[]; onClo
     if (action && !event.ctrlKey && !event.metaKey && !event.altKey) { event.preventDefault(); action(); }
   }
 
+  useEffect(() =>
+  {
+    if (confirming !== null) { confirmPanel.current?.focus(); }
+  }, [confirming]);
+  useEffect(() =>
+  {
+    if (restoreExportFocus.current && !exporting && confirming === null)
+    {
+      restoreExportFocus.current = false;
+      exportButton.current?.focus();
+    }
+  });
+
+  function cancelConfirmation()
+  {
+    if (exportBusy.current) { return; }
+    setConfirming(null);
+    restoreExportFocus.current = true;
+  }
+  /** Escape and the close buttons: refused while the native save dialog is open; Escape first dismisses the confirmation. */
+  function requestClose(fromEscape: boolean)
+  {
+    if (exportBusy.current) { return; }
+    if (fromEscape && confirming !== null) { cancelConfirmation(); return; }
+    onClose();
+  }
+  async function exportConfirmed()
+  {
+    if (exportBusy.current || confirming === null) { return; }
+    const index = confirming; const name = layers[index].name;
+    exportBusy.current = true;
+    setExporting(true); setFeedback(null);
+    confirmPanel.current?.focus();
+    try
+    {
+      const saved = await exportGerberLayer(session, index);
+      setFeedback(saved === null
+        ? { kind: "cancelled", text: `Export cancelled. No file was written for ${name}.` }
+        : { kind: "saved", text: `Exported ${name} as ${saved}.` });
+    }
+    catch (reason) { setFeedback({ kind: "error", text: `Could not export ${name}: ${reasonText(reason)}` }); }
+    finally
+    {
+      exportBusy.current = false;
+      setExporting(false); setConfirming(null);
+      restoreExportFocus.current = true;
+    }
+  }
+
+  const pendingLayer = confirming === null ? null : layers[confirming];
   const extentText = extent ? `${formatMillimetres(extent.max.x - extent.min.x)} × ${formatMillimetres(extent.max.y - extent.min.y)}` : "No artwork";
-  return <dialog ref={ref} className="workbench-dialog gerber-viewer" aria-labelledby={title} aria-modal="true" tabIndex={-1}
-    onCancel={(event) => { event.preventDefault(); event.stopPropagation(); onClose(); }}
-    onKeyDown={(event) => { event.stopPropagation(); trapFocus(event, ref.current!); }}>
+  return <dialog ref={ref} className="workbench-dialog gerber-viewer" aria-labelledby={title} aria-modal="true" tabIndex={-1} aria-busy={exporting || undefined}
+    onCancel={(event) => { event.preventDefault(); event.stopPropagation(); requestClose(true); }}
+    onKeyDown={(event) =>
+    {
+      event.stopPropagation();
+      // Handling Escape here, with its default prevented, keeps the browser from force-closing the dialog after repeated refusals.
+      if (event.key === "Escape") { event.preventDefault(); requestClose(true); return; }
+      trapFocus(event, ref.current!);
+    }}>
     <header><h2 id={title}>Gerber Viewer</h2><span className="gerber-read-only">READ-ONLY</span>
-      <button type="button" aria-label="Close Gerber Viewer" title="Close (Esc)" onClick={onClose}>×</button></header>
+      <button type="button" aria-label="Close Gerber Viewer" title="Close (Esc)" disabled={exporting} onClick={() => requestClose(false)}>×</button></header>
     <div className="gerber-body">
       <aside className="gerber-layers" aria-label="Gerber layers">
         <div className="gerber-layer-actions">
@@ -217,12 +301,43 @@ export function GerberViewer({ layers, onClose }: { layers: GerberLayer[]; onClo
         </div>
       </div>
     </div>
+    {pendingLayer && confirming !== null && <section ref={confirmPanel} className="gerber-export-confirm" tabIndex={-1} aria-labelledby={title + "-export"}
+      aria-describedby={title + "-export-notes"} data-drill={pendingLayer.kind === "drill" || undefined}>
+      <h3 id={title + "-export"}>Export one layer as Gerber</h3>
+      <p className="gerber-export-layer" title={pendingLayer.name}>
+        <span className="gerber-swatch" style={{ background: layerColor(confirming) }} aria-hidden="true" />
+        <span>{pendingLayer.name}</span>
+      </p>
+      <ul id={title + "-export-notes"}>
+        <li><strong>Geometry only.</strong> Strokes, flashes and regions are written in millimetres.</li>
+        <li><strong>Arcs are approximated</strong> by straight segments.</li>
+        <li>The file omits metadata, including layer function, film polarity and comments.</li>
+        <li>Dark and clear objects retain their plotted order.{pendingLayer.polarity === "negative" && " This negative film shows openings."}</li>
+        {pendingLayer.kind === "drill" && <li><strong>Drill marks become artwork.</strong> A drilling machine needs the original drill file.</li>}
+      </ul>
+      <div className="gerber-export-buttons">
+        {exporting && <span role="status">Waiting for the save dialog…</span>}
+        <button type="button" disabled={exporting} onClick={cancelConfirmation}>Cancel</button>
+        <button type="button" className="primary" disabled={exporting} onClick={() => { void exportConfirmed(); }}>{exporting ? "Exporting…" : "Export…"}</button>
+      </div>
+    </section>}
+    {feedback && confirming === null && <p className="gerber-export-message" aria-label="Export result" data-kind={feedback.kind} role={feedback.kind === "error" ? "alert" : "status"}>{feedback.text}</p>}
     <footer>
       <output aria-label="Cursor position">{cursor ? `X ${formatMillimetres(cursor.x)} · Y ${formatMillimetres(cursor.y)}` : "X — · Y —"}</output>
       <span className="separator" />
       <output aria-label="Artwork extent">{extentText}</output>
       <span className="toolbar-spacer" />
-      <button type="button" onClick={onClose}>Close</button>
+      <div className="gerber-export" role="group" aria-label="Export Gerber layer">
+        <select aria-label="Layer to export" value={exportChoice} title={chosen === null ? undefined : layers.at(chosen)?.name}
+          disabled={exporting || confirming !== null || layers.length === 0}
+          onChange={(event) => { setExportChoice(event.currentTarget.value); setFeedback(null); }}>
+          <option value="" disabled>Choose a layer…</option>
+          {layers.map((layer, index) => <option key={index} value={String(index)}>{exportOptionLabel(layer)}</option>)}
+        </select>
+        <button ref={exportButton} type="button" title="Export the chosen layer's geometry to a new Gerber file"
+          disabled={chosen === null || exporting || confirming !== null} onClick={() => { if (chosen !== null) { setFeedback(null); setConfirming(chosen); } }}>Export Gerber…</button>
+      </div>
+      <button type="button" disabled={exporting} onClick={() => requestClose(false)}>Close</button>
     </footer>
   </dialog>;
 }

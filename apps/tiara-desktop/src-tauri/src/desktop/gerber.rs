@@ -1,6 +1,8 @@
 //! File selection and read-only fabrication preview. No circuit is replaced.
 
 mod files;
+mod session;
+pub use session::{Preview, Store};
 #[cfg(test)]
 mod tests;
 
@@ -16,6 +18,8 @@ const MAX_LAYERS: usize = 16;
 
 #[derive(Debug, serde::Serialize)]
 pub struct Layer {
+    #[serde(skip)]
+    source: PathBuf,
     name: String,
     kind: LayerKind,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -137,6 +141,7 @@ fn load(paths: Vec<PathBuf>) -> Result<Vec<Layer>, String> {
                     .map_err(|why| format!("{name}: {why}"))?,
             };
             Ok(Layer {
+                source: path,
                 name,
                 kind,
                 function,
@@ -148,7 +153,7 @@ fn load(paths: Vec<PathBuf>) -> Result<Vec<Layer>, String> {
 }
 
 #[tauri::command]
-pub async fn open_gerber_layers() -> Result<Option<Vec<Layer>>, String> {
+pub async fn open_gerber_layers(state: tauri::State<'_, Store>) -> Result<Option<Preview>, String> {
     let extensions = [GERBER.extensions, DRILL.extensions, JOB.extensions].concat();
     let Some(files) = rfd::AsyncFileDialog::new()
         .set_title("Open a Gerber job or select artwork and drill layers")
@@ -161,15 +166,41 @@ pub async fn open_gerber_layers() -> Result<Option<Vec<Layer>>, String> {
     else {
         return Ok(None);
     };
-    tauri::async_runtime::spawn_blocking(move || {
+    let layers = tauri::async_runtime::spawn_blocking(move || {
         load(
             files
                 .into_iter()
                 .map(|file| file.path().to_owned())
                 .collect(),
         )
-        .map(Some)
     })
     .await
-    .map_err(|why| format!("Cannot load fabrication artwork. {why}"))?
+    .map_err(|why| format!("Cannot load fabrication artwork. {why}"))??;
+    state.open(layers).map(Some)
+}
+
+#[tauri::command]
+pub fn close_gerber_layers(state: tauri::State<'_, Store>, session: String) -> Result<(), String> {
+    state.close(&session)
+}
+
+#[tauri::command]
+pub async fn export_gerber_layer(
+    state: tauri::State<'_, Store>,
+    session: String,
+    index: usize,
+) -> Result<Option<String>, String> {
+    let save = state.reserve(&session, index)?;
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title("Export plotted geometry as Gerber")
+        .set_file_name(save.suggested_name())
+        .add_filter("Gerber artwork", &["gbr"])
+        .save_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    tauri::async_runtime::spawn_blocking(move || save.write(file.path()).map(Some))
+        .await
+        .map_err(|why| format!("Cannot export Gerber geometry. {why}"))?
 }

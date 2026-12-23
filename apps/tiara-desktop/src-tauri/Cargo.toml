@@ -62,7 +62,7 @@ tiara-instrument-waveform-generator.workspace = true
 tiara-simulation.workspace = true
 tiara-text.workspace = true
 tiara-core = { path = "../../../crates/tiara-core" }
-serde.workspace = true
+serde = { workspace = true, features = ["rc"] }
 serde_json.workspace = true
 same-file.workspace = true
 tauri = { workspace = true, optional = true }

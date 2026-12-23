@@ -135,3 +135,74 @@ fn individual_layers_are_detected_and_invalid_sets_are_rejected()
     assert!(matches!(load(vec![copper, drill]),Err(message) if message.contains("holes.DRL")));
     Ok(())
 }
+
+#[test]
+fn export_is_owned_by_the_open_preview_and_uses_its_original_geometry()
+-> Result<(), Box<dyn std::error::Error>> {
+    use super::{Gerber, Import, Store};
+    let dir = Folder::new()?;
+    let copper = dir.0.join("front.gbr");
+    let source = dir.0.join("pins.drl");
+    fs::write(&copper, COPPER)?;
+    fs::write(&source, HOLES)?;
+    let store = Store::default();
+    let preview = store.open(load(vec![copper.clone(), source.clone()])?)?;
+    let payload = serde_json::to_value(&preview)?;
+    assert_eq!(payload["session"], preview.session);
+    assert_eq!(payload["layers"][1]["name"], "pins.drl");
+    assert!(payload["layers"][1].get("source").is_none());
+    assert!(store.reserve("different", 1).is_err());
+    assert!(store.reserve(&preview.session, 2).is_err());
+    let cancelled = store.reserve(&preview.session, 0)?;
+    assert_eq!(cancelled.suggested_name(), "front-geometry.gbr");
+    assert!(store.reserve(&preview.session, 1).is_err());
+    drop(cancelled);
+    let save = store.reserve(&preview.session, 1)?;
+    assert_eq!(save.suggested_name(), "pins-geometry.gbr");
+
+    // A changed file on disk must not alter what the user saw.
+    fs::write(&source, b"changed")?;
+    let output = dir.0.join("copy.GBR");
+    assert_eq!(save.write(&output)?, "copy.GBR");
+    assert_eq!(
+        Gerber.import(&fs::read(&output)?)?,
+        super::Excellon.import(HOLES)?
+    );
+    let alias = dir.0.join("alias.gbr");
+    fs::hard_link(&copper, &alias)?;
+    assert!(save.write(&copper).is_err());
+    assert!(save.write(&alias).is_err());
+    assert!(save.write(&source).is_err());
+    assert_eq!(fs::read(&copper)?, COPPER);
+    assert_eq!(fs::read(&source)?, b"changed");
+    Ok(())
+}
+
+#[test]
+fn reopening_or_closing_invalidates_an_outstanding_save() -> Result<(), Box<dyn std::error::Error>>
+{
+    let dir = Folder::new()?;
+    let source = dir.0.join("board.gbr");
+    let target = dir.0.join("previous.gbr");
+    fs::write(&source, COPPER)?;
+    fs::write(&target, b"previous")?;
+    let store = super::Store::default();
+    let first = store.open(load(vec![source.clone()])?)?;
+    let old = store.reserve(&first.session, 0)?;
+    let second = store.open(load(vec![source])?)?;
+    store.close(&first.session)?;
+    assert!(old.write(&target).is_err());
+    let active = store.reserve(&second.session, 0)?;
+    drop(old);
+    assert!(store.reserve(&second.session, 0).is_err());
+
+    // Force staging to fail before the destination is replaced.
+    fs::write(dir.0.join(".temp"), b"occupied")?;
+    assert!(active.write(&target).is_err());
+    fs::remove_file(dir.0.join(".temp"))?;
+    store.close(&second.session)?;
+    assert!(active.write(&target).is_err());
+    assert!(store.reserve(&second.session, 0).is_err());
+    assert_eq!(fs::read(&target)?, b"previous");
+    Ok(())
+}

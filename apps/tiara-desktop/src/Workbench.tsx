@@ -86,7 +86,7 @@ import { PageSetupDialog } from "./page-setup/PageSetupDialog";
 import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
-import type { GerberLayer } from "./gerber/types";
+import type { GerberPreview } from "./gerber/types";
 import type { PrintPreviewInfo } from "./print-preview/types";
 import { SpiceExportDialog } from "./spice-export/SpiceExportDialog";
 import { DrawingPreferencesDialog } from "./drawing-preferences/DrawingPreferencesDialog";
@@ -256,15 +256,15 @@ export function Workbench()
   const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
   const [pageSetupVisible, setPageSetupVisible] = useState(false);
   const [printPreview, setPrintPreview] = useState<PrintPreviewInfo | null>(null);
-  const [gerberLayers, setGerberLayers] = useState<GerberLayer[] | null>(null);
+  const [gerberPreview, setGerberPreview] = useState<GerberPreview | null>(null);
   const [gerberOpening, setGerberOpening] = useState(false);
   async function openGerber()
   {
     setError(""); setGerberOpening(true);
     try
     {
-      const layers = await bridge.openGerberLayers();
-      if (layers) { setGerberLayers(layers); }
+      const preview = await bridge.openGerberLayers();
+      if (preview) { setGerberPreview(preview); }
     }
     catch (reason) { setError(String(reason)); }
     finally { setGerberOpening(false); }
@@ -2078,7 +2078,11 @@ export function Workbench()
     {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
-    {gerberLayers && <GerberViewer layers={gerberLayers} onClose={() => { setGerberLayers(null); schematic.current?.focus(); }} />}
+    {gerberPreview && <GerberViewer key={gerberPreview.session} {...gerberPreview} onClose={() =>
+    {
+      void bridge.closeGerberLayers(gerberPreview.session).catch((reason) => setError(String(reason)));
+      setGerberPreview(null); schematic.current?.focus();
+    }} />}
     {spiceExport && <SpiceExportDialog key={spiceExport.session} initial={spiceExport} onClose={() => { setSpiceExport(null); schematic.current?.focus(); }} />}
     {drawingPreferences && <DrawingPreferencesDialog key={drawingPreferences.session} initial={drawingPreferences} onClose={() => { setDrawingPreferences(null); schematic.current?.focus(); }} />}
     {editorOptions && <EditorOptionsDialog initial={editorOptions} helpAvailable={analysis.helpAvailable} onClose={() => { setEditorOptions(null); schematic.current?.focus(); }} />}

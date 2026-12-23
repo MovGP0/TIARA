@@ -581,9 +581,17 @@ export async function openDocument(): Promise<Snapshot>
   return requireNative("open_document");
 }
 /** Asks for Gerber files and returns their parsed layers, or null when the file dialog is cancelled. */
-export async function openGerberLayers(): Promise<import("./gerber/types").GerberLayer[] | null>
+export async function openGerberLayers(): Promise<import("./gerber/types").GerberPreview | null>
 {
   return requireNative("open_gerber_layers");
+}
+export async function closeGerberLayers(session: string): Promise<void>
+{
+  return requireNative("close_gerber_layers", { session });
+}
+export async function exportGerberLayer(session: string, index: number): Promise<string | null>
+{
+  return requireNative("export_gerber_layer", { session, index });
 }
 export async function openExamples(): Promise<Snapshot>
 {

@@ -25,3 +25,9 @@ export interface GerberLayer
   polarity?: "positive" | "negative";
   geometry: { bounds: GerberBounds; primitives: GerberPrimitive[] };
 }
+
+export interface GerberPreview
+{
+  session: string;
+  layers: GerberLayer[];
+}

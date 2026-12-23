@@ -17,6 +17,7 @@ tiara-format-exa.workspace = true
 tiara-format-ini.workspace = true
 tiara-format-analysis-parameters.workspace = true
 tiara-format-tdr.workspace = true
+tiara-format-tpc.workspace = true
 tiara-format-ports.workspace = true
 tiara-format-text.workspace = true
 tiara-signals.workspace = true
@@ -41,4 +42,6 @@ winreg.workspace = true
 workspace = true
 
 [dev-dependencies]
+tiara-format-3dv.workspace = true
+tiara-format-tfc.workspace = true
 walkdir.workspace = true

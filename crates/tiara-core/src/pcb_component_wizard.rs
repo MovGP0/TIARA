@@ -2,7 +2,8 @@
 
 use std::cmp::Reverse;
 use std::fs::{self, File};
-use std::io::{self, Read};
+use std::io;
+pub mod tpc;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -161,11 +162,7 @@ pub fn discover_projects(active_document: &Path, show_all: bool) -> io::Result<V
 }
 
 fn read_leading_short_text(path: &Path) -> io::Result<String> {
-    let mut file = File::open(path)?;
-    let mut length = [0_u8; 1];
-    file.read_exact(&mut length)?;
-    let mut text = vec![0_u8; usize::from(length[0])];
-    file.read_exact(&mut text)?;
+    let text = tiara_format_tpc::read_name(File::open(path)?)?;
     Ok(String::from_utf8_lossy(&text).into_owned())
 }
 

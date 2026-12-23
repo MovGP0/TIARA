@@ -97,6 +97,9 @@ tiara-format-ports = { path = "crates/tiara-format-ports" }
 tiara-zip = { path = "crates/tiara-zip" }
 tiara-format-pspice-archive = { path = "crates/formats/pspice-archive" }
 tiara-format-webench-archive = { path = "crates/formats/webench-archive" }
+tiara-format-tpc = { path = "crates/formats/tpc" }
+tiara-format-3dv = { path = "crates/formats/3dv" }
+tiara-format-tfc = { path = "crates/formats/tfc" }
 tiara-format-tld = { path = "crates/formats/tld" }
 tiara-format-tcr = { path = "crates/formats/tcr" }
 tiara-format-ddb = { path = "crates/formats/ddb" }

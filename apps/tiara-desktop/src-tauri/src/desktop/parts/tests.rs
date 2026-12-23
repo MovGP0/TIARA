@@ -327,6 +327,45 @@ fn amplifier_supply_pads_follow_one_wire_in_both_body_styles() -> Result<(), Str
 }
 
 #[test]
+fn esp32_ground_stack_preserves_all_four_pads_on_one_net() -> Result<(), String> {
+    use tiara_circuit::{netlist, schematic_document::Point};
+    let f = Fixture::new()?;
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries/kicad/RF_Module.kicad_sym");
+    let items = files::load(&path, None)?;
+    let module = items
+        .iter()
+        .find(|item| item.name == "ESP32-WROOM-32E")
+        .ok_or("missing ESP32")?;
+    let mut editor = crate::Editor::default();
+    let state = editor.place_model(&placement(module, 1, 1)?, Point::new(40, 40))?;
+    let id = state.parts[0].id;
+    let from = state.parts[0]
+        .pin_places()
+        .into_iter()
+        .find(|(n, _)| *n == "1")
+        .ok_or("missing GND")?
+        .1;
+    let wired = editor.edit(crate::Edit::Wire {
+        from,
+        to: Point::new(from.x, from.y + 3),
+    })?;
+    let path = f.0.join("esp32.tsm");
+    editor.save(&path)?;
+    let reopened = crate::Editor::default().open(&path)?;
+    assert_eq!(wired.symbols, reopened.symbols);
+    let circuit = tiara_core::macro_file::read(&path)
+        .map_err(|why| why.to_string())?
+        .circuit;
+    let net = netlist::net_at(&circuit, from).ok_or("missing wire")?;
+    assert_eq!(
+        net.pins,
+        ["1", "15", "38", "39"].map(|n| (id, n.to_owned()))
+    );
+    Ok(())
+}
+
+#[test]
 fn stacked_pin_validation_survives_draft_storage() -> Result<(), String> {
     use tiara_circuit::schematic_document::Point;
     let f = Fixture::new()?;

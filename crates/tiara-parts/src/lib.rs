@@ -13,6 +13,9 @@ pub struct Field {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Terminal {
     pub number: String,
+    /// Print all physical numbers at this endpoint instead of just the visible one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub show_stack_numbers: bool,
     pub name: String,
     pub electrical: String,
     pub shape: String,

@@ -137,13 +137,11 @@ fn resolve<'a, 'r>(
         for unit in &node.units {
             drawing::graphics(unit, &mut component.artwork, budget)?;
             for pin in unit.raw.children("pin") {
-                component
-                    .pins
-                    .push(terminal(pin, unit.number, unit.style, budget)?);
+                add_terminals(&mut component.pins, pin, unit.number, unit.style, budget)?;
             }
         }
         for pin in node.raw.children("pin") {
-            component.pins.push(terminal(pin, 0, 0, budget)?);
+            add_terminals(&mut component.pins, pin, 0, 0, budget)?;
         }
     }
     let highest = component
@@ -173,7 +171,13 @@ fn charge(budget: &mut usize, n: usize) -> Result<()> {
         .ok_or_else(|| invalid("Expanded symbol library too large"))?;
     Ok(())
 }
-fn terminal(pin: &Node, unit: u16, style: u16, budget: &mut usize) -> Result<Terminal> {
+fn add_terminals(
+    pins: &mut Vec<Terminal>,
+    pin: &Node,
+    unit: u16,
+    style: u16,
+    budget: &mut usize,
+) -> Result<()> {
     let at = pin.need("at")?;
     let number = pin.need("number")?.require(1)?;
     let name = pin.need("name")?.require(1)?;
@@ -187,8 +191,9 @@ fn terminal(pin: &Node, unit: u16, style: u16, budget: &mut usize) -> Result<Ter
     if length_mm < 0.0 {
         return Err(invalid("Negative pin length"));
     }
-    Ok(Terminal {
+    let mut primary = Terminal {
         number: number.into(),
+        show_stack_numbers: false,
         name: name.into(),
         electrical: electrical.into(),
         shape: shape.into(),
@@ -206,7 +211,32 @@ fn terminal(pin: &Node, unit: u16, style: u16, budget: &mut usize) -> Result<Ter
         number_size_nm: drawing::pin_size(pin.need("number")?)?,
         unit,
         style,
-    })
+    };
+    let Some(numbers) = codec::stack_numbers(number)? else {
+        pins.push(primary);
+        return Ok(());
+    };
+    let mut numbers = numbers.into_iter();
+    primary.number = numbers.next().ok_or_else(|| invalid("Empty pin stack"))?;
+    primary.show_stack_numbers = numbers.len() > 0;
+    pins.push(primary.clone());
+    // Normalize to the same representation as an exploded stack. A group of
+    // unconnected pads must stay electrically independent, even when hidden.
+    primary.show_stack_numbers = false;
+    if electrical != "no_connect" {
+        primary.hidden = true;
+        "passive".clone_into(&mut primary.electrical);
+    }
+    for pad in numbers {
+        charge(
+            budget,
+            192 + pad.len() + name.len() + primary.electrical.len() + shape.len(),
+        )?;
+        let mut alias = primary.clone();
+        alias.number = pad;
+        pins.push(alias);
+    }
+    Ok(())
 }
 
 fn simulation(c: &Component) -> Option<Simulation> {
@@ -268,6 +298,35 @@ mod tests {
         assert_eq!((&*sim.device, &*sim.pins), ("M", "1=D 2=G 3=S"));
         Ok(())
     }
+    #[test]
+    fn inherited_stack_expands_without_connecting_unused_pads() -> Result<()> {
+        let parts = Symbols.import(br#"(kicad_symbol_lib(version 20251024)
+            (symbol "Variant"(extends "Supply"))
+            (symbol "Supply"(symbol "Supply_2_1"
+                (pin power_in line(at 0 2.54 270)(length 2.54)(name "VDD")(number "[A1-A3,5,07]"))
+                (pin no_connect line(at 0 0 0)(length 0)(hide yes)(name "NC")(number "[9,10]")))))"#)?;
+        let pins = &parts[0].pins;
+        assert_eq!(*pins, parts[1].pins);
+        assert_eq!(
+            pins.iter().map(|p| p.number.as_str()).collect::<Vec<_>>(),
+            ["A1", "A2", "A3", "5", "07", "9", "10"]
+        );
+        assert!(pins[0].show_stack_numbers && !pins[0].hidden);
+        assert_eq!(pins[0].electrical, "power_in");
+        assert!(pins[1..5].iter().all(|p| p.hidden
+            && !p.show_stack_numbers
+            && p.electrical == "passive"
+            && p.name == "VDD"
+            && p.position_nm == pins[0].position_nm));
+        assert!(
+            pins[5..]
+                .iter()
+                .all(|p| p.hidden && p.electrical == "no_connect")
+        );
+        assert!(pins.iter().all(|p| (p.unit, p.style) == (2, 1)));
+        Ok(())
+    }
+
     #[test]
     fn named_styles_are_inherited_and_legacy_alternates_are_inferred() -> Result<()> {
         let parts = Symbols.import(

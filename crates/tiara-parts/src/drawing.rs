@@ -210,6 +210,7 @@ mod grid_tests {
     fn pin_at(position_nm: Point, angle: u16) -> Terminal {
         Terminal {
             number: String::new(),
+            show_stack_numbers: false,
             name: String::new(),
             electrical: String::new(),
             shape: String::new(),

@@ -2,6 +2,9 @@
 use std::io::Result;
 use tiara_kicad_sexpr::{Node, invalid};
 
+mod stack;
+pub(crate) use stack::stack_numbers;
+
 pub struct SymbolLibrary<'a> {
     pub raw: &'a Node,
     pub version: u32,

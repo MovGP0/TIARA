@@ -73,6 +73,26 @@ pub(super) fn check(component: &Component, bytes: &[u8]) -> Result<Mapping, Stri
 mod tests {
     use super::*;
     use tiara_format_kicad_symbol::Symbols;
+
+    #[test]
+    fn maps_a_physical_pad_in_a_range() -> Result<(), String> {
+        let file = br#"(kicad_symbol_lib(version 20251024)(symbol "Supply"
+            (property "Sim.Name" "rail")(property "Sim.Pins" "3=NEG")
+            (pin power_in line(at 0 0 0)(length 1)(name "V-")(number "[1-3]"))))"#;
+        let mut part = Symbols
+            .import(file)
+            .map_err(|why| why.to_string())?
+            .remove(0);
+        let source = b".SUBCKT rail NEG\n.ENDS rail\n";
+        assert_eq!(
+            check(&part, source)?.terminals,
+            [("NEG".into(), "3".into())]
+        );
+        "[1-3]=NEG".clone_into(&mut part.simulation.as_mut().ok_or("missing simulation")?.pins);
+        assert!(check(&part, source).is_err());
+        Ok(())
+    }
+
     #[test]
     fn checks_order_and_rejects_bad_pin_maps() -> Result<(), String> {
         let file = br#"(kicad_symbol_lib(version 20241209)(symbol "Amplifier"

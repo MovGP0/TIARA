@@ -100,12 +100,35 @@ function Shape({ graphic }: { graphic: Graphic })
   }
 }
 
-function Terminal({ pin, art, numbers }: { pin: Pin; art: Artwork; numbers: string[] })
+// A multiline pad list extends above a horizontal pin or left of a vertical
+// one. Keep the full list in the tooltip if that would cover the next lead.
+function numberRows(pin: Pin, numbers: string[], pins: Pin[], size: number)
+{
+  if (!pin.show_stack_numbers || numbers.length < 2) { return [pin.number]; }
+  const compact = numbers.join(",");
+  const label = `[${compact}]`;
+  if (label.length * size * 0.6 <= pin.length_nm) { return [label]; }
+  const vertical = pin.angle === 90 || pin.angle === 270;
+  const [x,y] = pin.position_nm;
+  const crowded = numbers.length > 6 || pins.length > 512 || pins.some(other =>
+  {
+    if (other.hidden || pin.angle !== other.angle) { return false; }
+    const [ox,oy] = other.position_nm;
+    const distance = vertical ? x-ox : oy-y;
+    return (vertical ? y === oy : x === ox) && distance > 0 && distance < numbers.length*size*1.1;
+  });
+  if (!crowded) { return numbers; }
+  return [compact.length <= 5 ? compact : `${pin.number}…`];
+}
+
+function Terminal({ pin, art, numbers, pins }: { pin: Pin; art: Artwork; numbers: string[]; pins: Pin[] })
 {
   const length = pin.length_nm;
   const flip = pin.angle === 180 || pin.angle === 270;
   const nameInside = art.name_offset_nm > 0;
   const numberSize = pin.number_size_nm * 1.2;
+  const rows = numberRows(pin,numbers,pins,numberSize);
+  const fit = rows.length === 1 && rows[0] !== pin.number && rows[0].length*numberSize*0.6 > length && length > 0;
   const nameSize = pin.name_size_nm * 1.2;
   const invert = pin.shape.includes("inverted");
   const radius = Math.min(length / 2, 508000);
@@ -118,8 +141,12 @@ function Terminal({ pin, art, numbers }: { pin: Pin; art: Artwork; numbers: stri
       {pin.shape.includes("clock") && <path d={`M ${length} -508000 l 762000 508000 -762000 508000`} />}
     </g>
     <circle r={180000} />
-    {art.show_numbers && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize/textUnit}
-      transform={`translate(${length/2} ${side*250000}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>{pin.number}</text>}
+    {art.show_numbers && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize/textUnit * (fit ? 0.85 : 1)}
+      textLength={fit ? length/textUnit : undefined} lengthAdjust="spacingAndGlyphs"
+      transform={`translate(${length/2} ${side*250000}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>
+      {rows.length > 1 ? rows.map((number,i) => <tspan key={i} x={0}
+        y={(i+1-rows.length)*numberSize*1.1/textUnit}>{number}</tspan>) : rows[0]}
+    </text>}
     {art.show_names && pin.name !== "~" && <text fontSize={nameSize/textUnit} dominantBaseline="central"
       textAnchor={nameInside ? flip ? "end" : "start" : "middle"}
       transform={`translate(${nameInside ? length + Math.max(art.name_offset_nm, nameSize * 0.25) : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0}) scale(${textUnit})`}>{pinLabel(pin.name)}</text>}
@@ -166,7 +193,7 @@ export function LibraryDrawing({ pins, artwork }: { pins: Pin[]; artwork: Artwor
   return <g strokeLinejoin="round" strokeLinecap="round" fill="currentColor">
     {artwork.graphics.map((graphic,i) => <Shape key={i} graphic={graphic} />)}
     {pins.map((pin,i) => stacks && pin.hidden ? null :
-      <Terminal key={i} pin={pin} art={artwork} numbers={stacks?.get(pin) ?? [pin.number]} />)}
+      <Terminal key={i} pins={pins} pin={pin} art={artwork} numbers={stacks?.get(pin) ?? [pin.number]} />)}
   </g>;
 }
 

@@ -15,7 +15,7 @@ test("search, inspect model references and place one symbol unit from the librar
     const pin = { number: "2", name: "Y", electrical: "output", shape: "line", hidden: false, position_nm: [3000000,0], angle: 180, length_nm: 2000000, number_size_nm: 900000, name_size_nm: 900000, unit: 2, style: 0 };
     const stack = [
       { ...pin, name:"~{EN_{A}}B^{2}", number:"5", electrical:"passive", hidden:true },
-      { ...pin, name:"~{EN_{A}}B^{2}" },
+      { ...pin, name:"~{EN_{A}}B^{2}", show_stack_numbers:true },
     ];
     const line = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"}, unit:0 };
     const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[
@@ -109,6 +109,7 @@ test("search, inspect model references and place one symbol unit from the librar
   await dialog.getByLabel("Body style").selectOption({label:"IEC 60617"});
   await expect(dialog.getByText(/2 physical pins share 1 connection point/)).toBeVisible();
   await expect(preview.locator("title")).toHaveText("2, 5 ~{EN_{A}}B^{2}");
+  await expect(preview.locator("text").first().locator("tspan")).toHaveText(["2","5"]);
   await expect(preview.locator("text").last()).toHaveText("ENAB2");
   await expect(preview.locator('tspan[text-decoration="overline"]')).toHaveText("ENA");
   await expect(preview.locator('tspan[baseline-shift="sub"]')).toHaveText("A");
@@ -121,6 +122,7 @@ test("search, inspect model references and place one symbol unit from the librar
   const body = page.locator(".schematic [data-library-unit='3']");
   await expect(body.locator("title")).toHaveText("2, 5 ~{EN_{A}}B^{2}");
   await expect(page.locator(".schematic [data-part-geometry] .pin")).toHaveCount(1);
+  await expect(body.locator("text").first().locator("tspan")).toHaveText(["2","5"]);
   await expect(body.locator('tspan[text-decoration="overline"]')).toHaveText("ENA");
   await expect(body.locator("circle[r='1000000']")).toBeVisible();
   await expect(body.locator("rect")).toHaveCount(0);

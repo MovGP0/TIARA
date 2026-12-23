@@ -116,7 +116,7 @@ import type { Camera } from "./geometry";
 import { InteractiveController, INTERACTIVE_INTERVAL_MS } from "./interactive/controller";
 import { canStartInteractive, canStopInteractive, interactiveModeState } from "./interactive/availability";
 import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
-import { boundPanelSize, panelSizes, readTolerancePreference, readWorkbenchLayout, saveTolerancePreference, saveWorkbenchLayout } from "./workbenchLayout";
+import { boundPanelSize, packageNumbersPreference, panelSizes, readTolerancePreference, readWorkbenchLayout, saveTolerancePreference, saveWorkbenchLayout } from "./workbenchLayout";
 import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
 
 interface DocumentView
@@ -232,7 +232,9 @@ export function Workbench()
   const [pictureProperties, setPictureProperties] = useState<{ owner: string; id: number; info: PicturePropertyInfo } | null>(null);
   const [display, setDisplay] = useState<DisplayOptions>(() => ({
     grid: true, pins: true, labels: true, values: true, tolerance: readTolerancePreference(),
+    packageNumbers: packageNumbersPreference.read(),
   }));
+  useEffect(() => packageNumbersPreference.save(!!display.packageNumbers), [display.packageNumbers]);
   useEffect(() => saveTolerancePreference(!!display.tolerance), [display.tolerance]);
   // View > Show Digital Node States only filters what the sheet draws. It starts
   // checked so step-by-step levels keep appearing as they did before the command
@@ -1566,7 +1568,11 @@ export function Workbench()
   {
     return { checked: pcbLibrary === value, disabled: !available || pcbLibrary == null, run: () =>
     {
-      void rulesOperation(async () => setPcbLibrary(await bridge.selectPcbLibrary(command))).catch((reason) => setError(String(reason)));
+      void rulesOperation(async () =>
+      {
+        setPcbLibrary(await bridge.selectPcbLibrary(command));
+        setDocument(await bridge.readSnapshot());
+      }).catch((reason) => setError(String(reason)));
     } };
   }
   const steps = useDigitalSteps(document, available && !dialog && !interactiveActive,
@@ -1911,6 +1917,7 @@ export function Workbench()
     mnShowLabels: { checked: display.labels, run: () => setDisplay({ ...display, labels: !display.labels }) },
     // FUN_01c8e8b0 clears dependent annotations when values are hidden.
     mnAppendValueToLabel: { checked: display.values, run: () => setDisplay({ ...display, values: !display.values, units: false, tolerance: false }) },
+    mnPackageNumbers: { checked: !!display.packageNumbers, run: () => setDisplay({ ...display, packageNumbers: !display.packageNumbers }) },
     mnAppendToleranceToLabel: { checked: !!display.tolerance, disabled: !display.values, run: () => setDisplay({ ...display, tolerance: !display.tolerance }) },
     mnAppendUnitToLabel: { checked: !!display.units, disabled: !display.values, run: () => setDisplay({ ...display, units: !display.units }) },
     ZoomIn: { run: () => schematic.current?.zoom(1.25) },

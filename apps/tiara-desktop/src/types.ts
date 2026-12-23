@@ -89,6 +89,8 @@ export interface PartSymbol
   id: number;
   class: number | null;
   name: string;
+  /** Physical pads in electrical pin order. Empty slots are unmapped. */
+  packagePads?: string[][];
   symbolEditor?: "block" | "macro" | null;
   available: boolean;
   bounds: Bounds;

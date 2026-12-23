@@ -6,7 +6,7 @@ import { GRID } from "./geometry";
 import { draftSymbols } from "./draftSymbols";
 import { NativeBody } from "./NativeBody";
 import { NativeTexts } from "./NativeText";
-import { angles, draftLayoutMatches } from "./symbolGeometry";
+import { angles, draftLayoutMatches, localBounds, orientedBounds, orientPoint } from "./symbolGeometry";
 import { useSymbolBounds } from "./useSymbolBounds";
 import type { OnSymbolBounds } from "./useSymbolBounds";
 
@@ -24,6 +24,25 @@ function Body({ part, symbol, native }: { part: Part; symbol?: PartSymbol; nativ
 {
   return symbol?.available ? <NativeBody symbol={symbol} />
     : <SymbolBody kind={!native && symbol?.class == null && !part.catalogue && !part.registry && draftLayoutMatches(part) ? part.kind : "unknown"} />;
+}
+
+function PackageNumbers({ part, symbol }: { part: Part; symbol?: PartSymbol })
+{
+  const pads = symbol?.packagePads;
+  if (part.hidden || !symbol?.available || !pads || pads.length !== part.pins.length) { return null; }
+  const bounds = orientedBounds(part, localBounds(part, symbol));
+  // Orient the anchor with the pin, leaving the text upright and outside
+  // the measured group so toggling numbers never moves the part label.
+  return <>{part.pins.map((pin, index) =>
+  {
+    if (!pads[index].length) { return null; }
+    const { x, y } = orientPoint(part, pin.offset);
+    const horizontal = Math.min(x - bounds.left, bounds.right - x) <= Math.min(y - bounds.top, bounds.bottom - y);
+    const right = horizontal && x - bounds.left > bounds.right - x;
+    const top = !horizontal && y - bounds.top < bounds.bottom - y;
+    return <text key={index} className="package-number" textAnchor={right ? "end" : "start"}
+      x={x * GRID + (right ? -4 : 4)} y={y * GRID + (top ? 10 : -4)}>{pads[index].join(", ")}</text>;
+  })}</>;
 }
 
 export function PartDrawing({ part, selected, targeted, controlled, symbol, native, onBounds, print = false, liveValue, meter, display }: { part: Part; display?: DisplayOptions; selected: boolean; targeted?: boolean; controlled?: boolean; symbol?: PartSymbol; native: boolean; onBounds?: OnSymbolBounds; print?: boolean; liveValue?: string; meter?: boolean })
@@ -48,6 +67,7 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
       </g>
       <NativeTexts part={part} symbol={symbol} onLayout={measure} />
     </g>
+    {display?.packageNumbers && <PackageNumbers part={part} symbol={symbol} />}
     {display?.labels !== false && <text className="part-label" x="12" y={labelY}>{part.label}</text>}
     {display?.values !== false && <text className="part-value" x="12" y={labelY + 15}>{liveValue ?? displayedPartValue(part, display?.units, display?.tolerance ? part.tolerancePercent : undefined)}</text>}
   </g>;

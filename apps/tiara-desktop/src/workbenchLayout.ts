@@ -59,16 +59,22 @@ export function saveWorkbenchLayout(layout: WorkbenchLayout)
   catch { /* The active workbench still uses its live layout. */ }
 }
 
-const toleranceKey = "tiara.schematic-tolerance.v1";
-
-export function readTolerancePreference(): boolean
+function displayPreference(key: string, initial: boolean)
 {
-  try { return window.localStorage.getItem(toleranceKey) === "true"; }
-  catch { return false; }
+  return {
+    read(): boolean {
+      try {
+        const value = window.localStorage.getItem(key);
+        return value === "true" || (value !== "false" && initial);
+      }
+      catch { return initial; }
+    },
+    save(enabled: boolean) {
+      try { window.localStorage.setItem(key, String(enabled)); }
+      catch { /* Continue with the current session's display setting. */ }
+    },
+  };
 }
 
-export function saveTolerancePreference(enabled: boolean)
-{
-  try { window.localStorage.setItem(toleranceKey, String(enabled)); }
-  catch { /* Continue with the current session's display setting. */ }
-}
+export const { read: readTolerancePreference, save: saveTolerancePreference } = displayPreference("tiara.schematic-tolerance.v1", false);
+export const packageNumbersPreference = displayPreference("tiara.schematic-package-numbers.v1", true);

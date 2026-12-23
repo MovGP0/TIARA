@@ -92,10 +92,16 @@ pub enum Model {
         number: String,
     },
     Pulse {
+        /// Version 22 preserves an explicit reference on a one-pin source.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reference: Option<String>,
         rows: Vec<(f64, u8)>,
         repeat_from: u32,
     },
     Clock {
+        /// Version 22 preserves an explicit reference on a one-pin source.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        reference: Option<String>,
         frequency_hz: f64,
         duty: f64,
         odd: u8,

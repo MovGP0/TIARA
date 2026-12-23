@@ -314,12 +314,12 @@ impl Part {
     /// Editable native pulse settings including the one-based repeat point.
     #[must_use]
     pub fn native_pulse_sequence(&self) -> Option<&digital::PulseSequence> {
-        let digital::Device::Pulse(sequence) =
-            self.native_digital.as_ref()?.as_ref().ok()?.as_ref()
-        else {
-            return None;
-        };
-        Some(sequence)
+        match self.native_digital.as_ref()?.as_ref().ok()?.as_ref() {
+            digital::Device::Pulse(sequence) | digital::Device::ReferencedPulse(sequence, _) => {
+                Some(sequence)
+            }
+            _ => None,
+        }
     }
 
     /// Settings for the native built-in signal editor, when available.
@@ -1733,10 +1733,15 @@ impl Sheet {
         if part.label == label && *original == sequence {
             return Ok(());
         }
+        let reference = part
+            .native_digital
+            .as_ref()
+            .and_then(|m| m.as_ref().ok())
+            .and_then(|d| d.reference());
         self.remember();
         let part = &mut self.document.parts[index];
         part.label = label;
-        part.native_digital = Some(Ok(Arc::new(digital::Device::Pulse(sequence))));
+        part.native_digital = Some(Ok(Arc::new(digital::Device::pulse(sequence, reference))));
         Ok(())
     }
 

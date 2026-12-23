@@ -117,13 +117,60 @@ pub enum Device {
     Sn74100,
     Sn74ls112,
     Pulse(PulseSequence),
+    ReferencedPulse(PulseSequence, SourceReference),
     Clock(Clock),
+    ReferencedClock(Clock, SourceReference),
     DigitalHigh,
     /// Preserve the voltage even though digital timing treats TDVS as high.
     DigitalSupply {
         volts: f64,
     },
     LogicIndicator,
+}
+
+/// Preserve the exact spelling from a one-pin source. The name is not
+/// a second signal terminal in the digital timing model.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SourceReference(&'static str);
+
+impl SourceReference {
+    const NAMES: [&str; 3] = ["GND", "Gnd", "DGND"];
+
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::NAMES.into_iter().find(|&s| s == name).map(Self)
+    }
+
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        self.0
+    }
+}
+
+impl Device {
+    #[must_use]
+    pub const fn reference(&self) -> Option<SourceReference> {
+        match self {
+            Self::ReferencedPulse(_, name) | Self::ReferencedClock(_, name) => Some(*name),
+            _ => None,
+        }
+    }
+
+    #[must_use]
+    pub const fn pulse(sequence: PulseSequence, reference: Option<SourceReference>) -> Self {
+        match reference {
+            None => Self::Pulse(sequence),
+            Some(name) => Self::ReferencedPulse(sequence, name),
+        }
+    }
+
+    #[must_use]
+    pub const fn clock(clock: Clock, reference: Option<SourceReference>) -> Self {
+        match reference {
+            None => Self::Clock(clock),
+            Some(name) => Self::ReferencedClock(clock, name),
+        }
+    }
 }
 
 /// The first phase lasts for the duty fraction of each period.
@@ -269,21 +316,36 @@ fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
     Ok(start + offset)
 }
 
-// Binary_Counter uses the same pulse table and clock properties as
-// the two-terminal sources followed by three additional bytes. Keep
-// unknown modes unavailable and leave the suffix intact on row edits.
-fn source_data(record: &NativeRecord, start: usize) -> Result<&[u8], &'static str> {
+// After the core properties, one-pin records have a flag and a counted
+// NUL-terminated string. Only the pulse and clock have verified named forms.
+fn source_data(
+    record: &NativeRecord,
+    start: usize,
+) -> Result<(&[u8], Option<SourceReference>), &'static str> {
     let data = &record.data[start..];
-    if single_terminal(record.tag) {
-        data.strip_suffix(&[0, 1, 0])
-            .ok_or("unsupported single-terminal digital mode")
-    } else {
-        Ok(data)
+    if !single_terminal(record.tag) {
+        return Ok((data, None));
     }
+    if let Some(core) = data.strip_suffix(&[0, 1, 0]) {
+        return Ok((core, None));
+    }
+    if matches!(record.tag, SINGLE_PULSE | SINGLE_CLOCK) {
+        for name in SourceReference::NAMES {
+            if let Some(text) = data
+                .strip_suffix(&[0])
+                .and_then(|b| b.strip_suffix(name.as_bytes()))
+                && let [core @ .., 0, count] = text
+                && usize::from(*count) == name.len() + 1
+            {
+                return Ok((core, Some(SourceReference(name))));
+            }
+        }
+    }
+    Err("unsupported single-terminal digital mode")
 }
 
 pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
-    let data = source_data(record, data_start(record)?)?;
+    let (data, reference) = source_data(record, data_start(record)?)?;
     if record.tag == LOGIC_INDICATOR {
         return match data {
             [0 | 1, 0, 0, 0, 0] => Ok(Device::LogicIndicator),
@@ -317,10 +379,10 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
         return Ok(Device::DigitalHigh);
     }
     if matches!(record.tag, CLOCK | SINGLE_CLOCK) {
-        return clock(record.version, data).map(Device::Clock);
+        return clock(record.version, data).map(|clock| Device::clock(clock, reference));
     }
     if matches!(record.tag, PULSE | SINGLE_PULSE) {
-        return pulse(record.version, data).map(|table| Device::Pulse(table.sequence));
+        return pulse(record.version, data).map(|table| Device::pulse(table.sequence, reference));
     }
     let mut at = 0;
     let mut string = || read_obss_string(data, &mut at).map_err(|_| "invalid gate model name");
@@ -413,10 +475,16 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         Device::Sn74100 if tag == LATCH_TAG => Ok(()),
         Device::Sn74ls112 if tag == JK_FLIP_FLOP_TAG => Ok(()),
         Device::DFlipFlop(_) if tag == D_FLIP_FLOP_TAG => Ok(()),
-        Device::Pulse(sequence) if matches!(tag, PULSE | SINGLE_PULSE) => {
+        Device::Pulse(sequence) | Device::ReferencedPulse(sequence, _)
+            if tag == SINGLE_PULSE || (tag == PULSE && device.reference().is_none()) =>
+        {
             validate_sequence(sequence)
         }
-        Device::Clock(clock) if matches!(tag, CLOCK | SINGLE_CLOCK) => clock.validate(),
+        Device::Clock(clock) | Device::ReferencedClock(clock, _)
+            if tag == SINGLE_CLOCK || (tag == CLOCK && device.reference().is_none()) =>
+        {
+            clock.validate()
+        }
         Device::DigitalHigh if tag == DIGITAL_HIGH => Ok(()),
         Device::DigitalSupply { volts }
             if tag == DIGITAL_SUPPLY && volts.is_finite() && *volts > 0.0 =>
@@ -488,11 +556,8 @@ pub(super) fn write_sequence(
         return Err(Error::NativeWriteUnsupported);
     }
     let start = data_start(record).map_err(|_| Error::NativeWriteUnsupported)?;
-    let original = pulse(
-        record.version,
-        source_data(record, start).map_err(|_| Error::NativeWriteUnsupported)?,
-    )
-    .map_err(|_| Error::NativeWriteUnsupported)?;
+    let (data, _) = source_data(record, start).map_err(|_| Error::NativeWriteUnsupported)?;
+    let original = pulse(record.version, data).map_err(|_| Error::NativeWriteUnsupported)?;
     if original.sequence == *sequence {
         return Ok(());
     }
@@ -1765,7 +1830,7 @@ mod tests {
 
     fn check_row_edit(record: &schematic_file::NativeRecord) {
         let start = data_start(record).unwrap();
-        let data = super::source_data(record, start).unwrap();
+        let (data, reference) = super::source_data(record, start).unwrap();
         let original = pulse(record.version, data).unwrap();
         let at = start + original.count_at;
         let end = at + 4 + original.sequence.rows.len() * 9;
@@ -1780,7 +1845,115 @@ mod tests {
             edited.data[at + 4 + sequence.rows.len() * 9..],
             record.data[end..]
         );
-        assert_eq!(super::decode(&edited), Ok(Device::Pulse(sequence)));
+        assert_eq!(
+            super::decode(&edited),
+            Ok(Device::pulse(sequence, reference))
+        );
+    }
+
+    #[test]
+    fn one_pin_references_are_counted_and_preserved_on_native_pulse_edits() {
+        for (file, name, pulses, clocks) in [
+            ("Communication/FM Demodulator.tsc", "GND", 1, 0),
+            ("Design Tool/TLS4120.TSC", "Gnd", 1, 0),
+            (
+                "Infineon/Applications/Power supplies/Computing POL/IR38060_digital_12Vin_1.0Vo_306KHz_6A_singleOut_intLDO_integrated_POL_AC_V2.TSC",
+                "GND",
+                12,
+                1,
+            ),
+            (
+                "Infineon/Applications/Power supplies/Computing POL/IR3823A_EVAL_3823A_12Vin_1.2_600KHz_3A_singleOut_intLDO_integrated_POL_TR_V1.3.TSC",
+                "DGND",
+                7,
+                0,
+            ),
+        ] {
+            let records = nested_records(file, |tag, _| {
+                matches!(tag, super::SINGLE_PULSE | super::SINGLE_CLOCK)
+            });
+            let mut counts = [0; 2];
+            for record in records {
+                let model = super::decode(&record).unwrap();
+                let Some(reference) = model.reference() else {
+                    continue;
+                };
+                assert_eq!(reference.name(), name);
+                match model {
+                    Device::ReferencedPulse(..) => {
+                        check_row_edit(&record);
+                        counts[0] += 1;
+                    }
+                    Device::ReferencedClock(..) => counts[1] += 1,
+                    other => panic!("{other:?}"),
+                }
+                let end = record.data.len();
+                let flag = end - name.len() - 3;
+                for (offset, byte) in [(flag, 1), (flag + 1, 0), (flag + 2, b'?'), (end - 1, b'X')]
+                {
+                    let mut bad = record.clone();
+                    bad.data[offset] = byte;
+                    assert!(super::decode(&bad).is_err());
+                }
+            }
+            assert_eq!(counts, [pulses, clocks], "{file}");
+        }
+    }
+
+    #[test]
+    fn editing_a_named_pulse_preserves_its_reference_across_undo_and_save() {
+        let path = Path::new(env!("TIARA_EXAMPLES")).join("Communication/FM Demodulator.tsc");
+        let bytes = std::fs::read(path).unwrap();
+        let mut outer = Sheet::holding(schematic_file::decode(&bytes).unwrap());
+        let (host, body) = outer
+            .document()
+            .parts()
+            .iter()
+            .find_map(|p| {
+                let body = outer.document().macro_body(p.id)?;
+                body.parts()
+                    .iter()
+                    .any(|part| part.native_pulse_sequence().is_some())
+                    .then_some((p.id, body))
+            })
+            .unwrap();
+        let mut sheet = Sheet::holding(body.clone());
+        let id = sheet
+            .document()
+            .parts()
+            .iter()
+            .find(|p| p.native_pulse_sequence().is_some())
+            .unwrap()
+            .id;
+        let sequence = PulseSequence {
+            rows: vec![(0.0, High), (1e-6, Low), (2e-6, High)],
+            repeat_from: 2,
+        };
+        sheet
+            .set_pulse_sequence(id, "Input".into(), sequence.clone())
+            .unwrap();
+        let check = |doc: &crate::schematic_document::Document| {
+            let part = doc.parts().iter().find(|p| p.id == id).unwrap();
+            assert_eq!(part.native_pulse_sequence(), Some(&sequence));
+            let (_, binding) = doc.digital_binding(part).unwrap();
+            let crate::schematic_document::DigitalModel::Device(device) = binding.model else {
+                panic!()
+            };
+            assert_eq!(device.reference().unwrap().name(), "GND");
+        };
+        check(sheet.document());
+        assert!(outer.set_macro_body(host, sheet.project_document()));
+        let (saved, _) = schematic_file::checked::encode(outer.document()).unwrap();
+        check(
+            schematic_file::decode(&saved)
+                .unwrap()
+                .macro_body(host)
+                .unwrap(),
+        );
+        outer.undo();
+        assert_eq!(schematic_file::encode(outer.document()).unwrap(), bytes);
+        outer.redo();
+        check(outer.document().macro_body(host).unwrap());
     }
 
     #[test]

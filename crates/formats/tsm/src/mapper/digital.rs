@@ -6,7 +6,9 @@ use crate::{
 use std::collections::BTreeMap;
 use tiara_circuit::{
     schematic_document::{DigitalBinding, DigitalModel, Document, Point},
-    schematic_file::digital::{Clock, DFlipFlop, Device, GateModel, PulseLevel, PulseSequence},
+    schematic_file::digital::{
+        Clock, DFlipFlop, Device, GateModel, PulseLevel, PulseSequence, SourceReference,
+    },
 };
 
 const fn introduced(class: u16) -> u32 {
@@ -25,6 +27,12 @@ pub(super) fn version(records: &[DigitalRecord]) -> u32 {
     records
         .iter()
         .map(|record| match &record.model {
+            Model::Pulse {
+                reference: Some(_), ..
+            }
+            | Model::Clock {
+                reference: Some(_), ..
+            } => 22,
             Model::Gate { number } => match number.as_str() {
                 "SN74LS00" => 17,
                 "SN74HC00" | "SN74HC02" | "SN74HC04" | "SN74HC08" | "SN74HC10" | "SN74HC11"
@@ -108,6 +116,11 @@ fn level(code: u8) -> Result<PulseLevel, Error> {
     PulseLevel::try_from(code).map_err(|_| Error::NotAMacro)
 }
 
+fn source_reference(name: Option<&str>) -> Result<Option<SourceReference>, Error> {
+    name.map(|n| SourceReference::from_name(n).ok_or(Error::NotAMacro))
+        .transpose()
+}
+
 fn decode(record: &Model) -> Result<DigitalModel, Error> {
     Ok(DigitalModel::Device(match record {
         Model::DigitalHigh => Device::DigitalHigh,
@@ -130,14 +143,22 @@ fn decode(record: &Model) -> Result<DigitalModel, Error> {
         Model::Gate { number } => {
             Device::Gate(GateModel::from_part_number(number).ok_or(Error::NotAMacro)?)
         }
-        Model::Pulse { rows, repeat_from } => Device::Pulse(PulseSequence {
-            rows: rows
-                .iter()
-                .map(|&(time, code)| level(code).map(|state| (time, state)))
-                .collect::<Result<_, _>>()?,
-            repeat_from: *repeat_from,
-        }),
+        Model::Pulse {
+            rows,
+            repeat_from,
+            reference,
+        } => Device::pulse(
+            PulseSequence {
+                rows: rows
+                    .iter()
+                    .map(|&(time, code)| level(code).map(|state| (time, state)))
+                    .collect::<Result<_, _>>()?,
+                repeat_from: *repeat_from,
+            },
+            source_reference(reference.as_deref())?,
+        ),
         Model::Clock {
+            reference,
             frequency_hz,
             duty,
             odd,
@@ -146,16 +167,19 @@ fn decode(record: &Model) -> Result<DigitalModel, Error> {
             stop,
             before,
             after,
-        } => Device::Clock(Clock {
-            frequency_hz: *frequency_hz,
-            duty: *duty,
-            odd: level(*odd)?,
-            even: level(*even)?,
-            start_seconds: *start,
-            stop_seconds: *stop,
-            before: level(*before)?,
-            after: level(*after)?,
-        }),
+        } => Device::clock(
+            Clock {
+                frequency_hz: *frequency_hz,
+                duty: *duty,
+                odd: level(*odd)?,
+                even: level(*even)?,
+                start_seconds: *start,
+                stop_seconds: *stop,
+                before: level(*before)?,
+                after: level(*after)?,
+            },
+            source_reference(reference.as_deref())?,
+        ),
         Model::Unavailable => return Ok(DigitalModel::Unavailable),
         Model::Contact => return Ok(DigitalModel::Contact),
     }))
@@ -192,6 +216,10 @@ fn append(
 }
 
 fn encode(model: DigitalModel) -> Result<Model, Error> {
+    let reference = match &model {
+        DigitalModel::Device(device) => device.reference().map(|r| r.name().to_owned()),
+        _ => None,
+    };
     Ok(match model {
         DigitalModel::Device(Device::DigitalHigh) => Model::DigitalHigh,
         DigitalModel::Device(Device::DigitalSupply { volts }) => Model::DigitalSupply { volts },
@@ -216,24 +244,30 @@ fn encode(model: DigitalModel) -> Result<Model, Error> {
                 .ok_or_else(|| Error::Io("Unknown digital gate model.".into()))?
                 .into(),
         },
-        DigitalModel::Device(Device::Pulse(pulse)) => Model::Pulse {
-            rows: pulse
-                .rows
-                .into_iter()
-                .map(|(time, state)| (time, state as u8))
-                .collect(),
-            repeat_from: pulse.repeat_from,
-        },
-        DigitalModel::Device(Device::Clock(clock)) => Model::Clock {
-            frequency_hz: clock.frequency_hz,
-            duty: clock.duty,
-            odd: clock.odd as u8,
-            even: clock.even as u8,
-            start: clock.start_seconds,
-            stop: clock.stop_seconds,
-            before: clock.before as u8,
-            after: clock.after as u8,
-        },
+        DigitalModel::Device(Device::Pulse(pulse) | Device::ReferencedPulse(pulse, _)) => {
+            Model::Pulse {
+                reference,
+                rows: pulse
+                    .rows
+                    .into_iter()
+                    .map(|(time, state)| (time, state as u8))
+                    .collect(),
+                repeat_from: pulse.repeat_from,
+            }
+        }
+        DigitalModel::Device(Device::Clock(clock) | Device::ReferencedClock(clock, _)) => {
+            Model::Clock {
+                reference,
+                frequency_hz: clock.frequency_hz,
+                duty: clock.duty,
+                odd: clock.odd as u8,
+                even: clock.even as u8,
+                start: clock.start_seconds,
+                stop: clock.stop_seconds,
+                before: clock.before as u8,
+                after: clock.after as u8,
+            }
+        }
         DigitalModel::Unavailable => Model::Unavailable,
         DigitalModel::Contact => Model::Contact,
     })

@@ -142,3 +142,44 @@ fn draft_models_cannot_supply_a_native_record_for_a_tsc_save() -> TestResult {
     assert!(result.is_err() && !created);
     Ok(())
 }
+
+#[test]
+fn named_pulse_keeps_its_reference_through_draft_paste_and_row_edits() -> TestResult {
+    let path = Path::new(env!("TIARA_EXAMPLES")).join("Communication/FM Demodulator.tsc");
+    let doc = round_trip(schematic_file::read(&path)?)?;
+    let body = doc
+        .parts()
+        .iter()
+        .filter_map(|p| doc.macro_body(p.id))
+        .find(|body| {
+            body.parts()
+                .iter()
+                .any(|p| p.native_pulse_sequence().is_some())
+        })
+        .ok_or("no embedded pulse")?;
+    let pulse = body
+        .parts()
+        .iter()
+        .find(|p| p.native_pulse_sequence().is_some())
+        .ok_or("no source")?;
+    let mut source = Sheet::holding(body.clone());
+    source.select(pulse.id, false);
+    source.capture_selection()?;
+    let mut draft = Sheet::default();
+    draft.set_clipboard(source.clipboard().clone());
+    draft.paste_selection_with_labels(SHIFT, PasteLabels::Preserve)?;
+    let id = draft.document().parts()[0].id;
+    let sequence = digital::PulseSequence {
+        rows: vec![
+            (0.0, digital::PulseLevel::Low),
+            (1.0, digital::PulseLevel::High),
+        ],
+        repeat_from: 1,
+    };
+    draft.set_pulse_sequence(id, "Input".into(), sequence.clone())?;
+    let reloaded = round_trip(draft.project_document())?;
+    let devices = digital::devices(&reloaded)?;
+    assert_eq!(devices[&id].reference().ok_or("lost name")?.name(), "GND");
+    assert_eq!(reloaded.parts()[0].native_pulse_sequence(), Some(&sequence));
+    Ok(())
+}

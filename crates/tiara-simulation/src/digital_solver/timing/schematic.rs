@@ -479,7 +479,10 @@ fn run(
                 shared.insert(net);
                 continue;
             }
-            Some(Device::Clock(clock)) => {
+            // FUN_015232c0 binds codes 1200/1201 to pin 1. FUN_01521af0
+            // evaluates only their table or clock fields (FUN_00de9350,
+            // FUN_014f7dd0). A named reference does not add another input.
+            Some(Device::Clock(clock) | Device::ReferencedClock(clock, _)) => {
                 let net = connections.source_net(part, class)?;
                 sources.push(
                     Driver::clock(net, *clock).map_err(|why| format!("{}: {why}", title(part)))?,
@@ -489,7 +492,7 @@ fn run(
                 shared.insert(net);
                 continue;
             }
-            Some(Device::Pulse(pulse)) => {
+            Some(Device::Pulse(pulse) | Device::ReferencedPulse(pulse, _)) => {
                 let signal = connections.pulse(part, pulse, class, changes)?;
                 if inputs.insert(signal.net, title(part)).is_some() {
                     shared.insert(signal.net);

@@ -517,3 +517,45 @@ fn native_hc_gates_keep_their_identity_but_old_unavailable_gates_stay_unknown() 
     assert_eq!(saved["digitalModels"], legacy["digitalModels"]);
     Ok(())
 }
+
+#[test]
+fn tsm_22_preserves_only_verified_references_on_single_pin_sources() -> TestResult {
+    let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC");
+    let mut record: Value = serde_json::from_slice(&export(schematic_file::read(&path)?)?)?;
+    assert_eq!(record["version"], 19);
+    for kind in ["clock", "pulse"] {
+        let at = record["digitalModels"]
+            .as_array()
+            .ok_or("models")?
+            .iter()
+            .position(|r| r["model"]["type"] == kind)
+            .ok_or("source")?;
+        for name in ["GND", "Gnd", "DGND"] {
+            let mut named = record.clone();
+            named["digitalModels"][at]["model"]["data"]["reference"] = json!(name);
+            assert!(Tsm.import(&serde_json::to_vec(&named)?).is_err());
+            named["version"] = json!(22);
+            let restored = Tsm.import(&serde_json::to_vec(&named)?)?;
+            let saved: Value = serde_json::from_slice(&export(restored.circuit)?)?;
+            assert_eq!(saved["version"], 22);
+            assert_eq!(saved["digitalModels"], named["digitalModels"]);
+        }
+        for bad in ["", "GND ", "VCC", "GND\0"] {
+            record["version"] = json!(22);
+            record["digitalModels"][at]["model"]["data"]["reference"] = json!(bad);
+            assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+        }
+        record["version"] = json!(19);
+        record["digitalModels"][at]["model"]["data"]
+            .as_object_mut()
+            .ok_or("source fields")?
+            .remove("reference");
+    }
+    for i in [0, 1] {
+        let mut two_pin = signals()?;
+        two_pin["version"] = json!(22);
+        two_pin["digitalModels"][i]["model"]["data"]["reference"] = json!("GND");
+        assert!(Tsm.import(&serde_json::to_vec(&two_pin)?).is_err());
+    }
+    Ok(())
+}

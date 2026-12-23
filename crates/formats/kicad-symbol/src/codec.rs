@@ -1,0 +1,100 @@
+//! Borrowed definitions keep the complete property, graphics and pin lists.
+use std::io::Result;
+use tiara_kicad_sexpr::{Node, invalid};
+
+pub struct SymbolLibrary<'a> {
+    pub raw: &'a Node,
+    pub version: u32,
+    pub generator: Option<&'a str>,
+    pub symbols: Vec<Definition<'a>>,
+}
+
+pub struct Definition<'a> {
+    pub raw: &'a Node,
+    pub name: &'a str,
+    pub extends: Option<&'a str>,
+    pub properties: Vec<Property<'a>>,
+    pub units: Vec<Unit<'a>>,
+}
+
+pub struct Unit<'a> {
+    pub raw: &'a Node,
+    pub name: &'a str,
+    pub number: u16,
+    pub style: u16,
+}
+pub struct Property<'a> {
+    pub raw: &'a Node,
+    pub key: &'a str,
+    pub value: &'a str,
+}
+
+impl<'a> SymbolLibrary<'a> {
+    /// # Errors
+    /// Requires a library root, numeric version and named symbol definitions.
+    pub fn read(raw: &'a Node) -> Result<Self> {
+        if raw.at(0) != Some("kicad_symbol_lib") {
+            return Err(invalid("Expected a symbol library"));
+        }
+        Ok(Self {
+            raw,
+            version: raw
+                .need("version")?
+                .require(1)?
+                .parse()
+                .map_err(|_| invalid("Invalid library version"))?,
+            generator: raw.value("generator"),
+            symbols: raw
+                .children("symbol")
+                .map(definition)
+                .collect::<Result<_>>()?,
+        })
+    }
+}
+fn definition(raw: &Node) -> Result<Definition<'_>> {
+    let properties = raw
+        .children("property")
+        .map(|p| {
+            Ok(Property {
+                raw: p,
+                key: p.require(1)?,
+                value: p.require(2)?,
+            })
+        })
+        .collect::<Result<_>>()?;
+    let units = raw
+        .children("symbol")
+        .map(|item| {
+            let name = item.require(1)?;
+            let (prefix, style) = suffix(name)?;
+            let (_, number) = suffix(prefix)?;
+            Ok(Unit {
+                raw: item,
+                name,
+                number,
+                style,
+            })
+        })
+        .collect::<Result<_>>()?;
+    Ok(Definition {
+        raw,
+        name: raw.require(1)?,
+        extends: raw
+            .child("extends")
+            .map(|base| base.require(1))
+            .transpose()?,
+        properties,
+        units,
+    })
+}
+fn suffix(name: &str) -> Result<(&str, u16)> {
+    let (prefix, value) = name
+        .rsplit_once('_')
+        .ok_or_else(|| invalid("Missing symbol unit or style"))?;
+    Ok((
+        prefix,
+        value
+            .parse()
+            .map_err(|_| invalid(format!("Invalid symbol unit or style {name}")))?,
+    ))
+}

@@ -24,6 +24,8 @@ members = [
   "crates/tiara-instrument-xy-recorder",
   "crates/tiara-formats",
   "crates/tiara-format-ports",
+  "crates/tiara-parts",
+  "crates/tiara-kicad-sexpr",
   "crates/tiara-artwork",
   "crates/formats/*",
   "crates/tiara-runtime",
@@ -67,6 +69,8 @@ tiara-format-tbt = { path = "crates/formats/tbt" }
 tiara-format-pdb = { path = "crates/formats/pdb" }
 tiara-format-wmf = { path = "crates/formats/wmf" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
+tiara-kicad-sexpr = { path = "crates/tiara-kicad-sexpr" }
+tiara-parts = { path = "crates/tiara-parts" }
 tiara-format-hex-text = { path = "crates/formats/hex-text" }
 spicesharp = { path = "crates/spicesharp" }
 tiara-text = { path = "crates/tiara-text" }

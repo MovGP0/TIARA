@@ -1,0 +1,202 @@
+//! Import schematic library definitions without consulting external paths.
+#![forbid(unsafe_code)]
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io::{Error, Result},
+};
+use tiara_format_ports::{Import, ImportMapper};
+use tiara_kicad_sexpr::{Node, invalid, parse};
+use tiara_parts::{Component, Field, Simulation, Terminal};
+
+pub mod codec;
+use codec::{Definition, SymbolLibrary};
+pub struct Symbols;
+pub struct SymbolMapper;
+
+impl Import<Vec<Component>> for Symbols {
+    type Error = Error;
+    fn import(&self, bytes: &[u8]) -> Result<Vec<Component>> {
+        let root = parse(bytes, "kicad_symbol_lib")?;
+        let record = SymbolLibrary::read(&root)?;
+        SymbolMapper.to_model(&record)
+    }
+}
+
+impl ImportMapper<SymbolLibrary<'_>, Vec<Component>> for SymbolMapper {
+    type Error = Error;
+    fn to_model(&self, record: &SymbolLibrary<'_>) -> Result<Vec<Component>> {
+        let mut definitions = BTreeMap::new();
+        for entry in &record.symbols {
+            let name = entry.name;
+            if name.is_empty() || definitions.insert(name, entry).is_some() {
+                return Err(invalid(format!("Missing or duplicate symbol name {name}")));
+            }
+        }
+        let mut budget = 128 * 1024 * 1024;
+        record
+            .symbols
+            .iter()
+            .map(|entry| resolve(entry, &definitions, &mut budget))
+            .collect()
+    }
+}
+
+// Derived definitions may precede their base. Charge each inherited record
+// against the same budget so repeated aliases cannot expand without bound.
+fn resolve<'a, 'r>(
+    entry: &'a Definition<'r>,
+    definitions: &BTreeMap<&str, &'a Definition<'r>>,
+    budget: &mut usize,
+) -> Result<Component> {
+    let mut chain = Vec::new();
+    let mut names = BTreeSet::new();
+    let mut current = entry;
+    loop {
+        let name = current.name;
+        if !names.insert(name) || chain.len() >= 64 {
+            return Err(invalid(format!("Circular or deep inheritance for {name}")));
+        }
+        chain.push(current);
+        let Some(base) = current.extends else {
+            break;
+        };
+        current = definitions
+            .get(base)
+            .ok_or_else(|| invalid(format!("Unknown base symbol {base}")))?;
+    }
+    let mut component = Component {
+        name: entry.name.into(),
+        fields: vec![],
+        pins: vec![],
+        simulation: None,
+        include_in_bom: true,
+        on_board: true,
+        exclude_from_sim: false,
+    };
+    for node in chain.into_iter().rev() {
+        component.include_in_bom = node.raw.flag("in_bom", component.include_in_bom)?;
+        component.on_board = node.raw.flag("on_board", component.on_board)?;
+        component.exclude_from_sim = node
+            .raw
+            .flag("exclude_from_sim", component.exclude_from_sim)?;
+        for p in &node.properties {
+            let (key, value) = (p.key, p.value);
+            charge(budget, 64 + key.len() + value.len())?;
+            if let Some(field) = component.fields.iter_mut().find(|f| f.name == key) {
+                field.value = value.into();
+            } else {
+                if component.fields.len() >= 4096 {
+                    return Err(invalid("Too many symbol properties"));
+                }
+                component.fields.push(Field {
+                    name: key.into(),
+                    value: value.into(),
+                });
+            }
+        }
+        for unit in &node.units {
+            for pin in unit.raw.children("pin") {
+                component
+                    .pins
+                    .push(terminal(pin, unit.number, unit.style, budget)?);
+            }
+        }
+        for pin in node.raw.children("pin") {
+            component.pins.push(terminal(pin, 0, 0, budget)?);
+        }
+    }
+    component.simulation = simulation(&component);
+    Ok(component)
+}
+
+fn charge(budget: &mut usize, n: usize) -> Result<()> {
+    *budget = budget
+        .checked_sub(n)
+        .ok_or_else(|| invalid("Expanded symbol library too large"))?;
+    Ok(())
+}
+fn terminal(pin: &Node, unit: u16, style: u16, budget: &mut usize) -> Result<Terminal> {
+    let at = pin.need("at")?;
+    let number = pin.need("number")?.require(1)?;
+    let name = pin.need("name")?.require(1)?;
+    let electrical = pin.require(1)?;
+    let shape = pin.require(2)?;
+    charge(
+        budget,
+        192 + number.len() + name.len() + electrical.len() + shape.len(),
+    )?;
+    let length_mm = pin.need("length")?.number(1)?;
+    if length_mm < 0.0 {
+        return Err(invalid("Negative pin length"));
+    }
+    Ok(Terminal {
+        number: number.into(),
+        name: name.into(),
+        electrical: electrical.into(),
+        shape: shape.into(),
+        hidden: pin.flag("hide", false)?,
+        position_mm: [at.number(1)?, at.number(2)?],
+        angle: at.number(3)?,
+        length_mm,
+        unit,
+        style,
+    })
+}
+
+fn simulation(c: &Component) -> Option<Simulation> {
+    let field = |modern, legacy| {
+        let value = c.field(modern);
+        if value.is_empty() {
+            c.field(legacy).to_owned()
+        } else {
+            value.to_owned()
+        }
+    };
+    let sim = Simulation {
+        device: field("Sim.Device", "Spice_Primitive"),
+        kind: c.field("Sim.Type").into(),
+        library: field("Sim.Library", "Spice_Lib_File"),
+        model: field("Sim.Name", "Spice_Model"),
+        parameters: c.field("Sim.Params").into(),
+        pins: field("Sim.Pins", "Spice_Node_Sequence"),
+    };
+    (sim != Simulation::default()).then_some(sim)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn resolves_forward_derivation_and_preserves_simulation_and_units() -> Result<()> {
+        let parts=Symbols.import(br#"(kicad_symbol_lib (version 20241209)
+          (symbol "Variant" (extends "Base") (property "Value" "Derived") (property "MPN" "ABC")
+            (property "Sim.Library" "models.lib") (property "Sim.Pins" "1=D 2=G 3=S"))
+          (symbol "Base" (in_bom no) (property "Value" "Original") (property "Sim.Device" "M")
+            (symbol "Base_0_1" (pin power_in line (at 0 1.27 90) (length 2.54) hide (name "V") (number "A1")))
+            (symbol "Base_2_1" (pin input line (at -5 0 0) (length 1) (name "In") (number "2")))))"#)?;
+        let c = &parts[0];
+        assert_eq!(c.field("Value"), "Derived");
+        assert_eq!(parts[1].field("Value"), "Original");
+        assert_eq!(c.field("MPN"), "ABC");
+        assert!(!c.include_in_bom && c.pins[0].hidden);
+        assert_eq!(c.pins[0].number, "A1");
+        assert_eq!((c.pins[1].unit, c.pins[1].style), (2, 1));
+        let sim = c
+            .simulation
+            .as_ref()
+            .ok_or_else(|| invalid("missing model"))?;
+        assert_eq!((&*sim.device, &*sim.pins), ("M", "1=D 2=G 3=S"));
+        Ok(())
+    }
+    #[test]
+    fn invalid_relations_and_coordinates_fail_the_whole_library() {
+        for fields in [
+            r#"(extends "A")"#,
+            r#"(extends "B")"#,
+            r#"(pin input line (at NaN 0 0) (length 1) (name "P") (number "1"))"#,
+        ] {
+            let file = format!("(kicad_symbol_lib (version 20231120) (symbol A {fields}))");
+            assert!(Symbols.import(file.as_bytes()).is_err());
+        }
+    }
+}

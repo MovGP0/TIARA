@@ -1,0 +1,17 @@
+[package]
+name = "tiara-format-kicad-symbol"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "KiCad symbol library adapter"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+tiara-format-ports.workspace = true
+tiara-parts.workspace = true
+tiara-kicad-sexpr.workspace = true

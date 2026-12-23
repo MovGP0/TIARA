@@ -6799,6 +6799,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "tiara-format-kicad-footprint"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+ "tiara-kicad-sexpr",
+ "tiara-parts",
+]
+
+[[package]]
+name = "tiara-format-kicad-library-table"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+ "tiara-kicad-sexpr",
+ "tiara-parts",
+]
+
+[[package]]
+name = "tiara-format-kicad-symbol"
+version = "0.1.0"
+dependencies = [
+ "tiara-format-ports",
+ "tiara-kicad-sexpr",
+ "tiara-parts",
+]
+
+[[package]]
 name = "tiara-format-ltspice"
 version = "0.1.0"
 dependencies = [
@@ -7291,6 +7318,17 @@ dependencies = [
  "serde",
  "serde_json",
  "tiara-simulation",
+]
+
+[[package]]
+name = "tiara-kicad-sexpr"
+version = "0.1.0"
+
+[[package]]
+name = "tiara-parts"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

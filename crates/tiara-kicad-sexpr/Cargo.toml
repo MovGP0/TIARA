@@ -1,0 +1,12 @@
+[package]
+name = "tiara-kicad-sexpr"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bounded S-expression syntax shared by KiCad adapters"
+publish = false
+
+[lints]
+workspace = true

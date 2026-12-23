@@ -1,0 +1,15 @@
+[package]
+name = "tiara-parts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Parts library model for components, packages and simulation assignments"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true

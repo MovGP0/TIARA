@@ -122,6 +122,7 @@ pub mod step_list;
 pub mod straight_line_routines;
 pub mod stub_routines;
 pub mod substantial_routines;
+pub mod svg;
 pub mod tab_strip;
 pub mod table_dispatchers;
 pub mod task_progress_list;

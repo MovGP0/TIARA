@@ -4199,6 +4199,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
+name = "openskp"
+version = "1.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8a994c658ac5a0e7010c04c0fa7f1e7479755a497e3ca8d76504a5ee9d7d797"
+
+[[package]]
 name = "option-ext"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6566,6 +6572,7 @@ dependencies = [
  "tiara-format-ipr",
  "tiara-format-ports",
  "tiara-format-psg",
+ "tiara-format-svg",
  "tiara-format-tdr",
  "tiara-format-text",
  "tiara-format-tfc",
@@ -7007,6 +7014,7 @@ dependencies = [
 name = "tiara-format-skp"
 version = "0.1.0"
 dependencies = [
+ "openskp",
  "tiara-format-ports",
 ]
 
@@ -7045,6 +7053,7 @@ dependencies = [
 name = "tiara-format-svg"
 version = "0.1.0"
 dependencies = [
+ "resvg",
  "tiara-format-ports",
 ]
 
@@ -7215,6 +7224,7 @@ name = "tiara-format-webench-svg"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-svg",
 ]
 
 [[package]]

@@ -57,6 +57,7 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+openskp = "1.11.0"
 golf_step = "0.2.0"
 x3d = "0.1.0"
 tiara-obss = { path = "crates/tiara-obss" }
@@ -98,6 +99,7 @@ tiara-format-pdb = { path = "crates/formats/pdb" }
 tiara-format-wmf = { path = "crates/formats/wmf" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
 tiara-scene = { path = "crates/tiara-scene" }
+tiara-format-svg = { path = "crates/formats/svg" }
 tiara-format-vrml = { path = "crates/formats/vrml" }
 tiara-zip = { path = "crates/tiara-zip" }
 tiara-format-pspice-archive = { path = "crates/formats/pspice-archive" }
@@ -160,6 +162,7 @@ image = { version = "=0.25.9", default-features = false }
 gif = "=0.13.3"
 crc32fast = "=1.5.0"
 png = "=0.18.1"
+resvg = "=0.42.0"
 rfd = "0.17.2"
 same-file = "=1.0.6"
 serde = { version = "1.0", features = ["derive"] }

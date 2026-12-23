@@ -15,6 +15,7 @@ pub struct LibraryReload {
 #[cfg(any(feature = "desktop", test))]
 mod clipboard;
 mod close;
+mod packages;
 #[cfg(feature = "desktop")]
 mod picture_export;
 #[cfg(any(feature = "desktop", test))]
@@ -94,6 +95,7 @@ impl OpenDocument {
 pub struct Workspace {
     open: Vec<OpenDocument>,
     active: usize,
+    packages: packages::Libraries,
     started: u64,
     rules_path: Option<PathBuf>,
     analysis_erc: tiara_core::analysis_options::ErcOptions,
@@ -129,6 +131,7 @@ impl Default for Workspace {
                 unnamed: "Noname".into(),
             }],
             active: 0,
+            packages: packages::Libraries::default(),
             started: 1,
             rules_path: None,
             analysis_erc: tiara_core::electrical_rules::ElectricalRulesSettings::built_in_defaults(
@@ -208,7 +211,9 @@ impl Workspace {
     }
 
     fn refresh_symbol_caches(&mut self, library: &crate::ComponentLibrary) {
+        self.packages.clear();
         for document in &mut self.open {
+            document.editor.printing = None;
             document.editor.symbols = library.symbols();
             document.editor.refresh_symbol_projection();
         }
@@ -346,6 +351,7 @@ impl Workspace {
     pub fn decorate(&self, mut snapshot: Snapshot) -> Snapshot {
         snapshot.document_id = self.open[self.active].id();
         snapshot.name = self.open[self.active].name();
+        self.packages.annotate(&mut snapshot);
         #[cfg(feature = "desktop")]
         {
             snapshot.picture_source = picture_export::picture_source(&snapshot);

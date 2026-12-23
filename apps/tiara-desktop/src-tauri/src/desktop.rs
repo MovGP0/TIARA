@@ -627,11 +627,19 @@ fn pcb_library(state: EditorPreferenceState<'_>) -> Result<String, String> {
 }
 
 #[tauri::command]
-fn select_pcb_library(state: EditorPreferenceState<'_>, command: String) -> Result<String, String> {
-    state
-        .lock()
-        .map_err(|_| "The editor preferences lock failed.".to_owned())?
-        .select_pcb_library(&command)
+fn select_pcb_library(
+    state: EditorState<'_>,
+    preferences: EditorPreferenceState<'_>,
+    command: String,
+) -> Result<String, String> {
+    with_workspace(&state, |workspace| {
+        let library = preferences
+            .lock()
+            .map_err(|_| "The editor preferences lock failed.".to_owned())?
+            .select_pcb_library(&command)?;
+        workspace.configure_pcb_library(&library);
+        Ok(library)
+    })
 }
 
 #[tauri::command]
@@ -2812,9 +2820,9 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
     app.manage(std::sync::Arc::new(Mutex::new(
         crate::instrument_preferences::Store::new(instruments),
     )));
-    app.manage(Mutex::new(crate::EditorPreferences::read(
-        &tiara_core::editor_settings::settings_path(),
-    )));
+    let preferences = crate::EditorPreferences::read(&tiara_core::editor_settings::settings_path());
+    let pcb_library = preferences.pcb_library().to_owned();
+    app.manage(Mutex::new(preferences));
     let path = app.path().app_config_dir()?.join("result-preferences.json");
     app.manage(Mutex::new(crate::ResultPreferences::new(
         tiara_core::user_settings::UserSettings::read(&path),
@@ -2829,6 +2837,7 @@ fn initialize_preferences(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
         .app_config_dir()?
         .join(tiara_core::user_settings::FILE);
     with_workspace(&app.state::<Mutex<Workspace>>(), |workspace| {
+        workspace.configure_pcb_library(&pcb_library);
         workspace.configure_rules(&rules_path);
         workspace.configure_analysis_erc(analysis.erc_options().clone());
         workspace.configure_ltspice_import(&import_path);

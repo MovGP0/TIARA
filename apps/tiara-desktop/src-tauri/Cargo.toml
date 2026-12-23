@@ -57,6 +57,7 @@ tiara-format-jpeg = { workspace = true, optional = true }
 tiara-format-png = { workspace = true, optional = true }
 tiara-format-spice-library = { workspace = true, optional = true }
 tiara-format-tbt.workspace = true
+tiara-format-pdb.workspace = true
 tiara-format-wmf = { workspace = true, optional = true }
 tiara-format-ports = { workspace = true, optional = true }
 tiara-formats.workspace = true

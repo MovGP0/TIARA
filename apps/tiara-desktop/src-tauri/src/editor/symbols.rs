@@ -157,6 +157,9 @@ pub struct PartSymbol {
     pub available: bool,
     #[serde(rename = "symbolEditor", skip_serializing_if = "Option::is_none")]
     pub symbol_editor: Option<&'static str>,
+    /// Parallel to the saved pins. Unmapped pins have an empty pad list.
+    #[serde(rename = "packagePads", skip_serializing_if = "Vec::is_empty")]
+    pub package_pads: Vec<Vec<String>>,
     pub bounds: Bounds,
     pub primitives: Vec<Primitive>,
     pub notices: Vec<String>,
@@ -287,6 +290,7 @@ fn project_part(
             .to_owned(),
         available: false,
         symbol_editor: None,
+        package_pads: Vec::new(),
         bounds: Bounds {
             left: -3.5,
             top: -3.5,

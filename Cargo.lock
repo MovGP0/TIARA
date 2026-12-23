@@ -6567,6 +6567,7 @@ dependencies = [
  "tiara-format-gerber-job",
  "tiara-format-gif",
  "tiara-format-jpeg",
+ "tiara-format-pdb",
  "tiara-format-png",
  "tiara-format-ports",
  "tiara-format-spice-library",

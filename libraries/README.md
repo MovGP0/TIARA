@@ -69,4 +69,10 @@ The resistor checks cover the [basic element](https://library.iec.ch/grasymb/gra
 
 TIARA and KiCad 10.0.9 each rendered 310 unit and style combinations. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/passives.rs) checks both styles of every changed part after placement, save and reload.
 
+## General semiconductor diodes
+
+On 2026-12-23 TIARA added an **IEC 60617** alternative to `1N4001` in [Diode.kicad_sym](kicad/Diode.kicad_sym). All 117 direct descendants and eight indirect descendants inherit it. **Standard** remains the default. The alternative uses an equilateral triangle with its tip on the cathode bar, following [IEC 60617 S00641](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=571). Both styles share pin 1 (K) on the left and pin 2 (A) on the right, with the original 7.62 mm spacing.
+
+TIARA and KiCad 10.0.9 each rendered both styles of all 126 parts. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/diodes.rs) checks the drawing, polarity and wire endpoints after saving and reopening each style. This checks the inherited KiCad pin assignments. Verify the pinout of the physical package against its datasheet.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

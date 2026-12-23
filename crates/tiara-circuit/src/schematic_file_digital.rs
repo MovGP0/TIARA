@@ -125,18 +125,10 @@ fn clock(version: u16, data: &[u8]) -> Result<Clock, &'static str> {
     let rise = scalar(version, &mut tail)?;
     tail = field(tail)?;
     let high = scalar(version, &mut tail)?;
-    if !tail.is_empty()
-        || frequency_hz <= 0.0
-        || duty <= 0.0
-        || duty >= 1.0
-        || start_seconds < 0.0
-        || stop_seconds <= start_seconds
-        || rise < 0.0
-        || high <= 0.0
-    {
+    if !tail.is_empty() || rise < 0.0 || high <= 0.0 {
         return Err(BAD);
     }
-    Ok(Clock {
+    let clock = Clock {
         frequency_hz,
         duty,
         odd,
@@ -145,7 +137,9 @@ fn clock(version: u16, data: &[u8]) -> Result<Clock, &'static str> {
         stop_seconds,
         before,
         after,
-    })
+    };
+    clock.validate()?;
+    Ok(clock)
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -203,18 +197,82 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     let mut string = || read_obss_string(data, &mut at).map_err(|_| "invalid gate model name");
     let model = string()?;
     let family = string()?;
-    match (record.tag, model.as_str(), family.as_str()) {
-        (NAND2, "SN7400", "TTL") => Ok(Device::Gate(GateModel::Sn7400)),
-        (NOR2, "SN7402", "TTL") => Ok(Device::Gate(GateModel::Sn7402)),
-        (INVERTER, "SN7404", "TTL") => Ok(Device::Gate(GateModel::Sn7404)),
-        (AND, "SN7408", "TTL") => Ok(Device::Gate(GateModel::Sn7408)),
-        (NAND3, "SN7410", "TTL") => Ok(Device::Gate(GateModel::Sn7410)),
-        (AND3, "SN7411", "TTL") => Ok(Device::Gate(GateModel::Sn7411)),
-        (NAND4, "SN7420", "TTL") => Ok(Device::Gate(GateModel::Sn7420)),
-        (XOR, "SN7486", "TTL") => Ok(Device::Gate(GateModel::Sn7486)),
-        (AND4, "4082", "CMOS") => Ok(Device::Gate(GateModel::Cmos4082)),
-        (OR, "SN7432", "TTL") => Ok(Device::Gate(GateModel::Sn7432)),
-        _ => Err("unsupported digital gate model"),
+    GATES
+        .iter()
+        .find(|(tag, name, technology, _)| {
+            *tag == record.tag && *name == model && *technology == family
+        })
+        .map(|(_, _, _, gate)| Device::Gate(*gate))
+        .ok_or("unsupported digital gate model")
+}
+
+// The same class and part-number table validates native records and imports.
+const GATES: [(u16, &str, &str, GateModel); 10] = [
+    (NAND2, "SN7400", "TTL", GateModel::Sn7400),
+    (NOR2, "SN7402", "TTL", GateModel::Sn7402),
+    (INVERTER, "SN7404", "TTL", GateModel::Sn7404),
+    (AND, "SN7408", "TTL", GateModel::Sn7408),
+    (NAND3, "SN7410", "TTL", GateModel::Sn7410),
+    (AND3, "SN7411", "TTL", GateModel::Sn7411),
+    (NAND4, "SN7420", "TTL", GateModel::Sn7420),
+    (XOR, "SN7486", "TTL", GateModel::Sn7486),
+    (AND4, "4082", "CMOS", GateModel::Cmos4082),
+    (OR, "SN7432", "TTL", GateModel::Sn7432),
+];
+
+impl GateModel {
+    #[must_use]
+    pub fn part_number(self) -> Option<&'static str> {
+        GATES
+            .iter()
+            .find(|(_, _, _, gate)| *gate == self)
+            .map(|(_, name, _, _)| *name)
+    }
+
+    #[must_use]
+    pub fn from_part_number(number: &str) -> Option<Self> {
+        GATES
+            .iter()
+            .find(|(_, name, _, _)| *name == number)
+            .map(|(_, _, _, gate)| *gate)
+    }
+}
+
+pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str> {
+    match device {
+        Device::Gate(model)
+            if GATES
+                .iter()
+                .any(|(class, _, _, gate)| *class == tag && model == gate) =>
+        {
+            Ok(())
+        }
+        Device::Pulse(sequence) if tag == PULSE => validate_sequence(sequence),
+        Device::Clock(clock) if tag == CLOCK => clock.validate(),
+        _ => Err("Digital model does not match the native component class."),
+    }
+}
+
+impl Clock {
+    fn validate(&self) -> Result<(), &'static str> {
+        if [
+            self.frequency_hz,
+            self.duty,
+            self.start_seconds,
+            self.stop_seconds,
+        ]
+        .iter()
+        .all(|n| n.is_finite())
+            && self.frequency_hz > 0.0
+            && self.duty > 0.0
+            && self.duty < 1.0
+            && self.start_seconds >= 0.0
+            && self.stop_seconds > self.start_seconds
+        {
+            Ok(())
+        } else {
+            Err("invalid digital clock properties")
+        }
     }
 }
 

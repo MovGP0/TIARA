@@ -26,8 +26,11 @@ use serde::{Deserialize, Serialize};
 #[path = "schematic_catalogue_tests.rs"]
 mod catalogue_tests;
 
+#[path = "schematic_digital_bindings.rs"]
+mod digital_bindings;
 #[path = "schematic_packages.rs"]
 mod packages;
+pub use digital_bindings::{DigitalBinding, DigitalModel};
 
 #[path = "schematic_block.rs"]
 pub mod block;

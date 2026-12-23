@@ -1,4 +1,4 @@
-//! Restore package metadata by instance path. The same part number may occur
+//! Restore native metadata by instance path. The same part number may occur
 //! in several independent macro instances.
 use super::{Arc, BTreeMap, BTreeSet, Document, Id};
 use crate::package::PackageSelection;
@@ -11,44 +11,56 @@ impl Document {
     ///
     /// # Errors
     /// Rejects ambiguous or missing owners and inconsistent component identities.
-    pub fn with_package_selections(
+    pub fn with_package_selections(self, selections: Selections) -> Result<Self, &'static str> {
+        self.with_bindings(selections, |part, class, selection| {
+            if !crate::schematic_file::supports_package(class, &part.kind)
+                || part.native_package.is_some()
+            {
+                return Err("Package does not match the native component.");
+            }
+            selection.validate()?;
+            part.native_package = Some(Arc::new(selection));
+            Ok(())
+        })
+    }
+
+    pub(super) fn with_bindings<T>(
         mut self,
-        mut selections: Selections,
+        mut bindings: BTreeMap<Vec<u32>, (u16, T)>,
+        attach: impl Fn(&mut super::Part, u16, T) -> Result<(), &'static str>,
     ) -> Result<Self, &'static str> {
-        if !selections.is_empty() {
-            self.restore_packages(&mut Vec::new(), &mut selections)?;
-            if !selections.is_empty() {
-                return Err("Missing part for package assignment.");
+        if !bindings.is_empty() {
+            self.restore_bindings(&mut Vec::new(), &mut bindings, &attach)?;
+            if !bindings.is_empty() {
+                return Err("Missing part for native assignment.");
             }
         }
         Ok(self)
     }
 
-    fn restore_packages(
+    fn restore_bindings<T>(
         &mut self,
         path: &mut Vec<u32>,
-        selections: &mut Selections,
+        bindings: &mut BTreeMap<Vec<u32>, (u16, T)>,
+        attach: &impl Fn(&mut super::Part, u16, T) -> Result<(), &'static str>,
     ) -> Result<(), &'static str> {
         let mut seen = BTreeSet::new();
         for part in &mut self.parts {
             if part.id == Id::none() || !seen.insert(part.id) {
-                return Err("Ambiguous part identity for package assignment.");
+                return Err("Ambiguous part identity for native assignment.");
             }
             path.push(part.id.number());
-            if let Some((class, selection)) = selections.remove(path.as_slice()) {
+            if let Some((class, value)) = bindings.remove(path.as_slice()) {
                 if self.native_classes.get(&part.id) != Some(&class)
-                    || !crate::schematic_file::supports_package(class, &part.kind)
                     || part.catalogue.is_some()
                     || part.registry.is_some()
-                    || part.native_package.is_some()
                 {
-                    return Err("Package does not match the native component.");
+                    return Err("Assignment does not match the native component.");
                 }
-                selection.validate()?;
-                part.native_package = Some(Arc::new(selection));
+                attach(part, class, value)?;
             }
             if let Some(body) = self.macro_bodies.get_mut(&part.id) {
-                body.restore_packages(path, selections)?;
+                body.restore_bindings(path, bindings, attach)?;
             }
             path.pop();
         }

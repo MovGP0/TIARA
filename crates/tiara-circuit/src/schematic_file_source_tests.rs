@@ -1081,6 +1081,7 @@ fn native_probe_and_ic_body_rotation_is_independent_of_the_caption() {
         ),
         ("SHFT4.TSC", 0x05f8, "D1", Rotation::None, false),
         ("SHFT4.TSC", 0x2b03, "U1", Rotation::ThreeQuarters, false),
+        ("FPGA/Gates.TSC", 0x2b01, "A", Rotation::None, false),
         ("FPGA/Half_Adder.TSC", 0x0662, "L1", Rotation::None, false),
         ("Action Links.TSC", 0x0256, "", Rotation::Half, true),
     ] {

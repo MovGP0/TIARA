@@ -7,13 +7,15 @@ use std::collections::BTreeMap;
 use tiara_circuit::{
     schematic_document::{DigitalBinding, DigitalModel, Document, Point},
     schematic_file::digital::{
-        Clock, DFlipFlop, Device, GateModel, PulseLevel, PulseSequence, SourceReference,
+        Clock, DFlipFlop, Device, GateModel, HighLowSwitch, PulseLevel, PulseSequence,
+        SourceReference,
     },
 };
 
 const fn introduced(class: u16) -> u32 {
     use tiara_circuit::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
     match class {
+        tiara_circuit::schematic_file::digital::HIGH_LOW_SWITCH => 25,
         tiara_circuit::schematic_file::digital::LOGIC_INDICATOR_2 => 24,
         tiara_circuit::schematic_file::digital::DIGITAL_SUPPLY => 21,
         tag if tiara_circuit::schematic_file::digital::single_terminal(tag) => 19,
@@ -136,6 +138,15 @@ fn source_reference(name: Option<&str>) -> Result<Option<SourceReference>, Error
 fn decode(record: &Model) -> Result<DigitalModel, Error> {
     Ok(DigitalModel::Device(match record {
         Model::DigitalHigh => Device::DigitalHigh,
+        Model::HighLowSwitch {
+            high,
+            high_volts,
+            low_volts,
+        } => Device::HighLowSwitch(HighLowSwitch {
+            high: *high,
+            high_volts: *high_volts,
+            low_volts: *low_volts,
+        }),
         Model::DigitalSupply { volts } => Device::DigitalSupply { volts: *volts },
         Model::LogicIndicator => Device::LogicIndicator,
         Model::LogicIndicator2 { option } => Device::LogicIndicator2 { option: *option },
@@ -235,6 +246,11 @@ fn encode(model: DigitalModel) -> Result<Model, Error> {
     };
     Ok(match model {
         DigitalModel::Device(Device::DigitalHigh) => Model::DigitalHigh,
+        DigitalModel::Device(Device::HighLowSwitch(switch)) => Model::HighLowSwitch {
+            high: switch.high,
+            high_volts: switch.high_volts,
+            low_volts: switch.low_volts,
+        },
         DigitalModel::Device(Device::DigitalSupply { volts }) => Model::DigitalSupply { volts },
         DigitalModel::Device(Device::LogicIndicator) => Model::LogicIndicator,
         DigitalModel::Device(Device::LogicIndicator2 { option }) => {

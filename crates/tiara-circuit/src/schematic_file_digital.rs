@@ -26,6 +26,7 @@ pub const LOGIC_INDICATOR: u16 = 0x0661;
 pub const LOGIC_INDICATOR_2: u16 = 0x0662;
 pub const SINGLE_PULSE: u16 = 0x06b1;
 pub const SINGLE_CLOCK: u16 = 0x06b2;
+pub const HIGH_LOW_SWITCH: u16 = 0x2b01;
 pub const DIGITAL_HIGH: u16 = 0x2b03;
 
 pub(super) const fn has_gate_header(tag: u16, version: u16) -> bool {
@@ -46,6 +47,7 @@ pub const fn single_terminal(tag: u16) -> bool {
             | SINGLE_PULSE
             | SINGLE_CLOCK
             | DIGITAL_HIGH
+            | HIGH_LOW_SWITCH
     )
 }
 
@@ -74,6 +76,7 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         LOGIC_INDICATOR_2 => Some(1121),
         SINGLE_PULSE => Some(1200),
         SINGLE_CLOCK => Some(1201),
+        HIGH_LOW_SWITCH => Some(10496),
         DIGITAL_HIGH => Some(10498),
         _ => None,
     }
@@ -128,6 +131,7 @@ pub enum Device {
     Clock(Clock),
     ReferencedClock(Clock, SourceReference),
     DigitalHigh,
+    HighLowSwitch(HighLowSwitch),
     /// Preserve the voltage even though digital timing treats TDVS as high.
     DigitalSupply {
         volts: f64,
@@ -138,6 +142,60 @@ pub enum Device {
     LogicIndicator2 {
         option: bool,
     },
+}
+
+/// One-terminal switch. Only the selected level drives digital timing.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HighLowSwitch {
+    pub high: bool,
+    pub high_volts: f64,
+    pub low_volts: f64,
+}
+
+impl HighLowSwitch {
+    fn validate(self) -> Result<(), &'static str> {
+        if self.high_volts.is_finite()
+            && self.low_volts.is_finite()
+            && self.high_volts > self.low_volts
+        {
+            Ok(())
+        } else {
+            Err("invalid high-low switch voltages")
+        }
+    }
+
+    fn read(version: u16, data: &[u8]) -> Result<Self, &'static str> {
+        // FUN_019994b0 dispatches 10496 to FUN_01cfff60. It sets the
+        // internal pulse source to 1 minus property 1, selecting property
+        // 2 for high and property 3 for low. FUN_015fd630 agrees.
+        let [state @ (0 | 1), values @ ..] = data else {
+            return Err("invalid high-low switch state");
+        };
+        let (high_volts, rest) = switch_voltage(version, values)?;
+        let (low_volts, tail) = switch_voltage(version, rest)?;
+        if !tail.is_empty() {
+            return Err("unsupported high-low switch properties");
+        }
+        let switch = Self {
+            high: *state == 0,
+            high_volts,
+            low_volts,
+        };
+        switch.validate()?;
+        Ok(switch)
+    }
+}
+
+fn switch_voltage(version: u16, data: &[u8]) -> Result<(f64, &[u8]), &'static str> {
+    let data = data
+        .strip_prefix(&[0])
+        .ok_or("unsupported switch voltage mode")?;
+    let (value, _, tail) = properties::NominalValue::read_scalar(version, data, false)
+        .ok_or("missing switch voltage")?;
+    if properties::numeric_value(&value.display_text()) != Some(value.number) {
+        return Err("unsupported high-low switch voltage expression");
+    }
+    Ok((value.number, tail))
 }
 
 /// Preserve the exact spelling from a one-pin source. The name is not
@@ -296,6 +354,7 @@ pub fn devices(document: &Document) -> Result<BTreeMap<Id, Device>, String> {
 pub(super) const fn has_single_terminal_header(tag: u16, version: u16) -> bool {
     match tag {
         DIGITAL_SUPPLY => matches!(version, 0x42 | 0x44 | 0x45),
+        HIGH_LOW_SWITCH => matches!(version, 0x41 | 0x42 | 0x44..=0x47),
         DIGITAL_HIGH => matches!(version, 0x39 | 0x41 | 0x42 | 0x44..=0x47),
         SINGLE_PULSE => matches!(version, 0x41..=0x47),
         SINGLE_CLOCK => matches!(version, 0x41..=0x46),
@@ -370,6 +429,9 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
                 option: *option != 0,
             }
         });
+    }
+    if record.tag == HIGH_LOW_SWITCH {
+        return HighLowSwitch::read(record.version, data).map(Device::HighLowSwitch);
     }
     if record.tag == DIGITAL_SUPPLY {
         let (volts, _, tail) = properties::NominalValue::read_scalar(record.version, data, false)
@@ -505,6 +567,7 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
             clock.validate()
         }
         Device::DigitalHigh if tag == DIGITAL_HIGH => Ok(()),
+        Device::HighLowSwitch(switch) if tag == HIGH_LOW_SWITCH => switch.validate(),
         Device::DigitalSupply { volts }
             if tag == DIGITAL_SUPPLY && volts.is_finite() && *volts > 0.0 =>
         {
@@ -2005,6 +2068,75 @@ mod tests {
         assert_eq!(schematic_file::encode(outer.document()).unwrap(), bytes);
         outer.redo();
         check(outer.document().macro_body(host).unwrap());
+    }
+
+    #[test]
+    fn high_low_switch_state_is_inverted_and_voltage_expressions_must_agree() {
+        for (name, version) in [
+            ("Microcontrollers/Flowchart/3f_2221_comparedemo.TSC", 0x41),
+            ("HDL/VHDL/ram.TSC", 0x42),
+            ("Multimedia/Piece Count.tsc", 0x44),
+            ("Microcontrollers/TI Sitara/sitara gpio int.TSC", 0x45),
+            ("FPGA/Half_Adder.TSC", 0x46),
+            ("Microcontrollers/ESP32/esp32c3_digitalread.TSC", 0x47),
+        ] {
+            let records = nested_records(name, |tag, _| tag == super::HIGH_LOW_SWITCH);
+            assert!(!records.is_empty(), "{name}");
+            for mut record in records {
+                assert_eq!(record.version, version);
+                let at = data_start(&record).unwrap();
+                for (stored, high) in [(0, true), (1, false)] {
+                    record.data[at] = stored;
+                    assert_eq!(
+                        super::decode(&record),
+                        Ok(Device::HighLowSwitch(super::HighLowSwitch {
+                            high,
+                            high_volts: 5.0,
+                            low_volts: 0.0
+                        })),
+                        "{name}"
+                    );
+                }
+                let low = at + if version >= 0x44 { 14 } else { 10 };
+                for index in [
+                    at,
+                    at + 1,
+                    low,
+                    record.data.len() - 3,
+                    record.data.len() - 1,
+                ] {
+                    let mut bad = record.clone();
+                    bad.data[index] = 2;
+                    assert!(super::decode(&bad).is_err());
+                }
+                let mut changed = record.clone();
+                changed.data[low + 1..low + 9].copy_from_slice(&1.0_f64.to_le_bytes());
+                if version >= 0x44 {
+                    assert!(super::decode(&changed).is_err());
+                    changed.data[low + 11] = b'1';
+                }
+                assert_eq!(
+                    super::decode(&changed),
+                    Ok(Device::HighLowSwitch(super::HighLowSwitch {
+                        high: false,
+                        high_volts: 5.0,
+                        low_volts: 1.0
+                    }))
+                );
+                for number in [0.0, -1.0, f64::INFINITY, f64::NAN] {
+                    let mut bad = record.clone();
+                    bad.data[at + 2..at + 10].copy_from_slice(&number.to_le_bytes());
+                    assert!(super::decode(&bad).is_err());
+                }
+                for end in at..record.data.len() {
+                    let mut bad = record.clone();
+                    bad.data.truncate(end);
+                    assert!(super::decode(&bad).is_err());
+                }
+                record.version = 0x43;
+                assert!(super::decode(&record).is_err());
+            }
+        }
     }
 
     #[test]

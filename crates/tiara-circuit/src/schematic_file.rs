@@ -1010,6 +1010,9 @@ fn component_kind(tag: u16, label: &str) -> String {
     if tag == digital::DIGITAL_SUPPLY {
         return "DigitalSupply".into();
     }
+    if tag == digital::HIGH_LOW_SWITCH {
+        return "HighLowSwitch".into();
+    }
     if tag == digital::DIGITAL_HIGH {
         return "DigitalHigh".into();
     }

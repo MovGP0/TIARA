@@ -68,6 +68,12 @@ pub struct DigitalRecord {
     deny_unknown_fields
 )]
 pub enum Model {
+    /// Version 25 keeps the switch state and both output voltages.
+    HighLowSwitch {
+        high: bool,
+        high_volts: f64,
+        low_volts: f64,
+    },
     /// Version 21 keeps a supply separate from a logic high.
     DigitalSupply {
         volts: f64,

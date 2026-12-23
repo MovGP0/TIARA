@@ -593,7 +593,16 @@ fn tsm_23_retains_coincident_rows_and_rejects_backdating_or_repetition() -> Test
 #[test]
 fn tsm_24_preserves_both_alternate_indicator_options_and_symbol_class() -> TestResult {
     let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/Half_Adder.TSC");
-    let bytes = export(schematic_file::read(&path)?)?;
+    // Keep this fixture limited to the classes available in TSM 24.
+    let doc = schematic_file::read(&path)?;
+    let mut sheet = Sheet::holding(doc.clone());
+    for part in doc.parts() {
+        if doc.native_component_class(part.id) == Some(digital::HIGH_LOW_SWITCH) {
+            sheet.select(part.id, true);
+        }
+    }
+    sheet.delete_selection();
+    let bytes = export(sheet.project_document())?;
     let mut record: Value = serde_json::from_slice(&bytes)?;
     assert_eq!(record["version"], 24);
     let restored = Tsm.import(&bytes)?.circuit;
@@ -635,5 +644,57 @@ fn tsm_24_preserves_both_alternate_indicator_options_and_symbol_class() -> TestR
         .filter(|row| row["class"] == 0x0662 && row["model"]["type"] == "unavailable")
         .count();
     assert_eq!(missing, 2);
+    Ok(())
+}
+
+#[test]
+fn tsm_25_preserves_switch_state_and_voltages_and_never_guesses_old_states() -> TestResult {
+    for (name, high) in [("Gates.TSC", true), ("Half_Adder.TSC", false)] {
+        let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA").join(name);
+        let bytes = export(schematic_file::read(&path)?)?;
+        let mut record: Value = serde_json::from_slice(&bytes)?;
+        assert_eq!(record["version"], 25);
+        let saved: Value = serde_json::from_slice(&export(Tsm.import(&bytes)?.circuit)?)?;
+        assert_eq!(saved["digitalModels"], record["digitalModels"]);
+        let indices = record["digitalModels"]
+            .as_array()
+            .ok_or("models")?
+            .iter()
+            .enumerate()
+            .filter_map(|(i, row)| (row["class"] == 0x2b01).then_some(i))
+            .collect::<Vec<_>>();
+        assert_eq!(indices.len(), 2);
+        for i in indices {
+            assert_eq!(
+                record["digitalModels"][i]["model"],
+                json!({"type":"highLowSwitch","data":{"high":high,"highVolts":5.0,"lowVolts":0.0}})
+            );
+            for bad in [
+                json!({"type":"digitalHigh"}),
+                json!({"type":"highLowSwitch","data":{"high":high,"highVolts":0.0,"lowVolts":1.0}}),
+            ] {
+                let mut changed = record.clone();
+                changed["digitalModels"][i]["model"] = bad;
+                assert!(Tsm.import(&serde_json::to_vec(&changed)?).is_err());
+            }
+        }
+        record["version"] = json!(24);
+        assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+        record["digitalModels"]
+            .as_array_mut()
+            .ok_or("models")?
+            .retain(|row| row["class"] != 0x2b01);
+        let older = Tsm.import(&serde_json::to_vec(&record)?)?.circuit;
+        let upgraded: Value = serde_json::from_slice(&export(older)?)?;
+        assert_eq!(
+            upgraded["digitalModels"]
+                .as_array()
+                .ok_or("models")?
+                .iter()
+                .filter(|row| row["class"] == 0x2b01 && row["model"]["type"] == "unavailable")
+                .count(),
+            2
+        );
+    }
     Ok(())
 }

@@ -21,7 +21,7 @@ pub struct TimingResult {
     pub end_ps: u64,
     pub nets: Waveforms,
     pub lanes: Vec<Lane>,
-    /// External pulse drivers that may be changed during stepping.
+    /// External pulses and switches that may be changed during stepping.
     pub inputs: BTreeMap<u32, String>,
     /// First undisplayed event time, only present in step-by-step mode.
     pub next_ps: Option<u64>,
@@ -240,17 +240,25 @@ impl Connections {
             .collect()
     }
 
-    fn digital_pin(&self, part: &Part) -> Result<u32, String> {
-        if !matches!(part.pins.as_slice(), [pin] if pin.name == "1") {
-            return Err(format!("{} needs a single digital pin 1", title(part)));
+    fn digital_pin(&self, part: &Part, terminal: &str) -> Result<u32, String> {
+        if !matches!(part.pins.as_slice(), [pin] if pin.name == terminal) {
+            return Err(format!(
+                "{} needs a single digital pin {terminal}",
+                title(part)
+            ));
         }
-        self.net(part, "1")
+        self.net(part, terminal)
     }
 
     fn source_net(&self, part: &Part, class: Option<u16>) -> Result<u32, String> {
         // Only a verified native single-terminal class can omit ground.
         let net = if class.is_some_and(digital::single_terminal) {
-            self.digital_pin(part)?
+            let terminal = if class == Some(digital::HIGH_LOW_SWITCH) {
+                "3"
+            } else {
+                "1"
+            };
+            self.digital_pin(part, terminal)?
         } else {
             let reference = self.net(part, "1")?;
             if !self.grounds.contains(&reference) {
@@ -262,18 +270,6 @@ impl Connections {
             return Err(format!("{} drives a grounded net N{net}", title(part)));
         }
         Ok(net)
-    }
-
-    fn pulse(
-        &self,
-        part: &Part,
-        pulse: &digital::PulseSequence,
-        class: Option<u16>,
-        changes: &Waveforms,
-    ) -> Result<Driver, String> {
-        let net = self.source_net(part, class)?;
-        pulse_driver(net, pulse, changes.get(&net).map(Vec::as_slice))
-            .map_err(|why| format!("{}: {why}", title(part)))
     }
 }
 
@@ -310,13 +306,21 @@ fn pulse_driver(
 }
 
 fn fixed_source(net: u32, level: digital::PulseLevel) -> Result<Driver, String> {
+    level_driver(net, level, None)
+}
+
+fn level_driver(
+    net: u32,
+    level: digital::PulseLevel,
+    manual: Option<&[Transition]>,
+) -> Result<Driver, String> {
     Driver::new(
         Signal {
             net,
             edges: vec![Transition { at_ps: 0, level }],
         },
         0,
-        None,
+        manual,
     )
 }
 
@@ -361,7 +365,7 @@ pub fn analyze(
 
 /// Run a bounded acquisition with virtual pattern-generator inputs.
 ///
-/// On each selected pulse input the first supplied edge takes over from the
+/// On each selected pulse or switch input the first supplied edge takes over from the
 /// schematic stimulus. The schematic itself is unchanged. The generator and
 /// analyzer share the exact same picosecond event times, including the end tick.
 ///
@@ -438,6 +442,50 @@ fn unmodelled_gate(
     Ok(gate)
 }
 
+fn passive(
+    has_device: bool,
+    document: &Document,
+    part: &Part,
+    connections: &Connections,
+    probes: &mut Vec<(u32, Lane)>,
+) -> Result<bool, String> {
+    // Jumpers have already joined their nets. Like a test point,
+    // they neither drive the net nor add a duplicate Output trace.
+    if document.is_jumper(part)
+        || document.native_component_class(part.id)
+            == Some(tiara_circuit::stock_components::TEST_POINT_TAG)
+    {
+        connections.single(part)?;
+        return Ok(true);
+    }
+    if !has_device
+        && part.kind.eq_ignore_ascii_case("Output")
+        && part.catalogue.is_none()
+        && part.registry.is_none()
+    {
+        probes.push(probe(part, connections.single(part)?));
+        return Ok(true);
+    }
+    Ok(false)
+}
+
+fn validate_inputs(
+    inputs: &mut BTreeMap<u32, String>,
+    shared: BTreeSet<u32>,
+    changes: &Waveforms,
+) -> Result<(), String> {
+    // A net-level override cannot identify one driver on a shared line.
+    for net in shared {
+        inputs.remove(&net);
+    }
+    if let Some(net) = changes.keys().find(|net| !inputs.contains_key(net)) {
+        return Err(format!(
+            "N{net} is not a digital pulse input or high-low switch"
+        ));
+    }
+    Ok(())
+}
+
 fn run(
     document: &Document,
     class_of: &impl Fn(&str) -> Option<String>,
@@ -460,29 +508,30 @@ fn run(
         .iter()
         .filter(|part| !part.hidden && !is_ground(document, part))
     {
-        // Jumpers have already joined their nets. Like a test point,
-        // they neither drive the net nor add a duplicate Output trace.
-        if document.is_jumper(part)
-            || document.native_component_class(part.id)
-                == Some(tiara_circuit::stock_components::TEST_POINT_TAG)
-        {
-            connections.single(part)?;
-            continue;
-        }
-        if !devices.contains_key(&part.id)
-            && part.kind.eq_ignore_ascii_case("Output")
-            && part.catalogue.is_none()
-            && part.registry.is_none()
-        {
-            probes.push(probe(part, connections.single(part)?));
+        if passive(
+            devices.contains_key(&part.id),
+            document,
+            part,
+            &connections,
+            &mut probes,
+        )? {
             continue;
         }
         let class = document.native_component_class(part.id);
+        let mut add_input = |signal: Result<Driver, String>| -> Result<(), String> {
+            let signal = signal.map_err(|why| format!("{}: {why}", title(part)))?;
+            let net = signal.net;
+            if inputs.insert(net, title(part)).is_some() {
+                shared.insert(net);
+            }
+            sources.push(signal);
+            Ok(())
+        };
         let (gate, delay) = match devices.get(&part.id) {
             // FUN_015232c0 routes registry codes 1120 and 1121 alike
             // to a passive observation of pin 1, independent of the option.
             Some(Device::LogicIndicator | Device::LogicIndicator2 { .. }) => {
-                probes.push(probe(part, connections.digital_pin(part)?));
+                probes.push(probe(part, connections.digital_pin(part, "1")?));
                 continue;
             }
             // FUN_015232c0 registers TDVS (1119) on pin 1 at level 1.
@@ -507,11 +556,21 @@ fn run(
                 continue;
             }
             Some(Device::Pulse(pulse) | Device::ReferencedPulse(pulse, _)) => {
-                let signal = connections.pulse(part, pulse, class, changes)?;
-                if inputs.insert(signal.net, title(part)).is_some() {
-                    shared.insert(signal.net);
-                }
-                sources.push(signal);
+                let net = connections.source_net(part, class)?;
+                add_input(pulse_driver(
+                    net,
+                    pulse,
+                    changes.get(&net).map(Vec::as_slice),
+                ))?;
+                continue;
+            }
+            Some(Device::HighLowSwitch(switch)) => {
+                let net = connections.source_net(part, class)?;
+                add_input(level_driver(
+                    net,
+                    switch.high.into(),
+                    changes.get(&net).map(Vec::as_slice),
+                ))?;
                 continue;
             }
             Some(Device::DFlipFlop(model)) => {
@@ -531,13 +590,7 @@ fn run(
         };
         gates.push(connections.gate(part, gate, if ideal { Delay::default() } else { delay })?);
     }
-    // A net-level override cannot identify one driver on a shared line.
-    for net in shared {
-        inputs.remove(&net);
-    }
-    if let Some(net) = changes.keys().find(|net| !inputs.contains_key(net)) {
-        return Err(format!("N{net} is not a digital pulse input"));
-    }
+    validate_inputs(&mut inputs, shared, changes)?;
     // A probe wired directly to an active source needs no logic gate.
     // Ground references alone do not form a timing experiment.
     if gates.is_empty() && registers.is_empty() && (probes.is_empty() || sources.len() == grounds) {
@@ -879,6 +932,121 @@ mod tests {
                         assert_eq!(*input, connections.net(part, &i.to_string()).unwrap());
                     }
                 }
+            }
+        }
+    }
+
+    fn check_switch_terminal(doc: &Document) {
+        let mut invalid = doc
+            .parts()
+            .iter()
+            .find(|p| doc.native_component_class(p.id) == Some(digital::HIGH_LOW_SWITCH))
+            .unwrap()
+            .clone();
+        invalid.pins[0].name = "1".into();
+        assert!(
+            Connections::new(doc)
+                .unwrap()
+                .source_net(&invalid, Some(digital::HIGH_LOW_SWITCH))
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn switch_inputs_drive_gates_and_half_adder_without_editing_saved_state() {
+        use super::super::{High, Low};
+        use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let mut library = SymbolLibrary::at(Some(home.into()));
+        let edge = |at_ps, level| Transition { at_ps, level };
+        for (name, initial) in [("Gates.TSC", High), ("Half_Adder.TSC", Low)] {
+            let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA").join(name);
+            let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
+            let mut sheet = Sheet::holding(doc.clone());
+            for part in doc.parts() {
+                if doc.native_component_class(part.id) == Some(0x291) {
+                    sheet.select(part.id, true);
+                }
+            }
+            sheet.delete_selection();
+            let doc = sheet.document();
+            let run = analyze(doc, &|_| None, 4e-6, true).unwrap();
+            assert_eq!(run.inputs.len(), 2);
+            let net = |label| {
+                *run.inputs
+                    .iter()
+                    .find(|(_, s)| s.as_str() == label)
+                    .unwrap()
+                    .0
+            };
+            let (a, b) = (net("A"), net("B"));
+            for n in [a, b] {
+                assert_eq!(run.nets[&n], [edge(0, initial)]);
+            }
+            let changes = Waveforms::from([
+                (a, vec![edge(0, Low), edge(2_000_000, High)]),
+                (
+                    b,
+                    vec![
+                        edge(0, Low),
+                        edge(1_000_000, High),
+                        edge(2_000_000, Low),
+                        edge(3_000_000, High),
+                    ],
+                ),
+            ]);
+            let pattern = analyze_with_inputs(doc, &|_| None, 4e-6, true, &changes).unwrap();
+            let stepped = step_sequence(doc, &|_| None, &changes, 0).unwrap();
+            assert_eq!(pattern.lanes.len(), if initial == High { 3 } else { 2 });
+            for lane in &pattern.lanes {
+                for i in 0..4 {
+                    let (x, y) = (i & 2 != 0, i & 1 != 0);
+                    let expected = match lane.name.as_str() {
+                        "NOT A" => !x,
+                        "A AND B" | "L3" => x && y,
+                        "A OR B" => x || y,
+                        "L1" => x ^ y,
+                        other => panic!("unexpected indicator {other}"),
+                    };
+                    for result in [&pattern, &stepped] {
+                        let sample = result.nets[&lane.net]
+                            .iter()
+                            .rev()
+                            .find(|e| e.at_ps <= i * 1_000_000 + 900_000)
+                            .unwrap();
+                        assert_eq!(sample.level, expected.into(), "{} row {i}", lane.name);
+                    }
+                }
+            }
+            assert_eq!(analyze(doc, &|_| None, 4e-6, true).unwrap().nets, run.nets);
+            check_switch_terminal(doc);
+            if initial == Low {
+                let mut grounded = Sheet::holding(doc.clone());
+                grounded.place_with_pins(
+                    "GND",
+                    Point::new(28, 21),
+                    tiara_circuit::schematic_document::Rotation::default(),
+                    false,
+                    "GND",
+                    vec![tiara_circuit::schematic_document::Pin::new(
+                        "1",
+                        Point::new(0, 0),
+                    )],
+                );
+                assert!(
+                    analyze(grounded.document(), &|_| None, 1e-6, true)
+                        .unwrap_err()
+                        .contains("grounded net")
+                );
+                sheet.draw_wire(Point::new(28, 21), Point::new(28, 34), WireKind::Wire);
+                assert!(
+                    analyze(sheet.document(), &|_| None, 1e-6, true)
+                        .unwrap_err()
+                        .contains("conflicting external drivers")
+                );
+                assert!(step_sequence(sheet.document(), &|_| None, &changes, 0).is_err());
             }
         }
     }

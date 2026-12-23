@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 12;
+const VERSION: u32 = 13;
 
 pub struct Mapper;
 
@@ -99,7 +99,9 @@ pub(super) fn document_version(document: &Document) -> u32 {
         .parts()
         .iter()
         .map(|part| {
-            let own = if document.native_component_class(part.id).is_some() {
+            let own = if part.native_tolerance_percent().is_some() {
+                13
+            } else if document.native_component_class(part.id).is_some() {
                 4
             } else if part.registry.is_some()
                 || part.catalogue.as_ref().is_some_and(|identity| {

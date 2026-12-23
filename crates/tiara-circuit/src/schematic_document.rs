@@ -204,6 +204,13 @@ pub struct Part {
     #[serde(skip)]
     pub(crate) native_linear_model:
         Option<Result<crate::schematic_file::NativeLinearModel, &'static str>>,
+    /// A lossless display annotation. Never used as evidence for simulation.
+    #[serde(
+        default,
+        rename = "tolerancePercent",
+        skip_serializing_if = "Option::is_none"
+    )]
+    native_tolerance: Option<crate::schematic_file::passives::Tolerance>,
     /// Saved capacitor voltage or inductor current from the native property record.
     #[serde(skip)]
     native_startup_field: Option<crate::schematic_file::passives::StartupField>,
@@ -231,6 +238,7 @@ impl PartialEq for Part {
             && self.value == other.value
             && self.catalogue == other.catalogue
             && self.registry == other.registry
+            && self.native_tolerance == other.native_tolerance
             && self.native_generator_signal_bytes() == other.native_generator_signal_bytes()
             && self.native_storage_startup_bytes() == other.native_storage_startup_bytes()
             && self.native_digital == other.native_digital
@@ -271,6 +279,7 @@ impl Part {
             registry: None,
             native_linear_model: None,
             native_startup_field: None,
+            native_tolerance: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
         }
@@ -332,6 +341,13 @@ impl Part {
 
     pub(crate) fn native_generator_signal_bytes(&self) -> Option<&[u8]> {
         self.native_generator()?.editable_signal_bytes()
+    }
+
+    /// Symmetric relative tolerance, in percentage points, from a verified
+    /// passive record. Zero and unsupported distributions have no annotation.
+    #[must_use]
+    pub fn native_tolerance_percent(&self) -> Option<f32> {
+        self.native_tolerance.map(f32::from)
     }
 
     /// The editable initial voltage or current of a verified native storage record.
@@ -1182,6 +1198,14 @@ impl Document {
         if let Some(interface) = self.macro_interface() {
             interface.validate(self)?;
         }
+        for part in self.parts().iter().filter(|p| p.native_tolerance.is_some()) {
+            if !self.native_component_class(part.id).is_some_and(|tag| {
+                crate::schematic_file::passives::is_passive(tag)
+                    && crate::stock_components::kind_for_native_tag(tag) == Some(part.kind.as_str())
+            }) {
+                return Err("A saved tolerance requires a matching native passive.");
+            }
+        }
         for (id, body) in &self.macro_bodies {
             if let Some(interface) = body.macro_interface()
                 && !self.parts.iter().any(|part| {
@@ -1926,6 +1950,7 @@ impl Sheet {
             registry: None,
             native_linear_model: None,
             native_startup_field: None,
+            native_tolerance: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
         });
@@ -1984,11 +2009,12 @@ impl Sheet {
         &mut self,
         id: Id,
         model: Result<crate::schematic_file::NativeLinearModel, &'static str>,
-        startup: Option<crate::schematic_file::passives::StartupField>,
+        fields: crate::schematic_file::passives::Fields,
     ) {
         if let Some(part) = self.document.parts.iter_mut().find(|part| part.id == id) {
             part.native_linear_model = Some(model);
-            part.native_startup_field = startup;
+            part.native_startup_field = fields.startup;
+            part.native_tolerance = fields.tolerance;
         }
     }
 

@@ -374,11 +374,17 @@ fn malformed_native_storage_fields_have_no_editable_preset() {
     assert!(
         passives::read(tag, revision, &body[..range.end])
             .1
+            .startup
             .is_none()
     );
     let mut unknown_option = body;
     unknown_option[range.start + 9] = 3;
-    assert!(passives::read(tag, revision, &unknown_option).1.is_none());
+    assert!(
+        passives::read(tag, revision, &unknown_option)
+            .1
+            .startup
+            .is_none()
+    );
     assert!(passives::startup_range(tag, revision, &unknown_option).is_none());
 }
 
@@ -750,8 +756,8 @@ fn native_saved_passive_values_use_the_signed_terminal_order() {
         let terminals = pins(first);
         let id = sheet.place_pinned_with_value(name, Point::new(0, 0), terminals.clone(), value);
         sheet.load_native_identity(id, tag, terminals, true);
-        let (model, startup) = passives::read(tag, stock::VERSION, &body);
-        sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), startup);
+        let (model, fields) = passives::read(tag, stock::VERSION, &body);
+        sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), fields);
         if name == "C" {
             body[at + 8] = 1;
             ambiguous = Some((id, passives::read(tag, stock::VERSION, &body)));
@@ -778,8 +784,8 @@ fn native_saved_passive_values_use_the_signed_terminal_order() {
             .lines,
         ["C1 0 1 1e-3 IC=-7.5e-1", "L1 1 0 1e-3 IC=-2.5e-3"]
     );
-    let (id, (model, startup)) = ambiguous.unwrap();
-    sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), startup);
+    let (id, (model, fields)) = ambiguous.unwrap();
+    sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), fields);
     let capacitor = sheet
         .document()
         .parts()
@@ -912,9 +918,9 @@ fn invalid_native_loss_fields_are_refused_with_the_parameter() {
     }
     // Only modes 0 and 1 are defined; anything else is an unknown layout.
     let body = lossy(0x020b, (2200.0, Some(2), b"2.2k\0".as_slice()), None);
-    let (model, startup) = passives::read(0x020b, stock::VERSION, &body);
+    let (model, fields) = passives::read(0x020b, stock::VERSION, &body);
     assert!(model.unwrap_err().contains("model layout"));
-    assert!(startup.is_none());
+    assert!(fields.startup.is_none());
 }
 
 #[test]
@@ -955,8 +961,8 @@ fn native_lossy_rc_and_rl_keep_their_names_terminals_and_startup_values() {
         let terminals = pins(first);
         let id = sheet.place_pinned_with_value(name, Point::new(0, 0), terminals.clone(), "1m");
         sheet.load_native_identity(id, tag, terminals, true);
-        let (model, startup) = passives::read(tag, stock::VERSION, &body);
-        sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), startup);
+        let (model, fields) = passives::read(tag, stock::VERSION, &body);
+        sheet.load_native_properties(id, model.map(NativeLinearModel::Passive), fields);
         ids.push(id);
     }
     let (c, l) = (ids[0].number(), ids[1].number());
@@ -1003,11 +1009,95 @@ fn native_lossy_rc_and_rl_keep_their_names_terminals_and_startup_values() {
 
     // A nonpositive leak refuses the deck instead of shorting the capacitor.
     let body = lossy(0x020b, (-5.0, Some(0), b"-5\0".as_slice()), None);
-    let (model, startup) = passives::read(0x020b, stock::VERSION, &body);
-    sheet.load_native_properties(ids[0], model.map(NativeLinearModel::Passive), startup);
+    let (model, fields) = passives::read(0x020b, stock::VERSION, &body);
+    sheet.load_native_properties(ids[0], model.map(NativeLinearModel::Passive), fields);
     let error = run(sheet.document(), TransientInitialState::Zero).unwrap_err();
     assert!(
         error.contains("C1: its parallel resistance (RPar) must be finite and positive"),
         "{error}"
     );
+}
+
+#[test]
+fn native_symmetric_tolerances_are_percentages_and_survive_nominal_edits() {
+    // The resistor help gives a 5% default. The difference amplifier's
+    // separate +/-1% parameter sweep does not replace that component field.
+    let path = "Texas Instruments/Difference Amps/Diff Amp R Tolerance Analysis.TSC";
+    let mut sheet = Sheet::holding(decode(&example(path)).unwrap());
+    let id = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|p| p.label == "R1")
+        .unwrap()
+        .id;
+    let tolerance = |doc: &crate::schematic_document::Document| {
+        doc.parts()
+            .iter()
+            .find(|p| p.label == "R1")
+            .unwrap()
+            .native_tolerance_percent()
+    };
+    assert_eq!(tolerance(sheet.document()), Some(5.0));
+    sheet.set_value(id, "1234");
+    let (encoded, _) = checked::encode(sheet.document()).unwrap();
+    let reopened = decode(&encoded).unwrap();
+    assert_eq!(tolerance(&reopened), Some(5.0));
+    for path in ["1st Steps/RLC_1.TSC", "RLC_NEW.TSC"] {
+        let doc = decode(&example(path)).unwrap();
+        for kind in ["R", "L", "C"] {
+            let part = doc.parts().iter().find(|p| p.kind == kind).unwrap();
+            assert_eq!(part.native_tolerance_percent(), Some(10.0), "{path} {kind}");
+        }
+    }
+}
+
+#[test]
+fn tolerance_annotations_do_not_affect_simulation_or_storage_startup() {
+    use crate::stock_components::{CHARGED_CAPACITOR_TAG, ENERGY_STORING_INDUCTOR_TAG};
+    for tag in [
+        0x020a,
+        0x020b,
+        0x020c,
+        CHARGED_CAPACITOR_TAG,
+        ENERGY_STORING_INDUCTOR_TAG,
+    ] {
+        let mut body = stock::body(tag, "test", 0, false, "1m", |_| Ok(1e-3), None).unwrap();
+        let at = passives::nominal_offset(tag, stock::VERSION, &body).unwrap() + 13;
+        let (original, fields) = passives::read(tag, stock::VERSION, &body);
+        assert!(original.is_ok());
+        assert_eq!(fields.tolerance.map(f32::from), None);
+        for dist in [0, 1] {
+            body[at + 4] = dist;
+            for (p, expected) in [
+                (0.05_f32, Some(0.05)),
+                (5.0, Some(5.0)),
+                (0.0, None),
+                (-1.0, None),
+                (f32::NAN, None),
+                (f32::INFINITY, None),
+            ] {
+                body[at..at + 4].copy_from_slice(&p.to_le_bytes());
+                let (model, changed) = passives::read(tag, stock::VERSION, &body);
+                assert_eq!(model, original);
+                assert_eq!(changed.startup, fields.startup);
+                assert_eq!(changed.tolerance.map(f32::from), expected);
+            }
+        }
+        body[at..at + 4].copy_from_slice(&5_f32.to_le_bytes());
+        body[at + 4] = 2;
+        body.splice(at + 5..at + 5, [0; 19]);
+        assert_eq!(
+            passives::read(tag, stock::VERSION, &body),
+            (original, fields)
+        );
+        body.remove(at + 5);
+        let (model, fields) = passives::read(tag, stock::VERSION, &body);
+        assert!(model.is_err());
+        assert!(fields.tolerance.map(f32::from).is_none());
+        body[at + 4] = 3;
+        let (model, fields) = passives::read(tag, stock::VERSION, &body);
+        assert_eq!(model, Err("its tolerance distribution is unsupported"));
+        assert!(fields.tolerance.map(f32::from).is_none());
+    }
 }

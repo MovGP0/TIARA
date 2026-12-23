@@ -164,6 +164,11 @@ fn native_scope_export_retains_class_pin_and_symbol_identity_and_solver_refusal(
     let mut reopened = Editor::default();
     let snapshot = reopened.open(&path)?;
     assert_eq!(snapshot.symbols, symbols);
+    assert_eq!(part.native_tolerance_percent(), Some(10.0));
+    assert_eq!(
+        serde_json::to_value(&snapshot.parts[0]).unwrap()["tolerancePercent"],
+        10.0
+    );
     if std::env::var_os("TIARA_TINA_HOME").is_some() {
         assert!(
             snapshot

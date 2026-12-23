@@ -14,7 +14,7 @@ const STARTUP_OPTION_VERSION: u16 = 0x40;
 const PROPERTY_STATE_VERSION: u16 = 0x35;
 const STORAGE_PRESET_VERSION: u16 = 0x34;
 
-pub(super) const fn is_passive(tag: u16) -> bool {
+pub const fn is_passive(tag: u16) -> bool {
     matches!(
         tag,
         0x020a..=0x020c | CHARGED_CAPACITOR_TAG | ENERGY_STORING_INDUCTOR_TAG
@@ -219,16 +219,41 @@ fn positive(number: f64) -> Result<f64, &'static str> {
     }
 }
 
+/// Display and startup fields survive even when a separate model property
+/// (such as a temperature coefficient) prevents linear simulation.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Fields {
+    pub(crate) startup: Option<StartupField>,
+    pub(crate) tolerance: Option<Tolerance>,
+}
+
+/// Only a proven, finite, positive percentage may cross the draft file boundary.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "f32", into = "f32")]
+pub struct Tolerance(u32);
+
+impl TryFrom<f32> for Tolerance {
+    type Error = &'static str;
+
+    fn try_from(percent: f32) -> Result<Self, Self::Error> {
+        (percent.is_finite() && percent > 0.0)
+            .then_some(Self(percent.to_bits()))
+            .ok_or("Expected a positive finite tolerance percentage.")
+    }
+}
+
+impl From<Tolerance> for f32 {
+    fn from(value: Tolerance) -> Self {
+        Self::from_bits(value.0)
+    }
+}
+
 const MODEL_LAYOUT: &str = "its native passive model layout is incomplete or unsupported";
 
 /// Qualifies the native record before deriving simulation eligibility and the
 /// startup property. A loss, temperature, or fault the solver cannot apply
 /// does not make the correctly framed startup field ambiguous.
-pub(super) fn read(
-    tag: u16,
-    version: u16,
-    header: &[u8],
-) -> (Result<Model, &'static str>, Option<StartupField>) {
+pub(super) fn read(tag: u16, version: u16, header: &[u8]) -> (Result<Model, &'static str>, Fields) {
     match read_layout(tag, version, header) {
         Ok(layout) => (
             layout.simulation.map(|()| Model {
@@ -236,13 +261,16 @@ pub(super) fn read(
                 parallel: layout.parallel,
                 series: layout.series,
             }),
-            layout.startup.map(|range| StartupField {
-                tag,
-                version,
-                bytes: header[range].to_vec(),
-            }),
+            Fields {
+                startup: layout.startup.map(|range| StartupField {
+                    tag,
+                    version,
+                    bytes: header[range].to_vec(),
+                }),
+                tolerance: layout.tolerance,
+            },
         ),
-        Err(why) => (Err(why), None),
+        Err(why) => (Err(why), Fields::default()),
     }
 }
 
@@ -253,6 +281,7 @@ pub(super) fn startup_range(tag: u16, version: u16, header: &[u8]) -> Option<Ran
 struct Layout<'a> {
     nominal: NominalValue<'a>,
     startup: Option<Range<usize>>,
+    tolerance: Option<Tolerance>,
     parallel: Option<SavedScalar>,
     series: Option<SavedScalar>,
     simulation: Result<(), &'static str>,
@@ -268,10 +297,17 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
     }
     let (nominal, _, tail) =
         NominalValue::read_scalar(version, &header[at..], false).ok_or(MODEL_LAYOUT)?;
-    let (&distribution, tail) = tail
-        .get(4..)
-        .and_then(<[_]>::split_first)
-        .ok_or(MODEL_LAYOUT)?;
+    // TINA saves the relative tolerance in percent directly after the nominal
+    // scalar. Only Uniform and Gaussian are symmetric. General has 19 more
+    // bytes and can describe asymmetric limits or a group tolerance.
+    let (bytes, tail) = tail.split_first_chunk::<4>().ok_or(MODEL_LAYOUT)?;
+    let percent = f32::from_le_bytes(*bytes);
+    let (&distribution, tail) = tail.split_first().ok_or(MODEL_LAYOUT)?;
+    let tolerance = if distribution <= 1 {
+        Tolerance::try_from(percent).ok()
+    } else {
+        None
+    };
     let mut fields = Properties {
         version,
         parallel: None,
@@ -300,6 +336,7 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
     }
     Ok(Layout {
         nominal,
+        tolerance,
         startup,
         parallel: fields.parallel,
         series: fields.series,

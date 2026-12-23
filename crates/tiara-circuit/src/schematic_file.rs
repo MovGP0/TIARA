@@ -451,8 +451,8 @@ pub fn place_stock(
         sheet.place_pinned_with_designator(kind, at, drawing.pins.clone(), value, designator)
     };
     sheet.load_native_identity(id, tag, drawing.pins, true);
-    if let Some((model, startup)) = properties {
-        sheet.load_native_properties(id, Ok(model), startup);
+    if let Some((model, fields)) = properties {
+        sheet.load_native_properties(id, Ok(model), fields);
     }
     Ok(id)
 }
@@ -722,8 +722,11 @@ fn load_component_record(
         let body = &record.data[after_label..];
         Some(if stock::is_legacy(record.tag, record.version, body) {
             match new_stock_properties(record.tag, &component.value) {
-                Ok((model, startup)) => (Ok(model), startup),
-                Err(_) => (Err("its earlier TIARA stock properties are invalid"), None),
+                Ok((model, fields)) => (Ok(model), fields),
+                Err(_) => (
+                    Err("its earlier TIARA stock properties are invalid"),
+                    passives::Fields::default(),
+                ),
             }
         } else {
             read_native_properties(record.tag, record.version, body)
@@ -750,8 +753,8 @@ fn load_component_record(
     if digital::symbol_code(record.tag).is_some() {
         sheet.load_native_digital(id, digital::decode(record));
     }
-    if let Some((model, startup)) = properties {
-        sheet.load_native_properties(id, model, startup);
+    if let Some((model, fields)) = properties {
+        sheet.load_native_properties(id, model, fields);
     }
     if record.tag == MACRO_RECORD_TAG
         && let Some(range) = embedded_range(&record.data)?
@@ -769,20 +772,17 @@ fn read_native_properties(
     tag: u16,
     version: u16,
     body: &[u8],
-) -> (
-    Result<NativeLinearModel, &'static str>,
-    Option<passives::StartupField>,
-) {
+) -> (Result<NativeLinearModel, &'static str>, passives::Fields) {
     const INACTIVE: &str = "its saved component activation is disabled";
     let inactive = properties::inactive(version, body);
     if passives::is_passive(tag) {
-        let (model, startup) = passives::read(tag, version, body);
+        let (model, fields) = passives::read(tag, version, body);
         let model = if inactive {
             Err(INACTIVE)
         } else {
             model.map(NativeLinearModel::Passive)
         };
-        return (model, startup);
+        return (model, fields);
     }
 
     let model = if inactive {
@@ -798,16 +798,16 @@ fn read_native_properties(
     } else {
         Err("its native electrical model is unsupported")
     };
-    (model, None)
+    (model, passives::Fields::default())
 }
 
 fn new_stock_properties(
     tag: u16,
     value: &str,
-) -> Result<(NativeLinearModel, Option<passives::StartupField>), Error> {
+) -> Result<(NativeLinearModel, passives::Fields), Error> {
     let body = stock::body(tag, "", 0, false, value, |_| Ok(0.0), None)?;
-    let (model, startup) = read_native_properties(tag, stock::VERSION, &body);
-    Ok((model.map_err(|_| Error::NativeWriteUnsupported)?, startup))
+    let (model, fields) = read_native_properties(tag, stock::VERSION, &body);
+    Ok((model.map_err(|_| Error::NativeWriteUnsupported)?, fields))
 }
 
 /// Native 0x023a fixtures store a u32 byte count immediately before the

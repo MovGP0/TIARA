@@ -318,3 +318,47 @@ fn ports_map_a_minimal_legacy_draft_and_reject_lossy_envelopes() -> Result<(), E
     }
     Ok(())
 }
+
+#[test]
+fn nested_native_tolerance_requires_version_thirteen_and_matching_passive()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{Export, Import, Tsm};
+    let mut inner = Sheet::default();
+    let resistor = inner.place("R", Point::new(0, 0));
+    let mut data = serde_json::to_value(inner.project_document())?;
+    data["native_classes"] = serde_json::json!([[resistor, 0x020a]]);
+    data["parts"][0]["tolerancePercent"] = serde_json::json!(0.05);
+    let mut sheet = Sheet::default();
+    let id = sheet.place("Macro", Point::new(10, 5));
+    assert!(sheet.set_macro_body(id, serde_json::from_value(data.clone())?));
+    let mut bytes = Vec::new();
+    Tsm.export(
+        &Macro {
+            circuit: sheet.project_document(),
+            ..Macro::default()
+        },
+        &mut bytes,
+    )?;
+    let reloaded = Tsm.import(&bytes)?;
+    let r = &reloaded
+        .circuit
+        .macro_body(id)
+        .ok_or("missing sheet")?
+        .parts()[0];
+    assert_eq!(r.native_tolerance_percent(), Some(0.05));
+    let mut json: serde_json::Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(json["version"], 13);
+    json["version"] = 12.into();
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    json["version"] = 13.into();
+    json["circuit"] = data;
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_ok());
+    json["circuit"]["native_classes"] = serde_json::json!([[resistor, 0x020b]]);
+    assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    json["circuit"]["native_classes"] = serde_json::json!([[resistor, 0x020a]]);
+    for invalid in [0.0, -0.5, 1.0e45] {
+        json["circuit"]["parts"][0]["tolerancePercent"] = serde_json::json!(invalid);
+        assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    }
+    Ok(())
+}

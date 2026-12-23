@@ -135,6 +135,9 @@ test("search, inspect model references and place one symbol unit from the librar
   }
   await dialog.getByLabel("Unit").selectOption("2");
   await dialog.getByLabel("Body style").selectOption({label:"IEC 60617"});
+  await dialog.getByLabel("Unit").selectOption("3");
+  await expect(dialog.getByLabel("Body style")).toHaveValue("3");
+  await dialog.getByLabel("Unit").selectOption("2");
   await expect(dialog.getByText(/2 physical pins share 1 connection point/)).toBeVisible();
   await expect(preview.locator("title")).toHaveText("2, 5 ~{EN_{A}}B^{2}");
   await expect(preview.locator("text").first().locator("tspan")).toHaveText(["2","5"]);
@@ -168,6 +171,53 @@ test("search, inspect model references and place one symbol unit from the librar
   await page.getByRole("button", { name: "Toggle theme" }).click();
   await expect(background).toHaveCSS("fill","rgb(255, 243, 199)");
   await expect(body.locator("text").first()).toHaveCSS("fill","rgb(68, 78, 101)");
+});
+
+test("artwork-only units preview first and changing units preserves only compatible choices", async ({page}) =>
+{
+  await mockTauri(page, ({empty,analysis}) =>
+  {
+    const functions = [{name:"D",electrical:"input",shape:"line"},{name:"Clock",electrical:"input",shape:"clock"}];
+    const pin = { ...functions[0], functions, number:"1", hidden:false, angle:0, position_nm:[-3000000,0],
+      length_nm:2000000, number_size_nm:900000, name_size_nm:900000, style:0 };
+    const circle = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"},
+      geometry:{kind:"circle",center:[0,0],radius_nm:1000000} };
+    const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000,
+      graphics:[{...circle,unit:2,style:2},{...circle,unit:9,style:1}] };
+    const data = { name:"Display", pins:[{...pin,unit:4},{...pin,unit:5}], artwork, fields:[], body_styles:["Standard","IEC 60617"] };
+    Object.assign(window, { isTauri:true, __TAURI_INTERNALS__:{ invoke:async (command:string) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command === "find_library_parts") { return {rows:[{id:0,name:data.name,library:"Optics",kind:"symbol"}],total:1}; }
+      if (command === "library_part") { return {asset:{kind:"symbol",data},footprint_id:null,links:[]}; }
+      return empty;
+    } } });
+  }, {empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByRole("button",{name:/Display.*Optics/}).click();
+  const unit = dialog.getByLabel("Unit");
+  const style = dialog.getByLabel("Body style");
+  await expect(unit).toHaveValue("2");
+  await expect(style).toHaveValue("2");
+  await expect(style.locator("option[value='1']")).toHaveJSProperty("disabled", true);
+  await expect(dialog.getByText(/Preview only/)).toBeVisible();
+  await expect(dialog.getByRole("img",{name:"Symbol preview"}).locator("circle")).toBeVisible();
+  await expect(dialog.getByText("Place on draft")).toBeDisabled();
+  await unit.selectOption("4");
+  await expect(style).toHaveValue("2");
+  await expect(dialog.getByText("Place on draft")).toBeEnabled();
+  const role = dialog.getByLabel("Pin 1 function");
+  await role.selectOption("1");
+  await unit.selectOption("5");
+  await expect(style).toHaveValue("2");
+  await expect(role).toHaveValue("0");
+  await unit.selectOption("9");
+  await expect(style).toHaveValue("1");
+  await expect(style.locator("option[value='2']")).toHaveJSProperty("disabled", true);
+  await expect(dialog.getByText("Place on draft")).toBeDisabled();
 });
 
 test("visible power pads stay wired and share a lead with a hidden thermal pad", async ({page}) =>

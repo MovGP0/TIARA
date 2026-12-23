@@ -3,7 +3,7 @@ import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { pinStacks } from "./pinStacks";
 import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
-import type { Detail, Page } from "./types";
+import type { Detail, Page, SymbolPart } from "./types";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
 import "./parts.css";
@@ -36,6 +36,24 @@ function Layout({ detail }: { detail: Detail })
     <figcaption>Pad layout · approximate shapes · mm</figcaption></figure>;
 }
 
+// Match the native placement check. Unit zero is shared artwork or pins,
+// and only represents unit one on its own when there are no numbered units.
+function symbolUnits(symbol: SymbolPart)
+{
+  const units = new Set<number>();
+  for (const pin of symbol.pins) { if (pin.unit) { units.add(pin.unit); } }
+  for (const graphic of symbol.artwork.graphics) { if (graphic.unit) { units.add(graphic.unit); } }
+  return units.size ? [...units].sort((a,b) => a-b) : [1];
+}
+
+function unitStyles(symbol: SymbolPart, unit: number)
+{
+  const styles = new Set<number>();
+  for (const pin of symbol.pins) { if (pin.unit === unit) { styles.add(pin.style); } }
+  for (const graphic of symbol.artwork.graphics) { if (graphic.unit === unit) { styles.add(graphic.style); } }
+  return symbol.body_styles.map((_,i) => i+1).filter(id => !styles.size || styles.has(0) || styles.has(id));
+}
+
 function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign, choices, select }: {
   choices: Map<string, number>; select: (number: string, choice: number) => void;
   detail: Detail; unit: number; style: number; setStyle: (style: number) => void; setUnit: (unit: number) => void; open: (id: number) => void; load: () => void; assign: (key: string) => void;
@@ -46,9 +64,9 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign,
   const symbol = asset.kind === "symbol" ? previewFunctions(asset.data,unit,style,choices) : null;
   const footprint = asset.kind === "footprint" ? asset.data : null;
   const source = asset.kind === "source" ? asset.data[0] : null;
-  const members = symbol ? [...symbol.pins, ...symbol.artwork.graphics] : [];
   const styles = symbol?.body_styles ?? [];
-  const units = [...new Set(members.map((p) => p.unit).filter(Boolean))].sort((a,b) => a-b);
+  const units = symbol ? symbolUnits(symbol) : [];
+  const available = symbol ? unitStyles(symbol, unit) : [];
   const fields = symbol?.fields ?? footprint?.fields ?? [];
   const pins = symbol && symbol.pins.filter(p => visible(p,unit,style));
   return <>
@@ -57,9 +75,14 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign,
       <Values entries={[["Format", source.plugin], ["Description", source.description], ["Options", source.options], ["Visibility", source.hidden ? "Hidden" : "Listed"]]} />
       <button type="button" className="primary" onClick={load} disabled={!source.enabled || source.plugin !== "KiCad"}>{source.enabled ? "Load library" : "Disabled library"}</button>
     </>}
-    {units.length > 1 && <label>Unit <select value={unit} onChange={(e) => { setStyle(1); setUnit(Number(e.target.value)); }}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
+    {symbol && units.length > 1 && <label>Unit <select value={unit} onChange={(e) => {
+      const next = Number(e.target.value);
+      const options = unitStyles(symbol, next);
+      setStyle(options.includes(style) ? style : options[0] ?? 1);
+      setUnit(next);
+    }}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
     {styles.length > 1 && <label>Body style <select value={style} onChange={(e) => setStyle(Number(e.target.value))}>
-      {styles.map((name,i) => <option key={i} value={i+1}>{name}</option>)}
+      {styles.map((name,i) => <option key={i} value={i+1} disabled={!available.includes(i+1)}>{name}</option>)}
     </select></label>}
     {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : <Layout detail={detail} />}
     {symbol && <PowerPins pins={implicitPins(symbol,unit,style)} />}
@@ -146,9 +169,10 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
     {
       const detail = await partsLibrary.detail(id);
       if (request !== latest.current) { return; }
-      const units = detail.asset.kind === "symbol" ? detail.asset.data.pins.map(p => p.unit).filter(Boolean) : [];
-      changeStyle(1);
-      setUnit(units.length ? units.reduce((a,b) => Math.min(a,b)) : 1);
+      const symbol = detail.asset.kind === "symbol" ? detail.asset.data : undefined;
+      const first = symbol ? symbolUnits(symbol)[0] : 1;
+      changeStyle(symbol ? unitStyles(symbol, first)[0] ?? 1 : 1);
+      setUnit(first);
       setSelected({ id, detail });
     }
     catch (why) { if (request === latest.current) { setError(String(why)); } }
@@ -190,7 +214,8 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
       <button type="button" onClick={() => void add(false)}>Open KiCad file…</button>
       <button type="button" onClick={() => void add(true)}>Open library folder…</button>
     </div>
-    {symbol && <p className="parts-hint">{!draft ? "Open a TIARA draft to place parts."
+    {symbol && <p className="parts-hint">{!symbol.pins.some(p => visible(p,unit,style)) ? "Preview only. This drawing has no electrical pins."
+      : !draft ? "Open a TIARA draft to place parts."
       : !validPower || !supplies.every(validSupply) ? "Cannot safely identify the hidden supply or power symbol."
       : supported && symbol.power && pins[0].electrical === "power_out" ? "This power flag marks a driver. It does not join separate wires."
       : supported && symbol.power ? "This power symbol joins scalar wires by its editable value."

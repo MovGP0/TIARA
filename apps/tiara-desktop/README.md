@@ -412,6 +412,30 @@ require the desktop bridge; the preview does not simulate successful operations.
    format retains explicit pins, component values, wires, and macro metadata.
    This is TIARA's existing JSON macro format, not an original TINA binary macro.
 
+### Create and place a macro
+
+1. Choose **File → New TIARA macro** to work on an editable draft. On a
+   draft sheet, choose **Tools → New Macro Wizard** or press **Ctrl+Shift+M**.
+2. Browse to a local SPICE library or deck (`.lib`, `.mod`, `.cir`, `.sp`,
+   `.spice` or `.sub`) or a TIARA `.tsm` schematic with labeled Macro Pin
+   components. Select a model if the file declares several subcircuits.
+   For an example, use the `Spice/UA741.CIR` file from the TINA examples.
+3. Give the macro a name without spaces. SPICE models link to the original
+   file by default. **Embed source** includes the entire UTF-8 library in
+   the saved macro and the containing draft. Schematic bodies are embedded.
+4. Choose a generated symbol or an available matching device. Check the
+   terminal list against the source. Rename or move generated pins to
+   change their appearance. Choosing a different terminal swaps the two
+   connections. The electrical declaration order stays intact.
+5. Choose **Save and place…** and select a separate `.tsm` file. Click the
+   sheet or press **Enter** to place one instance. **Esc** abandons placement
+   and leaves the saved file on disk. Undo removes the instance in one step.
+
+TIARA saves mappings in version 10 drafts. The wizard supports local files
+up to 8 MiB. It refuses stale sources, ambiguous declarations, encrypted
+libraries and native TINA binary macros. Native `.tsc` placement, web
+downloads, and simulation of imported subcircuits remain unavailable.
+
 ### Insert a title block
 
 Choose **Insert → Title Block** on an editable sheet and open a `.tbt`

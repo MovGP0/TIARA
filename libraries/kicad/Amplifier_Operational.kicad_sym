@@ -2097,7 +2097,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "AD8655"
-		(extends "LM741")
+		(extends "OPA1641")
 		(property "Reference" "U"
 			(at 6.35 3.81 0)
 			(show_name no)
@@ -55037,7 +55037,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "OPA134"
-		(extends "OP07")
+		(extends "OPA1641")
 		(property "Reference" "U"
 			(at 6.35 3.81 0)
 			(show_name no)

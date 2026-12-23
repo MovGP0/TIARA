@@ -1,4 +1,5 @@
 use super::*;
+mod amplifier;
 mod kicad_logic;
 mod logic;
 mod power;

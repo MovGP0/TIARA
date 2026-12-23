@@ -13,3 +13,10 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+tiara-scene.workspace = true
+roxmltree.workspace = true
+
+[dev-dependencies]
+walkdir.workspace = true
+tiara-parts.workspace = true
+tiara-format-vrml.workspace = true

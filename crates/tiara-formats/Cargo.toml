@@ -12,6 +12,7 @@ default = ["legacy-hex"]
 legacy-hex = ["dep:tiara-format-hex-text"]
 
 [dependencies]
+tiara-format-tlr.workspace = true
 tiara-format-ports.workspace = true
 tiara-format-ibis.workspace = true
 tiara-format-hex-text = { workspace = true, optional = true }

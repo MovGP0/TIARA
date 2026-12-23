@@ -1,5 +1,9 @@
 use std::fmt;
 
+#[path = "tlr_mapping.rs"]
+mod mapping;
+pub use mapping::{CatalogMapper, ToleranceMapper};
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum CatalogLibrary {
     #[default]

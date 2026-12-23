@@ -27,6 +27,7 @@ members = [
   "crates/tiara-obss",
   "crates/tiara-format-ports",
   "crates/tiara-zip",
+  "crates/tiara-scene",
   "crates/tiara-hdl-syntax",
   "crates/tiara-parts",
   "crates/tiara-kicad-sexpr",
@@ -56,6 +57,8 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+golf_step = "0.2.0"
+x3d = "0.1.0"
 tiara-obss = { path = "crates/tiara-obss" }
 tiara-format-teq = { path = "crates/formats/teq" }
 tiara-format-asc = { path = "crates/formats/asc" }
@@ -94,12 +97,15 @@ tiara-format-tbt = { path = "crates/formats/tbt" }
 tiara-format-pdb = { path = "crates/formats/pdb" }
 tiara-format-wmf = { path = "crates/formats/wmf" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
+tiara-scene = { path = "crates/tiara-scene" }
+tiara-format-vrml = { path = "crates/formats/vrml" }
 tiara-zip = { path = "crates/tiara-zip" }
 tiara-format-pspice-archive = { path = "crates/formats/pspice-archive" }
 tiara-format-webench-archive = { path = "crates/formats/webench-archive" }
 tiara-format-tpc = { path = "crates/formats/tpc" }
 tiara-format-3dv = { path = "crates/formats/3dv" }
 tiara-format-tfc = { path = "crates/formats/tfc" }
+tiara-format-tlr = { path = "crates/formats/tlr" }
 tiara-format-tld = { path = "crates/formats/tld" }
 tiara-format-tcr = { path = "crates/formats/tcr" }
 tiara-format-ddb = { path = "crates/formats/ddb" }

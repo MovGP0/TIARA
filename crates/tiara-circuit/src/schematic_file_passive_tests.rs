@@ -1174,3 +1174,58 @@ fn native_package_requires_a_complete_unmodified_footprint_selection() {
     bytes[table + 6] = b'?';
     assert!(properties::package(stock::VERSION, &bytes).is_none());
 }
+
+#[test]
+fn tlr_shipped_catalogue_properties_keep_component_suffixes() {
+    use tiara_format_ports::{ExportMapper, ImportMapper};
+    use tiara_formats::tlr::{CatalogLibrary, CatalogMapper};
+    for (name, tag, kind, manufacturer, expected) in [
+        ("1st Steps/555_AST.tsc", 0x022e, "NE555", None, [1, 0]),
+        (
+            "Design Tool/Startup TPS61000 EVM-156 Design.TSC",
+            0x0241,
+            "MBRM120L",
+            Some("ON Semiconductor"),
+            [1, 0],
+        ),
+        (
+            "Infineon/ChristmasPresent_2016.TSC",
+            0x022d,
+            "LN1861C",
+            None,
+            [8, 6],
+        ),
+    ] {
+        let file = decode_container(&example(name)).unwrap();
+        let mut count = [0; 2];
+        for r in file.records.iter().filter(|r| r.tag == tag) {
+            let component =
+                crate::schematic_file::decode_component(tag, r.version, &r.data).unwrap();
+            let body = &r.data[component.body_offset.unwrap()..];
+            let bytes = &body[properties::scalar_offset(r.version, body).unwrap()..];
+            let (catalog, tail) = tiara_format_tlr::Catalog::read_prefix(bytes).unwrap();
+            let mapper = CatalogMapper {
+                source: Some(&catalog),
+            };
+            let model = mapper.to_model(&catalog).unwrap();
+            if model.type_name != kind {
+                continue;
+            }
+            assert_eq!(
+                model.library,
+                manufacturer.map_or(CatalogLibrary::Tina, |s| CatalogLibrary::Manufacturer(
+                    s.to_owned()
+                ))
+            );
+            assert_eq!(model.model_name, "Standard");
+            assert_eq!(model.option_flags[0], catalog.parameters.is_some());
+            let restored = mapper.to_record(&model).unwrap();
+            assert_eq!(restored, catalog);
+            let mut out = restored.encode().unwrap();
+            out.extend(tail);
+            assert_eq!(out, bytes);
+            count[usize::from(model.option_flags[0])] += 1;
+        }
+        assert_eq!(count, expected, "{name}");
+    }
+}

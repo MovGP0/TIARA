@@ -1,0 +1,17 @@
+[package]
+name = "tiara-scene"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Shared scene records and component placement conversion for TIARA"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+tiara-format-ports.workspace = true
+tiara-parts.workspace = true
+x3d.workspace = true

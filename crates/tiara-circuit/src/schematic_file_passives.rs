@@ -300,24 +300,20 @@ fn read_layout(tag: u16, version: u16, header: &[u8]) -> Result<Layout<'_>, &'st
     // TINA saves the relative tolerance in percent directly after the nominal
     // scalar. Only Uniform and Gaussian are symmetric. General has 19 more
     // bytes and can describe asymmetric limits or a group tolerance.
-    let (bytes, tail) = tail.split_first_chunk::<4>().ok_or(MODEL_LAYOUT)?;
-    let percent = f32::from_le_bytes(*bytes);
-    let (&distribution, tail) = tail.split_first().ok_or(MODEL_LAYOUT)?;
-    let tolerance = if distribution <= 1 {
-        Tolerance::try_from(percent).ok()
-    } else {
-        None
+    let (record, tail) = tiara_format_tlr::Tolerance::read_prefix(tail).map_err(|e| match e {
+        tiara_format_tlr::Error::Distribution => "its tolerance distribution is unsupported",
+        _ => MODEL_LAYOUT,
+    })?;
+    let tolerance = match record.distribution {
+        tiara_format_tlr::Distribution::General(_) => None,
+        _ => Tolerance::try_from(f32::from_bits(record.percent_bits)).ok(),
     };
     let mut fields = Properties {
         version,
         parallel: None,
         series: None,
         simulation: Ok(()),
-        tail: match distribution {
-            0 | 1 => tail,
-            2 => tail.get(19..).ok_or(MODEL_LAYOUT)?,
-            _ => return Err("its tolerance distribution is unsupported"),
-        },
+        tail,
     };
 
     // TEnergyCap and TEnergyInd store the startup property immediately after

@@ -13,3 +13,8 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+tiara-scene.workspace = true
+
+[dev-dependencies]
+walkdir.workspace = true
+tiara-parts.workspace = true

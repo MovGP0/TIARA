@@ -32,18 +32,21 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
     let defaults = SchematicEditorOptions {
         ac_base_function: AcBaseFunction::Cosine,
         renumber_on_paste: true,
+        save_picture_as_gif: false,
     };
     assert_eq!(preferences.schematic_options(), defaults);
     let original = preferences.settings.clone();
     let changed = SchematicEditorOptions {
         ac_base_function: AcBaseFunction::Sine,
         renumber_on_paste: false,
+        save_picture_as_gif: true,
     };
     for options in [changed, defaults] {
         preferences.set_schematic_options(options)?;
         let expected = EditorSettings {
             ac_base_function: options.ac_base_function,
             renumber_on_paste: options.renumber_on_paste,
+            save_picture_as_gif: options.save_picture_as_gif,
             ..original.clone()
         };
         assert_eq!(preferences.settings, expected);
@@ -53,6 +56,102 @@ fn schematic_options_default_and_persist_together() -> Result<(), String> {
     blocked.set_schematic_options(defaults)?;
     assert!(blocked.set_schematic_options(changed).is_err());
     assert_eq!(blocked.schematic_options(), defaults);
+    Ok(())
+}
+
+#[test]
+fn save_picture_as_gif_defaults_off_loads_old_files_and_persists_alone() -> Result<(), String> {
+    let file = SettingsFile::new().map_err(|why| why.to_string())?;
+    // A settings file written before the option existed.
+    std::fs::write(
+        &file.0,
+        r#"{"language":"German","auto_wire":false,"renumber_on_paste":false}"#,
+    )
+    .map_err(|why| why.to_string())?;
+    let mut preferences = EditorPreferences::read(&file.0);
+    assert!(!preferences.save_picture_as_gif());
+    assert!(!EditorSettings::default().save_picture_as_gif);
+    let original = preferences.settings.clone();
+    assert_eq!(original.language, "German");
+    assert!(!original.auto_wire);
+    assert!(!original.renumber_on_paste);
+    for enabled in [true, true, false, true] {
+        preferences.set_schematic_options(SchematicEditorOptions {
+            save_picture_as_gif: enabled,
+            ..preferences.schematic_options()
+        })?;
+        let expected = EditorSettings {
+            save_picture_as_gif: enabled,
+            ..original.clone()
+        };
+        assert_eq!(preferences.save_picture_as_gif(), enabled);
+        assert_eq!(preferences.settings, expected);
+        assert_eq!(EditorPreferences::read(&file.0).settings, expected);
+    }
+
+    // The original's own key name is accepted as well.
+    std::fs::write(&file.0, r#"{"SavePictureAsGIF":true,"language":"French"}"#)
+        .map_err(|why| why.to_string())?;
+    let reopened = EditorPreferences::read(&file.0);
+    assert!(reopened.save_picture_as_gif());
+    assert_eq!(reopened.settings.language, "French");
+
+    // A failed save keeps the accepted value and leaves the disk untouched.
+    let bytes = std::fs::read(&file.0).map_err(|why| why.to_string())?;
+    let mut blocked = EditorPreferences::read(&file.0.join("blocked.json"));
+    let before = blocked.settings.clone();
+    assert!(
+        blocked
+            .set_schematic_options(SchematicEditorOptions {
+                save_picture_as_gif: true,
+                ..blocked.schematic_options()
+            })
+            .is_err()
+    );
+    assert!(!blocked.save_picture_as_gif());
+    assert_eq!(blocked.settings, before);
+    assert_eq!(
+        std::fs::read(&file.0).map_err(|why| why.to_string())?,
+        bytes
+    );
+    Ok(())
+}
+
+#[test]
+fn schematic_options_transport_names_save_picture_as_gif_in_camel_case() -> Result<(), String> {
+    let options = SchematicEditorOptions {
+        ac_base_function: AcBaseFunction::Sine,
+        renumber_on_paste: false,
+        save_picture_as_gif: true,
+    };
+    let value = serde_json::to_value(options).map_err(|why| why.to_string())?;
+    assert_eq!(
+        value,
+        serde_json::json!({
+            "acBaseFunction": "sine",
+            "renumberOnPaste": false,
+            "savePictureAsGif": true,
+        })
+    );
+    assert_eq!(
+        serde_json::from_value::<SchematicEditorOptions>(value).map_err(|why| why.to_string())?,
+        options
+    );
+    for rejected in [
+        serde_json::json!({"acBaseFunction": "sine", "renumberOnPaste": false}),
+        serde_json::json!({
+            "acBaseFunction": "sine",
+            "renumberOnPaste": false,
+            "save_picture_as_gif": true,
+        }),
+        serde_json::json!({
+            "acBaseFunction": "sine",
+            "renumberOnPaste": false,
+            "savePictureAsGif": "yes",
+        }),
+    ] {
+        assert!(serde_json::from_value::<SchematicEditorOptions>(rejected).is_err());
+    }
     Ok(())
 }
 

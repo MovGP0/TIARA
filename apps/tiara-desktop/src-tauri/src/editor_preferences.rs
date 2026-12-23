@@ -15,6 +15,8 @@ pub struct EditorPreferences {
 pub struct SchematicEditorOptions {
     pub ac_base_function: AcBaseFunction,
     pub renumber_on_paste: bool,
+    /// Stores future raster imports and bitmap pastes as GIF.
+    pub save_picture_as_gif: bool,
 }
 
 /// Analysis menu preferences retained by the reference editor.
@@ -103,7 +105,14 @@ impl EditorPreferences {
         SchematicEditorOptions {
             ac_base_function: self.settings.ac_base_function,
             renumber_on_paste: self.settings.renumber_on_paste,
+            save_picture_as_gif: self.settings.save_picture_as_gif,
         }
+    }
+
+    /// Whether newly inserted or pasted bitmap pictures are stored as GIF.
+    #[must_use]
+    pub const fn save_picture_as_gif(&self) -> bool {
+        self.settings.save_picture_as_gif
     }
 
     /// Saves the accepted Editor Options together.
@@ -117,6 +126,7 @@ impl EditorPreferences {
         let settings = EditorSettings {
             ac_base_function: options.ac_base_function,
             renumber_on_paste: options.renumber_on_paste,
+            save_picture_as_gif: options.save_picture_as_gif,
             ..self.settings.clone()
         };
         settings

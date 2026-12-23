@@ -92,6 +92,14 @@ pub struct EditorSettings {
     pub netlist_warnings_visible: bool,
     pub auto_wire: bool,
     pub renumber_on_paste: bool,
+    /// Stores newly inserted or pasted bitmap pictures as GIF.
+    ///
+    /// The original's `SavePictureAsGIF` choice. It applies only to raster
+    /// pictures added after it is set; pictures already on a sheet keep the
+    /// format they were stored in. GIF holds a limited palette, so photographs
+    /// and gradients lose colours. Older settings files lack it and start off.
+    #[serde(alias = "SavePictureAsGIF")]
+    pub save_picture_as_gif: bool,
 
     /// Enables the four extended targets in the SPICE export options.
     #[serde(alias = "ExtendedSpiceExport")]
@@ -141,6 +149,7 @@ impl Default for EditorSettings {
             netlist_warnings_visible: true,
             auto_wire: true,
             renumber_on_paste: true,
+            save_picture_as_gif: false,
             extended_spice_export: false,
 
             language: "English".to_owned(),

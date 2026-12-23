@@ -26,13 +26,19 @@ test("nodal menus probe wires and meters, retain frequency and basis, and invali
       if (command === "analysis_status") { return { sources: ["VG1"], canRepeat: !!last, result, helpAvailable: false, acNodalFrequency: frequency }; }
       if (command === "schematic_editor_options")
       {
-        return { acBaseFunction: localStorage.getItem("test-ac-base-function") ?? "cosine", renumberOnPaste: localStorage.getItem("test-renumber-on-paste") !== "false" };
+        return {
+          acBaseFunction: localStorage.getItem("test-ac-base-function") ?? "cosine",
+          renumberOnPaste: localStorage.getItem("test-renumber-on-paste") !== "false",
+          savePictureAsGif: localStorage.getItem("test-save-picture-as-gif") === "true",
+        };
       }
       if (command === "set_schematic_editor_options")
       {
         const options = args.options as SchematicEditorOptions;
+        if (typeof options.savePictureAsGif !== "boolean") { throw new Error("savePictureAsGif must be sent as a boolean"); }
         localStorage.setItem("test-ac-base-function", options.acBaseFunction);
         localStorage.setItem("test-renumber-on-paste", String(options.renumberOnPaste));
+        localStorage.setItem("test-save-picture-as-gif", String(options.savePictureAsGif));
         return;
       }
       if (command === "analysis_run")
@@ -174,14 +180,21 @@ test("nodal menus probe wires and meters, retain frequency and basis, and invali
   await expect(options.getByLabel("Cosine", { exact: true })).toBeChecked();
   const renumberOnPaste = options.getByRole("checkbox", { name: "Renumber Components on Paste" });
   await expect(renumberOnPaste).toBeChecked();
+  const savePictureAsGif = options.getByRole("checkbox", { name: "Save new bitmap pictures as GIF" });
+  await expect(savePictureAsGif).not.toBeChecked();
+  await expect(savePictureAsGif).toHaveAccessibleDescription(/raster pictures imported or bitmaps pasted from now on/);
+  await expect(savePictureAsGif).toHaveAccessibleDescription(/limited palette/);
   await options.getByLabel("Sine", { exact: true }).check();
   await renumberOnPaste.uncheck();
+  await savePictureAsGif.check();
   await options.getByRole("button", { name: "Cancel", exact: true }).click();
   await openEditorOptions();
   await expect(options.getByLabel("Cosine", { exact: true })).toBeChecked();
   await expect(renumberOnPaste).toBeChecked();
+  await expect(savePictureAsGif).not.toBeChecked();
   await options.getByLabel("Sine", { exact: true }).check();
   await renumberOnPaste.uncheck();
+  await savePictureAsGif.check();
   await options.getByRole("button", { name: "OK", exact: true }).click();
   await expect(options).toHaveCount(0);
   await openNodal();
@@ -194,4 +207,14 @@ test("nodal menus probe wires and meters, retain frequency and basis, and invali
   await openEditorOptions();
   await expect(options.getByLabel("Sine", { exact: true })).toBeChecked();
   await expect(renumberOnPaste).not.toBeChecked();
+  await expect(savePictureAsGif).toBeChecked();
+  // Clearing the GIF choice alone keeps the other accepted options.
+  await savePictureAsGif.uncheck();
+  await options.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(options).toHaveCount(0);
+  await page.reload();
+  await openEditorOptions();
+  await expect(options.getByLabel("Sine", { exact: true })).toBeChecked();
+  await expect(renumberOnPaste).not.toBeChecked();
+  await expect(savePictureAsGif).not.toBeChecked();
 });

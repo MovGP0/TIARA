@@ -7,6 +7,8 @@ export interface SchematicEditorOptions
 {
   acBaseFunction: AcBaseFunction;
   renumberOnPaste: boolean;
+  /** Stores future raster imports and bitmap pastes as GIF (`SavePictureAsGIF`). */
+  savePictureAsGif: boolean;
 }
 
 interface Props
@@ -18,7 +20,8 @@ interface Props
 
 export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
 {
-  const [options, setOptions] = useState(initial);
+  // A reply without the field (an older backend) keeps the checkbox controlled and off.
+  const [options, setOptions] = useState<SchematicEditorOptions>(() => ({ ...initial, savePictureAsGif: initial.savePictureAsGif === true }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const saving = useRef(false);
@@ -46,5 +49,8 @@ export function EditorOptionsDialog({ initial, helpAvailable, onClose }: Props)
     <p>Applies to new AC nodal analyses.</p>
     <label><input type="checkbox" checked={options.renumberOnPaste} disabled={busy}
       onChange={(event) => { setOptions({ ...options, renumberOnPaste: event.currentTarget.checked }); setError(""); }} />Renumber Components on Paste</label>
+    <label><input type="checkbox" checked={options.savePictureAsGif} disabled={busy} aria-describedby="save-picture-as-gif-note"
+      onChange={(event) => { setOptions({ ...options, savePictureAsGif: event.currentTarget.checked }); setError(""); }} />Save new bitmap pictures as GIF</label>
+    <p id="save-picture-as-gif-note">Applies to raster pictures imported or bitmaps pasted from now on. Pictures already on the sheet are unchanged. GIF uses a limited palette of 256 colours, so photographs and gradients can lose detail.</p>
   </Dialog>;
 }

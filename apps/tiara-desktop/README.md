@@ -460,10 +460,28 @@ mapping, use **Tools → New Macro Wizard** to assign its Macro Pins first.
    cancels placement. Select the block and use **Enter Macro** to wire
    the inner terminals. **Back to parent sheet** returns to the circuit.
 
-Drafts containing blocks require version 11. **Export Macro** from the
+Drafts containing blocks require at least version 11. **Export Macro** from the
 inner sheet saves a reusable block for **Insert → Macro**. This command
 supports rectangular symbols on TIARA drafts. Hierarchical simulation
 and native TSC placement are still unavailable.
+
+### Edit a placed symbol
+
+Select one unlocked block or generated macro on a draft. Choose
+**Edit → Symbol** or right-click the selection and choose **Symbol**.
+Change the name or the pin lists, review the preview, and choose **Apply**.
+**Cancel** or **Esc** discards the preview. **Undo** restores the symbol
+and its connections together.
+
+- To move a pin to another edge, keep its name. Attached wires follow it.
+- To rename a pin, keep it in its original slot. Apply a rename before
+  moving that pin or changing the number of pins on an edge.
+- Disconnect a block pin on the inner and outer sheets before removing
+  it. A move that would join or detach another terminal is refused.
+- Generated SPICE and schematic macros keep one pin per source terminal.
+  A custom layout requires TSM version 12. The source and other instances
+  stay unchanged. Installed library symbols and native TSC symbols are
+  outside this editor's scope.
 
 ### Insert a title block
 

@@ -26,20 +26,27 @@ impl Import<Vec<SubcircuitSignature>> for Subcircuits {
     type Error = io::Error;
 
     fn import(&self, bytes: &[u8]) -> io::Result<Vec<SubcircuitSignature>> {
-        if bytes.len() > MAX_BYTES {
-            return Err(io::Error::other("SPICE library exceeds 8 MiB."));
-        }
-        if bytes.starts_with(b"\xff\xfe") || bytes.starts_with(b"\xfe\xff") {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "UTF-16 SPICE libraries are unsupported.",
-            ));
-        }
-        // Some vendor catalogues use local code pages in comments. Never
-        // allow a replacement character into the mapped interface.
-        let source = String::from_utf8_lossy(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes));
-        mapper::Signatures.to_model(&codec::parse(&source)?)
+        mapper::Signatures.to_model(&decode(bytes)?)
     }
+}
+
+/// Read the original declaration ranges for an interactive source preview.
+/// # Errors
+/// Rejects oversized files, unsupported encodings and invalid declarations.
+pub fn decode(bytes: &[u8]) -> io::Result<Vec<codec::Subcircuit>> {
+    if bytes.len() > MAX_BYTES {
+        return Err(io::Error::other("SPICE library exceeds 8 MiB."));
+    }
+    if bytes.starts_with(b"\xff\xfe") || bytes.starts_with(b"\xfe\xff") {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "UTF-16 SPICE libraries are unsupported.",
+        ));
+    }
+    // Some vendor catalogues use local code pages in comments. Never
+    // allow a replacement character into the mapped interface.
+    let source = String::from_utf8_lossy(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes));
+    codec::parse(&source)
 }
 
 #[cfg(test)]

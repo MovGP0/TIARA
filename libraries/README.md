@@ -210,4 +210,16 @@ The eight multidigit alternatives use DIN EN 60617 examples 12-52-01 and 12-53-0
 | [CC56-11CGKWA](https://www.kingbrightusa.com/images/catalog/SPEC/CC56-11CGKWA.pdf) | The four units use cathodes 32, 31, 23 and 22 and decimal points 4, 9, 13 and 18. |
 | [LDD-C812RI](https://www.lumex.com/datasheet/files/LDD-C812RI.pdf#page=1) | This through-hole package uses cathodes 14 and 13 and decimal points 4 and 9. TIARA corrected the mounting description. |
 
+### Signal lamps and protected indicators
+
+The IEC drawing uses the crossed circle and adjacent type code from DIN EN 60617-8, example 08-10-01. The six entries represent three families. Each has a separate CERN `[alt]` symbol with pad 2 on the left. Select **IEC 60617** on the existing entry to keep the wiring. Replacing it with the other entry can reverse the pads and change their spacing.
+
+| Lamp | Code | Terminals |
+| --- | --- | --- |
+| [Oshino OL-1089](https://www.oshinolamps.com/filament-lamps/unbased-wire-terminal-lamps.html) | IN | The 12 V, 60 mA filament lamp has two leads, E1 and E2. |
+| [VCC A1C](https://vcclite.com/_pdf/Neon%20Indicator%20Lamps_7_%26_8.pdf) | Ne | The neon indicator uses E1 and E2. Both the neon and filament entries previously carried an infrared LED description. |
+| [Schneider Harmony ZBVBx7](https://www.se.com/au/en/product/ZBVB17/light-block-harmony-xb4-harmony-xb5-white-for-head-22mm-integral-led-pins-for-printed-circuit-board-24v/) | LED | The protected 24 V indicator uses terminals 1 and 2. The [ZBVB37 data sheet](https://www.mouser.com/datasheet/2/357/Schneider-Electric-1577764.pdf#page=1) specifies AC/DC supply. The symbol represents the complete light block. |
+
+The five Schneider catalogue rows report zero pins. Each of the [CERN footprints](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd/PcbLib/ICs%20And%20Semiconductors%20THD.pretty) for ZBVB17, 37, 47, 57 and 67 has pads 1 and 2. The original `[alt]` drawings still show diodes in **Standard**. Their hidden pin names now match the corresponding primary entries in both styles.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

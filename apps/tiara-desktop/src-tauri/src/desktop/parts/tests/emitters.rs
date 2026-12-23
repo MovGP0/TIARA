@@ -65,17 +65,24 @@ fn emitter_styles_preserve_wiring_and_optical_direction() -> Result<(), String> 
 }
 
 #[test]
-fn cern_led_styles_preserve_wiring_and_optical_direction() -> Result<(), String> {
+fn cern_light_sources_preserve_wiring_and_optical_symbols() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("cern-led.tsm");
     let library = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/cern/SchLib/LEDs & Displays.kicad_sym");
     let mut counts = (0, 0, 0, 0);
+    let mut lamps = 0;
     for item in files::load(&library, None)? {
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(item.name);
         };
         if symbol.body_styles.len() == 1 || super::displays::is_display(&item.name) {
+            continue;
+        }
+        if let Some((kind, positions)) = lamp_package(&item.name) {
+            let drawing = verify_wired_styles(&item, 1, &saved)?;
+            check_signal_lamp(&drawing, kind, positions);
+            lamps += 1;
             continue;
         }
         counts.0 += 1;
@@ -90,8 +97,77 @@ fn cern_led_styles_preserve_wiring_and_optical_direction() -> Result<(), String>
             counts.3 += emitters;
         }
     }
+    assert_eq!(lamps, 6);
     assert_eq!(counts, (114, 225, 568, 324));
     Ok(())
+}
+
+// X coordinates in nm, indexed by pad number. CERN's [alt] entries
+// are independent symbols with pad 2 at the left, even in Standard.
+fn lamp_package(name: &str) -> Option<(&'static str, [i32; 2])> {
+    let (kind, positions) = match name.trim_end_matches(" [alt]") {
+        "LAMP" => ("IN", [-2_540_000, 7_620_000]),
+        "NEON_VCC_A1C" => ("Ne", [-2_540_000, 10_160_000]),
+        "LED_SCHNEIDER_ZBVBx7" => ("LED", [-7_620_000, 7_620_000]),
+        _ => return None,
+    };
+    Some((
+        kind,
+        if name.ends_with(" [alt]") {
+            [3_810_000, -3_810_000]
+        } else {
+            positions
+        },
+    ))
+}
+
+fn check_signal_lamp(drawing: &Drawing, kind: &str, positions: [i32; 2]) {
+    assert_eq!(drawing.pins.len(), 2);
+    let names = if kind == "LED" {
+        ["1", "2"]
+    } else {
+        ["E1", "E2"]
+    };
+    for ((number, name), x) in ["1", "2"].into_iter().zip(names).zip(positions) {
+        let pin = drawing
+            .terminal(number)
+            .unwrap_or_else(|| panic!("missing lamp pad {number}"));
+        assert_eq!(pin.name, name);
+        assert_eq!(pin.electrical, "passive");
+        assert_eq!(pin.position_nm, [x, 0]);
+        assert_eq!(pin.angle, if x < 0 { 0 } else { 180 });
+    }
+    // IEC 08-10-01 uses a crossed circle with an adjacent type code.
+    let mut labels = Vec::new();
+    let mut circles = Vec::new();
+    let mut diagonals = Vec::new();
+    for g in &drawing.artwork.graphics {
+        match &g.geometry {
+            Geometry::Text { label } => labels.push(label.value.as_str()),
+            Geometry::Circle { center, .. } => circles.push(*center),
+            Geometry::Polyline { points } => {
+                let &[a, b] = points.as_slice() else {
+                    panic!("unexpected lamp outline")
+                };
+                if a[1] != b[1] {
+                    diagonals.push((a, b));
+                }
+            }
+            _ => panic!("unexpected lamp artwork"),
+        }
+    }
+    assert_eq!(labels, [kind]);
+    let &[center] = circles.as_slice() else {
+        panic!("expected a single lamp circle")
+    };
+    assert_eq!(diagonals.len(), 2);
+    for &(a, b) in &diagonals {
+        assert_eq!(a[0] + b[0], 2 * center[0]);
+        assert_eq!(a[1] + b[1], 2 * center[1]);
+        assert_eq!(a[0].abs_diff(b[0]), a[1].abs_diff(b[1]));
+    }
+    let rises = |(a, b): ([i32; 2], [i32; 2])| (a[0] < b[0]) == (a[1] < b[1]);
+    assert_ne!(rises(diagonals[0]), rises(diagonals[1]));
 }
 
 // Counts are derived from the package terminals. A controller has one

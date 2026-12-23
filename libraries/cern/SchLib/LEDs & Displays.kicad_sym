@@ -34219,6 +34219,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LAMP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -34263,7 +34264,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Infrared Emitting Diode 1C 2A"
+		(property "Description" "Oshino OL-1089 incandescent lamp, 12 V, 60 mA"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34273,41 +34274,6 @@
 			)
 		)
 		(symbol "LAMP_1_0"
-			(polyline
-				(pts
-					(xy 0.762 1.778) (xy 4.318 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 0)
-				(radius 2.54)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.318 1.778) (xy 0.762 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin passive line
 				(at -2.54 0 0)
 				(length 2.54)
@@ -34345,9 +34311,94 @@
 				)
 			)
 		)
+		(symbol "LAMP_1_1"
+			(polyline
+				(pts
+					(xy 0.762 1.778) (xy 4.318 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 0)
+				(radius 2.54)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.318 1.778) (xy 0.762 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "LAMP_1_2"
+			(circle
+				(center 2.54 0)
+				(radius 2.54)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.74395 1.79605)
+					(xy 4.33605 -1.79605)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.74395 -1.79605)
+					(xy 4.33605 1.79605)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IN"
+				(at 6.26 1.93 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "LAMP [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -34392,7 +34443,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Infrared Emitting Diode 1C 2A"
+		(property "Description" "Oshino OL-1089 incandescent lamp, 12 V, 60 mA"
 			(at 0 0 0)
 			(effects
 				(font
@@ -34402,6 +34453,44 @@
 			)
 		)
 		(symbol "LAMP [alt]_1_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "E2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "E1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LAMP [alt]_1_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -34486,39 +34575,50 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LAMP [alt]_1_2"
+			(circle
+				(center 0 0)
+				(radius 1.27)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -0.89803 0.89803)
+					(xy 0.89803 -0.89803)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.89803 -0.89803)
+					(xy 0.89803 0.89803)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IN"
+				(at 2.55 1.47 0)
+				(effects
+					(font
+						(size 0.98 0.98)
 					)
 				)
 			)
@@ -138617,6 +138717,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LED_SCHNEIDER_ZBVBx7"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -138662,7 +138763,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Integral LED Protected"
+		(property "Description" "Schneider Harmony ZBVBx7 protected LED light block, 24 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -138672,6 +138773,44 @@
 			)
 		)
 		(symbol "LED_SCHNEIDER_ZBVBx7_1_0"
+			(pin passive line
+				(at -7.62 0 0)
+				(length 5.08)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 5.08)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LED_SCHNEIDER_ZBVBx7_1_1"
 			(polyline
 				(pts
 					(xy -1.905 0) (xy -2.54 0)
@@ -138731,39 +138870,76 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -7.62 0 0)
-				(length 5.08)
-				(name "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LED_SCHNEIDER_ZBVBx7_1_2"
+			(circle
+				(center 0 0)
+				(radius 1.48)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 7.62 0 180)
-				(length 5.08)
-				(name "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -2.54 0)
+					(xy -1.48 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.48 0)
+					(xy 2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.04652 1.04652)
+					(xy 1.04652 -1.04652)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.04652 -1.04652)
+					(xy 1.04652 1.04652)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LED"
+				(at 3.55 1.33 0)
+				(effects
+					(font
+						(size 0.95 0.95)
 					)
 				)
 			)
@@ -138771,6 +138947,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "LED_SCHNEIDER_ZBVBx7 [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -138816,7 +138993,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Integral LED Protected"
+		(property "Description" "Schneider Harmony ZBVBx7 protected LED light block, 24 V"
 			(at 0 0 0)
 			(effects
 				(font
@@ -138826,6 +139003,44 @@
 			)
 		)
 		(symbol "LED_SCHNEIDER_ZBVBx7 [alt]_1_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LED_SCHNEIDER_ZBVBx7 [alt]_1_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -138910,39 +139125,50 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LED_SCHNEIDER_ZBVBx7 [alt]_1_2"
+			(circle
+				(center 0 0)
+				(radius 1.27)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -0.89803 0.89803)
+					(xy 0.89803 -0.89803)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.89803 -0.89803)
+					(xy 0.89803 0.89803)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "LED"
+				(at 2.8 1.25 0)
+				(effects
+					(font
+						(size 0.84 0.84)
 					)
 				)
 			)
@@ -141920,6 +142146,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "NEON_VCC_A1C"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -141965,7 +142192,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Infrared Emitting Diode 1C 2A"
+		(property "Description" "VCC A1C neon indicator lamp, T-2 wire terminals"
 			(at 0 0 0)
 			(effects
 				(font
@@ -141975,6 +142202,44 @@
 			)
 		)
 		(symbol "NEON_VCC_A1C_1_0"
+			(pin passive line
+				(at -2.54 0 0)
+				(length 2.54)
+				(name "E1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 0 180)
+				(length 2.54)
+				(name "E2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "NEON_VCC_A1C_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 3.175 0)
@@ -142046,39 +142311,76 @@
 					(type none)
 				)
 			)
-			(pin passive line
-				(at -2.54 0 0)
-				(length 2.54)
-				(name "E1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "NEON_VCC_A1C_1_2"
+			(circle
+				(center 3.81 0)
+				(radius 2.54)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "E2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 0 0)
+					(xy 1.27 0)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 0)
+					(xy 7.62 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.01395 1.79605)
+					(xy 5.60605 -1.79605)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.01395 -1.79605)
+					(xy 5.60605 1.79605)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Ne"
+				(at 7.72 1.93 0)
+				(effects
+					(font
+						(size 1.12 1.12)
 					)
 				)
 			)
@@ -142086,6 +142388,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "NEON_VCC_A1C [alt]"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -142131,7 +142434,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Infrared Emitting Diode 1C 2A"
+		(property "Description" "VCC A1C neon indicator lamp, T-2 wire terminals"
 			(at 0 0 0)
 			(effects
 				(font
@@ -142141,6 +142444,44 @@
 			)
 		)
 		(symbol "NEON_VCC_A1C [alt]_1_0"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "E2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "E1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "NEON_VCC_A1C [alt]_1_1"
 			(polyline
 				(pts
 					(xy -1.27 0) (xy 1.27 0)
@@ -142225,39 +142566,50 @@
 					(type outline)
 				)
 			)
-			(pin passive line
-				(at -3.81 0 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "NEON_VCC_A1C [alt]_1_2"
+			(circle
+				(center 0 0)
+				(radius 1.27)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 3.81 0 180)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -0.89803 0.89803)
+					(xy 0.89803 -0.89803)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.89803 -0.89803)
+					(xy 0.89803 0.89803)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Ne"
+				(at 2.64 1.47 0)
+				(effects
+					(font
+						(size 0.98 0.98)
 					)
 				)
 			)

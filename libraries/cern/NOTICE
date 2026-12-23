@@ -27,4 +27,8 @@ On 2026-12-23 TIARA added IEC 60617 alternatives for eight multidigit
 displays across 14 units. TIARA corrected the LDD-C812RI mounting description
 and classified the eleven DL-330M leads as passive. Both drawings share
 all 165 terminals at their original positions.
+On 2026-12-23 TIARA added IEC 60617 alternatives and corrected descriptions
+for six signal lamp and indicator symbols. The three [alt] entries use the
+same hidden terminal names as their primary entries. Each entry keeps
+its original pin order, positions and Standard drawing.
 See ../README.md for the source revision and attribution.

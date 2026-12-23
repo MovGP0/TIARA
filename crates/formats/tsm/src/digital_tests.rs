@@ -447,7 +447,7 @@ fn native_hc_gates_keep_their_identity_but_old_unavailable_gates_stay_unknown() 
     let path = Path::new(env!("TIARA_EXAMPLES")).join("HALFAVCC.TSC");
     let doc = schematic_file::read(&path)?;
     let devices = digital::devices(&doc)?;
-    assert_eq!(devices.len(), 6);
+    assert_eq!(devices.len(), 7);
     let mut outer = Sheet::default();
     let id = outer.place("Macro", Point::new(0, 0));
     assert!(outer.set_macro_body(id, doc));
@@ -458,7 +458,42 @@ fn native_hc_gates_keep_their_identity_but_old_unavailable_gates_stay_unknown() 
         devices
     );
     let mut legacy: Value = serde_json::from_slice(&bytes)?;
-    assert_eq!(legacy["version"], 20);
+    assert_eq!(legacy["version"], 21);
+    let at = legacy["digitalModels"]
+        .as_array()
+        .ok_or("missing models")?
+        .iter()
+        .position(|r| r["class"] == digital::DIGITAL_SUPPLY)
+        .ok_or("missing supply")?;
+    let supply = &legacy["digitalModels"][at];
+    assert_eq!(
+        supply["model"],
+        json!({"type":"digitalSupply","data":{"volts":12.0}})
+    );
+    for bad in [
+        json!({"type":"digitalHigh"}),
+        json!({"type":"digitalSupply","data":{"volts":-1.0}}),
+        json!({"type":"digitalSupply","data":{"volts":0.0}}),
+    ] {
+        let mut wrong = legacy.clone();
+        wrong["digitalModels"][at]["model"] = bad;
+        assert!(Tsm.import(&serde_json::to_vec(&wrong)?).is_err());
+    }
+    legacy["version"] = json!(20);
+    assert!(Tsm.import(&serde_json::to_vec(&legacy)?).is_err());
+    let mut missing = legacy["digitalModels"]
+        .as_array_mut()
+        .ok_or("missing models")?
+        .remove(at);
+    // The omitted record provides no proof of the native grid origin.
+    missing
+        .as_object_mut()
+        .ok_or("missing object")?
+        .remove("grid");
+    missing["model"] = json!({"type":"unavailable"});
+    let prior = Tsm.import(&serde_json::to_vec(&legacy)?)?;
+    let upgraded: Value = serde_json::from_slice(&export(prior.circuit)?)?;
+    assert_eq!(upgraded["digitalModels"][at], missing);
     legacy["version"] = json!(15);
     let mut replaced = 0;
     for row in legacy["digitalModels"]
@@ -474,7 +509,11 @@ fn native_hc_gates_keep_their_identity_but_old_unavailable_gates_stay_unknown() 
     let restored = Tsm.import(&serde_json::to_vec(&legacy)?)?;
     assert!(digital::devices(restored.circuit.macro_body(id).ok_or("missing macro")?).is_err());
     let saved: Value = serde_json::from_slice(&export(restored.circuit)?)?;
-    assert_eq!(saved["version"], 15);
+    assert_eq!(saved["version"], 21);
+    legacy["digitalModels"]
+        .as_array_mut()
+        .ok_or("missing models")?
+        .insert(at, missing);
     assert_eq!(saved["digitalModels"], legacy["digitalModels"]);
     Ok(())
 }

@@ -68,7 +68,11 @@ pub struct DigitalRecord {
     deny_unknown_fields
 )]
 pub enum Model {
-    /// One-terminal digital parts require version 19.
+    /// Version 21 keeps a supply separate from a logic high.
+    DigitalSupply {
+        volts: f64,
+    },
+    /// One-terminal pulse, clock, high and indicator records require version 19.
     DigitalHigh,
     LogicIndicator,
     /// Version 18 adds transparent latches.

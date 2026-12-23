@@ -21,6 +21,7 @@ const NAND4: u16 = 0x05f9;
 const XOR: u16 = 0x05fa;
 const AND4: u16 = 0x0aee;
 const CLOCK: u16 = 0x05ff;
+pub const DIGITAL_SUPPLY: u16 = 0x0660;
 pub const LOGIC_INDICATOR: u16 = 0x0661;
 pub const SINGLE_PULSE: u16 = 0x06b1;
 pub const SINGLE_CLOCK: u16 = 0x06b2;
@@ -38,7 +39,7 @@ pub(super) const fn has_gate_header(tag: u16, version: u16) -> bool {
 pub const fn single_terminal(tag: u16) -> bool {
     matches!(
         tag,
-        LOGIC_INDICATOR | SINGLE_PULSE | SINGLE_CLOCK | DIGITAL_HIGH
+        DIGITAL_SUPPLY | LOGIC_INDICATOR | SINGLE_PULSE | SINGLE_CLOCK | DIGITAL_HIGH
     )
 }
 
@@ -62,6 +63,7 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         XOR => Some(1017),
         AND4 => Some(2285),
         CLOCK => Some(1022),
+        DIGITAL_SUPPLY => Some(1119),
         LOGIC_INDICATOR => Some(1120),
         SINGLE_PULSE => Some(1200),
         SINGLE_CLOCK => Some(1201),
@@ -117,6 +119,10 @@ pub enum Device {
     Pulse(PulseSequence),
     Clock(Clock),
     DigitalHigh,
+    /// A supply voltage does not define a logic level.
+    DigitalSupply {
+        volts: f64,
+    },
     LogicIndicator,
 }
 
@@ -228,11 +234,19 @@ pub fn devices(document: &Document) -> Result<BTreeMap<Id, Device>, String> {
     Ok(devices)
 }
 
+pub(super) const fn has_single_terminal_header(tag: u16, version: u16) -> bool {
+    match tag {
+        DIGITAL_SUPPLY => matches!(version, 0x42 | 0x44 | 0x45),
+        SINGLE_PULSE | SINGLE_CLOCK | DIGITAL_HIGH | LOGIC_INDICATOR => version == 0x46,
+        _ => false,
+    }
+}
+
 fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
     let supported = match record.tag {
         D_FLIP_FLOP_TAG => matches!(record.version, 0x42 | 0x44 | 0x46 | 0x47),
         LATCH_TAG => matches!(record.version, 0x42 | 0x44 | 0x46),
-        tag if single_terminal(tag) => record.version == 0x46,
+        tag if single_terminal(tag) => has_single_terminal_header(tag, record.version),
         tag if has_gate_header(tag, record.version) => true,
         _ => matches!(record.version, 0x42 | 0x44),
     };
@@ -269,6 +283,20 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
             [0 | 1, 0, 0, 0, 0] => Ok(Device::LogicIndicator),
             _ => Err("unsupported logic indicator properties"),
         };
+    }
+    if record.tag == DIGITAL_SUPPLY {
+        let (volts, _, tail) = properties::NominalValue::read_scalar(record.version, data, false)
+            .ok_or("invalid digital supply voltage")?;
+        if !tail.is_empty()
+            || !volts.number.is_finite()
+            || volts.number <= 0.0
+            || properties::numeric_value(&volts.display_text()) != Some(volts.number)
+        {
+            return Err("unsupported digital supply voltage");
+        }
+        return Ok(Device::DigitalSupply {
+            volts: volts.number,
+        });
     }
     if record.tag == DIGITAL_HIGH {
         let (volts, _, tail) = properties::NominalValue::read_scalar(record.version, data, false)
@@ -384,6 +412,11 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         }
         Device::Clock(clock) if matches!(tag, CLOCK | SINGLE_CLOCK) => clock.validate(),
         Device::DigitalHigh if tag == DIGITAL_HIGH => Ok(()),
+        Device::DigitalSupply { volts }
+            if tag == DIGITAL_SUPPLY && volts.is_finite() && *volts > 0.0 =>
+        {
+            Ok(())
+        }
         Device::LogicIndicator if tag == LOGIC_INDICATOR => Ok(()),
         _ => Err("Digital model does not match the native component class."),
     }
@@ -1594,6 +1627,40 @@ mod tests {
         for invalid in [-1.0, f64::INFINITY, f64::NAN] {
             table[27..35].copy_from_slice(&invalid.to_le_bytes());
             assert!(pulse(0x42, &table).is_err());
+        }
+    }
+
+    #[test]
+    fn supply_voltage_requires_a_positive_literal_and_complete_suffix() {
+        for (file, version, volts) in [
+            ("HALFAVCC.TSC", 0x42, 12.0),
+            ("BUS1.TSC", 0x42, 5.0),
+            ("Multimedia/Garage Simulation.TSC", 0x44, 10.0),
+            (
+                "Microcontrollers/TI Tiva/tm4c boost converter.TSC",
+                0x45,
+                3.3,
+            ),
+        ] {
+            let records = nested_records(file, |tag, _| tag == super::DIGITAL_SUPPLY);
+            assert_eq!(records.len(), 1);
+            let record = &records[0];
+            assert_eq!(record.version, version);
+            assert_eq!(super::decode(record), Ok(Device::DigitalSupply { volts }));
+            let at = data_start(record).unwrap();
+            for value in [f64::NAN, f64::INFINITY, 0.0, -1.0] {
+                let mut bad = record.clone();
+                bad.data[at..at + 8].copy_from_slice(&value.to_le_bytes());
+                assert!(super::decode(&bad).is_err());
+            }
+            if version != 0x42 {
+                let mut mismatch = record.clone();
+                mismatch.data[at + 10] = b'9';
+                assert!(super::decode(&mismatch).is_err());
+            }
+            let mut short = record.clone();
+            short.data.pop();
+            assert!(super::decode(&short).is_err());
         }
     }
 

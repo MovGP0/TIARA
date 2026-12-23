@@ -185,3 +185,35 @@ fn simultaneous_hc_input_swap_has_no_glitch() {
         }
     }
 }
+
+#[test]
+fn an_isolated_voltage_supply_cannot_drive_ground_or_logic_pins() {
+    use tiara_circuit::{
+        schematic_document::{Point, Sheet, WireKind},
+        schematic_file,
+        symbol_library::SymbolLibrary,
+    };
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return;
+    };
+    let mut symbols = SymbolLibrary::at(Some(home.into()));
+    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("HALFAVCC.TSC");
+    let doc = schematic_file::read_with_symbols(&path, &mut symbols).unwrap();
+    let supply = doc
+        .parts()
+        .iter()
+        .find(|p| doc.native_component_class(p.id) == Some(schematic_file::digital::DIGITAL_SUPPLY))
+        .unwrap();
+    let rail = Point::new(15, 15);
+    assert_eq!(supply.joins(), [rail]);
+    for (to, why) in [
+        (Point::new(10, 19), "voltage supply to a signal"),
+        (Point::new(10, 24), "grounded net"),
+    ] {
+        let mut sheet = Sheet::holding(doc.clone());
+        sheet.draw_wire(rail, Point::new(10, 15), WireKind::Wire);
+        sheet.draw_wire(Point::new(10, 15), to, WireKind::Wire);
+        let err = super::analyze(sheet.document(), &|_| None, 1e-3, false).unwrap_err();
+        assert!(err.contains(why), "{err}");
+    }
+}

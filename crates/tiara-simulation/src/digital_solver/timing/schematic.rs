@@ -233,6 +233,30 @@ impl Connections {
         })
     }
 
+    // HALFAVCC connects a voltage supply to a VCC jumper. The General
+    // models have fixed delays and no supply pin. Refuse any signal use
+    // of this rail instead of converting volts into a Boolean level.
+    fn check_supply(&self, document: &Document, part: &Part) -> Result<(), String> {
+        let net = self.source_net(part, document.native_component_class(part.id))?;
+        let jumpers = document
+            .parts()
+            .iter()
+            .filter(|p| document.is_jumper(p))
+            .map(|p| p.id)
+            .collect::<BTreeSet<_>>();
+        if self
+            .pins
+            .iter()
+            .any(|((id, _), n)| *n == net && *id != part.id && !jumpers.contains(id))
+        {
+            return Err(format!(
+                "{} connects a voltage supply to a signal on N{net}",
+                title(part)
+            ));
+        }
+        Ok(())
+    }
+
     fn ground_sources(&self) -> Result<Vec<Driver>, String> {
         self.grounds
             .iter()
@@ -410,6 +434,23 @@ pub fn step_sequence(
     )
 }
 
+fn unmodelled_gate(
+    part: &Part,
+    class_of: &impl Fn(&str) -> Option<String>,
+    ideal: bool,
+) -> Result<Gate, String> {
+    let gate = class_of(&part.kind)
+        .and_then(|name| logic_gate::of_class(&name))
+        .ok_or_else(|| format!("{} is unsupported in digital timing", title(part)))?;
+    if !ideal {
+        return Err(format!(
+            "{} has no known propagation delay. Select ideal components.",
+            title(part)
+        ));
+    }
+    Ok(gate)
+}
+
 fn run(
     document: &Document,
     class_of: &impl Fn(&str) -> Option<String>,
@@ -454,6 +495,10 @@ fn run(
                 probes.push(probe(part, connections.digital_pin(part)?));
                 continue;
             }
+            Some(Device::DigitalSupply { .. }) => {
+                connections.check_supply(document, part)?;
+                continue;
+            }
             Some(Device::DigitalHigh) => {
                 let net = connections.source_net(part, class)?;
                 sources.push(fixed_source(net, digital::PulseLevel::High)?);
@@ -491,18 +536,7 @@ fn run(
                 continue;
             }
             Some(Device::Gate(kind)) => model(*kind),
-            None => {
-                let gate = class_of(&part.kind)
-                    .and_then(|name| logic_gate::of_class(&name))
-                    .ok_or_else(|| format!("{} is unsupported in digital timing", title(part)))?;
-                if !ideal {
-                    return Err(format!(
-                        "{} has no known propagation delay. Select ideal components.",
-                        title(part)
-                    ));
-                }
-                (gate, Delay::default())
-            }
+            None => (unmodelled_gate(part, class_of, ideal)?, Delay::default()),
         };
         gates.push(connections.gate(part, gate, if ideal { Delay::default() } else { delay })?);
     }

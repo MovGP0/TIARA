@@ -667,7 +667,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
     </svg>
     {textMenu && textMenu.owner === document.interactiveOwner && <ObjectMenu position={textMenu} label="Schematic text actions"
       onClose={() => setTextMenu(null)} actions={[{ label: "Properties…", run: () => onTextProperties?.(textMenu.id) }]} />}
-    {document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 && <div className="canvas-hint">
+    {!pendingMacro && !pendingPicture && !pendingSelection &&
+      document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 && <div className="canvas-hint">
       <span className="hint-mark">T</span><h2>A clear space for your next circuit</h2>
       <p>Choose a component, then click the grid.<br />Or open the voltage divider from the File menu.</p>
     </div>}

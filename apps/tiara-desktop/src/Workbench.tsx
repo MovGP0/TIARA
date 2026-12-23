@@ -20,6 +20,7 @@ import { ComponentPlacementFields } from "./component-properties/ComponentPlacem
 import { ComponentReferenceField } from "./component-properties/ComponentReferenceField";
 import type { PulseDraft, SheetNote, StorageStartup } from "./types";
 import { MarkerLabelDialog, canSetMarkerLabel } from "./MarkerLabelDialog";
+import { BlockWizard, type BlockSpec } from "./block-wizard/BlockWizard";
 import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { TitleBlockDialog } from "./title-block/TitleBlock";
 import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
@@ -367,13 +368,14 @@ export function Workbench()
     schematic.current?.focus();
   }
   const [wizardOwner, setWizardOwner] = useState<string>();
+  const [blockDraft, setBlockDraft] = useState<{ token: string; name: string; preview: (spec: BlockSpec) => Promise<import("./types").ModelPreview> }>();
   const wizardToken = useRef<string | null>(null);
-  const [pendingMacro, setPendingMacro] = useState<{ owner: string; token: string; preview: import("./types").ModelPreview }>();
+  const [pendingMacro, setPendingMacro] = useState<{ owner: string; token: string; preview: import("./types").ModelPreview; block?: boolean }>();
   function discardWizard()
   {
     const token = wizardToken.current;
     wizardToken.current = null;
-    setWizardOwner(undefined); setPendingMacro(undefined);
+    setWizardOwner(undefined); setBlockDraft(undefined); setPendingMacro(undefined);
     if (token) { void bridge.discardMacroWizard(token).catch((reason) => setError(String(reason))); }
   }
   useEffect(() =>
@@ -404,6 +406,38 @@ export function Workbench()
     if (!preview) { return false; }
     return stageMacro(wizardOwner, { token: spec.token, preview });
   }
+  async function openBlockWizard()
+  {
+    const owner = document.interactiveOwner;
+    if (!tsmEditable || !owner || wizardOwner) { return; }
+    setError("");
+    try
+    {
+      await rulesOperation(async () =>
+      {
+        const draft = await bridge.beginBlockWizard(owner);
+        if (placementOwner.current !== owner)
+        {
+          await bridge.discardMacroWizard(draft.token);
+          throw new Error("The active sheet changed. Open Block Wizard again.");
+        }
+        wizardToken.current = draft.token;
+        setPendingMacro(undefined); setTool("select");
+        setBlockDraft({ ...draft, preview: (spec) => bridge.previewBlock(draft.token, spec) });
+        setWizardOwner(owner);
+      });
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  async function finishBlock(spec: BlockSpec)
+  {
+    if (!wizardOwner || !blockDraft || blockDraft.token !== wizardToken.current)
+    {
+      throw new Error("The block session expired. Open Block Wizard again.");
+    }
+    const preview = await bridge.stageBlock(blockDraft.token, spec);
+    await stageMacro(wizardOwner, { token: blockDraft.token, preview, block: true });
+  }
   async function insertMacro()
   {
     const owner = document.interactiveOwner;
@@ -419,7 +453,7 @@ export function Workbench()
     }
     catch (reason) { setError(String(reason)); }
   }
-  async function stageMacro(owner: string, picked: { token: string; preview: import("./types").ModelPreview })
+  async function stageMacro(owner: string, picked: { token: string; preview: import("./types").ModelPreview; block?: boolean })
   {
     if (placementOwner.current !== owner)
     {
@@ -428,7 +462,7 @@ export function Workbench()
     }
     wizardToken.current = picked.token;
     setPendingMacro({ ...picked, owner });
-    setTool("placeMacro"); setWizardOwner(undefined);
+    setTool("placeMacro"); setWizardOwner(undefined); setBlockDraft(undefined);
     requestAnimationFrame(() => schematic.current?.focus());
     return true;
   }
@@ -1812,6 +1846,7 @@ export function Workbench()
         reason: noOutputSlot ? "All 100 output marker slots are in use." : unsupported ? "Native annotation editing is not supported yet." : undefined,
         run: () => choose(item.tool) }];
     })),
+    mnBlock: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void openBlockWizard() },
     mnMacro: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void insertMacro() },
     mnMacroManager: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () =>
     {
@@ -2194,7 +2229,9 @@ export function Workbench()
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}
-    {wizardOwner && <MacroWizard onBrowse={browseMacro} onShapes={bridge.macroShapes}
+    {wizardOwner && blockDraft && <BlockWizard initialName={blockDraft.name} onPreview={blockDraft.preview}
+      onPlace={finishBlock} onCancel={discardWizard} />}
+    {wizardOwner && !blockDraft && <MacroWizard onBrowse={browseMacro} onShapes={bridge.macroShapes}
       onPreview={bridge.previewMacro} onFinish={finishMacro} onCancel={discardWizard} />}
     {titleDraft && <TitleBlockDialog key={titleDraft.token} block={titleDraft.block} busy={busy} error={titleError}
       onCommit={commitTitle} onClose={cancelTitle} />}
@@ -2315,6 +2352,6 @@ export function Workbench()
       onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
       onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
     {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
-    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? "Place macro " + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
+    <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
   </div></InstrumentProvider>;
 }

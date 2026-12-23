@@ -367,13 +367,19 @@ fn configured_placement(
         style,
         style_name,
         grid_nm,
+        bonds: component
+            .bonds
+            .iter()
+            .filter(|group| group.iter().any(|pad| pins.contains(pad)))
+            .cloned()
+            .collect(),
         pins: terminals,
         supplies,
         power: component.power,
         artwork,
     };
     if !body.valid_connections() {
-        return Err("Invalid power symbol or ambiguous hidden power input.".into());
+        return Err("Invalid power symbol, hidden supply or internal pad connection.".into());
     }
     let drawing = Some(Box::new(body));
     Ok(Entry {

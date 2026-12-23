@@ -52,6 +52,9 @@ pub struct Component {
     pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub power: Option<drawing::PowerScope>,
+    /// Groups of pad numbers permanently connected inside the package.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub bonds: Vec<Vec<String>>,
     pub fields: Vec<Field>,
     pub pins: Vec<Terminal>,
     pub artwork: drawing::Artwork,

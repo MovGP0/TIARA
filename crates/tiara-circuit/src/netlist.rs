@@ -17,7 +17,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::library_symbol::{power_label, supplies};
+use crate::library_symbol::{embedded, power_label, supplies};
 use crate::schematic_document::{Document, Id, Part, Point, Wire, WireKind};
 use tiara_parts::drawing::PowerScope;
 
@@ -146,30 +146,29 @@ pub fn nets(document: &Document) -> Vec<Net> {
     found
 }
 
-/// Wire segments joined by jumpers, in the same order as the wired
-/// portion of [`nets`]. Display and selection need no other part geometry.
+/// Wire segments joined by jumpers and internal pad connections, in the
+/// same order as the wired portion of [`nets`].
 #[must_use]
 pub fn connected_wires(document: &Document) -> Vec<Net> {
     let ground = has_ground_supply(document);
-    let jumpers = document.parts().iter().filter(|part| {
-        let [pin] = part.pins.as_slice() else {
-            return false;
-        };
-        if label(document, part, ground).is_none() {
+    let bridges = document.parts().iter().filter(|part| {
+        if label(document, part, ground).is_none() && bonds(part).is_empty() {
             return false;
         }
         // Rotation can negate either coordinate. A malformed terminal
         // outside the grid cannot belong to a drawn wire.
-        if pin.offset.x == i32::MIN || pin.offset.y == i32::MIN {
-            return false;
-        }
-        let offset = pin.at(Point::default(), part.rotation, part.mirrored);
-        part.at.x.checked_add(offset.x).is_some() && part.at.y.checked_add(offset.y).is_some()
+        part.pins.iter().all(|pin| {
+            if pin.offset.x == i32::MIN || pin.offset.y == i32::MIN {
+                return false;
+            }
+            let offset = pin.at(Point::default(), part.rotation, part.mirrored);
+            part.at.x.checked_add(offset.x).is_some() && part.at.y.checked_add(offset.y).is_some()
+        })
     });
-    if jumpers.clone().next().is_none() {
+    if bridges.clone().next().is_none() {
         return wire_nets(document.wires());
     }
-    let mut found = connected(document, jumpers);
+    let mut found = connected(document, bridges);
     found.retain(|net| !net.terminal_only());
     found
 }
@@ -180,6 +179,7 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
 
     // A part joins a net at each of its pins, or at its own place where it
     // has none.
+    let mut bonded = Vec::new();
     for part in parts {
         if part.hidden {
             continue;
@@ -193,8 +193,10 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
             }
             continue;
         }
+        let groups = bonds(part);
+        let mut attached = BTreeMap::new();
         for (name, at) in part.pin_places() {
-            let Some(net) = found.iter_mut().find(|net| {
+            let Some((index, net)) = found.iter_mut().enumerate().find(|(_, net)| {
                 net.holds(at) && (!net.terminal_only() || part.has_verified_grid_origin())
             }) else {
                 continue;
@@ -203,10 +205,57 @@ fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Cl
                 net.parts.push(part.id);
             }
             net.pins.push((part.id, name.to_owned()));
+            if !groups.is_empty() {
+                attached.insert(name, index);
+            }
+        }
+        if !attached.is_empty() {
+            bonded.push(BondedPart { part, attached });
         }
     }
 
-    join_jumpers(document, found)
+    join_connections(document, found, &bonded)
+}
+
+fn bonds(part: &Part) -> &[Vec<String>] {
+    embedded(part).map_or(&[], |body| body.bonds.as_slice())
+}
+
+struct BondedPart<'a> {
+    part: &'a Part,
+    attached: BTreeMap<&'a str, usize>,
+}
+
+// Work from the physical pin assignments, never from a label or proximity.
+// Only add the unwired members after all other parts have been attached.
+fn join_bonds(parts: &[BondedPart<'_>], nets: &mut [Net], joined: &mut [usize]) {
+    for BondedPart { part, attached } in parts {
+        let locations: BTreeMap<_, _> = part.pin_places().into_iter().collect();
+        for group in bonds(part) {
+            let mut wired = group
+                .iter()
+                .filter_map(|pad| attached.get(pad.as_str()).copied());
+            let Some(first) = wired.next() else { continue };
+            // A bus cannot be shorted to a scalar node. ERC reports this group.
+            if nets[first].is_a_bus || wired.clone().any(|index| nets[index].is_a_bus) {
+                continue;
+            }
+            for index in wired {
+                merge(joined, first, index);
+            }
+            for pad in group
+                .iter()
+                .filter(|pad| !attached.contains_key(pad.as_str()))
+            {
+                if let Some(&at) = locations.get(pad.as_str()) {
+                    let net = &mut nets[first];
+                    net.pins.push((part.id, pad.clone()));
+                    net.places.push(at);
+                    net.contacts.push(at);
+                }
+            }
+        }
+    }
 }
 
 // A draft ground is a reference for an imported GND rail. Never give a
@@ -298,12 +347,17 @@ fn attach_supplies(document: &Document, nets: &mut Vec<Net>) {
 
 // TINA 17 manual, p. 98 (PDF). A jumper connects all occurrences
 // of the same label. Different labels can also share a physical net.
-fn join_jumpers(document: &Document, physical: Vec<Net>) -> Vec<Net> {
+fn join_connections(
+    document: &Document,
+    mut physical: Vec<Net>,
+    bonded: &[BondedPart<'_>],
+) -> Vec<Net> {
     let labels = labels(document);
-    if labels.len() < 2 {
+    if labels.len() < 2 && bonded.is_empty() {
         return physical;
     }
     let mut joined: Vec<_> = (0..physical.len()).collect();
+    join_bonds(bonded, &mut physical, &mut joined);
     let mut first = BTreeMap::new();
     for (index, net) in physical.iter().enumerate().filter(|(_, net)| !net.is_a_bus) {
         for label in net.parts.iter().filter_map(|id| labels.get(id)) {

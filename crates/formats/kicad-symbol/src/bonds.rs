@@ -1,0 +1,78 @@
+//! `TIARA_Bonds` is an optional user property, independent of pin names and artwork.
+use super::{BTreeMap, BTreeSet, Component, Result, charge, invalid};
+
+pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>> {
+    let value = component.field("TIARA_Bonds");
+    if value.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut pads = BTreeMap::<_, Vec<_>>::new();
+    for pin in &component.pins {
+        pads.entry(pin.number.as_str()).or_default().push(pin);
+    }
+    let mut seen = BTreeSet::new();
+    let mut groups = Vec::new();
+    for list in value.split(';') {
+        let mut group = Vec::new();
+        let mut scope = None;
+        for id in list.split(',').map(str::trim) {
+            let bad = || {
+                invalid(format!(
+                    "Invalid TIARA_Bonds pad {id} on {}",
+                    component.name
+                ))
+            };
+            let pins = pads.get(id).ok_or_else(bad)?;
+            if id.is_empty() || !seen.insert(id) || pins.iter().any(|pin| !pin.can_bond()) {
+                return Err(bad());
+            }
+            // Every alternate representation must expose the same whole group.
+            let selectors: BTreeSet<_> = pins.iter().map(|p| (p.unit, p.style)).collect();
+            if selectors.len() != pins.len()
+                || scope.get_or_insert_with(|| selectors.clone()) != &selectors
+            {
+                return Err(bad());
+            }
+            charge(budget, 64 + id.len())?;
+            group.push(id.to_owned());
+        }
+        if group.len() < 2 {
+            return Err(invalid("An internal connection needs at least two pads"));
+        }
+        groups.push(group);
+    }
+    Ok(groups)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Import, Symbols};
+
+    fn sample(value: &str) -> Result<Vec<Component>> {
+        Symbols.import(
+            format!(
+                r#"(kicad_symbol_lib(version 20260101)
+            (symbol "LED" (property "TIARA_Bonds" "{value}")
+                (symbol "LED_1_0"
+                    (pin passive line (at 0 0 0) (length 1) (name "A") (number "1"))
+                    (pin passive line (at 0 1 0) (length 1) (name "A") (number "2"))
+                    (pin passive line (at 0 2 0) (length 1) (name "Slug") (number "3"))
+                    (pin no_connect line (at 0 3 0) (length 1) (name "NC") (number "4")))
+                (symbol "LED_2_0"
+                    (pin passive line (at 0 4 0) (length 1) (name "A") (number "5")))))"#
+            )
+            .as_bytes(),
+        )
+    }
+
+    #[test]
+    fn only_explicit_complete_groups_conduct() -> Result<()> {
+        assert!(sample("")?[0].bonds.is_empty());
+        assert_eq!(sample("1, 3")?[0].bonds, [["1", "3"]]);
+        for bad in ["1", "1,1", "1,2;2,3", "1,", "1,4", "1,5", "1,9", "1,3;"] {
+            assert!(sample(bad).is_err(), "{bad}");
+        }
+        Ok(())
+    }
+}

@@ -110,6 +110,9 @@ pub struct Drawing {
     /// Implicit inputs have a pad identity but no physical connection point.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub supplies: Vec<Terminal>,
+    /// Each group belongs to this instance. Its first pad represents the ERC endpoint.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub bonds: Vec<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub power: Option<PowerScope>,
     pub artwork: Artwork,
@@ -154,6 +157,7 @@ impl Drawing {
     pub fn valid_connections(&self) -> bool {
         self.pins.len() + self.supplies.len() <= MAX_GRID_PINS
             && grid_nm(&self.pins) == Some(self.grid_nm)
+            && self.valid_bonds()
             && (self.power.is_none()
                 || (self.supplies.is_empty()
                     && matches!(self.pins.as_slice(), [p]
@@ -167,6 +171,29 @@ impl Drawing {
                     && matches!(p.angle, 0 | 90 | 180 | 270)
                     && valid_supply_name(&p.name)
             })
+    }
+
+    fn valid_bonds(&self) -> bool {
+        let mut used = BTreeSet::new();
+        self.bonds.iter().all(|group| {
+            group.len() >= 2
+                && group.iter().all(|number| {
+                    used.insert(number)
+                        && self
+                            .pins
+                            .iter()
+                            .find(|p| p.number == *number)
+                            .is_some_and(|p| {
+                                p.can_bond()
+                                    && self
+                                        .pins
+                                        .iter()
+                                        .filter(|q| q.position_nm == p.position_nm)
+                                        .count()
+                                        == 1
+                            })
+                })
+        })
     }
 
     /// Local artwork bounds for initial fitting before the SVG has been measured.

@@ -8,6 +8,7 @@ use tiara_format_ports::{Import, ImportMapper};
 use tiara_kicad_sexpr::{Node, invalid, parse};
 use tiara_parts::{Component, Field, PinFunction, Simulation, Terminal};
 
+mod bonds;
 pub mod codec;
 mod drawing;
 use codec::{Definition, SymbolLibrary};
@@ -95,6 +96,7 @@ fn resolve<'a, 'r>(
     let mut component = Component {
         name: entry.name.into(),
         power: None,
+        bonds: Vec::new(),
         fields: vec![],
         pins: vec![],
         body_styles: vec![],
@@ -165,6 +167,7 @@ fn resolve<'a, 'r>(
     if usize::from(highest) > component.body_styles.len() {
         return Err(invalid("Undeclared symbol body style"));
     }
+    component.bonds = bonds::map(&component, budget)?;
     component.simulation = simulation(&component);
     Ok(component)
 }

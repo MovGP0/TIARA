@@ -8,7 +8,7 @@ type Pad = { number: string; kind: string; shape: string; position_mm: Point; an
 type Model = { path: string; offset_mm: number[]; rotation_deg: number[]; scale: number[]; opacity: number; visible: boolean };
 type Source = { nickname: string; uri: string; enabled: boolean; hidden: boolean; plugin: string; description: string; options: string };
 export type PowerScope = "global" | "local";
-export type SymbolPart = { power?: PowerScope; name: string; fields: Field[]; pins: Pin[]; artwork: Artwork; body_styles: string[]; simulation: Record<string, string> | null; include_in_bom: boolean; on_board: boolean; exclude_from_sim: boolean };
+export type SymbolPart = { power?: PowerScope; bonds?: string[][]; name: string; fields: Field[]; pins: Pin[]; artwork: Artwork; body_styles: string[]; simulation: Record<string, string> | null; include_in_bom: boolean; on_board: boolean; exclude_from_sim: boolean };
 type Footprint = { name: string; description: string; tags: string; layer: string; fields: Field[]; pads: Pad[]; models: Model[] };
 type Asset = { kind: "source"; data: [Source, string] } | { kind: "symbol"; data: SymbolPart } | { kind: "footprint"; data: Footprint };
 export type Detail = { asset: Asset; links: { path: string; status: string }[]; footprint_id: number | null };
@@ -30,5 +30,5 @@ export type Graphic = {
   stroke: { width_nm: number; pattern: string; color: Color | null };
   fill: { kind: "none" | "outline" | "background" } | { kind: "color"; rgba: Color };
 };
-export type Drawing = { power?: PowerScope; supplies?: Pin[]; style: number; style_name: string; grid_nm: number; pins: Pin[]; artwork: Artwork };
+export type Drawing = { power?: PowerScope; supplies?: Pin[]; bonds?: string[][]; style: number; style_name: string; grid_nm: number; pins: Pin[]; artwork: Artwork };
 export type Artwork = { graphics: Graphic[]; show_names: boolean; show_numbers: boolean; name_offset_nm: number };

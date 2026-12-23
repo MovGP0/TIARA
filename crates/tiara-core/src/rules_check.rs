@@ -63,7 +63,7 @@ fn schematic_on_nets(
         .filter(|part| !part.hidden && ground_part(document, part, class_of))
         .flat_map(|part| {
             nets.iter()
-                .filter(|net| part.joins().iter().any(|at| net.holds(*at)))
+                .filter(|net| net.parts.contains(&part.id))
                 .map(|net| net.number)
         })
         .collect();
@@ -77,12 +77,20 @@ fn schematic_on_nets(
                 .filter_map(|(part, pin)| {
                     let item = document.parts().iter().find(|item| item.id == *part);
                     // The netlist tracks every physical pad. The ERC matrix
-                    // compares logical endpoints, so a stack cannot drive
-                    // itself. Implicit supplies live separately from pins.
-                    if item
-                        .and_then(library_symbol::embedded)
-                        .is_some_and(|body| body.is_stack_companion(pin))
-                    {
+                    // compares logical endpoints. A stack or internal bond
+                    // must not turn a single floating endpoint into a pair.
+                    if item.and_then(library_symbol::embedded).is_some_and(|body| {
+                        body.is_stack_companion(pin)
+                            || body.bonds.iter().any(|group| {
+                                group.split_first().is_some_and(|(first, others)| {
+                                    others.contains(pin)
+                                        && net
+                                            .pins
+                                            .iter()
+                                            .any(|(id, pad)| id == part && pad == first)
+                                })
+                            })
+                    }) {
                         return None;
                     }
                     Some(ErcPin {
@@ -163,6 +171,24 @@ pub fn check_with_classes(
     let nets = netlist::nets(document);
     let mut schematic = schematic_on_nets(document, class_of, &nets);
     let mut findings = power::findings(document, &nets, class_of);
+    for (id, number) in nets.iter().filter(|n| n.is_a_bus).flat_map(|n| &n.pins) {
+        if document
+            .parts()
+            .iter()
+            .find(|p| p.id == *id)
+            .and_then(library_symbol::embedded)
+            .is_some_and(|body| body.bonds.iter().any(|group| group.contains(number)))
+        {
+            findings.push((
+                FindingSeverity::Error,
+                format!(
+                    "{} pad {number} has an internal connection and requires a scalar wire",
+                    called(document, *id)
+                ),
+                vec![target_for(*id)],
+            ));
+        }
+    }
     check_no_connect_pads(&mut schematic, &mut findings);
     let mut report = check_with_findings(&mut schematic, settings, findings);
     let mut unknown = Vec::new();

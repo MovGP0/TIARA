@@ -217,10 +217,18 @@ The IEC drawings of six additional symbols cover 15 units with 32 pads. They fol
 | Package | Wiring and appearance |
 | --- | --- |
 | [Dialight 570-0100-220F and 330F, C-16625](https://media.digikey.com/pdf/Data%20Sheets/Dialight%20PDFs/570-0100-zzz%28F%29_RevN_10-27-11.pdf) | The bottom position is blank. The IEC drawing keeps pads 1 and 2 as separate passive contacts with no LED. Pads 3 and 5 are anodes for the middle and upper LEDs. Pads 4 and 6 are cathodes. The 220F uses green LEDs and the 330F uses yellow. |
-| [Avago ASMT-MYB9, page 2](https://www.farnell.com/datasheets/75573.pdf#page=2) | The metal slug on pad 3 shares the anode on pad 1. Its name is `A_HS`. The two protection diodes face each other across the parallel branch. Wire pads 1 and 3 to the same net in TIARA. Drawing the internal link alone does not join the external nets. |
+| [Avago ASMT-MYB9, page 2](https://www.farnell.com/datasheets/75573.pdf#page=2) | The metal slug on pad 3 shares the anode on pad 1. Its name is `A_HS`. The two protection diodes face each other across the parallel branch. TIARA connects pads 1 and 3 internally in both styles. Wiring either one reaches both. |
 | [Lumileds LUXEON CZ cyan](https://otmm.lumileds.com/adaptivemedia/9c21449c25a32f401ecccf9de6d4fdd6bc8533af#page=5) | Pad 1 is the cathode and pad 3 the anode. Pad 2, `TH`, is an [electrically isolated thermal pad](https://otmm.lumileds.com/adaptivemedia/e852a4f24f50f6aa99d35926e72b80315e37c96c#page=5). It stays passive so the board can provide thermal copper. |
 
 Two entries have no matching manufacturer row in the pinned CERN catalogue. `LED x6 Red` is the original identifier. All six source units say Green. The IEC drawing uses D1 through D6 without assigning a colour. Even pads are anodes and odd pads are cathodes. `LED Green 1C 2A + Hidden Thermal Pad [alt]` exposes only cathode 1 and anode 2. Its companion entry has a separate THPAD terminal. Both drawings of the two-terminal entry keep its original pad count.
+
+### Declaring internal pad connections
+
+The optional hidden KiCad user property `TIARA_Bonds` belongs to TIARA. The ASMT-MYB9 uses `1,3`. Separate independent groups with a semicolon, as in `1,3;4,6`. Use the property only for a documented permanent connection. Other applications may preserve the property without applying its electrical meaning.
+
+Each group needs at least two distinct, visible, fixed passive pads with separate connection points in the same units and styles. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
+
+The parts browser and Properties panel show the active groups. TSM 31 saves them with the placed drawing. Earlier placements keep their previous wiring. To adopt a new declaration, place the updated part and reconnect its wires.
 
 ### Signal lamps and protected indicators
 

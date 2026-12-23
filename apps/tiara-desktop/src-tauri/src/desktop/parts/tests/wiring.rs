@@ -3,8 +3,7 @@ use std::path::Path;
 use tiara_circuit::{library_symbol, netlist, schematic_document::Point};
 use tiara_parts::drawing::Drawing;
 
-// For units with one independent terminal per visible pad. A wire probe on
-// every pin detects both lost pads and unintended connections after reload.
+// A wire probe on every pin detects lost pads and unintended connections.
 pub(super) fn verify_wired_styles(item: &Item, unit: u16, saved: &Path) -> Result<Drawing, String> {
     let name = item.name.as_str();
     let Asset::Symbol(symbol) = &item.asset else {
@@ -73,8 +72,14 @@ pub(super) fn probe_unit(
     assert_eq!(body.pins, source, "{name}");
     for (pad, at) in &probes {
         let net = netlist::net_at(&doc, *at).ok_or("missing net")?;
-        assert_eq!(net.pins.len(), 1, "{name} pad {pad}");
-        assert_eq!(&net.pins[0].1, pad, "{name}");
+        let expected = if name == "LED_AVAGO_ASMT-MYB9" && matches!(pad.as_str(), "1" | "3") {
+            vec!["1", "3"]
+        } else {
+            vec![pad.as_str()]
+        };
+        let mut actual: Vec<_> = net.pins.iter().map(|(_, n)| n.as_str()).collect();
+        actual.sort_unstable();
+        assert_eq!(actual, expected, "{name} pad {pad}");
     }
     Ok((probes, body.clone()))
 }

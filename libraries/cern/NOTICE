@@ -40,4 +40,6 @@ and display modules. TIARA corrected 23 pin roles, four descriptions
 and the DP1 overbar, and added five optional OLED pin functions.
 The 134 terminals retain their original numbers and positions.
 The file now contains 154 symbols with alternatives and 24 previews.
+On 2026-12-23 TIARA added the hidden TIARA_Bonds property to the ASMT-MYB9
+to identify pads 1 and 3 as internally connected. Both drawings are unchanged.
 See ../README.md for the source revision and attribution.

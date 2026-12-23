@@ -390,6 +390,61 @@ test("preview, place and reassign an alternate pin without changing the physical
   await expect(page.locator(".schematic [data-library-unit] title").filter({hasText:"4 D3"})).toHaveCount(1);
 });
 
+test("internal connections follow the selected unit and survive placement in Properties", async ({page}) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const artwork={ show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[] };
+    const lead={number:"1",name:"A",electrical:"passive",shape:"line",hidden:false,position_nm:[-5080000,0],
+      angle:0,length_nm:2540000,number_size_nm:900000,name_size_nm:900000,unit:1,style:0};
+    const pads=[lead,{...lead, number:"3",name:"A_HS",position_nm:[-5080000,-2540000]}];
+    const bonds=[["1","3"]];
+    const rows=[{id:0,name:"LED",library:"Lights",kind:"symbol"}];
+    Object.assign(window,{isTauri:true,__TAURI_INTERNALS__:{ invoke:async(command:string,args:Record<string,unknown>={}) =>
+    {
+      if (command==="analysis_status") { return analysis; }
+      if (command==="library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command==="add_part_library") { return 0; }
+      if (command==="find_library_parts") { return {rows,total:1}; }
+      if (command==="library_part") {
+        const pins=[...pads,{...lead,unit:2,number:"4"}];
+        return {asset:{kind:"symbol",data:{name:"LED",pins,bonds,artwork,fields:[{name:"TIARA_Bonds",value:"1,3"}],
+          body_styles:["Standard","IEC 60617"]}},links:[],footprint_id:null};
+      }
+      if (command==="place_library_part") {
+        const drawing={style:2,style_name:"IEC 60617",grid_nm:1270000,artwork,pins:pads,bonds};
+        const catalogue={name:"LED",category:"Lights",symbol:{Library:{unit:1,drawing,fields:[],numbers:["1","3"],pin_names:["A","A_HS"]}}};
+        return {...empty,interactiveOwner:"test:sheet", selected:[1], parts:[{id:1,catalogue,kind:"LED",at:args.at,
+          label:"D1",value:"LED",hidden:false,locked:false,rotation:"None",mirrored:false,
+          pins:[{name:"1",offset:{x:-4,y:0}},{name:"3",offset:{x:-4,y:2}}]}],
+          symbols:[{id:1,class:null,name:"LED",available:true,notices:[],
+            bounds:{left:-4,top:0,right:0,bottom:3},primitives:[{type:"library",drawing}]}]};
+      }
+      return structuredClone(empty);
+    }}});
+  },{empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog=page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByText("Open KiCad file…").click();
+  await dialog.getByRole("button",{name:/LED.*Lights/}).click();
+  const group=dialog.getByRole("group",{name:"Internal connections"});
+  await expect(group.getByRole("listitem")).toHaveText("1 (A) ↔ 3 (A_HS)");
+  await expect(dialog.getByText("TIARA_Bonds")).toHaveCount(0);
+  const unit=dialog.getByRole("combobox",{name:"Unit",exact:true});
+  await unit.selectOption("2");
+  await expect(group).toHaveCount(0);
+  await unit.selectOption("1");
+  await dialog.getByLabel("Body style").selectOption("2");
+  await expect(group).toBeVisible();
+  await dialog.getByText("Place on draft").click();
+  await page.locator(".schematic").click({position:{x:140,y:150}});
+  const saved=page.getByLabel("Properties panel").getByRole("group",{name:"Internal connections"});
+  await expect(saved.getByRole("listitem")).toHaveText("1 (A) ↔ 3 (A_HS)");
+  expect(await saved.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(page.locator(".schematic [data-part-geometry] .pin")).toHaveCount(2);
+});
+
 test("hidden power uses a named pad outside the physical terminal list", async ({page}) =>
 {
   await mockTauri(page, ({ empty, analysis }) =>

@@ -5,6 +5,7 @@ import { pinStacks } from "./pinStacks";
 import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page, SymbolPart } from "./types";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
+import { PadBonds } from "./PadBonds";
 import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
 import "./parts.css";
 
@@ -67,7 +68,7 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign,
   const styles = symbol?.body_styles ?? [];
   const units = symbol ? symbolUnits(symbol) : [];
   const available = symbol ? unitStyles(symbol, unit) : [];
-  const fields = symbol?.fields ?? footprint?.fields ?? [];
+  const fields = symbol?.fields.filter(f => f.name !== "TIARA_Bonds") ?? footprint?.fields ?? [];
   const pins = symbol && symbol.pins.filter(p => visible(p,unit,style));
   return <>
     <h3>{symbol?.name ?? footprint?.name ?? source?.nickname}</h3>
@@ -86,6 +87,7 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign,
     </select></label>}
     {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : <Layout detail={detail} />}
     {symbol && <PowerPins pins={implicitPins(symbol,unit,style)} />}
+    {symbol && pins && <PadBonds pins={pins} bonds={symbol.bonds} />}
     {symbol && <PinFunctions focus={focus} onFocusPin={setFocus} pins={schematicPins(symbol,unit,style)}
       onSelect={(pin,choice) => select(pin.number,choice)} />}
     {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}

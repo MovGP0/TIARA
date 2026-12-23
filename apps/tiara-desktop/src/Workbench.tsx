@@ -90,6 +90,7 @@ import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
 import { PartsLibrary } from "./parts/PartsLibrary";
 import { PowerPins } from "./parts/PowerPins";
+import { PadBonds } from "./parts/PadBonds";
 import { PinFunctions, type Assignments } from "./parts/PinFunctions";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
 import type { GerberPreview } from "./gerber/types";
@@ -2209,6 +2210,7 @@ export function Workbench()
               }} />
             <dl><dt>Pins</dt><dd>{selected.pins.length + (libraryDrawing?.supplies?.length ?? 0)}</dd></dl>
             <PowerPins pins={libraryDrawing?.supplies} />
+            {libraryDrawing && <PadBonds pins={libraryDrawing.pins} bonds={libraryDrawing.bonds} />}
             {libraryDrawing?.power && libraryDrawing.pins[0]?.electrical === "power_in" &&
               <p className="property-help">Value names the {libraryDrawing.power} power net.</p>}
             {libraryDrawing && <PinFunctions key={JSON.stringify([componentOwner,selected.id])}

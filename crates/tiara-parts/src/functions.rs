@@ -49,6 +49,12 @@ impl PinFunction {
 }
 
 impl Terminal {
+    /// A fixed, exposed passive pad can share a permanent internal conductor.
+    #[must_use]
+    pub fn can_bond(&self) -> bool {
+        !self.hidden && self.electrical == "passive" && self.functions.is_empty()
+    }
+
     /// A saved selection must match the effective fields used by the renderer.
     #[must_use]
     pub fn valid_function(&self) -> bool {

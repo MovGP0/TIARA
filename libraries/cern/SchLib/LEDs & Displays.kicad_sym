@@ -107968,6 +107968,15 @@
 				(hide yes)
 			)
 		)
+		(property "TIARA_Bonds" "1,3"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(symbol "LED_AVAGO_ASMT-MYB9_1_0"
 			(pin passive line
 				(at -8.89 0 0)

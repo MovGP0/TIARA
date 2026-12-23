@@ -12,6 +12,7 @@ pub mod ddb_graphics;
 pub mod ddb_picture;
 pub mod device_catalogue;
 pub mod draft_symbols;
+pub mod edif;
 pub mod expression;
 #[cfg(test)]
 mod global_parameter_document_tests;
@@ -25,6 +26,7 @@ pub mod macro_symbol;
 pub mod model_library;
 mod native_macro_catalogue;
 pub mod netlist;
+pub mod qspice;
 pub use tiara_obss as obss;
 pub mod package;
 pub mod page_setup;

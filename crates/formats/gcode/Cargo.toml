@@ -13,3 +13,5 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+gcode.workspace = true
+tiara-artwork.workspace = true

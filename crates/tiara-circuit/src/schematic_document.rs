@@ -2082,6 +2082,29 @@ impl Sheet {
         id
     }
 
+    /// Load a logical component with explicit pins and no native symbol identity.
+    pub(crate) fn load_pinned_part(
+        &mut self,
+        kind: &str,
+        at: Point,
+        label: &str,
+        value: &str,
+        pins: Vec<Pin>,
+    ) -> Id {
+        let id = self.load_part(kind, at, Rotation::default(), false, label, value);
+        self.load_grid_pins(id, pins, false);
+        id
+    }
+
+    /// Imported pins with exact grid coordinates can make direct contacts.
+    pub(crate) fn load_grid_pins(&mut self, id: Id, pins: Vec<Pin>, hidden: bool) {
+        if let Some(part) = self.document.parts.iter_mut().rev().find(|p| p.id == id) {
+            part.pins = pins;
+            part.hidden = hidden;
+            part.native_origin = NativeOrigin::GridPoint;
+        }
+    }
+
     /// Attaches source evidence while loading, without an editor action.
     pub(crate) fn load_native_identity(
         &mut self,
@@ -2435,7 +2458,7 @@ impl Sheet {
         id
     }
 
-    fn push_note(
+    pub(crate) fn push_note(
         &mut self,
         kind: NoteKind,
         at: Point,

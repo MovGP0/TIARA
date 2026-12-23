@@ -58,6 +58,7 @@ expect_used = "warn"
 
 [workspace.dependencies]
 openskp = "1.11.0"
+gcode = "0.7.0"
 golf_step = "0.2.0"
 x3d = "0.1.0"
 tiara-obss = { path = "crates/tiara-obss" }
@@ -110,6 +111,8 @@ tiara-format-tfc = { path = "crates/formats/tfc" }
 tiara-format-tlr = { path = "crates/formats/tlr" }
 tiara-format-tld = { path = "crates/formats/tld" }
 tiara-format-tcr = { path = "crates/formats/tcr" }
+tiara-format-qsc = { path = "crates/formats/qsc" }
+tiara-format-edif = { path = "crates/formats/edif" }
 tiara-format-ddb = { path = "crates/formats/ddb" }
 tiara-hdl-syntax = { path = "crates/tiara-hdl-syntax" }
 tiara-format-vhdl = { path = "crates/formats/vhdl" }

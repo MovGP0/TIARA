@@ -30,7 +30,7 @@ export interface SchematicHandle
   reveal: (ids: number[]) => void;
   revealPoint: (at: Point) => void;
   focus: () => void;
-  copyArtwork: (ids: number[]) => Promise<Uint8Array>;
+  copyArtwork: (ids: number[], wholeSheet?: boolean) => Promise<Uint8Array>;
 }
 export interface DisplayOptions { grid: boolean; pins: boolean; labels: boolean; values: boolean; units?: boolean; wireIds?: boolean }
 interface ComponentGesture
@@ -261,8 +261,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       setCamera(fitCamera(scope, size.width, size.height, measurements.current, annotations.current));
     },
     focus: () => ref.current?.focus(),
-    copyArtwork: (ids) => ref.current
-      ? schematicClipboardImage(ref.current, ids)
+    copyArtwork: (ids, wholeSheet) => ref.current
+      ? schematicClipboardImage(ref.current, ids, wholeSheet)
       : Promise.reject(new Error("The schematic drawing is unavailable.")),
     revealPoint: (at) => setCamera((current) => panToComponent(current, at, size.width, size.height, GRID)),
   }));

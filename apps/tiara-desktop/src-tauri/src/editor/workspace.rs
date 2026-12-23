@@ -15,6 +15,8 @@ pub struct LibraryReload {
 #[cfg(any(feature = "desktop", test))]
 mod clipboard;
 mod close;
+#[cfg(feature = "desktop")]
+mod picture_export;
 #[cfg(any(feature = "desktop", test))]
 pub use clipboard::SelectionPlacementPreview;
 mod converters;
@@ -330,6 +332,10 @@ impl Workspace {
     pub fn decorate(&self, mut snapshot: Snapshot) -> Snapshot {
         snapshot.document_id = self.open[self.active].id();
         snapshot.name = self.open[self.active].name();
+        #[cfg(feature = "desktop")]
+        {
+            snapshot.picture_source = picture_export::picture_source(&snapshot);
+        }
         #[cfg(all(windows, feature = "desktop"))]
         {
             snapshot.clipboard_source = clipboard::artwork_source(&snapshot);

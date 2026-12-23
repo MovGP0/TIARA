@@ -17,6 +17,7 @@ mod interactive;
 mod netlist_clipboard;
 mod netlist_editor;
 mod netlist_print;
+mod picture_export;
 mod printer_setup;
 mod result_clipboard;
 mod schematic_links;
@@ -2952,6 +2953,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     enter_macro_scope,
     leave_macro_scope,
     export_macro,
+    picture_export::export_schematic_picture,
     set_optimization_target,
     set_control_object,
     symbolic_transfer,

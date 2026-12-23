@@ -631,6 +631,14 @@ export async function copyResultImage(frame: Uint8Array): Promise<void>
 {
   return requireNative("copy_result_image", frame);
 }
+export async function exportSchematicPicture(source: string, image: Uint8Array): Promise<string | null>
+{
+  if (!/^[0-9a-f]{16}$/i.test(source)) { throw new Error("Missing schematic picture identity."); }
+  const frame = new Uint8Array(16 + image.length);
+  frame.set(new TextEncoder().encode(source));
+  frame.set(image, 16);
+  return requireNative("export_schematic_picture", frame);
+}
 export async function copySchematicArtwork(cut: boolean, source: string, image: Uint8Array): Promise<Snapshot>
 {
   const metadata = new TextEncoder().encode(JSON.stringify({ cut, source }));

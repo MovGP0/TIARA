@@ -56,6 +56,11 @@ tiara-format-gerber = { path = "crates/formats/gerber" }
 tiara-format-excellon = { path = "crates/formats/excellon" }
 tiara-format-fabrication-archive = { path = "crates/formats/fabrication-archive" }
 tiara-format-gerber-job = { path = "crates/formats/gerber-job" }
+tiara-format-bmp = { path = "crates/formats/bmp" }
+tiara-format-emf = { path = "crates/formats/emf" }
+tiara-format-gif = { path = "crates/formats/gif" }
+tiara-format-jpeg = { path = "crates/formats/jpeg" }
+tiara-format-png = { path = "crates/formats/png" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
 tiara-format-hex-text = { path = "crates/formats/hex-text" }
 spicesharp = { path = "crates/spicesharp" }

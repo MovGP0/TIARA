@@ -5,7 +5,7 @@ mod windows;
 #[cfg(all(windows, feature = "desktop"))]
 pub use windows::{
     PreparedSelection, SchematicClipboardContents, read_schematic_clipboard, result_sequence,
-    schematic_sequence, write_schematic_clipboard,
+    schematic_sequence, vector_file, write_schematic_clipboard,
 };
 
 pub struct ResultImage<'a> {

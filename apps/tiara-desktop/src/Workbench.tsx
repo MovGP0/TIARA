@@ -355,6 +355,21 @@ export function Workbench()
       schematic.current?.focus(); await refreshAnalysis();
     });
   }
+  async function exportPicture()
+  {
+    await rulesOperation(async () =>
+    {
+      setError("");
+      if (!document.pictureSource || !schematic.current) { throw new Error("No schematic picture is available."); }
+      const items = [...document.parts, ...document.wires, ...document.shapes, ...document.notes, ...(document.pictures ?? [])];
+      const image = await schematic.current.copyArtwork(items.map(item => item.id), true);
+      const path = await bridge.exportSchematicPicture(document.pictureSource, image);
+      if (path)
+      {
+        setOutput(`Exported picture: ${path}`); setOutputTab("Output"); setResults(true);
+      }
+    });
+  }
   async function exportMacro()
   {
     await rulesOperation(async () =>
@@ -1558,6 +1573,8 @@ export function Workbench()
     SSACResMnu: semiSymbolicAcAction,
     OptimizationTarget2: { disabled: !editable, checked: tool === "optimizationTarget", run: () => choose("optimizationTarget") },
     OptimizationTarget1: { disabled: !editable, checked: tool === "controlObject", run: () => choose("controlObject") },
+    ExportWMF: { disabled: !available || !document.pictureSource,
+      run: () => { void exportPicture().catch((reason) => setError(String(reason))); } },
     mnExportMacro: { disabled: !editable || !document.macroDepth,
       run: () => { void exportMacro().catch((reason) => setError(String(reason))); } },
     mnImportBan: { disabled: !available, run: () => { void backAnnotate().catch((reason) => setError(String(reason))); } },

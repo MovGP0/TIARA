@@ -312,6 +312,9 @@ pub struct Snapshot {
     #[cfg(all(windows, feature = "desktop"))]
     #[serde(skip_serializing_if = "Option::is_none")]
     clipboard_source: Option<String>,
+    #[cfg(feature = "desktop")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    picture_source: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub nodal_probe_page: Option<String>,
     pub documents: Vec<DocumentTab>,
@@ -516,6 +519,8 @@ impl Editor {
             quick_meters: instruments::quick_info(document),
             #[cfg(all(windows, feature = "desktop"))]
             clipboard_source: None,
+            #[cfg(feature = "desktop")]
+            picture_source: None,
             documents: Vec::new(),
             name: self
                 .path

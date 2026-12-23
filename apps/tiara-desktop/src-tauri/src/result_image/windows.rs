@@ -24,6 +24,13 @@ use windows_sys::Win32::System::Ole::{CF_DIBV5, CF_PALETTE};
 use super::ResultImage;
 
 mod emf;
+
+#[cfg(feature = "desktop")]
+pub fn vector_file(image: &ResultImage<'_>) -> Result<Vec<u8>, String> {
+    let recording = emf::record(image.svg, image.width, image.height)?;
+    // SAFETY: The guard owns this recording until the copy completes.
+    unsafe { emf::bytes(recording.handle()) }
+}
 #[cfg(test)]
 mod tests;
 

@@ -212,6 +212,28 @@ fn netlist_save_as_writes_real_utf8_output_without_changing_schematic_data() {
     assert_eq!(serde_json::to_value(workspace.snapshot()).unwrap(), before);
 }
 
+#[cfg(feature = "desktop")]
+#[test]
+fn picture_export_protects_a_hard_link_to_a_different_circuit()
+-> Result<(), Box<dyn std::error::Error>> {
+    let source = TestFile::new("tsm");
+    saved_editor(&source.0);
+    let alias = source.alias("png");
+    let before = std::fs::read(&source.0)?;
+    let mut workspace = Workspace::default();
+    workspace.open(&source.0)?;
+    let snapshot = workspace.new_document(true);
+    let key = snapshot.picture_source.ok_or("Missing picture source")?;
+    let error = workspace
+        .write_picture(&key, &alias.0, b"would replace open circuit")
+        .err()
+        .ok_or("Overwrite accepted")?;
+    assert!(error.contains("open circuit"));
+    assert_eq!(std::fs::read(&source.0)?, before);
+    assert_eq!(std::fs::read(&alias.0)?, before);
+    Ok(())
+}
+
 #[test]
 fn netlist_save_as_protects_every_open_circuit_and_its_hard_link_aliases() {
     let source = TestFile::new("tsm");

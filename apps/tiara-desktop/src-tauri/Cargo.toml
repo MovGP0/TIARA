@@ -19,6 +19,11 @@ desktop = [
     "dep:tiara-format-excellon",
     "dep:tiara-format-fabrication-archive",
     "dep:tiara-format-gerber-job",
+    "dep:tiara-format-bmp",
+    "dep:tiara-format-emf",
+    "dep:tiara-format-gif",
+    "dep:tiara-format-jpeg",
+    "dep:tiara-format-png",
     "dep:tiara-format-ports",
     "dep:tiara-instrument-electronic-load",
     "dep:tiara-instrument-logic-analyzer",
@@ -43,6 +48,11 @@ tiara-format-gerber = { workspace = true, optional = true }
 tiara-format-excellon = { workspace = true, optional = true }
 tiara-format-fabrication-archive = { workspace = true, optional = true }
 tiara-format-gerber-job = { workspace = true, optional = true }
+tiara-format-bmp = { workspace = true, optional = true }
+tiara-format-emf = { workspace = true, optional = true }
+tiara-format-gif = { workspace = true, optional = true }
+tiara-format-jpeg = { workspace = true, optional = true }
+tiara-format-png = { workspace = true, optional = true }
 tiara-format-ports = { workspace = true, optional = true }
 tiara-formats.workspace = true
 tiara-instrument-electronic-load = { workspace = true, optional = true }

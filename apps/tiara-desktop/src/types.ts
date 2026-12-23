@@ -100,6 +100,7 @@ export interface Snapshot
   impedanceMeters?: import("./instruments/types").SchematicMeter[];
   quickMeters?: import("./instruments/types").QuickMeter[];
   clipboardSource?: string;
+  pictureSource?: string;
   nodalProbePage?: string;
   documentId?: string;
   documents?: { id: string; name: string; modified: boolean }[];

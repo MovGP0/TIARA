@@ -779,6 +779,8 @@ pub struct Document {
     pictures: Vec<Picture>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     title_blocks: Vec<TitleBlock>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    macro_interface: Option<Arc<crate::macro_interface::Interface>>,
     /// Each instance owns its circuit. Copies must not share editable bodies.
     #[serde(
         serialize_with = "serialize_macro_bodies",
@@ -995,6 +997,7 @@ impl Document {
     #[must_use]
     pub fn same_contents(&self, other: &Self) -> bool {
         self.parts == other.parts
+            && self.macro_interface == other.macro_interface
             && self.global_parameters == other.global_parameters
             && self.spice_commands == other.spice_commands
             && self.native_classes == other.native_classes
@@ -1119,6 +1122,40 @@ impl Document {
                 .notes
                 .iter()
                 .any(|note| matches!(note.purpose, NotePurpose::SpiceCommands))
+    }
+
+    #[must_use]
+    pub fn macro_interface(&self) -> Option<&crate::macro_interface::Interface> {
+        self.macro_interface.as_deref()
+    }
+
+    /// Attach the wizard mapping to a detached copy of the source sheet.
+    /// # Errors
+    /// Refuses a mapping that does not describe the body.
+    pub fn with_macro_interface(
+        mut self,
+        interface: crate::macro_interface::Interface,
+    ) -> Result<Self, &'static str> {
+        interface.validate(&self)?;
+        self.macro_interface = Some(Arc::new(interface));
+        Ok(self)
+    }
+
+    pub(crate) fn validate_macro_interfaces(&self) -> Result<(), &'static str> {
+        if let Some(interface) = self.macro_interface() {
+            interface.validate(self)?;
+        }
+        for (id, body) in &self.macro_bodies {
+            if let Some(interface) = body.macro_interface()
+                && !self.parts.iter().any(|part| {
+                    part.id == *id && part.kind == "Macro" && interface.matches_pins(&part.pins)
+                })
+            {
+                return Err("A macro symbol no longer matches its saved pin list.");
+            }
+            body.validate_macro_interfaces()?;
+        }
+        Ok(())
     }
 
     /// The circuit owned by one macro instance, if it has a schematic body.
@@ -1390,6 +1427,18 @@ impl Sheet {
             .then(|| self.document.selection.first().copied())
             .flatten()
             .filter(|id| self.document.macro_bodies.contains_key(id));
+        if instance
+            .and_then(|id| self.document.macro_body(id))
+            .and_then(Document::macro_interface)
+            .is_some_and(|interface| {
+                matches!(
+                    interface.source,
+                    crate::macro_interface::Source::Spice { .. }
+                )
+            })
+        {
+            return false;
+        }
         let Some(scope) = instance
             .and_then(|id| self.document.macro_body(id).cloned())
             .or_else(|| self.document.editing_scope())
@@ -1744,6 +1793,28 @@ impl Sheet {
             part.value = value;
         }
         id
+    }
+
+    /// Place the validated pins and the entire body as one undoable edit.
+    /// # Errors
+    /// The caller must resolve the chosen symbol before changing the sheet.
+    pub fn place_macro(
+        &mut self,
+        body: Document,
+        pins: Vec<Pin>,
+        at: Point,
+    ) -> Result<Id, &'static str> {
+        body.validate_macro_interfaces()?;
+        let interface = body
+            .macro_interface()
+            .ok_or("Missing macro terminal mapping.")?;
+        if !interface.matches_pins(&pins) {
+            return Err("The macro pins do not match the selected symbol.");
+        }
+        let id =
+            self.place_pinned_with_designator("Macro", at, pins, interface.name.clone(), Some("U"));
+        self.document.macro_bodies.insert(id, body);
+        Ok(id)
     }
 
     /// Places one catalogue model with the exact pins read from its symbol.

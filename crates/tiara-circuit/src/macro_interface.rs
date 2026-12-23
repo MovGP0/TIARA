@@ -1,0 +1,172 @@
+//! An instance owns its source and a visual-to-electrical pin permutation.
+//! The order of the declaration is independent of symbol layout.
+use crate::device_catalogue::Symbol;
+use crate::schematic_document::{Document, Id, Pin};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+use std::path::PathBuf;
+use std::sync::Arc;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Source {
+    Spice {
+        library: PathBuf,
+        model: String,
+        defaults: String,
+        /// None keeps a reference to the original library.
+        embedded: Option<Arc<str>>,
+    },
+    Schematic {
+        /// IDs on the inner sheet, in terminal declaration order.
+        ports: Vec<Id>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PinBinding {
+    pub name: String,
+    /// Zero-based index into the unmodified source declaration.
+    pub terminal: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Interface {
+    pub name: String,
+    pub source: Source,
+    pub terminals: Vec<String>,
+    /// Pins in visual order.
+    pub pins: Vec<PinBinding>,
+    /// An installed DEVICES.DDB device or an automatically generated shape.
+    pub device: Option<String>,
+}
+
+fn valid_name(name: &str) -> bool {
+    !name.trim().is_empty() && name.chars().count() <= 128 && !name.chars().any(char::is_control)
+}
+
+impl Interface {
+    #[must_use]
+    pub fn symbol(&self) -> Symbol {
+        self.device.as_ref().map_or_else(
+            || Symbol::Automatic(self.pins.iter().map(|pin| pin.name.clone()).collect()),
+            |device| Symbol::Default(device.clone()),
+        )
+    }
+
+    /// # Errors
+    /// Reports incomplete or ambiguous pin associations before a macro is
+    /// saved, restored or offered for placement.
+    pub fn validate(&self, body: &Document) -> Result<(), &'static str> {
+        if !valid_name(&self.name) || self.device.as_ref().is_some_and(|s| !valid_name(s)) {
+            return Err("Choose a valid macro and symbol name.");
+        }
+        let count = self.terminals.len();
+        if !(1..=512).contains(&count) || self.pins.len() != count {
+            return Err("Choose a symbol with one pin per terminal (1 to 512 terminals).");
+        }
+        let mut names = BTreeSet::new();
+        for name in &self.terminals {
+            if !valid_name(name) || !names.insert(name.to_ascii_lowercase()) {
+                return Err("The macro requires unique, nonempty source terminal names.");
+            }
+        }
+        let mut assigned = vec![false; count];
+        for pin in &self.pins {
+            if !valid_name(&pin.name) {
+                return Err("Enter a display name for each pin.");
+            }
+            if pin.terminal >= count || std::mem::replace(&mut assigned[pin.terminal], true) {
+                return Err("Assign each source terminal exactly once.");
+            }
+        }
+        match &self.source {
+            Source::Spice {
+                library,
+                model,
+                embedded,
+                ..
+            } => {
+                if library.as_os_str().is_empty()
+                    || !valid_name(model)
+                    || embedded
+                        .as_ref()
+                        .is_some_and(|s| s.is_empty() || s.contains('\0'))
+                {
+                    return Err("The macro is missing a valid SPICE source.");
+                }
+                if !body.parts().is_empty() || !body.wires().is_empty() {
+                    return Err("A SPICE macro cannot also contain schematic components.");
+                }
+            }
+            Source::Schematic { ports } => {
+                let actual = body.macro_ports();
+                if ports.len() != count
+                    || actual.len() != count
+                    || !ports
+                        .iter()
+                        .zip(&self.terminals)
+                        .eq(actual.iter().map(|(id, name)| (id, name)))
+                {
+                    return Err("The schematic macro pins changed. Rebuild the terminal mapping.");
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[must_use]
+    pub fn matches_pins(&self, pins: &[Pin]) -> bool {
+        self.pins
+            .iter()
+            .map(|p| &p.name)
+            .eq(pins.iter().map(|p| &p.name))
+    }
+
+    /// Convert connections in visual order into the order expected by the body.
+    /// # Errors
+    /// Returns an error when the supplied connections or pin map are incomplete.
+    pub fn in_terminal_order<'a, T>(
+        &self,
+        connections: &'a [T],
+    ) -> Result<Vec<&'a T>, &'static str> {
+        let mut result = vec![None; self.terminals.len()];
+        if connections.len() != result.len() || self.pins.len() != result.len() {
+            return Err("The number of macro connections changed.");
+        }
+        for (binding, value) in self.pins.iter().zip(connections) {
+            let slot = result
+                .get_mut(binding.terminal)
+                .ok_or("Unknown macro terminal.")?;
+            *slot = Some(value);
+        }
+        result
+            .into_iter()
+            .collect::<Option<_>>()
+            .ok_or("Incomplete macro pin mapping.")
+    }
+}
+
+impl Document {
+    /// Only actual macro-pin components define exported ports. Ordinary
+    /// jumpers can have identical labels and must stay internal.
+    #[must_use]
+    pub fn macro_ports(&self) -> Vec<(Id, String)> {
+        self.parts()
+            .iter()
+            .filter(|part| {
+                !part.hidden
+                    && part.registry.as_ref().is_some_and(|r| {
+                        r.code == 58
+                            && r.id.eq_ignore_ascii_case("id_component_macro_pin")
+                            && r.handler.eq_ignore_ascii_case("TMacroPin")
+                    })
+            })
+            .map(|p| (p.id, p.label.clone()))
+            .collect()
+    }
+}
+
+#[cfg(test)]
+#[path = "macro_interface_tests.rs"]
+mod tests;

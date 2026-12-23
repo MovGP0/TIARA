@@ -406,6 +406,9 @@ impl Sheet {
 }
 
 fn paste_designator(part: &Part) -> &str {
+    if part.kind == "Macro" && part.registry.is_none() {
+        return "U";
+    }
     part.registry
         .as_ref()
         .map_or(part.kind.as_str(), |identity| {

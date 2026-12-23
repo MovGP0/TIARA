@@ -30,7 +30,7 @@ pub const FILTER_NAME: &str = "TINA Macro";
 const FORMAT: &str = "TIARA macro";
 
 /// Which shape those contents are in.
-const VERSION: u32 = 9;
+const VERSION: u32 = 10;
 
 /// A circuit that stands for a part.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -96,13 +96,27 @@ impl From<std::io::Error> for Error {
 /// not one the port wrote, and [`Error::FromALaterVersion`] if it was
 /// written by a version that knows more than this one.
 pub fn read(path: &Path) -> Result<Macro, Error> {
-    let text = std::fs::read_to_string(path)?;
-    let stored: Stored = serde_json::from_str(&text).map_err(|_| Error::NotAMacro)?;
+    decode(&std::fs::read(path)?)
+}
+
+/// Decode one captured file without reopening a possibly changed source.
+/// # Errors
+/// Rejects unrecognized or invalid drafts and unsupported versions.
+pub fn decode(bytes: &[u8]) -> Result<Macro, Error> {
+    let stored: Stored = serde_json::from_slice(bytes).map_err(|_| Error::NotAMacro)?;
     if stored.format != FORMAT {
         return Err(Error::NotAMacro);
     }
     if stored.version > VERSION {
         return Err(Error::FromALaterVersion(stored.version));
+    }
+    stored
+        .macro_itself
+        .circuit
+        .validate_macro_interfaces()
+        .map_err(|_| Error::NotAMacro)?;
+    if stored.version < 10 && document_version(&stored.macro_itself.circuit) >= 10 {
+        return Err(Error::NotAMacro);
     }
     Ok(stored.macro_itself)
 }
@@ -114,6 +128,9 @@ pub fn read(path: &Path) -> Result<Macro, Error> {
 /// [`Error::Io`] if the folder cannot be made or the file cannot be
 /// written.
 pub fn write(path: &Path, what: &Macro) -> Result<(), Error> {
+    what.circuit
+        .validate_macro_interfaces()
+        .map_err(|why| Error::Io(why.into()))?;
     if let Some(directory) = path
         .parent()
         .filter(|directory| !directory.as_os_str().is_empty())
@@ -133,7 +150,9 @@ pub fn write(path: &Path, what: &Macro) -> Result<(), Error> {
 }
 
 fn document_version(document: &Document) -> u32 {
-    let minimum = if !document.title_blocks().is_empty() {
+    let minimum = if document.macro_interface().is_some() {
+        10
+    } else if !document.title_blocks().is_empty() {
         9
     } else if document
         .notes()

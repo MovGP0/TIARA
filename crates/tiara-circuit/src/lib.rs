@@ -19,6 +19,7 @@ pub mod global_parameters;
 pub mod logic_gate;
 pub mod ltspice_schematic;
 pub mod macro_file;
+pub mod macro_interface;
 pub mod macro_symbol;
 pub mod model_library;
 mod native_macro_catalogue;

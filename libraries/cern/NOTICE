@@ -1,5 +1,5 @@
 Copyright 2024-2025 CERN. Licensed under CERN-OHL-P-2.0.
 Modified by TIARA on 2026-12-23. The local sym-lib-table uses relative
 paths and omits the database plugin. In SchLib/Operational Amplifiers.kicad_sym,
-35 symbols have new rectangular outlines, gain qualifiers and repositioned
+53 symbols have new rectangular outlines, gain qualifiers and repositioned
 labels. See ../README.md for the source revision and attribution.

@@ -1,12 +1,17 @@
-//! Read RS-274X layers as external records, then map them to TIARA artwork.
-//! TIARA-8a4.36.71 covers the reader. TIARA-8a4.36.55 tracks export.
+//! Map between RS-274X layer records and TIARA artwork.
+//! TIARA-8a4.36.71 covers the reader. TIARA-8a4.36.55 covers the writer.
 #![forbid(unsafe_code)]
 
 use std::io::{self, BufReader};
 use tiara_artwork::Artwork;
 use tiara_format_ports::{Format, Import, ImportMapper};
 
+mod export;
 mod mapper;
+mod output;
+
+pub use export::{MAX_ITEMS, RecordMapper};
+pub use output::{ApertureDefinition, Coordinate, Layer, Statement, Template, encode};
 
 pub const FORMAT: Format = Format {
     id: "gerber",
@@ -46,5 +51,7 @@ impl Import<Artwork> for Gerber {
     }
 }
 
+#[cfg(test)]
+mod export_tests;
 #[cfg(test)]
 mod tests;

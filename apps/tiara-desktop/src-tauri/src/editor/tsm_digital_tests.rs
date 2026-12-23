@@ -10,14 +10,31 @@ use tiara_simulation::digital_solver::timing::{self, PulseLevel, TimingResult, T
 
 type TestResult = Result<(), Box<dyn Error>>;
 
-// Propagation delays of the saved TTL models, as documented beside the timing
-// model (UGATE TPLHTY and TPHLTY in the half-adder SPICE deck): SN7408 AND,
-// SN7404 inverter and SN7432 OR. Rise is low to high, fall is high to low.
-const AND_RISE_PS: u64 = 27_000;
-const AND_FALL_PS: u64 = 19_000;
-const NOT_RISE_PS: u64 = 22_000;
-const NOT_FALL_PS: u64 = 15_000;
-const OR_RISE_PS: u64 = 15_000;
+// Rise and fall times from each model's General record, in picoseconds.
+// The half adder switches its OR output only on the first rising edge.
+#[derive(Clone, Copy)]
+struct AdderDelays {
+    and_rise: u64,
+    and_fall: u64,
+    not_rise: u64,
+    not_fall: u64,
+    or_rise: u64,
+}
+
+const TTL: AdderDelays = AdderDelays {
+    and_rise: 27_000,
+    and_fall: 19_000,
+    not_rise: 22_000,
+    not_fall: 15_000,
+    or_rise: 15_000,
+};
+const HC: AdderDelays = AdderDelays {
+    and_rise: 15_000,
+    and_fall: 20_000,
+    not_rise: 15_000,
+    not_fall: 15_000,
+    or_rise: 18_000,
+};
 
 /// One millisecond, the acquisition window used by the timing tests.
 const END_SECONDS: f64 = 1e-3;
@@ -76,6 +93,7 @@ fn edges(rows: &[(u64, bool)]) -> Vec<Transition> {
 /// probe name, since net numbers may legitimately change on reopen.
 fn checked_traces(
     document: &Document,
+    delays: AdderDelays,
     ideal: bool,
 ) -> Result<BTreeMap<String, Vec<Transition>>, Box<dyn Error>> {
     let result = timing::analyze(document, &|_| None, END_SECONDS, ideal)?;
@@ -120,8 +138,8 @@ fn checked_traces(
         carry,
         edges(&[
             (0, false),
-            (second + lag(AND_RISE_PS), true),
-            (third + lag(AND_FALL_PS), false),
+            (second + lag(delays.and_rise), true),
+            (third + lag(delays.and_fall), false),
         ]),
         "carry, ideal {ideal}"
     );
@@ -133,13 +151,13 @@ fn checked_traces(
         sum,
         edges(&[
             (0, false),
-            (first + lag(OR_RISE_PS) + lag(AND_RISE_PS), true),
+            (first + lag(delays.or_rise) + lag(delays.and_rise), true),
             (
-                second + lag(AND_RISE_PS) + lag(NOT_FALL_PS) + lag(AND_FALL_PS),
+                second + lag(delays.and_rise) + lag(delays.not_fall) + lag(delays.and_fall),
                 false
             ),
             (
-                third + lag(AND_FALL_PS) + lag(NOT_RISE_PS) + lag(AND_RISE_PS),
+                third + lag(delays.and_fall) + lag(delays.not_rise) + lag(delays.and_rise),
                 true
             ),
         ]),
@@ -214,8 +232,11 @@ fn installed_half_adder_preserves_ideal_and_delayed_truth_tables() -> TestResult
     let mut reopened = Editor::default();
     reopened.open(&file.0)?;
     for ideal in [true, false] {
-        let expected = checked_traces(&original, ideal)?;
-        assert_eq!(checked_traces(reopened.sheet.document(), ideal)?, expected);
+        let expected = checked_traces(&original, TTL, ideal)?;
+        assert_eq!(
+            checked_traces(reopened.sheet.document(), TTL, ideal)?,
+            expected
+        );
     }
     Ok(())
 }
@@ -495,5 +516,107 @@ fn fpga_counter_draft_accepts_reset_edits_without_changing_the_clock_or_fixed_hi
             .is_err()
     );
     assert!(!reopened.snapshot().modified);
+    Ok(())
+}
+
+#[test]
+fn installed_hc_half_adder_preserves_timing_and_step_inputs_with_a_vcc_supply() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("HALFAVCC.TSC"))?;
+    let original = editor.sheet.project_document();
+    let file = TempMacro::new("hc-adder");
+    export(&mut editor, &file.0)?;
+    let mut reopened = Editor::default();
+    reopened.open(&file.0)?;
+    for ideal in [true, false] {
+        let expected = checked_traces(&original, HC, ideal)?;
+        assert_eq!(
+            checked_traces(reopened.sheet.document(), HC, ideal)?,
+            expected
+        );
+    }
+    let owner = reopened.interactive_owner();
+    let nodes = reopened.digital_steps(&library, &owner, &timing::Waveforms::new())?;
+    let inputs = nodes
+        .iter()
+        .filter(|n| n.input)
+        .map(|n| n.name.as_str())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(inputs, ["Input_A", "Input_B"].into_iter().collect());
+    let a = nodes
+        .iter()
+        .find(|n| n.name == "Input_A")
+        .ok_or("missing A")?;
+    let changes = timing::Waveforms::from([(a.net, edges(&[(0, false)]))]);
+    let controlled = reopened.digital_step_page(&library, &owner, &changes, 0)?;
+    let carry = controlled
+        .nodes
+        .iter()
+        .find(|n| n.name == "Carry")
+        .ok_or("missing Carry")?;
+    assert_eq!(carry.edges, edges(&[(0, false)]));
+    let sum = controlled
+        .nodes
+        .iter()
+        .find(|n| n.name == "Sum")
+        .ok_or("missing Sum")?;
+    assert_eq!(
+        sum.edges,
+        edges(&[(0, false), (400_000_000 + HC.or_rise + HC.and_rise, true)])
+    );
+    assert!(!reopened.snapshot().modified);
+    Ok(())
+}
+
+#[test]
+fn installed_mixed_ls_and_hc_gate_draft_keeps_each_propagation_delay() -> TestResult {
+    if std::env::var_os("TIARA_TINA_HOME").is_none() {
+        return Ok(());
+    }
+    let mut editor = Editor::default();
+    editor.open(&half_adder())?;
+    let file = TempMacro::new("ls-hc-adder");
+    export(&mut editor, &file.0)?;
+    let mut record: serde_json::Value = serde_json::from_slice(&std::fs::read(&file.0)?)?;
+    for row in record["digitalModels"]
+        .as_array_mut()
+        .ok_or("missing models")?
+    {
+        let Some(number) = row["model"]["data"]["number"].as_str() else {
+            continue;
+        };
+        row["model"]["data"]["number"] = match number {
+            "SN7404" => "SN74LS04",
+            "SN7408" => "SN74LS08",
+            "SN7432" => "SN74HC32",
+            _ => return Err(format!("unexpected {number}").into()),
+        }
+        .into();
+    }
+    record["version"] = 20.into();
+    std::fs::write(&file.0, serde_json::to_vec(&record)?)?;
+    editor.open(&file.0)?;
+    let mixed = AdderDelays {
+        and_rise: 13_000,
+        and_fall: 11_000,
+        not_rise: 10_000,
+        not_fall: 10_000,
+        ..HC
+    };
+    let saved = TempMacro::new("ls-hc-reopened");
+    export(&mut editor, &saved.0)?;
+    let mut reopened = Editor::default();
+    reopened.open(&saved.0)?;
+    for ideal in [true, false] {
+        let expected = checked_traces(editor.sheet.document(), mixed, ideal)?;
+        assert_eq!(
+            checked_traces(reopened.sheet.document(), mixed, ideal)?,
+            expected
+        );
+    }
     Ok(())
 }

@@ -146,6 +146,18 @@ In **Digital Step-by-Step**, PS holds clear low for the first 100 ns.
 Change PS to low to reset the counter and return it to high to resume.
 CLK and the fixed high source cannot be driven from the step controls.
 
+Open `HALFAVCC.TSC` with the symbol library installed. Run **Digital
+Timing Analysis** to `1m` (1 ms). With **Ideal components** off, Sum rises
+at 200.033 µs and Carry rises at 400.015 µs. In **Digital Step-by-Step**,
+hold Input_A low. Carry stays low and Sum follows Input_B after 33 ns.
+
+TSM version 21 retains the digital supply voltage. This half adder has
+a 12 V supply on an isolated VCC jumper. The logic models use fixed
+delays. Connecting a supply to a signal or ground stops timing analysis.
+TSM version 20 adds the SN74HC00, 02, 04, 08, 10, 11, 20, 21, 32 and 86
+gates, plus SN74LS04, SN74LS08 and SN7421. Reopen the native file to
+recover models that an older draft marked unavailable.
+
 TSM version 19 preserves one-pin clock and pulse sources, fixed high
 sources and logic indicators. Re-export from the original TSC if an
 older draft lacks these models. The FPGA example above uses four native

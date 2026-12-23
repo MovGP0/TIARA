@@ -158,6 +158,64 @@ impl ClipboardBitmap {
     }
 }
 
+/// All representations are prepared before opening or clearing the clipboard.
+#[cfg(feature = "desktop")]
+pub struct PreparedSelection {
+    text: GlobalBlock,
+    artwork: Option<(Option<emf::Metafile>, ClipboardBitmap)>,
+}
+
+#[cfg(feature = "desktop")]
+impl PreparedSelection {
+    pub fn new(image: Option<&ResultImage<'_>>, text: &str) -> Result<Self, String> {
+        let artwork = if let Some(image) = image {
+            // The renderer omits SVG when it exceeds the vector size limit.
+            let vector = (!image.svg.is_empty())
+                .then(|| emf::record(image.svg, image.width, image.height))
+                .transpose()?;
+            Some((vector, ClipboardBitmap::new(image)?))
+        } else {
+            None
+        };
+        let bytes: Vec<u8> = text
+            .encode_utf16()
+            .chain([0])
+            .flat_map(u16::to_le_bytes)
+            .collect();
+        Ok(Self {
+            text: GlobalBlock::new(&bytes, "result values")?,
+            artwork,
+        })
+    }
+
+    pub fn publish(self, owner: usize) -> Result<u32, String> {
+        if owner == 0 {
+            return Err("The diagram window is unavailable.".into());
+        }
+        let clipboard = Clipboard::open_for_replacement(owner as HWND)?;
+        if let Some((metafile, bitmap)) = self.artwork {
+            if let Some(vector) = metafile {
+                publish_metafile(&clipboard, vector)?;
+            }
+            let [png, dib] = bitmap.publish(&clipboard);
+            png.and(dib)?;
+        }
+        self.text.publish(
+            u32::from(windows_sys::Win32::System::Ole::CF_UNICODETEXT),
+            "result values",
+        )?;
+        let sequence = result_sequence();
+        drop(clipboard);
+        Ok(sequence)
+    }
+}
+
+#[cfg(feature = "desktop")]
+pub fn result_sequence() -> u32 {
+    // SAFETY: This reads the system clipboard version without borrowing its data.
+    unsafe { GetClipboardSequenceNumber() }
+}
+
 #[cfg(feature = "desktop")]
 pub(super) fn write(owner: usize, image: &ResultImage<'_>) -> Result<(), String> {
     if owner == 0 {

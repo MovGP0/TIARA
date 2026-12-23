@@ -4,8 +4,8 @@
 mod windows;
 #[cfg(all(windows, feature = "desktop"))]
 pub use windows::{
-    SchematicClipboardContents, read_schematic_clipboard, schematic_sequence,
-    write_schematic_clipboard,
+    PreparedSelection, SchematicClipboardContents, read_schematic_clipboard, result_sequence,
+    schematic_sequence, write_schematic_clipboard,
 };
 
 pub struct ResultImage<'a> {
@@ -21,7 +21,7 @@ impl<'a> ResultImage<'a> {
         Self::decode_frame(frame, false)
     }
 
-    fn decode_frame(frame: &'a [u8], allow_bitmap_only: bool) -> Result<Self, String> {
+    pub fn decode_frame(frame: &'a [u8], allow_bitmap_only: bool) -> Result<Self, String> {
         let Some((header, body)) = frame.split_first_chunk::<8>() else {
             return Err("The diagram image has no dimensions.".into());
         };

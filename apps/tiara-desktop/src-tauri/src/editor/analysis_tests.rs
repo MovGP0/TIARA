@@ -3820,37 +3820,37 @@ fn result_print_requires_current_page_name_and_live_revision() -> Result<(), Str
 
     let mut editor = Editor::default();
     editor.example();
-    assert!(editor.validate_result_print("absent", "", None).is_err());
+    assert!(editor.validate_result_page("absent", "", None).is_err());
     let first = run(&mut editor, AnalysisRequest::OperatingPoint)?;
-    editor.validate_result_print(&first.id, &first.title, None)?;
+    editor.validate_result_page(&first.id, &first.title, None)?;
     let mut second = run(&mut editor, AnalysisRequest::Repeat)?;
     assert!(
         editor
-            .validate_result_print(&first.id, &first.title, None)
+            .validate_result_page(&first.id, &first.title, None)
             .is_err()
     );
     let name = "  named page  ";
     editor.change_result_page(ResultPageAction::Rename { name: name.into() })?;
     assert!(
         editor
-            .validate_result_print(&second.id, &second.title, None)
+            .validate_result_page(&second.id, &second.title, None)
             .is_err()
     );
-    editor.validate_result_print(&second.id, name, None)?;
+    editor.validate_result_page(&second.id, name, None)?;
     second.sample_revision = Some("new".into());
     editor.result_pages.replace(second.clone())?;
     for stale in [None, Some("old")] {
         assert!(
             editor
-                .validate_result_print(&second.id, name, stale)
+                .validate_result_page(&second.id, name, stale)
                 .is_err()
         );
     }
-    editor.validate_result_print(&second.id, name, Some("new"))?;
+    editor.validate_result_page(&second.id, name, Some("new"))?;
     editor.change_result_page(ResultPageAction::Clear)?;
     assert!(
         editor
-            .validate_result_print(&second.id, name, Some("new"))
+            .validate_result_page(&second.id, name, Some("new"))
             .is_err()
     );
     Ok(())

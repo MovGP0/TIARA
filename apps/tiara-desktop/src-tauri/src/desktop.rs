@@ -18,6 +18,7 @@ mod netlist_clipboard;
 mod netlist_editor;
 mod netlist_print;
 mod printer_setup;
+mod result_clipboard;
 mod schematic_links;
 mod tina_import;
 
@@ -1671,7 +1672,7 @@ pub fn validate_result_print(
     sample_revision: Option<String>,
 ) -> Result<(), String> {
     with_editor(&state, |editor| {
-        editor.validate_result_print(&id, &name, sample_revision.as_deref())
+        editor.validate_result_page(&id, &name, sample_revision.as_deref())
     })
 }
 
@@ -3034,6 +3035,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     help_result_drawing_pen,
     prepare_result_text,
     copy_result_image,
+    result_clipboard::copy_result_selection,
+    result_clipboard::result_clipboard_matches,
     copy_schematic_artwork,
     schematic_picture_preview,
     schematic_picture_properties,

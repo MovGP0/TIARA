@@ -187,7 +187,7 @@ impl Editor {
     ///
     /// # Errors
     /// Rejects requests from a closed, renamed, replaced or inactive result.
-    pub fn validate_result_print(
+    pub fn validate_result_page(
         &self,
         id: &str,
         name: &str,
@@ -201,7 +201,7 @@ impl Editor {
         {
             return Ok(());
         }
-        Err("The result page changed. Review the current page before printing.".into())
+        Err("The result page changed. Review the current page and try again.".into())
     }
 
     /// Changes result-page state without changing a circuit or simulation request.

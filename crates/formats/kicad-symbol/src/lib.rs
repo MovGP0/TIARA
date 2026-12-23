@@ -6,7 +6,7 @@ use std::{
 };
 use tiara_format_ports::{Import, ImportMapper};
 use tiara_kicad_sexpr::{Node, invalid, parse};
-use tiara_parts::{Component, Field, Simulation, Terminal};
+use tiara_parts::{Component, Field, PinFunction, Simulation, Terminal};
 
 pub mod codec;
 mod drawing;
@@ -171,6 +171,42 @@ fn charge(budget: &mut usize, n: usize) -> Result<()> {
         .ok_or_else(|| invalid("Expanded symbol library too large"))?;
     Ok(())
 }
+fn pin_functions(pin: &Node, budget: &mut usize) -> Result<Vec<PinFunction>> {
+    let mut choices = Vec::new();
+    for raw in pin.children("alternate") {
+        let alt = codec::Alternate::read(raw)?;
+        if choices.is_empty() {
+            let name = pin.need("name")?.require(1)?;
+            let electrical = pin.require(1)?;
+            let shape = pin.require(2)?;
+            charge(budget, 96 + name.len() + electrical.len() + shape.len())?;
+            choices.push(PinFunction {
+                name: name.into(),
+                electrical: electrical.into(),
+                shape: shape.into(),
+            });
+        }
+        if choices.len() > 256 || alt.name.trim().is_empty() {
+            return Err(invalid("Invalid or excessive alternate pin functions"));
+        }
+        charge(
+            budget,
+            96 + alt.name.len() + alt.electrical.len() + alt.shape.len(),
+        )?;
+        choices.push(PinFunction {
+            name: alt.name.into(),
+            electrical: alt.electrical.into(),
+            shape: alt.shape.into(),
+        });
+    }
+    if !choices.iter().all(PinFunction::valid) {
+        return Err(invalid(
+            "Invalid pin function name, electrical type or shape",
+        ));
+    }
+    Ok(choices)
+}
+
 fn add_terminals(
     pins: &mut Vec<Terminal>,
     pin: &Node,
@@ -194,6 +230,8 @@ fn add_terminals(
     let mut primary = Terminal {
         number: number.into(),
         show_stack_numbers: false,
+        functions: pin_functions(pin, budget)?,
+        function: 0,
         name: name.into(),
         electrical: electrical.into(),
         shape: shape.into(),
@@ -223,6 +261,7 @@ fn add_terminals(
     // Normalize to the same representation as an exploded stack. A group of
     // unconnected pads must stay electrically independent, even when hidden.
     primary.show_stack_numbers = false;
+    primary.functions = Vec::new();
     if electrical != "no_connect" {
         primary.hidden = true;
         "passive".clone_into(&mut primary.electrical);
@@ -325,6 +364,59 @@ mod tests {
         );
         assert!(pins.iter().all(|p| (p.unit, p.style) == (2, 1)));
         Ok(())
+    }
+
+    #[test]
+    fn pin_choices_keep_type_and_shape_across_inheritance_and_stacks() -> Result<()> {
+        let parts = Symbols.import(
+            br#"(kicad_symbol_lib(version 20251024)
+            (symbol "Variant"(extends "Mux"))
+            (symbol "Mux"(symbol "Mux_1_1"
+                (pin input line(at 0 0 0)(length 2.54)(name "IO")(number "[A1,A2]")
+                (alternate "IO" output inverted)(alternate "CLK" input clock)
+                (alternate "NC" no_connect line)))))"#,
+        )?;
+        let mut pins = parts[0].pins.clone();
+        assert_eq!(pins, parts[1].pins);
+        assert!(pins[1].functions.is_empty());
+        assert_eq!(pins[0].functions.len(), 4);
+        for (index, name, kind, shape) in [
+            (1, "IO", "output", "inverted"),
+            (2, "CLK", "input", "clock"),
+            (0, "IO", "input", "line"),
+        ] {
+            tiara_parts::select_function(&mut pins, "A1", index).map_err(invalid)?;
+            let p = &pins[0];
+            assert_eq!(
+                (p.name.as_str(), p.electrical.as_str(), p.shape.as_str()),
+                (name, kind, shape)
+            );
+            assert_eq!(pins[1].name, name);
+            assert_eq!(pins[1].electrical, "passive");
+            assert!(tiara_parts::drawing::grid_nm(&pins).is_some());
+        }
+        for (number, choice) in [("A1", 3), ("A1", 4), ("A2", 1)] {
+            assert!(tiara_parts::select_function(&mut pins, number, choice).is_err());
+        }
+        assert_eq!(pins, parts[0].pins);
+        Ok(())
+    }
+
+    #[test]
+    fn refuses_malformed_or_oversized_alternate_lists() {
+        for alternate in [
+            r#"(alternate "" input line)"#.into(),
+            "(alternate A bad line)".into(),
+            "(alternate A output invalid)".into(),
+            "(alternate A input)".into(),
+            "(alternate A input line)".repeat(257),
+        ] {
+            let library = format!(
+                r#"(kicad_symbol_lib(version 20251024)(symbol "Mux"
+                (pin input line(at 0 0 0)(length 1)(name "D")(number "1"){alternate})))"#
+            );
+            assert!(Symbols.import(library.as_bytes()).is_err());
+        }
     }
 
     #[test]

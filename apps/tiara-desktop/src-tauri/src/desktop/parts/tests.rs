@@ -327,6 +327,127 @@ fn amplifier_supply_pads_follow_one_wire_in_both_body_styles() -> Result<(), Str
 }
 
 #[test]
+fn adc_pin_function_edits_keep_wiring_and_restore_the_default() -> Result<(), String> {
+    use tiara_circuit::{device_catalogue::Symbol, schematic_document::Point};
+    let f = Fixture::new()?;
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../libraries/kicad/Analog_ADC.kicad_sym");
+    let items = files::load(&path, None)?;
+    let adc = items
+        .iter()
+        .find(|item| item.name == "AD7779")
+        .ok_or("missing ADC")?;
+    for bad in [
+        vec![("13".into(), 99)],
+        vec![("13".into(), 1), ("13".into(), 2)],
+        vec![("absent".into(), 0)],
+    ] {
+        assert!(configured_placement(adc, 1, 1, &bad).is_err());
+    }
+    let entry = configured_placement(adc, 1, 1, &[("13".into(), 1)])?;
+    let mut editor = crate::Editor::default();
+    let placed = editor.place_model(&entry, Point::new(60, 60))?;
+    let part = &placed.parts[0];
+    let id = part.id.number();
+    let inspect = |state: &crate::Snapshot, expected: &str, role: &str| -> Result<(), String> {
+        let identity = state.parts[0]
+            .catalogue
+            .as_ref()
+            .ok_or("missing metadata")?;
+        let Symbol::Library {
+            drawing: Some(body),
+            pin_names,
+            ..
+        } = &identity.symbol
+        else {
+            return Err("missing drawing".into());
+        };
+        let i = body
+            .pins
+            .iter()
+            .position(|pin| pin.number == "13")
+            .ok_or("missing pin")?;
+        assert_eq!(pin_names[i], expected);
+        assert_eq!(body.pins[i].name, expected);
+        assert_eq!(body.pins[i].electrical, role);
+        assert_eq!(state.parts[0].pins, part.pins);
+        Ok(())
+    };
+    inspect(&placed, "GPIO0", "bidirectional")?;
+    let from = part
+        .pin_places()
+        .into_iter()
+        .find(|(n, _)| *n == "13")
+        .ok_or("lost pad")?
+        .1;
+    let wired = editor.edit(crate::Edit::Wire {
+        from,
+        to: Point::new(from.x - 3, from.y),
+    })?;
+    let selected = editor.edit(crate::Edit::Select { id: Some(id) })?;
+    let change = |previous, choice| crate::Edit::PinFunction {
+        owner: selected.interactive_owner.clone(),
+        id,
+        number: "13".into(),
+        previous,
+        choice,
+    };
+    assert!(editor.edit(change(0, 2)).is_err());
+    assert!(editor.edit(change(1, 99)).is_err());
+    let changed = editor.edit(change(1, 2))?;
+    inspect(&changed, "MODE0", "input")?;
+    assert_eq!(changed.wires, wired.wires);
+    assert_eq!(editor.edit(crate::Edit::Undo {})?.parts, selected.parts);
+    assert_eq!(editor.edit(crate::Edit::Redo {})?.parts, changed.parts);
+    let path = f.0.join("adc.tsm");
+    editor.save(&path)?;
+    let mut next = crate::Editor::default();
+    let reopened = next.open(&path)?;
+    assert_eq!(reopened.parts, changed.parts);
+    assert_eq!(reopened.symbols, changed.symbols);
+    assert_eq!(reopened.wires, wired.wires);
+    let active = next.edit(crate::Edit::Select { id: Some(id) })?;
+    let restored = next.edit(crate::Edit::PinFunction {
+        owner: active.interactive_owner,
+        id,
+        number: "13".into(),
+        previous: 2,
+        choice: 0,
+    })?;
+    let original =
+        crate::Editor::default().place_model(&placement(adc, 1, 1)?, Point::new(60, 60))?;
+    assert_eq!(restored.parts[0].catalogue, original.parts[0].catalogue);
+    check_adc_function_record(&path)
+}
+
+fn check_adc_function_record(path: &Path) -> Result<(), String> {
+    let record: serde_json::Value =
+        serde_json::from_slice(&fs::read(path).map_err(|why| why.to_string())?)
+            .map_err(|why| why.to_string())?;
+    assert_eq!(record["version"], 29);
+    for (field, val) in [
+        ("function", serde_json::json!(99)),
+        ("function", serde_json::json!(1)),
+        ("electrical", serde_json::json!("output")),
+        ("shape", serde_json::json!("clock")),
+    ] {
+        let mut bad = record.clone();
+        let pins = bad
+            .pointer_mut("/circuit/parts/0/catalogue/symbol/Library/drawing/pins")
+            .and_then(serde_json::Value::as_array_mut)
+            .ok_or("missing pins")?;
+        pins.iter_mut()
+            .find(|p| p["number"] == "13")
+            .ok_or("missing pad")?[field] = val;
+        assert!(tiara_core::macro_file::decode(bad.to_string().as_bytes()).is_err());
+    }
+    let mut bad = record;
+    bad["version"] = serde_json::json!(28);
+    assert!(tiara_core::macro_file::decode(bad.to_string().as_bytes()).is_err());
+    Ok(())
+}
+
+#[test]
 fn esp32_ground_stack_preserves_all_four_pads_on_one_net() -> Result<(), String> {
     use tiara_circuit::{netlist, schematic_document::Point};
     let f = Fixture::new()?;

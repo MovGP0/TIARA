@@ -3,6 +3,8 @@
 #![forbid(unsafe_code)]
 use serde::{Deserialize, Serialize};
 pub mod drawing;
+mod functions;
+pub use functions::{PinFunction, select_function};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Field {
@@ -16,6 +18,11 @@ pub struct Terminal {
     /// Print all physical numbers at this endpoint instead of just the visible one.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub show_stack_numbers: bool,
+    /// Available choices, beginning with the default. Empty for fixed pins.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub functions: Vec<PinFunction>,
+    #[serde(default, skip_serializing_if = "functions::is_default")]
+    pub function: u16,
     pub name: String,
     pub electrical: String,
     pub shape: String,

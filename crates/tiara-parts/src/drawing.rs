@@ -168,7 +168,7 @@ pub fn grid_nm(pins: &[Terminal]) -> Option<i32> {
         || pins.len() > MAX_GRID_PINS
         || pins
             .iter()
-            .any(|pin| !matches!(pin.angle, 0 | 90 | 180 | 270))
+            .any(|pin| !matches!(pin.angle, 0 | 90 | 180 | 270) || !pin.valid_function())
     {
         return None;
     }
@@ -211,6 +211,8 @@ mod grid_tests {
         Terminal {
             number: String::new(),
             show_stack_numbers: false,
+            functions: vec![],
+            function: 0,
             name: String::new(),
             electrical: String::new(),
             shape: String::new(),

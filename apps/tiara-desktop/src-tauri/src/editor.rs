@@ -194,6 +194,13 @@ pub enum Edit {
     },
     ComponentPlacement(ComponentPlacement),
     ComponentReference(ComponentReference),
+    PinFunction {
+        owner: String,
+        id: u32,
+        number: String,
+        previous: u16,
+        choice: u16,
+    },
     MarkerLabel(MarkerLabel),
     Move {
         dx: i32,
@@ -627,6 +634,7 @@ impl Editor {
             Edit::ComponentPlacement(placement) => Some(placement.owner.as_str()),
             Edit::ComponentReference(reference) => Some(reference.owner.as_str()),
             Edit::MarkerLabel(change) => Some(change.owner.as_str()),
+            Edit::PinFunction { owner, .. } => Some(owner.as_str()),
             _ => None,
         };
         if owner.is_some_and(|owner| owner != self.interactive_owner()) {
@@ -838,6 +846,27 @@ impl Editor {
         Ok(())
     }
 
+    fn select_net(sheet: &mut Sheet, id: u32) -> Result<(), String> {
+        let ids = net_names::wire_selection(sheet.document(), id)?;
+        sheet.clear_selection();
+        for id in ids {
+            sheet.select(id, true);
+        }
+        Ok(())
+    }
+
+    fn apply_value(sheet: &mut Sheet, id: u32, value: String) -> Result<(), String> {
+        if value.len() > 256 || value.contains(['\r', '\n', '\0']) {
+            return Err("Use one component value of at most 256 bytes".into());
+        }
+        let id = Self::find_id(sheet, id)?;
+        if !sheet.document().parts().iter().any(|part| part.id == id) {
+            return Err("Select a component to change its value".into());
+        }
+        sheet.set_value(id, value);
+        Ok(())
+    }
+
     fn apply_edit(
         sheet: &mut Sheet,
         symbols: &mut tiara_circuit::symbol_library::SymbolLibrary,
@@ -863,27 +892,22 @@ impl Editor {
                 reference,
             } => place_marker(sheet, kind, at, reference)?,
             Edit::Select { id } => Self::select_items(sheet, id, false)?,
-            Edit::SelectNet { id } => {
-                let ids = net_names::wire_selection(sheet.document(), id)?;
-                sheet.clear_selection();
-                for id in ids {
-                    sheet.select(id, true);
-                }
-            }
+            Edit::SelectNet { id } => Self::select_net(sheet, id)?,
             Edit::SelectMany { ids, add } => Self::select_items(sheet, ids, add)?,
-            Edit::Value { id, value } => {
-                if value.len() > 256 || value.contains(['\r', '\n', '\0']) {
-                    return Err("Use one component value of at most 256 bytes".into());
-                }
-                let id = Self::find_id(sheet, id)?;
-                if !sheet.document().parts().iter().any(|part| part.id == id) {
-                    return Err("Select a component to change its value".into());
-                }
-                sheet.set_value(id, value);
-            }
+            Edit::Value { id, value } => Self::apply_value(sheet, id, value)?,
             Edit::ComponentPlacement(placement) => placement.apply(sheet)?,
             Edit::ComponentReference(reference) => reference.apply(sheet)?,
             Edit::MarkerLabel(change) => change.apply(sheet)?,
+            Edit::PinFunction {
+                id,
+                number,
+                previous,
+                choice,
+                ..
+            } => {
+                let part = selected_unlocked_component(sheet.document(), id)?;
+                sheet.set_pin_function(part.id, &number, previous, choice)?;
+            }
             Edit::Move { dx, dy } => {
                 validate_movement(sheet, dx, dy)?;
                 sheet.move_selection(dx, dy);

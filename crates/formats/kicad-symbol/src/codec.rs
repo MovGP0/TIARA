@@ -5,6 +5,29 @@ use tiara_kicad_sexpr::{Node, invalid};
 mod stack;
 pub(crate) use stack::stack_numbers;
 
+pub struct Alternate<'a> {
+    pub name: &'a str,
+    pub electrical: &'a str,
+    pub shape: &'a str,
+}
+
+impl<'a> Alternate<'a> {
+    /// # Errors
+    /// Requires a name, electrical type and graphical shape in source order.
+    pub fn read(node: &'a Node) -> Result<Self> {
+        if node.items().len() != 4 {
+            return Err(invalid(
+                "Expected an alternate name, electrical type and shape",
+            ));
+        }
+        Ok(Self {
+            name: node.require(1)?,
+            electrical: node.require(2)?,
+            shape: node.require(3)?,
+        })
+    }
+}
+
 pub struct SymbolLibrary<'a> {
     pub raw: &'a Node,
     pub version: u32,

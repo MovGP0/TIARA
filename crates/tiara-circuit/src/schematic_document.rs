@@ -1667,6 +1667,52 @@ impl Sheet {
         }
     }
 
+    /// Change one embedded pin role without replacing the part or its wired endpoints.
+    ///
+    /// # Errors
+    /// Rejects missing or locked parts, stale selections, and undefined functions.
+    pub fn set_pin_function(
+        &mut self,
+        id: Id,
+        number: &str,
+        previous: u16,
+        choice: u16,
+    ) -> Result<(), &'static str> {
+        use crate::device_catalogue::Symbol;
+        let index = self
+            .document
+            .parts
+            .iter()
+            .position(|part| part.id == id && !part.locked)
+            .ok_or("Select an unlocked component.")?;
+        let mut identity = self.document.parts[index]
+            .catalogue
+            .clone()
+            .ok_or("Select a library symbol.")?;
+        let Symbol::Library {
+            drawing: Some(body),
+            pin_names,
+            ..
+        } = &mut identity.symbol
+        else {
+            return Err("Select a library symbol with embedded pins.");
+        };
+        if !body
+            .pins
+            .iter()
+            .any(|p| p.number == number && p.function == previous)
+        {
+            return Err("The pin function changed. Check its current assignment.");
+        }
+        tiara_parts::select_function(&mut body.pins, number, choice)?;
+        if previous != choice {
+            *pin_names = body.pins.iter().map(|p| p.name.clone()).collect();
+            self.remember();
+            self.document.parts[index].catalogue = Some(identity);
+        }
+        Ok(())
+    }
+
     /// Moves and turns one component as a single undo step.
     pub fn set_component_placement(&mut self, id: Id, at: Point, rotation: Rotation) {
         let Some(index) = self.document.parts.iter().position(|part| part.id == id) else {

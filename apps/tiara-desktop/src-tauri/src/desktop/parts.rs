@@ -290,10 +290,20 @@ pub async fn add_part_library(
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
 fn placement(
     item: &Item,
     unit: u16,
     style: u16,
+) -> Result<tiara_circuit::device_catalogue::Entry, String> {
+    configured_placement(item, unit, style, &[])
+}
+
+fn configured_placement(
+    item: &Item,
+    unit: u16,
+    style: u16,
+    functions: &[(String, u16)],
 ) -> Result<tiara_circuit::device_catalogue::Entry, String> {
     use tiara_circuit::device_catalogue::{Entry, Kind as DeviceKind, Symbol};
     use tiara_parts::drawing::{Drawing, grid_nm};
@@ -317,7 +327,7 @@ fn placement(
     {
         return Err("Select an available symbol unit and body style.".into());
     }
-    let terminals: Vec<_> = component
+    let mut terminals: Vec<_> = component
         .pins
         .iter()
         .filter(|pin| selected(pin.unit, pin.style))
@@ -335,6 +345,13 @@ fn placement(
     }
     let grid_nm = grid_nm(&terminals)
         .ok_or("Placement needs 1–512 pins on a supported grid. Only matching passive pads may share a visible terminal.")?;
+    let mut assigned = BTreeSet::new();
+    for (number, choice) in functions {
+        if !assigned.insert(number) {
+            return Err("Duplicate pin function assignment.".into());
+        }
+        tiara_parts::select_function(&mut terminals, number, *choice)?;
+    }
     let pins: Vec<_> = terminals.iter().map(|p| p.number.clone()).collect();
     let pin_names = terminals.iter().map(|p| p.name.clone()).collect();
     let mut artwork = component.artwork.clone();
@@ -377,9 +394,15 @@ pub fn place_library_part(
     id: usize,
     unit: u16,
     style: Option<u16>,
+    functions: Option<Vec<(String, u16)>>,
     at: tiara_circuit::schematic_document::Point,
 ) -> Result<super::Snapshot, String> {
-    let entry = placement(store.get()?.item(id)?, unit, style.unwrap_or(1))?;
+    let entry = configured_placement(
+        store.get()?.item(id)?,
+        unit,
+        style.unwrap_or(1),
+        functions.as_deref().unwrap_or_default(),
+    )?;
     super::with_snapshot(&state, |editor| editor.place_model(&entry, at))
 }
 

@@ -17,6 +17,10 @@ The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the ref
 
 ### Operational amplifiers
 
-On 2026-12-23 TIARA modified `cern/SchLib/Operational Amplifiers.kicad_sym` and `kicad/Amplifier_Operational.kicad_sym`. The first two reviews covered 53 CERN designs, 30 KiCad base designs and 183 KiCad derivatives. TIARA redrew the amplifier bodies with rectangular outlines and vector gain qualifiers using [IEC 60617 S01782](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1504) as the reference. Reference, value and supply label positions were adjusted for clearance. Pin numbers, polarity, connection coordinates, unit membership, variants and field values were retained. No IEC artwork is included.
+On 2026-12-23 TIARA modified `cern/SchLib/Operational Amplifiers.kicad_sym` and `kicad/Amplifier_Operational.kicad_sym`. The first two reviews covered 53 CERN designs, 30 KiCad base designs and 183 KiCad derivatives. The upstream drawing is the default. TIARA added a rectangular alternative with a vector gain qualifier based on [IEC 60617 S01782](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1504). No IEC artwork is included.
+
+In TIARA, select the unit in **Parts library**, then choose **Body style** before placing it. The KiCad 10 library names the second style **IEC 60617**. The CERN library keeps its older two-style format, so TIARA calls the second style **Alternate**. CERN designs marked `[alt]` remain separate parts with their own pin assignments.
+
+Pin numbers, polarity, connection coordinates, unit membership and field values are unchanged. Some shared field positions moved to clear both drawings. KiCad 10.0.9 exported both styles of 716 affected units. The visible supply and signal leads meet the rectangular outlines, including the separate supply units.
 
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

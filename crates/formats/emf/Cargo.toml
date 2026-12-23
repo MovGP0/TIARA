@@ -13,3 +13,4 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+tiara-circuit.workspace = true

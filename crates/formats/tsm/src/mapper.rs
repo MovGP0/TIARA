@@ -4,7 +4,9 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 13;
+const VERSION: u32 = 14;
+
+mod packages;
 
 pub struct Mapper;
 
@@ -20,6 +22,7 @@ impl ImportMapper<Record, Macro> for Mapper {
         }
         let raw = record.circuit.as_ref().ok_or(Error::NotAMacro)?;
         let circuit: Document = serde_json::from_str(raw.get()).map_err(|_| Error::NotAMacro)?;
+        let circuit = packages::restore(circuit, &record.package_selections)?;
         circuit
             .validate_macro_interfaces()
             .map_err(|_| Error::NotAMacro)?;
@@ -47,6 +50,7 @@ impl ExportMapper<Macro, Record> for Mapper {
         Ok(Record {
             format: MAGIC.into(),
             version: document_version(&model.circuit),
+            package_selections: packages::capture(&model.circuit)?,
             name: model.name.clone(),
             label: model.label.clone(),
             parameters: model.parameters.clone(),
@@ -99,7 +103,9 @@ pub(super) fn document_version(document: &Document) -> u32 {
         .parts()
         .iter()
         .map(|part| {
-            let own = if part.native_tolerance_percent().is_some() {
+            let own = if part.native_package_selection().is_some() {
+                14
+            } else if part.native_tolerance_percent().is_some() {
                 13
             } else if document.native_component_class(part.id).is_some() {
                 4

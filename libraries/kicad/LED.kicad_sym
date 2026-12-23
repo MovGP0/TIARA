@@ -3167,7 +3167,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "KR"
+				(name "KG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18460,7 +18460,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "KR"
+				(name "KG"
 					(effects
 						(font
 							(size 1.27 1.27)

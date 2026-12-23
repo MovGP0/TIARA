@@ -6,6 +6,19 @@
 #![forbid(unsafe_code)]
 use serde::Serialize;
 
+/// Ordered fabrication files, independent of their storage container.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FabricationBundle {
+    pub files: Vec<FabricationFile>,
+}
+
+/// A regular file in the bundle. Paths are relative and use forward slashes.
+#[derive(Debug, PartialEq, Eq)]
+pub struct FabricationFile {
+    pub path: String,
+    pub bytes: Vec<u8>,
+}
+
 /// Files to overlay in the order specified by a fabrication job.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LayerManifest {

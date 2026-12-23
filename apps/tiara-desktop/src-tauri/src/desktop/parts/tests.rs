@@ -3,6 +3,7 @@ mod amplifier;
 mod bridges;
 mod diode_library;
 mod diodes;
+mod emitters;
 mod kicad_logic;
 mod logic;
 mod no_connect;
@@ -11,7 +12,9 @@ mod power;
 mod stacks;
 mod suppressors;
 mod visible;
+mod wiring;
 use std::fs;
+use wiring::verify_wired_styles;
 
 struct Fixture(PathBuf);
 impl Fixture {

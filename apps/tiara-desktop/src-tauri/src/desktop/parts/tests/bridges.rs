@@ -1,6 +1,5 @@
-use super::{Asset, Fixture, files, placement};
+use super::{Asset, Fixture, files, verify_wired_styles};
 use std::path::Path;
-use tiara_circuit::{library_symbol, netlist, schematic_document::Point};
 use tiara_parts::drawing::{Drawing, Geometry};
 
 #[test]
@@ -16,57 +15,10 @@ fn bridge_styles_keep_distinct_ac_and_dc_nets_on_reload() -> Result<(), String> 
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(name.to_owned());
         };
-        assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"], "{name}");
         let ac_pins = symbol.pins.len() - 2;
         assert!(matches!(ac_pins, 2 | 3), "{name}");
         three_phase += usize::from(ac_pins == 3);
-        let mut original = None;
-        for style in [1, 2] {
-            let mut editor = crate::Editor::default();
-            let entry = placement(item, 1, style)?;
-            let state = editor.place_model(&entry, Point::new(50, 50))?;
-            let part = &state.parts[0];
-            let endpoints = part.pin_places();
-            assert_eq!(endpoints.len(), symbol.pins.len(), "{name}");
-            let mut probes = Vec::new();
-            for (number, from) in endpoints {
-                let pin = symbol
-                    .pins
-                    .iter()
-                    .find(|p| p.number == number)
-                    .ok_or("lost bridge pin")?;
-                let (dx, dy) = match pin.angle {
-                    0 => (-1, 0),
-                    180 => (1, 0),
-                    90 => (0, 1),
-                    270 => (0, -1),
-                    _ => return Err(format!("invalid bridge pin angle on {name}")),
-                };
-                let to = Point::new(from.x + dx, from.y + dy);
-                editor.edit(crate::Edit::Wire { from, to })?;
-                probes.push((number.to_owned(), to));
-            }
-            if let Some(first) = &original {
-                assert_eq!(first, &probes, "{name}");
-            } else {
-                original = Some(probes.clone());
-            }
-            editor.save(&saved)?;
-            let doc = tiara_core::macro_file::read(&saved)
-                .map_err(|why| why.to_string())?
-                .circuit;
-            let body = library_symbol::embedded(&doc.parts()[0]).ok_or("lost bridge drawing")?;
-            assert_eq!(body.style, style);
-            assert_eq!(body.pins, symbol.pins, "{name}");
-            for (pad, at) in probes {
-                let net = netlist::net_at(&doc, at).ok_or("missing bridge net")?;
-                assert_eq!(net.pins.len(), 1, "{name} pad {pad}");
-                assert_eq!(net.pins[0].1, pad, "{name}");
-            }
-            if style == 2 {
-                check_bridge(name, body);
-            }
-        }
+        check_bridge(name, &verify_wired_styles(item, 1, &saved)?);
     }
     assert_eq!((items.len(), three_phase), (214, 7));
     Ok(())

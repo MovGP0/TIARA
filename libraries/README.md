@@ -122,4 +122,20 @@ On 2026-12-23 TIARA added an **IEC 60617** alternative to each of the 20 parent 
 
 The [bridge regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/bridges.rs) wires every pad, saves each style and reads the nets back from the TSM file. It checks all nine single-phase pin arrangements, including the reversed AC order on some packages. For example, MB2S uses pads 3 and 4 for positive and negative, while MB8S uses 1 and 2. The comparison covers all 428 placements and 1,726 wire endpoints. KiCad 10.0.9 exported identical standard drawings for all 214 parts after excluding generated SVG titles.
 
+## LEDs and laser diodes
+
+On 2026-12-23 TIARA added **IEC 60617** alternatives for all 64 entries in [LED.kicad_sym](kicad/LED.kicad_sym) and five entries in [Diode_Laser.kicad_sym](kicad/Diode_Laser.kicad_sym). The 51 parents and 18 inherited symbols keep their original **Standard** drawings as the default. These are independent interpretations of the following references.
+
+| Feature | Drawing reference | Example |
+| --- | --- | --- |
+| Light emission | [S01919](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1603) | Each segment of HDSP-4830 has two outward arrows. HDSP-4830_2 shows all ten segments at once. |
+| Coherent emission | [S00128](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=125) | A crossbar connects the two shafts on the PLT5_450B emitter. The source symbol hides [case pin 2](https://look.ams-osram.com/m/711b74151583f43/original/PLT5-450B.pdf#page=9) as a no-connect. |
+| Photodiode | [S01920](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1604) | In the [PLT5_488 package](https://look.ams-osram.com/m/451ee5087173918f/original/PLT5-488.pdf#page=9), the lower arrows point toward the monitor. Pin 2 is the common cathode. Both styles omit the internal protection Zener shown in the datasheet. |
+
+Addressable LEDs keep their controller blocks and individual supply and data terminals. Cree XHP symbols retain the series or parallel die arrangement, the protection branches and pad 3. The [XHP50.3 layout](https://downloads.cree-led.com/files/ds/x/XLamp-XHP50.3.pdf#page=44) shows why the 12 V midpoint differs from the isolated thermal pad on the 3 V and 6 V versions.
+
+The hidden cathode label for pin 6 changed from `KR` to `KG` on [CLS6B-FKW](https://downloads.cree-led.com/files/ds/h/HB-CLS6B-FKW.pdf#page=9), its derivative [QLS6B-FKW](https://downloads.cree-led.com/files/ds/h/HB-QLS6B-FKW.pdf#page=11) and [QLS6A-FKW](https://downloads.cree-led.com/files/ds/h/HB-QLS6A-FKW.pdf#page=11). Pin 4 remains the red cathode. Both styles use the same corrected names and original pin positions.
+
+The [emitter regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/emitters.rs) checks optical direction, channel assignments and pad identity. The [wiring test helper](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/wiring.rs) probes 900 wire endpoints across 123 units in two styles after TSM reload. KiCad 10.0.9 reproduced all 123 original standard drawings and all 246 drawings after a native library save, excluding generated SVG titles.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

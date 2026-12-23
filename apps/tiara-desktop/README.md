@@ -412,6 +412,25 @@ require the desktop bridge; the preview does not simulate successful operations.
    format retains explicit pins, component values, wires, and macro metadata.
    This is TIARA's existing JSON macro format, not an original TINA binary macro.
 
+### Insert a title block
+
+Choose **Insert → Title Block** on an editable sheet and open a `.tbt`
+template. Enter the title, revision, date and other fields shown by the
+template. Check the preview and choose **Free** or a corner of the current
+printable page. **OK** adds the block and selects it. Dragging a block
+switches it to free placement. Double-click to edit it again.
+
+The template and text travel with the sheet in `.tsm` drafts and supported
+`.tsc` files. Drafts with title blocks use version 9, including nested sheets. They appear in Print Preview and File → Export → Picture.
+Print Preview requires at least one component. If an embedded template
+cannot be rendered, the sheet shows a warning and TIARA stops the print or
+picture export. A stored value longer than its template limit can stay as
+it is while you change other fields.
+
+TIARA reads TBT 1.0, 1.1 and 1.2 files up to 256 KiB. Use ASCII or include
+a byte order mark for UTF-8 or UTF-16LE. It accepts black, white and red
+font colours in version 1.2. Standalone template editing is unavailable.
+
 ### Insert a picture
 
 Choose **Insert → Graphics** or press **Ctrl+G** on an editable schematic.
@@ -523,7 +542,7 @@ icons.
 | Components | Installed registry groups, direct components and all 39 variant families, searchable catalogue pages, model details and previews from DDB, native macros or the component catalogue. TSM placement retains exact identity and pins. Internal devices are excluded; unavailable or unresolved geometry is named. Component parameter editors and unresolved model shapes remain open. |
 | Native `.tsc` | Checked component and wire edits, history, and native save. Canonical stock pins are loaded before the saved checkpoint. Snapshot reads use prepared geometry. Unsupported edits and missing geometry are named. Unchanged copies retain every original byte. |
 | Draft persistence | TIARA `.tsm` format. Basic macros retain version 1. DDB catalogue identities use version 2. Registry parts, automatic packages, native macro references and component-catalogue references use version 3, including nested bodies. Older readers cannot silently discard identity. Unsupported native export is refused. |
-| Drawing scope | One sheet per circuit tab. Insert → Graphics places an embedded picture. File → Export → Picture captures the full sheet. Copy and Cut capture components, wires, buses, shapes, notes, and pictures together. Paste previews the selection in the active circuit. Click to place it or press Esc to cancel. On Windows, Paste also accepts clipboard metafiles and bitmaps. Select and drag a placed picture or double-click it to edit its properties. |
+| Drawing scope | One sheet per circuit tab. Insert → Graphics places an embedded picture. Insert → Title Block adds editable template fields. File → Export → Picture captures the full sheet. Copy and Cut capture components, wires, buses, shapes, notes, and pictures together. Paste previews the selection in the active circuit. Click to place it or press Esc to cancel. On Windows, Paste also accepts clipboard metafiles and bitmaps. Select and drag a placed picture or double-click it to edit its properties. |
 | Analysis | Draft circuits support DC operating point, DC Transfer Characteristic, Transient Analysis and AC Transfer Characteristic. Supported native circuits can run DC operating point, AC nodal and transfer analyses, phasor diagrams and transient analysis. The solver checks the circuit and requested options before publishing results. An installed external simulator can handle some circuits beyond the built-in solvers. |
 | Results surface | Full-size chart/table surface with all five reference menu roots and ten toolbar slots. Real curve selection, visibility, rectangle zoom, core-rule zoom out, automatic ranges, live axes/grid visibility and A/B sample cursors. All measured point columns are drawn in both views. Persistent future-curve/vector-label defaults and staged standard curve presentation are connected. Stable result identities retain presentation across status refresh and reopen. File → Print sends the current diagram or displayed table range to the system print dialog. Edit supports selected and full-page copy, tab-separated samples and temporary analog comparisons between results tabs. Phasor Diagram Copy publishes a bitmap and includes an enhanced metafile on Windows. The remaining file, processing, annotation, axis, property and advanced cursor commands are tracked in Beads. |
 | Layout | Side and bottom panel sizes, visibility and the toolbar preference persist in the workbench. Open circuits use document tabs. Drag docking and the full window catalogue remain open. |

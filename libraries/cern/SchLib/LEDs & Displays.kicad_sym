@@ -4297,7 +4297,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "2.8\" Integrated TFT Display Module (250RGB x 320 Dots), Body 71.2 x60mm"
+		(property "Description" "2.8\" Integrated TFT Display Module (240RGB x 320 Dots), Body 71.2 x60mm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5799,7 +5799,7 @@
 					)
 				)
 			)
-			(text "250xRGBx320 Dots"
+			(text "240xRGBx320 Dots"
 				(at 34.29 -11.43 0)
 				(effects
 					(font
@@ -8756,7 +8756,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "White LED Backlight for 60x104-Pixel  LCD Graphics Display"
+		(property "Description" "White LED Backlight for 160x104-Pixel LCD Graphics Display"
 			(at 0 0 0)
 			(effects
 				(font
@@ -40195,7 +40195,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Light Pipe x20 Type1"
+		(property "Description" "LED Light Pipe x32 Type1"
 			(at 0 0 0)
 			(effects
 				(font
@@ -74347,7 +74347,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AY"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -74365,7 +74365,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CY"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -74635,7 +74635,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AY"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -74653,7 +74653,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CY"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -79508,7 +79508,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED x3  Top Red, Middle Red, Bottom Green"
+		(property "Description" "Three LEDs, top and middle red, bottom green. Anodes 1, 3, 5 and cathodes 2, 4, 6 despite the reversed library identifier."
 			(at 0 0 0)
 			(effects
 				(font
@@ -82711,7 +82711,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -82729,7 +82729,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -82999,7 +82999,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -83017,7 +83017,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -83287,7 +83287,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -83305,7 +83305,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101646,7 +101646,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Bicolor Red/Green  LED 1 Anode Red 2 Com Cathode 3 Anode Green"
+		(property "Description" "Two red/green LEDs, green anodes 1 and 4, red anodes 3 and 6, common cathodes 2 and 5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -102290,7 +102290,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Quad-Level 4x3mm Bi-Color Red/Green, LED CBI Circuit Board Indicator"
+		(property "Description" "Quad-level 4x3mm low-current green LED circuit board indicator"
 			(at 0 0 0)
 			(effects
 				(font
@@ -102403,7 +102403,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102421,7 +102421,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102541,7 +102541,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102559,7 +102559,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102679,7 +102679,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102697,7 +102697,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102817,7 +102817,7 @@
 			(pin passive line
 				(at -2.54 0 0)
 				(length 3.81)
-				(name "AR"
+				(name "AG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102835,7 +102835,7 @@
 			(pin passive line
 				(at 12.7 0 180)
 				(length 3.81)
-				(name "CR"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -110950,7 +110950,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Green 1A 2C"
+		(property "Description" "LED Green 1C 2A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -111138,7 +111138,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Led Blue 1A 2C"
+		(property "Description" "Led Blue 1C 2A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -111326,7 +111326,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Red 1A 2C"
+		(property "Description" "LED Red 1C 2A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -111514,7 +111514,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "LED Yellow 1A 2C"
+		(property "Description" "LED Yellow 1C 2A"
 			(at 0 0 0)
 			(effects
 				(font
@@ -113131,7 +113131,7 @@
 			(pin passive line
 				(at -2.54 -10.16 0)
 				(length 3.81)
-				(name "AR"
+				(name "AIR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -113149,7 +113149,7 @@
 			(pin passive line
 				(at 12.7 -5.08 180)
 				(length 3.81)
-				(name "AG"
+				(name "AR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -113167,7 +113167,7 @@
 			(pin passive line
 				(at 12.7 -10.16 180)
 				(length 3.81)
-				(name "CG"
+				(name "CIR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -119738,7 +119738,7 @@
 			(pin passive line
 				(at -7.62 5.08 0)
 				(length 3.81)
-				(name "AR"
+				(name "CR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -119756,7 +119756,7 @@
 			(pin passive line
 				(at -7.62 0 0)
 				(length 3.81)
-				(name "AG"
+				(name "CG"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -119774,7 +119774,7 @@
 			(pin passive line
 				(at -7.62 -5.08 0)
 				(length 3.81)
-				(name "AB"
+				(name "CB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -119792,7 +119792,7 @@
 			(pin passive line
 				(at 7.62 0 180)
 				(length 3.81)
-				(name "CC"
+				(name "AC"
 					(effects
 						(font
 							(size 1.27 1.27)

@@ -173,3 +173,23 @@ fn the_shape_produced_is_the_shape_the_readers_expect() {
     assert_eq!(FOLDER_ATTRIBUTE, "folder");
     assert_eq!(CIRCUIT_ATTRIBUTE, "circuit");
 }
+
+#[test]
+fn ini_ports_preserve_duplicates_and_skip_by_position() -> std::io::Result<()> {
+    let source =
+        b"[other]\nignored=1\n[main]\nRootFolder=X\n[Cases]\nR=DC\nR=AC=a\n[Cases]\nR=TRAN";
+    let mut model = BenchIni.import(source)?;
+    assert_eq!(model.result_folder, "X");
+    assert_eq!(model.cases.len(), 4);
+    assert_eq!(model.cases[0].folder, "main");
+    assert_eq!(model.cases[2].command, "AC=a");
+    let mut out = Vec::new();
+    BenchIni.export(&model, &mut out)?;
+    assert_eq!(BenchIni.import(&out)?, model);
+    model.cases[1].circuit = "A=B".into();
+    out.clear();
+    assert!(BenchIni.export(&model, &mut out).is_err());
+    assert!(out.is_empty());
+    assert!(BenchIni.import(b"; comment only").is_err());
+    Ok(())
+}

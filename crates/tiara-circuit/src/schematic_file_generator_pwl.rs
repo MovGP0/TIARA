@@ -7,7 +7,51 @@
 use std::borrow::Cow;
 use std::path::{Component, Path};
 
-use super::{native_wave_path, numeric_value};
+use super::{GeneratorSignal, GeneratorSignalKind, native_wave_path};
+use std::io::{self, Write};
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+use tiara_format_pwl::{Document, Entry as Record, decode_rows};
+pub use tiara_format_pwl::{decode_pwl_text, encode_line, encode_pwl_text};
+
+/// Convert standalone PWL documents to editable mode-9 generator fields.
+/// FILE references stay unresolved until a circuit requests a program.
+#[derive(Debug, Clone, Copy)]
+pub struct Pwl;
+
+impl ImportMapper<Document, GeneratorSignal> for Pwl {
+    type Error = io::Error;
+    fn to_model(&self, record: &Document) -> io::Result<GeneratorSignal> {
+        Ok(GeneratorSignal {
+            kind: GeneratorSignalKind::PiecewiseLinear,
+            values: vec![record.text().to_owned(), "0".into()],
+        })
+    }
+}
+impl ExportMapper<GeneratorSignal, Document> for Pwl {
+    type Error = io::Error;
+    fn to_record(&self, model: &GeneratorSignal) -> io::Result<Document> {
+        let [text, repeat] = model.values.as_slice() else {
+            return Err(io::Error::other("expected PWL text and repeat setting"));
+        };
+        if model.kind != GeneratorSignalKind::PiecewiseLinear {
+            return Err(io::Error::other("expected a piecewise-linear generator"));
+        }
+        let repeat = repeat.parse::<i32>().map_err(io::Error::other)?;
+        Document::from_table(text, repeat > 0).map_err(io::Error::other)
+    }
+}
+impl Import<GeneratorSignal> for Pwl {
+    type Error = io::Error;
+    fn import(&self, bytes: &[u8]) -> io::Result<GeneratorSignal> {
+        self.to_model(&Document::decode(bytes).map_err(io::Error::other)?)
+    }
+}
+impl Export<GeneratorSignal> for Pwl {
+    type Error = io::Error;
+    fn export(&self, model: &GeneratorSignal, output: &mut dyn Write) -> io::Result<()> {
+        output.write_all(&self.to_record(model)?.encode().map_err(io::Error::other)?)
+    }
+}
 
 const PREVIEW_KNOT_LIMIT: usize = 4096;
 
@@ -43,15 +87,6 @@ enum Entry {
     },
 }
 
-#[derive(Clone, Copy)]
-enum Token<'a> {
-    Word(&'a str),
-    File {
-        keyword: &'a str,
-        reference: &'a str,
-    },
-}
-
 impl SavedPwl {
     pub(crate) fn program(&self, directory: Option<&Path>) -> Result<PwlProgram, String> {
         PwlProgram::parse(&self.text, self.legacy_repeat, directory)
@@ -61,38 +96,12 @@ impl SavedPwl {
 
 impl PwlProgram {
     fn parse(text: &str, legacy_repeat: i32, directory: Option<&Path>) -> Result<Self, String> {
-        let mut lexed = Vec::new();
-        for line in text.lines() {
-            tokenize_line(line, &mut lexed)?;
-        }
-        let mut tokens = lexed.as_slice();
-        let mut time_scale = 1.0;
-        let mut value_scale = 1.0;
-        let mut read_time = false;
-        let mut read_value = false;
-        while let Some((Token::Word(head), tail)) = tokens.split_first() {
-            let (scale, seen) = if head.eq_ignore_ascii_case("TIME_SCALE_FACTOR") {
-                (&mut time_scale, &mut read_time)
-            } else if head.eq_ignore_ascii_case("VALUE_SCALE_FACTOR") {
-                (&mut value_scale, &mut read_value)
-            } else {
-                break;
-            };
-            if *seen {
-                return Err(format!("duplicate {head}"));
-            }
-            *seen = true;
-            tokens = tail;
-            *scale = take_number(&mut tokens, head)?;
-        }
-        if time_scale <= 0.0 {
-            return Err("TIME_SCALE_FACTOR must be positive".into());
-        }
-        // FUN_01cf5c20 wraps an older table when its repeat field is positive
-        // and the saved text does not already contain a FOREVER directive.
-        let legacy_forever = legacy_repeat > 0 && !has_forever(tokens);
-        let mut points = read_entries(&mut tokens, 0, directory)?;
-        if legacy_forever {
+        let document = Document::parse(text)?;
+        let time_scale = document.time_scale();
+        let value_scale = document.value_scale();
+        let mut points = resolve(document.entries(), directory)?;
+        // FUN_01cf5c20 wraps an older table only without an explicit FOREVER.
+        if legacy_repeat > 0 && !document.has_forever() {
             points = vec![Entry::Repeat {
                 iterations: None,
                 points,
@@ -153,232 +162,30 @@ impl PwlProgram {
     }
 }
 
-/// Decodes a standalone PWL text file and normalizes its line endings for editing.
-#[must_use]
-pub fn decode_pwl_text(bytes: &[u8]) -> Cow<'_, str> {
-    let bytes = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
-    let text = std::str::from_utf8(bytes).map_or_else(
-        |_| {
-            Cow::Owned(
-                bytes
-                    .iter()
-                    .copied()
-                    .map(super::super::texts::ansi_char)
-                    .collect(),
-            )
-        },
-        Cow::Borrowed,
-    );
-    if text.contains('\r') {
-        Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n"))
-    } else {
-        text
-    }
-}
-
-/// Encodes a standalone PWL text file in the native Windows code page.
-///
-/// # Errors
-/// Rejects text that cannot be represented in native PWL files.
-pub fn encode_pwl_text(text: &str, repeat_entire: bool) -> Result<Vec<u8>, String> {
-    let text = text.replace("\r\n", "\n").replace('\r', "\n");
-    let text = if repeat_entire {
-        explicit_repeat(&text)?
-    } else {
-        Cow::Borrowed(text.as_str())
-    };
-    encode_line(&text.replace('\n', "\r\n")).map_err(str::to_owned)
-}
-
-fn has_forever(tokens: &[Token<'_>]) -> bool {
-    tokens
-        .iter()
-        .any(|token| matches!(token, Token::Word(word) if word.eq_ignore_ascii_case("FOREVER")))
-}
-
-fn explicit_repeat(text: &str) -> Result<Cow<'_, str>, String> {
-    let mut tokens = Vec::new();
-    for line in text.lines() {
-        tokenize_line(line, &mut tokens)?;
-    }
-    if has_forever(&tokens) {
-        return Ok(Cow::Borrowed(text));
-    }
-    let mut body = tokens.as_slice();
-    while let [Token::Word(scale), Token::Word(_), rest @ ..] = body {
-        if !(scale.eq_ignore_ascii_case("TIME_SCALE_FACTOR")
-            || scale.eq_ignore_ascii_case("VALUE_SCALE_FACTOR"))
-        {
-            break;
-        }
-        body = rest;
-    }
-    let Some(token) = body.first() else {
-        return Ok(Cow::Borrowed(text));
-    };
-    let first = match *token {
-        Token::Word(word) | Token::File { keyword: word, .. } => word,
-    };
-    // Both addresses refer to the same input. The first body token gives
-    // the insertion point after any scale declarations.
-    let offset = first.as_ptr().addr() - text.as_ptr().addr();
-    let (header, body) = text.split_at(offset);
-    Ok(Cow::Owned(format!(
-        "{header}\nREPEAT FOREVER\n{}\nENDREPEAT\n",
-        body.trim_end_matches('\n')
-    )))
-}
-
-pub(super) fn encode_line(text: &str) -> Result<Vec<u8>, &'static str> {
-    if text.contains('\0') {
-        return Err("PWL text cannot contain a NUL character.");
-    }
-    text.chars()
-        .map(super::super::texts::ansi_byte)
-        .collect::<Option<_>>()
-        .ok_or("The text cannot be stored in the native PWL encoding.")
-}
-
-const fn separator(c: char) -> bool {
-    c.is_whitespace() || matches!(c, '(' | ')' | ',' | '=')
-}
-
-fn tokenize_line<'a>(line: &'a str, tokens: &mut Vec<Token<'a>>) -> Result<(), String> {
-    let mut rest = line.trim_start();
-    if rest.starts_with('*') {
-        return Ok(());
-    }
-    loop {
-        rest = rest.trim_start_matches(separator);
-        if rest.is_empty() || rest.starts_with(';') {
-            return Ok(());
-        }
-        let end = rest
-            .find(|c| separator(c) || c == ';')
-            .unwrap_or(rest.len());
-        let (word, tail) = rest.split_at(end);
-        rest = tail;
-        if word.eq_ignore_ascii_case("FILE") {
-            let (path, tail) = file_token(rest)?;
-            tokens.push(Token::File {
-                keyword: word,
-                reference: path,
-            });
-            rest = tail;
-        } else {
-            tokens.push(Token::Word(word));
-        }
-    }
-}
-
-fn file_token(text: &str) -> Result<(&str, &str), String> {
-    let text = text.trim_start_matches(|c: char| c.is_whitespace() || c == '=');
-    let (path, rest) = if let Some(quote @ ('"' | '\'')) = text.chars().next() {
-        text[1..]
-            .split_once(quote)
-            .ok_or("unterminated quoted FILE path")?
-    } else {
-        let end = text
-            .find(|c: char| c.is_whitespace() || c == ';')
-            .unwrap_or(text.len());
-        text.split_at(end)
-    };
-    if path.is_empty() {
-        return Err("missing FILE path".into());
-    }
-    Ok((path, rest))
-}
-
-fn read_entries(
-    tokens: &mut &[Token<'_>],
-    depth: usize,
-    directory: Option<&Path>,
-) -> Result<Vec<Entry>, String> {
-    let mut entries = Vec::new();
-    while let Some((token, tail)) = tokens.split_first() {
-        let token = match *token {
-            Token::Word(word) => word,
-            Token::File { reference, .. } => {
-                read_file(reference, directory, &mut entries)?;
-                *tokens = tail;
-                continue;
-            }
-        };
-        if token.eq_ignore_ascii_case("ENDREPEAT") {
-            if depth == 0 {
-                return Err("ENDREPEAT has no matching REPEAT".into());
-            }
-            *tokens = tail;
-            return Ok(entries);
-        }
-        if token.eq_ignore_ascii_case("REPEAT") {
-            if depth == 10 {
-                return Err("more than ten nested REPEAT blocks".into());
-            }
-            *tokens = tail;
-            let mode = take_word(tokens, "REPEAT mode")?;
-            let iterations = if mode.eq_ignore_ascii_case("FOREVER") {
-                None
-            } else if mode.eq_ignore_ascii_case("FOR") {
-                let number = take_word(tokens, "REPEAT FOR count")?;
-                let count = number
-                    .parse::<i32>()
-                    .map_err(|_| format!("invalid repeat count {number:?}"))?;
-                match count {
-                    -1 => None,
-                    0.. => Some(u32::try_from(count).map_err(|_| "invalid repeat count")?),
-                    _ => return Err(format!("invalid repeat count {count}")),
-                }
-            } else {
-                return Err(format!("unknown REPEAT mode {mode:?}"));
-            };
-            entries.push(Entry::Repeat {
+fn resolve(records: &[Record], directory: Option<&Path>) -> Result<Vec<Entry>, String> {
+    let mut points = Vec::with_capacity(records.len());
+    for record in records {
+        match record {
+            Record::Point {
+                time,
+                relative,
+                value,
+            } => points.push(Entry::Point {
+                time: *time,
+                relative: *relative,
+                value: *value,
+            }),
+            Record::Repeat {
                 iterations,
-                points: read_entries(tokens, depth + 1, directory)?,
-            });
-        } else {
-            entries.push(read_point(tokens)?);
+                points: children,
+            } => points.push(Entry::Repeat {
+                iterations: *iterations,
+                points: resolve(children, directory)?,
+            }),
+            Record::File(reference) => read_file(reference, directory, &mut points)?,
         }
     }
-    if depth > 0 {
-        return Err("REPEAT has no matching ENDREPEAT".into());
-    }
-    Ok(entries)
-}
-
-fn read_point(tokens: &mut &[Token<'_>]) -> Result<Entry, String> {
-    let first = take_word(tokens, "time")?;
-    let relative = first.starts_with('+');
-    let time = if first == "+" {
-        take_number(tokens, "relative time")?
-    } else {
-        number(first, "time")?
-    };
-    let value = take_number(tokens, "level")?;
-    Ok(Entry::Point {
-        time,
-        relative,
-        value,
-    })
-}
-
-fn take_word<'a>(tokens: &mut &[Token<'a>], field: &str) -> Result<&'a str, String> {
-    let (token, tail) = tokens
-        .split_first()
-        .ok_or_else(|| format!("missing {field}"))?;
-    let Token::Word(word) = *token else {
-        return Err(format!("expected {field} before FILE"));
-    };
-    *tokens = tail;
-    Ok(word)
-}
-
-fn take_number(tokens: &mut &[Token<'_>], field: &str) -> Result<f64, String> {
-    number(take_word(tokens, field)?, field)
-}
-
-fn number(token: &str, field: &str) -> Result<f64, String> {
-    numeric_value(token).ok_or_else(|| format!("invalid {field} {token:?}"))
+    Ok(points)
 }
 
 fn read_file(
@@ -402,27 +209,8 @@ fn read_file(
     };
     let bytes = std::fs::read(&path)
         .map_err(|why| format!("cannot read FILE {}: {why}", path.display()))?;
-    let text = decode_pwl_text(&bytes);
-    // FUN_016be470 reads one pair per FILE row and resumes the saved
-    // program at the directive, so its scales and repeat context still apply.
-    let mut lexed = Vec::new();
-    for (index, line) in text.lines().enumerate() {
-        let line = line.split(';').next().unwrap_or("").trim();
-        if line.is_empty() || line.starts_with('*') {
-            continue;
-        }
-        lexed.clear();
-        // Only the two values and an optional standalone '+' are consumed.
-        lexed.extend(
-            line.split(separator)
-                .filter(|word| !word.is_empty())
-                .take(3)
-                .map(Token::Word),
-        );
-        let point = read_point(&mut lexed.as_slice())
-            .map_err(|why| format!("FILE {}, line {}: {why}", path.display(), index + 1))?;
-        points.push(point);
-    }
+    let rows = decode_rows(&bytes).map_err(|why| format!("FILE {}, {why}", path.display()))?;
+    points.extend(resolve(&rows, directory)?);
     Ok(())
 }
 
@@ -533,6 +321,27 @@ impl Trace {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn generator_port_round_trips_the_examples_and_makes_repeat_explicit() -> io::Result<()> {
+        for name in ["Triangle.pwl", "TriangleRel.pwl"] {
+            let bytes = std::fs::read(
+                Path::new(env!("TIARA_EXAMPLES"))
+                    .join("User Excitations")
+                    .join(name),
+            )?;
+            let mut model = Pwl.import(&bytes)?;
+            assert_eq!(model.values[0], decode_pwl_text(&bytes));
+            let mut saved = Vec::new();
+            Pwl.export(&model, &mut saved)?;
+            assert_eq!(Pwl.import(&saved)?, model);
+            model.values[1] = "1".into();
+            assert!(Pwl.to_record(&model)?.has_forever());
+            model.kind = GeneratorSignalKind::Triangle;
+            assert!(Pwl.to_record(&model).is_err());
+        }
+        Ok(())
+    }
 
     #[test]
     fn absolute_and_relative_example_rows_have_the_same_knots() {

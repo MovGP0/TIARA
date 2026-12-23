@@ -6522,8 +6522,16 @@ dependencies = [
  "roxmltree",
  "serde",
  "serde_json",
+ "tiara-format-analysis-parameters",
+ "tiara-format-asc",
+ "tiara-format-ports",
+ "tiara-format-pwl",
+ "tiara-format-spice",
+ "tiara-format-tsc",
  "tiara-formats",
+ "tiara-obss",
  "tiara-parts",
+ "tiara-signals",
  "tiara-text",
 ]
 
@@ -6535,9 +6543,18 @@ dependencies = [
  "serde",
  "serde_json",
  "tiara-circuit",
+ "tiara-format-analysis-parameters",
+ "tiara-format-dgb",
+ "tiara-format-dsg",
+ "tiara-format-ini",
+ "tiara-format-ports",
+ "tiara-format-psg",
+ "tiara-format-tdr",
+ "tiara-format-text",
  "tiara-format-tsm",
  "tiara-formats",
  "tiara-runtime",
+ "tiara-signals",
  "tiara-simulation",
  "tiara-text",
  "winreg 0.56.0",
@@ -6635,6 +6652,7 @@ name = "tiara-format-analysis-parameters"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-obss",
 ]
 
 [[package]]
@@ -6671,6 +6689,8 @@ name = "tiara-format-dgb"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-formats",
+ "tiara-signals",
 ]
 
 [[package]]
@@ -6678,6 +6698,9 @@ name = "tiara-format-dsg"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-psg",
+ "tiara-formats",
+ "tiara-signals",
 ]
 
 [[package]]
@@ -6780,6 +6803,7 @@ name = "tiara-format-ini"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-formats",
 ]
 
 [[package]]
@@ -6836,6 +6860,7 @@ name = "tiara-format-ltspice"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-spice",
 ]
 
 [[package]]
@@ -6892,6 +6917,8 @@ name = "tiara-format-psg"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-formats",
+ "tiara-signals",
 ]
 
 [[package]]
@@ -6899,6 +6926,7 @@ name = "tiara-format-pspice"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-spice",
 ]
 
 [[package]]
@@ -6913,6 +6941,7 @@ name = "tiara-format-pwl"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-formats",
 ]
 
 [[package]]
@@ -6934,6 +6963,7 @@ name = "tiara-format-simetrix"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-spice",
 ]
 
 [[package]]
@@ -6941,6 +6971,7 @@ name = "tiara-format-simplis"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-spice",
 ]
 
 [[package]]
@@ -7005,7 +7036,11 @@ dependencies = [
 name = "tiara-format-tdr"
 version = "0.1.0"
 dependencies = [
+ "serde",
  "tiara-format-ports",
+ "tiara-obss",
+ "tiara-signals",
+ "tiara-simulation",
 ]
 
 [[package]]
@@ -7034,6 +7069,7 @@ name = "tiara-format-tina-spice"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-spice",
 ]
 
 [[package]]
@@ -7055,6 +7091,7 @@ name = "tiara-format-touchstone"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-formats",
 ]
 
 [[package]]
@@ -7068,7 +7105,9 @@ dependencies = [
 name = "tiara-format-tsc"
 version = "0.1.0"
 dependencies = [
+ "flate2",
  "tiara-format-ports",
+ "tiara-obss",
 ]
 
 [[package]]
@@ -7158,6 +7197,7 @@ name = "tiara-format-xyce"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-spice",
 ]
 
 [[package]]
@@ -7166,6 +7206,8 @@ version = "0.1.0"
 dependencies = [
  "num-traits",
  "tiara-format-hex-text",
+ "tiara-format-ibis",
+ "tiara-format-ports",
  "tiara-format-wav",
 ]
 
@@ -7332,6 +7374,10 @@ name = "tiara-kicad-sexpr"
 version = "0.1.0"
 
 [[package]]
+name = "tiara-obss"
+version = "0.1.0"
+
+[[package]]
 name = "tiara-parts"
 version = "0.1.0"
 dependencies = [
@@ -7343,6 +7389,13 @@ name = "tiara-runtime"
 version = "0.1.0"
 
 [[package]]
+name = "tiara-signals"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "tiara-simulation"
 version = "0.1.0"
 dependencies = [
@@ -7351,7 +7404,15 @@ dependencies = [
  "spicesharp",
  "tiara-circuit",
  "tiara-format-csv",
+ "tiara-format-ltspice",
  "tiara-format-ports",
+ "tiara-format-pspice",
+ "tiara-format-simetrix",
+ "tiara-format-simplis",
+ "tiara-format-spice",
+ "tiara-format-tina-spice",
+ "tiara-format-xyce",
+ "tiara-signals",
 ]
 
 [[package]]
@@ -7360,6 +7421,8 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+ "tiara-format-ports",
+ "tiara-format-teq",
 ]
 
 [[package]]

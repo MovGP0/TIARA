@@ -25,7 +25,7 @@ pub mod macro_symbol;
 pub mod model_library;
 mod native_macro_catalogue;
 pub mod netlist;
-pub mod obss;
+pub use tiara_obss as obss;
 pub mod package;
 pub mod page_setup;
 pub mod pulse_level;

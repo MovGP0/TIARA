@@ -8,6 +8,7 @@ use tiara_core::diagram_persistence::tdr::{
     self, AnalogSamples, ArchiveText, ChartAxis, ChartCoordinates, ChartCurve, ChartFont, ChartPen,
     CurveSourceKind, CurveView, DigitalBus, FrequencySample, Object, ObjectKind, SavedSpeakerAudio,
 };
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
 use tiara_simulation::ac_response;
 use tiara_simulation::analysis_request::{AcDiagram, AcTransferSettings};
 use tiara_simulation::simulator::Table;
@@ -310,15 +311,75 @@ impl Editor {
     }
 }
 
+/// Converts a TDR file to all of its result pages. Each page retains the
+/// complete archive, so exporting one also preserves its siblings and opaque records.
+#[derive(Debug, Clone, Copy)]
+pub struct Tdr;
+
+impl ImportMapper<tdr::Archive<'_>, Vec<AnalysisRun>> for Tdr {
+    type Error = std::io::Error;
+
+    fn to_model(&self, archive: &tdr::Archive<'_>) -> std::io::Result<Vec<AnalysisRun>> {
+        let bytes = Arc::from(tdr::encode(archive)?);
+        project_archive(None, &bytes, archive).map_err(std::io::Error::other)
+    }
+}
+
+impl Import<Vec<AnalysisRun>> for Tdr {
+    type Error = std::io::Error;
+    fn import(&self, bytes: &[u8]) -> std::io::Result<Vec<AnalysisRun>> {
+        project_source(None, &Arc::from(bytes)).map_err(std::io::Error::other)
+    }
+}
+
+// The returned records borrow the draft, including edits made since opening.
+impl<'a> ExportMapper<&'a ArchivedResult, tdr::Archive<'a>> for Tdr {
+    type Error = std::io::Error;
+    fn to_record(&self, model: &&'a ArchivedResult) -> std::io::Result<tdr::Archive<'a>> {
+        let archive = tdr::decode(&model.draft)?;
+        if !archive
+            .objects
+            .iter()
+            .any(|object| matches!(object.kind,ObjectKind::Page{id} if id==model.native_page))
+        {
+            return Err(std::io::Error::other(
+                "The diagram page no longer belongs to the archive.",
+            ));
+        }
+        Ok(archive)
+    }
+}
+
+impl Export<ArchivedResult> for Tdr {
+    type Error = std::io::Error;
+    fn export(
+        &self,
+        model: &ArchivedResult,
+        output: &mut dyn std::io::Write,
+    ) -> std::io::Result<()> {
+        output.write_all(&tdr::encode(&self.to_record(&model)?)?)
+    }
+}
+
 fn prepare_pages(path: PathBuf, bytes: Vec<u8>) -> Result<Vec<AnalysisRun>, String> {
     project_pages(Some(path), bytes)
 }
 
 fn project_pages(path: Option<PathBuf>, bytes: Vec<u8>) -> Result<Vec<AnalysisRun>, String> {
-    let path: Option<Arc<Path>> = path.map(Into::into);
-    let bytes: Arc<[u8]> = bytes.into();
+    project_source(path.map(Arc::from).as_ref(), &bytes.into())
+}
+
+fn project_source(path: Option<&Arc<Path>>, bytes: &Arc<[u8]>) -> Result<Vec<AnalysisRun>, String> {
+    let archive = tdr::decode(bytes).map_err(|why| why.to_string())?;
+    project_archive(path, bytes, &archive)
+}
+
+fn project_archive(
+    path: Option<&Arc<Path>>,
+    bytes: &Arc<[u8]>,
+    archive: &tdr::Archive<'_>,
+) -> Result<Vec<AnalysisRun>, String> {
     let invalid = |error: std::io::Error| error.to_string();
-    let archive = tdr::decode(&bytes).map_err(invalid)?;
     let providers: BTreeMap<_, _> = archive
         .objects
         .iter()
@@ -370,8 +431,7 @@ fn project_pages(path: Option<PathBuf>, bytes: Vec<u8>) -> Result<Vec<AnalysisRu
                 title,
                 engine: "TINA diagram archive",
                 summary: path
-                    .as_deref()
-                    .and_then(Path::file_name)
+                    .and_then(|path| path.file_name())
                     .unwrap_or_default()
                     .to_string_lossy()
                     .into(),
@@ -383,9 +443,9 @@ fn project_pages(path: Option<PathBuf>, bytes: Vec<u8>) -> Result<Vec<AnalysisRu
                 plots: None,
                 archive: Some(ArchivedResult {
                     plots,
-                    path: path.clone(),
-                    bytes: Arc::clone(&bytes),
-                    draft: Arc::clone(&bytes),
+                    path: path.cloned(),
+                    bytes: Arc::clone(bytes),
+                    draft: Arc::clone(bytes),
                     native_page: page.id,
                 }),
             })

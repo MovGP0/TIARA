@@ -8,6 +8,15 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+tiara-format-ini.workspace = true
+tiara-format-analysis-parameters.workspace = true
+tiara-format-tdr.workspace = true
+tiara-format-ports.workspace = true
+tiara-format-text.workspace = true
+tiara-signals.workspace = true
+tiara-format-psg.workspace = true
+tiara-format-dsg.workspace = true
+tiara-format-dgb.workspace = true
 glob.workspace = true
 tiara-text.workspace = true
 tiara-circuit.workspace = true

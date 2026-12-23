@@ -902,3 +902,76 @@ fn installed_action_links_tap_resolves_the_output_and_ground()
     assert!(!deck.wanting.iter().any(|why| why.contains("0x0222")));
     Ok(())
 }
+
+#[test]
+fn file_port_maps_only_top_level_requests_and_preserves_units() -> std::io::Result<()> {
+    use super::{Netlist, Spice};
+    use tiara_format_ports::{Export, Import};
+    let text=b"Example\r\n* Comment\r\nV1 a 0 5\nR1 a 0\n+ 1k\n.subckt x p\n.op\n.ends x\n.ac oct 3 10 1Meg\n.end";
+    let model: Netlist = Spice.import(text)?;
+    assert_eq!(
+        model.lines,
+        ["V1 a 0 5", "R1 a 0 1k", ".subckt x p", ".op", ".ends x"]
+    );
+    assert_eq!(
+        model.asking.as_ref().map(Analysis::directive).as_deref(),
+        Some(".AC OCT 3 10 1Meg")
+    );
+    let mut bytes = Vec::new();
+    Spice.export(&model, &mut bytes)?;
+    assert_eq!(Spice.import(&bytes)?, model);
+    let source = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Spice/global_node.cir");
+    let repository = Spice.import(&std::fs::read(source)?)?;
+    assert_eq!(
+        repository
+            .asking
+            .as_ref()
+            .map(Analysis::directive)
+            .as_deref(),
+        Some(".TRAN 3U 3M")
+    );
+    bytes.clear();
+    Spice.export(&repository, &mut bytes)?;
+    assert_eq!(Spice.import(&bytes)?, repository);
+    Ok(())
+}
+
+#[test]
+fn file_port_checks_requests_before_emitting_any_bytes() -> std::io::Result<()> {
+    use super::{Netlist, Spice, TransientInitialState};
+    use tiara_format_ports::{Export, Import};
+    for request in [".dc V1 0 5 1 V2 5 1 -1", ".tran 1n 2u 0 1n UIC", ".op"] {
+        let model = Spice.import(format!("T\nV1 in 0 1\n{request}\n.end").as_bytes())?;
+        let mut bytes = Vec::new();
+        Spice.export(&model, &mut bytes)?;
+        assert_eq!(Spice.import(&bytes)?, model);
+    }
+    for request in [
+        ".op\n.tran 1 2",
+        ".ac dec 0 1 5",
+        ".dc V1 0 1 0",
+        ".tran 1n 0",
+        ".tran 1n 2n 3n",
+    ] {
+        assert!(
+            Spice
+                .import(format!("T\n{request}\n.END").as_bytes())
+                .is_err()
+        );
+    }
+    let model = Netlist {
+        asking: Some(Analysis::TransientConfigured {
+            step: "1n".into(),
+            stop: "1u".into(),
+            start: "0".into(),
+            max_step: None,
+            initial_state: TransientInitialState::Zero,
+            integration: None,
+        }),
+        ..Netlist::default()
+    };
+    let mut bytes = Vec::new();
+    assert!(Spice.export(&model, &mut bytes).is_err());
+    assert!(bytes.is_empty());
+    Ok(())
+}

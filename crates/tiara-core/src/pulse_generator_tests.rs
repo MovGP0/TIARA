@@ -87,11 +87,6 @@ fn psg_reader_distinguishes_each_missing_field_and_keeps_complete_points() {
         assert!(matches!(error,PsgReadError::UnexpectedEnd(field) if field == missing));
         assert_eq!(sequence.points().len(), count);
     }
-    let mut lines = [Ok(String::new()), Err(io::Error::other("read failed"))].into_iter();
-    assert_eq!(
-        next_non_empty(&mut lines).unwrap_err().to_string(),
-        "read failed"
-    );
 }
 
 #[test]

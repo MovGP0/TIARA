@@ -346,3 +346,26 @@ fn installed_parameter_sets_decode_from_runtime_files_without_embedding_them() {
     }
     assert!(count > 0);
 }
+
+#[test]
+fn prm_port_prevents_silent_resets_on_reopen() -> io::Result<()> {
+    use tiara_format_ports::{Export, Import};
+    let defaults = configuration();
+    let metadata = StructuredParameterMetadata::for_product_version("16");
+    let port = obss::Prm {
+        baseline: &defaults,
+        defaults: &defaults,
+        metadata: &metadata,
+        codec: &AsciiText,
+    };
+    let mut record = defaults.clone();
+    record.comment = "Δ 🦀".into();
+    let mut bytes = Vec::new();
+    port.export(&record, &mut bytes)?;
+    assert_eq!(port.import(&bytes)?, record);
+    bytes.clear();
+    set(&mut record, 42, 0.0);
+    assert!(port.export(&record, &mut bytes).is_err());
+    assert!(bytes.is_empty());
+    Ok(())
+}

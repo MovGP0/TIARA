@@ -604,3 +604,82 @@ dV/dt_f 1.65 1.5 1.8 1e-9 0.8e-9 1.2e-9
         assert_eq!(library.models[0].model_type, "Output");
     }
 }
+
+#[test]
+fn repository_device_libraries_map_and_reopen_with_their_original_metadata() -> std::io::Result<()>
+{
+    use tiara_format_ports::{Export, Import};
+    let mut counts = [0; 3];
+    for name in ["sn74ls240.ibs", "ads1259.ibs", "c6748_zce.ibs"] {
+        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+            .join("IBIS")
+            .join(name);
+        let source = std::fs::read(path)?;
+        let file = tiara_format_ibis::decode(&source)?;
+        let mut library = Ibis.import(&source)?;
+        counts[0] += library.components.len();
+        counts[1] += library.models.len();
+        counts[2] += library.selectors.len();
+        let writer = IbisExport { source: &file };
+        let mut bytes = Vec::new();
+        writer.export(&library, &mut bytes)?;
+        assert!(bytes == source, "{name}");
+        if name == "sn74ls240.ibs" {
+            let pin = &library.components[0].pins[0];
+            assert_eq!(pin.signal, "1G_NOT");
+            let rlc = pin
+                .parasitics
+                .ok_or_else(|| std::io::Error::other("missing pin data"))?;
+            assert!((rlc.typical - 0.042).abs() < 1e-14);
+            assert!((rlc.minimum - 6.336e-9).abs() < 1e-20);
+            assert!((rlc.maximum - 0.865e-12).abs() < 1e-23);
+            assert_eq!(library.models[0].input_low, "0.8");
+            assert!(!library.models[2].falling_ramp.is_empty());
+        }
+        let model = library
+            .models
+            .iter_mut()
+            .find(|m| !m.rising_ramp.is_empty())
+            .ok_or_else(|| std::io::Error::other("no ramp"))?;
+        model.rising_ramp[0].time.minimum = 7.25e-9;
+        bytes.clear();
+        writer.export(&library, &mut bytes)?;
+        assert_eq!(Ibis.import(&bytes)?, library);
+        let before = std::str::from_utf8(&source).map_err(std::io::Error::other)?;
+        let after = std::str::from_utf8(&bytes).map_err(std::io::Error::other)?;
+        assert_eq!(before.lines().count(), after.lines().count());
+        assert_eq!(
+            before
+                .lines()
+                .zip(after.lines())
+                .filter(|(a, b)| a != b)
+                .count(),
+            1
+        );
+    }
+    assert_eq!(counts, [5, 32, 10]);
+    Ok(())
+}
+
+#[test]
+fn mapping_refuses_partial_overrides_and_unsupported_structural_edits() -> std::io::Result<()> {
+    use tiara_format_ports::{Export, Import, ImportMapper};
+    let source=b"[IBIS Ver] 4.0\n[Component] Demo\n[Pin] signal_name model_name L_pin R_pin C_pin\n1 out M 1nH 20m 3pF\n[Model] M\nModel_type Output\n[End]\n";
+    let file = tiara_format_ibis::decode(source)?;
+    let mut model = Ibis.to_model(&file)?;
+    let writer = IbisExport { source: &file };
+    let mut out = Vec::new();
+    model.components[0].pins[0].parasitics = Some(TypMinMax::new(0.1, 2e-9, 1e-12));
+    writer.export(&model, &mut out)?;
+    assert_eq!(Ibis.import(&out)?, model);
+    out.clear();
+    model.models.clear();
+    assert!(writer.export(&model, &mut out).is_err());
+    assert!(out.is_empty());
+    assert!(Ibis.import(b"[IBIS Ver] 4.0\n[Component] Demo\n[Pin] signal_name model_name L_pin R_pin C_pin\n1 out M NA 20m 3pF\n[End]\n").is_err());
+    assert!(
+        Ibis.import(b"[IBIS Ver] 4.0\n[Pin] signal_name model_name\n1 out M\n[End]\n")
+            .is_err()
+    );
+    Ok(())
+}

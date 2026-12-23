@@ -396,3 +396,99 @@ fn standard_file_and_path_adapters_use_real_storage_and_report_write_failures() 
     assert_eq!(std::fs::read_to_string(&path).unwrap(), expected);
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn typed_decks_keep_generated_statements_libraries_and_analysis_order() -> std::io::Result<()> {
+    use tiara_format_ports::{Export, ExportMapper, Import};
+    fn round_trip<D: Dialect>(
+        target: SpiceTarget,
+        dialect: D,
+        model: &GeneratedNetlist,
+    ) -> std::io::Result<()> {
+        let mut analyses = AnalysisSelection::transient_default();
+        analyses.set(AnalysisKind::AcTransfer, true);
+        analyses.set(AnalysisKind::DcTransfer, true);
+        let adapter = DeckAdapter { dialect, analyses };
+        let deck = adapter.to_record(model)?;
+        let mut output = Vec::new();
+        adapter.export(model, &mut output)?;
+        assert_eq!(output, assemble_netlist(target, analyses, model).as_bytes());
+        assert_eq!(output, deck.encode()?);
+        assert_eq!(adapter.import(&output)?, *model);
+        assert_eq!(target.writer().checked(analyses, model)?.as_bytes(), output);
+        Ok(())
+    }
+    let mut model = generated();
+    model
+        .statements
+        .push(".UNKNOWN future=7\n+ retained".into());
+    model.libraries.push("second.lib".into());
+    round_trip(SpiceTarget::Tina, tiara_format_tina_spice::Tina, &model)?;
+    round_trip(SpiceTarget::PSpice, tiara_format_pspice::PSpice, &model)?;
+    round_trip(SpiceTarget::LtSpice, tiara_format_ltspice::LtSpice, &model)?;
+    round_trip(
+        SpiceTarget::Simetrix,
+        tiara_format_simetrix::Simetrix,
+        &model,
+    )?;
+    model.analysis.transient=Some(".TRAN 1e-9 1e-8 0 1e-9\n.OPTIONS OUTPUT INITIAL_INTERVAL=1e-9 0 1e-9\n.PRINT TRAN FORMAT=CSV PRECISION=17 V(1)".into());
+    round_trip(SpiceTarget::Xyce, tiara_format_xyce::Xyce, &model)?;
+    model.analysis = AnalysisDirectives {
+        transient: Some(
+            ".TRAN 1e-8 0\n.OPTIONS PSP_START=0 PSP_END=1e-8 PSP_NPT=11\n.PRINT ALL".into(),
+        ),
+        ..Default::default()
+    };
+    model.title = "Ω".repeat(115);
+    round_trip(SpiceTarget::Simplis, tiara_format_simplis::Simplis, &model)?;
+    Ok(())
+}
+
+#[test]
+fn invalid_simulator_fields_never_reach_the_writer() {
+    use tiara_format_ports::Export;
+    let adapter = DeckAdapter {
+        dialect: tiara_format_simplis::Simplis,
+        analyses: AnalysisSelection::default(),
+    };
+    for bad in ["missing\"quote.lib", "two\nlines", ""] {
+        let mut model = generated();
+        model.libraries = vec![bad.into()];
+        let mut output = Vec::new();
+        assert!(adapter.export(&model, &mut output).is_err());
+        assert!(output.is_empty());
+    }
+    for bad in [".END".to_owned(), "x".repeat(81), "C1 1 0 \0".to_owned()] {
+        let mut model = generated();
+        model.statements = vec![bad];
+        let mut output = Vec::new();
+        assert!(adapter.export(&model, &mut output).is_err());
+        assert!(output.is_empty());
+    }
+}
+
+#[test]
+fn macro_endings_and_library_trailers_round_trip_with_no_duplicate_ends() -> std::io::Result<()> {
+    use tiara_format_ports::{Export, Import};
+    let adapter = DeckAdapter {
+        dialect: tiara_format_pspice::PSpice,
+        analyses: AnalysisSelection::default(),
+    };
+    for scope in [ExportScope::MacroHasEnd, ExportScope::MacroNeedsEnd] {
+        let mut model = GeneratedNetlist {
+            title: "Amplifier".into(),
+            statements: vec![".SUBCKT X a b".into(), "R1 a b 1k".into()],
+            scope,
+            libraries: vec!["common.lib".into()],
+            analysis: AnalysisDirectives::default(),
+        };
+        if scope == ExportScope::MacroHasEnd {
+            model.statements.push(".ENDS".into());
+        }
+        let mut bytes = Vec::new();
+        adapter.export(&model, &mut bytes)?;
+        assert_eq!(String::from_utf8_lossy(&bytes).matches(".ENDS").count(), 1);
+        assert_eq!(adapter.import(&bytes)?, model);
+    }
+    Ok(())
+}

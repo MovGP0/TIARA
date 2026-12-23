@@ -108,13 +108,7 @@ pub fn encode_clipboard(selection: &SchematicClipboard) -> Result<Vec<u8>, Error
         version: 0,
         data: Vec::new(),
     });
-    let mut prefix = MAGIC.to_vec();
-    prefix.extend([0; 4]);
-    encode_container(&NativeContainer {
-        prefix,
-        flags: 0,
-        records,
-    })
+    encode_container(&NativeContainer::new(None, records))
 }
 
 fn validate_record(record: &NativeRecord) -> Result<(), Error> {

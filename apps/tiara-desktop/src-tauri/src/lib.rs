@@ -69,7 +69,7 @@ pub use editor::{
 };
 pub use editor::{
     ArchiveAxis, ArchiveLayout, ArchivedResult, ComputedArchivePlot, EncodedComputedArchiveSave,
-    PreparedComputedArchiveSave, PreparedResultArchive, PreparedResultArchiveSave,
+    PreparedComputedArchiveSave, PreparedResultArchive, PreparedResultArchiveSave, Tdr,
 };
 pub use editor::{BackAnnotationReply, PreparedBackAnnotation};
 pub use editor::{

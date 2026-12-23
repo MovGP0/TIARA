@@ -1,6 +1,7 @@
 //! Analysis parameter records and native analysis preflight.
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use tiara_format_analysis_parameters as prm;
 
 use super::{
     EMBEDDED_CIRCUIT_TAG, Error, FIRST_ANALYSIS_TAG, FIRST_COMPONENT_TAG, NativeRecord,
@@ -10,12 +11,12 @@ use super::{
 const TEXT_TAG: u16 = 0x0106;
 const SPICE_COMMAND_NOTE: u8 = 4;
 pub(super) const ANALYSIS_MODE_TAG: u16 = 0xf280;
-pub(super) const ANALYSIS_PARAMETERS_TAG: u16 = 0xf28c;
+pub(super) const ANALYSIS_PARAMETERS_TAG: u16 = prm::TAG;
 pub(super) const DESIGN_PARAMETERS_TAG: u16 = 0xf401;
 const VARIATIONS: &str =
     "Saved native circuit variations are not supported for a DC operating point.";
 
-pub const NATIVE_CONFIGURATION_SIZE: usize = 400;
+pub const NATIVE_CONFIGURATION_SIZE: usize = prm::CONFIGURATION_SIZE;
 const MAX_TIMESTEP_OFFSET: usize = 22 * 8;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -151,34 +152,11 @@ fn validate_text(record: &NativeRecord) -> Result<(), String> {
 }
 
 fn configuration_payload(record: &NativeRecord) -> Result<(&[u8], &[u8]), String> {
-    // FUN_014ab7b0 loads older prefixes over the initialized configuration.
-    // The three oldest revisions distribute their fields across disjoint spans.
-    let width = match record.version {
-        0x10 => 0xa8,
-        0x11 => 0xb0,
-        0x12 => 0xc8,
-        0x13 => 0xd0,
-        0x14 => 0xd8,
-        0x15..=0x17 => 0xe8,
-        0x18 => 0xf0,
-        0x19 => 0xf8,
-        0x20 => 0x108,
-        0x21 | 0x22 => 0x118,
-        0x23 | 0x24 => 400,
-        _ => return Err(unsupported_revision(record, "analysis parameters")),
-    };
-    let invalid = || malformed(record, "analysis parameters");
-    let (data, comment) = record.data.split_at_checked(width).ok_or_else(invalid)?;
-    let tail = match record.version {
-        0x22 | 0x23 => after_counted_text(comment, 1).ok_or_else(invalid)?,
-        0x24 => after_counted_text(comment, 2).ok_or_else(invalid)?,
-        _ => comment,
-    };
-    if !tail.is_empty() {
-        return Err(invalid());
+    if prm::configuration_size(record.version).is_none() {
+        return Err(unsupported_revision(record, "analysis parameters"));
     }
-
-    Ok((data, comment.get(4..).unwrap_or_default()))
+    prm::split_payload(record.version, &record.data)
+        .map_err(|_| malformed(record, "analysis parameters"))
 }
 
 pub(super) fn configuration(
@@ -256,16 +234,16 @@ pub(super) fn encode_configuration(
     defaults: &NativeAnalysisParameterRecord,
 ) -> Result<NativeRecord, String> {
     // FUN_014a3f70 writes 50 binary64 slots followed by a counted UTF-16 comment.
-    let mut data = parameters.configuration.to_vec();
-    let units: Vec<_> = parameters.comment.encode_utf16().collect();
-    let count = i32::try_from(units.len())
-        .map_err(|_| "The Analysis Parameters description is too long.")?;
-    data.extend(count.to_le_bytes());
-    data.extend(units.into_iter().flat_map(u16::to_le_bytes));
+    let payload = prm::Parameters {
+        revision: 0x24,
+        configuration: parameters.configuration.to_vec(),
+        comment: parameters.comment.clone(),
+    };
     let record = NativeRecord {
         tag: ANALYSIS_PARAMETERS_TAG,
-        version: 0x24,
-        data,
+        version: payload.revision,
+        data: prm::encode_payload(&payload, &prm::AsciiText)
+            .map_err(|_| "The Analysis Parameters description is too long.")?,
     };
     if configuration(Some(&record), defaults)?.configuration != parameters.configuration {
         return Err("The native record would reset one or more Analysis Parameters on reopen. Check Table smoothing, TR minimum PWL time step, and Harmonic balance initial guess mode.".into());

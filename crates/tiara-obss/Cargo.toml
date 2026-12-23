@@ -1,0 +1,11 @@
+[package]
+name = "tiara-obss"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "OBSS container framing and short strings for native TIARA formats"
+
+[lints]
+workspace = true

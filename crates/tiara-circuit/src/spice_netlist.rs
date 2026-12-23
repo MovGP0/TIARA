@@ -62,7 +62,11 @@ pub const GROUND: &str = "0";
 pub const GROUND_PART: &str = "GND";
 
 /// The line that ends a netlist.
-pub const END: &str = ".END";
+pub use tiara_format_spice::END;
+
+#[path = "spice_netlist_file.rs"]
+mod file;
+pub use file::Spice;
 
 /// Built-in source clause for a native unit step with exact left and right limits.
 pub const NATIVE_UNIT_STEP_CLAUSE: &str = "TIARA_STEP";
@@ -194,76 +198,8 @@ impl Analysis {
     /// The directive line, as a simulator reads it.
     #[must_use]
     pub fn directive(&self) -> String {
-        match self {
-            Self::DcNested { main, nested } => format!(
-                "{} {} {} {} {}",
-                main.analysis().directive(),
-                nested.source,
-                nested.from,
-                nested.to,
-                nested.step
-            ),
-            Self::OperatingPoint => ".OP".to_owned(),
-            Self::Transient { step, stop, start } => {
-                // The start time is left off when it is zero, which is what
-                // every netlist written by hand does.
-                if is_zero(start) {
-                    format!(".TRAN {step} {stop}")
-                } else {
-                    format!(".TRAN {step} {stop} {start}")
-                }
-            }
-            Self::TransientConfigured {
-                step,
-                stop,
-                start,
-                max_step,
-                initial_state,
-                ..
-            } => {
-                if let Some(max_step) = max_step {
-                    let startup = if *initial_state == TransientInitialState::OperatingPoint {
-                        ""
-                    } else {
-                        " UIC"
-                    };
-                    return format!(".TRAN {step} {stop} {start} {max_step}{startup}");
-                }
-                let directive = Self::Transient {
-                    step: step.clone(),
-                    stop: stop.clone(),
-                    start: start.clone(),
-                }
-                .directive();
-                if *initial_state == TransientInitialState::OperatingPoint {
-                    return directive;
-                }
-                // UIC follows the optional start argument in SPICE.
-                if is_zero(start) {
-                    format!("{directive} 0 UIC")
-                } else {
-                    format!("{directive} UIC")
-                }
-            }
-            Self::Ac {
-                sweep,
-                points,
-                from,
-                to,
-            } => format!(".AC {} {points} {from} {to}", sweep.word()),
-            Self::DcSweep {
-                source,
-                from,
-                to,
-                step,
-            } => format!(".DC {source} {from} {to} {step}"),
-        }
+        tiara_format_spice::Analysis::from(self).to_string()
     }
-}
-
-/// Whether a written value is zero, however it was written.
-fn is_zero(value: &str) -> bool {
-    value.trim().parse::<f64>().is_ok_and(|it| it == 0.0)
 }
 
 /// A circuit as a simulator is given it.
@@ -290,20 +226,7 @@ impl Netlist {
     /// The whole netlist as text, ready to be written or handed on.
     #[must_use]
     pub fn to_text(&self) -> String {
-        let mut text = String::new();
-        text.push_str(&self.title);
-        text.push('\n');
-        for line in &self.lines {
-            text.push_str(line);
-            text.push('\n');
-        }
-        if let Some(asking) = &self.asking {
-            text.push_str(&asking.directive());
-            text.push('\n');
-        }
-        text.push_str(END);
-        text.push('\n');
-        text
+        file::deck(self).render()
     }
 
     /// Whether anything was written at all.

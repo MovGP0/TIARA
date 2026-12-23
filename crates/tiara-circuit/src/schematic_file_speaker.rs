@@ -6,14 +6,7 @@ use crate::global_parameters::Bindings;
 pub const TAG: u16 = 0x0201 + crate::stock_components::SPEAKER;
 const LAYOUT: &str = "its native speaker property layout is incomplete or unsupported";
 
-/// The audio output assigned to a speaker by its saved I/O state.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum SpeakerChannel {
-    Mono,
-    Left,
-    Right,
-}
+pub use tiara_signals::SpeakerChannel;
 
 #[derive(Debug, Clone)]
 pub struct Model {

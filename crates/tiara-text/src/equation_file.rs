@@ -1,8 +1,10 @@
 //! Equation-file input from `OpenMnuClick`, with main's UTF-8 default encoding.
 
 use std::fs::File;
-use std::io::Read;
+use std::io::{self, Read, Write};
 use std::path::Path;
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+use tiara_format_teq::{Encoding, EquationFile};
 
 use crate::equation_text::{self, MAX_SOURCE_BYTES, TextFormat};
 
@@ -55,37 +57,56 @@ pub fn read(path: &Path) -> Result<String, String> {
 /// # Errors
 /// Refuses lossy decoding, unsupported controls and oversized input or source.
 pub fn decode(bytes: &[u8]) -> Result<String, String> {
-    if bytes.len() > MAX_FILE_BYTES {
-        return Err("The equation file exceeds the encoded input limit.".into());
-    }
-    let text = if let Some(bytes) = bytes.strip_prefix(&[0xff, 0xfe]) {
-        decode_utf16(bytes, u16::from_le_bytes)?
-    } else if let Some(bytes) = bytes.strip_prefix(&[0xfe, 0xff]) {
-        decode_utf16(bytes, u16::from_be_bytes)?
-    } else {
-        let bytes = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes);
-        String::from_utf8(bytes.to_vec())
-            .map_err(|error| format!("The equation file is not valid UTF-8: {error}"))?
-    };
-    let source = text.replace("\r\n", "\n").replace('\r', "\n");
-    // Opening in Edit must retain even malformed markup for correction.
-    equation_text::interpret(&source, TextFormat::Plain).map_err(|error| error.to_string())?;
-    Ok(source)
+    Teq.import(bytes).map_err(|e| e.to_string())
 }
 
-fn decode_utf16(bytes: &[u8], convert: fn([u8; 2]) -> u16) -> Result<String, String> {
-    if !bytes.len().is_multiple_of(2) {
-        return Err("The equation file has an incomplete UTF-16 code unit.".into());
+/// Convert native equation sources to and from the editor's live memo.
+#[derive(Debug, Clone, Copy)]
+pub struct Teq;
+
+impl ImportMapper<EquationFile, String> for Teq {
+    type Error = io::Error;
+    fn to_model(&self, file: &EquationFile) -> io::Result<String> {
+        let source = file.text.replace("\r\n", "\n").replace('\r', "\n");
+        // Preserve malformed markup so the user can correct it in Edit.
+        equation_text::interpret(&source, TextFormat::Plain).map_err(io::Error::other)?;
+        Ok(source)
     }
-    char::decode_utf16(
-        bytes
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|unit| convert([unit[0], unit[1]])),
-    )
-    .collect::<Result<String, _>>()
-    .map_err(|error| format!("The equation file is not valid UTF-16: {error}"))
+}
+
+impl ExportMapper<str, EquationFile> for Teq {
+    type Error = io::Error;
+    fn to_record(&self, source: &str) -> io::Result<EquationFile> {
+        encode(source).map_err(io::Error::other)?;
+        let encoding = if source.starts_with('\u{feff}') {
+            Encoding::Utf8Bom
+        } else {
+            Encoding::Utf8
+        };
+        Ok(EquationFile {
+            encoding,
+            text: source.to_owned(),
+        })
+    }
+}
+
+impl Import<String> for Teq {
+    type Error = io::Error;
+    fn import(&self, bytes: &[u8]) -> io::Result<String> {
+        if bytes.len() > MAX_FILE_BYTES {
+            return Err(io::Error::other(
+                "The equation file exceeds the encoded input limit.",
+            ));
+        }
+        self.to_model(&tiara_format_teq::decode(bytes)?)
+    }
+}
+
+impl Export<str> for Teq {
+    type Error = io::Error;
+    fn export(&self, source: &str, output: &mut dyn Write) -> io::Result<()> {
+        output.write_all(&tiara_format_teq::encode(&self.to_record(source)?)?)
+    }
 }
 
 #[cfg(test)]

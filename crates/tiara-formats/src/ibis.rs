@@ -13,6 +13,9 @@
 
 use std::fmt;
 
+mod adapter;
+pub use adapter::{Ibis, IbisExport};
+
 /// A quantity measured at the three process corners.
 ///
 /// The reader always takes all three, in this order, with no spelling for a

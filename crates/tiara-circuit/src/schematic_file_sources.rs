@@ -16,7 +16,7 @@ mod pwl;
 mod signal;
 #[path = "schematic_file_generator_wav.rs"]
 mod wav;
-pub use pwl::{SavedPwl, decode_pwl_text, encode_pwl_text};
+pub use pwl::{Pwl, SavedPwl, decode_pwl_text, encode_pwl_text};
 use signal::Signal;
 pub use signal::{GeneratorSignal, GeneratorSignalKind};
 pub use wav::SavedWav;

@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Intel HEX firmware import adapter for TIARA"
+description = "Intel HEX firmware import and export adapter for TIARA"
 publish = false
 
 [lints]

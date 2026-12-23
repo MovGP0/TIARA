@@ -23,6 +23,8 @@ members = [
   "crates/tiara-instrument-signal-analyzer",
   "crates/tiara-instrument-xy-recorder",
   "crates/tiara-formats",
+  "crates/tiara-signals",
+  "crates/tiara-obss",
   "crates/tiara-format-ports",
   "crates/tiara-parts",
   "crates/tiara-kicad-sexpr",
@@ -52,6 +54,19 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+tiara-obss = { path = "crates/tiara-obss" }
+tiara-format-teq = { path = "crates/formats/teq" }
+tiara-format-asc = { path = "crates/formats/asc" }
+tiara-format-ini = { path = "crates/formats/ini" }
+tiara-format-analysis-parameters = { path = "crates/formats/analysis-parameters" }
+tiara-format-tdr = { path = "crates/formats/tdr" }
+tiara-format-tsc = { path = "crates/formats/tsc" }
+tiara-format-text = { path = "crates/formats/text" }
+tiara-signals = { path = "crates/tiara-signals" }
+tiara-format-psg = { path = "crates/formats/psg" }
+tiara-format-dsg = { path = "crates/formats/dsg" }
+tiara-format-dgb = { path = "crates/formats/dgb" }
+tiara-format-pwl = { path = "crates/formats/pwl" }
 gerber_parser = "=0.5.0"
 tiara-artwork = { path = "crates/tiara-artwork" }
 tiara-format-gerber = { path = "crates/formats/gerber" }
@@ -63,6 +78,14 @@ tiara-format-emf = { path = "crates/formats/emf" }
 tiara-format-gif = { path = "crates/formats/gif" }
 tiara-format-jpeg = { path = "crates/formats/jpeg" }
 tiara-format-png = { path = "crates/formats/png" }
+tiara-format-ibis = { path = "crates/formats/ibis" }
+tiara-format-spice = { path = "crates/formats/spice" }
+tiara-format-tina-spice = { path = "crates/formats/tina-spice" }
+tiara-format-pspice = { path = "crates/formats/pspice" }
+tiara-format-ltspice = { path = "crates/formats/ltspice" }
+tiara-format-simetrix = { path = "crates/formats/simetrix" }
+tiara-format-simplis = { path = "crates/formats/simplis" }
+tiara-format-xyce = { path = "crates/formats/xyce" }
 tiara-format-spice-library = { path = "crates/formats/spice-library" }
 tiara-format-tsm = { path = "crates/formats/tsm" }
 tiara-format-tbt = { path = "crates/formats/tbt" }

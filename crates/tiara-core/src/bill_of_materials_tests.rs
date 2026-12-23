@@ -146,3 +146,16 @@ fn writer_failure_propagates_without_rolling_back_previous_output() {
     assert!(error.is_err());
     assert_eq!(writer.output, b"#\t\r\n#\tQ");
 }
+
+#[test]
+fn report_port_checks_grid_identity_and_keeps_blank_cells() -> io::Result<()> {
+    let bytes = b"#\t\r\n#\tQuantity\t\r\n#\tQuantity\tLabel\t\r\n1.\t3\t\r\n";
+    let mut grid = ReportText.import(bytes)?;
+    assert_eq!(grid.rows[0], ["1", "3", ""]);
+    let mut saved = Vec::new();
+    ReportText.export(&grid, &mut saved)?;
+    assert_eq!(saved, bytes);
+    grid.rows[0][0] = "2".into();
+    assert!(ReportText.to_record(&grid).is_err());
+    Ok(())
+}

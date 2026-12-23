@@ -1,26 +1,8 @@
-//! `Xyce` list syntax and explicit results for the selected analysis.
+//! Choose explicit `Xyce` outputs from the exported device terminals.
 
-use std::collections::BTreeSet;
-use std::fmt::Write as _;
-
-use crate::dc_sweep::Request;
-use crate::schematic_document::Document;
 use crate::spice_export::AnalysisDirectives;
-
-use super::dc_samples;
-
-pub(super) fn dc(graph: &Document, request: &Request) -> Result<String, String> {
-    let mut directive = ".DC".to_owned();
-    for range in dc_samples::ranges(graph, request)? {
-        let _ = write!(
-            directive,
-            " {} {}",
-            range.source,
-            dc_samples::listed(&range.values)
-        );
-    }
-    Ok(directive)
-}
+use std::collections::BTreeSet;
+use tiara_format_xyce::OutputKind;
 
 pub(super) fn add_prints(
     directives: &mut AnalysisDirectives,
@@ -47,15 +29,13 @@ pub(super) fn add_prints(
         .collect::<Vec<_>>()
         .join(" ");
     for (kind, directive) in [
-        ("DC", &mut directives.dc_transfer),
-        ("AC", &mut directives.ac_transfer),
-        ("TRAN", &mut directives.transient),
+        (OutputKind::Dc, &mut directives.dc_transfer),
+        (OutputKind::Ac, &mut directives.ac_transfer),
+        (OutputKind::Transient, &mut directives.transient),
     ] {
         if let Some(directive) = directive {
-            let _ = write!(
-                directive,
-                "\n.PRINT {kind} FORMAT=CSV PRECISION=17 {outputs}"
-            );
+            directive.push('\n');
+            directive.push_str(&kind.print(&outputs));
         }
     }
     Ok(())

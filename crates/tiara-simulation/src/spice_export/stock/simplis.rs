@@ -4,21 +4,8 @@ use super::{
     Analysis, AnalysisDirectives, GeneratedNetlist, StockExportAnalyses, TransientInitialState,
 };
 
-mod format;
 mod initial_state;
-
-struct Card<'a> {
-    name: &'a str,
-    from: &'a str,
-    to: &'a str,
-    value: f64,
-}
-
-impl Card<'_> {
-    const fn kind(&self) -> u8 {
-        self.name.as_bytes()[0].to_ascii_uppercase()
-    }
-}
+use tiara_format_simplis::{Card, Transient};
 
 pub(super) fn generate(
     lines: &[String],
@@ -54,21 +41,7 @@ pub(super) fn generate(
     let statements = cards
         .iter()
         .zip(initial)
-        .map(|(card, initial)| {
-            let value = format::number(card.value)?;
-            let text = match card.kind() {
-                b'V' => format!("{} {} {} DC {value}", card.name, card.from, card.to),
-                b'C' | b'L' => format!(
-                    "{} {} {} {value} IC={}",
-                    card.name,
-                    card.from,
-                    card.to,
-                    format::number(initial.ok_or("SIMPLIS device has no initial conditions.")?)?
-                ),
-                _ => format!("{} {} {} {value}", card.name, card.from, card.to),
-            };
-            format::statement(&text)
-        })
+        .map(|(card, initial)| card.render(initial))
         .collect::<Result<Vec<_>, _>>()?;
     Ok(GeneratedNetlist {
         title: title.into(),
@@ -116,29 +89,13 @@ fn transient(analysis: &Analysis) -> Result<(String, TransientInitialState), Str
     let interval = super::scalar("SIMPLIS output interval", interval)?;
     let finish = super::scalar("SIMPLIS stop time", finish)?;
     let save_from = super::scalar("SIMPLIS save time", save_from)?;
-    if interval <= 0.0 || save_from < 0.0 || finish <= save_from {
-        return Err("SIMPLIS requires a positive interval and stop time greater than non-negative save time.".into());
-    }
-    let intervals = (finish - save_from) / interval;
-    let count = intervals.round();
-    if !intervals.is_finite() || !(1.0..=100_000_000.0).contains(&count) {
-        return Err("SIMPLIS requires 2 to 100000001 output points.".into());
-    }
-    if (intervals - count).abs() > 64.0 * f64::EPSILON * count.abs().max(1.0) {
-        return Err("SIMPLIS output interval must divide the saved time window exactly.".into());
-    }
-    let save_from = format::number(save_from)?;
-    let finish = format::number(finish)?;
-    let statements = [
-        format!(".TRAN {finish} {save_from}"),
-        format!(
-            ".OPTIONS PSP_START={save_from} PSP_END={finish} PSP_NPT={:.0}",
-            count + 1.0
-        ),
-        ".PRINT ALL".into(),
-    ]
-    .iter()
-    .map(|line| format::statement(line))
-    .collect::<Result<Vec<_>, _>>()?;
-    Ok((statements.join("\n"), state))
+    Ok((
+        Transient {
+            interval,
+            finish,
+            save_from,
+        }
+        .render()?,
+        state,
+    ))
 }

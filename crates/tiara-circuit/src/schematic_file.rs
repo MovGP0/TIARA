@@ -7,13 +7,16 @@
 
 use std::collections::BTreeSet;
 use std::fmt;
-use std::io::{Read, Write};
-use std::ops::Range;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use flate2::Compression;
-use flate2::read::ZlibDecoder;
-use flate2::write::ZlibEncoder;
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+pub(crate) use tiara_format_tsc::Record as NativeRecord;
+use tiara_format_tsc::{
+    Container as NativeContainer, Descriptor, EMBEDDED_CIRCUIT_TAG, embedded_range,
+    parse_record_prefix,
+};
+use tiara_obss::END_TAG as END_RECORD_TAG;
 
 use crate::schematic_document::{Document, Id, Note, Part, Point, Rotation, Sheet, Wire, WireKind};
 
@@ -71,7 +74,7 @@ pub use clipboard::{CLIPBOARD_FORMAT_NAME, decode_clipboard, encode_clipboard};
 pub use passives::StorageStartup;
 pub use pictures::{EmbeddedPicture, PictureAppearance, PictureContent, PictureProperties};
 pub(crate) use sources::GeneratorWaveform;
-pub use sources::{GeneratorSignal, GeneratorSignalKind, decode_pwl_text, encode_pwl_text};
+pub use sources::{GeneratorSignal, GeneratorSignalKind, Pwl, decode_pwl_text, encode_pwl_text};
 pub use transient::{
     SavedTransientInitialState, TransientIntegration, TransientIntegrationMethod, TransientSetup,
     TransientSetupEdit, prepare_transient_setup, transient_setup,
@@ -92,11 +95,7 @@ pub const EXTENSION: &str = "tsc";
 /// What the file picker calls the kind, as the original's own dialog does.
 pub const FILTER_NAME: &str = "TINA Circuit";
 
-const MAGIC: &[u8; 7] = b"OBSS\x1a\x01\0";
-const VERSION_RECORD_TAG: u16 = 2;
-const CIRCUIT_DESCRIPTION: &str = "Circuit Description";
-const CIRCUIT_VERSION: &str = "V1.10";
-const END_RECORD_TAG: u16 = 0x00ff;
+const MAGIC: &[u8; 7] = &tiara_obss::MAGIC;
 const WIRE_RECORD_TAG: u16 = 0x0100;
 const FIRST_COMPONENT_TAG: u16 = 0x0203;
 const GROUND_RECORD_TAG: u16 = 0x0203;
@@ -105,15 +104,7 @@ const FIRST_ANALYSIS_TAG: u16 = 0xf000;
 pub const NATIVE_UNITS_PER_GRID_SQUARE: i32 = 8;
 const CURRENT_WIRE_VERSION: u16 = 0x17;
 const MACRO_RECORD_TAG: u16 = 0x023a;
-const EMBEDDED_CIRCUIT_TAG: u16 = 0x0200;
 const MAX_MACRO_DEPTH: usize = 32;
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct NativeRecord {
-    pub(crate) tag: u16,
-    version: u16,
-    data: Vec<u8>,
-}
 
 type EncodedOriginalRecords = (
     Vec<NativeRecord>,
@@ -121,12 +112,6 @@ type EncodedOriginalRecords = (
     Option<NativeRecord>,
     Vec<u32>,
 );
-
-struct NativeContainer {
-    prefix: Vec<u8>,
-    flags: u32,
-    records: Vec<NativeRecord>,
-}
 
 struct NativeComponent {
     body_offset: Option<usize>,
@@ -249,6 +234,58 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
+impl From<tiara_format_tsc::Error> for Error {
+    fn from(error: tiara_format_tsc::Error) -> Self {
+        use tiara_format_tsc::Error as Codec;
+        match error {
+            Codec::NotACircuit => Self::NotACircuit,
+            Codec::UnsupportedCircuitVersion(v) => Self::UnsupportedCircuitVersion(v),
+            Codec::Io(message) => Self::Io(message),
+            Codec::Corrupt(message) => Self::Corrupt(message),
+            Codec::RecordTooLarge => Self::NativeWriteUnsupported,
+        }
+    }
+}
+
+/// Convert the native OBSS circuit records to or from a schematic document.
+#[derive(Debug, Clone, Copy)]
+pub struct Tsc;
+
+impl ImportMapper<NativeContainer, Document> for Tsc {
+    type Error = Error;
+    fn to_model(&self, container: &NativeContainer) -> Result<Document, Error> {
+        let source = encode_container(container)?;
+        project_container(container, &source, None)
+    }
+}
+
+impl Import<Document> for Tsc {
+    type Error = Error;
+    fn import(&self, source: &[u8]) -> Result<Document, Error> {
+        decode_with_symbols(source, None)
+    }
+}
+
+impl ExportMapper<Document, NativeContainer> for Tsc {
+    type Error = Error;
+    fn to_record(&self, document: &Document) -> Result<NativeContainer, Error> {
+        validate_export(document)?;
+        let (container, ids) = map_with_ids(document)?;
+        let reopened = self.to_model(&container)?;
+        checked::validate(document, &reopened, &ids)?;
+        Ok(container)
+    }
+}
+
+impl Export<Document> for Tsc {
+    type Error = Error;
+    fn export(&self, document: &Document, output: &mut dyn Write) -> Result<(), Error> {
+        let (source, _) = checked::encode(document)?;
+        output.write_all(&source)?;
+        Ok(())
+    }
+}
+
 impl From<std::io::Error> for Error {
     fn from(error: std::io::Error) -> Self {
         Self::Io(error.to_string())
@@ -277,7 +314,7 @@ pub fn new_document() -> Result<Document, Error> {
 }
 
 fn decode(source: &[u8]) -> Result<Document, Error> {
-    decode_with_symbols(source, None)
+    Tsc.import(source)
 }
 
 /// Reads native classes and initializes verified stock library pins.
@@ -462,126 +499,21 @@ fn decode_with_symbols(
     source: &[u8],
     symbols: Option<&mut crate::symbol_library::SymbolLibrary>,
 ) -> Result<Document, Error> {
-    let container = decode_container(source)?;
+    project_container(&decode_container(source)?, source, symbols)
+}
+
+fn project_container(
+    container: &NativeContainer,
+    source: &[u8],
+    symbols: Option<&mut crate::symbol_library::SymbolLibrary>,
+) -> Result<Document, Error> {
     let mut document = decode_records_at_depth(&container.records, 0, symbols)?;
     document.retain_native_source(source);
     Ok(document)
 }
 
 fn decode_container(source: &[u8]) -> Result<NativeContainer, Error> {
-    let (version_record, version_end) = read_version_record(source)?;
-    let flags = read_storage_flags(version_record)?;
-    let payload = decode_payload(flags, &source[version_end..])?;
-
-    Ok(NativeContainer {
-        prefix: source[..version_end].to_vec(),
-        flags,
-        records: parse_records(&payload)?,
-    })
-}
-
-fn read_version_record(source: &[u8]) -> Result<(&[u8], usize), Error> {
-    let Some(header) = source.get(..MAGIC.len()) else {
-        return Err(Error::NotACircuit);
-    };
-    if header != MAGIC {
-        return Err(Error::NotACircuit);
-    }
-
-    let version_tag = read_u16(source, 11).ok_or(Error::NotACircuit)?;
-    if version_tag != VERSION_RECORD_TAG {
-        return Err(Error::NotACircuit);
-    }
-    let version_size = read_u32(source, 15).ok_or(Error::NotACircuit)? as usize;
-    let version_start = 19_usize;
-    let version_end = version_start
-        .checked_add(version_size)
-        .filter(|end| *end <= source.len())
-        .ok_or_else(|| Error::Corrupt("the TSC description runs past the file".to_owned()))?;
-    let version_record = &source[version_start..version_end];
-    if version_record.len() < 4 {
-        return Err(Error::Corrupt(
-            "the TSC description has no storage flags".to_owned(),
-        ));
-    }
-    Ok((version_record, version_end))
-}
-
-fn read_storage_flags(version_record: &[u8]) -> Result<u32, Error> {
-    let mut string_at = 0;
-    let description = read_obss_string(version_record, &mut string_at)?;
-    let version = read_obss_string(version_record, &mut string_at)?;
-    if description != CIRCUIT_DESCRIPTION {
-        return Err(Error::NotACircuit);
-    }
-    if version != CIRCUIT_VERSION {
-        return Err(Error::UnsupportedCircuitVersion(version));
-    }
-
-    read_u32(version_record, version_record.len() - 4)
-        .ok_or_else(|| Error::Corrupt("the TSC storage flags are invalid".to_owned()))
-}
-
-fn decode_payload(flags: u32, stored_payload: &[u8]) -> Result<Vec<u8>, Error> {
-    let payload = if flags & 1 == 0 {
-        stored_payload.to_vec()
-    } else {
-        let mut decoded = Vec::new();
-        ZlibDecoder::new(stored_payload)
-            .read_to_end(&mut decoded)
-            .map_err(|error| {
-                Error::Corrupt(format!("the compressed TSC payload is invalid: {error}"))
-            })?;
-        decoded
-    };
-    Ok(payload)
-}
-
-fn parse_records(payload: &[u8]) -> Result<Vec<NativeRecord>, Error> {
-    let (records, consumed) = parse_record_prefix(payload)?;
-    if consumed != payload.len() {
-        return Err(Error::Corrupt(
-            "the TSC payload contains bytes after its end record".to_owned(),
-        ));
-    }
-    Ok(records)
-}
-
-fn parse_record_prefix(payload: &[u8]) -> Result<(Vec<NativeRecord>, usize), Error> {
-    let mut records = Vec::new();
-    let mut at = 0;
-    while at < payload.len() {
-        if payload.len() - at < 8 {
-            return Err(Error::Corrupt(format!(
-                "the TSC record header at byte {at} is incomplete"
-            )));
-        }
-        let tag = read_u16(payload, at)
-            .ok_or_else(|| Error::Corrupt(format!("the TSC record at byte {at} has no tag")))?;
-        let version = read_u16(payload, at + 2)
-            .ok_or_else(|| Error::Corrupt(format!("the TSC record at byte {at} has no version")))?;
-        let size = read_u32(payload, at + 4)
-            .ok_or_else(|| Error::Corrupt(format!("the TSC record at byte {at} has no size")))?
-            as usize;
-        let data_at = at + 8;
-        let end = data_at
-            .checked_add(size)
-            .filter(|end| *end <= payload.len())
-            .ok_or_else(|| {
-                Error::Corrupt(format!("TSC record 0x{tag:04X} runs past the payload"))
-            })?;
-        records.push(NativeRecord {
-            tag,
-            version,
-            data: payload[data_at..end].to_vec(),
-        });
-        at = end;
-
-        if tag == END_RECORD_TAG {
-            break;
-        }
-    }
-    Ok((records, at))
+    Ok(tiara_format_tsc::decode(source)?)
 }
 
 fn decode_records_at_depth(
@@ -817,65 +749,8 @@ fn new_stock_properties(
     Ok((model.map_err(|_| Error::NativeWriteUnsupported)?, fields))
 }
 
-/// Native 0x023a fixtures store a u32 byte count immediately before the
-/// embedded OBSS stream. Its first record is 0x0200, named `$Circuit$`.
-/// Unknown symbol data before and after this bounded stream stays opaque.
-fn embedded_range(data: &[u8]) -> Result<Option<Range<usize>>, Error> {
-    let mut found: Option<Range<usize>> = None;
-    for (start, header) in data.windows(MAGIC.len()).enumerate() {
-        if header != MAGIC
-            || start < 4
-            || found.as_ref().is_some_and(|range| range.contains(&start))
-        {
-            continue;
-        }
-        if read_u16(data, start + 11) != Some(EMBEDDED_CIRCUIT_TAG) {
-            continue;
-        }
-        let size = read_u32(data, start - 4)
-            .ok_or_else(|| Error::Corrupt("a macro has no body length".to_owned()))?
-            as usize;
-        let end = start
-            .checked_add(size)
-            .filter(|end| *end <= data.len())
-            .ok_or_else(|| {
-                Error::Corrupt("a macro body runs past its component record".to_owned())
-            })?;
-        if found.is_some() {
-            return Err(Error::Corrupt(
-                "a macro contains ambiguous circuit bodies".to_owned(),
-            ));
-        }
-        decode_embedded_container(&data[start..end])?;
-        found = Some(start..end);
-    }
-    Ok(found)
-}
-
 fn decode_embedded_container(source: &[u8]) -> Result<NativeContainer, Error> {
-    if source.get(..MAGIC.len()) != Some(MAGIC) {
-        return Err(Error::NotACircuit);
-    }
-    let records = parse_records(source.get(11..).ok_or(Error::NotACircuit)?)?;
-    let first = records
-        .first()
-        .filter(|record| record.tag == EMBEDDED_CIRCUIT_TAG)
-        .ok_or(Error::NotACircuit)?;
-    let mut at = 0;
-    if read_obss_string(&first.data, &mut at)? != "$Circuit$"
-        || records
-            .last()
-            .is_none_or(|record| record.tag != END_RECORD_TAG)
-    {
-        return Err(Error::Corrupt(
-            "the embedded macro circuit descriptor is invalid".to_owned(),
-        ));
-    }
-    Ok(NativeContainer {
-        prefix: source[..11].to_vec(),
-        flags: 0,
-        records,
-    })
+    Ok(tiara_format_tsc::decode_embedded(source)?)
 }
 
 fn decode_component(tag: u16, version: u16, data: &[u8]) -> Option<NativeComponent> {
@@ -1123,19 +998,7 @@ fn native_point_on_grid(data: &[u8], at: usize) -> bool {
 }
 
 fn read_obss_string(data: &[u8], at: &mut usize) -> Result<String, Error> {
-    let length = usize::from(*data.get(*at).ok_or_else(|| {
-        Error::Corrupt("the TSC description contains an incomplete string".to_owned())
-    })?);
-    *at += 1;
-    let end = at
-        .checked_add(length)
-        .filter(|end| *end <= data.len())
-        .ok_or_else(|| {
-            Error::Corrupt("the TSC description contains an invalid string length".to_owned())
-        })?;
-    let value = latin1(&data[*at..end]).trim_end_matches('\0').to_owned();
-    *at = end;
-    Ok(value)
+    Ok(tiara_format_tsc::read_obss_string(data, at)?)
 }
 
 fn latin1(data: &[u8]) -> String {
@@ -1162,6 +1025,17 @@ fn encode(document: &Document) -> Result<Vec<u8>, Error> {
 }
 
 fn encode_with_ids(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> {
+    validate_export(document)?;
+    if !document.is_modified()
+        && let Some(source) = document.native_source()
+    {
+        return Ok((source.to_vec(), document.native_ids().to_vec()));
+    }
+    let (container, ids) = map_with_ids(document)?;
+    Ok((encode_container(&container)?, ids))
+}
+
+fn validate_export(document: &Document) -> Result<(), Error> {
     if document.has_spice_command_data() {
         return Err(Error::NativeSpiceCommandsUnsupported);
     }
@@ -1174,16 +1048,10 @@ fn encode_with_ids(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> {
     {
         return Err(Error::NativeGlobalParametersUnsupported);
     }
-    if !document.is_modified()
-        && let Some(source) = document.native_source()
-    {
-        return Ok((source.to_vec(), document.native_ids().to_vec()));
-    }
+    Ok(())
+}
 
-    if !document.shapes().is_empty() {
-        return Err(Error::NativeWriteUnsupported);
-    }
-
+fn map_with_ids(document: &Document) -> Result<(NativeContainer, Vec<u32>), Error> {
     let mut container = if let Some(source) = document.native_source() {
         if read_u16(source, 11) == Some(EMBEDDED_CIRCUIT_TAG) {
             decode_embedded_container(source)?
@@ -1193,6 +1061,12 @@ fn encode_with_ids(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> {
     } else {
         empty_container()
     };
+    if !document.is_modified() && document.native_source().is_some() {
+        return Ok((container, document.native_ids().to_vec()));
+    }
+    if !document.shapes().is_empty() {
+        return Err(Error::NativeWriteUnsupported);
+    }
     if document.native_source().is_some() {
         header::update(&mut container.records, &document.global_parameters().rows)?;
     }
@@ -1219,7 +1093,7 @@ fn encode_with_ids(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> {
         });
     }
     container.records = encoded;
-    Ok((encode_container(&container)?, encoded_ids))
+    Ok((container, encoded_ids))
 }
 
 pub(crate) fn source_records(
@@ -2144,24 +2018,7 @@ fn write_native_point(data: &mut [u8], at: usize, point: Point) -> Result<(), Er
 }
 
 fn empty_container() -> NativeContainer {
-    let mut descriptor = Vec::new();
-    for value in [CIRCUIT_DESCRIPTION, CIRCUIT_VERSION, "", "", "TINA", ""] {
-        descriptor.extend(encode_obss_string(value));
-    }
-    let flags = 1_u32;
-    descriptor.extend_from_slice(&flags.to_le_bytes());
-
-    let mut prefix = MAGIC.to_vec();
-    prefix.extend_from_slice(&0_u32.to_le_bytes());
-    prefix.extend_from_slice(&VERSION_RECORD_TAG.to_le_bytes());
-    prefix.extend_from_slice(&0_u16.to_le_bytes());
-    prefix.extend_from_slice(&u32::try_from(descriptor.len()).unwrap_or(0).to_le_bytes());
-    prefix.extend(descriptor);
-    NativeContainer {
-        prefix,
-        flags,
-        records: vec![header::empty_circuit()],
-    }
+    NativeContainer::new(Some(Descriptor::default()), vec![header::empty_circuit()])
 }
 
 fn encode_obss_string(value: &str) -> Vec<u8> {
@@ -2173,25 +2030,7 @@ fn encode_obss_string(value: &str) -> Vec<u8> {
 }
 
 fn encode_container(container: &NativeContainer) -> Result<Vec<u8>, Error> {
-    let mut payload = Vec::new();
-    for record in &container.records {
-        payload.extend_from_slice(&record.tag.to_le_bytes());
-        payload.extend_from_slice(&record.version.to_le_bytes());
-        let size = u32::try_from(record.data.len()).map_err(|_| Error::NativeWriteUnsupported)?;
-        payload.extend_from_slice(&size.to_le_bytes());
-        payload.extend_from_slice(&record.data);
-    }
-
-    let stored = if container.flags & 1 == 0 {
-        payload
-    } else {
-        let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
-        encoder.write_all(&payload)?;
-        encoder.finish()?
-    };
-    let mut source = container.prefix.clone();
-    source.extend(stored);
-    Ok(source)
+    Ok(tiara_format_tsc::encode(container)?)
 }
 
 /// Writes a native TSC file.

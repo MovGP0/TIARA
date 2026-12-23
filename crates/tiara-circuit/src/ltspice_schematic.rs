@@ -31,6 +31,8 @@
 //! that the original's own importer does not put there.
 
 use crate::schematic_document::{Document, Point, Rotation, Sheet, WireKind};
+use tiara_format_asc::{self as asc, Record, Schematic};
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
 
 /// How many of `LTspice`'s units make one of this editor's grid squares.
 pub const UNITS_PER_SQUARE: i32 = 16;
@@ -80,7 +82,7 @@ pub fn read_file(path: &std::path::Path) -> Result<Document, Error> {
     // LTspice writes these as UTF-16 when the sheet holds anything outside
     // Latin-1, and as plain bytes otherwise, so the mark decides.
     let bytes = std::fs::read(path)?;
-    read(&decode(&bytes))
+    Asc.import(&bytes)
 }
 
 /// Reads a schematic from the text of one.
@@ -90,101 +92,199 @@ pub fn read_file(path: &std::path::Path) -> Result<Document, Error> {
 /// [`Error::NotAnLtspiceSchematic`] if the text does not begin with a version
 /// line, which every one of these does.
 pub fn read(text: &str) -> Result<Document, Error> {
-    let mut lines = text.lines().map(str::trim).filter(|line| !line.is_empty());
-    let first = lines.next().unwrap_or_default();
-    if !first.split_whitespace().next().is_some_and(is_version) {
-        return Err(Error::NotAnLtspiceSchematic);
-    }
-
-    let mut sheet = Sheet::default();
-    // A symbol and the attributes that follow it are one part, and the part
-    // is only put down once the next thing starts.
-    let mut pending: Option<PendingPart> = None;
-
-    for line in lines {
-        read_line(line, &mut pending, &mut sheet);
-    }
-
-    if let Some(part) = pending.take() {
-        part.put_down(&mut sheet);
-    }
-
-    // What was read was not drawn by anyone, so there is nothing to save yet
-    // and nothing is picked out.
-    sheet.clear_selection();
-    sheet.mark_saved();
-    Ok(sheet.document().clone())
+    Asc.to_model(&asc::parse(text).map_err(|_| Error::NotAnLtspiceSchematic)?)
 }
 
-fn read_line(line: &str, pending: &mut Option<PendingPart>, sheet: &mut Sheet) {
-    let mut words = line.split_whitespace();
-    let Some(word) = words.next() else {
-        return;
-    };
-    if word == "SYMATTR" {
-        if let Some(part) = pending.as_mut() {
-            part.attribute(words.next().unwrap_or_default(), line);
+pub struct Asc;
+
+impl Import<Document> for Asc {
+    type Error = Error;
+
+    fn import(&self, bytes: &[u8]) -> Result<Document, Error> {
+        self.to_model(&asc::decode(bytes).map_err(|_| Error::NotAnLtspiceSchematic)?)
+    }
+}
+
+impl ImportMapper<Schematic, Document> for Asc {
+    type Error = Error;
+
+    fn to_model(&self, source: &Schematic) -> Result<Document, Error> {
+        source
+            .validate()
+            .map_err(|_| Error::NotAnLtspiceSchematic)?;
+        let mut sheet = Sheet::default();
+        let mut pending: Option<PendingPart> = None;
+        for line in &source.lines {
+            match &line.record {
+                Record::Attribute { key, value } => {
+                    if let Some(part) = pending.as_mut() {
+                        part.attribute(key, value);
+                    }
+                    continue;
+                }
+                Record::Other(text)
+                    if matches!(
+                        text.split_whitespace().next(),
+                        None | Some(
+                            "WINDOW" | "LINE" | "RECTANGLE" | "CIRCLE" | "ARC" | "DATAFLAG"
+                        )
+                    ) =>
+                {
+                    continue;
+                }
+                _ => {}
+            }
+            if let Some(part) = pending.take() {
+                part.put_down(&mut sheet);
+            }
+            match &line.record {
+                Record::Wire { x1, y1, x2, y2 } => {
+                    sheet.draw_wire(square(*x1, *y1), square(*x2, *y2), WireKind::Wire);
+                }
+                Record::Flag { x, y, name } if name == GROUND_FLAG => {
+                    sheet.place_as(
+                        GROUND_PART,
+                        square(*x, *y),
+                        Rotation::default(),
+                        false,
+                        GROUND_PART,
+                    );
+                }
+                Record::Symbol { kind, x, y, turn } => {
+                    let (rotation, mirrored) = orientation(turn);
+                    pending = Some(PendingPart {
+                        kind: kind_of(kind),
+                        at: square(*x, *y),
+                        rotation,
+                        mirrored,
+                        name: None,
+                        value: String::new(),
+                    });
+                }
+                _ => {}
+            }
         }
-        return;
-    }
-    if matches!(
-        word,
-        "WINDOW" | "LINE" | "RECTANGLE" | "CIRCLE" | "ARC" | "DATAFLAG"
-    ) {
-        return;
-    }
-
-    if let Some(part) = pending.take() {
-        part.put_down(sheet);
-    }
-    match word {
-        "WIRE" => read_wire(&mut words, sheet),
-        "FLAG" => read_flag(&mut words, sheet),
-        "SYMBOL" => *pending = read_symbol(&mut words),
-        _ => {}
+        if let Some(part) = pending {
+            part.put_down(&mut sheet);
+        }
+        sheet.clear_selection();
+        sheet.mark_saved();
+        Ok(sheet.document().clone())
     }
 }
 
-fn read_wire(words: &mut std::str::SplitWhitespace<'_>, sheet: &mut Sheet) {
-    let numbers = read_numbers(words, 4);
-    if let [x1, y1, x2, y2] = numbers[..] {
-        sheet.draw_wire(square(x1, y1), square(x2, y2), WireKind::Wire);
+/// Build a new ASC from a draft. The document has no representation for
+/// original drawing commands. Use the source schematic for lossless edits.
+impl ExportMapper<Document, Schematic> for Asc {
+    type Error = std::io::Error;
+
+    fn to_record(&self, document: &Document) -> std::io::Result<Schematic> {
+        let invalid = || {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "The draft cannot be represented without loss as an LTspice schematic.",
+            )
+        };
+        if document.native_source().is_some() {
+            return Err(invalid());
+        }
+        let coordinate = |n: i32| n.checked_mul(UNITS_PER_SQUARE).ok_or_else(invalid);
+        let mut elements = Vec::new();
+        for wire in document.wires() {
+            elements.push((
+                wire.id,
+                vec![Record::Wire {
+                    x1: coordinate(wire.from.x)?,
+                    y1: coordinate(wire.from.y)?,
+                    x2: coordinate(wire.to.x)?,
+                    y2: coordinate(wire.to.y)?,
+                }],
+            ));
+        }
+        for part in document.parts() {
+            let x = coordinate(part.at.x)?;
+            let y = coordinate(part.at.y)?;
+            if part.kind == GROUND_PART {
+                elements.push((
+                    part.id,
+                    vec![Record::Flag {
+                        x,
+                        y,
+                        name: GROUND_FLAG.into(),
+                    }],
+                ));
+                continue;
+            }
+            let kind = match part.kind.as_str() {
+                "R" => "res",
+                "C" => "cap",
+                "L" => "ind",
+                "D" => "diode",
+                "V" => "voltage",
+                "I" => "current",
+                name => name,
+            };
+            let prefix = if part.mirrored { 'M' } else { 'R' };
+            let mut records = vec![
+                Record::Symbol {
+                    kind: kind.into(),
+                    x,
+                    y,
+                    turn: format!("{prefix}{}", part.rotation.degrees()),
+                },
+                Record::Attribute {
+                    key: "InstName".into(),
+                    value: part.label.clone(),
+                },
+            ];
+            if !part.value.is_empty() {
+                records.push(Record::Attribute {
+                    key: "Value".into(),
+                    value: part.value.clone(),
+                });
+            }
+            elements.push((part.id, records));
+        }
+        elements.sort_unstable_by_key(|(id, _)| *id);
+        let mut lines = vec![
+            asc::Line::new(Record::Version {
+                major: 4,
+                minor: None,
+            }),
+            asc::Line::new(Record::Sheet {
+                number: 1,
+                width: 880,
+                height: 680,
+            }),
+        ];
+        for (_, records) in elements {
+            lines.extend(records.into_iter().map(asc::Line::new));
+        }
+        let encoding = if lines.iter().any(|line| match &line.record {
+            Record::Attribute { value, .. } => !value.is_ascii(),
+            Record::Symbol { kind, .. } => !kind.is_ascii(),
+            _ => false,
+        }) {
+            asc::Encoding::Utf16Le
+        } else {
+            asc::Encoding::Utf8
+        };
+        let file = Schematic { encoding, lines };
+        let bytes = asc::encode(&file)?;
+        let reopened = self.import(&bytes).map_err(|_| invalid())?;
+        if !document.same_contents(&reopened) {
+            return Err(invalid());
+        }
+        Ok(file)
     }
 }
 
-fn read_flag(words: &mut std::str::SplitWhitespace<'_>, sheet: &mut Sheet) {
-    let numbers = read_numbers(words, 2);
-    let name = words.next().unwrap_or_default();
-    if let [x, y] = numbers[..]
-        && name == GROUND_FLAG
-    {
-        // Ground is a part here rather than a name on a wire.
-        sheet.place_as(
-            GROUND_PART,
-            square(x, y),
-            Rotation::default(),
-            false,
-            GROUND_PART,
-        );
-    }
-}
+impl Export<Document> for Asc {
+    type Error = std::io::Error;
 
-fn read_symbol(words: &mut std::str::SplitWhitespace<'_>) -> Option<PendingPart> {
-    let kind = words.next().unwrap_or_default().to_owned();
-    let numbers = read_numbers(words, 2);
-    let turn = words.next().unwrap_or("R0");
-    let [x, y] = numbers[..] else {
-        return None;
-    };
-    let (rotation, mirrored) = orientation(turn);
-    Some(PendingPart {
-        kind: kind_of(&kind),
-        at: square(x, y),
-        rotation,
-        mirrored,
-        name: None,
-        value: String::new(),
-    })
+    fn export(&self, model: &Document, output: &mut dyn std::io::Write) -> std::io::Result<()> {
+        output.write_all(&asc::encode(&self.to_record(model)?)?)
+    }
 }
 
 /// A symbol whose attributes have not all been read yet.
@@ -199,11 +299,7 @@ struct PendingPart {
 
 impl PendingPart {
     /// One `SYMATTR` line.
-    fn attribute(&mut self, which: &str, line: &str) {
-        // Attribute text can contain spaces, for example a PULSE source.
-        let value = line
-            .split_once(which)
-            .map_or_default(|(_, rest)| rest.trim());
+    fn attribute(&mut self, which: &str, value: &str) {
         if which.eq_ignore_ascii_case("InstName") {
             if !value.is_empty() {
                 self.name = Some(value.to_owned());
@@ -219,11 +315,6 @@ impl PendingPart {
         let id = sheet.place_as(self.kind, self.at, self.rotation, self.mirrored, label);
         sheet.set_value(id, self.value);
     }
-}
-
-/// Whether a word is the version keyword, which starts every one of these.
-const fn is_version(word: &str) -> bool {
-    word.eq_ignore_ascii_case("Version")
 }
 
 /// What this editor calls a symbol `LTspice` calls something else.
@@ -273,32 +364,6 @@ const fn nearest_square(value: i32) -> i32 {
     } else {
         whole
     }
-}
-
-/// The next few words, as numbers, stopping at the first that is not one.
-fn read_numbers<'a>(words: &mut impl Iterator<Item = &'a str>, how_many: usize) -> Vec<i32> {
-    let mut found = Vec::with_capacity(how_many);
-    for _ in 0..how_many {
-        match words.next().and_then(|word| word.parse().ok()) {
-            Some(number) => found.push(number),
-            None => break,
-        }
-    }
-    found
-}
-
-/// The text of a file, whichever way it was written.
-fn decode(bytes: &[u8]) -> String {
-    if let Some(rest) = bytes.strip_prefix(&[0xFF, 0xFE]) {
-        let units: Vec<u16> = rest
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
-            .collect();
-        return String::from_utf16_lossy(&units);
-    }
-    String::from_utf8_lossy(bytes).into_owned()
 }
 
 #[cfg(test)]

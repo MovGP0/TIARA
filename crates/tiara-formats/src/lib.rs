@@ -15,3 +15,4 @@ pub mod si_prefix;
 pub mod tlr;
 pub mod touchstone;
 pub mod wav_audio;
+pub mod windows_1252;

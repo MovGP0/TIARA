@@ -7,6 +7,9 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use tiara_format_spice::Dialect;
+mod deck;
+pub use deck::DeckAdapter;
 mod stock;
 pub use stock::{StockCircuitExporter, StockExportAnalyses};
 mod analysis_groups;
@@ -62,23 +65,36 @@ impl SpiceTarget {
 
     #[must_use]
     pub const fn header_suffix(self) -> &'static str {
-        const SUFFIXES: [&str; 6] = [
-            " (TINA Netlist Editor format)",
-            " (PSpice format)",
-            " (LTSpice format)",
-            " (SIMetrix format)",
-            " (Simplis format)",
-            " (Xyce format)",
-        ];
-        SUFFIXES[self as usize]
+        match self {
+            Self::Tina => tiara_format_tina_spice::Tina::SUFFIX,
+            Self::PSpice => tiara_format_pspice::PSpice::SUFFIX,
+            Self::LtSpice => tiara_format_ltspice::LtSpice::SUFFIX,
+            Self::Simetrix => tiara_format_simetrix::Simetrix::SUFFIX,
+            Self::Simplis => tiara_format_simplis::Simplis::SUFFIX,
+            Self::Xyce => tiara_format_xyce::Xyce::SUFFIX,
+        }
     }
 
     #[must_use]
     pub const fn library_directive(self) -> &'static str {
-        if matches!(self, Self::Xyce) {
-            ".INC"
-        } else {
-            ".LIB"
+        match self {
+            Self::Tina => tiara_format_tina_spice::Tina::LIBRARY,
+            Self::PSpice => tiara_format_pspice::PSpice::LIBRARY,
+            Self::LtSpice => tiara_format_ltspice::LtSpice::LIBRARY,
+            Self::Simetrix => tiara_format_simetrix::Simetrix::LIBRARY,
+            Self::Simplis => tiara_format_simplis::Simplis::LIBRARY,
+            Self::Xyce => tiara_format_xyce::Xyce::LIBRARY,
+        }
+    }
+
+    fn writer(self) -> &'static dyn deck::Writer {
+        match self {
+            Self::Tina => &tiara_format_tina_spice::Tina,
+            Self::PSpice => &tiara_format_pspice::PSpice,
+            Self::LtSpice => &tiara_format_ltspice::LtSpice,
+            Self::Simetrix => &tiara_format_simetrix::Simetrix,
+            Self::Simplis => &tiara_format_simplis::Simplis,
+            Self::Xyce => &tiara_format_xyce::Xyce,
         }
     }
 }
@@ -334,7 +350,12 @@ impl SpiceExporter {
                 job.context.export_object,
             )
             .map_err(SpiceExportError::Generation)
-            .map(|generated| assemble_netlist(job.target, job.analyses, &generated))
+            .and_then(|generated| {
+                job.target
+                    .writer()
+                    .checked(job.analyses, &generated)
+                    .map_err(|error| SpiceExportError::Generation(error.to_string()))
+            })
             .and_then(|contents| {
                 writer
                     .write(job.output_path, &contents)
@@ -385,65 +406,7 @@ pub fn assemble_netlist(
     analyses: AnalysisSelection,
     generated: &GeneratedNetlist,
 ) -> String {
-    let title = format!("{}{}", generated.title, target.header_suffix());
-    let mut lines = if target == SpiceTarget::Simplis {
-        simplis_heading(&title)
-    } else {
-        vec![title]
-    };
-    if target == SpiceTarget::Simetrix {
-        lines.push("*#SIMETRIX".into());
-    }
-    append_analysis_directives(&mut lines, analyses, &generated.analysis);
-    lines.extend(generated.statements.iter().cloned());
-    lines.extend(
-        generated
-            .libraries
-            .iter()
-            .map(|path| format!("{} \"{path}\"", target.library_directive())),
-    );
-    if matches!(target, SpiceTarget::PSpice) {
-        lines.push(".LIB".to_owned());
-    }
-    lines.push(String::new());
-    if let Some(termination) = generated.scope.termination() {
-        lines.push(termination.to_owned());
-    }
-    let mut output = lines.join("\n");
-    output.push('\n');
-    output
-}
-
-fn simplis_heading(title: &str) -> Vec<String> {
-    let mut lines = Vec::new();
-    let mut line = String::from("* ");
-    for character in title.chars() {
-        if line.len() + character.len_utf8() > 160 {
-            lines.push(line);
-            line = "* ".into();
-        }
-        line.push(character);
-    }
-    lines.push(line);
-    lines
-}
-
-fn append_analysis_directives(
-    lines: &mut Vec<String>,
-    selection: AnalysisSelection,
-    directives: &AnalysisDirectives,
-) {
-    for (kind, directive) in [
-        (AnalysisKind::DcTransfer, &directives.dc_transfer),
-        (AnalysisKind::AcTransfer, &directives.ac_transfer),
-        (AnalysisKind::Transient, &directives.transient),
-    ] {
-        if selection.contains(kind)
-            && let Some(directive) = directive
-        {
-            lines.push(directive.clone());
-        }
-    }
+    target.writer().preview(analyses, generated)
 }
 
 /// The setting that decides whether the extended export targets stay listed.

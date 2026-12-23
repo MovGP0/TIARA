@@ -1,5 +1,7 @@
 use super::*;
+use crate::pulse_generator::{PulseLevel, PulsePoint};
 use std::error::Error as _;
+use tiara_format_dgb::DATA_MARKER;
 
 fn definition() -> DsgDefinition {
     DsgDefinition {

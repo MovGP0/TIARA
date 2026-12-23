@@ -8,6 +8,14 @@ repository.workspace = true
 description = "Circuit analyses, solver backends, result tables and SPICE export"
 
 [dependencies]
+tiara-format-spice.workspace = true
+tiara-format-tina-spice.workspace = true
+tiara-format-pspice.workspace = true
+tiara-format-ltspice.workspace = true
+tiara-format-simetrix.workspace = true
+tiara-format-simplis.workspace = true
+tiara-format-xyce.workspace = true
+tiara-signals.workspace = true
 spicesharp.workspace = true
 serde.workspace = true
 serde_json.workspace = true

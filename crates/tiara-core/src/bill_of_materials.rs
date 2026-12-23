@@ -297,29 +297,69 @@ pub fn build_report_grid(rows: &[String], settings: &ReportSettings) -> ReportGr
     }
 }
 
-/// Writes recovered accumulated header prefixes and numbered internal rows.
-/// # Errors
-/// Returns the first stream write error; previous writes remain in the stream.
-pub fn write_report_text(
-    writer: &mut impl Write,
-    headers: &[String],
-    generated_rows: &[String],
-) -> io::Result<()> {
-    let mut prefix = String::new();
-    for header in headers {
-        prefix.push_str(header);
-        prefix.push('\t');
-        write_line(writer, &prefix)?;
-    }
-    for (index, generated_row) in generated_rows.iter().enumerate() {
-        write_line(writer, &format!("{}.\t{generated_row}", index + 1))?;
-    }
-    Ok(())
-}
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+use tiara_format_text::Report;
+pub use tiara_format_text::write_report_text;
 
-fn write_line(writer: &mut impl Write, line: &str) -> io::Result<()> {
-    writer.write_all(line.as_bytes())?;
-    writer.write_all(b"\r\n")
+/// Converts the visible grid including its generated number column.
+#[derive(Debug, Clone, Copy)]
+pub struct ReportText;
+
+impl ImportMapper<Report, ReportGrid> for ReportText {
+    type Error = io::Error;
+    fn to_model(&self, record: &Report) -> io::Result<ReportGrid> {
+        record.validate()?;
+        let rows = record
+            .rows
+            .iter()
+            .enumerate()
+            .map(|(i, row)| {
+                std::iter::once((i + 1).to_string())
+                    .chain(row.split('\t').map(str::to_owned))
+                    .collect()
+            })
+            .collect();
+        Ok(ReportGrid {
+            headers: record.headers.clone(),
+            rows,
+        })
+    }
+}
+impl ExportMapper<ReportGrid, Report> for ReportText {
+    type Error = io::Error;
+    fn to_record(&self, grid: &ReportGrid) -> io::Result<Report> {
+        let mut rows = Vec::with_capacity(grid.rows.len());
+        for (i, cells) in grid.rows.iter().enumerate() {
+            if cells.len() != grid.headers.len()
+                || cells.first() != Some(&(i + 1).to_string())
+                || cells.iter().any(|cell| cell.contains('\t'))
+            {
+                return Err(io::Error::other(format!(
+                    "invalid report grid row {}",
+                    i + 1
+                )));
+            }
+            rows.push(cells[1..].join("\t"));
+        }
+        let record = Report {
+            headers: grid.headers.clone(),
+            rows,
+        };
+        record.validate()?;
+        Ok(record)
+    }
+}
+impl Import<ReportGrid> for ReportText {
+    type Error = io::Error;
+    fn import(&self, bytes: &[u8]) -> io::Result<ReportGrid> {
+        self.to_model(&tiara_format_text::decode(bytes)?)
+    }
+}
+impl Export<ReportGrid> for ReportText {
+    type Error = io::Error;
+    fn export(&self, grid: &ReportGrid, output: &mut dyn Write) -> io::Result<()> {
+        tiara_format_text::encode(&self.to_record(grid)?, output)
+    }
 }
 
 #[cfg(test)]

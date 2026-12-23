@@ -10,6 +10,10 @@
 //! but the first — so reading this is the quickest way to see what the
 //! readers are reading.
 
+use std::io;
+use tiara_format_ini::{self as ini, Encoding, Ending, IniFile, Item, Line};
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+
 /// The element everything hangs from.
 ///
 /// Part of Ghidra function `FUN_012f2c80` at `0x012F2C80`.
@@ -129,12 +133,6 @@ pub trait BenchIniHost {
 pub fn convert_bench_settings<Host: BenchIniHost>(host: &Host) -> BenchDocument {
     let root_folder = host.read_string(MAIN_SECTION, ROOT_FOLDER_KEY);
     let named_result = host.read_string(MAIN_SECTION, RESULT_FOLDER_KEY);
-    let result_folder = if named_result.is_empty() {
-        root_folder.clone()
-    } else {
-        named_result
-    };
-
     let sections = host.sections();
     let mut cases = Vec::new();
     for folder in sections.into_iter().skip(SKIPPED_SECTIONS) {
@@ -148,10 +146,119 @@ pub fn convert_bench_settings<Host: BenchIniHost>(host: &Host) -> BenchDocument 
         }
     }
 
+    document(root_folder, named_result, cases)
+}
+
+fn document(root_folder: String, named_result: String, cases: Vec<BenchCase>) -> BenchDocument {
+    let result_folder = if named_result.is_empty() {
+        root_folder.clone()
+    } else {
+        named_result
+    };
     BenchDocument {
         root_folder,
         result_folder,
         cases,
+    }
+}
+
+/// Legacy settings adapter. Export is explicit and never replaces an input file.
+pub struct BenchIni;
+
+impl ImportMapper<IniFile, BenchDocument> for BenchIni {
+    type Error = io::Error;
+
+    fn to_model(&self, file: &IniFile) -> io::Result<BenchDocument> {
+        let mut sections = 0;
+        let mut folder = "";
+        let mut root = None;
+        let mut result = None;
+        let mut cases = Vec::new();
+        for item in file.items()? {
+            match item {
+                Item::Section(name) => {
+                    sections += 1;
+                    folder = name;
+                }
+                Item::Entry { key, value } => {
+                    if folder.eq_ignore_ascii_case(MAIN_SECTION) {
+                        if key.eq_ignore_ascii_case(ROOT_FOLDER_KEY) {
+                            root.get_or_insert(value);
+                        } else if key.eq_ignore_ascii_case(RESULT_FOLDER_KEY) {
+                            result.get_or_insert(value);
+                        }
+                    }
+                    if sections > SKIPPED_SECTIONS {
+                        cases.push(BenchCase {
+                            folder: folder.to_owned(),
+                            circuit: key.to_owned(),
+                            command: value.to_owned(),
+                        });
+                    }
+                }
+                Item::Blank | Item::Comment(_) => {}
+            }
+        }
+        if sections == 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "No test bench sections.",
+            ));
+        }
+        Ok(document(
+            root.unwrap_or_default().into(),
+            result.unwrap_or_default().into(),
+            cases,
+        ))
+    }
+}
+
+impl Import<BenchDocument> for BenchIni {
+    type Error = io::Error;
+    fn import(&self, bytes: &[u8]) -> io::Result<BenchDocument> {
+        self.to_model(&ini::decode(bytes)?)
+    }
+}
+
+impl ExportMapper<BenchDocument, IniFile> for BenchIni {
+    type Error = io::Error;
+    fn to_record(&self, model: &BenchDocument) -> io::Result<IniFile> {
+        let mut lines = Vec::new();
+        let mut push = |text| {
+            lines.push(Line {
+                text,
+                ending: Ending::CrLf,
+            });
+        };
+        push(format!("[{MAIN_SECTION}]"));
+        push(format!("{ROOT_FOLDER_KEY}={}", model.root_folder));
+        push(format!("{RESULT_FOLDER_KEY}={}", model.result_folder));
+        let mut folder = None;
+        for case in &model.cases {
+            if folder != Some(&case.folder) {
+                folder = Some(&case.folder);
+                push(format!("[{}]", case.folder));
+            }
+            push(format!("{}={}", case.circuit, case.command));
+        }
+        let file = IniFile {
+            encoding: Encoding::Utf8Bom,
+            lines,
+        };
+        if self.to_model(&file)? != *model {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Test bench cannot round-trip through INI.",
+            ));
+        }
+        Ok(file)
+    }
+}
+
+impl Export<BenchDocument> for BenchIni {
+    type Error = io::Error;
+    fn export(&self, model: &BenchDocument, output: &mut dyn io::Write) -> io::Result<()> {
+        output.write_all(&ini::encode(&self.to_record(model)?)?)
     }
 }
 

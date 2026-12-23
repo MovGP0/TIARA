@@ -1,17 +1,12 @@
 //! Exact owned DC samples shared by dialect-specific list writers.
 
-use std::fmt::Write as _;
+use tiara_format_spice::ListSweep as Range;
 
 use crate::dc_sweep::{self, NestedSweep, Request};
 use crate::schematic_document::Document;
 use crate::spice_netlist::DcSweepRange;
 
 use super::{scalar, voltage_source_name};
-
-pub(super) struct Range {
-    pub source: String,
-    pub values: Vec<f64>,
-}
 
 pub(super) fn ranges(graph: &Document, request: &Request) -> Result<Vec<Range>, String> {
     request.validate()?;
@@ -41,15 +36,4 @@ fn linear(graph: &Document, range: &DcSweepRange) -> Result<Range, String> {
             scalar("DC step", &range.step)?,
         )?,
     })
-}
-
-pub(super) fn listed(values: &[f64]) -> String {
-    let mut list = "LIST".to_owned();
-    for (index, value) in values.iter().enumerate() {
-        if index > 0 && index % 8 == 0 {
-            list.push_str("\n+");
-        }
-        let _ = write!(list, " {value:e}");
-    }
-    list
 }

@@ -12,4 +12,6 @@ publish = false
 workspace = true
 
 [dependencies]
+flate2.workspace = true
+tiara-obss.workspace = true
 tiara-format-ports.workspace = true

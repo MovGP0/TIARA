@@ -1596,7 +1596,7 @@ fn edited_native_records_round_trip(compressed: bool) {
     write(&second_path, &mut sheet).unwrap();
     assert_eq!(std::fs::read(&second_path).unwrap(), saved);
     let container = decode_container(&saved).unwrap();
-    assert_eq!(container.flags & 1 != 0, compressed);
+    assert_eq!(container.compressed(), compressed);
     assert!(container.records.iter().any(|record| {
         record.tag == 0x0042 && record.version == 7 && record.data == b"unsupported native record"
     }));
@@ -1817,4 +1817,24 @@ fn a_name_without_an_extension_gets_the_circuit_one() {
         with_extension(Path::new("circuit.old")),
         PathBuf::from("circuit.old")
     );
+}
+
+#[test]
+fn tsc_ports_preserve_the_source_and_reject_lossy_edits_before_writing() -> Result<(), Error> {
+    use super::Tsc;
+    use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+    for compressed in [false, true] {
+        let bytes = circuit(&payload(), compressed);
+        let mut sheet = Sheet::holding(Tsc.import(&bytes)?);
+        let external = Tsc.to_record(sheet.document())?;
+        let reopened = Tsc.to_model(&external)?;
+        assert_eq!(reopened.native_source(), Some(bytes.as_slice()));
+        let mut output = Vec::new();
+        Tsc.export(&reopened, &mut output)?;
+        assert_eq!(output, bytes);
+        sheet.place("UnsupportedPart", Point::new(1, 2));
+        assert!(Tsc.export(&sheet.project_document(), &mut output).is_err());
+        assert_eq!(output, bytes);
+    }
+    Ok(())
 }

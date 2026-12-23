@@ -1,7 +1,80 @@
-use std::io::{self, Cursor};
-
 use super::super::{NativeAnalysisParameterRecord, StructuredParameterMetadata};
-use super::{AnsiTextCodec, MAX_FILE_SIZE, invalid, text};
+use std::io;
+use tiara_format_analysis_parameters::{self as prm, AnsiTextCodec, ParameterFile, Parameters};
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
+
+/// Project a standalone file using the caller's saved context and solver defaults.
+pub struct Prm<'a, T> {
+    pub baseline: &'a NativeAnalysisParameterRecord,
+    pub defaults: &'a NativeAnalysisParameterRecord,
+    pub metadata: &'a StructuredParameterMetadata,
+    pub codec: &'a T,
+}
+
+impl<T> ImportMapper<ParameterFile, NativeAnalysisParameterRecord> for Prm<'_, T> {
+    type Error = io::Error;
+
+    fn to_model(&self, file: &ParameterFile) -> io::Result<NativeAnalysisParameterRecord> {
+        project(&file.parameters, self.baseline, self.defaults)
+    }
+}
+
+impl<T> ExportMapper<NativeAnalysisParameterRecord, ParameterFile> for Prm<'_, T> {
+    type Error = io::Error;
+
+    fn to_record(&self, record: &NativeAnalysisParameterRecord) -> io::Result<ParameterFile> {
+        let file = to_file(self.metadata, record);
+        if self.to_model(&file)? != *record {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Reopening this PRM would reset an analysis parameter to its default.",
+            ));
+        }
+        Ok(file)
+    }
+}
+
+impl<T: AnsiTextCodec> Import<NativeAnalysisParameterRecord> for Prm<'_, T> {
+    type Error = io::Error;
+    fn import(&self, bytes: &[u8]) -> io::Result<NativeAnalysisParameterRecord> {
+        self.to_model(&prm::decode(bytes, self.codec)?)
+    }
+}
+
+impl<T: AnsiTextCodec> Export<NativeAnalysisParameterRecord> for Prm<'_, T> {
+    type Error = io::Error;
+    fn export(
+        &self,
+        model: &NativeAnalysisParameterRecord,
+        output: &mut dyn io::Write,
+    ) -> io::Result<()> {
+        output.write_all(&prm::encode(&self.to_record(model)?, self.codec)?)
+    }
+}
+
+fn to_file(
+    metadata: &StructuredParameterMetadata,
+    record: &NativeAnalysisParameterRecord,
+) -> ParameterFile {
+    ParameterFile {
+        reserved: [0; 4],
+        header: [
+            metadata.title,
+            metadata.version,
+            metadata.format_date,
+            metadata.description,
+            &metadata.product,
+            metadata.copyright,
+        ]
+        .map(str::to_owned),
+        omitted_terminators: [false; 6],
+        parameters: Parameters {
+            revision: 0x24,
+            configuration: record.configuration.to_vec(),
+            comment: record.comment.clone(),
+        },
+    }
+}
 
 /// Writes the source-backed revision 24 configuration and UTF-16 comment.
 /// Parameter bytes are opaque: this function supplies no row/solver mapping.
@@ -12,45 +85,7 @@ pub fn encode(
     record: &NativeAnalysisParameterRecord,
     codec: &impl AnsiTextCodec,
 ) -> io::Result<Vec<u8>> {
-    if metadata.title != "Analysis parameters" || metadata.version != "V1.00" {
-        return Err(invalid("Unsupported PRM file type or format version."));
-    }
-    let mut header = Vec::new();
-    for field in [
-        metadata.title,
-        metadata.version,
-        metadata.format_date,
-        metadata.description,
-        &metadata.product,
-        metadata.copyright,
-    ] {
-        text::short_write(&mut header, field, codec)?;
-    }
-    header.extend_from_slice(&0_u32.to_le_bytes());
-    if record.comment.len() > MAX_FILE_SIZE {
-        return Err(invalid("PRM comment exceeds the supported file size."));
-    }
-    let units = record.comment.encode_utf16().collect::<Vec<_>>();
-    let count = i32::try_from(units.len()).map_err(invalid)?;
-    let mut payload = record.configuration.to_vec();
-    payload.extend_from_slice(&count.to_le_bytes());
-    payload.extend(units.into_iter().flat_map(u16::to_le_bytes));
-    let mut bytes = crate::obss::MAGIC.to_vec();
-    bytes.extend_from_slice(&0_u32.to_le_bytes());
-    for (tag, revision, data) in [
-        (2_u16, 0_u16, header.as_slice()),
-        (0xf28c, 0x24, payload.as_slice()),
-        (255, 0, &[]),
-    ] {
-        bytes.extend_from_slice(&tag.to_le_bytes());
-        bytes.extend_from_slice(&revision.to_le_bytes());
-        bytes.extend_from_slice(&u32::try_from(data.len()).map_err(invalid)?.to_le_bytes());
-        bytes.extend_from_slice(data);
-    }
-    if bytes.len() > MAX_FILE_SIZE {
-        return Err(invalid("PRM file exceeds 4 MiB."));
-    }
-    Ok(bytes)
+    prm::encode(&to_file(metadata, record), codec)
 }
 
 /// Reads revisions 22, 23 and 24 with caller-owned baseline and defaults.
@@ -65,45 +100,27 @@ pub fn decode(
     defaults: &NativeAnalysisParameterRecord,
     codec: &impl AnsiTextCodec,
 ) -> io::Result<NativeAnalysisParameterRecord> {
-    if bytes.len() > MAX_FILE_SIZE {
-        return Err(invalid("PRM file exceeds 4 MiB."));
-    }
-    let mut container = crate::obss::Container::open(Cursor::new(bytes)).map_err(invalid)?;
-    let records = container.records().map_err(invalid)?;
-    let [header, parameter, ending] = records.as_slice() else {
-        return Err(invalid(
-            "PRM requires exactly one version record, one configuration record and its end marker.",
-        ));
-    };
-    if header.tag != 2
-        || header.sub != 0
-        || parameter.tag != 0xf28c
-        || !ending.ends_the_file()
-        || ending.sub != 0
-        || ending.size != 0
-        || ending.next() != u64::try_from(bytes.len()).map_err(invalid)?
+    project(&prm::decode(bytes, codec)?.parameters, baseline, defaults)
+}
+
+fn project(
+    parameters: &Parameters,
+    baseline: &NativeAnalysisParameterRecord,
+    defaults: &NativeAnalysisParameterRecord,
+) -> io::Result<NativeAnalysisParameterRecord> {
+    let source = &parameters.configuration;
+    let prefix = source.len();
+    if !matches!(parameters.revision, 0x22..=0x24)
+        || prm::configuration_size(parameters.revision) != Some(prefix)
     {
-        return Err(invalid("Invalid PRM record identity, order or end marker."));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Invalid PRM configuration size or revision.",
+        ));
     }
-    let header_bytes = container.read(*header).map_err(invalid)?;
-    validate_header(&header_bytes, codec)?;
-    let payload = container.read(*parameter).map_err(invalid)?;
-    let prefix = match parameter.sub {
-        0x22 => 280,
-        0x23 | 0x24 => 400,
-        revision => {
-            return Err(invalid(format!(
-                "PRM revision 0x{revision:02X} is not supported."
-            )));
-        }
-    };
-    let source = payload
-        .get(..prefix)
-        .ok_or_else(|| invalid("Truncated PRM configuration."))?;
-    let comment = read_comment(&payload[prefix..], parameter.sub == 0x24, codec)?;
     let mut record = baseline.clone();
     record.configuration[..prefix].copy_from_slice(source);
-    record.comment = comment;
+    record.comment.clone_from(&parameters.comment);
     // Native base 55A: 6AA is always reset for these revisions. 6B2 and 6BA
     // receive defaults only when their loaded values are non-positive.
     for offset in [0x150, 0x158, 0x160] {
@@ -116,42 +133,4 @@ pub fn decode(
         }
     }
     Ok(record)
-}
-
-fn validate_header(mut bytes: &[u8], codec: &impl AnsiTextCodec) -> io::Result<()> {
-    let mut fields = Vec::new();
-    for _ in 0..6 {
-        fields.push(text::short_read(&mut bytes, codec)?);
-    }
-    if fields[0] != "Analysis parameters" || fields[1] != "V1.00" || bytes != 0_u32.to_le_bytes() {
-        return Err(invalid(
-            "Unsupported PRM file type, format version or header flags.",
-        ));
-    }
-    Ok(())
-}
-
-fn read_comment(bytes: &[u8], unicode: bool, codec: &impl AnsiTextCodec) -> io::Result<String> {
-    let count_bytes = bytes
-        .get(..4)
-        .ok_or_else(|| invalid("Truncated PRM comment count."))?;
-    let count = i32::from_le_bytes(count_bytes.try_into().map_err(invalid)?);
-    let count = usize::try_from(count).map_err(|_| invalid("Negative PRM comment count."))?;
-    let size = count
-        .checked_mul(if unicode { 2 } else { 1 })
-        .ok_or_else(|| invalid("PRM comment length overflows."))?;
-    let text = &bytes[4..];
-    if size != text.len() {
-        return Err(invalid("PRM comment count does not match its record size."));
-    }
-    if !unicode {
-        return codec.decode(text);
-    }
-    let units = text
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
-        .collect::<Vec<_>>();
-    String::from_utf16(&units).map_err(invalid)
 }

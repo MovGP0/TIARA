@@ -8,6 +8,8 @@ repository.workspace = true
 description = "Equation text parsing, TEQ files, styles and Symbol font metadata"
 
 [dependencies]
+tiara-format-teq.workspace = true
+tiara-format-ports.workspace = true
 serde.workspace = true
 
 [dev-dependencies]

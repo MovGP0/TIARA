@@ -10,7 +10,6 @@ use crate::{dc_sweep, draft_symbols, expression, netlist, spice_netlist};
 use super::{AnalysisDirectives, GeneratedNetlist, MacroMode, NetlistBackend, SpiceTarget};
 
 mod dc_samples;
-mod simetrix;
 mod simplis;
 mod xyce;
 
@@ -148,10 +147,10 @@ fn decorate_statements(
     {
         // LTspice's default series resistance would change an ideal inductor.
         if target == SpiceTarget::LtSpice && part.kind == "L" {
-            line.push_str(" Rser=0");
+            line.push_str(tiara_format_ltspice::IDEAL_INDUCTOR);
         }
         if target == SpiceTarget::Simetrix && part.kind == "C" {
-            line.push_str(" ESR=0");
+            line.push_str(tiara_format_simetrix::IDEAL_CAPACITOR);
         }
         // SKIPBP/UIC take the initial values from the C/L cards.
         if zero_storage && matches!(part.kind.as_str(), "C" | "L") {
@@ -164,7 +163,7 @@ fn decorate_statements(
             if target == SpiceTarget::LtSpice {
                 // The documented AC scalar field retains a signed excitation
                 // without reversing the source pins or its current direction.
-                let _ = write!(line, " AC={}", number(target, value));
+                line.push_str(&tiara_format_ltspice::ac_excitation(value));
             } else if matches!(target, SpiceTarget::Simetrix | SpiceTarget::Xyce) {
                 // A positive magnitude and half-turn phase retain a signed
                 // scalar excitation without reversing DC polarity or pins.
@@ -309,7 +308,7 @@ fn dc_range(
     let source = voltage_source_name(graph, &range.source)?;
     let from = scalar("DC start", &range.from)?;
     let to = scalar("DC end", &range.to)?;
-    let mut increment = scalar("DC step", &range.step)?;
+    let increment = scalar("DC step", &range.step)?;
     if matches!(target, SpiceTarget::PSpice | SpiceTarget::LtSpice) {
         // Do not silently lose TIARA's shortened final interval when the
         // requested step does not divide the range in the target sweep.
@@ -318,9 +317,6 @@ fn dc_range(
             return Err(format!(
                 "{source}: {target} DC export needs an increment that divides the range."
             ));
-        }
-        if target == SpiceTarget::PSpice {
-            increment = increment.abs();
         }
     }
     Ok(DcSweepRange {
@@ -360,41 +356,35 @@ fn analysis_directives(
         .as_ref()
         .map(|request| {
             if target == SpiceTarget::Simetrix {
-                return simetrix::dc(graph, request);
+                return Ok(tiara_format_simetrix::dc(&dc_samples::ranges(
+                    graph, request,
+                )?));
             }
             if target == SpiceTarget::Xyce {
-                return xyce::dc(graph, request);
+                return Ok(tiara_format_xyce::dc(&dc_samples::ranges(graph, request)?));
             }
             request.validate()?;
             let main = dc_range(graph, &request.main, target)?;
-            // FUN_01a1f1b0 writes the linear-mode token for target 0 (TINA).
-            // The generic simulator directive has a different spelling.
-            let mode = if target == SpiceTarget::LtSpice {
-                ""
-            } else {
-                "LIN "
-            };
-            let mut directive = format!(
-                ".DC {mode}{} {} {} {}",
-                main.source, main.from, main.to, main.step
-            );
-            match &request.nested {
-                None => {}
-                Some(dc_sweep::NestedSweep::Linear(nested)) => {
-                    let nested = dc_range(graph, nested, target)?;
-                    let _ = write!(
-                        directive,
-                        " {} {} {} {}",
-                        nested.source, nested.from, nested.to, nested.step
-                    );
-                }
+            let nested = match &request.nested {
+                None => None,
+                Some(dc_sweep::NestedSweep::Linear(nested)) => Some(
+                    tiara_format_spice::DcRange::from(&dc_range(graph, nested, target)?),
+                ),
                 Some(dc_sweep::NestedSweep::Logarithmic(_)) => {
                     return Err(format!(
                         "Logarithmic nested DC export is not implemented for {target} yet."
                     ));
                 }
-            }
-            Ok::<_, String>(directive)
+            };
+            let main = tiara_format_spice::DcRange::from(&main);
+            // FUN_01a1f1b0 chooses the dialect's linear sweep syntax.
+            let directive = match target {
+                SpiceTarget::Tina => tiara_format_tina_spice::dc(main, nested),
+                SpiceTarget::PSpice => tiara_format_pspice::dc(main, nested),
+                SpiceTarget::LtSpice => tiara_format_ltspice::dc(main, nested),
+                _ => return Err(format!("Unsupported linear DC deck for {target}.")),
+            };
+            Ok::<_, String>(directive.to_string())
         })
         .transpose()?;
     Ok(AnalysisDirectives {
@@ -451,32 +441,24 @@ fn transient(request: &Analysis, target: SpiceTarget) -> Result<String, String> 
         target,
         SpiceTarget::PSpice | SpiceTarget::LtSpice | SpiceTarget::Simetrix | SpiceTarget::Xyce
     ) {
-        let mut directive = format!(
-            ".TRAN {} {} {} {}{}",
-            number(target, increment),
-            number(target, finish),
-            number(target, begin),
-            number(target, max_step.unwrap_or(increment)),
-            if initial_state == TransientInitialState::Zero {
-                if target == SpiceTarget::PSpice {
-                    " SKIPBP"
-                } else {
-                    " UIC"
-                }
+        let startup = (initial_state == TransientInitialState::Zero).then_some(
+            if target == SpiceTarget::PSpice {
+                tiara_format_pspice::STARTUP
             } else {
-                ""
-            }
+                tiara_format_spice::Startup::Uic
+            },
         );
+        let mut directive = tiara_format_spice::Analysis::Transient {
+            step: number(target, increment),
+            stop: number(target, finish),
+            start: Some(number(target, begin)),
+            max_step: Some(number(target, max_step.unwrap_or(increment))),
+            startup,
+        }
+        .to_string();
         if target == SpiceTarget::Xyce {
-            // Xyce's first TRAN field is an initial integration step. Output
-            // timing needs a separate interval with an explicit start anchor.
-            let _ = write!(
-                directive,
-                "\n.OPTIONS OUTPUT INITIAL_INTERVAL={} {} {}",
-                number(target, increment),
-                number(target, begin),
-                number(target, increment)
-            );
+            directive.push('\n');
+            directive.push_str(&tiara_format_xyce::output_interval(increment, begin));
         }
         return Ok(directive);
     }

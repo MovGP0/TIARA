@@ -7,7 +7,7 @@ use crate::global_parameters::GlobalParameterRow;
 
 use super::{EMBEDDED_CIRCUIT_TAG, Error, NativeRecord, encode_obss_string, latin1, read_u32};
 
-pub(super) const CIRCUIT_NAME: &str = "$Circuit$";
+pub(super) use tiara_format_tsc::CIRCUIT_NAME;
 
 pub(super) fn empty_circuit() -> NativeRecord {
     // FUN_0198acc0's fresh group defaults in FUN_0198bbb0's revision 0x18 layout.

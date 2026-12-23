@@ -7,7 +7,7 @@
 //! format survive a release that adds an item kind to one collection without
 //! renumbering anything.
 
-pub mod tdr;
+pub use tiara_format_tdr as tdr;
 
 /// What writing a diagram needs from it.
 pub trait DiagramWriteHost {

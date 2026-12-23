@@ -144,3 +144,15 @@ fn invalid_output_source_cannot_truncate_the_destination_and_io_failures_are_nam
             .contains("written")
     );
 }
+
+#[test]
+fn equation_port_validates_before_output_and_preserves_a_leading_text_mark() -> io::Result<()> {
+    let mut bytes = Vec::new();
+    Teq.export("\u{feff}Ω\n", &mut bytes)?;
+    assert_eq!(Teq.import(&bytes)?, "\u{feff}Ω\n");
+    let before = bytes.clone();
+    assert!(Teq.export("bad\0", &mut bytes).is_err());
+    assert_eq!(bytes, before);
+    assert_eq!(Teq.import(b"\xfe\xff\0A\0\r\0\n")?, "A\n");
+    Ok(())
+}

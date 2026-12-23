@@ -208,3 +208,21 @@ fn a_file_is_read_whichever_way_it_was_written() {
 
     let _ = std::fs::remove_dir_all(&folder);
 }
+
+#[test]
+fn export_reopens_the_mapped_draft_and_rejects_coordinate_overflow() {
+    use super::Asc;
+    use tiara_format_ports::{Export, Import};
+    let text = A_DIVIDER
+        .replace("4.7k", "4.7kΩ")
+        .replace("res 160 64 R0", "res 160 64 M90");
+    let draft = Asc.import(text.as_bytes()).unwrap();
+    let mut bytes = Vec::new();
+    Asc.export(&draft, &mut bytes).unwrap();
+    assert!(bytes.starts_with(&[0xff, 0xfe]));
+    assert!(draft.same_contents(&Asc.import(&bytes).unwrap()));
+    bytes.clear();
+    let too_large = read("Version 4\nSYMBOL res 2147483647 0 R0\n").unwrap();
+    assert!(Asc.export(&too_large, &mut bytes).is_err());
+    assert!(bytes.is_empty());
+}

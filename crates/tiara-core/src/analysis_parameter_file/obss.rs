@@ -13,17 +13,10 @@ use super::{
     StructuredReadMode, StructuredReadResult,
 };
 
-mod text;
 mod wire;
-
-pub use text::{AnsiTextCodec, AsciiText};
-pub use wire::{decode, encode};
-
-const MAX_FILE_SIZE: usize = 4 * 1024 * 1024;
-
-fn invalid(message: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, message)
-}
+use tiara_format_analysis_parameters::MAX_FILE_SIZE;
+pub use tiara_format_analysis_parameters::{AnsiTextCodec, AsciiText};
+pub use wire::{Prm, decode, encode};
 
 /// A codec with explicit native baseline/default records and ANSI policy.
 ///
@@ -70,7 +63,7 @@ impl<T: AnsiTextCodec> StructuredParameterCodec for ObssParameterCodec<T> {
     fn read(&mut self, path: &Path, mode: StructuredReadMode) -> io::Result<StructuredReadResult> {
         let mut bytes = Vec::new();
         File::open(path)?
-            .take(u64::try_from(MAX_FILE_SIZE + 1).map_err(invalid)?)
+            .take(u64::try_from(MAX_FILE_SIZE + 1).map_err(io::Error::other)?)
             .read_to_end(&mut bytes)?;
         let record = decode(&bytes, &self.bound, &self.defaults, &self.text)?;
         let record = match mode {

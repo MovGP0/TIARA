@@ -14,14 +14,7 @@ mod external;
 #[path = "noise_source.rs"]
 mod source;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum NoiseDiagram {
-    Output,
-    Input,
-    Total,
-    SignalToNoise,
-}
+pub use tiara_signals::noise::{NoiseDiagram, NoiseSample};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -135,14 +128,6 @@ pub struct NoiseView {
     pub table: Table,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct NoiseSample {
-    pub frequency_hz: f64,
-    pub output_density: f64,
-    pub input_density: f64,
-    pub total_rms: f64,
-}
-
 #[derive(Debug)]
 pub struct NoiseResultChannel {
     pub name: String,
@@ -156,33 +141,25 @@ pub struct NoiseResult {
     pub channels: Vec<NoiseResultChannel>,
 }
 
-impl NoiseDiagram {
-    const ORDER: [Self; 4] = [Self::Output, Self::Input, Self::Total, Self::SignalToNoise];
+const DIAGRAM_ORDER: [NoiseDiagram; 4] = [
+    NoiseDiagram::Output,
+    NoiseDiagram::Input,
+    NoiseDiagram::Total,
+    NoiseDiagram::SignalToNoise,
+];
 
-    const fn labels(
-        self,
-        input_kind: NoiseInputKind,
-    ) -> (&'static str, &'static str, &'static str) {
-        match self {
-            Self::Output => ("Output Noise", "Output noise [V/√Hz]", "V/√Hz"),
-            Self::Input => match input_kind {
-                NoiseInputKind::Voltage => ("Input Noise", "Input noise [V/√Hz]", "V/√Hz"),
-                NoiseInputKind::Current => ("Input Noise", "Input noise [A/√Hz]", "A/√Hz"),
-            },
-            Self::Total => ("Total Noise", "Total noise [V]", "V"),
-            Self::SignalToNoise => ("Signal to Noise", "Signal to Noise [dB]", "dB"),
-        }
-    }
-
-    /// Reads the quantity displayed by this Noise Analysis curve.
-    #[must_use]
-    pub fn value(self, sample: NoiseSample, signal_amplitude: f64) -> f64 {
-        match self {
-            Self::Output => sample.output_density,
-            Self::Input => sample.input_density,
-            Self::Total => sample.total_rms,
-            Self::SignalToNoise => signal_to_noise(signal_amplitude, sample.total_rms),
-        }
+const fn labels(
+    diagram: NoiseDiagram,
+    input_kind: NoiseInputKind,
+) -> (&'static str, &'static str, &'static str) {
+    match diagram {
+        NoiseDiagram::Output => ("Output Noise", "Output noise [V/√Hz]", "V/√Hz"),
+        NoiseDiagram::Input => match input_kind {
+            NoiseInputKind::Voltage => ("Input Noise", "Input noise [V/√Hz]", "V/√Hz"),
+            NoiseInputKind::Current => ("Input Noise", "Input noise [A/√Hz]", "A/√Hz"),
+        },
+        NoiseDiagram::Total => ("Total Noise", "Total noise [V]", "V"),
+        NoiseDiagram::SignalToNoise => ("Signal to Noise", "Signal to Noise [dB]", "dB"),
     }
 }
 
@@ -253,7 +230,7 @@ impl NoiseResult {
     /// Projects the selected diagrams in the order used by TINA.
     #[must_use]
     pub fn views(&self, diagrams: &[NoiseDiagram]) -> Vec<NoiseView> {
-        NoiseDiagram::ORDER
+        DIAGRAM_ORDER
             .into_iter()
             .filter(|diagram| diagrams.contains(diagram))
             .map(|diagram| self.view(diagram))
@@ -262,7 +239,7 @@ impl NoiseResult {
 
     fn view(&self, diagram: NoiseDiagram) -> NoiseView {
         const FREQUENCY_LABEL: &str = "Frequency [Hz]";
-        let (title, y_label, units) = diagram.labels(self.input_kind);
+        let (title, y_label, units) = labels(diagram, self.input_kind);
         let mut columns = vec![FREQUENCY_LABEL.into()];
         let mut rows: Vec<_> = self
             .channels
@@ -316,18 +293,6 @@ fn integrated_output(frequencies: &[f64], output: &[f64]) -> Result<Vec<f64>, St
         total.push(power.sqrt());
     }
     Ok(total)
-}
-
-fn signal_to_noise(signal: f64, rms: f64) -> f64 {
-    // FUN_01CCA8E0 reads the cumulative output field. Subtract logarithms
-    // to avoid overflowing the amplitude ratio for finite positive values.
-    if rms <= 0.0 {
-        -100.0
-    } else if signal <= 0.0 {
-        100.0
-    } else {
-        20.0 * (signal.log10() - rms.log10())
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

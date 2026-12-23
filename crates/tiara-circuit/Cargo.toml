@@ -8,6 +8,14 @@ repository.workspace = true
 description = "Circuit documents, native circuit files, connectivity and symbol libraries"
 
 [dependencies]
+tiara-format-spice.workspace = true
+tiara-obss.workspace = true
+tiara-format-asc.workspace = true
+tiara-format-analysis-parameters.workspace = true
+tiara-format-tsc.workspace = true
+tiara-signals.workspace = true
+tiara-format-pwl.workspace = true
+tiara-format-ports.workspace = true
 flate2.workspace = true
 roxmltree.workspace = true
 serde = { workspace = true, features = ["rc"] }

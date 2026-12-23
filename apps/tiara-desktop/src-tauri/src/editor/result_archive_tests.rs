@@ -325,3 +325,20 @@ fn projects_every_repository_result_archive_for_tauri() -> TestResult {
     );
     Ok(())
 }
+#[test]
+fn tdr_ports_preserve_native_records_and_reject_an_unrelated_page() -> TestResult {
+    let source = std::fs::read(examples().join("MEAS/RLC_1_meas_transient_1.tdr"))?;
+    let runs = Tdr.import(&source)?;
+    let mut result = runs[0].archive.clone().ok_or("missing archived page")?;
+    let mut saved = Vec::new();
+    Tdr.export(&result, &mut saved)?;
+    assert_eq!(saved, source);
+    let pages = Tdr.to_model(&Tdr.to_record(&&result)?)?;
+    assert_eq!(pages.len(), runs.len());
+    assert_eq!(pages[0].title, runs[0].title);
+    result.native_page = u32::MAX;
+    assert!(Tdr.export(&result, &mut saved).is_err());
+    assert_eq!(saved, source);
+    assert!(Tdr.import(&source[..source.len() - 1]).is_err());
+    Ok(())
+}

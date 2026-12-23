@@ -30,7 +30,6 @@ desktop = [
     "dep:tiara-format-png",
     "dep:tiara-format-wmf",
     "dep:tiara-format-spice-library",
-    "dep:tiara-format-ports",
     "dep:tiara-instrument-electronic-load",
     "dep:tiara-instrument-logic-analyzer",
     "dep:tiara-instrument-pattern-generator",
@@ -67,7 +66,7 @@ tiara-format-spice-library = { workspace = true, optional = true }
 tiara-format-tbt.workspace = true
 tiara-format-pdb.workspace = true
 tiara-format-wmf = { workspace = true, optional = true }
-tiara-format-ports = { workspace = true, optional = true }
+tiara-format-ports.workspace = true
 tiara-formats.workspace = true
 tiara-instrument-electronic-load = { workspace = true, optional = true }
 tiara-instrument-impedance-meter.workspace = true

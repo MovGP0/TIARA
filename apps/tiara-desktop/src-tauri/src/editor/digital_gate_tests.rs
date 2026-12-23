@@ -33,6 +33,8 @@ fn diagram(
             let level = match event["value"].as_str().unwrap() {
                 "0" => Low,
                 "1" => High,
+                "X" => DontCare,
+                "Z" => HighImpedance,
                 value => return Err(format!("Unexpected {name} state {value}")),
             };
             edges.push(Transition { at_ps, level });
@@ -463,6 +465,83 @@ fn native_ripple_counters_count_with_cascaded_delays_and_asynchronous_preset() -
         assert!(!high_at(&traces, "PR", 1899 * MS));
         assert!(high_at(&traces, "PR", 1900 * MS));
         check_count(&traces, 1900 * MS + 15_000 + STAGE, 15);
+    }
+    Ok(())
+}
+
+#[test]
+fn mixed_storage_measures_every_latch_and_flip_flop_output() -> Result<(), String> {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(&example("TC-01030500 Flip-Flops.TSC"))?;
+    let timed = delayed(&mut editor, &library, "1350m", 1.35)?;
+    let ideal = diagram(&mut editor, &library, "1350m", true)?;
+    for (traces, ns) in [(&timed, 1_000), (&ideal, 0)] {
+        let check = |name: &str, initial, changes: &[(u64, u64, PulseLevel)]| {
+            let mut expected = vec![Transition {
+                at_ps: 0,
+                level: initial,
+            }];
+            expected.extend(changes.iter().map(|&(at, delay, level)| Transition {
+                at_ps: at + delay * ns,
+                level,
+            }));
+            assert_eq!(traces[name], expected, "{name} at {ns} ps/ns");
+        };
+        // A changes at 100 and 500 ms while E is low. DG_Q is unknown
+        // until CLK opens the latch, even though the flip-flops start clear.
+        let open = |cycle: u64| (2 * cycle + 1) * 49 * MS / 2;
+        check(
+            "DG_Q",
+            DontCare,
+            &[(open(0), 7, Low), (open(2), 16, High), (open(10), 7, Low)],
+        );
+        // The D flip-flop also samples A, but has asynchronous controls.
+        // PR asserts at 1 s. The next rising edge after release is at 1.1025 s.
+        for (name, zero, one, rise, fall) in
+            [("D_Q", Low, High, 25, 40), ("~D_Q~", High, Low, 40, 25)]
+        {
+            check(
+                name,
+                zero,
+                &[
+                    (open(2), rise, one),
+                    (open(10), fall, zero),
+                    (1000 * MS, rise, one),
+                    (open(22), fall, zero),
+                ],
+            );
+        }
+        // JK sees J=A and K=B. Both are high for falling edges 7..=10.
+        // The T stage has J=K=A. PR and CLR override both stages.
+        let fall = |cycle: u64| cycle * 49 * MS;
+        for (name, zero, one) in [("JK_Q", Low, High), ("~JK_Q~", High, Low)] {
+            check(
+                name,
+                zero,
+                &[
+                    (fall(3), 20, one),
+                    (fall(7), 20, zero),
+                    (fall(8), 20, one),
+                    (fall(9), 20, zero),
+                    (fall(10), 20, one),
+                    (fall(11), 20, zero),
+                    (1000 * MS, 20, one),
+                    (1200 * MS, 20, zero),
+                ],
+            );
+        }
+        let mut toggles = (3..=10)
+            .map(|i| (fall(i), 20, if i % 2 == 1 { High } else { Low }))
+            .collect::<Vec<_>>();
+        toggles.extend([(1000 * MS, 20, High), (1200 * MS, 20, Low)]);
+        check("T_Q", Low, &toggles);
+        // Both NAND outputs are high while A and B are both low.
+        check("RS_Q", High, &[(100 * MS, 10, Low), (500 * MS, 10, High)]);
+        check("~RS_Q~", High, &[(500 * MS, 20, Low), (600 * MS, 10, High)]);
     }
     Ok(())
 }

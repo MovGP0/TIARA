@@ -391,3 +391,58 @@ fn installed_jk_counter_draft_replays_manual_inhibit_and_clear() -> TestResult {
     assert!(!reopened.snapshot().modified);
     Ok(())
 }
+
+#[test]
+fn reopened_74100_distinguishes_manual_data_and_enable_events_during_step_replay() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
+    let mut original = Editor::default();
+    original.open(
+        &Path::new(env!("TIARA_EXAMPLES"))
+            .join("MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC"),
+    )?;
+    let file = TempMacro::new("mixed-storage");
+    export(&mut original, &file.0)?;
+    let mut editor = Editor::default();
+    editor.open(&file.0)?;
+    let owner = editor.interactive_owner();
+    let nodes = editor.digital_steps(&library, &owner, &timing::Waveforms::new())?;
+    let input = nodes
+        .iter()
+        .find(|n| n.name == "A" && n.input)
+        .ok_or("missing A")?;
+    let ms = 1_000_000_000;
+    // Open 24.5 to 49 ms. Hold the third data change until E reopens.
+    let changes = timing::Waveforms::from([(
+        input.net,
+        edges(&[(30 * ms, true), (40 * ms, false), (60 * ms, true)]),
+    )]);
+    let controlled = editor.digital_steps(&library, &owner, &changes)?;
+    let q = controlled
+        .iter()
+        .find(|n| n.name == "DG_Q")
+        .ok_or("missing latch Q")?;
+    let mut expected = vec![Transition {
+        at_ps: 0,
+        level: PulseLevel::DontCare,
+    }];
+    expected.extend(edges(&[
+        (49 * ms / 2 + 7_000, false),
+        (30 * ms + 16_000, true),
+        (40 * ms + 14_000, false),
+        (147 * ms / 2 + 16_000, true),
+    ]));
+    assert_eq!(q.edges, expected);
+    // Resume in the middle of the data-to-Q fall delay.
+    let replay = editor.digital_step_page(&library, &owner, &changes, 40 * ms + 1)?;
+    let next = replay
+        .nodes
+        .iter()
+        .find(|n| n.name == "DG_Q")
+        .ok_or("missing replay")?;
+    assert_eq!(next.edges, expected[2..]);
+    assert!(!editor.snapshot().modified);
+    Ok(())
+}

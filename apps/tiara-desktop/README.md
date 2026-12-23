@@ -135,6 +135,10 @@ device delays. SN7474, SN74LS74 and SN74HC74 have active-low preset and clear.
 Uninitialized storage and simultaneous changes of D and a rising clock
 can show X. Timing does not check setup and hold windows.
 
+TSM version 18 saves SN74100 latches. The latch follows D while E is
+high and holds the last value while E is low. It starts at X until
+enabled. On the single-bit symbol, package numbers stay blank because
+a 74100 has four bits per enable and the bit assignment is unverified.
 TSM version 17 adds SN74LS112 JK flip-flops and SN74LS00 NAND gates.
 TSM version 16 keeps the D flip-flop models, including inside nested
 macros. Re-export older drawings from the native file to recover missing
@@ -429,6 +433,14 @@ require the desktop bridge; the preview does not simulate successful operations.
    holds 1110. In ideal mode the enable and clock changes coincide and
    the affected stages show X. For **Digital Step-by-Step**, set ENP low
    between clock edges to stop counting without a timing conflict.
+
+   In `TC-01030500 Flip-Flops.TSC`, run to `1350m` with delays enabled.
+   DG_Q first goes low 7 ns after CLK rises at 24.5 ms. A changes at
+   100 ms while the latch is closed. DG_Q rises 16 ns after the next
+   opening at 122.5 ms. For **Digital Step-by-Step**, change A between
+   30 and 40 ms to see the latch follow data while the D flip-flop waits
+   for another rising edge. The NAND pair drives both RS outputs high
+   while A and B are both low.
 
    In `TC-01030600 Asynchronous binary counter.TSC`, run to `1950m`
    with delays enabled. Each stage clocks the next, so the carry from 7

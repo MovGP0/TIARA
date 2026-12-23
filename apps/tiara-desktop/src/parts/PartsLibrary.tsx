@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
-import type { Detail, Page, SymbolPart } from "./types";
+import { visible, SymbolPreview } from "./LibraryDrawing";
+import type { Detail, Page } from "./types";
 import "./parts.css";
 
 function Values({ entries }: { entries: [string, string][] })
@@ -9,30 +10,12 @@ function Values({ entries }: { entries: [string, string][] })
   return <dl>{entries.map(([key, value], i) => <div key={i}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}</dl>;
 }
 
-function symbolPins(symbol: SymbolPart, unit: number)
-{
-  return symbol.pins.filter((p) => (!p.unit || p.unit === unit) && p.style <= 1);
-}
-
-function Layout({ detail, unit }: { detail: Detail; unit: number })
+function Layout({ detail }: { detail: Detail })
 {
   const { asset } = detail;
-  if (asset.kind === "source") { return null; }
-  const pins = asset.kind === "symbol" ? symbolPins(asset.data, unit) : [];
-  const pads = asset.kind === "footprint" ? asset.data.pads : [];
-  if (!pins.length && !pads.length) { return null; }
+  if (asset.kind !== "footprint" || !asset.data.pads.length) { return null; }
+  const pads = asset.data.pads;
   const x: number[] = [], y: number[] = [];
-  const marks = pins.map((pin, i) =>
-  {
-    const [a, b] = pin.position_mm, radians = pin.angle * Math.PI / 180;
-    const c = a + Math.cos(radians) * pin.length_mm, d = -b - Math.sin(radians) * pin.length_mm;
-    x.push(a, c); y.push(-b, d);
-    return <g key={i} opacity={pin.hidden ? 0.4 : 1}><title>{pin.number} {pin.name}</title>
-      <line x1={a} y1={-b} x2={c} y2={d} stroke="currentColor" strokeWidth={0.14} />
-      <circle cx={a} cy={-b} r={0.23} fill="currentColor" />
-      <text x={(a + c) / 2} y={(-b + d) / 2 - 0.32} textAnchor="middle" fill="currentColor" fontSize={0.8}>{pin.number}</text>
-    </g>;
-  });
   const copper = pads.map((pad, i) =>
   {
     const [a, b] = pad.position_mm, [w, h] = pad.size_mm, r = Math.hypot(w, h) / 2;
@@ -46,21 +29,23 @@ function Layout({ detail, unit }: { detail: Detail; unit: number })
   const min = (v: number[]) => v.reduce((a,b) => Math.min(a,b));
   const max = (v: number[]) => v.reduce((a,b) => Math.max(a,b));
   const box = [min(x) - 2, min(y) - 2, max(x) - min(x) + 4, max(y) - min(y) + 4];
-  return <figure><svg role="img" aria-label={pins.length ? "Pin locations" : "Pad locations"} viewBox={box.join(" ")}>{marks}{copper}</svg>
-    <figcaption>{pins.length ? "Pin locations · mm" : "Pad layout · approximate shapes · mm"}</figcaption></figure>;
+  return <figure><svg role="img" aria-label="Pad locations" viewBox={box.join(" ")}>{copper}</svg>
+    <figcaption>Pad layout · approximate shapes · mm</figcaption></figure>;
 }
 
-function Inspector({ detail, unit, setUnit, open, load, assign }: {
-  detail: Detail; unit: number; setUnit: (unit: number) => void; open: (id: number) => void; load: () => void; assign: (key: string) => void;
+function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign }: {
+  detail: Detail; unit: number; style: number; setStyle: (style: number) => void; setUnit: (unit: number) => void; open: (id: number) => void; load: () => void; assign: (key: string) => void;
 })
 {
   const { asset, footprint_id, links } = detail;
   const symbol = asset.kind === "symbol" ? asset.data : null;
   const footprint = asset.kind === "footprint" ? asset.data : null;
   const source = asset.kind === "source" ? asset.data[0] : null;
-  const units = [...new Set(symbol?.pins.map((p) => p.unit).filter(Boolean))].sort((a,b) => a-b);
+  const members = symbol ? [...symbol.pins, ...symbol.artwork.graphics] : [];
+  const alternate = members.some(m => m.style === 2);
+  const units = [...new Set(members.map((p) => p.unit).filter(Boolean))].sort((a,b) => a-b);
   const fields = symbol?.fields ?? footprint?.fields ?? [];
-  const pins = symbol && symbolPins(symbol, unit);
+  const pins = symbol && symbol.pins.filter(p => visible(p,unit,style));
   return <>
     <h3>{symbol?.name ?? footprint?.name ?? source?.nickname}</h3>
     {source && <>
@@ -68,7 +53,10 @@ function Inspector({ detail, unit, setUnit, open, load, assign }: {
       <button type="button" className="primary" onClick={load} disabled={!source.enabled || source.plugin !== "KiCad"}>{source.enabled ? "Load library" : "Disabled library"}</button>
     </>}
     {units.length > 1 && <label>Unit <select value={unit} onChange={(e) => setUnit(Number(e.target.value))}>{units.map(n => <option key={n}>{n}</option>)}</select></label>}
-    <Layout detail={detail} unit={unit} />
+    {alternate && <label>Body style <select value={style} onChange={(e) => setStyle(Number(e.target.value))}>
+      <option value="1">Standard</option><option value="2">Alternate</option>
+    </select></label>}
+    {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} /> : <Layout detail={detail} />}
     {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}
     {footprint && <p>{footprint.description} · {footprint.layer} · {footprint.tags}</p>}
     {footprint_id !== null && <button type="button" onClick={() => open(footprint_id)}>View linked footprint</button>}
@@ -83,7 +71,7 @@ function Inspector({ detail, unit, setUnit, open, load, assign }: {
         {variable && variable !== "KIPRJMOD" && <button type="button" onClick={() => assign(variable)}>Set {variable} folder…</button>}</div>;
     })}
     {fields.length > 0 && <><h4>Properties</h4><Values entries={fields.map(f => [f.name, f.value])} /></>}
-    {pins && <><h4>Pins ({pins.length})</h4><Values entries={pins.map(p => [p.number, [p.name,p.electrical,p.shape,p.hidden ? "hidden" : "",p.position_mm.join(", ") + " mm"].filter(Boolean).join(" · ")])} /></>}
+    {pins && <><h4>Pins ({pins.length})</h4><Values entries={pins.map(p => [p.number, [p.name,p.electrical,p.shape,p.hidden ? "hidden" : "",p.position_nm.map(v => v/1000000).join(", ") + " mm"].filter(Boolean).join(" · ")])} /></>}
     {footprint && <><h4>Pads ({footprint.pads.length})</h4><Values entries={footprint.pads.map(p => [p.number || "Mechanical", [p.kind,p.shape,p.size_mm.join(" × ") + " mm",p.layers.join(", ")].join(" · ")])} /></>}
   </>;
 }
@@ -92,6 +80,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
   draft: boolean; onClose: () => void; onPlace: (id: number, unit: number, name: string) => void;
 })
 {
+  const [style, setStyle] = useState(1);
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
   const [page, setPage] = useState<Page>({ rows: [], total: 0 });
@@ -137,6 +126,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
       const detail = await partsLibrary.detail(id);
       if (request !== latest.current) { return; }
       const units = detail.asset.kind === "symbol" ? detail.asset.data.pins.map(p => p.unit).filter(Boolean) : [];
+      setStyle(1);
       setUnit(units.length ? units.reduce((a,b) => Math.min(a,b)) : 1);
       setSelected({ id, detail });
     }
@@ -164,8 +154,8 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
   }
 
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
-  const pins = symbol ? symbolPins(symbol, unit) : [];
-  const supported = pins.length > 0 && pins.length <= 512 && !pins.some(p => p.hidden || !p.number.trim()) &&
+  const pins = symbol ? symbol.pins.filter(p => visible(p,unit,style)) : [];
+  const supported = style === 1 && pins.length > 0 && pins.length <= 512 && !pins.some(p => p.hidden || !p.number.trim()) &&
     new Set(pins.map(p => p.number)).size === pins.length;
   return <Dialog title="Parts library" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
     onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, symbol.name); } }}
@@ -196,7 +186,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
           {mapping.defaults && <p>{mapping.defaults}</p>}
         </>}
         {selected
-        ? <Inspector detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
+        ? <Inspector style={style} setStyle={setStyle} detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
         : <><h3>KiCad libraries</h3><p>Open a .kicad_sym file, a .kicad_mod file, or a library folder (.kicad_symdir or .pretty). Use the All files filter to open sym-lib-table or fp-lib-table.</p><p>Loaded parts stay available for this session.</p></>}</section>
     </div>
   </Dialog>;

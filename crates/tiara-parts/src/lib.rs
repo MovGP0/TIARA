@@ -1,6 +1,8 @@
-//! Library assets in millimetres and degrees, independent of file syntax and UI.
+//! Library assets independent of file syntax and UI. Symbol coordinates are
+//! integer nanometres with Y up. Physical footprint dimensions are in mm.
 #![forbid(unsafe_code)]
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+pub mod drawing;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Field {
@@ -8,16 +10,18 @@ pub struct Field {
     pub value: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Terminal {
     pub number: String,
     pub name: String,
     pub electrical: String,
     pub shape: String,
     pub hidden: bool,
-    pub position_mm: [f64; 2],
-    pub angle: f64,
-    pub length_mm: f64,
+    pub position_nm: drawing::Point,
+    pub angle: u16,
+    pub length_nm: i32,
+    pub name_size_nm: i32,
+    pub number_size_nm: i32,
     /// Zero means all units or all representations, respectively.
     pub unit: u16,
     pub style: u16,
@@ -33,11 +37,12 @@ pub struct Simulation {
     pub kind: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Component {
     pub name: String,
     pub fields: Vec<Field>,
     pub pins: Vec<Terminal>,
+    pub artwork: drawing::Artwork,
     pub simulation: Option<Simulation>,
     pub include_in_bom: bool,
     pub on_board: bool,

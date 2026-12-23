@@ -12,7 +12,12 @@ test("search, inspect model references and place one symbol unit from the librar
       { id: 0, name: "Gate", library: "Logic", kind: "symbol" },
       { id: 1, name: "DIP", library: "Sockets", kind: "footprint" },
     ];
-    const pin = { number: "2", name: "Y", electrical: "output", shape: "line", hidden: false, position_mm: [3,0], angle: 180, length_mm: 2, unit: 2, style: 1 };
+    const pin = { number: "2", name: "Y", electrical: "output", shape: "line", hidden: false, position_nm: [3000000,0], angle: 180, length_nm: 2000000, number_size_nm: 900000, name_size_nm: 900000, unit: 2, style: 1 };
+    const line = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"}, unit:0 };
+    const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[
+      { ...line, style:1, geometry:{ kind:"rectangle", start:[-1000000,1500000], end:[1000000,-1500000] } },
+      { ...line, style:2, geometry:{ kind:"arc", start:[0,1000000], mid:[1000000,0], end:[0,-1000000] } },
+    ] };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
     {
       if (command === "analysis_status") { return analysis; }
@@ -25,7 +30,7 @@ test("search, inspect model references and place one symbol unit from the librar
       }
       if (command === "library_part" && args.id === 0)
       {
-        return { asset: { kind: "symbol", data: { name: "Gate", fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [pin,{...pin,unit:1,number:"1"}] } },
+        return { asset: { kind: "symbol", data: { name: "Gate", artwork, fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [pin,{...pin,unit:1,number:"1"}] } },
           footprint_id: count === 2 ? 1 : null, links: [] };
       }
       if (command === "library_part")
@@ -44,6 +49,13 @@ test("search, inspect model references and place one symbol unit from the librar
   await dialog.getByText("Open KiCad file…").click();
   await expect(dialog.getByText("2=OUT")).toBeVisible();
   await expect(dialog.getByRole("button",{name:/Gate.*Logic/})).toHaveAttribute("aria-pressed","true");
+  const preview = dialog.getByRole("img", {name:"Symbol preview"});
+  await expect(preview.locator("rect")).toHaveAttribute("width","2000000");
+  await expect(preview.getByText("Y",{exact:true})).toBeVisible();
+  await dialog.getByLabel("Body style").selectOption("2");
+  await expect(preview.locator("rect")).toHaveCount(0);
+  await expect(preview.locator("path")).toHaveAttribute("d", / A 1000000 /);
+  await dialog.getByLabel("Body style").selectOption("1");
   await dialog.getByText("Check SPICE subcircuit…").click();
   await expect(dialog.getByText("Pin 2", { exact:true })).toBeVisible();
   await dialog.getByText("Open library folder…").click();

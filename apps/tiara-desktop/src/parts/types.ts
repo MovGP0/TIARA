@@ -1,12 +1,31 @@
 export type Row = { id: number; kind: "symbol" | "footprint" | "source"; library: string; name: string };
 export type Page = { rows: Row[]; total: number };
 type Field = { name: string; value: string };
-type Point = [number, number];
-type Pin = { number: string; name: string; electrical: string; shape: string; hidden: boolean; position_mm: Point; angle: number; length_mm: number; unit: number; style: number };
+export type Point = [number, number];
+export type Pin = { number: string; name: string; electrical: string; shape: string; hidden: boolean; position_nm: Point; angle: number; length_nm: number; name_size_nm: number; number_size_nm: number; unit: number; style: number };
 type Pad = { number: string; kind: string; shape: string; position_mm: Point; angle: number; size_mm: Point; drill_mm: Point | null; layers: string[] };
 type Model = { path: string; offset_mm: number[]; rotation_deg: number[]; scale: number[]; opacity: number; visible: boolean };
 type Source = { nickname: string; uri: string; enabled: boolean; hidden: boolean; plugin: string; description: string; options: string };
-export type SymbolPart = { name: string; fields: Field[]; pins: Pin[]; simulation: Record<string, string> | null; include_in_bom: boolean; on_board: boolean; exclude_from_sim: boolean };
+export type SymbolPart = { name: string; fields: Field[]; pins: Pin[]; artwork: Artwork; simulation: Record<string, string> | null; include_in_bom: boolean; on_board: boolean; exclude_from_sim: boolean };
 type Footprint = { name: string; description: string; tags: string; layer: string; fields: Field[]; pads: Pad[]; models: Model[] };
 type Asset = { kind: "source"; data: [Source, string] } | { kind: "symbol"; data: SymbolPart } | { kind: "footprint"; data: Footprint };
 export type Detail = { asset: Asset; links: { path: string; status: string }[]; footprint_id: number | null };
+
+export type Color = [number, number, number, number];
+type Label = {
+  value: string; at: Point; angle: number; size_nm: Point; face: string | null;
+  bold: boolean; italic: boolean; justify: string[]; color: Color | null;
+  box_size: Point | null; margins: [number, number, number, number];
+};
+type Geometry =
+  | { kind: "rectangle"; start: Point; end: Point }
+  | { kind: "circle"; center: Point; radius_nm: number }
+  | { kind: "arc"; start: Point; mid: Point; end: Point }
+  | { kind: "polyline" | "bezier"; points: Point[] }
+  | { kind: "text"; label: Label };
+export type Graphic = {
+  unit: number; style: number; geometry: Geometry;
+  stroke: { width_nm: number; pattern: string; color: Color | null };
+  fill: { kind: "none" | "outline" | "background" } | { kind: "color"; rgba: Color };
+};
+export type Artwork = { graphics: Graphic[]; show_names: boolean; show_numbers: boolean; name_offset_nm: number };

@@ -1,0 +1,113 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { arcPath } from "./arc";
+import type { Artwork, Color, Graphic, Pin, Point, SymbolPart } from "./types";
+
+function color(value: Color | null)
+{
+  return value && value[3] ? `rgba(${value[0]}, ${value[1]}, ${value[2]}, ${value[3] / 255})` : "currentColor";
+}
+
+const svg = ([x, y]: Point): Point => [x, -y];
+const patterns: Record<string, string> = { dash: "6 3", dot: "1 3", dash_dot: "6 3 1 3", dash_dot_dot: "6 3 1 3 1 3" };
+
+function Shape({ graphic }: { graphic: Graphic })
+{
+  const { geometry: g, stroke, fill } = graphic;
+  const ink = color(stroke.color);
+  const width = stroke.width_nm || 152400;
+  const props = {
+    stroke: stroke.width_nm < 0 ? "none" : ink, strokeWidth: width,
+    strokeDasharray: patterns[stroke.pattern]?.split(" ").map(n => Number(n) * width).join(" "),
+    fill: fill.kind === "background" ? "var(--sheet)" : fill.kind === "outline" ? ink : fill.kind === "color" ? color(fill.rgba) : "none",
+  };
+  switch (g.kind)
+  {
+    case "rectangle":
+      return <rect {...props} x={Math.min(g.start[0],g.end[0])} y={-Math.max(g.start[1],g.end[1])}
+        width={Math.abs(g.end[0]-g.start[0])} height={Math.abs(g.end[1]-g.start[1])} />;
+    case "circle":
+      return <circle {...props} cx={g.center[0]} cy={-g.center[1]} r={g.radius_nm} />;
+    case "polyline":
+      return <polyline {...props} points={g.points.map(svg).join(" ")} />;
+    case "bezier":
+      return <path {...props} d={`M ${svg(g.points[0])} C ${g.points.slice(1).map(svg).join(" ")}`} />;
+    case "arc":
+      return <path {...props} d={arcPath(svg(g.start), svg(g.mid), svg(g.end))} />;
+    case "text": {
+      const t = g.label;
+      const left = t.justify.includes("left"), right = t.justify.includes("right");
+      const top = t.justify.includes("top"), bottom = t.justify.includes("bottom");
+      const [w,h] = t.box_size ?? [0,0], [l,u,r,b] = t.margins;
+      const lines = t.value.split("\n");
+      const dy = t.size_nm[1] * 1.25;
+      const y = top ? u : bottom ? h-b : (h+u-b)/2;
+      return <g transform={`translate(${svg(t.at)}) rotate(${-t.angle/10})`}>
+        {t.box_size && <rect {...props} width={w} height={h} />}
+        <text fill={color(t.color)} fontSize={dy} fontWeight={t.bold ? "bold" : undefined}
+          fontStyle={t.italic ? "italic" : undefined} fontFamily={t.face ?? undefined}
+          textAnchor={left ? "start" : right ? "end" : "middle"} dominantBaseline={top ? "hanging" : bottom ? "auto" : "central"}>
+          {lines.map((line,i) => <tspan key={i} x={left ? l : right ? w-r : (w+l-r)/2}
+            y={y + dy*(i-(top ? 0 : bottom ? lines.length-1 : (lines.length-1)/2))}>{line}</tspan>)}
+        </text>
+      </g>;
+    }
+  }
+}
+
+function Terminal({ pin, art }: { pin: Pin; art: Artwork })
+{
+  const length = pin.length_nm;
+  const flip = pin.angle === 180 || pin.angle === 270;
+  const nameInside = art.name_offset_nm > 0;
+  const numberSize = pin.number_size_nm * 1.2;
+  const nameSize = pin.name_size_nm * 1.2;
+  const invert = pin.shape.includes("inverted");
+  const radius = Math.min(length / 2, 508000);
+  const side = flip ? 1 : -1;
+  return <g transform={`translate(${svg(pin.position_nm)}) rotate(${-pin.angle})`} opacity={pin.hidden ? 0.4 : 1}>
+    <title>{pin.number} {pin.name}</title>
+    <g fill="none" stroke="currentColor" strokeWidth={152400}>
+      <line x2={invert ? length - 2*radius : length} />
+      {invert && <circle cx={length-radius} r={radius} />}
+      {pin.shape.includes("clock") && <path d={`M ${length} -508000 l 762000 508000 -762000 508000`} />}
+    </g>
+    <circle r={180000} />
+    {art.show_numbers && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize}
+      transform={`translate(${length/2} ${side*250000}) rotate(${flip ? 180 : 0})`}>{pin.number}</text>}
+    {art.show_names && pin.name !== "~" && <text fontSize={nameSize} dominantBaseline="central"
+      textAnchor={nameInside ? flip ? "end" : "start" : "middle"}
+      transform={`translate(${nameInside ? length + art.name_offset_nm : length/2} ${nameInside ? 0 : -side*nameSize*0.65}) rotate(${flip ? 180 : 0})`}>{pin.name}</text>}
+  </g>;
+}
+
+export function visible(item: { unit: number; style: number }, unit: number, style: number)
+{
+  return (!item.unit || item.unit === unit) && (!item.style || item.style === style);
+}
+
+export function LibraryDrawing({ pins, artwork }: { pins: Pin[]; artwork: Artwork })
+{
+  return <g strokeLinejoin="round" strokeLinecap="round" fill="currentColor">
+    {artwork.graphics.map((graphic,i) => <Shape key={i} graphic={graphic} />)}
+    {pins.map((pin,i) => <Terminal key={i} pin={pin} art={artwork} />)}
+  </g>;
+}
+
+export function SymbolPreview({ symbol, unit, style }: { symbol: SymbolPart; unit: number; style: number })
+{
+  const group = useRef<SVGGElement>(null);
+  const [box,setBox] = useState("0 0 1 1");
+  const pins = symbol.pins.filter(p => visible(p,unit,style));
+  const graphics = symbol.artwork.graphics.filter(g => visible(g,unit,style));
+  useLayoutEffect(() =>
+  {
+    if (!group.current) { return; }
+    const { x,y,width,height } = group.current.getBBox();
+    const pad = Math.max(1000000, Math.max(width,height) * 0.05);
+    setBox([x-pad,y-pad,width+2*pad,height+2*pad].join(" "));
+  }, [symbol,unit,style]);
+  if (!pins.length && !graphics.length) { return null; }
+  return <figure><svg role="img" aria-label="Symbol preview" viewBox={box}>
+    <g ref={group}><LibraryDrawing pins={pins} artwork={{ ...symbol.artwork, graphics }} /></g>
+  </svg><figcaption>Symbol preview · mm</figcaption></figure>;
+}

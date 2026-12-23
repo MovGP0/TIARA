@@ -9,6 +9,7 @@ use tiara_kicad_sexpr::{Node, invalid, parse};
 use tiara_parts::{Component, Field, Simulation, Terminal};
 
 pub mod codec;
+mod drawing;
 use codec::{Definition, SymbolLibrary};
 pub struct Symbols;
 pub struct SymbolMapper;
@@ -95,6 +96,7 @@ fn resolve<'a, 'r>(
         name: entry.name.into(),
         fields: vec![],
         pins: vec![],
+        artwork: tiara_parts::drawing::Artwork::default(),
         simulation: None,
         include_in_bom: true,
         on_board: true,
@@ -121,7 +123,9 @@ fn resolve<'a, 'r>(
                 });
             }
         }
+        drawing::settings(node.raw, &mut component.artwork)?;
         for unit in &node.units {
+            drawing::graphics(unit, &mut component.artwork, budget)?;
             for pin in unit.raw.children("pin") {
                 component
                     .pins
@@ -162,9 +166,17 @@ fn terminal(pin: &Node, unit: u16, style: u16, budget: &mut usize) -> Result<Ter
         electrical: electrical.into(),
         shape: shape.into(),
         hidden: pin.flag("hide", false)?,
-        position_mm: [at.number(1)?, at.number(2)?],
-        angle: at.number(3)?,
-        length_mm,
+        position_nm: drawing::point(at)?,
+        angle: match at.require(3)? {
+            "0" | "0.0" => 0,
+            "90" | "90.0" => 90,
+            "180" | "180.0" => 180,
+            "270" | "270.0" => 270,
+            _ => return Err(invalid("Expected a cardinal pin direction")),
+        },
+        length_nm: drawing::nm(length_mm)?,
+        name_size_nm: drawing::pin_size(pin.need("name")?)?,
+        number_size_nm: drawing::pin_size(pin.need("number")?)?,
         unit,
         style,
     })

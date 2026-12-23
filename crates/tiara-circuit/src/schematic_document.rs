@@ -1921,7 +1921,25 @@ impl Sheet {
         at: Point,
         pins: Vec<Pin>,
     ) -> Id {
-        let id = self.place_pinned(identity.name.clone(), at, pins);
+        let id = if let crate::device_catalogue::Symbol::Library { fields, .. } = &identity.symbol {
+            let field = |key| {
+                fields
+                    .iter()
+                    .find(|(k, _)| k == key)
+                    .map(|(_, v)| v.as_str())
+            };
+            let prefix = field("Reference")
+                .filter(|s| {
+                    !s.is_empty() && s.len() <= 16 && s.chars().all(|c| c.is_ascii_alphabetic())
+                })
+                .unwrap_or("U");
+            let value = field("Value")
+                .filter(|s| !s.is_empty() && !s.contains("${"))
+                .unwrap_or(&identity.name);
+            self.place_pinned_with_designator(identity.name.clone(), at, pins, value, Some(prefix))
+        } else {
+            self.place_pinned(identity.name.clone(), at, pins)
+        };
         if let Some(part) = self.document.parts.iter_mut().find(|part| part.id == id) {
             part.catalogue = Some(identity);
         }

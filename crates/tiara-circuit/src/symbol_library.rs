@@ -162,7 +162,7 @@ impl SymbolLibrary {
             }
             return self.read.get(&key)?.get("").cloned();
         }
-        if let Symbol::Automatic(pins) = symbol {
+        if let Symbol::Automatic(pins) | Symbol::Library { numbers: pins, .. } = symbol {
             let key = format!("automatic:{}", serde_json::to_string(pins).ok()?);
             if !self.read.contains_key(&key) {
                 let drawing = crate::automatic_symbol::drawing(pins)?;
@@ -198,6 +198,7 @@ impl SymbolLibrary {
             ),
             Symbol::Component(_)
             | Symbol::Automatic(_)
+            | Symbol::Library { .. }
             | Symbol::Block(_)
             | Symbol::Macro(_)
             | Symbol::Unresolved => {
@@ -220,7 +221,7 @@ impl SymbolLibrary {
                 .get(&format!("block:{}", serde_json::to_string(block).ok()?))?
                 .get("");
         }
-        if let Symbol::Automatic(pins) = symbol {
+        if let Symbol::Automatic(pins) | Symbol::Library { numbers: pins, .. } = symbol {
             return self
                 .read
                 .get(&format!("automatic:{}", serde_json::to_string(pins).ok()?))?
@@ -243,6 +244,7 @@ impl SymbolLibrary {
             Symbol::Drawn(_) => ("TinaICs", drawn.as_str()),
             Symbol::Component(_)
             | Symbol::Automatic(_)
+            | Symbol::Library { .. }
             | Symbol::Block(_)
             | Symbol::Macro(_)
             | Symbol::Unresolved => {

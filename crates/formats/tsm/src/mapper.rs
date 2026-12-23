@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 25;
+const VERSION: u32 = 26;
 
 mod digital;
 
@@ -26,7 +26,10 @@ impl ImportMapper<Record, Macro> for Mapper {
         let circuit: Document = serde_json::from_str(raw.get()).map_err(|_| Error::NotAMacro)?;
         let circuit = packages::restore(circuit, &record.package_selections)?;
         let digital_version = digital::version(&record.digital_models);
-        if (record.version >= 15 || digital_version >= 15) && digital_version != record.version {
+        if record.version < 26
+            && (record.version >= 15 || digital_version >= 15)
+            && digital_version != record.version
+        {
             return Err(Error::NotAMacro);
         }
         let circuit = digital::restore(circuit, &record.digital_models, record.version)?;
@@ -34,7 +37,8 @@ impl ImportMapper<Record, Macro> for Mapper {
             .validate_macro_interfaces()
             .map_err(|_| Error::NotAMacro)?;
         let required = document_version(&circuit);
-        if required >= 10 && record.version < required {
+        if (required >= 10 && record.version < required) || (record.version == 26 && required != 26)
+        {
             return Err(Error::NotAMacro);
         }
         Ok(Macro {
@@ -72,10 +76,9 @@ impl ExportMapper<Macro, Record> for Mapper {
 }
 
 pub(super) fn document_version(document: &Document) -> u32 {
-    if document.has_digital_models() {
-        return 15;
-    }
-    let minimum = if document
+    let minimum = if document.has_digital_models() {
+        15
+    } else if document
         .macro_interface()
         .is_some_and(|interface| interface.layout.is_some())
     {
@@ -115,7 +118,14 @@ pub(super) fn document_version(document: &Document) -> u32 {
         .parts()
         .iter()
         .map(|part| {
-            let own = if part.native_package_selection().is_some() {
+            let own = if part.catalogue.as_ref().is_some_and(|id| {
+                matches!(
+                    id.symbol,
+                    tiara_circuit::device_catalogue::Symbol::Library { .. }
+                )
+            }) {
+                26
+            } else if part.native_package_selection().is_some() {
                 14
             } else if part.native_tolerance_percent().is_some() {
                 13

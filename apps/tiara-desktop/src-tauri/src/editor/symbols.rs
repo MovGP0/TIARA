@@ -210,6 +210,9 @@ pub(super) fn project_catalogue(document: &Document, symbols: &SymbolLibrary) ->
                     "macro"
                 });
             }
+            if let tiara_circuit::device_catalogue::Symbol::Library{unit,..}=symbol{
+                result.notices.push(format!("Imported unit {unit}. TIARA lays out numbered terminals automatically. SPICE binding unavailable."));
+            }
             if matches!(symbol, tiara_circuit::device_catalogue::Symbol::Automatic(_)) {
                 result
                     .notices

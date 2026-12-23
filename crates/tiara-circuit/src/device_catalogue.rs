@@ -106,6 +106,17 @@ pub enum Symbol {
     Macro(String),
     /// TIARA's automatic package symbol, with terminals in catalogue order.
     Automatic(Vec<String>),
+    /// Imported library unit, with pin numbers in drawing order. The source
+    /// fields are descriptive data and never authorise opening a file.
+    Library {
+        unit: u16,
+        fields: Vec<(String, String)>,
+        numbers: Vec<String>,
+        pin_names: Vec<String>,
+        exclude_from_sim: bool,
+        include_in_bom: bool,
+        on_board: bool,
+    },
     /// A user-defined rectangular block with pins on four edges.
     Block(crate::schematic_document::block::BlockSymbol),
     /// One the original draws itself, named in angle brackets.

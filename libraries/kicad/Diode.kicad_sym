@@ -69012,6 +69012,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ZPYxx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_numbers
 			(hide yes)
 		)
@@ -69136,7 +69137,51 @@
 				)
 			)
 		)
-		(symbol "ZPYxx_1_1"
+		(symbol "ZPYxx_0_2"
+			(polyline
+				(pts
+					(xy -1.27 -1.46647)
+					(xy -1.27 1.46647)
+					(xy -0.635 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.46647)
+					(xy 1.27 -1.46647)
+					(xy -1.27 0)
+					(xy 1.27 1.46647)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0)
+					(xy -1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "ZPYxx_1_0"
 			(pin passive line
 				(at -3.81 0 0)
 				(length 2.54)

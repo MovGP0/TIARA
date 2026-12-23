@@ -75,4 +75,12 @@ On 2026-12-23 TIARA added an **IEC 60617** alternative to `1N4001` in [Diode.kic
 
 TIARA and KiCad 10.0.9 each rendered both styles of all 126 parts. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/diodes.rs) checks the drawing, polarity and wire endpoints after saving and reopening each style. This checks the inherited KiCad pin assignments. Verify the pinout of the physical package against its datasheet.
 
+## Unidirectional breakdown diodes
+
+On 2026-12-23 TIARA added an **IEC 60617** alternative to `ZPYxx` in [Diode.kicad_sym](kicad/Diode.kicad_sym). The family includes 111 Zener symbols, six ESD protection diodes and ten transient voltage suppressors. The bent cathode bar and equilateral triangle follow [IEC 60617 S00646](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=575). The symbol describes unidirectional breakdown. The devices have different applications and ratings.
+
+**Standard** preserves the original body. Both drawings share the original pin pair. TIARA and KiCad 10.0.9 rendered all 254 selections. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/diodes.rs) verifies the bent bar and both leads on reload.
+
+Two catalog corrections accompany the review. The [Nexperia BZV55 series datasheet, table 9](https://assets.nexperia.com/documents/data-sheet/BZV55_SER.pdf#page=6) gives a working voltage of 26.5 to 27.5 V at 2 mA for BZV55B27. Its description now says 27 V. BZV55B2V4 remains 2.4 V. The [PESD5V0L1ULD datasheet link](https://assets.nexperia.com/documents/data-sheet/PESD5V0L1ULD.pdf) now opens without a stray leading quote.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

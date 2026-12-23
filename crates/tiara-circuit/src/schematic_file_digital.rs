@@ -119,7 +119,7 @@ pub enum Device {
     Pulse(PulseSequence),
     Clock(Clock),
     DigitalHigh,
-    /// A supply voltage does not define a logic level.
+    /// Preserve the voltage even though digital timing treats TDVS as high.
     DigitalSupply {
         volts: f64,
     },

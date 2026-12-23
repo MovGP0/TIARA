@@ -187,7 +187,7 @@ fn simultaneous_hc_input_swap_has_no_glitch() {
 }
 
 #[test]
-fn an_isolated_voltage_supply_cannot_drive_ground_or_logic_pins() {
+fn digital_supply_holds_high_and_rejects_ground_and_driver_conflicts() {
     use tiara_circuit::{
         schematic_document::{Point, Sheet, WireKind},
         schematic_file,
@@ -207,7 +207,7 @@ fn an_isolated_voltage_supply_cannot_drive_ground_or_logic_pins() {
     let rail = Point::new(15, 15);
     assert_eq!(supply.joins(), [rail]);
     for (to, why) in [
-        (Point::new(10, 19), "voltage supply to a signal"),
+        (Point::new(10, 19), "conflicting external drivers"),
         (Point::new(10, 24), "grounded net"),
     ] {
         let mut sheet = Sheet::holding(doc.clone());
@@ -216,4 +216,32 @@ fn an_isolated_voltage_supply_cannot_drive_ground_or_logic_pins() {
         let err = super::analyze(sheet.document(), &|_| None, 1e-3, false).unwrap_err();
         assert!(err.contains(why), "{err}");
     }
+    // Replace pulse A with the rail. Carry now follows B and Sum inverts B.
+    let a = doc
+        .parts()
+        .iter()
+        .find(|p| p.native_pulse_sequence().is_some() && p.at == Point::new(10, 19))
+        .unwrap()
+        .id;
+    let reference = doc
+        .parts()
+        .iter()
+        .find(|p| p.kind == "GND" && p.at == Point::new(10, 24))
+        .unwrap()
+        .id;
+    let mut sheet = Sheet::holding(doc);
+    sheet.select(a, false);
+    sheet.select(reference, true);
+    sheet.delete_selection();
+    sheet.draw_wire(rail, Point::new(10, 15), WireKind::Wire);
+    sheet.draw_wire(Point::new(10, 15), Point::new(10, 19), WireKind::Wire);
+    let result = super::analyze(sheet.document(), &|_| None, 1e-3, true).unwrap();
+    let net = |name| result.lanes.iter().find(|l| l.name == name).unwrap().net;
+    assert!(!result.inputs.contains_key(&net("Input_A")));
+    assert_eq!(result.nets[&net("Input_A")], [edge(0, true)]);
+    assert_eq!(result.nets[&net("Carry")], result.nets[&net("Input_B")]);
+    assert_eq!(
+        result.nets[&net("Sum")],
+        [edge(0, true), edge(400_000_000, false)]
+    );
 }

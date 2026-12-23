@@ -151,9 +151,10 @@ Timing Analysis** to `1m` (1 ms). With **Ideal components** off, Sum rises
 at 200.033 µs and Carry rises at 400.015 µs. In **Digital Step-by-Step**,
 hold Input_A low. Carry stays low and Sum follows Input_B after 33 ns.
 
-TSM version 21 retains the digital supply voltage. This half adder has
-a 12 V supply on an isolated VCC jumper. The logic models use fixed
-delays. Connecting a supply to a signal or ground stops timing analysis.
+TSM version 21 retains the digital supply voltage. The 12 V supply on
+the VCC jumper drives a fixed high in digital timing. Grounding its pin
+or tying it to another fixed driver stops the run. The logic models use
+fixed delays independent of the voltage.
 TSM version 20 adds the SN74HC00, 02, 04, 08, 10, 11, 20, 21, 32 and 86
 gates, plus SN74LS04, SN74LS08 and SN7421. Reopen the native file to
 recover models that an older draft marked unavailable.

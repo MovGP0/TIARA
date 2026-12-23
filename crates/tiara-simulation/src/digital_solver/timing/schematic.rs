@@ -233,30 +233,6 @@ impl Connections {
         })
     }
 
-    // HALFAVCC connects a voltage supply to a VCC jumper. The General
-    // models have fixed delays and no supply pin. Refuse any signal use
-    // of this rail instead of converting volts into a Boolean level.
-    fn check_supply(&self, document: &Document, part: &Part) -> Result<(), String> {
-        let net = self.source_net(part, document.native_component_class(part.id))?;
-        let jumpers = document
-            .parts()
-            .iter()
-            .filter(|p| document.is_jumper(p))
-            .map(|p| p.id)
-            .collect::<BTreeSet<_>>();
-        if self
-            .pins
-            .iter()
-            .any(|((id, _), n)| *n == net && *id != part.id && !jumpers.contains(id))
-        {
-            return Err(format!(
-                "{} connects a voltage supply to a signal on N{net}",
-                title(part)
-            ));
-        }
-        Ok(())
-    }
-
     fn ground_sources(&self) -> Result<Vec<Driver>, String> {
         self.grounds
             .iter()
@@ -495,11 +471,9 @@ fn run(
                 probes.push(probe(part, connections.digital_pin(part)?));
                 continue;
             }
-            Some(Device::DigitalSupply { .. }) => {
-                connections.check_supply(document, part)?;
-                continue;
-            }
-            Some(Device::DigitalHigh) => {
+            // FUN_015232c0 registers TDVS (1119) on pin 1 at level 1.
+            // FUN_01521af0 keeps it high independently of the stored volts.
+            Some(Device::DigitalHigh | Device::DigitalSupply { .. }) => {
                 let net = connections.source_net(part, class)?;
                 sources.push(fixed_source(net, digital::PulseLevel::High)?);
                 shared.insert(net);

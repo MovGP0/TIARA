@@ -4,7 +4,9 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 14;
+const VERSION: u32 = 15;
+
+mod digital;
 
 mod packages;
 
@@ -23,6 +25,10 @@ impl ImportMapper<Record, Macro> for Mapper {
         let raw = record.circuit.as_ref().ok_or(Error::NotAMacro)?;
         let circuit: Document = serde_json::from_str(raw.get()).map_err(|_| Error::NotAMacro)?;
         let circuit = packages::restore(circuit, &record.package_selections)?;
+        let circuit = digital::restore(circuit, &record.digital_models)?;
+        if record.version == 15 && record.digital_models.is_empty() {
+            return Err(Error::NotAMacro);
+        }
         circuit
             .validate_macro_interfaces()
             .map_err(|_| Error::NotAMacro)?;
@@ -51,6 +57,7 @@ impl ExportMapper<Macro, Record> for Mapper {
             format: MAGIC.into(),
             version: document_version(&model.circuit),
             package_selections: packages::capture(&model.circuit)?,
+            digital_models: digital::capture(&model.circuit)?,
             name: model.name.clone(),
             label: model.label.clone(),
             parameters: model.parameters.clone(),
@@ -63,6 +70,9 @@ impl ExportMapper<Macro, Record> for Mapper {
 }
 
 pub(super) fn document_version(document: &Document) -> u32 {
+    if document.has_digital_models() {
+        return 15;
+    }
     let minimum = if document
         .macro_interface()
         .is_some_and(|interface| interface.layout.is_some())

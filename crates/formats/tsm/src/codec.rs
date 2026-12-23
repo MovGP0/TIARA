@@ -20,6 +20,12 @@ pub struct Record {
         skip_serializing_if = "Vec::is_empty"
     )]
     pub package_selections: Vec<PackageRecord>,
+    #[serde(
+        default,
+        rename = "digitalModels",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub digital_models: Vec<DigitalRecord>,
 }
 
 /// Version 14 stores selection data separately from the opaque circuit.
@@ -37,6 +43,50 @@ pub struct PackageRecord {
     /// until the mapper can report them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub permutations: Vec<Vec<(String, String)>>,
+}
+
+/// Version 15. Exact positions enable direct native pin contacts. Missing
+/// positions keep rounded parts ineligible for timing.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DigitalRecord {
+    pub path: Vec<u32>,
+    pub class: u16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grid: Option<[i32; 2]>,
+    pub model: Model,
+}
+
+/// Levels use the four native codes for low, high, don't care and high impedance.
+/// All times in this record are expressed in seconds.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(
+    tag = "type",
+    content = "data",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum Model {
+    Gate {
+        number: String,
+    },
+    Pulse {
+        rows: Vec<(f64, u8)>,
+        repeat_from: u32,
+    },
+    Clock {
+        frequency_hz: f64,
+        duty: f64,
+        odd: u8,
+        even: u8,
+        start: f64,
+        stop: f64,
+        before: u8,
+        after: u8,
+    },
+    Unavailable,
+    Contact,
 }
 
 pub(crate) fn parse(bytes: &[u8]) -> serde_json::Result<Record> {

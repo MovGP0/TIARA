@@ -72,7 +72,7 @@ unchanged.
 Use **View → Tolerance** to show the saved relative tolerance of a native
 resistor, capacitor or inductor. For example, with **Units** enabled a
 resistor can read **4.7 kΩ ±5%**. The same label appears in print preview.
-Drafts and exported macros that carry these percentages need TSM version 13.
+Drafts and exported macros that carry these percentages need TSM version 13 or later.
 The workbench remembers the tolerance setting between sessions. Turning
 **Values** off clears both **Units** and **Tolerance**.
 
@@ -97,7 +97,17 @@ the circuit.
 A label requires a supported stock symbol, matching pins, and a known
 footprint and unit. Unmapped pins stay blank. TIARA also omits numbers
 when the database is missing or the saved pad swaps are invalid.
-Exporting a TSM macro currently drops the package selection.
+
+To reuse the selection in a draft, enter the component selection or macro
+scope and use **Export Macro**. Save native projects as `.tsc` to keep
+their original records. TSM drafts and macros with package selections
+require version 14, even when only a nested part has one. Older drafts
+retain their previous minimum version when possible.
+
+The file keeps the component, footprint, unit and pin swaps. Reopening it
+looks up the pad labels in your current PCB library. An unavailable library
+leaves the labels blank and preserves the selection for later use.
+Package metadata alone cannot recreate a native digital simulation model.
 
 ### Editing draft voltage and current signals
 

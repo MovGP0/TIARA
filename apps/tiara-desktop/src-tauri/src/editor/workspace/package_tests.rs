@@ -14,12 +14,8 @@ fn resistor(snapshot: &Snapshot) -> &[Vec<String>] {
         .map_or(&[], |symbol| symbol.package_pads.as_slice())
 }
 
-#[test]
-fn switching_catalogue_refreshes_labels_and_print_without_editing() -> TestResult {
-    let home = std::env::temp_dir().join(format!("tiara-pcb-{}", std::process::id()));
-    let mut workspace = Workspace::default();
-    let editor = workspace.active_mut();
-    editor.symbols = SymbolLibrary::holding(
+fn resistor_symbols() -> SymbolLibrary {
+    SymbolLibrary::holding(
         "DEVICES",
         BTreeMap::from([(
             "9".into(),
@@ -32,7 +28,15 @@ fn switching_catalogue_refreshes_labels_and_print_without_editing() -> TestResul
                 ],
             },
         )]),
-    );
+    )
+}
+
+#[test]
+fn switching_catalogue_refreshes_labels_and_print_without_editing() -> TestResult {
+    let home = std::env::temp_dir().join(format!("tiara-pcb-{}", std::process::id()));
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    editor.symbols = resistor_symbols();
     let original = editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC"))?;
     let symbol = original
         .symbols
@@ -93,6 +97,7 @@ fn installed_digital_gate_permutations_preserve_logical_pin_order() -> TestResul
     let snapshot =
         workspace.open(&Path::new(env!("TIARA_EXAMPLES")).join("PCB/Digital lock/Digilock.TSC"))?;
     let mut gates = Vec::new();
+    let mut selected = Vec::new();
     for symbol in snapshot.symbols.iter().filter(|s| s.class == Some(0x05ee)) {
         let Some(selection) = snapshot
             .parts
@@ -104,9 +109,39 @@ fn installed_digital_gate_permutations_preserve_logical_pin_order() -> TestResul
         };
         if selection.id.unit == 3 && !selection.permutations.is_empty() {
             gates.push(&symbol.package_pads);
+            selected.push(
+                snapshot
+                    .parts
+                    .iter()
+                    .find(|p| p.id.number() == symbol.id)
+                    .ok_or("missing gate")?
+                    .id,
+            );
         }
     }
     assert_eq!(gates.len(), 2);
+    let file = std::env::temp_dir().join(format!("tiara-swaps-{}.tsm", std::process::id()));
+    let editor = workspace.active_mut();
+    for (index, id) in selected.iter().enumerate() {
+        editor.sheet.select(*id, index != 0);
+    }
+    editor.enter_macro_scope()?;
+    let export = editor.prepare_macro_export()?;
+    editor.export_macro(&export, Some(&file))?;
+    editor.open(&file)?;
+    fs::remove_file(file)?;
+    let reloaded = workspace.snapshot();
+    assert_eq!(reloaded.parts.len(), selected.len());
+    for id in selected {
+        let find = |sheet: &Snapshot| {
+            sheet
+                .symbols
+                .iter()
+                .find(|s| s.id == id.number())
+                .map(|s| s.package_pads.clone())
+        };
+        assert_eq!(find(&snapshot), find(&reloaded));
+    }
     assert!(
         gates
             .iter()
@@ -119,5 +154,79 @@ fn installed_digital_gate_permutations_preserve_logical_pin_order() -> TestResul
             .any(|pads| pads.as_slice() == [["10"], ["9"], ["8"]]),
         "{gates:?}"
     );
+    Ok(())
+}
+
+#[test]
+fn export_scope_and_reopen_nested_draft_use_the_current_catalogue() -> TestResult {
+    let home = std::env::temp_dir().join(format!("tiara-pcb-draft-{}", std::process::id()));
+    let file = home.join("scope.tsm");
+    let draft = home.join("nested.tsm");
+    let folder = home.join("DATABASES");
+    fs::create_dir_all(&folder)?;
+    let catalogue = folder.join("TINA.PDB");
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    editor.symbols = resistor_symbols();
+    let original = editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC"))?;
+    let part = original
+        .parts
+        .iter()
+        .find(|p| p.kind == "R")
+        .ok_or("missing resistor")?;
+    let selection = part.native_package_selection().ok_or("missing package")?;
+    let write = |first: &str| {
+        fs::write(
+            &catalogue,
+            format!(
+                "[Mixed]\n{}={} ({first}@1 PAD2@2)\n",
+                selection.id.component, selection.id.footprint
+            ),
+        )
+    };
+    write("OLDPAD")?;
+    workspace.set_packages(Libraries::at("TINA", None, &home));
+    assert_eq!(resistor(&workspace.snapshot()), [["OLDPAD"], ["PAD2"]]);
+    let editor = workspace.active_mut();
+    editor.sheet.select(part.id, false);
+    editor.enter_macro_scope()?;
+    let prepared = editor.prepare_macro_export()?;
+    editor.export_macro(&prepared, Some(&file))?;
+    let text = fs::read_to_string(&file)?;
+    assert!(!text.contains("OLDPAD"));
+    let saved: serde_json::Value = serde_json::from_str(&text)?;
+    assert_eq!(saved["version"], 14);
+    assert_eq!(
+        saved["packageSelections"]
+            .as_array()
+            .ok_or("missing list")?
+            .len(),
+        1
+    );
+    let mut draft_workspace = Workspace::default();
+    let draft_editor = draft_workspace.active_mut();
+    draft_editor.symbols = resistor_symbols();
+    let opened = draft_editor.open(&file)?;
+    assert_eq!(opened.parts.len(), 1);
+    assert_eq!(opened.parts[0].native_package_selection(), Some(selection));
+    let body = draft_editor.sheet.project_document();
+    draft_editor.sheet = tiara_circuit::schematic_document::Sheet::default();
+    let instance = draft_editor.sheet.place("Macro", Point::new(0, 0));
+    assert!(draft_editor.sheet.set_macro_body(instance, body));
+    draft_editor.save(&draft)?;
+    write("NEWPAD")?;
+    draft_workspace.set_packages(Libraries::at("TINA", None, &home));
+    let editor = draft_workspace.active_mut();
+    editor.open(&draft)?;
+    editor.sheet.select(instance, false);
+    editor.enter_macro_scope()?;
+    let nested = draft_workspace.snapshot();
+    assert_eq!(nested.parts[0].native_package_selection(), Some(selection));
+    assert_eq!(resistor(&nested), [["NEWPAD"], ["PAD2"]]);
+    for path in [file, draft, catalogue] {
+        fs::remove_file(path)?;
+    }
+    fs::remove_dir(folder)?;
+    fs::remove_dir(home)?;
     Ok(())
 }

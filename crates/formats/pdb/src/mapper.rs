@@ -2,7 +2,7 @@
 
 use std::{collections::BTreeSet, io};
 
-use tiara_circuit::package::{Package, PackageId, Terminal};
+use tiara_circuit::package::{Package, PackageId, PadPermutation, Terminal};
 use tiara_format_ports::ImportMapper;
 
 use crate::{Pdb, SectionKind, codec::Document};
@@ -14,6 +14,21 @@ impl ImportMapper<Document<'_>, Package> for PackageMapper<'_> {
     type Error = io::Error;
 
     fn to_model(&self, document: &Document<'_>) -> io::Result<Package> {
+        self.with_permutations(document, &[])
+    }
+}
+
+impl PackageMapper<'_> {
+    /// Apply saved pin swaps to the complete footprint, including unconnected pads.
+    ///
+    /// # Errors
+    /// Rejects missing or ambiguous package mappings, partial permutations,
+    /// repeated sources and pad identifiers outside the selected package.
+    pub fn with_permutations(
+        &self,
+        document: &Document<'_>,
+        permutations: &[PadPermutation],
+    ) -> io::Result<Package> {
         let request = self.0;
         // A schematic-only entry can still carry a nominal terminal list.
         if request.footprint.eq_ignore_ascii_case("NOPCB") {
@@ -37,7 +52,7 @@ impl ImportMapper<Document<'_>, Package> for PackageMapper<'_> {
                         continue;
                     }
                     let pins = alternative.pins.ok_or_else(|| fail("missing pin list"))?;
-                    let package = resolve(request, &pins).map_err(fail)?;
+                    let package = resolve(request, &pins, permutations).map_err(fail)?;
                     if selected.as_ref().is_some_and(|prior| prior != &package) {
                         return Err(fail("conflicting package definitions"));
                     }
@@ -64,7 +79,11 @@ struct Connection {
     pad: String,
 }
 
-fn resolve(request: Pdb<'_>, pins: &[&[u8]]) -> Result<Package, &'static str> {
+fn resolve(
+    request: Pdb<'_>,
+    pins: &[&[u8]],
+    permutations: &[PadPermutation],
+) -> Result<Package, &'static str> {
     let mut connections = Vec::new();
     let mut used = BTreeSet::new();
     let mut qualified = BTreeSet::new();
@@ -116,6 +135,19 @@ fn resolve(request: Pdb<'_>, pins: &[&[u8]]) -> Result<Package, &'static str> {
             unit,
             pad,
         });
+    }
+    for permutation in permutations {
+        // Retain every original token, including its unit qualifier. Assignment
+        // is simultaneous within a row, so cycles are independent of key order.
+        let sources = &permutation.sources;
+        let targets: std::collections::BTreeMap<_, _> =
+            sources.iter().map(|(to, from)| (from, to)).collect();
+        if !sources.keys().eq(used.iter()) || !targets.keys().copied().eq(used.iter()) {
+            return Err("pin swaps must cover every pad exactly once");
+        }
+        for connection in &mut connections {
+            connection.pad = targets[&connection.pad].clone();
+        }
     }
     if request.unit == 1 {
         unit_present |= qualified.is_empty()

@@ -21,7 +21,7 @@ pub const FORMAT: Format = Format {
 
 /// The section is required. The same key and alias can have incompatible
 /// assignments in different sections of one file.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub enum SectionKind {
     Spice,
     Diode,

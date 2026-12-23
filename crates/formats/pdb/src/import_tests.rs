@@ -217,3 +217,31 @@ fn schematic_only_alias_never_supplies_physical_pads() -> TestResult {
     assert_eq!(package.pads_by_name("IN"), ["2"]);
     Ok(())
 }
+
+#[test]
+fn pin_permutations_move_logical_assignments_and_require_every_pad() -> TestResult {
+    use tiara_circuit::package::PadPermutation;
+    let doc = crate::codec::Document::parse(b"[DigitalICs]\ndemo=so (1/1@A 1/2@B 2@Y 0@NC)")?;
+    let mapper = crate::mapper::PackageMapper(Pdb {
+        section: SectionKind::DigitalIcs,
+        component: "demo",
+        footprint: "so",
+        unit: 2,
+    });
+    let swap = |sources: &[u32]| PadPermutation {
+        sources: sources
+            .iter()
+            .enumerate()
+            .map(|(index, from)| ((index + 1).to_string(), from.to_string()))
+            .collect(),
+    };
+    let package = mapper.with_permutations(&doc, &[swap(&[2, 3, 1, 4])])?;
+    assert_eq!(package.pads_by_number(1), ["1"]);
+    assert_eq!(package.pads_by_number(2), ["2"]);
+    let twice = mapper.with_permutations(&doc, &[swap(&[2, 3, 1, 4]), swap(&[4, 2, 3, 1])])?;
+    assert_eq!(twice.pads_by_number(1), ["4"]);
+    for bad in [swap(&[1, 2, 3]), swap(&[2, 2, 3, 4]), swap(&[1, 2, 3, 5])] {
+        assert!(mapper.with_permutations(&doc, &[bad]).is_err());
+    }
+    Ok(())
+}

@@ -4,11 +4,24 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 /// One unit of a component fitted into a specific footprint.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct PackageId {
     pub component: String,
     pub footprint: String,
     pub unit: u32,
+}
+
+/// One assignment for each physical pad, in destination-to-source order.
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct PadPermutation {
+    pub sources: BTreeMap<String, String>,
+}
+
+/// A selection and any successive package pin permutations applied to it.
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub struct PackageSelection {
+    pub id: PackageId,
+    pub permutations: Vec<PadPermutation>,
 }
 
 /// A named terminal and a logical pin number belong to different namespaces.

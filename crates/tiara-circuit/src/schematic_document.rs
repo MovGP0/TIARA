@@ -213,7 +213,7 @@ pub struct Part {
     native_tolerance: Option<crate::schematic_file::passives::Tolerance>,
     /// Source-derived selection only. Physical assignments come from the user's library.
     #[serde(skip)]
-    native_package: Option<Arc<crate::package::PackageId>>,
+    native_package: Option<Arc<crate::package::PackageSelection>>,
     /// Saved capacitor voltage or inductor current from the native property record.
     #[serde(skip)]
     native_startup_field: Option<crate::schematic_file::passives::StartupField>,
@@ -350,6 +350,14 @@ impl Part {
     /// Package selected in the native component header, if it has no pin overrides.
     #[must_use]
     pub fn native_package(&self) -> Option<&crate::package::PackageId> {
+        self.native_package_selection()
+            .filter(|s| s.permutations.is_empty())
+            .map(|s| &s.id)
+    }
+
+    /// The original footprint and all decoded overrides. Apply these together.
+    #[must_use]
+    pub fn native_package_selection(&self) -> Option<&crate::package::PackageSelection> {
         self.native_package.as_deref()
     }
 
@@ -2006,7 +2014,11 @@ impl Sheet {
         }
     }
 
-    pub(crate) fn load_native_package(&mut self, id: Id, package: crate::package::PackageId) {
+    pub(crate) fn load_native_package(
+        &mut self,
+        id: Id,
+        package: crate::package::PackageSelection,
+    ) {
         if let Some(part) = self.document.parts.iter_mut().find(|p| p.id == id) {
             part.native_package = Some(Arc::new(package));
         }

@@ -1153,7 +1153,7 @@ fn native_package_requires_a_complete_unmodified_footprint_selection() {
         assert_eq!(properties::package(stock::VERSION, &body(label).0), None);
     }
     let (mut bytes, unit) = body("PKG (Model)");
-    let id = properties::package(stock::VERSION, &bytes).unwrap();
+    let id = properties::package(stock::VERSION, &bytes).unwrap().id;
     assert_eq!(
         (id.component.as_str(), id.footprint.as_str(), id.unit),
         ("Model", "PKG", 2)
@@ -1163,10 +1163,14 @@ fn native_package_requires_a_complete_unmodified_footprint_selection() {
     assert!(properties::package(stock::VERSION, &bytes).is_none());
     bytes[unit] = 2;
     let table = unit + 5;
-    let mut record = encode_obss_string("swap");
+    let mut record = encode_obss_string("1:3,2:1,3:2,");
     record.extend(1_u32.to_le_bytes());
     bytes[table] = 1;
     bytes.splice(table + 4..table + 4, record);
     assert!(properties::scalar_offset(stock::VERSION, &bytes).is_some());
+    let selected = properties::package(stock::VERSION, &bytes).unwrap();
+    assert_eq!(selected.id, id);
+    assert_eq!(selected.permutations[0].sources["2"], "1");
+    bytes[table + 6] = b'?';
     assert!(properties::package(stock::VERSION, &bytes).is_none());
 }

@@ -25,18 +25,17 @@ struct Header<'a> {
     inactive: bool,
     package: &'a [u8],
     unit: u32,
-    remapped: bool,
+    swaps: &'a [u8],
 }
 
 /// `FUN_01cf7770` reads the package field after the optional instance id.
-/// Until per-instance pin swaps are decoded, a nonempty swap table must
-/// suppress the default library assignment.
-pub(super) fn package(version: u16, body: &[u8]) -> Option<crate::package::PackageId> {
+/// A malformed swap table invalidates the entire selection.
+pub(super) fn package(version: u16, body: &[u8]) -> Option<crate::package::PackageSelection> {
     if !(0x34..=0x47).contains(&version) {
         return None;
     }
     let layout = property_header(version, body)?;
-    if layout.remapped || layout.unit == 0 || !layout.package.is_ascii() {
+    if layout.unit == 0 || !layout.package.is_ascii() {
         return None;
     }
     let text = std::str::from_utf8(layout.package).ok()?;
@@ -52,11 +51,40 @@ pub(super) fn package(version: u16, body: &[u8]) -> Option<crate::package::Packa
     {
         return None;
     }
-    Some(crate::package::PackageId {
-        component: component.to_owned(),
-        footprint: footprint.to_owned(),
-        unit: layout.unit,
+    Some(crate::package::PackageSelection {
+        id: crate::package::PackageId {
+            component: component.to_owned(),
+            footprint: footprint.to_owned(),
+            unit: layout.unit,
+        },
+        permutations: permutations(layout.swaps)?,
     })
+}
+
+// FUN_00eaa4b0 reads comma-terminated destination:source pairs. Each
+// table row transforms the result of the preceding row. The name-index
+// trailer is separate from the pad identifiers.
+fn permutations(mut data: &[u8]) -> Option<Vec<crate::package::PadPermutation>> {
+    use std::collections::BTreeMap;
+    let mut result = Vec::new();
+    while !data.is_empty() {
+        let (row, rest) = short_string(data)?;
+        data = rest.get(4..)?;
+        let text = std::str::from_utf8(row).ok()?.strip_suffix(',')?;
+        let mut sources = BTreeMap::new();
+        for pair in text.split(',') {
+            let (to, from) = pair.split_once(':')?;
+            if [to, from]
+                .iter()
+                .any(|pad| pad.is_empty() || !pad.bytes().all(|b| b.is_ascii_alphanumeric()))
+                || sources.insert(to.to_owned(), from.to_owned()).is_some()
+            {
+                return None;
+            }
+        }
+        result.push(crate::package::PadPermutation { sources });
+    }
+    Some(result)
 }
 
 fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
@@ -89,12 +117,13 @@ fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
         unit = read_u32(remaining, 0)?;
         remaining = remaining.get(4..)?;
     }
-    let mut remapped = false;
-    if version >= 0x34 {
+    let swaps = if version >= 0x34 {
         let table = remaining.get(1..)?;
-        remapped = read_u32(table, 0)? != 0;
         remaining = after_name_index_table(table)?;
-    }
+        table.get(4..table.len() - remaining.len())?
+    } else {
+        &remaining[..0]
+    };
     if version >= 0x27 {
         remaining = remaining.get(21..)?;
     }
@@ -127,7 +156,7 @@ fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
         inactive,
         package,
         unit,
-        remapped,
+        swaps,
     })
 }
 

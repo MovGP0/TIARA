@@ -15,7 +15,7 @@ use tiara_core::macro_wizard::{MacroSource, source_page_complete};
 use tiara_format_ports::ImportMapper;
 use tiara_format_spice_library::{self as library, mapper::Signatures};
 
-const STALE: &str = "The schematic or macro selection changed. Reopen the wizard.";
+const STALE: &str = "The schematic or macro selection changed. Choose the macro again.";
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Clone, Debug, Serialize)]
@@ -60,37 +60,146 @@ pub struct Spec {
 pub struct Session {
     token: String,
     context: DocumentContext,
-    loaded: Loaded,
-    pending: Option<Document>,
+    stage: Stage,
+}
+
+#[derive(Debug)]
+enum Stage {
+    Wizard(Loaded),
+    Placement {
+        body: Document,
+        // A linked wizard source or the .tsm selected for insertion.
+        check: Option<Capture>,
+    },
+}
+
+impl Session {
+    fn source(&self) -> Result<&Loaded, String> {
+        match &self.stage {
+            Stage::Wizard(source) => Ok(source),
+            Stage::Placement { .. } => Err(STALE.into()),
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct Placement {
+    token: String,
+    preview: ModelPreview,
+}
+
+pub struct SavedMacro {
+    file: Capture,
+    body: Document,
+}
+
+#[derive(Debug, Clone)]
+struct Capture {
+    path: PathBuf,
+    bytes: Vec<u8>,
+    limit: usize,
 }
 
 #[derive(Debug)]
 pub struct Loaded {
-    path: PathBuf,
-    bytes: Vec<u8>,
+    file: Capture,
     choices: Vec<Choice>,
     schematic: Option<Document>,
 }
 
-fn read_bytes(path: &Path) -> Result<Vec<u8>, String> {
+fn read_bytes(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
     let file =
         std::fs::File::open(path).map_err(|why| format!("Cannot open the macro source. {why}"))?;
     if !file.metadata().map_err(|e| e.to_string())?.is_file() {
         return Err("Choose a local file.".into());
     }
     let mut bytes = Vec::new();
-    file.take(library::MAX_BYTES as u64 + 1)
+    file.take(limit as u64 + 1)
         .read_to_end(&mut bytes)
         .map_err(|e| e.to_string())?;
-    if bytes.len() > library::MAX_BYTES {
-        return Err("Macro sources are limited to 8 MiB.".into());
+    if bytes.len() > limit {
+        return Err(format!(
+            "This macro file exceeds the {} MiB limit.",
+            limit / (1024 * 1024)
+        ));
     }
     Ok(bytes)
 }
 
+impl Capture {
+    fn read(path: &Path, limit: usize) -> Result<Self, String> {
+        Ok(Self {
+            path: path.to_owned(),
+            bytes: read_bytes(path, limit)?,
+            limit,
+        })
+    }
+
+    fn verify(&self) -> Result<(), String> {
+        if self.bytes != read_bytes(&self.path, self.limit)? {
+            return Err("The macro source changed. Browse to it again.".into());
+        }
+        Ok(())
+    }
+}
+
+impl SavedMacro {
+    pub(crate) fn read(path: &Path) -> Result<Self, String> {
+        if !super::has_extension(path, macro_file::EXTENSION) {
+            return Err("Choose a TIARA macro (.tsm).".into());
+        }
+        // An embedded library may expand during JSON escaping.
+        let file = Capture::read(path, 64 * 1024 * 1024)?;
+        let saved = macro_file::decode(&file.bytes).map_err(|why| match why {
+            macro_file::Error::NotAMacro => {
+                "Choose a valid TIARA macro. Original TINA binary macros are unsupported."
+                    .to_string()
+            }
+            _ => why.to_string(),
+        })?;
+        let body = saved.circuit;
+        let interface = body.macro_interface().ok_or(
+            "This draft has no saved terminal mapping. Use Tools > New Macro Wizard first.",
+        )?;
+        if (!saved.name.is_empty() && saved.name != interface.name)
+            || (!saved.label.is_empty() && saved.label != "U")
+        {
+            return Err("The macro name or designator does not match the saved interface.".into());
+        }
+        // Never follow a library path supplied by an imported document.
+        if let Source::Spice {
+            model,
+            defaults,
+            embedded,
+            ..
+        } = &interface.source
+        {
+            if saved.parameters != *defaults {
+                return Err("The macro parameters differ from its SPICE defaults.".into());
+            }
+            if let Some(text) = embedded {
+                let records = library::decode(text.as_bytes()).map_err(|e| e.to_string())?;
+                let signatures = Signatures.to_model(&records).map_err(|e| e.to_string())?;
+                if !signatures.iter().any(|item| {
+                    item.name == *model
+                        && item.defaults == *defaults
+                        && item.terminals == interface.terminals
+                }) {
+                    return Err(
+                        "The embedded SPICE declaration differs from the saved macro interface."
+                            .into(),
+                    );
+                }
+            }
+        }
+        Ok(Self { file, body })
+    }
+}
+
 impl Loaded {
     pub(crate) fn read(path: &Path) -> Result<Self, String> {
-        let bytes = read_bytes(path)?;
+        let file = Capture::read(path, library::MAX_BYTES)?;
+        let bytes = &file.bytes;
         let ext = path
             .extension()
             .and_then(|s| s.to_str())
@@ -98,7 +207,7 @@ impl Loaded {
             .to_ascii_lowercase();
         let (choices, schematic) = match ext.as_str() {
             "tsm" => {
-                let draft = macro_file::decode(&bytes).map_err(|e| e.to_string())?;
+                let draft = macro_file::decode(bytes).map_err(|e| e.to_string())?;
                 let ports = draft.circuit.macro_ports();
                 if ports.is_empty() {
                     return Err("The draft has no Macro Pin components. Label each external terminal with a Macro Pin.".into());
@@ -123,7 +232,7 @@ impl Loaded {
                 )
             }
             "lib" | "mod" | "cir" | "sp" | "spice" | "sub" => {
-                let records = library::decode(&bytes).map_err(|e| e.to_string())?;
+                let records = library::decode(bytes).map_err(|e| e.to_string())?;
                 let signatures = Signatures.to_model(&records).map_err(|e| e.to_string())?;
                 let choices = signatures
                     .into_iter()
@@ -150,25 +259,17 @@ impl Loaded {
             );
         }
         Ok(Self {
-            bytes,
-            path: path.to_owned(),
+            file,
             choices,
             schematic,
         })
-    }
-
-    fn verify(&self) -> Result<(), String> {
-        if self.bytes != read_bytes(&self.path)? {
-            return Err("The macro source changed. Browse to it again.".into());
-        }
-        Ok(())
     }
 
     fn definition(&self, spec: &Spec) -> Result<Macro, String> {
         if !source_page_complete(
             &spec.name,
             MacroSource::FromFile,
-            &self.path.to_string_lossy(),
+            &self.file.path.to_string_lossy(),
         ) || spec
             .name
             .chars()
@@ -183,7 +284,7 @@ impl Loaded {
         } else {
             let embedded = if spec.embed {
                 Some(Arc::from(
-                    str::from_utf8(&self.bytes)
+                    str::from_utf8(&self.file.bytes)
                         .map_err(|_| "Only UTF-8 models can be embedded.")?,
                 ))
             } else {
@@ -192,7 +293,7 @@ impl Loaded {
             (
                 Document::default(),
                 Source::Spice {
-                    library: self.path.clone(),
+                    library: self.file.path.clone(),
                     model: choice.name.clone(),
                     defaults: choice.defaults.clone(),
                     embedded,
@@ -223,9 +324,30 @@ impl Editor {
             return Err(STALE.into());
         }
         if self.native_file {
-            return Err("Start the wizard on a TIARA draft sheet.".into());
+            return Err("Place macros on a TIARA draft sheet.".into());
         }
         Ok(Origin(DocumentContext::capture(self)))
+    }
+
+    pub(crate) fn start_insert_macro(
+        &mut self,
+        Origin(context): Origin,
+        saved: SavedMacro,
+    ) -> Result<Placement, String> {
+        if !context.is_current(self) {
+            return Err(STALE.into());
+        }
+        let preview = self.preview_macro_body(saved.body.clone())?;
+        let token = format!("insert-{}", NEXT.fetch_add(1, Ordering::Relaxed));
+        self.wizard = Some(Session {
+            token: token.clone(),
+            context,
+            stage: Stage::Placement {
+                body: saved.body,
+                check: Some(saved.file),
+            },
+        });
+        Ok(Placement { token, preview })
     }
 
     pub(crate) fn start_wizard(
@@ -240,21 +362,20 @@ impl Editor {
         let schematic = loaded.schematic.is_some();
         let draft = Draft {
             token: token.clone(),
-            file: loaded.path.display().to_string(),
+            file: loaded.file.path.display().to_string(),
             text: if schematic {
                 String::new()
             } else {
-                String::from_utf8_lossy(&loaded.bytes).into_owned()
+                String::from_utf8_lossy(&loaded.file.bytes).into_owned()
             },
             choices: loaded.choices.clone(),
-            can_embed: schematic || str::from_utf8(&loaded.bytes).is_ok(),
+            can_embed: schematic || str::from_utf8(&loaded.file.bytes).is_ok(),
             schematic,
         };
         self.wizard = Some(Session {
             token,
             context,
-            loaded,
-            pending: None,
+            stage: Stage::Wizard(loaded),
         });
         Ok(draft)
     }
@@ -273,7 +394,7 @@ impl Editor {
     ) -> Result<Vec<Shape>, String> {
         let count = self
             .wizard_for(token)?
-            .loaded
+            .source()?
             .choices
             .get(choice)
             .ok_or(STALE)?
@@ -300,7 +421,7 @@ impl Editor {
     pub(crate) fn wizard_preview(&mut self, spec: &Spec) -> Result<ModelPreview, String> {
         let body = self
             .wizard_for(&spec.token)?
-            .loaded
+            .source()?
             .definition(spec)?
             .circuit;
         self.preview_macro_body(body)
@@ -308,33 +429,38 @@ impl Editor {
 
     pub(crate) fn save_wizard(&mut self, spec: &Spec, path: &Path) -> Result<ModelPreview, String> {
         let session = self.wizard_for(&spec.token)?;
-        if session.pending.is_some() {
-            return Err(STALE.into());
-        }
-        session.loaded.verify()?;
+        let source = session.source()?;
+        source.file.verify()?;
         if !super::has_extension(path, "tsm")
-            || output_path::same_destination(&session.loaded.path, path)?
+            || output_path::same_destination(&source.file.path, path)?
         {
             return Err("Save the macro to a separate .tsm file.".into());
         }
         self.protect_output_path(path)?;
-        let what = session.loaded.definition(spec)?;
+        let what = source.definition(spec)?;
+        let check = if !spec.embed && source.schematic.is_none() {
+            Some(source.file.clone())
+        } else {
+            None
+        };
         let preview = self.preview_macro_body(what.circuit.clone())?;
         macro_file::write(path, &what).map_err(|e| e.to_string())?;
-        self.wizard.as_mut().ok_or(STALE)?.pending = Some(what.circuit);
+        self.wizard.as_mut().ok_or(STALE)?.stage = Stage::Placement {
+            body: what.circuit,
+            check,
+        };
         Ok(preview)
     }
 
     pub(crate) fn place_wizard(&mut self, token: &str, at: Point) -> Result<Snapshot, String> {
         let session = self.wizard_for(token)?;
-        let body = session.pending.clone().ok_or(STALE)?;
-        if body
-            .macro_interface()
-            .is_some_and(|i| matches!(i.source, Source::Spice { embedded: None, .. }))
-        {
-            session.loaded.verify()?;
+        let Stage::Placement { body, check } = &session.stage else {
+            return Err(STALE.into());
+        };
+        if let Some(file) = check {
+            file.verify()?;
         }
-        let snapshot = self.place_macro_body(body, at)?;
+        let snapshot = self.place_macro_body(body.clone(), at)?;
         self.wizard = None;
         Ok(snapshot)
     }

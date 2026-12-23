@@ -2962,6 +2962,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     leave_macro_scope,
     export_macro,
     graphics::insert_graphics,
+    macro_wizard::begin_insert_macro,
     macro_wizard::browse_macro_source,
     macro_wizard::macro_shapes,
     macro_wizard::preview_macro,

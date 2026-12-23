@@ -44,9 +44,9 @@ fn choose_preview_save_place_and_reopen_macro() -> Result<(), Box<dyn std::error
     let mut editor = Editor::default();
     let spec = begin(&mut editor, &path)?;
     let session = editor.wizard_for(&spec.token)?;
-    assert_eq!(session.loaded.choices.len(), 2);
-    assert_eq!(session.loaded.choices[0].line, 2);
-    assert_eq!(session.loaded.choices[0].end_line, 4);
+    assert_eq!(session.source()?.choices.len(), 2);
+    assert_eq!(session.source()?.choices[0].line, 2);
+    assert_eq!(session.source()?.choices[0].end_line, 4);
     assert!(editor.wizard_shapes(&spec.token, usize::MAX).is_err());
     let preview = editor.wizard_preview(&spec)?;
     assert_eq!(preview.part.pins[0].name, "Pin-b");
@@ -152,6 +152,14 @@ fn schematic_macro_uses_only_declared_ports_and_protects_source()
     );
     assert!(editor.sheet.enter_macro());
     assert_eq!(editor.sheet.document().parts().len(), 2);
+    let mut other = Editor::default();
+    let pending = insert(&mut other, &out)?;
+    other.place_wizard(&pending.token, Point::new(1, 1))?;
+    assert!(other.sheet.enter_macro());
+    assert_eq!(
+        other.sheet.document().macro_ports(),
+        editor.sheet.document().macro_ports()
+    );
     fs::remove_file(path)?;
     fs::remove_file(out)?;
     Ok(())
@@ -176,5 +184,113 @@ fn bad_sources_report_declaration_names_and_lines_without_choices()
     fs::write(&path, ".model diode D")?;
     assert!(matches!(Loaded::read(&path),Err(message) if message.contains("No top-level")));
     fs::remove_file(path)?;
+    Ok(())
+}
+
+fn insert(editor: &mut Editor, path: &Path) -> Result<Placement, String> {
+    let owner = editor.wizard_context(&editor.interactive_owner())?;
+    editor.start_insert_macro(owner, SavedMacro::read(path)?)
+}
+
+fn saved_file(name: &str, embed: bool) -> Result<PathBuf, Box<dyn std::error::Error>> {
+    let path = temp(&format!("{name}.lib"));
+    let out = temp(&format!("{name}.TSM"));
+    fs::write(&path, LIBRARY)?;
+    let mut editor = Editor::default();
+    let mut spec = begin(&mut editor, &path)?;
+    spec.embed = embed;
+    editor.save_wizard(&spec, &out)?;
+    fs::remove_file(path)?;
+    Ok(out)
+}
+
+#[test]
+fn insert_owns_the_saved_body_and_undo_restores_the_sheet() -> Result<(), Box<dyn std::error::Error>>
+{
+    let file = saved_file("insert", true)?;
+    let saved = macro_file::read(&file)?;
+    let sheet = temp("with-insert.tsm");
+    let mut editor = Editor::default();
+    let pending = insert(&mut editor, &file)?;
+    let at = Point::new(2, 4);
+    assert!(editor.sheet.document().parts().is_empty());
+    let first = editor.place_wizard(&pending.token, at)?;
+    assert_eq!(first.parts[0].at, at);
+    assert_eq!(first.parts[0].pins, pending.preview.part.pins);
+    assert_eq!(first.parts[0].pins[0].name, "Pin-b");
+    assert_eq!(first.selected, [first.parts[0].id.number()]);
+    assert!(editor.place_wizard(&pending.token, at).is_err());
+    let another = insert(&mut editor, &file)?;
+    let both = editor.place_wizard(&another.token, Point::new(9, 2))?;
+    assert_ne!(both.parts[0].label, both.parts[1].label);
+    fs::remove_file(file)?;
+    editor.sheet.undo();
+    assert_eq!(editor.sheet.document().parts().len(), 1);
+    editor.sheet.redo();
+    assert_eq!(editor.sheet.document().parts().len(), 2);
+    editor.save(&sheet)?;
+    let mut fresh = Editor::default();
+    let reopened = fresh.open(&sheet)?;
+    assert_eq!(reopened.parts.len(), 2);
+    for part in reopened.parts {
+        assert_eq!(
+            fresh.sheet.document().macro_body(part.id),
+            Some(&saved.circuit)
+        );
+    }
+    fs::remove_file(sheet)?;
+    Ok(())
+}
+
+#[test]
+fn insertion_checks_token_owner_and_file_without_following_library_links()
+-> Result<(), Box<dyn std::error::Error>> {
+    let file = saved_file("insert-link", false)?;
+    let mut editor = Editor::default();
+    let at = Point::new(1, 1);
+    let pending = insert(&mut editor, &file)?;
+    editor.discard_wizard(&pending.token);
+    assert!(editor.place_wizard(&pending.token, at).is_err());
+    let context = editor.wizard_context(&editor.interactive_owner())?;
+    editor.sheet.place("R", at);
+    assert!(
+        editor
+            .start_insert_macro(context, SavedMacro::read(&file)?)
+            .is_err()
+    );
+    let pending = insert(&mut editor, &file)?;
+    editor.sheet.place("C", at);
+    assert!(editor.place_wizard(&pending.token, at).is_err());
+    let pending = insert(&mut editor, &file)?;
+    fs::write(&file, "changed")?;
+    assert!(matches!(editor.place_wizard(&pending.token,at), Err(why) if why.contains("changed")));
+    assert_eq!(editor.sheet.document().parts().len(), 2);
+    editor.native_file = true;
+    assert!(editor.wizard_context(&editor.interactive_owner()).is_err());
+    fs::remove_file(file)?;
+    Ok(())
+}
+
+#[test]
+fn insert_refuses_bad_files_before_publishing_a_preview() -> Result<(), Box<dyn std::error::Error>>
+{
+    let file = saved_file("insert-bad", true)?;
+    let mut editor = Editor::default();
+    let mut data: serde_json::Value = serde_json::from_slice(&fs::read(&file)?)?;
+    let interface = &mut data["circuit"]["macro_interface"];
+    interface["device"] = "missing-device".into();
+    fs::write(&file, serde_json::to_vec(&data)?)?;
+    assert!(insert(&mut editor, &file).is_err());
+    data["circuit"]["macro_interface"]["device"] = serde_json::Value::Null;
+    data["circuit"]["macro_interface"]["terminals"][0] = "wrong".into();
+    fs::write(&file, serde_json::to_vec(&data)?)?;
+    assert!(matches!(insert(&mut editor, &file), Err(why) if why.contains("SPICE declaration")));
+    macro_file::write(&file, &Macro::default())?;
+    assert!(matches!(insert(&mut editor, &file), Err(why) if why.contains("New Macro Wizard")));
+    fs::write(&file, [0, 1, 2, 3])?;
+    assert!(insert(&mut editor, &file).is_err());
+    assert!(editor.wizard.is_none());
+    assert!(editor.sheet.document().parts().is_empty());
+    fs::remove_file(file)?;
     Ok(())
 }

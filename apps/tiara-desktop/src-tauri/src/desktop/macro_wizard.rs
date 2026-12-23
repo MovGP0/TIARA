@@ -2,9 +2,31 @@
 use super::{EditorState, with_editor, with_snapshot, with_workspace};
 use crate::editor::{
     ModelPreview, Snapshot,
-    macro_wizard::{Draft, Loaded, Shape, Spec},
+    macro_wizard::{Draft, Loaded, Placement, SavedMacro, Shape, Spec},
 };
 use tiara_core::{macro_file, schematic_document::Point};
+
+#[tauri::command]
+pub async fn begin_insert_macro(
+    state: EditorState<'_>,
+    owner: String,
+) -> Result<Option<Placement>, String> {
+    let context = with_editor(&state, |editor| editor.wizard_context(&owner))?;
+    let Some(file) = rfd::AsyncFileDialog::new()
+        .set_title("Insert TIARA macro")
+        .add_filter("TIARA macro", &[macro_file::EXTENSION])
+        .pick_file()
+        .await
+    else {
+        return Ok(None);
+    };
+    let saved = tauri::async_runtime::spawn_blocking(move || {
+        SavedMacro::read(file.path()).map_err(|why| format!("{} - {why}", file.file_name()))
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    with_editor(&state, |editor| editor.start_insert_macro(context, saved)).map(Some)
+}
 
 #[tauri::command]
 pub async fn browse_macro_source(

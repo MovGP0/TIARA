@@ -75,6 +75,8 @@ tiara-format-kicad-symbol = { path = "crates/formats/kicad-symbol" }
 tiara-kicad-sexpr = { path = "crates/tiara-kicad-sexpr" }
 tiara-parts = { path = "crates/tiara-parts" }
 tiara-format-hex-text = { path = "crates/formats/hex-text" }
+tiara-format-wav = { path = "crates/formats/wav" }
+tiara-format-csv = { path = "crates/formats/csv" }
 spicesharp = { path = "crates/spicesharp" }
 tiara-text = { path = "crates/tiara-text" }
 tiara-circuit = { path = "crates/tiara-circuit" }

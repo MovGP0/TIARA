@@ -17,8 +17,11 @@ use crate::dc_solver::initial_voltage::{VoltageForest, VoltagePreset};
 use crate::spice_netlist::{Analysis, GROUND, NATIVE_NODESET, Netlist, TransientInitialState};
 use crate::transient_timing::TransientTiming;
 
+#[path = "simulator_csv.rs"]
+mod result_csv;
 #[path = "simulator_transient_start.rs"]
 mod transient_start;
+pub use result_csv::TableCsv;
 
 /// What the engine is called, and what to look for on the path.
 pub const PROGRAM: &str = "rspice";
@@ -662,27 +665,7 @@ fn write_to_directory(directory: &Path, netlist: &Netlist) -> Result<RequestFile
 ///
 /// [`Error::Unreadable`] if there is no header row.
 pub fn table_of(text: &str) -> Result<Table, Error> {
-    let mut lines = csv_without_layout(text)
-        .lines()
-        .filter(|line| !line.trim().is_empty());
-    let Some(header) = lines.next() else {
-        return Err(Error::Unreadable("the simulator wrote nothing".to_owned()));
-    };
-
-    let columns: Vec<String> = header
-        .split(',')
-        .map(|name| name.trim().trim_matches('"').to_owned())
-        .collect();
-
-    let rows: Vec<Vec<f64>> = lines
-        .map(|line| {
-            line.split(',')
-                .map(|cell| cell.trim().parse::<f64>().unwrap_or(f64::NAN))
-                .collect()
-        })
-        .collect();
-
-    Ok(Table { columns, rows })
+    tiara_format_ports::Import::import(&TableCsv, text.as_bytes())
 }
 
 fn operating_point_of(text: &str) -> Result<Table, Error> {

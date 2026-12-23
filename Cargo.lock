@@ -6655,6 +6655,7 @@ dependencies = [
 name = "tiara-format-csv"
 version = "0.1.0"
 dependencies = [
+ "csv",
  "tiara-format-ports",
 ]
 
@@ -7165,6 +7166,7 @@ version = "0.1.0"
 dependencies = [
  "num-traits",
  "tiara-format-hex-text",
+ "tiara-format-wav",
 ]
 
 [[package]]
@@ -7348,6 +7350,8 @@ dependencies = [
  "serde_json",
  "spicesharp",
  "tiara-circuit",
+ "tiara-format-csv",
+ "tiara-format-ports",
 ]
 
 [[package]]

@@ -14,9 +14,8 @@ use std::time::Duration;
 
 use num_traits::ToPrimitive;
 
-#[path = "wav_pcm.rs"]
-mod pcm;
-pub use pcm::PcmWave;
+pub use tiara_format_wav::PcmWave;
+use tiara_format_wav::codec;
 
 pub const PCM_BITS_PER_SAMPLE: u16 = 16;
 pub const MINIMUM_BUFFER_FRAMES: u32 = 0x3000;
@@ -74,26 +73,7 @@ pub fn pcm_wave_header(
     sample_rate: u32,
     channels: ChannelCount,
 ) -> [u8; 44] {
-    let channel_count = channels.get();
-    let block_alignment = channel_count.wrapping_mul(2);
-    let byte_rate = sample_rate.wrapping_mul(u32::from(block_alignment));
-    let data_size = sample_value_count.wrapping_mul(2);
-
-    let mut header = [0_u8; 44];
-    header[0..4].copy_from_slice(b"RIFF");
-    write_u32(&mut header, 4, data_size.wrapping_add(36));
-    header[8..12].copy_from_slice(b"WAVE");
-    header[12..16].copy_from_slice(b"fmt ");
-    write_u32(&mut header, 16, 16);
-    write_u16(&mut header, 20, 1);
-    write_u16(&mut header, 22, channel_count);
-    write_u32(&mut header, 24, sample_rate);
-    write_u32(&mut header, 28, byte_rate);
-    write_u16(&mut header, 32, block_alignment);
-    write_u16(&mut header, 34, PCM_BITS_PER_SAMPLE);
-    header[36..40].copy_from_slice(b"data");
-    write_u32(&mut header, 40, data_size);
-    header
+    codec::pcm_wave_header(sample_value_count, sample_rate, channels.get())
 }
 
 pub trait LivePcmSink {
@@ -293,28 +273,12 @@ impl PcmAccumulator {
                 "a live accumulator cannot be finalized as a WAV stream",
             ));
         }
-        let sample_value_count = u32::try_from(self.samples.len())
-            .ok()
-            .filter(|count| *count <= MAX_WAV_SAMPLE_VALUES)
-            .ok_or_else(|| {
-                io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "the PCM sample buffer exceeds the WAV size field",
-                )
-            })?;
-        let header = pcm_wave_header(
-            sample_value_count,
+        codec::write_pcm16(
+            &self.samples,
             self.format.sample_rate,
-            self.format.channels,
-        );
-        writer.write_all(&header)?;
-        let mut buffer = [0; 8192];
-        for samples in self.samples.chunks(buffer.len() / 2) {
-            for (bytes, sample) in buffer.as_chunks_mut::<2>().0.iter_mut().zip(samples) {
-                bytes.copy_from_slice(&sample.to_le_bytes());
-            }
-            writer.write_all(&buffer[..samples.len() * 2])?;
-        }
+            self.format.channels.get(),
+            writer,
+        )?;
         self.samples.clear();
         Ok(())
     }
@@ -558,14 +522,6 @@ fn rounded_i32(value: f64) -> i32 {
             i32::MAX
         }
     })
-}
-
-fn write_u16(header: &mut [u8; 44], offset: usize, value: u16) {
-    header[offset..offset + 2].copy_from_slice(&value.to_le_bytes());
-}
-
-fn write_u32(header: &mut [u8; 44], offset: usize, value: u32) {
-    header[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
 }
 
 #[cfg(test)]

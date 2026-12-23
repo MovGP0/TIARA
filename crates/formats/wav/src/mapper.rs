@@ -1,8 +1,11 @@
-//! Borrowed integer PCM samples from a RIFF WAVE file.
+//! Map integer PCM chunks to normalized channel samples.
+use crate::codec::{Chunk, WaveFile, u16_at, u32_at};
+use std::borrow::Cow;
 
 #[derive(Debug)]
 pub struct PcmWave<'a> {
-    data: &'a [u8],
+    data: Cow<'a, [u8]>,
+    format: [u8; 16],
     rate: u32,
     channels: u16,
     width: u16,
@@ -18,31 +21,19 @@ impl<'a> PcmWave<'a> {
     /// Reports invalid RIFF framing, missing or incomplete frames, or a
     /// sample format that cannot be interpreted as integer PCM.
     pub fn read(bytes: &'a [u8]) -> Result<Self, &'static str> {
-        let invalid = "invalid RIFF/WAVE header";
-        if bytes.get(..4) != Some(b"RIFF") || bytes.get(8..12) != Some(b"WAVE") {
-            return Err(invalid);
+        Self::from_record(&WaveFile::read(bytes)?)
+    }
+
+    /// # Errors
+    /// Requires one format and one complete integer PCM stream.
+    pub fn from_record(record: &WaveFile<'a>) -> Result<Self, &'static str> {
+        let mut formats = record.chunks.iter().filter(|c| c.id == *b"fmt ");
+        let mut streams = record.chunks.iter().filter(|c| c.id == *b"data");
+        let format = formats.next().ok_or("missing WAV format chunk")?.body;
+        let data = streams.next().ok_or("missing WAV sample data chunk")?.body;
+        if formats.next().is_some() || streams.next().is_some() {
+            return Err("ambiguous WAV format or sample data chunks");
         }
-        let size = usize::try_from(u32_at(bytes, 4).ok_or(invalid)?).map_err(|_| invalid)?;
-        let end = size.checked_add(8).ok_or(invalid)?;
-        let mut chunks = bytes.get(12..end).ok_or(invalid)?;
-        let mut format = None;
-        let mut samples = None;
-        while !chunks.is_empty() && (format.is_none() || samples.is_none()) {
-            let id = chunks.get(..4).ok_or("truncated WAV chunk header")?;
-            let size = u32_at(chunks, 4).ok_or("truncated WAV chunk header")? as usize;
-            let (body, rest) = chunks[8..]
-                .split_at_checked(size)
-                .ok_or("truncated WAV chunk")?;
-            match id {
-                b"fmt " => format = format.or(Some(body)),
-                b"data" => samples = samples.or(Some(body)),
-                _ => {}
-            }
-            // Some writers omit the pad after a final odd-size data chunk.
-            chunks = rest.get(size % 2..).unwrap_or_default();
-        }
-        let format = format.ok_or("missing WAV format chunk")?;
-        let data = samples.ok_or("missing WAV sample data chunk")?;
         let invalid = "inconsistent PCM WAV format";
         if u16_at(format, 0).ok_or(invalid)? != 1 {
             return Err("unsupported WAV encoding (integer PCM required)");
@@ -70,7 +61,8 @@ impl<'a> PcmWave<'a> {
         let frames =
             u32::try_from(data.len() / block_size).map_err(|_| "too many PCM WAV frames")?;
         Ok(Self {
-            data,
+            data: Cow::Borrowed(data),
+            format: format[..16].try_into().map_err(|_| invalid)?,
             rate,
             channels,
             width,
@@ -79,6 +71,31 @@ impl<'a> PcmWave<'a> {
         })
     }
 
+    pub(crate) fn into_owned(self) -> PcmWave<'static> {
+        PcmWave {
+            data: Cow::Owned(self.data.into_owned()),
+            ..self
+        }
+    }
+
+    /// Emit canonical integer PCM, preserving bit depth and sample order.
+    #[must_use]
+    pub fn to_record(&self) -> WaveFile<'_> {
+        WaveFile {
+            chunks: vec![
+                Chunk {
+                    id: *b"fmt ",
+                    body: &self.format,
+                    padding: None,
+                },
+                Chunk {
+                    id: *b"data",
+                    body: &self.data,
+                    padding: (self.data.len() % 2 == 1).then_some(0),
+                },
+            ],
+        }
+    }
     #[must_use]
     pub const fn sample_rate(&self) -> u32 {
         self.rate
@@ -128,16 +145,4 @@ fn sample(bytes: &[u8]) -> f64 {
     let mut signed = [0; 4];
     signed[4 - bytes.len()..].copy_from_slice(bytes);
     f64::from(i32::from_le_bytes(signed)) / 2_147_483_648.0
-}
-
-fn u16_at(bytes: &[u8], start: usize) -> Option<u16> {
-    Some(u16::from_le_bytes(
-        bytes.get(start..start + 2)?.try_into().ok()?,
-    ))
-}
-
-fn u32_at(bytes: &[u8], start: usize) -> Option<u32> {
-    Some(u32::from_le_bytes(
-        bytes.get(start..start + 4)?.try_into().ok()?,
-    ))
 }

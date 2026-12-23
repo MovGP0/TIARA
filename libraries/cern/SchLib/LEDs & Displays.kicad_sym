@@ -77824,7 +77824,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "3C"
+				(name "2C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -78188,7 +78188,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "3C"
+				(name "2C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -78552,7 +78552,7 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "3C"
+				(name "2C"
 					(effects
 						(font
 							(size 1.27 1.27)

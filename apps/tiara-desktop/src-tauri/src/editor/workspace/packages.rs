@@ -13,7 +13,7 @@ use tiara_circuit::{
     package::{Package, PackageSelection},
     schematic_document::{Part, Pin},
     stock_components::{CURRENT_ARROW_TAG, OP_AMP_TAG, VOLTAGE_TAP_TAG},
-    symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG},
+    symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG},
 };
 use tiara_format_pdb::{
     Pdb, SectionKind,
@@ -217,6 +217,10 @@ fn pads_for(
         Some(OP_AMP_TAG) if names().ne(["In+", "In-", "Out", "V+", "V-"]) => {
             return Vec::new();
         }
+        // A 74100 drawing is one bit. Its DIP24 entry describes two
+        // four-bit banks with a shared enable per bank. The first three
+        // ordinal terminals are three data inputs, not D, E and Q.
+        Some(LATCH_TAG) => return Vec::new(),
         // The two outputs have different polarity. A substituted drawing
         // with reordered pins must not inherit the storage terminal order.
         Some(JK_FLIP_FLOP_TAG) if names().ne(["J", ">", "K", "~C~", "~Q~", "Q", "~P~"]) => {

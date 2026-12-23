@@ -521,3 +521,28 @@ fn installed_jk_storage_maps_both_dip16_units_and_rejects_reordered_drawings() -
     }
     Ok(())
 }
+
+#[test]
+fn single_latch_does_not_inherit_the_first_three_data_pads_of_the_74100() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let source = fs::read(Path::new(&home).join("TINA.PCB/TINA.PDB"))?;
+    let database = Document::parse(&source)?;
+    let section = SectionKind::DigitalIcs;
+    let mut library = SymbolLibrary::at(Some(home.into()));
+    let symbol = tiara_circuit::symbol_library::stock_symbol_for_native_tag(LATCH_TAG)
+        .ok_or("missing drawing")?;
+    let drawing = library.pins_of(&symbol);
+    assert_eq!(drawing.len(), 3);
+    let package = PackageMapper(Pdb {
+        section,
+        component: "74100",
+        footprint: "DIP24",
+        unit: 1,
+    })
+    .with_permutations(&database, &[])?;
+    assert!((1..=3).all(|n| !package.pads_by_number(n).is_empty()));
+    assert!(pads_for(&drawing, Some(LATCH_TAG), section, &package).is_empty());
+    Ok(())
+}

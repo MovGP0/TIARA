@@ -135,6 +135,22 @@ device delays. SN7474, SN74LS74 and SN74HC74 have active-low preset and clear.
 Uninitialized storage and simultaneous changes of D and a rising clock
 can show X. Timing does not check setup and hold windows.
 
+For a four-bit ripple counter, open `FPGA/counter/Binary_Counter.TSC`
+with the TINA library installed. Run **Digital Timing Analysis** to
+`16` seconds. CLK starts low at 1 Hz. QA through QD divide the frequency
+by 2, 4, 8 and 16. The first rising edge arrives at 0.5 s. The counter
+wraps to zero on the edge at 15.5 s. Turn off **Ideal components** to
+see the 25 ns delay at each carry and the 40 ns falling delay at Q.
+
+In **Digital Step-by-Step**, PS holds clear low for the first 100 ns.
+Change PS to low to reset the counter and return it to high to resume.
+CLK and the fixed high source cannot be driven from the step controls.
+
+TSM version 19 preserves one-pin clock and pulse sources, fixed high
+sources and logic indicators. Re-export from the original TSC if an
+older draft lacks these models. The FPGA example above uses four native
+flip-flops. Variants containing HDL macros require additional support.
+
 TSM version 18 saves SN74100 latches. The latch follows D while E is
 high and holds the last value while E is low. It starts at X until
 enabled. On the single-bit symbol, package numbers stay blank because

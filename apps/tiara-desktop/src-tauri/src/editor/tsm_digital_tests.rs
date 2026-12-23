@@ -446,3 +446,54 @@ fn reopened_74100_distinguishes_manual_data_and_enable_events_during_step_replay
     assert!(!editor.snapshot().modified);
     Ok(())
 }
+
+#[test]
+fn fpga_counter_draft_accepts_reset_edits_without_changing_the_clock_or_fixed_high() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC"))?;
+    let file = TempMacro::new("fpga-counter");
+    export(&mut editor, &file.0)?;
+    let mut reopened = Editor::default();
+    reopened.open(&file.0)?;
+    let owner = reopened.interactive_owner();
+    let nodes = reopened.digital_steps(&library, &owner, &timing::Waveforms::new())?;
+    let inputs = nodes.iter().filter(|n| n.input).collect::<Vec<_>>();
+    assert_eq!(inputs.len(), 1);
+    assert_eq!(inputs[0].name, "PS");
+    let ms = 1_000_000_000;
+    assert_eq!(inputs[0].edges, edges(&[(0, false), (100_000, true)]));
+    let edits = timing::Waveforms::from([(
+        inputs[0].net,
+        edges(&[(750 * ms, false), (1750 * ms, true)]),
+    )]);
+    let controlled = reopened.digital_steps(&library, &owner, &edits)?;
+    let qa = controlled
+        .iter()
+        .find(|n| n.name == "QA")
+        .ok_or("missing QA")?;
+    assert_eq!(
+        &qa.edges[..4],
+        edges(&[
+            (0, false),
+            (500 * ms + 25_000, true),
+            (750 * ms + 40_000, false),
+            (2500 * ms + 25_000, true)
+        ])
+    );
+    let clk = controlled
+        .iter()
+        .find(|n| n.name == "CLK")
+        .ok_or("missing CLK")?;
+    let forbidden = timing::Waveforms::from([(clk.net, edges(&[(750 * ms, false)]))]);
+    assert!(
+        reopened
+            .digital_steps(&library, &owner, &forbidden)
+            .is_err()
+    );
+    assert!(!reopened.snapshot().modified);
+    Ok(())
+}

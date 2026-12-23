@@ -545,3 +545,47 @@ fn mixed_storage_measures_every_latch_and_flip_flop_output() -> Result<(), Strin
     }
     Ok(())
 }
+
+#[test]
+fn fpga_ripple_counter_divides_the_one_pin_clock_and_wraps() -> Result<(), String> {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let library = ComponentLibrary::at(Some(Path::new(&home)));
+    let mut editor = Editor::default();
+    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC"))?;
+    let timed = delayed(&mut editor, &library, "16", 16.0)?;
+    let ideal = diagram(&mut editor, &library, "16", true)?;
+    for (traces, ns) in [(&timed, 1_000), (&ideal, 0)] {
+        assert_eq!(traces.len(), 5);
+        let half = 500 * MS;
+        let clock = (0..=32)
+            .map(|i| Transition {
+                at_ps: i * half,
+                level: if i % 2 == 0 { Low } else { High },
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(traces["CLK"], clock);
+        for (stage, name) in (0u64..).zip(["QA", "QB", "QC", "QD"]) {
+            let mut expected = vec![Transition {
+                at_ps: 0,
+                level: Low,
+            }];
+            // Each /Q rise clocks the next stage after 25 ns. The
+            // observed Q then rises after 25 ns or falls after 40 ns.
+            for count in 1u64..=16 {
+                let mask = 1 << stage;
+                if count % mask == 0 {
+                    let high = count & mask != 0;
+                    let delay = stage * 25 + if high { 25 } else { 40 };
+                    expected.push(Transition {
+                        at_ps: (2 * count - 1) * half + delay * ns,
+                        level: if high { High } else { Low },
+                    });
+                }
+            }
+            assert_eq!(traces[name], expected, "{name}");
+        }
+    }
+    Ok(())
+}

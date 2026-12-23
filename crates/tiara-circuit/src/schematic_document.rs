@@ -28,6 +28,8 @@ mod catalogue_tests;
 
 #[path = "schematic_block.rs"]
 pub mod block;
+#[path = "schematic_symbol_edit.rs"]
+mod symbol_edit;
 
 #[path = "schematic_clipboard.rs"]
 mod clipboard;
@@ -245,6 +247,35 @@ enum NativeOrigin {
 }
 
 impl Part {
+    fn loaded(
+        id: Id,
+        kind: impl Into<String>,
+        at: Point,
+        rotation: Rotation,
+        mirrored: bool,
+        label: impl Into<String>,
+        value: impl Into<String>,
+    ) -> Self {
+        Self {
+            id,
+            kind: kind.into(),
+            at,
+            rotation,
+            mirrored,
+            label: label.into(),
+            hidden: false,
+            locked: false,
+            pins: Vec::new(),
+            value: value.into(),
+            catalogue: None,
+            registry: None,
+            native_linear_model: None,
+            native_startup_field: None,
+            native_digital: None,
+            native_origin: NativeOrigin::Unverified,
+        }
+    }
+
     /// Why an imported pulse generator cannot expose a sequence editor.
     #[must_use]
     pub fn native_pulse_error(&self) -> Option<&'static str> {
@@ -1914,24 +1945,9 @@ impl Sheet {
         value: impl Into<String>,
     ) -> Id {
         let id = self.document.take_id();
-        self.document.parts.push(Part {
-            id,
-            kind: kind.into(),
-            at,
-            rotation,
-            mirrored,
-            label: label.into(),
-            hidden: false,
-            locked: false,
-            pins: Vec::new(),
-            value: value.into(),
-            catalogue: None,
-            registry: None,
-            native_linear_model: None,
-            native_startup_field: None,
-            native_digital: None,
-            native_origin: NativeOrigin::Unverified,
-        });
+        self.document
+            .parts
+            .push(Part::loaded(id, kind, at, rotation, mirrored, label, value));
         id
     }
 

@@ -63,6 +63,13 @@ impl BlockSymbol {
     /// # Errors
     /// Reports invalid names, unmatched overbars, duplicate ports or excess dimensions.
     pub fn body(name: &str, edges: [&str; 4]) -> Result<Document, &'static str> {
+        Self::parse(name, edges)?.into_body()
+    }
+
+    /// Parse the four editable edge fields in top, right, bottom, left order.
+    /// # Errors
+    /// Reports an excessive terminal count. Drawing checks names and geometry.
+    pub fn parse(name: &str, edges: [&str; 4]) -> Result<Self, &'static str> {
         let name = name.trim();
         let mut counts = [0; 4];
         let mut pins = Vec::new();
@@ -79,12 +86,16 @@ impl BlockSymbol {
                 pins.push(pin.to_owned());
             }
         }
-        let block = Self {
+        Ok(Self {
             name: name.into(),
             counts,
             pins,
-        };
-        let drawing = block.drawing()?;
+        })
+    }
+
+    fn into_body(self) -> Result<Document, &'static str> {
+        let drawing = self.drawing()?;
+        let counts = self.counts;
         let mut inner = Sheet::default();
         let mut ports = Vec::with_capacity(drawing.pins.len());
         let mut bindings = Vec::with_capacity(drawing.pins.len());
@@ -101,11 +112,12 @@ impl BlockSymbol {
             });
         }
         inner.document.with_macro_interface(Interface {
-            name: block.name,
-            terminals: block.pins,
+            name: self.name,
+            terminals: self.pins,
             source: Source::Block { ports, counts },
             pins: bindings,
             device: None,
+            layout: None,
         })
     }
 

@@ -73,6 +73,7 @@ mod tests {
                 },
             ],
             device: None,
+            layout: None,
         })?;
         let preview = editor.preview_macro_body(body.clone())?;
         assert!(editor.sheet.document().parts().is_empty());

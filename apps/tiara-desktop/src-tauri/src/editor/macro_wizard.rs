@@ -310,6 +310,7 @@ impl Loaded {
             terminals: choice.terminals.clone(),
             pins: spec.pins.clone(),
             device: spec.device.clone(),
+            layout: None,
         };
         Ok(Macro {
             name: spec.name.clone(),

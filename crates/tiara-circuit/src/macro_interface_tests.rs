@@ -22,6 +22,7 @@ fn definition() -> Interface {
             },
         ],
         device: None,
+        layout: None,
     }
 }
 

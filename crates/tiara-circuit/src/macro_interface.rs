@@ -41,6 +41,10 @@ pub struct Interface {
     pub pins: Vec<PinBinding>,
     /// An installed DEVICES.DDB device or an automatically generated shape.
     pub device: Option<String>,
+    /// Optional edge counts for a custom drawing of a generated symbol.
+    /// The bindings still reference the original source declaration.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layout: Option<[usize; 4]>,
 }
 
 fn valid_name(name: &str) -> bool {
@@ -50,7 +54,11 @@ fn valid_name(name: &str) -> bool {
 impl Interface {
     #[must_use]
     pub fn symbol(&self) -> Symbol {
-        if let Source::Block { counts, .. } = self.source {
+        let layout = match self.source {
+            Source::Block { counts, .. } => Some(counts),
+            _ => self.layout,
+        };
+        if let Some(counts) = layout {
             return Symbol::Block(crate::schematic_document::block::BlockSymbol {
                 name: self.name.clone(),
                 counts,
@@ -80,6 +88,7 @@ impl Interface {
                 return Err("The macro requires unique, nonempty source terminal names.");
             }
         }
+        self.validate_layout()?;
         let mut assigned = vec![false; count];
         for pin in &self.pins {
             if !valid_name(&pin.name) {
@@ -154,9 +163,29 @@ impl Interface {
         Ok(())
     }
 
+    fn validate_layout(&self) -> Result<(), &'static str> {
+        if self.layout.is_some() {
+            if self.device.is_some() || matches!(self.source, Source::Block { .. }) {
+                return Err("The macro has conflicting symbol layouts.");
+            }
+            if let Symbol::Block(block) = self.symbol() {
+                block.drawing()?;
+                let mut labels = BTreeSet::new();
+                if block
+                    .pins
+                    .iter()
+                    .any(|label| !labels.insert(label.to_lowercase()))
+                {
+                    return Err("Use unique pin names on the custom macro symbol.");
+                }
+            }
+        }
+        Ok(())
+    }
+
     #[must_use]
     pub fn matches_pins(&self, pins: &[Pin]) -> bool {
-        if matches!(self.source, Source::Block { .. })
+        if (self.layout.is_some() || matches!(self.source, Source::Block { .. }))
             && let Symbol::Block(block) = self.symbol()
         {
             return block.drawing().is_ok_and(|drawing| drawing.pins == pins);

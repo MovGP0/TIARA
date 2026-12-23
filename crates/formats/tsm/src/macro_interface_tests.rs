@@ -23,6 +23,7 @@ fn definition() -> Interface {
             },
         ],
         device: None,
+        layout: None,
     }
 }
 
@@ -132,5 +133,57 @@ fn nested_block_layout_requires_version_eleven_and_matching_pin_geometry()
     let mut json: serde_json::Value = serde_json::from_slice(&bytes)?;
     json["circuit"]["macro_interface"]["source"]["Block"]["counts"][0] = 512.into();
     assert!(Tsm.import(&serde_json::to_vec(&json)?).is_err());
+    Ok(())
+}
+
+#[test]
+fn edited_automatic_symbols_retain_spice_mapping_and_require_version_twelve()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{Export, Import, Tsm};
+    use tiara_circuit::{
+        schematic_document::{Point, Sheet, block::BlockSymbol},
+        symbol_library::SymbolLibrary,
+    };
+    let mut sheet = Sheet::default();
+    let interface = definition();
+    let drawing = SymbolLibrary::at(None)
+        .drawing_of(&interface.symbol())
+        .ok_or("no drawing")?;
+    let id = sheet.place_macro(
+        Document::default().with_macro_interface(interface.clone())?,
+        drawing.pins,
+        Point::new(0, 0),
+    )?;
+    let layout = sheet.document().editable_symbol(id)?;
+    assert_eq!(layout.pins, ["Input", "Output"]);
+    sheet.edit_symbol(id, &layout)?;
+    assert!(
+        sheet
+            .edit_symbol(id, &BlockSymbol::parse("Buf", ["Input", "", "", ""])?)
+            .is_err()
+    );
+    let changed = BlockSymbol::parse("BUF", ["Input", "", "Output", ""])?;
+    sheet.edit_symbol(id, &changed)?;
+    let mut bytes = Vec::new();
+    Tsm.export(
+        &Macro {
+            circuit: sheet.project_document(),
+            ..Macro::default()
+        },
+        &mut bytes,
+    )?;
+    let restored = Tsm.import(&bytes)?;
+    assert_eq!(restored.circuit.editable_symbol(id)?, changed);
+    let mapped = restored
+        .circuit
+        .macro_body(id)
+        .and_then(Document::macro_interface)
+        .ok_or("body")?;
+    assert_eq!(mapped.source, interface.source);
+    assert_eq!(mapped.in_terminal_order(&[3, 9])?, [&3, &9]);
+    let mut data: serde_json::Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(data["version"], 12);
+    data["version"] = 11.into();
+    assert!(Tsm.import(&serde_json::to_vec(&data)?).is_err());
     Ok(())
 }

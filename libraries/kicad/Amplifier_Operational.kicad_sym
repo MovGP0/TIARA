@@ -1093,7 +1093,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1104,7 +1104,7 @@
 			)
 		)
 		(property "Value" "AD8603"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1172,7 +1172,7 @@
 		(symbol "AD8603_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -1180,6 +1180,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin power_in line
@@ -1280,7 +1312,7 @@
 	(symbol "AD8606ARM"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1291,7 +1323,7 @@
 			)
 		)
 		(property "Value" "AD8606ARM"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1361,7 +1393,7 @@
 	(symbol "AD8606ARZ"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1372,7 +1404,7 @@
 			)
 		)
 		(property "Value" "AD8606ARZ"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1604,7 +1636,7 @@
 	(symbol "AD8620"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1615,7 +1647,7 @@
 			)
 		)
 		(property "Value" "AD8620"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1685,7 +1717,7 @@
 	(symbol "AD8620xRM"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1696,7 +1728,7 @@
 			)
 		)
 		(property "Value" "AD8620xRM"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1847,7 +1879,7 @@
 	(symbol "AD8656"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1858,7 +1890,7 @@
 			)
 		)
 		(property "Value" "AD8656"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2009,7 +2041,7 @@
 	(symbol "ADA4075-2"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2020,7 +2052,7 @@
 			)
 		)
 		(property "Value" "ADA4075-2"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3106,7 +3138,7 @@
 	(symbol "ADA4522-2"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3117,7 +3149,7 @@
 			)
 		)
 		(property "Value" "ADA4522-2"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3187,7 +3219,7 @@
 	(symbol "ADA4522-4"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3198,7 +3230,7 @@
 			)
 		)
 		(property "Value" "ADA4522-4"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3658,7 +3690,7 @@
 	(symbol "ADA4610-1xRJ"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3669,7 +3701,7 @@
 			)
 		)
 		(property "Value" "ADA4610-1xRJ"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4658,7 +4690,7 @@
 	(symbol "ADA4610-4xR"
 		(extends "OPA4197xD")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4669,7 +4701,7 @@
 			)
 		)
 		(property "Value" "ADA4610-4xR"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6906,7 +6938,7 @@
 	(symbol "ADA4692-2ACPZ"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6917,7 +6949,7 @@
 			)
 		)
 		(property "Value" "ADA4692-2ACPZ"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6987,7 +7019,7 @@
 	(symbol "ADA4692-2ARZ"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6998,7 +7030,7 @@
 			)
 		)
 		(property "Value" "ADA4692-2ARZ"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7068,7 +7100,7 @@
 	(symbol "ADA4692-4ARUZ"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 2.54 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7079,7 +7111,7 @@
 			)
 		)
 		(property "Value" "ADA4692-4ARUZ"
-			(at 2.54 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7688,7 +7720,7 @@
 	(symbol "ADA4807-2ARM"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7699,7 +7731,7 @@
 			)
 		)
 		(property "Value" "ADA4807-2ARM"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7769,7 +7801,7 @@
 	(symbol "ADA4807-4ARUZ"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7780,7 +7812,7 @@
 			)
 		)
 		(property "Value" "ADA4807-4ARUZ"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14062,7 +14094,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14073,7 +14105,7 @@
 			)
 		)
 		(property "Value" "L272M"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14151,7 +14183,7 @@
 		(symbol "L272M_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -14159,6 +14191,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -14219,7 +14283,7 @@
 		(symbol "L272M_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -14227,6 +14291,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -16334,7 +16430,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16345,7 +16441,7 @@
 			)
 		)
 		(property "Value" "LM2902"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16423,7 +16519,7 @@
 		(symbol "LM2902_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -16431,6 +16527,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -16491,7 +16619,7 @@
 		(symbol "LM2902_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -16499,6 +16627,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -16559,7 +16719,7 @@
 		(symbol "LM2902_3_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -16567,6 +16727,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -16627,7 +16819,7 @@
 		(symbol "LM2902_4_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -16635,6 +16827,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -16742,7 +16966,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16753,7 +16977,7 @@
 			)
 		)
 		(property "Value" "LM2904"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16831,7 +17055,7 @@
 		(symbol "LM2904_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -16839,6 +17063,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -16899,7 +17155,7 @@
 		(symbol "LM2904_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -16907,6 +17163,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -17867,7 +18155,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 7.62 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17878,7 +18166,7 @@
 			)
 		)
 		(property "Value" "LM321"
-			(at 0 5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17946,7 +18234,7 @@
 		(symbol "LM321_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -17954,6 +18242,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -18054,7 +18374,7 @@
 	(symbol "LM324"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18065,7 +18385,7 @@
 			)
 		)
 		(property "Value" "LM324"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18135,7 +18455,7 @@
 	(symbol "LM324A"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18146,7 +18466,7 @@
 			)
 		)
 		(property "Value" "LM324A"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18295,7 +18615,7 @@
 	(symbol "LM358"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18306,7 +18626,7 @@
 			)
 		)
 		(property "Value" "LM358"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18705,7 +19025,7 @@
 	(symbol "LM4562"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18716,7 +19036,7 @@
 			)
 		)
 		(property "Value" "LM4562"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18786,7 +19106,7 @@
 	(symbol "LM6142xIx"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18797,7 +19117,7 @@
 			)
 		)
 		(property "Value" "LM6142xIx"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18867,7 +19187,7 @@
 	(symbol "LM6144xIx"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18878,7 +19198,7 @@
 			)
 		)
 		(property "Value" "LM6144xIx"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19112,7 +19432,7 @@
 	(symbol "LM6172"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19123,7 +19443,7 @@
 			)
 		)
 		(property "Value" "LM6172"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19449,7 +19769,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 7.62 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19460,7 +19780,7 @@
 			)
 		)
 		(property "Value" "LM675"
-			(at 0 5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19528,7 +19848,7 @@
 		(symbol "LM675_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -19536,6 +19856,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -20134,7 +20486,7 @@
 	(symbol "LM7332"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20145,7 +20497,7 @@
 			)
 		)
 		(property "Value" "LM7332"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20464,7 +20816,7 @@
 	(symbol "LM8261"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20475,7 +20827,7 @@
 			)
 		)
 		(property "Value" "LM8261"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20546,7 +20898,7 @@
 	(symbol "LMC6062"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20557,7 +20909,7 @@
 			)
 		)
 		(property "Value" "LMC6062"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20627,7 +20979,7 @@
 	(symbol "LMC6082"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20638,7 +20990,7 @@
 			)
 		)
 		(property "Value" "LMC6082"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20708,7 +21060,7 @@
 	(symbol "LMC6482"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20719,7 +21071,7 @@
 			)
 		)
 		(property "Value" "LMC6482"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20789,7 +21141,7 @@
 	(symbol "LMC6484"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20800,7 +21152,7 @@
 			)
 		)
 		(property "Value" "LMC6484"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21461,7 +21813,7 @@
 	(symbol "LMH6609MF"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21472,7 +21824,7 @@
 			)
 		)
 		(property "Value" "LMH6609MF"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21838,7 +22190,7 @@
 	(symbol "LMH6702MF"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21849,7 +22201,7 @@
 			)
 		)
 		(property "Value" "LMH6702MF"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22357,7 +22709,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22368,7 +22720,7 @@
 			)
 		)
 		(property "Value" "LMV321"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22437,7 +22789,7 @@
 		(symbol "LMV321_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -22445,6 +22797,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin power_in line
@@ -22545,7 +22929,7 @@
 	(symbol "LMV324"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22556,7 +22940,7 @@
 			)
 		)
 		(property "Value" "LMV324"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22626,7 +23010,7 @@
 	(symbol "LMV358"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22637,7 +23021,7 @@
 			)
 		)
 		(property "Value" "LMV358"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24107,7 +24491,7 @@
 	(symbol "LPV811DBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24118,7 +24502,7 @@
 			)
 		)
 		(property "Value" "LPV811DBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24189,7 +24573,7 @@
 	(symbol "LPV812DGK"
 		(extends "OPA2197xDGK")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24200,7 +24584,7 @@
 			)
 		)
 		(property "Value" "LPV812DGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24511,7 +24895,7 @@
 	(symbol "LT1492"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24522,7 +24906,7 @@
 			)
 		)
 		(property "Value" "LT1492"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24671,7 +25055,7 @@
 	(symbol "LT6015xS5"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24682,7 +25066,7 @@
 			)
 		)
 		(property "Value" "LT6015xS5"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24960,7 +25344,7 @@
 	(symbol "LT6234"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24971,7 +25355,7 @@
 			)
 		)
 		(property "Value" "LT6234"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25041,7 +25425,7 @@
 	(symbol "LT6237"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25052,7 +25436,7 @@
 			)
 		)
 		(property "Value" "LT6237"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26385,7 +26769,7 @@
 	(symbol "LTC6081xMS8"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26396,7 +26780,7 @@
 			)
 		)
 		(property "Value" "LTC6081xMS8"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30577,7 +30961,7 @@
 	(symbol "MAX4395ESD"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30588,7 +30972,7 @@
 			)
 		)
 		(property "Value" "MAX4395ESD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30658,7 +31042,7 @@
 	(symbol "MAX4395EUD"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30669,7 +31053,7 @@
 			)
 		)
 		(property "Value" "MAX4395EUD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30739,7 +31123,7 @@
 	(symbol "MC33078"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30750,7 +31134,7 @@
 			)
 		)
 		(property "Value" "MC33078"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30820,7 +31204,7 @@
 	(symbol "MC33079"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30831,7 +31215,7 @@
 			)
 		)
 		(property "Value" "MC33079"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30901,7 +31285,7 @@
 	(symbol "MC33172"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30912,7 +31296,7 @@
 			)
 		)
 		(property "Value" "MC33172"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30982,7 +31366,7 @@
 	(symbol "MC33174"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30993,7 +31377,7 @@
 			)
 		)
 		(property "Value" "MC33174"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31063,7 +31447,7 @@
 	(symbol "MC33178"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31074,7 +31458,7 @@
 			)
 		)
 		(property "Value" "MC33178"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31144,7 +31528,7 @@
 	(symbol "MC33179"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31155,7 +31539,7 @@
 			)
 		)
 		(property "Value" "MC33179"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31225,7 +31609,7 @@
 	(symbol "MCP6001-OT"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31236,7 +31620,7 @@
 			)
 		)
 		(property "Value" "MCP6001-OT"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31314,7 +31698,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31325,7 +31709,7 @@
 			)
 		)
 		(property "Value" "MCP6001R"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31393,7 +31777,7 @@
 		(symbol "MCP6001R_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -31401,6 +31785,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -31501,7 +31917,7 @@
 	(symbol "MCP6001U"
 		(extends "LMV321")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31512,7 +31928,7 @@
 			)
 		)
 		(property "Value" "MCP6001U"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31590,7 +32006,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31601,7 +32017,7 @@
 			)
 		)
 		(property "Value" "MCP6001x-LT"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31670,7 +32086,7 @@
 		(symbol "MCP6001x-LT_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -31678,6 +32094,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin power_in line
@@ -32069,7 +32517,7 @@
 	(symbol "MCP6002-xMS"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32080,7 +32528,7 @@
 			)
 		)
 		(property "Value" "MCP6002-xMS"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32150,7 +32598,7 @@
 	(symbol "MCP6002-xP"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32161,7 +32609,7 @@
 			)
 		)
 		(property "Value" "MCP6002-xP"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32231,7 +32679,7 @@
 	(symbol "MCP6002-xSN"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32242,7 +32690,7 @@
 			)
 		)
 		(property "Value" "MCP6002-xSN"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32312,7 +32760,7 @@
 	(symbol "MCP6004"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32323,7 +32771,7 @@
 			)
 		)
 		(property "Value" "MCP6004"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32393,7 +32841,7 @@
 	(symbol "MCP601-xOT"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32404,7 +32852,7 @@
 			)
 		)
 		(property "Value" "MCP601-xOT"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33061,7 +33509,7 @@
 	(symbol "MCP601R"
 		(extends "MCP6001R")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33072,7 +33520,7 @@
 			)
 		)
 		(property "Value" "MCP601R"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33142,7 +33590,7 @@
 	(symbol "MCP602"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33153,7 +33601,7 @@
 			)
 		)
 		(property "Value" "MCP602"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33223,7 +33671,7 @@
 	(symbol "MCP6022"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33234,7 +33682,7 @@
 			)
 		)
 		(property "Value" "MCP6022"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33932,7 +34380,7 @@
 	(symbol "MCP604"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33943,7 +34391,7 @@
 			)
 		)
 		(property "Value" "MCP604"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34013,7 +34461,7 @@
 	(symbol "MCP6401RT-xOT"
 		(extends "MCP6001R")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34024,7 +34472,7 @@
 			)
 		)
 		(property "Value" "MCP6401RT-xOT"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34094,7 +34542,7 @@
 	(symbol "MCP6401T-xLT"
 		(extends "MCP6001x-LT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34105,7 +34553,7 @@
 			)
 		)
 		(property "Value" "MCP6401T-xLT"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34176,7 +34624,7 @@
 	(symbol "MCP6401T-xOT"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34187,7 +34635,7 @@
 			)
 		)
 		(property "Value" "MCP6401T-xOT"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34258,7 +34706,7 @@
 	(symbol "MCP6401UT-xOT"
 		(extends "LMV321")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34269,7 +34717,7 @@
 			)
 		)
 		(property "Value" "MCP6401UT-xOT"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34340,7 +34788,7 @@
 	(symbol "MCP6L01Rx-xOT"
 		(extends "MCP6001R")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34351,7 +34799,7 @@
 			)
 		)
 		(property "Value" "MCP6L01Rx-xOT"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34421,7 +34869,7 @@
 	(symbol "MCP6L01Ux-xOT"
 		(extends "LM321")
 		(property "Reference" "U"
-			(at 0 7.62 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34432,7 +34880,7 @@
 			)
 		)
 		(property "Value" "MCP6L01Ux-xOT"
-			(at 0 5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34502,7 +34950,7 @@
 	(symbol "MCP6L01x-xLT"
 		(extends "MCP6001x-LT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34513,7 +34961,7 @@
 			)
 		)
 		(property "Value" "MCP6L01x-xLT"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34584,7 +35032,7 @@
 	(symbol "MCP6L01x-xOT"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34595,7 +35043,7 @@
 			)
 		)
 		(property "Value" "MCP6L01x-xOT"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34828,7 +35276,7 @@
 	(symbol "MCP6L04-xST"
 		(extends "OPA4197xPW")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34839,7 +35287,7 @@
 			)
 		)
 		(property "Value" "MCP6L04-xST"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34909,7 +35357,7 @@
 	(symbol "MCP6L04x-xSL"
 		(extends "OPA4197xD")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34920,7 +35368,7 @@
 			)
 		)
 		(property "Value" "MCP6L04x-xSL"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -34990,7 +35438,7 @@
 	(symbol "MCP6L91RT-EOT"
 		(extends "MCP6001R")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35001,7 +35449,7 @@
 			)
 		)
 		(property "Value" "MCP6L91RT-EOT"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35078,7 +35526,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35089,7 +35537,7 @@
 			)
 		)
 		(property "Value" "MCP6L91T-EOT"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35158,7 +35606,7 @@
 		(symbol "MCP6L91T-EOT_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -35166,6 +35614,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin power_in line
@@ -35266,7 +35746,7 @@
 	(symbol "MCP6L92"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35277,7 +35757,7 @@
 			)
 		)
 		(property "Value" "MCP6L92"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35347,7 +35827,7 @@
 	(symbol "MCP6L94"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35358,7 +35838,7 @@
 			)
 		)
 		(property "Value" "MCP6L94"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35428,7 +35908,7 @@
 	(symbol "MCP6V67EMS"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -35439,7 +35919,7 @@
 			)
 		)
 		(property "Value" "MCP6V67EMS"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37654,7 +38134,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37665,7 +38145,7 @@
 			)
 		)
 		(property "Value" "NCS325"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -37733,7 +38213,7 @@
 		(symbol "NCS325_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -37741,6 +38221,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -38249,7 +38761,7 @@
 	(symbol "NE5532"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38260,7 +38772,7 @@
 			)
 		)
 		(property "Value" "NE5532"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38578,7 +39090,7 @@
 	(symbol "NJM2043"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38589,7 +39101,7 @@
 			)
 		)
 		(property "Value" "NJM2043"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38659,7 +39171,7 @@
 	(symbol "NJM2114"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38670,7 +39182,7 @@
 			)
 		)
 		(property "Value" "NJM2114"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38740,7 +39252,7 @@
 	(symbol "NJM4556A"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38751,7 +39263,7 @@
 			)
 		)
 		(property "Value" "NJM4556A"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38821,7 +39333,7 @@
 	(symbol "NJM4558"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38832,7 +39344,7 @@
 			)
 		)
 		(property "Value" "NJM4558"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38902,7 +39414,7 @@
 	(symbol "NJM4559"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38913,7 +39425,7 @@
 			)
 		)
 		(property "Value" "NJM4559"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38983,7 +39495,7 @@
 	(symbol "NJM4560"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -38994,7 +39506,7 @@
 			)
 		)
 		(property "Value" "NJM4560"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39064,7 +39576,7 @@
 	(symbol "NJM4580"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39075,7 +39587,7 @@
 			)
 		)
 		(property "Value" "NJM4580"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39145,7 +39657,7 @@
 	(symbol "NJM5532"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39156,7 +39668,7 @@
 			)
 		)
 		(property "Value" "NJM5532"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39980,7 +40492,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -39991,7 +40503,7 @@
 			)
 		)
 		(property "Value" "OP179GRT"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40059,7 +40571,7 @@
 		(symbol "OP179GRT_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -40067,6 +40579,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin power_in line
@@ -40418,7 +40962,7 @@
 	(symbol "OP249"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40429,7 +40973,7 @@
 			)
 		)
 		(property "Value" "OP249"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40506,7 +41050,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40517,7 +41061,7 @@
 			)
 		)
 		(property "Value" "OP249GS"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40595,7 +41139,7 @@
 		(symbol "OP249GS_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -40603,6 +41147,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -40663,7 +41239,7 @@
 		(symbol "OP249GS_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -40671,6 +41247,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -40771,7 +41379,7 @@
 	(symbol "OP275"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40782,7 +41390,7 @@
 			)
 		)
 		(property "Value" "OP275"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40859,7 +41467,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40870,7 +41478,7 @@
 			)
 		)
 		(property "Value" "OP279"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -40948,7 +41556,7 @@
 		(symbol "OP279_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -40956,6 +41564,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -41016,7 +41656,7 @@
 		(symbol "OP279_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -41024,6 +41664,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -41696,7 +42368,7 @@
 	(symbol "OPA1602"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41707,7 +42379,7 @@
 			)
 		)
 		(property "Value" "OPA1602"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41777,7 +42449,7 @@
 	(symbol "OPA1604"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41788,7 +42460,7 @@
 			)
 		)
 		(property "Value" "OPA1604"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41858,7 +42530,7 @@
 	(symbol "OPA1612AxD"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41869,7 +42541,7 @@
 			)
 		)
 		(property "Value" "OPA1612AxD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42272,7 +42944,7 @@
 	(symbol "OPA1655DBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42283,7 +42955,7 @@
 			)
 		)
 		(property "Value" "OPA1655DBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42354,7 +43026,7 @@
 	(symbol "OPA1656ID"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42365,7 +43037,7 @@
 			)
 		)
 		(property "Value" "OPA1656ID"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42435,7 +43107,7 @@
 	(symbol "OPA1662D"
 		(extends "OPA1656ID")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42446,7 +43118,7 @@
 			)
 		)
 		(property "Value" "OPA1662D"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42516,7 +43188,7 @@
 	(symbol "OPA1662DGK"
 		(extends "OPA1662D")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42527,7 +43199,7 @@
 			)
 		)
 		(property "Value" "OPA1662DGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42597,7 +43269,7 @@
 	(symbol "OPA1664D"
 		(extends "OPA1604")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42608,7 +43280,7 @@
 			)
 		)
 		(property "Value" "OPA1664D"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42678,7 +43350,7 @@
 	(symbol "OPA1664PW"
 		(extends "OPA1664D")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42689,7 +43361,7 @@
 			)
 		)
 		(property "Value" "OPA1664PW"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42759,7 +43431,7 @@
 	(symbol "OPA1678"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42770,7 +43442,7 @@
 			)
 		)
 		(property "Value" "OPA1678"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42840,7 +43512,7 @@
 	(symbol "OPA1679"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -42851,7 +43523,7 @@
 			)
 		)
 		(property "Value" "OPA1679"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43002,7 +43674,7 @@
 	(symbol "OPA1692xDGK"
 		(extends "OPA2197xDGK")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43013,7 +43685,7 @@
 			)
 		)
 		(property "Value" "OPA1692xDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43165,7 +43837,7 @@
 	(symbol "OPA188xxDBV"
 		(extends "AD8603")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43176,7 +43848,7 @@
 			)
 		)
 		(property "Value" "OPA188xxDBV"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43328,7 +44000,7 @@
 	(symbol "OPA189xDBV"
 		(extends "OPA196xDBV")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43339,7 +44011,7 @@
 			)
 		)
 		(property "Value" "OPA189xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43573,7 +44245,7 @@
 	(symbol "OPA196xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43584,7 +44256,7 @@
 			)
 		)
 		(property "Value" "OPA196xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43818,7 +44490,7 @@
 	(symbol "OPA197xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43829,7 +44501,7 @@
 			)
 		)
 		(property "Value" "OPA197xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44151,7 +44823,7 @@
 	(symbol "OPA2134"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44162,7 +44834,7 @@
 			)
 		)
 		(property "Value" "OPA2134"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44313,7 +44985,7 @@
 	(symbol "OPA2156xDGK"
 		(extends "OPA2197xDGK")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44324,7 +44996,7 @@
 			)
 		)
 		(property "Value" "OPA2156xDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44475,7 +45147,7 @@
 	(symbol "OPA2189xDGK"
 		(extends "OPA2196xDGK")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44486,7 +45158,7 @@
 			)
 		)
 		(property "Value" "OPA2189xDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44637,7 +45309,7 @@
 	(symbol "OPA2196xDGK"
 		(extends "OPA2197xDGK")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44648,7 +45320,7 @@
 			)
 		)
 		(property "Value" "OPA2196xDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44803,7 +45475,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44814,7 +45486,7 @@
 			)
 		)
 		(property "Value" "OPA2197xDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -44892,7 +45564,7 @@
 		(symbol "OPA2197xDGK_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -44900,6 +45572,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -44960,7 +45664,7 @@
 		(symbol "OPA2197xDGK_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -44968,6 +45672,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -45068,7 +45804,7 @@
 	(symbol "OPA2277"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45079,7 +45815,7 @@
 			)
 		)
 		(property "Value" "OPA2277"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45156,7 +45892,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45167,7 +45903,7 @@
 			)
 		)
 		(property "Value" "OPA2325"
-			(at -1.27 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45245,7 +45981,7 @@
 		(symbol "OPA2325_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -45253,6 +45989,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -45313,7 +46081,7 @@
 		(symbol "OPA2325_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -45321,6 +46089,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -45421,7 +46221,7 @@
 	(symbol "OPA2333xxD"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45432,7 +46232,7 @@
 			)
 		)
 		(property "Value" "OPA2333xxD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45502,7 +46302,7 @@
 	(symbol "OPA2333xxDGK"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45513,7 +46313,7 @@
 			)
 		)
 		(property "Value" "OPA2333xxDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45873,7 +46673,7 @@
 	(symbol "OPA2340"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45884,7 +46684,7 @@
 			)
 		)
 		(property "Value" "OPA2340"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45954,7 +46754,7 @@
 	(symbol "OPA2356xxD"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -45965,7 +46765,7 @@
 			)
 		)
 		(property "Value" "OPA2356xxD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46035,7 +46835,7 @@
 	(symbol "OPA2356xxDGK"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46046,7 +46846,7 @@
 			)
 		)
 		(property "Value" "OPA2356xxDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46116,7 +46916,7 @@
 	(symbol "OPA2376xxD"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46127,7 +46927,7 @@
 			)
 		)
 		(property "Value" "OPA2376xxD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46197,7 +46997,7 @@
 	(symbol "OPA2376xxDGK"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46208,7 +47008,7 @@
 			)
 		)
 		(property "Value" "OPA2376xxDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46285,7 +47085,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46296,7 +47096,7 @@
 			)
 		)
 		(property "Value" "OPA2376xxYZD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46374,7 +47174,7 @@
 		(symbol "OPA2376xxYZD_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -46382,6 +47182,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -46442,7 +47274,7 @@
 		(symbol "OPA2376xxYZD_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -46450,6 +47282,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -46550,7 +47414,7 @@
 	(symbol "OPA2604AP"
 		(extends "NE5532")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46561,7 +47425,7 @@
 			)
 		)
 		(property "Value" "OPA2604AP"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46631,7 +47495,7 @@
 	(symbol "OPA2691"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -46642,7 +47506,7 @@
 			)
 		)
 		(property "Value" "OPA2691"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47103,7 +47967,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47114,7 +47978,7 @@
 			)
 		)
 		(property "Value" "OPA2695xD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47192,7 +48056,7 @@
 		(symbol "OPA2695xD_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -47200,6 +48064,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -47260,7 +48156,7 @@
 		(symbol "OPA2695xD_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -47268,6 +48164,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -47790,7 +48718,7 @@
 	(symbol "OPA2890ID"
 		(extends "OPA2197xDGK")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -47801,7 +48729,7 @@
 			)
 		)
 		(property "Value" "OPA2890ID"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48176,7 +49104,7 @@
 	(symbol "OPA2994xD"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48187,7 +49115,7 @@
 			)
 		)
 		(property "Value" "OPA2994xD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48550,7 +49478,7 @@
 	(symbol "OPA310xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48561,7 +49489,7 @@
 			)
 		)
 		(property "Value" "OPA310xDBV"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48632,7 +49560,7 @@
 	(symbol "OPA310xDCK"
 		(extends "LMV321")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48643,7 +49571,7 @@
 			)
 		)
 		(property "Value" "OPA310xDCK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48796,7 +49724,7 @@
 	(symbol "OPA330xxDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48807,7 +49735,7 @@
 			)
 		)
 		(property "Value" "OPA330xxDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48878,7 +49806,7 @@
 	(symbol "OPA330xxDCK"
 		(extends "LMV321")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48889,7 +49817,7 @@
 			)
 		)
 		(property "Value" "OPA330xxDCK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48967,7 +49895,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -48978,7 +49906,7 @@
 			)
 		)
 		(property "Value" "OPA330xxYFF"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -49047,7 +49975,7 @@
 		(symbol "OPA330xxYFF_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -49055,6 +49983,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin power_in line
@@ -49407,7 +50367,7 @@
 	(symbol "OPA333xxDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -49418,7 +50378,7 @@
 			)
 		)
 		(property "Value" "OPA333xxDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -49489,7 +50449,7 @@
 	(symbol "OPA333xxDCK"
 		(extends "LMV321")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -49500,7 +50460,7 @@
 			)
 		)
 		(property "Value" "OPA333xxDCK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -49571,7 +50531,7 @@
 	(symbol "OPA336Nx"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -49582,7 +50542,7 @@
 			)
 		)
 		(property "Value" "OPA336Nx"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -49735,7 +50695,7 @@
 	(symbol "OPA340NA"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -49746,7 +50706,7 @@
 			)
 		)
 		(property "Value" "OPA340NA"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50276,7 +51236,7 @@
 	(symbol "OPA356xxDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50287,7 +51247,7 @@
 			)
 		)
 		(property "Value" "OPA356xxDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50440,7 +51400,7 @@
 	(symbol "OPA365xxDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50451,7 +51411,7 @@
 			)
 		)
 		(property "Value" "OPA365xxDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50604,7 +51564,7 @@
 	(symbol "OPA376xxDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50615,7 +51575,7 @@
 			)
 		)
 		(property "Value" "OPA376xxDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50686,7 +51646,7 @@
 	(symbol "OPA376xxDCK"
 		(extends "LMV321")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50697,7 +51657,7 @@
 			)
 		)
 		(property "Value" "OPA376xxDCK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50768,7 +51728,7 @@
 	(symbol "OPA4134"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50779,7 +51739,7 @@
 			)
 		)
 		(property "Value" "OPA4134"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50849,7 +51809,7 @@
 	(symbol "OPA4189xD"
 		(extends "OPA4196xD")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50860,7 +51820,7 @@
 			)
 		)
 		(property "Value" "OPA4189xD"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50930,7 +51890,7 @@
 	(symbol "OPA4189xPW"
 		(extends "OPA4196xPW")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -50941,7 +51901,7 @@
 			)
 		)
 		(property "Value" "OPA4189xPW"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51011,7 +51971,7 @@
 	(symbol "OPA4196xD"
 		(extends "OPA4197xD")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51022,7 +51982,7 @@
 			)
 		)
 		(property "Value" "OPA4196xD"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51092,7 +52052,7 @@
 	(symbol "OPA4196xPW"
 		(extends "OPA4197xPW")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51103,7 +52063,7 @@
 			)
 		)
 		(property "Value" "OPA4196xPW"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51177,7 +52137,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51188,7 +52148,7 @@
 			)
 		)
 		(property "Value" "OPA4197xD"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51266,7 +52226,7 @@
 		(symbol "OPA4197xD_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -51274,6 +52234,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -51334,7 +52326,7 @@
 		(symbol "OPA4197xD_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -51342,6 +52334,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -51402,7 +52426,7 @@
 		(symbol "OPA4197xD_3_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -51410,6 +52434,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -51470,7 +52526,7 @@
 		(symbol "OPA4197xD_4_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -51478,6 +52534,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -51582,7 +52670,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51593,7 +52681,7 @@
 			)
 		)
 		(property "Value" "OPA4197xPW"
-			(at 0 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -51671,7 +52759,7 @@
 		(symbol "OPA4197xPW_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -51679,6 +52767,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -51739,7 +52859,7 @@
 		(symbol "OPA4197xPW_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -51747,6 +52867,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -51807,7 +52959,7 @@
 		(symbol "OPA4197xPW_3_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -51815,6 +52967,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -51875,7 +53059,7 @@
 		(symbol "OPA4197xPW_4_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -51883,6 +53067,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -52062,7 +53278,7 @@
 	(symbol "OPA4340UA"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -52073,7 +53289,7 @@
 			)
 		)
 		(property "Value" "OPA4340UA"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -52143,7 +53359,7 @@
 	(symbol "OPA4376"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -52154,7 +53370,7 @@
 			)
 		)
 		(property "Value" "OPA4376"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -53629,7 +54845,7 @@
 	(symbol "OPA810xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -53640,7 +54856,7 @@
 			)
 		)
 		(property "Value" "OPA810xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -53711,7 +54927,7 @@
 	(symbol "OPA810xDCK"
 		(extends "OPA810xDBV")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -53722,7 +54938,7 @@
 			)
 		)
 		(property "Value" "OPA810xDCK"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -54156,7 +55372,7 @@
 	(symbol "OPA842xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -54167,7 +55383,7 @@
 			)
 		)
 		(property "Value" "OPA842xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -54320,7 +55536,7 @@
 	(symbol "OPA843xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -54331,7 +55547,7 @@
 			)
 		)
 		(property "Value" "OPA843xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -54484,7 +55700,7 @@
 	(symbol "OPA846xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -54495,7 +55711,7 @@
 			)
 		)
 		(property "Value" "OPA846xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55638,7 +56854,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55649,7 +56865,7 @@
 			)
 		)
 		(property "Value" "Opamp_Dual"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55811,7 +57027,7 @@
 		(symbol "Opamp_Dual_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -55819,6 +57035,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -55879,7 +57127,7 @@
 		(symbol "Opamp_Dual_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -55887,6 +57135,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -55991,7 +57271,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56002,7 +57282,7 @@
 			)
 		)
 		(property "Value" "Opamp_Quad"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56164,7 +57444,7 @@
 		(symbol "Opamp_Quad_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -56172,6 +57452,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -56232,7 +57544,7 @@
 		(symbol "Opamp_Quad_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -56240,6 +57552,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -56300,7 +57644,7 @@
 		(symbol "Opamp_Quad_3_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -56308,6 +57652,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -56368,7 +57744,7 @@
 		(symbol "Opamp_Quad_4_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -56376,6 +57752,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -56476,7 +57884,7 @@
 	(symbol "RC4558"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56487,7 +57895,7 @@
 			)
 		)
 		(property "Value" "RC4558"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56557,7 +57965,7 @@
 	(symbol "RC4560"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56568,7 +57976,7 @@
 			)
 		)
 		(property "Value" "RC4560"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56638,7 +58046,7 @@
 	(symbol "RC4580"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56649,7 +58057,7 @@
 			)
 		)
 		(property "Value" "RC4580"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56719,7 +58127,7 @@
 	(symbol "SA5532"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56730,7 +58138,7 @@
 			)
 		)
 		(property "Value" "SA5532"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -57978,7 +59386,7 @@
 	(symbol "TL062"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -57989,7 +59397,7 @@
 			)
 		)
 		(property "Value" "TL062"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58059,7 +59467,7 @@
 	(symbol "TL064"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58070,7 +59478,7 @@
 			)
 		)
 		(property "Value" "TL064"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58221,7 +59629,7 @@
 	(symbol "TL072"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58232,7 +59640,7 @@
 			)
 		)
 		(property "Value" "TL072"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58302,7 +59710,7 @@
 	(symbol "TL074"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58313,7 +59721,7 @@
 			)
 		)
 		(property "Value" "TL074"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58464,7 +59872,7 @@
 	(symbol "TL082"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58475,7 +59883,7 @@
 			)
 		)
 		(property "Value" "TL082"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58545,7 +59953,7 @@
 	(symbol "TL084"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58556,7 +59964,7 @@
 			)
 		)
 		(property "Value" "TL084"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58626,7 +60034,7 @@
 	(symbol "TLC272"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58637,7 +60045,7 @@
 			)
 		)
 		(property "Value" "TLC272"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58707,7 +60115,7 @@
 	(symbol "TLC274"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58718,7 +60126,7 @@
 			)
 		)
 		(property "Value" "TLC274"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58788,7 +60196,7 @@
 	(symbol "TLC277"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58799,7 +60207,7 @@
 			)
 		)
 		(property "Value" "TLC277"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58869,7 +60277,7 @@
 	(symbol "TLC279"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58880,7 +60288,7 @@
 			)
 		)
 		(property "Value" "TLC279"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58950,7 +60358,7 @@
 	(symbol "TLC27M2xD"
 		(extends "TLC272")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -58961,7 +60369,7 @@
 			)
 		)
 		(property "Value" "TLC27M2xD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -59031,7 +60439,7 @@
 	(symbol "TLC27M2xPS"
 		(extends "TLC27M2xD")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -59042,7 +60450,7 @@
 			)
 		)
 		(property "Value" "TLC27M2xPS"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -59112,7 +60520,7 @@
 	(symbol "TLC27M2xPW"
 		(extends "TLC27M2xD")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -59123,7 +60531,7 @@
 			)
 		)
 		(property "Value" "TLC27M2xPW"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -59193,7 +60601,7 @@
 	(symbol "TLC27M7xD"
 		(extends "TLC277")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -59204,7 +60612,7 @@
 			)
 		)
 		(property "Value" "TLC27M7xD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -59274,7 +60682,7 @@
 	(symbol "TLC27M7xPS"
 		(extends "TLC277")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -59285,7 +60693,7 @@
 			)
 		)
 		(property "Value" "TLC27M7xPS"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60358,7 +61766,7 @@
 	(symbol "TLV2371DBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60369,7 +61777,7 @@
 			)
 		)
 		(property "Value" "TLV2371DBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60522,7 +61930,7 @@
 	(symbol "TLV2372"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60533,7 +61941,7 @@
 			)
 		)
 		(property "Value" "TLV2372"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60603,7 +62011,7 @@
 	(symbol "TLV3541xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60614,7 +62022,7 @@
 			)
 		)
 		(property "Value" "TLV3541xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60685,7 +62093,7 @@
 	(symbol "TLV365DBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60696,7 +62104,7 @@
 			)
 		)
 		(property "Value" "TLV365DBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60932,7 +62340,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -60943,7 +62351,7 @@
 			)
 		)
 		(property "Value" "TLV9004xRUCR"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61021,7 +62429,7 @@
 		(symbol "TLV9004xRUCR_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -61029,6 +62437,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -61089,7 +62529,7 @@
 		(symbol "TLV9004xRUCR_2_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -61097,6 +62537,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -61157,7 +62629,7 @@
 		(symbol "TLV9004xRUCR_3_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -61165,6 +62637,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -61225,7 +62729,7 @@
 		(symbol "TLV9004xRUCR_4_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -61233,6 +62737,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -61333,7 +62869,7 @@
 	(symbol "TLV9054xD"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61344,7 +62880,7 @@
 			)
 		)
 		(property "Value" "TLV9054xD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61416,7 +62952,7 @@
 	(symbol "TLV9054xPW"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61427,7 +62963,7 @@
 			)
 		)
 		(property "Value" "TLV9054xPW"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61499,7 +63035,7 @@
 	(symbol "TLV9061xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61510,7 +63046,7 @@
 			)
 		)
 		(property "Value" "TLV9061xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61667,7 +63203,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61678,7 +63214,7 @@
 			)
 		)
 		(property "Value" "TLV9061xDPW"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61747,7 +63283,7 @@
 		(symbol "TLV9061xDPW_0_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
 				)
 				(stroke
 					(width 0.254)
@@ -61755,6 +63291,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin power_in line
@@ -61855,7 +63423,7 @@
 	(symbol "TLV9062"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -61866,7 +63434,7 @@
 			)
 		)
 		(property "Value" "TLV9062"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62098,7 +63666,7 @@
 	(symbol "TLV9064"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62109,7 +63677,7 @@
 			)
 		)
 		(property "Value" "TLV9064"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62640,7 +64208,7 @@
 	(symbol "TLV9301xDBV"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62651,7 +64219,7 @@
 			)
 		)
 		(property "Value" "TLV9301xDBV"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62801,7 +64369,7 @@
 	(symbol "TLV9302xD"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62812,7 +64380,7 @@
 			)
 		)
 		(property "Value" "TLV9302xD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62882,7 +64450,7 @@
 	(symbol "TLV9302xDDF"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62893,7 +64461,7 @@
 			)
 		)
 		(property "Value" "TLV9302xDDF"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62963,7 +64531,7 @@
 	(symbol "TLV9302xDGK"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -62974,7 +64542,7 @@
 			)
 		)
 		(property "Value" "TLV9302xDGK"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63044,7 +64612,7 @@
 	(symbol "TLV9302xPW"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63055,7 +64623,7 @@
 			)
 		)
 		(property "Value" "TLV9302xPW"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63125,7 +64693,7 @@
 	(symbol "TLV9304xD"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63136,7 +64704,7 @@
 			)
 		)
 		(property "Value" "TLV9304xD"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63206,7 +64774,7 @@
 	(symbol "TLV9304xPW"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63217,7 +64785,7 @@
 			)
 		)
 		(property "Value" "TLV9304xPW"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63287,7 +64855,7 @@
 	(symbol "TS881xCx"
 		(extends "MCP6001x-LT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63298,7 +64866,7 @@
 			)
 		)
 		(property "Value" "TS881xCx"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63369,7 +64937,7 @@
 	(symbol "TS881xLx"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63380,7 +64948,7 @@
 			)
 		)
 		(property "Value" "TS881xLx"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63451,7 +65019,7 @@
 	(symbol "TS912"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63462,7 +65030,7 @@
 			)
 		)
 		(property "Value" "TS912"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64073,7 +65641,7 @@
 	(symbol "TSV911RILT"
 		(extends "OP179GRT")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64084,7 +65652,7 @@
 			)
 		)
 		(property "Value" "TSV911RILT"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64154,7 +65722,7 @@
 	(symbol "TSV911xxLx"
 		(extends "MCP6L91T-EOT")
 		(property "Reference" "U"
-			(at -1.27 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64165,7 +65733,7 @@
 			)
 		)
 		(property "Value" "TSV911xxLx"
-			(at -1.27 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64236,7 +65804,7 @@
 	(symbol "TSV912IDT"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64247,7 +65815,7 @@
 			)
 		)
 		(property "Value" "TSV912IDT"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64607,7 +66175,7 @@
 	(symbol "TSV912IST"
 		(extends "LM2904")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64618,7 +66186,7 @@
 			)
 		)
 		(property "Value" "TSV912IST"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64688,7 +66256,7 @@
 	(symbol "TSV914"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64699,7 +66267,7 @@
 			)
 		)
 		(property "Value" "TSV914"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64773,7 +66341,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 -5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64784,7 +66352,7 @@
 			)
 		)
 		(property "Value" "TSV991AILT"
-			(at 2.54 -7.62 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64852,7 +66420,7 @@
 		(symbol "TSV991AILT_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -64860,6 +66428,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -64964,7 +66564,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 -5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64975,7 +66575,7 @@
 			)
 		)
 		(property "Value" "TSV991AIQ1T"
-			(at 2.54 -7.62 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65043,7 +66643,7 @@
 		(symbol "TSV991AIQ1T_1_1"
 			(polyline
 				(pts
-					(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					(xy -5.08 5.08) (xy 5.08 5.08) (xy 5.08 -5.08) (xy -5.08 -5.08) (xy -5.08 5.08)
 				)
 				(stroke
 					(width 0.254)
@@ -65051,6 +66651,38 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.794 4.572) (xy -0.9652 3.556) (xy -2.794 2.54) (xy -2.794 4.572)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.794 3.556) (xy 2.7801 3.6875) (xy 2.7386 3.81) (xy 2.6703 3.9152) (xy 2.5762 3.9959) (xy 2.4581 4.0467)
+					(xy 2.3179 4.064) (xy 2.158 4.0467) (xy 1.9812 3.9959) (xy 1.7905 3.9152) (xy 1.5891 3.81) (xy 1.3806 3.6875)
+					(xy 1.1684 3.556) (xy 0.9562 3.4245) (xy 0.7477 3.302) (xy 0.5463 3.1968) (xy 0.3556 3.1161) (xy 0.1788 3.0653)
+					(xy 0.0189 3.048) (xy -0.1213 3.0653) (xy -0.2394 3.1161) (xy -0.3335 3.1968) (xy -0.4018 3.302) (xy -0.4433 3.4245)
+					(xy -0.4572 3.556) (xy -0.4433 3.6875) (xy -0.4018 3.81) (xy -0.3335 3.9152) (xy -0.2394 3.9959) (xy -0.1213 4.0467)
+					(xy 0.0189 4.064) (xy 0.1788 4.0467) (xy 0.3556 3.9959) (xy 0.5463 3.9152) (xy 0.7477 3.81) (xy 0.9562 3.6875)
+					(xy 1.1684 3.556) (xy 1.3806 3.4245) (xy 1.5891 3.302) (xy 1.7905 3.1968) (xy 1.9812 3.1161) (xy 2.158 3.0653)
+					(xy 2.3179 3.048) (xy 2.4581 3.0653) (xy 2.5762 3.1161) (xy 2.6703 3.1968) (xy 2.7386 3.302) (xy 2.7801 3.4245)
+					(xy 2.794 3.556)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -65151,7 +66783,7 @@
 	(symbol "TSV994"
 		(extends "LM2902")
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65162,7 +66794,7 @@
 			)
 		)
 		(property "Value" "TSV994"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

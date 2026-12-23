@@ -14,3 +14,9 @@ These data files retain their upstream licences independently of the TIARA appli
 On 2026-12-23 TIARA packed the KiCad libraries with the upstream `tools/kicad_lib_pack.py` using the repository as input and its `sym-lib-table` for the table. TIARA made both tables portable, omitted the CERN database entry and made the CERN symbol libraries visible. The CERN symbol source comes from `SchLib`. The two trees keep separate namespaces so that identical part names can coexist.
 
 The [IEC 60617 database](https://webstore.iec.ch/en/publication/2723) is the reference for the symbol review under Beads epic `TIARA-thzb`. The review is in progress. Inclusion in this collection does not imply conformance.
+
+### Operational amplifiers
+
+On 2026-12-23 TIARA modified `cern/SchLib/Operational Amplifiers.kicad_sym` and `kicad/Amplifier_Operational.kicad_sym`. The first review covered 35 CERN designs, 27 KiCad base designs and 183 KiCad derivatives. TIARA redrew the amplifier bodies with rectangular outlines and vector gain qualifiers using [IEC 60617 S01782](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1504) as the reference. Reference, value and supply label positions were adjusted for clearance. Pin numbers, polarity, connection coordinates, unit membership, variants and field values were retained. No IEC artwork is included.
+
+These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

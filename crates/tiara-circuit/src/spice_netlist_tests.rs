@@ -806,3 +806,99 @@ fn the_same_sheet_always_writes_the_same_netlist() {
     let twice = of(a_divider().document(), "Divider").to_text();
     assert_eq!(once, twice);
 }
+
+#[test]
+fn native_voltage_tap_reports_a_difference_without_a_branch() -> Result<(), String> {
+    let mut sheet = a_divider();
+    let at = Point::new(4, 0);
+    let id = sheet.place("VoltageTap", at);
+    sheet.rename(id, "Bridge");
+    for (names, expected) in [(["+", "-"], "V(1,2)"), (["-", "+"], "V(2,1)")] {
+        sheet.load_native_identity(
+            id,
+            0x0222,
+            vec![
+                Pin::new(names[0], Point::new(0, 0)),
+                Pin::new(names[1], Point::new(0, 8)),
+            ],
+            true,
+        );
+        let doc = sheet.document();
+        let outputs = super::voltage_outputs(doc)?;
+        assert_eq!(outputs.len(), 1);
+        assert_eq!(outputs[0].name, "Bridge");
+        assert_eq!(outputs[0].expression(), expected);
+        let deck = of(doc, "Open tap");
+        assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+        assert_eq!(deck.lines, ["R1 1 2 1k", "R2 2 0 2k"]);
+        assert!(matches!(
+            super::meter_at(doc, id),
+            Some(Ok(super::MeterBinding::Voltage(_)))
+        ));
+    }
+    sheet.load_native_identity(id, 0x0222, vec![], true);
+    assert!(
+        of(sheet.document(), "No symbol")
+            .wanting
+            .iter()
+            .any(|e| e.contains("0x0222"))
+    );
+    Ok(())
+}
+
+#[test]
+fn current_arrow_refuses_reordered_unconnected_and_bypassed_pins() {
+    let mut sheet = a_divider();
+    let id = sheet.place("CurrentArrow", Point::new(4, 0));
+    let load = |sheet: &mut Sheet, names: [&str; 2], dy| {
+        sheet.load_native_identity(
+            id,
+            0x0223,
+            vec![
+                Pin::new(names[0], Point::new(0, 0)),
+                Pin::new(names[1], Point::new(0, dy)),
+            ],
+            true,
+        );
+    };
+    load(&mut sheet, ["2", "1"], 8);
+    assert!(
+        of(sheet.document(), "Reversed")
+            .wanting
+            .iter()
+            .any(|e| e.contains("0x0223"))
+    );
+    load(&mut sheet, ["1", "2"], 90);
+    assert!(matches!(
+        super::meter_at(sheet.document(), id),
+        Some(Err(_))
+    ));
+    load(&mut sheet, ["1", "2"], 0);
+    assert!(
+        matches!(super::meter_at(sheet.document(), id), Some(Err(why)) if why.contains("bypassed"))
+    );
+}
+
+#[test]
+fn installed_action_links_tap_resolves_the_output_and_ground()
+-> Result<(), Box<dyn std::error::Error>> {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let mut library = crate::symbol_library::SymbolLibrary::at(Some(home.into()));
+    let file = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Action Links.TSC");
+    let doc = crate::schematic_file::read_with_symbols(&file, &mut library)?;
+    let outputs = super::voltage_outputs(&doc)?;
+    assert_eq!(outputs.len(), 1);
+    let output = &outputs[0];
+    assert_eq!(output.name, "Out");
+    assert_eq!(output.reference, GROUND);
+    assert_ne!(output.node, GROUND);
+    assert_eq!(
+        super::node_at(&doc, Point::new(49, 25)),
+        Some(output.node.clone())
+    );
+    let deck = of(&doc, "Action Links");
+    assert!(!deck.wanting.iter().any(|why| why.contains("0x0222")));
+    Ok(())
+}

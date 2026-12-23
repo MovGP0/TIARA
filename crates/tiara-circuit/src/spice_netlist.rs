@@ -1023,17 +1023,19 @@ fn voltage_probe(
 }
 
 fn measurement_code(document: &Document, part: &crate::schematic_document::Part) -> Option<u16> {
-    use crate::stock_components::{code_for_name, code_for_native_tag};
+    use crate::stock_components::{CURRENT_ARROW, VOLTAGE_TAP, code_for_name, code_for_native_tag};
 
     if part.catalogue.is_some() {
         return None;
     }
-    if let Some(tag) = document.native_component_class(part.id) {
+    let code = if let Some(tag) = document.native_component_class(part.id) {
         code_for_native_tag(tag)
     } else if let Some(registry) = &part.registry {
         // Stock voltmeters and pins are the AnaComps registry handlers.
         let code = u16::try_from(registry.code).ok()?;
         let expected = match code {
+            VOLTAGE_TAP => "TVoltageTap",
+            CURRENT_ARROW => "TCurrentArrow",
             VOLTAGE_PIN => "TVoltagePin",
             VOLTMETER => "TVoltageMeter",
             AMMETER => "TAmperMeter",
@@ -1057,6 +1059,15 @@ fn measurement_code(document: &Document, part: &crate::schematic_document::Part)
         Some(IMPEDANCE_METER)
     } else {
         code_for_name(&part.kind)
+    }?;
+    // The open tap never loads its two nodes. The current arrow is a
+    // series branch from terminal 1 to terminal 2. Require the actual
+    // terminal identities before reusing the existing meter equations.
+    let names = || part.pins.iter().map(|pin| pin.name.as_str());
+    match code {
+        VOLTAGE_TAP => (names().eq(["+", "-"]) || names().eq(["-", "+"])).then_some(VOLTMETER),
+        CURRENT_ARROW => names().eq(["1", "2"]).then_some(AMMETER),
+        other => Some(other),
     }
 }
 

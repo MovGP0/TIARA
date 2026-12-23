@@ -2349,3 +2349,112 @@ fn the_answer_is_the_same_shape_a_simulator_would_give() {
     assert_eq!(table.columns.len(), 2);
     assert!(!crate::run_results::series_of(&table).is_empty());
 }
+
+#[test]
+fn registry_current_arrow_and_voltage_tap_read_ohm_law_values_in_both_orientations() {
+    use crate::instrument::dc_nodal_currents;
+    use tiara_circuit::component_registry::Identity;
+    use tiara_circuit::device_catalogue::Symbol;
+    use tiara_circuit::schematic_document::{Pin, Point, Sheet, WireKind};
+    use tiara_circuit::spice_netlist::{GROUND, MeterBinding, meter_at, of, voltage_outputs};
+
+    const SOURCE: f64 = 10.0;
+    const SERIES: f64 = 1_000.0;
+    const LOAD: f64 = 2_000.0;
+
+    let registry = |id: &str, code: i32, handler: &str, designator: &str| Identity {
+        id: id.into(),
+        name: format!("Synthetic {handler}"),
+        code,
+        handler: handler.into(),
+        library: "AnaComps.dll".into(),
+        symbol: Symbol::Default(code.to_string()),
+        designator: designator.into(),
+    };
+    let across = |first: &str, second: &str, length: i32| {
+        vec![
+            Pin::new(first, Point::new(0, 0)),
+            Pin::new(second, Point::new(0, length)),
+        ]
+    };
+
+    for forward in [true, false] {
+        let mut sheet = Sheet::default();
+        for (from, to) in [
+            (Point::new(0, 0), Point::new(4, 0)),
+            (Point::new(4, 8), Point::new(8, 8)),
+            (Point::new(8, 16), Point::new(12, 16)),
+            (Point::new(0, 24), Point::new(12, 24)),
+        ] {
+            assert!(sheet.draw_wire(from, to, WireKind::Wire).is_some());
+        }
+        sheet.place_pinned_with_value(
+            "V",
+            Point::new(0, 0),
+            across("+", "-", 24),
+            SOURCE.to_string(),
+        );
+        sheet.place_pinned_with_value("R", Point::new(8, 8), across("1", "2", 8), "1k");
+        sheet.place_pinned_with_value("R", Point::new(12, 16), across("1", "2", 8), "2k");
+        sheet.place_pinned(
+            "GND",
+            Point::new(0, 24),
+            vec![Pin::new("1", Point::new(0, 0))],
+        );
+        // Preserve the symbol's pin order and reverse the electrical
+        // direction by moving each terminal to the opposite end.
+        let (arrow_pins, tap_pins) = if forward {
+            (across("1", "2", 8), across("+", "-", 8))
+        } else {
+            let reversed = |a, b| {
+                let mut pins = across(b, a, 8);
+                pins.reverse();
+                pins
+            };
+            (reversed("1", "2"), reversed("+", "-"))
+        };
+        let arrow = sheet.place_registry(
+            registry("current-arrow", 34, "TCurrentArrow", "CA"),
+            Point::new(4, 0),
+            arrow_pins,
+        );
+        assert!(sheet.rename(arrow, "Arrow"));
+        let tap = sheet.place_registry(
+            registry("voltage-tap", 33, "TVoltageTap", "VT"),
+            Point::new(12, 16),
+            tap_pins,
+        );
+        assert!(sheet.rename(tap, "Tap"));
+
+        let document = sheet.document();
+
+        let deck = of(document, "Signed probes");
+        assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+        // Only the source, both resistors and the current branch.
+        assert_eq!(deck.lines.len(), 4);
+        let table = operating_point(&deck).unwrap();
+        let volts = |node: &str| {
+            if node == GROUND {
+                0.0
+            } else {
+                table.column(&format!("V({node})")).unwrap()[0]
+            }
+        };
+        let MeterBinding::Current { branch, .. } = meter_at(document, arrow).unwrap().unwrap()
+        else {
+            panic!("missing current branch");
+        };
+        let MeterBinding::Voltage(probe) = meter_at(document, tap).unwrap().unwrap() else {
+            panic!("missing voltage probe");
+        };
+        let expected = SOURCE / (SERIES + LOAD);
+        let signed = if forward { expected } else { -expected };
+        let currents = dc_nodal_currents(&deck, &table, false).unwrap();
+        let (measured, _) = currents[&branch.to_ascii_uppercase()];
+        assert!((measured - signed).abs() < 1e-12);
+        let voltage = volts(&probe.node) - volts(&probe.reference);
+        let expected_drop = signed * LOAD;
+        assert!((voltage - expected_drop).abs() < 1e-9);
+        assert_eq!(voltage_outputs(document).unwrap(), [probe]);
+    }
+}

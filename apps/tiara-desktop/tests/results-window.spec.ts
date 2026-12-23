@@ -38,9 +38,24 @@ test.beforeEach(async ({ page }) =>
     const stored: { name: string; run: typeof result & Pick<AnalysisRun, "archive"> }[] = [{ name: result.title, run: structuredClone(result) }]; let active: string | null = result.id;
     const status = () => ({ sources: [], canRepeat: true, result: stored.find((page) => page.run.id === active)?.run ?? null, pages: stored.map((page) => ({ id: page.run.id, name: page.name, title: page.run.title, summary: page.run.summary })), helpAvailable: true });
     const calls: { command: string; args: unknown }[] = [];
-    Object.assign(window, { isTauri: true, __calls: calls, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    // Clipboard frames stay in the page; __calls records only their size so
+    // reading the call log never serializes a bitmap.
+    const frames: Uint8Array[] = [];
+    Object.assign(window, { isTauri: true, __calls: calls, __copyFrames: frames, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
     {
-      calls.push({ command, args });
+      calls.push({ command, args: args instanceof Uint8Array ? { byteLength: args.byteLength } : args });
+      if (command === "copy_result_selection")
+      {
+        if (Reflect.get(window, "__clipboardBusy")) { Reflect.set(window, "__clipboardBusy", false); throw new Error("The system clipboard is busy."); }
+        if (!(args instanceof Uint8Array)) { throw new Error("Expected the binary clipboard frame."); }
+        frames.push(args.slice());
+        return `clipboard-token-${frames.length}`;
+      }
+      if (command === "result_clipboard_matches")
+      {
+        if (Reflect.get(window, "__holdClipboard")) { await new Promise(resolve => Reflect.set(window, "__releaseClipboard", resolve)); }
+        return args.token === `clipboard-token-${frames.length}` && Reflect.get(window, "__clipboardMatches") !== false;
+      }
       if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
       if (command === "analysis_status") { return structuredClone(status()); }
       if (command === "export_result_wav")
@@ -1679,4 +1694,268 @@ test("a change of table range cancels pending print and a retry prints the new r
   await expect(dialog.locator(".table-pages")).toContainText("Rows 101–101 of 101");
   await expect(dialog.getByRole("cell")).toHaveCount(3);
   await expect(dialog.getByRole("cell").first()).toHaveText("100.0000");
+});
+
+interface CopiedSelection
+{
+  meta: { id: string; name: string; sampleRevision?: string; text: string };
+  image: { width: number; height: number; svg: string } | null;
+}
+
+// Decodes the recorded copy_result_selection frames inside the page and
+// returns only the metadata and SVG text: a little-endian u32 metadata length,
+// UTF-8 JSON metadata, then either nothing or the width, height, RGBA bitmap
+// and SVG frame used by copy_result_image.
+function copiedSelections(page: Page): Promise<CopiedSelection[]>
+{
+  return page.evaluate(() => (window as unknown as { __copyFrames: Uint8Array[] }).__copyFrames.map((frame) =>
+  {
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    const length = new DataView(frame.buffer, frame.byteOffset, frame.byteLength).getUint32(0, true);
+    if (4 + length > frame.length) { throw new Error("The metadata length exceeds the clipboard frame."); }
+    const meta = JSON.parse(decoder.decode(frame.subarray(4, 4 + length))) as CopiedSelection["meta"];
+    const rest = frame.subarray(4 + length);
+    if (rest.length === 0) { return { meta, image: null }; }
+    const header = new DataView(rest.buffer, rest.byteOffset, rest.byteLength);
+    const width = header.getUint32(0, true); const height = header.getUint32(4, true);
+    const bitmapEnd = 8 + width * height * 4;
+    if (width === 0 || height === 0 || rest.length <= bitmapEnd) { throw new Error("The clipboard image has no bitmap or vector artwork."); }
+    const svg = decoder.decode(rest.subarray(bitmapEnd));
+    const root = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+    if (root.localName !== "svg" || Number(root.getAttribute("width")) * 2 !== width || Number(root.getAttribute("height")) * 2 !== height)
+    {
+      throw new Error("The clipboard SVG must be half the bitmap dimensions for Windows.");
+    }
+    return { meta, image: { width, height, svg } };
+  }));
+}
+
+function copyCount(page: Page)
+{
+  return page.evaluate(() => (window as unknown as { __copyFrames: Uint8Array[] }).__copyFrames.length);
+}
+
+// Every number in the copied text, rounded so that 0.16 and 1.6e-1 compare equal.
+function copiedNumbers(text: string)
+{
+  return (text.match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? []).map((value) => Number(Number(value).toPrecision(9)));
+}
+
+async function editCommand(dialog: Locator, name: RegExp)
+{
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true }).click();
+  await dialog.getByRole("menuitem", { name }).click();
+}
+
+const COPY = /^Copy\b(?! all)/;
+const COPY_ALL = /^Copy all\b/;
+
+test("Copy sends selected hidden curves of the active plot and leaves the live diagram unchanged", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const canvas = dialog.getByRole("img");
+  const copy = dialog.getByRole("toolbar").getByRole("button", { name: "Copy", exact: true });
+  await expect(copy).toBeDisabled();
+  await dialog.getByRole("menubar").getByRole("menuitem", { name: "Edit", exact: true }).click();
+  await expect(dialog.getByRole("menuitem", { name: COPY })).toBeDisabled();
+  await expect(dialog.getByRole("menuitem", { name: COPY_ALL })).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await canvas.focus(); await page.keyboard.press("Control+c");
+  await expect(copy).toBeDisabled();
+  expect(await copyCount(page)).toBe(0);
+
+  await dialog.getByLabel("Show I(out)", { exact: true }).uncheck();
+  await dialog.getByLabel("Select I(out)", { exact: true }).check();
+  await expect(copy).toBeEnabled();
+  await canvas.focus();
+  const before = await canvas.evaluate((svg) => svg.outerHTML);
+  await page.keyboard.press("Control+c");
+  await expect.poll(() => copyCount(page)).toBe(1);
+  expect(await canvas.evaluate((svg) => svg.outerHTML)).toBe(before);
+  await copy.click();
+  await expect.poll(() => copyCount(page)).toBe(2);
+  await editCommand(dialog, COPY);
+  await expect.poll(() => copyCount(page)).toBe(3);
+
+  await expect(dialog.getByLabel("Select I(out)", { exact: true })).toBeChecked();
+  await expect(dialog.getByLabel("Show I(out)", { exact: true })).not.toBeChecked();
+  await expect(dialog.getByLabel("Select V(out)", { exact: true })).not.toBeChecked();
+  await expect(dialog.locator('[data-result-curve="1"]')).toHaveCount(0);
+  await expect(dialog.locator('[data-result-curve="0"] .curve-line')).toHaveCSS("stroke-width", "1px");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+
+  const copies = await copiedSelections(page);
+  for (const { meta, image } of copies)
+  {
+    expect(meta).toMatchObject({ id: "owned-result-1", name: "DC Transfer Characteristic" });
+    expect(meta.sampleRevision).toBeUndefined();
+    expect(meta.text).toBe(copies[0].meta.text);
+    expect(image?.svg).toContain("I(out)");
+  }
+  const { text } = copies[0].meta;
+  expect(text).toContain("DC Transfer Characteristic");
+  expect(text).toContain("I(out)");
+  expect(text).not.toContain("V(out)");
+  const values = copiedNumbers(text);
+  expect(values).toEqual(expect.arrayContaining([0, 1, 2, 3, 4, 0.01, 0.02, 0.04, 0.08, 0.16]));
+  expect(values).not.toContain(8);
+  expect(values).not.toContain(16);
+  const requests = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls
+    .filter(({ command }) => command === "copy_result_selection").map(({ args }) => args));
+  expect(requests).toEqual(copies.map(() => ({ byteLength: expect.any(Number) })));
+});
+
+test("Copy all sends every diagram of the page, including hidden curves", async ({ page }) =>
+{
+  const dialog = await open(page, "diagrams");
+  await dialog.getByLabel("Show B", { exact: true }).uncheck();
+  await dialog.getByLabel("Result diagram").selectOption("1");
+  await dialog.getByLabel("Show B", { exact: true }).uncheck();
+  await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Copy", exact: true })).toBeDisabled();
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  const [{ meta, image }] = await copiedSelections(page);
+  expect(meta).toMatchObject({ id: "owned-result-1" });
+  for (const title of ["Gain", "Phase", "A", "B"]) { expect(meta.text).toContain(title); }
+  // Only the hidden B curves reach 2.
+  expect(copiedNumbers(meta.text)).toEqual(expect.arrayContaining([10, 100, 0, 1, 2]));
+  expect(image?.svg).toContain("Gain");
+  expect(image?.svg).toContain("Phase");
+  await expect(dialog.getByLabel("Show B", { exact: true })).not.toBeChecked();
+  await expect(dialog.getByLabel("Result diagram")).toHaveValue("1");
+});
+
+test("archived digital copies keep bus member labels and event values", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const waveforms = dialog.getByRole("img", { name: "Digital waveforms" });
+  await expect(waveforms).toBeVisible();
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  await dialog.getByLabel(/^Select Bus\b/).check();
+  await waveforms.focus(); await page.keyboard.press("Control+c");
+  await expect.poll(() => copyCount(page)).toBe(2);
+  const [all, selected] = await copiedSelections(page);
+  expect(all.meta).toMatchObject({ id: "owned-result-3", name: "Saved digital" });
+  for (const value of ["Waveforms", "Clock", "Constant", "Probe", "Bus", "MSB", "LSB", "ZX", "?1"]) { expect(all.meta.text).toContain(value); }
+  expect(all.image?.svg).toContain("Clock");
+  for (const value of ["Bus", "MSB", "LSB", "ZX", "?1"]) { expect(selected.meta.text).toContain(value); }
+  expect(selected.meta.text).not.toContain("Probe");
+  expect(selected.image).not.toBeNull();
+});
+
+test("Table copies are data only with every row, and a busy clipboard can be retried", async ({ page }) =>
+{
+  const dialog = await open(page, "long");
+  await dialog.getByRole("tab", { name: "Table", exact: true }).click();
+  const table = dialog.getByRole("table");
+  await expect(table.locator('td[title="300"]')).toHaveCount(0);
+  await page.evaluate(() => Object.assign(window, { __clipboardBusy: true }));
+  await editCommand(dialog, COPY_ALL);
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  expect(await copyCount(page)).toBe(0);
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  const [{ meta, image }] = await copiedSelections(page);
+  expect(image).toBeNull();
+  expect(meta).toMatchObject({ id: "owned-result-1", name: "DC Transfer Characteristic" });
+  for (const column of ["V1", "V(out)", "I(out)"]) { expect(meta.text).toContain(column); }
+  expect(copiedNumbers(meta.text)).toEqual(expect.arrayContaining([0, 50, 99, 100, 198, 200, 297, 300]));
+  await expect(table.locator('td[title="300"]')).toHaveCount(0);
+});
+
+test("Paste appends a copied analog trace only while the clipboard still holds it and can be removed", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await dialog.getByLabel("Select I(out)", { exact: true }).check();
+  await dialog.getByRole("img").focus(); await page.keyboard.press("Control+c");
+  await expect.poll(() => copyCount(page)).toBe(1);
+
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  await dialog.getByRole("tablist", { name: "Result pages" }).getByRole("tab", { name: "Saved transfer" }).click();
+  const canvas = dialog.getByRole("img");
+  const curves = canvas.locator("[data-result-curve]");
+  await expect(curves).toHaveCount(1);
+  const original = curves.first().locator(".curve-line");
+  const points = await original.getAttribute("points");
+
+  await page.evaluate(() => Object.assign(window, { __clipboardMatches: false }));
+  await canvas.focus(); await page.keyboard.press("Control+v");
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(curves).toHaveCount(1);
+
+  await page.evaluate(() => Object.assign(window, { __clipboardMatches: true }));
+  await editCommand(dialog, /^Paste\b/);
+  await expect(curves).toHaveCount(2);
+  await expect(curves.last().locator("title")).toHaveText("I(out)");
+  await expect(original).toHaveAttribute("points", points!);
+  await expect(original).toHaveCSS("stroke", "rgb(178, 23, 55)");
+  const checks = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls
+    .filter(({ command }) => command === "result_clipboard_matches").map(({ args }) => args));
+  expect(checks).toEqual([{ token: "clipboard-token-1" }, { token: "clipboard-token-1" }]);
+
+  await dialog.getByLabel("Select I(out)", { exact: true }).check();
+  await dialog.getByRole("button", { name: "Properties...", exact: true }).click();
+  const properties = page.getByRole("dialog", { name: "Curve properties", exact: true });
+  await expect(properties.getByLabel("Title", { exact: true })).not.toHaveAttribute("readonly", "");
+  await properties.getByLabel("Title", { exact: true }).fill("Pasted current");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(curves.last().locator("title")).toHaveText("Pasted current");
+  await expect(original).toHaveAttribute("points", points!);
+
+  await editCommand(dialog, /^Remove pasted curves\b/);
+  await expect(curves).toHaveCount(1);
+  await expect(original).toHaveAttribute("points", points!);
+  await expect(dialog.getByLabel("Select Pasted current", { exact: true })).toHaveCount(0);
+});
+
+test("pasting into a split plot targets only its active row and leaves the saved bindings untouched", async ({page}) =>
+{
+  const dialog = await open(page);
+  await dialog.getByLabel("Select I(out)", {exact:true}).check();
+  await page.keyboard.press("Control+c");
+  await expect.poll(() => copyCount(page)).toBe(1);
+
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "rows" }) && true);
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const rows = dialog.locator("[data-curve-row]");
+  await expect(rows).toHaveCount(2);
+  await dialog.getByLabel("Result row", { exact: true }).selectOption({ label: "2" });
+  await expect(dialog.getByLabel("Result row", { exact: true })).toHaveValue("1");
+  await editCommand(dialog, /^Paste\b/);
+  await expect(rows.nth(1).locator("[data-result-curve]")).toHaveCount(2);
+  await expect(rows.first().locator("[data-result-curve]")).toHaveCount(1);
+  await expect(dialog.getByRole("toolbar").getByRole("button", {name:"Save",exact:true})).toBeDisabled();
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(2);
+  const copied = (await copiedSelections(page))[1];
+  expect(copied.image?.svg).toContain("I(out)");
+  expect(copied.image?.svg).toContain("V(1)");
+  expect(copied.image?.svg).toContain("V(2)");
+  await editCommand(dialog, /^Remove pasted curves/);
+  await expect(rows.nth(1).locator("[data-result-curve]")).toHaveCount(1);
+  await expect(dialog.getByLabel("Select I(out)", { exact:true })).toHaveCount(0);
+  await expect(dialog.getByRole("toolbar").getByRole("button", {name:"Save",exact:true})).toBeEnabled();
+});
+
+test("changing pages during paste validation cannot append to the wrong result", async ({page}) =>
+{
+  const dialog = await open(page);
+  await dialog.getByLabel("Select I(out)", { exact: true }).check();
+  await editCommand(dialog, COPY);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  await page.evaluate(() => Object.assign(window, { __holdClipboard: true }));
+  await editCommand(dialog, /^Paste\b/);
+  await expect.poll(() => page.evaluate(() => typeof Reflect.get(window, "__releaseClipboard"))).toBe("function");
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture" }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const tabs = dialog.getByRole("tablist", { name: "Result pages" });
+  await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Saved digital");
+  await page.evaluate(() => (window as unknown as {__releaseClipboard: () => void}).__releaseClipboard());
+  await tabs.getByRole("tab").first().click();
+  await expect(dialog.locator("[data-result-curve]")).toHaveCount(2);
+  await expect(dialog.getByLabel("Select I(out)", {exact:true})).toBeChecked();
 });

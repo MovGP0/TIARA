@@ -613,6 +613,20 @@ export async function operatingPoint(): Promise<string>
 {
   return requireNative("operating_point");
 }
+export async function copyResultSelection(id: string, name: string, sampleRevision: string | undefined, text: string, image?: Uint8Array): Promise<string>
+{
+  const metadata = new TextEncoder().encode(JSON.stringify({ id, name, sampleRevision, text }));
+  if (metadata.length > 32 * 1024 * 1024) { throw new Error("Too many values for the clipboard. Select fewer curves."); }
+  const frame = new Uint8Array(4 + metadata.length + (image?.length ?? 0));
+  new DataView(frame.buffer).setUint32(0, metadata.length, true);
+  frame.set(metadata, 4);
+  if (image) { frame.set(image, 4 + metadata.length); }
+  return requireNative("copy_result_selection", frame);
+}
+export async function resultClipboardMatches(token: string): Promise<boolean>
+{
+  return requireNative("result_clipboard_matches", { token });
+}
 export async function copyResultImage(frame: Uint8Array): Promise<void>
 {
   return requireNative("copy_result_image", frame);

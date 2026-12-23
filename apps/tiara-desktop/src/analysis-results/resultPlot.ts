@@ -69,9 +69,16 @@ export function archivePlot(plot: AnalysisPlot, state: PlotState, automatic?: nu
     })),
   };
 }
+interface Comparison
+{
+  curves: AnalysisPlot["curves"];
+  state: PlotState;
+}
+
 export class ResultSession
 {
   private _source: AnalysisRun | null;
+  private _comparisons: Partial<Record<number, Comparison>> = {};
   private _states: Record<number, PlotState> = {};
   private _presentation: Record<number, PlotState> = {};
   private _listeners = new Set<() => void>();
@@ -86,12 +93,47 @@ export class ResultSession
   {
     const previous = this._source;
     this._source = next;
+    if (previous?.sampleRevision !== next.sampleRevision && Object.keys(this._comparisons).length)
+    {
+      this._comparisons = {};
+      for (const listener of this._listeners) { listener(); }
+    }
     if (previous && previous !== next && !next.archive)
     {
       this.reconcile(previous, next);
     }
   }
   getSnapshot = () => this._states;
+  getComparisons = () => this._comparisons;
+  compare(index: number, row: number, plot: AnalysisPlot, run: AnalysisRun,
+    additions: { points: AnalysisPlot["curves"][number]["points"]; style: CurveStyle }[])
+  {
+    const previous = this._comparisons[index];
+    const current = previous?.state ?? this._states[index] ?? initialPlot(plot, run.curveWidth);
+    const curves = [...(previous?.curves ?? [])];
+    const visible = new Set(current.visible);
+    const selected = new Set<number>();
+    const styles = { ...current.styles };
+    const groups = (current.groups ?? run.curveGroups)?.map(group => [...group]);
+    for (const { points, style } of additions)
+    {
+      const at = plot.curves.length + selected.size;
+      curves.push({ name: style.title, points });
+      styles[at] = style;
+      visible.add(at); selected.add(at);
+      if (groups?.length) { (groups[row] ?? groups[0]).push(at); }
+    }
+    const state = { ...current, visible, selected, groups, styles };
+    this._comparisons = { ...this._comparisons, [index]: { curves, state } };
+    for (const listener of this._listeners) { listener(); }
+  }
+  removeComparison(index: number)
+  {
+    const next = { ...this._comparisons };
+    delete next[index];
+    this._comparisons = next;
+    for (const listener of this._listeners) { listener(); }
+  }
   prepareArrangement(run: AnalysisRun, plots: AnalysisPlot[], layout: CurveLayout)
   {
     const layouts: ArchiveLayout[] = [];
@@ -194,6 +236,13 @@ export class ResultSession
   };
   update(index: number, state: PlotState)
   {
+    const comparison = this._comparisons[index];
+    if (comparison)
+    {
+      this._comparisons = { ...this._comparisons, [index]: { ...comparison, state } };
+      for (const listener of this._listeners) { listener(); }
+      return;
+    }
     const previous = this._states[index];
     this._states = { ...this._states, [index]: state };
     if (!previous || previous.styles !== state.styles || previous.visible !== state.visible || previous.range !== state.range || previous.birthWidth !== state.birthWidth || previous.axes !== state.axes || previous.rows !== state.rows || previous.showAxes !== state.showAxes || previous.showGrid !== state.showGrid)
@@ -204,7 +253,7 @@ export class ResultSession
   }
   setVisible(index: number, initial: PlotState, curve: number, shown: boolean)
   {
-    const state = this._states[index] ?? initial;
+    const state = this._comparisons[index]?.state ?? this._states[index] ?? initial;
     const visible = new Set(state.visible); if (shown) { visible.add(curve); } else { visible.delete(curve); }
     this.update(index, { ...state, visible, a: state.a?.curve === curve && !shown ? null : state.a, b: state.b?.curve === curve && !shown ? null : state.b });
   }

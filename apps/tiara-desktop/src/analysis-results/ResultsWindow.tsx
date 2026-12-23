@@ -28,7 +28,7 @@ import { initialResultText } from "./resultText";
 import type { ResultTextContent, ResultTextDraft, ResultTextTools } from "./resultText";
 import { ObjectMenu as ResultObjectMenu } from "../shared/ObjectMenu";
 import type { ObjectMenuPosition } from "../shared/ObjectMenu";
-import { phasorClipboardImage } from "./phasorImage";
+import { useResultClipboard } from "./useResultClipboard";
 import { useResultPrint } from "./useResultPrint";
 import "./result-print.css";
 import { playbackSelection, useResultPlayback } from "./useResultPlayback";
@@ -37,13 +37,23 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
 {
   const ref = useModal("[data-result-canvas]");
   const titleId = useId();
-  const plots = useMemo(() => run ? resultPlots(run) : [], [run]);
+  const comparisons = useSyncExternalStore(session.subscribe, session.getComparisons);
+  const original = useMemo(() => run ? resultPlots(run) : [], [run]);
+  const plots = useMemo(() => original.map((plot, index) =>
+  {
+    const item = comparisons[index];
+    return item ? { ...plot, curves: [...plot.curves, ...item.curves] } : plot;
+  }), [original, comparisons]);
   const phasor = run?.phasorDiagram;
   const curvesAvailable = plots.length > 0 || !!phasor;
   const [plotIndex, setPlotIndex] = useState(0);
   const [rowIndex, setRowIndex] = useState(0);
   useEffect(() => { setRowIndex(0); }, [plotIndex, run?.id]);
-  const states = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  const savedStates = useSyncExternalStore(session.subscribe, session.getSnapshot);
+  const states = { ...savedStates };
+  for (const [index, item] of Object.entries(comparisons)) { if (item) { states[Number(index)] = item.state; } }
+  const comparing = !!comparisons[plotIndex];
+  const hasComparisons = Object.keys(comparisons).length > 0;
   const phasorPresentation = useSyncExternalStore(session.subscribe, session.getPhasor);
   const textPages = useSyncExternalStore(session.subscribe, session.getText);
   const [defaults, setDefaults] = useState<ResultDefaults | null>(null);
@@ -84,8 +94,6 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     return () => { drawingRequest.current++; };
   }, [run?.id ?? run]);
   const [error, setError] = useState("");
-  const [copying, setCopying] = useState(false);
-  const [copied, setCopied] = useState<string>();
   const [, redraw] = useState(0);
   const plot = plots[plotIndex];
   const digital = !!plot?.digital;
@@ -95,7 +103,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const state = plot ? states[plotIndex] ?? initialPlot(plot, run?.curveWidth ?? 0) : null;
   const layout = state?.groups ?? run?.curveGroups;
   const groups = layout && layout.length > 1 ? layout : undefined;
-  const canArrange = !pageBusy && mode === "Curves" && plots.some(diagram => !diagram.digital && diagram.curves.length > 1);
+  const canArrange = !hasComparisons && !pageBusy && mode === "Curves" && plots.some(diagram => !diagram.digital && diagram.curves.length > 1);
   const canCollect = canArrange && plots.some((diagram, index) => ((states[index]?.groups ?? run?.curveGroups ?? diagram.savedRows)?.length ?? 0) > 1);
   const [arranging, setArranging] = useState(false);
   async function arrangeRows(choice: CurveLayout)
@@ -132,7 +140,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const graph = mode === "Curves" && (!!data || (!!groups && !!state?.visible.size));
   const playbackOwner = mode === "Curves" && run?.id ? JSON.stringify([run.id, run.sampleRevision, plotIndex]) : undefined;
   const playback = useResultPlayback(playbackOwner, setError);
-  const playable = graph && !drawing && !pendingText && !autoLabel && !pageBusy
+  const playable = !comparing && graph && !drawing && !pendingText && !autoLabel && !pageBusy
     ? playbackSelection(run, plotIndex, state, range) : null;
   const annotations = textPages[plotIndex] ?? [];
   const pageHasText = Object.values(textPages).some((items) => !!items?.length);
@@ -141,24 +149,11 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     run.domain === "point" || run.domain === "sweep" || run.domain === "time"
     || (run.domain === "frequency" && (run.fourierSeries || run.noiseAnalysis || run.table.columns[0]?.toLowerCase() === "frequency"))
   );
-  const saveReason = pageHasText ? "Native archive saving for diagram text is pending." : undefined;
+  const saveReason = hasComparisons ? "Remove pasted comparison curves before saving the original page." : pageHasText ? "Native archive saving for diagram text is pending." : undefined;
   const canSave = !saveReason && !!run?.id && (!!run.archive || (analogSave && plots.some((diagram) => diagram.curves.length > 0)));
   const canPrint = !!run?.id && !pageBusy && (!!phasor || !!plot || (mode === "Table" && run.table.rows.length > 0));
   const printResult = useResultPrint(ref, run, pageName, plotIndex, mode, !canPrint, setError);
-  const canCopy = !!phasor && mode === "Curves" && !pageBusy && !copying && !drawing;
-  async function copyDiagram()
-  {
-    const diagram = ref.current?.querySelector<SVGSVGElement>("svg.phasor-diagram");
-    if (!canCopy || !diagram || !run) { return; }
-    setCopied(undefined); setCopying(true); setError("");
-    try
-    {
-      await bridge.copyResultImage(await phasorClipboardImage(diagram));
-      setCopied(run.id);
-    }
-    catch (reason) { setError(String(reason)); }
-    finally { setCopying(false); }
-  }
+  const clipboard = useResultClipboard({ dialog: ref, session, run, pageName, plots, states, plotIndex, rowIndex, mode, busy: pageBusy || !!drawing, setError });
   function update(change: Partial<PlotState>)
   {
     if (!plot) { return; }
@@ -172,7 +167,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   }
   function style(index: number) { return state!.styles[index] ?? curveStyle(traces[index].name, state!.birthWidth); }
   const firstSelected = state?.selected.values().next().value;
-  const fourierSource = run?.id && run.domain === "time" && !run.plots && !run.archive && firstSelected !== undefined ? { pageId: run.id, curve: firstSelected } : undefined;
+  const fourierSource = !comparing && run?.id && run.domain === "time" && !run.plots && !run.archive && firstSelected !== undefined ? { pageId: run.id, curve: firstSelected } : undefined;
   const showSpectrumMenu = !!spectrumMenu && spectrumMenu.source.pageId === fourierSource?.pageId && spectrumMenu.source.curve === fourierSource.curve;
   function properties() { if (firstSelected !== undefined) { setPropertyDialog("curve"); } }
   function updateView(view: Pick<PlotState, "axes" | "range">)
@@ -240,7 +235,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       && accepted.scale === shown.scale && accepted.manualScale === shown.manualScale;
     const { lower, upper } = previous;
     const axis = keepsRange ? { ...accepted, lower, upper } : accepted;
-    const nativeAxis = row ? undefined : activeAxis === "x" ? plot.xAxis : plot.yAxis;
+    const nativeAxis = comparing || row ? undefined : activeAxis === "x" ? plot.xAxis : plot.yAxis;
     const changes = Object.fromEntries(Object.entries(axis).filter(([field, value]) => JSON.stringify(previous[field as keyof AxisPresentation]) !== JSON.stringify(value)));
     const updated = plots.flatMap((diagram, index) =>
     {
@@ -258,7 +253,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       }
       return [{ index, next }];
     });
-    if (run?.archive && run.id)
+    if (!comparing && run?.archive && run.id)
     {
       const target = !row ? activeAxis : activeAxis === "x" ? { rowX: rowIndex } : { rowY: rowIndex };
       await bridge.stageResultArchiveAxis(run.id, plotIndex, target, previous, axis);
@@ -279,7 +274,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     const accepted = await bridge.validateCurvePresentation(presentation);
     const { visible, ...display } = accepted;
     const styles = { ...state!.styles }; const shown = new Set(state!.visible);
-    if (run?.archive && run.id && firstSelected !== undefined)
+    if (!comparing && run?.archive && run.id && firstSelected !== undefined)
     {
       const prior = { ...style(firstSelected), visible: state!.visible.has(firstSelected) };
       await bridge.stageResultArchivePens(run.id, plotIndex, [...state!.selected], prior, accepted);
@@ -350,12 +345,15 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       { label: "Open...", shortcut: "Ctrl+O", disabled: pageBusy, run: openArchive },
       { label: "Save", shortcut: "Ctrl+S", disabled: !canSave || pageBusy, run: () => saveArchive(false) },
       { label: "Save As...", shortcut: "Ctrl+Shift+S", disabled: !canSave || pageBusy, run: () => saveArchive(true) },
-      { label: "Export", disabled: !run?.id || !plot || pageBusy, children: [{ label: "WAV...", run: exportWav }] },
+      { label: "Export", disabled: !run?.id || !plot || pageBusy || comparing, children: [{ label: "WAV...", run: exportWav }] },
       { label: "Print...", shortcut: "Ctrl+P", disabled: !canPrint, run: printResult }, { label: "Close", disabled: pageBusy, run: onClose },
     ] },
     { id: "results-edit", label: "Edit", accelerator: 0, items: [
-      { label: "Copy", shortcut: "Ctrl+C", disabled: !canCopy, run: copyDiagram },
-      pending("Copy all"), { label: "Select all", disabled: !plot, run: all }, { label: "Curve properties...", disabled: firstSelected === undefined, run: properties },
+      { label: "Copy", shortcut: "Ctrl+C", disabled: !clipboard.canCopy, run: () => clipboard.copy() },
+      { label: "Copy all", disabled: !clipboard.canCopyAll, run: () => clipboard.copy(true) },
+      { label: "Paste", shortcut: "Ctrl+V", disabled: !clipboard.canPaste, run: clipboard.paste },
+      { label: "Remove pasted curves", disabled: !comparing || clipboard.working, run: () => { session.removeComparison(plotIndex); setError(""); } },
+      { label: "Select all", disabled: !plot, run: all }, { label: "Curve properties...", disabled: firstSelected === undefined, run: properties },
     ] },
     { id: "results-view", label: "View", accelerator: 0, items: [
       { label: "Zoom in", disabled: !graph, run: zoomIn }, { label: "Zoom out", disabled: !graph, run: out },
@@ -380,7 +378,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const toolbar = [
     { name: "Open", disabled: pageBusy, run: openArchive },
     { name: "Save", disabled: pageBusy || !canSave, reason: saveReason, run: () => saveArchive(false) },
-    { name: "Copy", disabled: !canCopy, run: copyDiagram },
+    { name: "Copy", disabled: !clipboard.canCopy, run: () => clipboard.copy() },
     { name: "Select", run: select, pressed: tool === "select" && !autoLabel && !drawing && !pendingText },
     { name: "Zoom in", run: zoomIn, pressed: tool === "zoom", disabled: !graph },
     { name: "Zoom out", run: out, disabled: !graph },
@@ -432,11 +430,17 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       if (control && event.key.toLowerCase() === "n") { event.preventDefault(); return; }
       if (event.key === "F5") { event.preventDefault(); redraw((value) => value + 1); return; }
       const target = event.target as Element;
-      if (target.matches("input, select, textarea")) { return; }
-      if (control && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "c" && canCopy &&
+      if (target.matches("input:not([type=checkbox]), select, textarea")) { return; }
+      if (control && !event.altKey && !event.shiftKey && ["c", "v"].includes(event.key.toLowerCase()) &&
         target.closest("dialog") === ref.current && !target.closest("[contenteditable], [role=dialog]"))
       {
-        event.preventDefault(); void copyDiagram(); return;
+        const paste = event.key.toLowerCase() === "v";
+        if (paste ? clipboard.canPaste : clipboard.canCopy)
+        {
+          event.preventDefault();
+          if (!event.repeat) { void (paste ? clipboard.paste() : clipboard.copy()); }
+        }
+        return;
       }
       if (event.key === "Escape") { event.preventDefault(); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }
       else if (control && event.key.toLowerCase() === "a" && !event.altKey) { event.preventDefault(); all(); }
@@ -523,7 +527,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     </div>
     {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">{readout("a")}{readout("b")}{a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong><dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{(b[1] - a[1]).toPrecision(10)}</dd></dl></section>}</div>}
     {error && <p role="alert" className="dialog-error">{error}</p>}
-    <footer>{pendingText ? "Click the diagram to place text, or press Escape to cancel." : tool === "zoom" ? "Drag a rectangle to zoom. Escape cancels." : tool === "a" || tool === "b" ? `Select a point for Cursor ${tool.toUpperCase()}.` : `${run?.summary ?? "No result pages"} · Select`}{defaults && <span className="result-default-summary">New curves: {widthChoices[defaults.curveWidth]} · New vector labels: {vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1] ?? "unset"}</span>}{(copying || (copied && copied === run?.id)) && <span role="status">{copying ? "Copying diagram…" : "Diagram copied to clipboard."}</span>}</footer>
+    <footer>{pendingText ? "Click the diagram to place text, or press Escape to cancel." : tool === "zoom" ? "Drag a rectangle to zoom. Escape cancels." : tool === "a" || tool === "b" ? `Select a point for Cursor ${tool.toUpperCase()}.` : `${run?.summary ?? "No result pages"} · Select`}{defaults && <span className="result-default-summary">New curves: {widthChoices[defaults.curveWidth]} · New vector labels: {vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1] ?? "unset"}</span>}{comparing && <span>Comparison · Remove pasted curves to restore the saved view.</span>}{clipboard.message && <span role="status">{clipboard.message}</span>}</footer>
     {textDialog && <ResultTextDialog key={textDialog.id ?? "new"} initial={textDialog.draft} editing={textDialog.id !== undefined}
       helpAvailable={helpAvailable} onCancel={() => setTextDialog(undefined)} onAccept={(value) =>
       {
@@ -558,7 +562,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     {spectrum && <FrequencySpectrumDialog source={spectrum} helpAvailable={helpAvailable} onHelp={onHelp} onClose={() => setSpectrum(null)}
       onResult={(status) => { setSpectrum(null); pageFocus.current = true; onResult(status); }} />}
     {axisDialog && plot && active && <AxisDialog axis={activeAxis} presentation={stagedAxis(plot, active, activeAxis)} imported={importedAxis} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setAxisDialog(false)} onSubmit={acceptAxis} />}
-    {propertyDialog === "curve" && state && firstSelected !== undefined && <CurvePresentationDialog presentation={{ ...style(firstSelected), visible: state.visible.has(firstSelected) }} imported={!!run?.archive} colorIndex={firstSelected} count={state.selected.size} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setPropertyDialog(null)} onSubmit={acceptPresentation} />}
+    {propertyDialog === "curve" && state && firstSelected !== undefined && <CurvePresentationDialog presentation={{ ...style(firstSelected), visible: state.visible.has(firstSelected) }} imported={!!run?.archive && !comparing} colorIndex={firstSelected} count={state.selected.size} helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setPropertyDialog(null)} onSubmit={acceptPresentation} />}
     {propertyDialog && propertyDialog !== "curve" && defaults && <DefaultPresentationDialog kind={propertyDialog}
       defaults={phasor ? { ...defaults, vectorStyle: labelStyle(defaults.vectorStyle) } : defaults}
       helpAvailable={helpAvailable} onHelp={onHelp} onCancel={() => setPropertyDialog(null)} onSubmit={async (value) =>

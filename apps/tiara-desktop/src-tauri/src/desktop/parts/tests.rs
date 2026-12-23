@@ -1,4 +1,5 @@
 use super::*;
+mod kicad_logic;
 mod logic;
 mod power;
 use std::fs;

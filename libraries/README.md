@@ -44,4 +44,12 @@ On 2026-12-23 TIARA added rectangular alternatives to another 49 CERN symbols in
 
 The [onsemi NC7WV16 datasheet](https://www.onsemi.com/pdf/datasheet/nc7wv16-d.pdf#page=1) specifies outputs that source and sink current. TIARA changed pins 6 and 4 from `open_collector` to `output` in both styles. NC7S34 remains unchanged pending verification of its exact device identity.
 
+### KiCad 74xx and 74xGxx logic
+
+On 2026-12-23 TIARA added **IEC 60617** to 35 base symbols and 57 derivatives in [74xx](kicad/74xx.kicad_sym) and [74xGxx](kicad/74xGxx.kicad_sym). All 92 keep **Standard** as the default. On 18 designs, including 7400, **De Morgan** remains the second choice and **IEC 60617** is third. The other 74 designs offer IEC as the second choice. The separate IEEE library is unchanged.
+
+The same function references above cover 19 AND, 42 NAND, 14 OR, 33 NOR, 20 two-input XOR, 56 inverter and 9 buffer units. All 47 separate supply units share their rectangle and pins across styles. Single-unit devices retain their visible supply pins. The IEC drawing of 74LVC1GU04DRL and NC7SVU04P5X represents the separate output circle with an inverted pin. Lead lengths meet the new borders, and reference and value positions clear the drawings. Pin numbers, electrical types and wire endpoints stay fixed.
+
+KiCad 10.0.9 exported 559 unit and style combinations. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic.rs) places them, saves them to TSM and checks the restored terminals and body style. The review excludes compound functions, Schmitt inputs, three-state and open-collector or open-drain outputs.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

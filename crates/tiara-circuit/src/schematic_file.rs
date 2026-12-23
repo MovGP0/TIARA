@@ -129,6 +129,7 @@ struct NativeContainer {
 }
 
 struct NativeComponent {
+    body_offset: Option<usize>,
     kind: String,
     at: Point,
     rotation: Rotation,
@@ -711,15 +712,18 @@ fn load_component_record(
         }
         return Ok(());
     };
+    let body = component
+        .body_offset
+        .and_then(|offset| record.data.get(offset..));
     let properties = if passives::is_passive(record.tag)
         || sources::is_source(record.tag)
         || record.tag == speaker::TAG
         || initial_condition::is_single_node_voltage(record.tag)
     {
-        let (_, after_label) = component_label(record.version, &record.data).ok_or(
-            Error::UnsupportedComponentHeader(record.tag, record.version),
-        )?;
-        let body = &record.data[after_label..];
+        let body = body.ok_or(Error::UnsupportedComponentHeader(
+            record.tag,
+            record.version,
+        ))?;
         Some(if stock::is_legacy(record.tag, record.version, body) {
             match new_stock_properties(record.tag, &component.value) {
                 Ok((model, fields)) => (Ok(model), fields),
@@ -750,6 +754,9 @@ fn load_component_record(
         Vec::new()
     };
     sheet.load_native_identity(id, record.tag, pins, native_point_on_grid(&record.data, 0));
+    if let Some(package) = body.and_then(|bytes| properties::package(record.version, bytes)) {
+        sheet.load_native_package(id, package);
+    }
     if digital::symbol_code(record.tag).is_some() {
         sheet.load_native_digital(id, digital::decode(record));
     }
@@ -879,6 +886,7 @@ fn decode_component(tag: u16, version: u16, data: &[u8]) -> Option<NativeCompone
         // Project the canonical symbol until its actual transform is recovered.
         data.get(..10)?;
         return Some(NativeComponent {
+            body_offset: None,
             kind: "GND".to_owned(),
             at,
             rotation: Rotation::None,
@@ -901,6 +909,7 @@ fn decode_component(tag: u16, version: u16, data: &[u8]) -> Option<NativeCompone
     let kind = component_kind(tag, &label);
     let value = component_value(tag, version, data, after_label);
     Some(NativeComponent {
+        body_offset: Some(after_label),
         kind,
         at,
         rotation,

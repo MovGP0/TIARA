@@ -211,6 +211,9 @@ pub struct Part {
         skip_serializing_if = "Option::is_none"
     )]
     native_tolerance: Option<crate::schematic_file::passives::Tolerance>,
+    /// Source-derived selection only. Physical assignments come from the user's library.
+    #[serde(skip)]
+    native_package: Option<Arc<crate::package::PackageId>>,
     /// Saved capacitor voltage or inductor current from the native property record.
     #[serde(skip)]
     native_startup_field: Option<crate::schematic_file::passives::StartupField>,
@@ -280,6 +283,7 @@ impl Part {
             native_linear_model: None,
             native_startup_field: None,
             native_tolerance: None,
+            native_package: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
         }
@@ -341,6 +345,12 @@ impl Part {
 
     pub(crate) fn native_generator_signal_bytes(&self) -> Option<&[u8]> {
         self.native_generator()?.editable_signal_bytes()
+    }
+
+    /// Package selected in the native component header, if it has no pin overrides.
+    #[must_use]
+    pub fn native_package(&self) -> Option<&crate::package::PackageId> {
+        self.native_package.as_deref()
     }
 
     /// Symmetric relative tolerance, in percentage points, from a verified
@@ -1951,6 +1961,7 @@ impl Sheet {
             native_linear_model: None,
             native_startup_field: None,
             native_tolerance: None,
+            native_package: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
         });
@@ -1992,6 +2003,12 @@ impl Sheet {
                 NativeOrigin::Unverified
             };
             self.document.native_classes.insert(id, class);
+        }
+    }
+
+    pub(crate) fn load_native_package(&mut self, id: Id, package: crate::package::PackageId) {
+        if let Some(part) = self.document.parts.iter_mut().find(|p| p.id == id) {
+            part.native_package = Some(Arc::new(package));
         }
     }
 

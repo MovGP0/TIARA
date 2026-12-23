@@ -11,21 +11,61 @@ pub(super) const EXPRESSION_VERSION: u16 = 0x43;
 pub(super) const EMPTY_EXPRESSION_FIELD: [u8; 11] = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0];
 
 pub(super) fn scalar_offset(version: u16, header: &[u8]) -> Option<usize> {
-    let (remaining, _) = property_header(version, header)?;
-    Some(header.len() - remaining.len())
+    let layout = property_header(version, header)?;
+    Some(header.len() - layout.remaining.len())
 }
 
 /// The byte loaded into component field 0xAC is set by the native Deactivate action.
 pub(super) fn inactive(version: u16, header: &[u8]) -> bool {
-    version >= 0x47 && property_header(version, header).is_some_and(|(_, inactive)| inactive)
+    version >= 0x47 && property_header(version, header).is_some_and(|layout| layout.inactive)
 }
 
-fn property_header(version: u16, mut remaining: &[u8]) -> Option<(&[u8], bool)> {
+struct Header<'a> {
+    remaining: &'a [u8],
+    inactive: bool,
+    package: &'a [u8],
+    unit: u32,
+    remapped: bool,
+}
+
+/// `FUN_01cf7770` reads the package field after the optional instance id.
+/// Until per-instance pin swaps are decoded, a nonempty swap table must
+/// suppress the default library assignment.
+pub(super) fn package(version: u16, body: &[u8]) -> Option<crate::package::PackageId> {
+    if !(0x34..=0x47).contains(&version) {
+        return None;
+    }
+    let layout = property_header(version, body)?;
+    if layout.remapped || layout.unit == 0 || !layout.package.is_ascii() {
+        return None;
+    }
+    let text = std::str::from_utf8(layout.package).ok()?;
+    let (footprint, component) = text.strip_suffix(')')?.split_once(" (")?;
+    if footprint.eq_ignore_ascii_case("NOPCB")
+        || footprint.eq_ignore_ascii_case("TIARA")
+        || [component, footprint].iter().any(|name| {
+            name.is_empty()
+                || name.trim() != *name
+                || name.contains(['(', ')'])
+                || name.chars().any(char::is_control)
+        })
+    {
+        return None;
+    }
+    Some(crate::package::PackageId {
+        component: component.to_owned(),
+        footprint: footprint.to_owned(),
+        unit: layout.unit,
+    })
+}
+
+fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
     remaining = remaining.get(if version < 0x36 { 3 } else { 6 }..)?;
     if version >= 0x34 {
         remaining = after_short_string(remaining)?;
     }
-    remaining = after_short_string(remaining)?;
+    let (package, tail) = short_string(remaining)?;
+    remaining = tail;
     if version >= 0x35 {
         remaining = remaining.get(1..)?;
     }
@@ -44,11 +84,16 @@ fn property_header(version: u16, mut remaining: &[u8]) -> Option<(&[u8], bool)> 
             remaining = remaining.get(1..)?;
         }
     }
+    let mut unit = 0;
     if version >= 0x25 {
+        unit = read_u32(remaining, 0)?;
         remaining = remaining.get(4..)?;
     }
+    let mut remapped = false;
     if version >= 0x34 {
-        remaining = after_name_index_table(remaining.get(1..)?)?;
+        let table = remaining.get(1..)?;
+        remapped = read_u32(table, 0)? != 0;
+        remaining = after_name_index_table(table)?;
     }
     if version >= 0x27 {
         remaining = remaining.get(21..)?;
@@ -77,14 +122,23 @@ fn property_header(version: u16, mut remaining: &[u8]) -> Option<(&[u8], bool)> 
     } else {
         false
     };
-    Some((remaining.get(usize::from(version >= 0x35)..)?, inactive))
+    Some(Header {
+        remaining: remaining.get(usize::from(version >= 0x35)..)?,
+        inactive,
+        package,
+        unit,
+        remapped,
+    })
 }
 
 fn after_short_string(data: &[u8]) -> Option<&[u8]> {
+    short_string(data).map(|(_, rest)| rest)
+}
+
+fn short_string(data: &[u8]) -> Option<(&[u8], &[u8])> {
     let (length, rest) = data.split_first()?;
     let (text, rest) = rest.split_at_checked(usize::from(*length))?;
-    text.strip_suffix(&[0])?;
-    Some(rest)
+    Some((text.strip_suffix(&[0])?, rest))
 }
 
 fn after_counted_entries(data: &[u8], entry_size: usize) -> Option<&[u8]> {

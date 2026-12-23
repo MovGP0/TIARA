@@ -1101,3 +1101,72 @@ fn tolerance_annotations_do_not_affect_simulation_or_storage_startup() {
         assert!(fields.tolerance.map(f32::from).is_none());
     }
 }
+
+#[test]
+fn native_package_selection_survives_nominal_edit_and_reopen() {
+    let source = example("1st Steps/RLC_1.TSC");
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let part = sheet
+        .document()
+        .parts()
+        .iter()
+        .find(|p| p.kind == "R")
+        .unwrap();
+    let id = part.id;
+    let selection = part.native_package().unwrap().clone();
+    assert_eq!(selection.component, "R");
+    assert_eq!(selection.unit, 1);
+    assert!(!selection.footprint.is_empty());
+    sheet.set_value(id, "2700");
+    let (encoded, _) = checked::encode(sheet.document()).unwrap();
+    let reopened = decode(&encoded).unwrap();
+    let part = reopened.parts().iter().find(|p| p.kind == "R").unwrap();
+    assert_eq!(part.native_package(), Some(&selection));
+    assert_eq!(part.value, "2700");
+}
+
+#[test]
+fn native_package_requires_a_complete_unmodified_footprint_selection() {
+    use crate::schematic_file::encode_obss_string;
+    let template = stock::body(0x020a, "test", 0, false, "1", |_| Ok(1.0), None).unwrap();
+    assert_eq!(properties::package(stock::VERSION, &template), None);
+    let at = 6 + encode_obss_string("test").len();
+    let end = at + 1 + usize::from(template[at]);
+    let body = |label: &str| {
+        let mut bytes = template.clone();
+        let package = encode_obss_string(label);
+        // Model flag, five indices, empty property and name lists, state byte.
+        let unit = at + package.len() + 1 + 5 + 2 + 4 + 1;
+        bytes.splice(at..end, package);
+        bytes[unit..unit + 4].copy_from_slice(&2_u32.to_le_bytes());
+        (bytes, unit)
+    };
+    for label in [
+        "",
+        "F",
+        "NOPCB (R)",
+        "tiara (R)",
+        "F ()",
+        "F (R",
+        "F (R) (S)",
+    ] {
+        assert_eq!(properties::package(stock::VERSION, &body(label).0), None);
+    }
+    let (mut bytes, unit) = body("PKG (Model)");
+    let id = properties::package(stock::VERSION, &bytes).unwrap();
+    assert_eq!(
+        (id.component.as_str(), id.footprint.as_str(), id.unit),
+        ("Model", "PKG", 2)
+    );
+    assert!(properties::package(stock::VERSION, &bytes[..unit + 4]).is_none());
+    bytes[unit..unit + 4].fill(0);
+    assert!(properties::package(stock::VERSION, &bytes).is_none());
+    bytes[unit] = 2;
+    let table = unit + 5;
+    let mut record = encode_obss_string("swap");
+    record.extend(1_u32.to_le_bytes());
+    bytes[table] = 1;
+    bytes.splice(table + 4..table + 4, record);
+    assert!(properties::scalar_offset(stock::VERSION, &bytes).is_some());
+    assert!(properties::package(stock::VERSION, &bytes).is_none());
+}

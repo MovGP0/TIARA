@@ -68,6 +68,10 @@ pub struct DigitalRecord {
     deny_unknown_fields
 )]
 pub enum Model {
+    /// Version 16 preserves the native sequential part independently of the package.
+    DFlipFlop {
+        number: String,
+    },
     Gate {
         number: String,
     },

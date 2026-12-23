@@ -287,7 +287,7 @@ fn installed_shift_register_has_six_ordered_signal_pads_per_flip_flop() -> TestR
         // DIP14 is wired /CLR, D, CLK, /PRE, Q, /Q, GND on the first side.
         assert_eq!(unit, [["2"], ["3"], ["1"], ["6"], ["5"], ["4"]]);
     }
-    // A verified drawing does not provide a sequential timing model.
+    // Copy keeps the model but the isolated device has no connected inputs.
     let mut sheet = workspace.active_mut().sheet.clone();
     let part = snapshot
         .parts
@@ -300,9 +300,9 @@ fn installed_shift_register_has_six_ordered_signal_pads_per_flip_flop() -> TestR
     for ideal in [true, false] {
         let run =
             tiara_simulation::digital_solver::timing::analyze(circuit, &|_| None, 1e-6, ideal);
-        assert!(run.is_err_and(
-            |why| why.contains("unsupported in digital timing") && why.contains(&part.label)
-        ));
+        assert!(
+            run.is_err_and(|why| why.contains("unconnected pin D") && why.contains(&part.label))
+        );
     }
     let snapshot = workspace
         .open(&base.join("MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC"))?;

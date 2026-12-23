@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 15;
+const VERSION: u32 = 16;
 
 mod digital;
 
@@ -25,10 +25,11 @@ impl ImportMapper<Record, Macro> for Mapper {
         let raw = record.circuit.as_ref().ok_or(Error::NotAMacro)?;
         let circuit: Document = serde_json::from_str(raw.get()).map_err(|_| Error::NotAMacro)?;
         let circuit = packages::restore(circuit, &record.package_selections)?;
-        let circuit = digital::restore(circuit, &record.digital_models)?;
-        if record.version == 15 && record.digital_models.is_empty() {
+        let digital_version = digital::version(&record.digital_models);
+        if (record.version >= 15 || digital_version >= 15) && digital_version != record.version {
             return Err(Error::NotAMacro);
         }
+        let circuit = digital::restore(circuit, &record.digital_models, record.version)?;
         circuit
             .validate_macro_interfaces()
             .map_err(|_| Error::NotAMacro)?;
@@ -53,11 +54,12 @@ impl ExportMapper<Macro, Record> for Mapper {
             .circuit
             .validate_macro_interfaces()
             .map_err(|why| Error::Io(why.into()))?;
+        let digital_models = digital::capture(&model.circuit)?;
         Ok(Record {
             format: MAGIC.into(),
-            version: document_version(&model.circuit),
+            version: document_version(&model.circuit).max(digital::version(&digital_models)),
             package_selections: packages::capture(&model.circuit)?,
-            digital_models: digital::capture(&model.circuit)?,
+            digital_models,
             name: model.name.clone(),
             label: model.label.clone(),
             parameters: model.parameters.clone(),

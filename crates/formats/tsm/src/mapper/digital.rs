@@ -6,10 +6,61 @@ use crate::{
 use std::collections::BTreeMap;
 use tiara_circuit::{
     schematic_document::{DigitalBinding, DigitalModel, Document, Point},
-    schematic_file::digital::{Clock, Device, GateModel, PulseLevel, PulseSequence},
+    schematic_file::digital::{Clock, DFlipFlop, Device, GateModel, PulseLevel, PulseSequence},
 };
 
-pub(super) fn restore(document: Document, records: &[DigitalRecord]) -> Result<Document, Error> {
+pub(super) fn version(records: &[DigitalRecord]) -> u32 {
+    if records
+        .iter()
+        .any(|r| r.class == tiara_circuit::symbol_library::D_FLIP_FLOP_TAG)
+    {
+        16
+    } else if records.is_empty() {
+        1
+    } else {
+        15
+    }
+}
+
+// Version 15 recorded other devices on the same sheet but did not yet
+// know about D storage. Never infer a model from a label or a package.
+fn upgrade_scope(
+    document: &Document,
+    path: &mut Vec<u32>,
+    bindings: &mut BTreeMap<Vec<u32>, (u16, DigitalBinding)>,
+) {
+    use tiara_circuit::symbol_library::D_FLIP_FLOP_TAG;
+    let timing = document.parts().iter().any(|part| {
+        path.push(part.id.number());
+        let present = bindings.contains_key(path);
+        path.pop();
+        present
+    });
+    for part in document.parts() {
+        path.push(part.id.number());
+        if timing && document.native_component_class(part.id) == Some(D_FLIP_FLOP_TAG) {
+            // Preserve an existing record so class validation can reject
+            // an assignment belonging to a different device at this path.
+            bindings.entry(path.clone()).or_insert((
+                D_FLIP_FLOP_TAG,
+                DigitalBinding {
+                    grid: None,
+                    model: DigitalModel::Unavailable,
+                },
+            ));
+        }
+        if let Some(body) = document.macro_body(part.id) {
+            upgrade_scope(body, path, bindings);
+        }
+        path.pop();
+    }
+}
+
+pub(super) fn restore(
+    document: Document,
+    records: &[DigitalRecord],
+    version: u32,
+) -> Result<Document, Error> {
     if records.is_empty() {
         return Ok(document);
     }
@@ -26,6 +77,9 @@ pub(super) fn restore(document: Document, records: &[DigitalRecord]) -> Result<D
             return Err(Error::NotAMacro);
         }
     }
+    if version == 15 {
+        upgrade_scope(&document, &mut Vec::new(), &mut bindings);
+    }
     document
         .with_digital_bindings(bindings)
         .map_err(|_| Error::NotAMacro)
@@ -37,6 +91,12 @@ fn level(code: u8) -> Result<PulseLevel, Error> {
 
 fn decode(record: &Model) -> Result<DigitalModel, Error> {
     Ok(DigitalModel::Device(match record {
+        Model::DFlipFlop { number } => Device::DFlipFlop(match number.as_str() {
+            "SN74HC74" => DFlipFlop::Sn74hc74,
+            "SN7474" => DFlipFlop::Sn7474,
+            "SN74LS74" => DFlipFlop::Sn74ls74,
+            _ => return Err(Error::NotAMacro),
+        }),
         Model::Gate { number } => {
             Device::Gate(GateModel::from_part_number(number).ok_or(Error::NotAMacro)?)
         }
@@ -103,6 +163,14 @@ fn append(
 
 fn encode(model: DigitalModel) -> Result<Model, Error> {
     Ok(match model {
+        DigitalModel::Device(Device::DFlipFlop(part)) => Model::DFlipFlop {
+            number: match part {
+                DFlipFlop::Sn74hc74 => "SN74HC74",
+                DFlipFlop::Sn7474 => "SN7474",
+                DFlipFlop::Sn74ls74 => "SN74LS74",
+            }
+            .into(),
+        },
         DigitalModel::Device(Device::Gate(gate)) => Model::Gate {
             number: gate
                 .part_number()

@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 
 use super::{Error, NativeRecord, component_label, properties, read_obss_string, read_u32};
 use crate::schematic_document::{Document, Id};
+use crate::symbol_library::D_FLIP_FLOP_TAG;
 
 const INVERTER: u16 = 0x05ea;
 const AND: u16 = 0x05eb;
@@ -34,6 +35,7 @@ pub(crate) const fn symbol_code(tag: u16) -> Option<u16> {
         NOR2 => Some(1009),
         AND3 => Some(1010),
         NAND3 => Some(1011),
+        D_FLIP_FLOP_TAG => Some(1015),
         NAND4 => Some(1016),
         XOR => Some(1017),
         AND4 => Some(2285),
@@ -59,9 +61,17 @@ pub enum GateModel {
 /// Retain the original TTL model path for existing callers.
 pub use GateModel as TtlGate;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DFlipFlop {
+    Sn7474,
+    Sn74ls74,
+    Sn74hc74,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Device {
     Gate(GateModel),
+    DFlipFlop(DFlipFlop),
     Pulse(PulseSequence),
     Clock(Clock),
 }
@@ -197,6 +207,14 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
     let mut string = || read_obss_string(data, &mut at).map_err(|_| "invalid gate model name");
     let model = string()?;
     let family = string()?;
+    if record.tag == D_FLIP_FLOP_TAG {
+        return match (model.as_str(), family.as_str()) {
+            ("SN7474", "TTL") => Ok(Device::DFlipFlop(DFlipFlop::Sn7474)),
+            ("SN74HC74", "High Speed CMOS") => Ok(Device::DFlipFlop(DFlipFlop::Sn74hc74)),
+            ("SN74LS74", "LS") => Ok(Device::DFlipFlop(DFlipFlop::Sn74ls74)),
+            _ => Err("unsupported digital D flip-flop model"),
+        };
+    }
     GATES
         .iter()
         .find(|(tag, name, technology, _)| {
@@ -247,6 +265,7 @@ pub(crate) fn validate_for(tag: u16, device: &Device) -> Result<(), &'static str
         {
             Ok(())
         }
+        Device::DFlipFlop(_) if tag == D_FLIP_FLOP_TAG => Ok(()),
         Device::Pulse(sequence) if tag == PULSE => validate_sequence(sequence),
         Device::Clock(clock) if tag == CLOCK => clock.validate(),
         _ => Err("Digital model does not match the native component class."),
@@ -862,6 +881,53 @@ mod tests {
                     bad[offset] = 4;
                     assert!(super::clock(record.version, &bad).is_err());
                 }
+            }
+            let document = schematic_file::decode(&bytes).unwrap();
+            assert_eq!(schematic_file::encode(&document).unwrap(), bytes);
+        }
+    }
+
+    #[test]
+    fn native_d_storage_requires_matching_part_family_and_class() {
+        use super::{
+            D_FLIP_FLOP_TAG,
+            DFlipFlop::{Sn74hc74, Sn74ls74, Sn7474},
+        };
+        let base = Path::new(env!("TIARA_EXAMPLES"));
+        for (file, model, count) in [
+            ("SHFT4.TSC", Sn74ls74, 4),
+            ("Communication/PSK demodulator.tsc", Sn74hc74, 4),
+            (
+                "MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC",
+                Sn7474,
+                1,
+            ),
+            (
+                "MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC",
+                Sn74ls74,
+                4,
+            ),
+            (
+                "MEAS/Digital/Digital circuits/TC-01030800 Serial or parallel-in shift register.TSC",
+                Sn74ls74,
+                4,
+            ),
+        ] {
+            let bytes = std::fs::read(base.join(file)).unwrap();
+            let source = schematic_file::decode_container(&bytes).unwrap();
+            let records = source.records.iter().filter(|r| r.tag == D_FLIP_FLOP_TAG);
+            assert_eq!(records.clone().count(), count, "{file}");
+            for record in records {
+                assert_eq!(super::decode(record), Ok(Device::DFlipFlop(model)));
+                let start = data_start(record).unwrap();
+                for index in [start + 1, start + 2 + usize::from(record.data[start])] {
+                    let mut bad = record.clone();
+                    bad.data[index] = b'?';
+                    assert!(super::decode(&bad).is_err());
+                }
+                let mut bad = record.clone();
+                bad.tag = super::NAND2;
+                assert!(super::decode(&bad).is_err());
             }
             let document = schematic_file::decode(&bytes).unwrap();
             assert_eq!(schematic_file::encode(&document).unwrap(), bytes);

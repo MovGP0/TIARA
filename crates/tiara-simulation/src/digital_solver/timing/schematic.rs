@@ -5,7 +5,10 @@ use tiara_circuit::logic_gate::{self, Gate, Logic};
 use tiara_circuit::schematic_document::{Document, Id, Part};
 use tiara_circuit::schematic_file::digital::{self, Device, GateModel};
 
-use super::{Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_drivers};
+use super::{
+    Delay, Driver, Signal, TimedGate, Transition, Waveforms, Wired, run_network,
+    storage::{Register, propagation},
+};
 
 #[derive(Debug)]
 pub struct Lane {
@@ -141,6 +144,29 @@ impl Connections {
                 inputs,
                 output,
             },
+            delay,
+        })
+    }
+
+    fn register(&self, part: &Part, delay: Delay) -> Result<Register, String> {
+        if !part
+            .pins
+            .iter()
+            .map(|pin| pin.name.as_str())
+            .eq(["D", ">", "~C~", "~Q~", "Q", "~P~"])
+        {
+            return Err(format!(
+                "{} has missing or ambiguous D flip-flop pins",
+                title(part)
+            ));
+        }
+        let outputs = ["Q", "~Q~"].map(|name| self.pins.get(&(part.id, name.to_owned())).copied());
+        Ok(Register {
+            data: self.net(part, "D")?,
+            clock: self.net(part, ">")?,
+            clear: self.net(part, "~C~")?,
+            preset: self.net(part, "~P~")?,
+            outputs,
             delay,
         })
     }
@@ -321,6 +347,7 @@ fn run(
     let devices = digital::devices(document)?;
     let connections = Connections::new(document)?;
     let mut gates = Vec::new();
+    let mut registers = Vec::new();
     let mut sources = connections.ground_sources()?;
     let mut probes = Vec::new();
     let mut inputs = BTreeMap::new();
@@ -365,6 +392,15 @@ fn run(
                 sources.push(signal);
                 continue;
             }
+            Some(Device::DFlipFlop(model)) => {
+                let delay = if ideal {
+                    Delay::default()
+                } else {
+                    propagation(*model)
+                };
+                registers.push(connections.register(part, delay)?);
+                continue;
+            }
             Some(Device::Gate(kind)) => model(*kind),
             None => {
                 let gate = class_of(&part.kind)
@@ -388,10 +424,28 @@ fn run(
     if let Some(net) = changes.keys().find(|net| !inputs.contains_key(net)) {
         return Err(format!("N{net} is not a digital pulse input"));
     }
-    let (nets, next_ps) = run_drivers(&gates, sources, end_ps, after)?;
+    let (nets, next_ps) = run_network(&gates, &registers, sources, end_ps, after)?;
+    let lanes = output_lanes(probes, &gates, &registers, &nets)?;
+    Ok(TimingResult {
+        end_ps,
+        nets,
+        lanes,
+        inputs,
+        next_ps,
+    })
+}
+
+fn output_lanes(
+    mut probes: Vec<(u32, Lane)>,
+    gates: &[TimedGate],
+    registers: &[Register],
+    nets: &Waveforms,
+) -> Result<Vec<Lane>, String> {
     if probes.is_empty() {
-        for gate in gates {
-            let net = gate.wired.output;
+        let pins = registers
+            .iter()
+            .flat_map(|part| part.outputs.into_iter().flatten());
+        for net in gates.iter().map(|gate| gate.wired.output).chain(pins) {
             probes.push((
                 net,
                 Lane {
@@ -413,13 +467,7 @@ fn run(
         }
         lanes.push(lane);
     }
-    Ok(TimingResult {
-        end_ps,
-        nets,
-        lanes,
-        inputs,
-        next_ps,
-    })
+    Ok(lanes)
 }
 
 #[cfg(test)]
@@ -540,6 +588,55 @@ mod tests {
                         "{kind:?}, input {input}, ideal {ideal}"
                     );
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn installed_d_storage_pins_follow_their_roles_in_every_pose() {
+        use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
+        use tiara_circuit::symbol_library::{D_FLIP_FLOP_TAG, stock_symbol_for_native_tag};
+        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+            return;
+        };
+        let mut library = SymbolLibrary::at(Some(home.into()));
+        let symbol = stock_symbol_for_native_tag(D_FLIP_FLOP_TAG).unwrap();
+        for turns in 0..4 {
+            for mirror in [false, true] {
+                let mut sheet = Sheet::default();
+                let id = sheet.place_pinned("U", Point::new(30, 30), library.pins_of(&symbol));
+                sheet.select(id, false);
+                for _ in 0..turns {
+                    sheet.rotate_selection(true);
+                }
+                if mirror {
+                    sheet.mirror_selection();
+                }
+                for at in sheet.document().parts()[0].joins() {
+                    let end = if turns % 2 == 0 {
+                        Point::new(at.x + 1, at.y)
+                    } else {
+                        Point::new(at.x, at.y + 1)
+                    };
+                    sheet.draw_wire(at, end, WireKind::Wire);
+                }
+                let connections = Connections::new(sheet.document()).unwrap();
+                let part = &sheet.document().parts()[0];
+                let bound = connections.register(part, Delay::default()).unwrap();
+                let actual = [
+                    bound.data,
+                    bound.clock,
+                    bound.clear,
+                    bound.outputs[1].unwrap(),
+                    bound.outputs[0].unwrap(),
+                    bound.preset,
+                ];
+                assert_eq!(actual.into_iter().collect::<BTreeSet<_>>().len(), 6);
+                assert_eq!(
+                    actual,
+                    ["D", ">", "~C~", "~Q~", "Q", "~P~"]
+                        .map(|name| connections.net(part, name).unwrap())
+                );
             }
         }
     }

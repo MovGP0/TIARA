@@ -13,9 +13,11 @@ pub use tiara_circuit::pulse_level::PulseLevel;
 
 mod schematic;
 mod stimulus;
+mod storage;
 pub(crate) use schematic::LAST_TICK;
 pub use schematic::{Lane, TimingResult, analyze, analyze_with_inputs, picoseconds, step_sequence};
 use stimulus::Driver;
+use storage::{Memory, Register};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -53,6 +55,7 @@ enum Output {
 type Events = BTreeMap<u64, BTreeMap<Output, PulseLevel>>;
 
 struct Circuit<'a> {
+    registers: &'a [Register],
     ordered: Vec<&'a TimedGate>,
     // The topologically sorted prefix feeds the remaining stateful
     // gates and their downstream logic, never the other way round.
@@ -61,10 +64,11 @@ struct Circuit<'a> {
 }
 
 impl<'a> Circuit<'a> {
-    fn connect(gates: &'a [TimedGate], sources: &[Driver]) -> Result<Self, String> {
-        if gates.is_empty() {
-            return Err(Error::NothingDigital.to_string());
-        }
+    fn drivers(
+        gates: &'a [TimedGate],
+        registers: &[Register],
+        sources: &[Driver],
+    ) -> Result<(BTreeSet<u32>, BTreeMap<u32, &'a TimedGate>), String> {
         let mut driven = BTreeSet::new();
         let mut fixed = BTreeSet::new();
         for signal in sources {
@@ -73,6 +77,14 @@ impl<'a> Circuit<'a> {
             // explicitly releasable line can instead have multiple sources.
             if !signal.can_release && !fixed.insert(signal.net) {
                 return Err(format!("N{} has conflicting external drivers", signal.net));
+            }
+        }
+        for net in registers
+            .iter()
+            .flat_map(|part| part.outputs.into_iter().flatten())
+        {
+            if !driven.insert(net) {
+                return Err(format!("N{net} has conflicting flip-flop drivers"));
             }
         }
         let mut pending = BTreeMap::new();
@@ -97,6 +109,32 @@ impl<'a> Circuit<'a> {
                 return Err(format!("N{output} has multiple gate outputs"));
             }
         }
+        for part in registers {
+            for (role, net) in [
+                ("D", part.data),
+                ("clock", part.clock),
+                ("clear", part.clear),
+                ("preset", part.preset),
+            ] {
+                if !driven.contains(&net) && !pending.contains_key(&net) {
+                    return Err(format!(
+                        "N{net} is a floating {role} input to a D flip-flop"
+                    ));
+                }
+            }
+        }
+        Ok((driven, pending))
+    }
+
+    fn connect(
+        gates: &'a [TimedGate],
+        registers: &'a [Register],
+        sources: &[Driver],
+    ) -> Result<Self, String> {
+        if gates.is_empty() && registers.is_empty() {
+            return Err(Error::NothingDigital.to_string());
+        }
+        let (driven, mut pending) = Self::drivers(gates, registers, sources)?;
         let mut waiting = BTreeMap::<u32, Vec<u32>>::new();
         let mut ready = BTreeSet::new();
         for (&output, gate) in &pending {
@@ -162,6 +200,7 @@ impl<'a> Circuit<'a> {
             return Err(format!("N{net} has digital feedback with no driving input"));
         }
         Ok(Self {
+            registers,
             ordered,
             feedback_start,
             consumers,
@@ -206,6 +245,7 @@ fn gate_level(logic: Logic, inputs: impl Iterator<Item = PulseLevel>) -> PulseLe
 
 #[derive(Default)]
 struct Schedule {
+    memory: Vec<Memory>,
     events: Events,
     // At most one delayed transition per gate and one event per source.
     pending: BTreeMap<u32, Transition>,
@@ -286,7 +326,13 @@ impl Schedule {
         if at_ps <= self.record_after {
             wave.clear();
         }
-        wave.push(Transition { at_ps, level });
+        // Collapse intermediate zero-delay rounds into one settled tick.
+        if wave.last().is_some_and(|last| last.at_ps == at_ps) {
+            wave.pop();
+        }
+        if wave.last().is_none_or(|last| last.level != level) {
+            wave.push(Transition { at_ps, level });
+        }
         if let Some(outputs) = circuit.consumers.get(&net) {
             self.affected.extend(outputs);
         }
@@ -361,40 +407,66 @@ impl Schedule {
             let gate = circuit.ordered[rank];
             let net = gate.wired.output;
             let level = self.evaluate(&gate.wired);
-            if self
-                .pending
-                .get(&net)
-                .is_some_and(|edge| edge.level == level)
-            {
-                continue;
-            }
-            // An intervening X can replace a pending 0 or 1 even when
-            // the new target differs from the currently held output.
-            if let Some(edge) = self.pending.remove(&net)
-                && let Some(batch) = self.events.get_mut(&edge.at_ps)
-            {
-                batch.remove(&Output::Gate(net));
-                if batch.is_empty() {
-                    self.events.remove(&edge.at_ps);
-                }
-            }
-            let held = self.state[&net];
-            if level == held {
-                continue;
-            }
-            let delay = gate.delay.towards(held, level);
-            if delay == 0 {
-                self.change(circuit, now, net, level);
-            } else if delay <= end - now {
-                let at_ps = now + delay;
-                self.pending.insert(net, Transition { at_ps, level });
-                self.events
-                    .entry(at_ps)
-                    .or_default()
-                    .insert(Output::Gate(net), level);
-            }
+            self.drive(circuit, now, end, net, level, gate.delay);
         }
         Ok(())
+    }
+
+    // True only when the output changed without a delay.
+    fn drive(
+        &mut self,
+        circuit: &Circuit<'_>,
+        now: u64,
+        end: u64,
+        net: u32,
+        level: PulseLevel,
+        delay: Delay,
+    ) -> bool {
+        if self
+            .pending
+            .get(&net)
+            .is_some_and(|edge| edge.level == level)
+        {
+            return false;
+        }
+        // An intervening X can replace a pending 0 or 1 even when
+        // the new target differs from the currently held output.
+        if let Some(edge) = self.pending.remove(&net)
+            && let Some(batch) = self.events.get_mut(&edge.at_ps)
+        {
+            batch.remove(&Output::Gate(net));
+            if batch.is_empty() {
+                self.events.remove(&edge.at_ps);
+            }
+        }
+        let held = self.state[&net];
+        if level == held {
+            return false;
+        }
+        let delay = delay.towards(held, level);
+        if delay == 0 {
+            self.change(circuit, now, net, level);
+            return true;
+        } else if delay <= end - now {
+            let at_ps = now + delay;
+            self.pending.insert(net, Transition { at_ps, level });
+            self.events
+                .entry(at_ps)
+                .or_default()
+                .insert(Output::Gate(net), level);
+        }
+        false
+    }
+
+    fn initialize_gates(&mut self, circuit: &Circuit<'_>) -> Result<(), String> {
+        for gate in &circuit.ordered[..circuit.feedback_start] {
+            let level = self.evaluate(&gate.wired);
+            self.state.insert(gate.wired.output, level);
+        }
+        for gate in &circuit.ordered[circuit.feedback_start..] {
+            self.state.entry(gate.wired.output).or_insert(X);
+        }
+        self.settle_feedback(circuit, None)
     }
 }
 
@@ -435,11 +507,22 @@ fn run_drivers(
     end_ps: u64,
     after: Option<u64>,
 ) -> Result<(Waveforms, Option<u64>), String> {
+    run_network(gates, &[], drivers, end_ps, after)
+}
+
+fn run_network(
+    gates: &[TimedGate],
+    registers: &[Register],
+    drivers: Vec<Driver>,
+    end_ps: u64,
+    after: Option<u64>,
+) -> Result<(Waveforms, Option<u64>), String> {
     if end_ps == 0 {
         return Err("Digital end time must be positive".into());
     }
-    let circuit = Circuit::connect(gates, &drivers)?;
+    let circuit = Circuit::connect(gates, registers, &drivers)?;
     let mut schedule = Schedule {
+        memory: vec![Memory::UNKNOWN; registers.len()],
         record_after: after.unwrap_or_default(),
         ..Schedule::default()
     };
@@ -452,14 +535,14 @@ fn run_drivers(
     for &net in schedule.sources.keys() {
         schedule.state.insert(net, schedule.resolved(net));
     }
-    for gate in &circuit.ordered[..circuit.feedback_start] {
-        let level = schedule.evaluate(&gate.wired);
-        schedule.state.insert(gate.wired.output, level);
+    for net in registers
+        .iter()
+        .flat_map(|part| part.outputs.into_iter().flatten())
+    {
+        schedule.state.insert(net, X);
     }
-    for gate in &circuit.ordered[circuit.feedback_start..] {
-        schedule.state.insert(gate.wired.output, X);
-    }
-    schedule.settle_feedback(&circuit, None)?;
+    schedule.initialize_gates(&circuit)?;
+    schedule.settle_registers(&circuit, 0, end_ps)?;
     for (&net, &level) in &schedule.state {
         schedule
             .waves
@@ -478,6 +561,7 @@ fn run_drivers(
             schedule.change(&circuit, now, net, level);
         }
         schedule.propagate(&circuit, now, end_ps)?;
+        schedule.settle_registers(&circuit, now, end_ps)?;
         if schedule.transitions > MAX_TRANSITIONS {
             let hint = if circuit.feedback_start < circuit.ordered.len() {
                 "Check for oscillating feedback or shorten the run."

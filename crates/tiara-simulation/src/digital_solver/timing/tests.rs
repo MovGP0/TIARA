@@ -533,3 +533,253 @@ fn feedback_and_incomplete_gates_are_never_guessed() {
     assert!(simulate(&[], &[], 10).is_err());
     assert!(simulate(&[], &[], 0).is_err());
 }
+
+fn register() -> super::Register {
+    super::Register {
+        data: 1,
+        clock: 2,
+        clear: 3,
+        preset: 4,
+        outputs: [Some(5), Some(6)],
+        delay: Delay::default(),
+    }
+}
+
+fn storage_run(parts: &[super::Register], signals: &[Signal]) -> Result<super::Waveforms, String> {
+    let drivers = signals
+        .iter()
+        .cloned()
+        .map(|s| Driver::new(s, 0, None))
+        .collect::<Result<Vec<_>, _>>()?;
+    super::run_network(&[], parts, drivers, 1_000_000, None).map(|(waves, _)| waves)
+}
+
+#[test]
+fn d_storage_rising_edges_unknowns_and_asynchronous_priority() {
+    let waves = storage_run(
+        &[register()],
+        &[
+            levels(1, &[(0, High), (12, Low), (50, Z), (80, High)]),
+            levels(
+                2,
+                &[
+                    (0, Low),
+                    (10, High),
+                    (15, Low),
+                    (25, High),
+                    (30, Low),
+                    (60, High),
+                    (70, Low),
+                    (80, High),
+                    (85, Low),
+                    (100, X),
+                ],
+            ),
+            levels(
+                3,
+                &[
+                    (0, High),
+                    (18, Low),
+                    (35, High),
+                    (41, Low),
+                    (43, High),
+                    (72, Low),
+                    (74, High),
+                    (90, Low),
+                    (92, High),
+                ],
+            ),
+            levels(4, &[(0, High), (40, Low), (43, High)]),
+        ],
+    )
+    .unwrap();
+    // Falling edges, data changes without a clock and clocks during reset do nothing.
+    assert_eq!(
+        waves[&5],
+        levels(
+            5,
+            &[
+                (0, X),
+                (10, High),
+                (18, Low),
+                (40, High),
+                (43, X),
+                (72, Low),
+                (80, X),
+                (90, Low),
+                (100, X)
+            ]
+        )
+        .edges
+    );
+    assert_eq!(
+        waves[&6],
+        levels(
+            6,
+            &[
+                (0, X),
+                (10, Low),
+                (18, High),
+                (40, Low),
+                (41, High),
+                (43, X),
+                (72, High),
+                (80, X),
+                (90, High),
+                (100, X)
+            ]
+        )
+        .edges
+    );
+}
+
+#[test]
+fn d_storage_feedback_and_shift_use_the_same_snapshot() {
+    let signals = [
+        levels(
+            2,
+            &[
+                (0, Low),
+                (10, High),
+                (20, Low),
+                (30, High),
+                (40, Low),
+                (50, High),
+            ],
+        ),
+        levels(3, &[(0, Low), (1, High)]),
+        levels(4, &[(0, High)]),
+    ];
+    let first = || super::Register {
+        data: 6,
+        ..register()
+    };
+    let second = || super::Register {
+        data: 5,
+        outputs: [Some(7), None],
+        ..register()
+    };
+    let waves = storage_run(&[first(), second()], &signals).unwrap();
+    assert_eq!(waves, storage_run(&[second(), first()], &signals).unwrap());
+    assert_eq!(
+        waves[&5],
+        levels(5, &[(0, Low), (10, High), (30, Low), (50, High)]).edges
+    );
+    assert_eq!(
+        waves[&7],
+        levels(7, &[(0, Low), (30, High), (50, Low)]).edges
+    );
+    let tied = super::Register {
+        outputs: [Some(5), Some(5)],
+        ..register()
+    };
+    assert!(
+        storage_run(&[tied], &signals)
+            .unwrap_err()
+            .contains("conflicting")
+    );
+    assert!(
+        storage_run(&[register()], &signals)
+            .unwrap_err()
+            .contains("floating D")
+    );
+}
+
+#[test]
+fn d_storage_pending_complement_can_be_cancelled_independently() {
+    use tiara_circuit::schematic_file::digital::DFlipFlop::{Sn74ls74, Sn7474};
+    for (model, fall) in [(Sn7474, 40_000), (Sn74ls74, 30_000)] {
+        let part = super::Register {
+            delay: super::storage::propagation(model),
+            ..register()
+        };
+        let waves = storage_run(
+            &[part],
+            &[
+                levels(1, &[(0, High), (12_000, Low), (70_000, High)]),
+                levels(
+                    2,
+                    &[(0, Low), (10_000, High), (15_000, Low), (100_000, High)],
+                ),
+                levels(3, &[(0, Low), (1, High), (37_000, Low), (60_000, High)]),
+                levels(4, &[(0, High)]),
+            ],
+        )
+        .unwrap();
+        // Clear arrives after Q rises but before /Q can fall.
+        assert_eq!(
+            waves[&5],
+            levels(
+                5,
+                &[
+                    (0, Low),
+                    (35_000, High),
+                    (37_000 + fall, Low),
+                    (125_000, High)
+                ]
+            )
+            .edges
+        );
+        assert_eq!(
+            waves[&6],
+            levels(6, &[(0, High), (100_000 + fall, Low)]).edges
+        );
+    }
+}
+
+#[test]
+fn d_storage_catalogue_confirms_rising_edge_and_both_delays() {
+    use tiara_circuit::schematic_file::digital::DFlipFlop::{Sn74ls74, Sn7474};
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return;
+    };
+    let cat = std::fs::read(std::path::Path::new(&home).join("clcf.cat")).unwrap();
+    for (part, number) in [
+        (Sn7474, "SN7474"),
+        (Sn74ls74, "SN74LS74"),
+        (
+            tiara_circuit::schematic_file::digital::DFlipFlop::Sn74hc74,
+            "SN74HC74",
+        ),
+    ] {
+        let delay = super::storage::propagation(part);
+        let mut found = false;
+        for entry in cat.windows(26).filter(|e| {
+            usize::from(e[0]) == number.len() && &e[1..=number.len()] == number.as_bytes()
+        }) {
+            let at = u32::from_le_bytes(entry[22..26].try_into().unwrap()) as usize;
+            let rec = &cat[at..at + 47];
+            assert!(rec.starts_with(b"\x06Rising"));
+            for (offset, expected) in [(31, delay.rise_ps), (39, delay.fall_ps)] {
+                let seconds = f64::from_le_bytes(rec[offset..offset + 8].try_into().unwrap());
+                assert_eq!(super::picoseconds(seconds).unwrap(), expected);
+            }
+            found = true;
+        }
+        assert!(found);
+    }
+}
+
+#[test]
+fn d_storage_derived_clock_cannot_capture_data_changed_in_the_same_tick() {
+    let signals = [
+        levels(1, &[(0, High)]),
+        levels(2, &[(0, Low), (10, High)]),
+        levels(3, &[(0, Low), (1, High)]),
+        levels(4, &[(0, High)]),
+        levels(8, &[(0, Low), (10, High)]),
+    ];
+    // Both registers start clear. The first Q rises at 10 ps, one
+    // zero-delay settling round after the external data changed.
+    for clock in [2, 5] {
+        let other = super::Register {
+            data: 8,
+            clock,
+            outputs: [Some(7), None],
+            ..register()
+        };
+        let waves = storage_run(&[register(), other], &signals).unwrap();
+        assert_eq!(waves[&5], levels(5, &[(0, Low), (10, High)]).edges);
+        assert_eq!(waves[&7], levels(7, &[(0, Low), (10, X)]).edges);
+    }
+}

@@ -41,9 +41,6 @@ pub const D_FLIP_FLOP_TAG: u16 = 0x05f8;
 /// The installed DDB symbol for a verified native record class.
 #[must_use]
 pub fn stock_symbol_for_native_tag(tag: u16) -> Option<Symbol> {
-    if tag == D_FLIP_FLOP_TAG {
-        return Some(Symbol::Default("1015".into()));
-    }
     crate::stock_components::code_for_native_tag(tag)
         .or_else(|| crate::schematic_file::digital::symbol_code(tag))
         .map(|code| Symbol::Default(code.to_string()))

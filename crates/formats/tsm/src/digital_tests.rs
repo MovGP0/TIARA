@@ -134,3 +134,69 @@ fn unavailable_and_rounded_devices_never_become_ideal_gates() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn shift_register_models_survive_nested_drafts_without_upgrading_legacy_guesses() -> TestResult {
+    let source = Path::new(env!("TIARA_EXAMPLES"))
+        .join("MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC");
+    let circuit = schematic_file::read(&source)?;
+    let expected = digital::devices(&circuit)?;
+    let mut outer = Sheet::default();
+    let id = outer.place("Macro", Point::new(0, 0));
+    assert!(outer.set_macro_body(id, circuit));
+    let bytes = export(outer.project_document())?;
+    let restored = Tsm.import(&bytes)?;
+    assert_eq!(
+        digital::devices(restored.circuit.macro_body(id).ok_or("missing register")?)?,
+        expected
+    );
+    let mut record: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(record["version"], 16);
+    let models = record["digitalModels"].as_array_mut().ok_or("models")?;
+    let flip = models
+        .iter()
+        .position(|m| m["class"] == 0x05f8)
+        .ok_or("missing storage")?;
+    assert_eq!(
+        models[flip]["model"],
+        json!({"type":"dFlipFlop","data":{"number":"SN74LS74"}})
+    );
+    let original = models[flip].clone();
+    for invalid in [
+        json!({"type":"dFlipFlop","data":{"number":"SN7400"}}),
+        json!({"type":"gate","data":{"number":"SN7400"}}),
+    ] {
+        record["digitalModels"][flip]["model"] = invalid;
+        assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    }
+    record["digitalModels"][flip] = original;
+    record["version"] = 15.into();
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    record["digitalModels"]
+        .as_array_mut()
+        .ok_or("models")?
+        .retain(|m| m["class"] != 0x05f8);
+    let old = Tsm.import(&serde_json::to_vec(&record)?)?;
+    assert!(digital::devices(old.circuit.macro_body(id).ok_or("missing register")?).is_err());
+    let saved: Value = serde_json::from_slice(&export(old.circuit)?)?;
+    assert_eq!(saved["version"], 16);
+    assert_eq!(
+        saved["digitalModels"]
+            .as_array()
+            .ok_or("models")?
+            .iter()
+            .filter(|m| m["model"]["type"] == "unavailable")
+            .count(),
+        4
+    );
+    Ok(())
+}
+
+#[test]
+fn legacy_upgrade_cannot_hide_a_gate_assigned_to_a_flip_flop() -> TestResult {
+    let mut record = signals()?;
+    // The part is a D flip-flop but the v15 side table still claims NAND.
+    record["circuit"]["native_classes"][2][1] = json!(0x05f8);
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    Ok(())
+}

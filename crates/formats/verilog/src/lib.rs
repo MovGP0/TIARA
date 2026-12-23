@@ -1,5 +1,4 @@
 //! `Verilog design` import boundary (TIARA-8a4.36.51).
-//! Format identity only. No conversion port is registered.
 #![forbid(unsafe_code)]
 
 use tiara_format_ports::Format;
@@ -9,3 +8,242 @@ pub const FORMAT: Format = Format {
     name: "Verilog design",
     extensions: &["v"],
 };
+
+use std::collections::BTreeMap;
+use std::io::Result;
+use tiara_hdl_syntax::{Language::Verilog, fields, group, identifier, invalid, tokens};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Direction {
+    Input,
+    Output,
+    InOut,
+}
+
+fn direction(word: &str) -> Option<Direction> {
+    match word {
+        "input" => Some(Direction::Input),
+        "output" => Some(Direction::Output),
+        "inout" => Some(Direction::InOut),
+        _ => None,
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Port {
+    pub name: String,
+    pub direction: Direction,
+    /// Net type, signedness and packed dimension tokens.
+    pub qualifiers: String,
+    pub electrical: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Module {
+    pub name: String,
+    pub ports: Vec<Port>,
+    pub parameters: Vec<String>,
+    pub analog: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Design {
+    source: String,
+    modules: Vec<Module>,
+    includes: Vec<String>,
+}
+
+fn declarations<'s>(
+    words: &[&'s str],
+    mut mode: Option<Direction>,
+    names: &mut Vec<&'s str>,
+    specs: &mut BTreeMap<&'s str, Port>,
+) -> Result<()> {
+    let mut qualifiers = String::new();
+    for mut item in fields(words, ",")? {
+        let name = identifier(item.last(), Verilog)?;
+        if let Some(dir) = item.first().and_then(|w| direction(w)) {
+            mode = Some(dir);
+            item = &item[1..];
+            qualifiers.clear();
+        }
+        if item.is_empty() || direction(name).is_some() {
+            return Err(invalid("Missing Verilog port name"));
+        }
+        names.push(name);
+        if item.len() > 1 {
+            if mode.is_none() {
+                return Err(invalid("Expected simple non-ANSI port name"));
+            }
+            qualifiers = item[..item.len() - 1].join(" ");
+        }
+        if let Some(direction) = mode {
+            let port = Port {
+                name: name.to_owned(),
+                direction,
+                qualifiers: qualifiers.clone(),
+                electrical: qualifiers.split_whitespace().any(|q| q == "electrical"),
+            };
+            if specs.insert(name, port).is_some() {
+                return Err(invalid("Duplicate Verilog port"));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn module(words: &[&str]) -> Result<Module> {
+    let name = identifier(words.first(), Verilog)?.to_owned();
+    let mut rest = &words[1..];
+    let mut parameters = Vec::new();
+    if let Some(tail) = rest.strip_prefix(&["#"]) {
+        let (params, after) = group(tail)?;
+        parameters.extend(fields(params, ",")?.into_iter().map(|p| p.join(" ")));
+        rest = after;
+    }
+    let mut names = Vec::new();
+    let mut specs = BTreeMap::new();
+    if rest.starts_with(&["("]) {
+        let (ports, after) = group(rest)?;
+        declarations(ports, None, &mut names, &mut specs)?;
+        rest = after;
+    }
+    rest = rest
+        .strip_prefix(&[";"])
+        .ok_or_else(|| invalid("Invalid module header"))?;
+    let analog = rest.contains(&"analog");
+    let mut electrical = Vec::new();
+    let mut nested = false;
+    for statement in rest.split(|&w| w == ";") {
+        let Some(&first) = statement.first() else {
+            continue;
+        };
+        if statement.contains(&"endfunction") || statement.contains(&"endtask") {
+            nested = false;
+        }
+        if statement.contains(&"function") || statement.contains(&"task") {
+            nested = true;
+        }
+        if nested {
+            continue;
+        }
+        if let Some(mode) = direction(first) {
+            declarations(&statement[1..], Some(mode), &mut Vec::new(), &mut specs)?;
+        } else if first == "electrical" {
+            electrical.extend_from_slice(&statement[1..]);
+        } else if first == "parameter" {
+            // Intervals such as [0:inf) are intentionally left intact.
+            parameters.push(statement.join(" "));
+        }
+    }
+    for net in electrical {
+        if let Some(port) = specs.get_mut(net) {
+            port.electrical = true;
+        }
+    }
+    let ports = names
+        .into_iter()
+        .map(|key| {
+            specs
+                .remove(key)
+                .ok_or_else(|| invalid("Repeated or undeclared module port"))
+        })
+        .collect::<Result<_>>()?;
+    if !specs.is_empty() {
+        return Err(invalid("Port absent from module header"));
+    }
+    Ok(Module {
+        name,
+        ports,
+        parameters,
+        analog,
+    })
+}
+
+impl Design {
+    /// # Errors
+    /// Requires UTF-8, paired module boundaries and resolvable simple interfaces.
+    /// No preprocessor directives are expanded.
+    pub fn parse(bytes: &[u8]) -> Result<Self> {
+        let source = std::str::from_utf8(bytes).map_err(|_| invalid("Expected UTF-8 Verilog"))?;
+        let words = tokens(source, Verilog)?;
+        let mut modules = Vec::new();
+        let mut includes = Vec::new();
+        let mut start = None;
+        for (i, &word) in words.iter().enumerate() {
+            match word {
+                "module" | "macromodule" => {
+                    if start.replace(i + 1).is_some() {
+                        return Err(invalid("Nested Verilog modules"));
+                    }
+                }
+                "endmodule" => {
+                    let begin = start
+                        .take()
+                        .ok_or_else(|| invalid("Unexpected endmodule"))?;
+                    modules.push(module(&words[begin..i])?);
+                }
+                "\x60include" => {
+                    let path = words
+                        .get(i + 1)
+                        .and_then(|s| s.strip_prefix('"'))
+                        .and_then(|s| s.strip_suffix('"'))
+                        .ok_or_else(|| invalid("Expected quoted include path"))?;
+                    includes.push(path.to_owned());
+                }
+                _ => {}
+            }
+        }
+        if modules.is_empty() || start.is_some() {
+            return Err(invalid("Missing or incomplete Verilog module"));
+        }
+        Ok(Self {
+            source: source.to_owned(),
+            modules,
+            includes,
+        })
+    }
+    #[must_use]
+    pub fn source(&self) -> &str {
+        &self.source
+    }
+    #[must_use]
+    pub fn modules(&self) -> &[Module] {
+        &self.modules
+    }
+    #[must_use]
+    pub fn includes(&self) -> &[String] {
+        &self.includes
+    }
+    #[must_use]
+    pub const fn encode(&self) -> &[u8] {
+        self.source.as_bytes()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ansi_and_old_style_headers() -> Result<()> {
+        let source=b"/*module bad*/ module m #(parameter W=2)(input wire [W-1:0] a,b,output reg y); initial $display(\"endmodule\"); endmodule\r\nmodule n(y,x); input x; output y; endmodule";
+        let d = Design::parse(source)?;
+        assert_eq!(d.encode(), source);
+        assert_eq!(d.modules()[0].ports[1].qualifiers, "wire [ W - 1 : 0 ]");
+        assert_eq!(d.modules()[1].ports[0].direction, Direction::Output);
+        Ok(())
+    }
+    #[test]
+    fn rejects_inconsistent_interfaces() {
+        for s in [
+            "module x(a); endmodule",
+            "module x;",
+            "module x(input a,a);endmodule",
+            "// module x; endmodule",
+            "module m(a);input b;endmodule",
+            "module a;endmodule /*",
+        ] {
+            assert!(Design::parse(s.as_bytes()).is_err());
+        }
+    }
+}

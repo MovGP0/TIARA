@@ -6546,17 +6546,24 @@ dependencies = [
  "tiara-format-analysis-parameters",
  "tiara-format-dgb",
  "tiara-format-dsg",
+ "tiara-format-exa",
  "tiara-format-ini",
+ "tiara-format-ipr",
  "tiara-format-ports",
  "tiara-format-psg",
  "tiara-format-tdr",
  "tiara-format-text",
  "tiara-format-tsm",
+ "tiara-format-verilog",
+ "tiara-format-verilog-a",
+ "tiara-format-verilog-ams",
+ "tiara-format-vhdl",
  "tiara-formats",
  "tiara-runtime",
  "tiara-signals",
  "tiara-simulation",
  "tiara-text",
+ "walkdir",
  "winreg 0.56.0",
  "xmltree",
 ]
@@ -7126,6 +7133,7 @@ name = "tiara-format-verilog"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-hdl-syntax",
 ]
 
 [[package]]
@@ -7133,6 +7141,7 @@ name = "tiara-format-verilog-a"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-verilog",
 ]
 
 [[package]]
@@ -7140,6 +7149,7 @@ name = "tiara-format-verilog-ams"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-format-verilog",
 ]
 
 [[package]]
@@ -7147,6 +7157,7 @@ name = "tiara-format-vhdl"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-hdl-syntax",
 ]
 
 [[package]]
@@ -7210,6 +7221,10 @@ dependencies = [
  "tiara-format-ports",
  "tiara-format-wav",
 ]
+
+[[package]]
+name = "tiara-hdl-syntax"
+version = "0.1.0"
 
 [[package]]
 name = "tiara-instrument-ammeter"
@@ -7439,6 +7454,9 @@ dependencies = [
  "serde_json",
  "svgtypes",
  "tiara-core",
+ "tiara-format-ipr",
+ "tiara-format-ports",
+ "tiara-formats",
  "tiny-skia",
  "walkdir",
  "xmltree",

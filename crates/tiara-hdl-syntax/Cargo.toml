@@ -1,0 +1,12 @@
+[package]
+name = "tiara-hdl-syntax"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Lexical support for TIARA HDL file codecs"
+publish = false
+
+[lints]
+workspace = true

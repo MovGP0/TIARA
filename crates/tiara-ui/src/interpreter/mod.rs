@@ -1,3 +1,4 @@
+pub mod ipr;
 pub mod options_dialog;
 
 use std::fmt;
@@ -942,6 +943,7 @@ impl<DecodeError> std::error::Error for IprLoadError<DecodeError> where
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct InterpreterConfiguration {
+    curve_label: String,
     values: Vec<u64>,
     numerical: InterpreterNumericalSettings,
     drawing: DrawingOwner,
@@ -951,6 +953,7 @@ impl InterpreterConfiguration {
     #[must_use]
     pub fn new(values: Vec<u64>) -> Self {
         Self {
+            curve_label: String::new(),
             values,
             numerical: InterpreterNumericalSettings {
                 numerical: crate::numerical_format::NumericalSettings {

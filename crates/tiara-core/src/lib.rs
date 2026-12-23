@@ -115,6 +115,7 @@ pub mod shim_routines;
 pub mod simulation_time;
 pub mod simulator_options;
 pub mod small_computations;
+pub mod source_files;
 pub mod source_ranges;
 pub mod step_analysis;
 pub mod step_list;

@@ -8,6 +8,9 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+tiara-format-ipr.workspace = true
+tiara-formats.workspace = true
+tiara-format-ports.workspace = true
 csv.workspace = true
 iced = { workspace = true, features = ["advanced", "canvas", "image", "lazy", "svg", "tokio"] }
 iced_aw.workspace = true

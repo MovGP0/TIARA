@@ -26,6 +26,7 @@ members = [
   "crates/tiara-signals",
   "crates/tiara-obss",
   "crates/tiara-format-ports",
+  "crates/tiara-hdl-syntax",
   "crates/tiara-parts",
   "crates/tiara-kicad-sexpr",
   "crates/tiara-artwork",
@@ -92,6 +93,13 @@ tiara-format-tbt = { path = "crates/formats/tbt" }
 tiara-format-pdb = { path = "crates/formats/pdb" }
 tiara-format-wmf = { path = "crates/formats/wmf" }
 tiara-format-ports = { path = "crates/tiara-format-ports" }
+tiara-hdl-syntax = { path = "crates/tiara-hdl-syntax" }
+tiara-format-vhdl = { path = "crates/formats/vhdl" }
+tiara-format-verilog = { path = "crates/formats/verilog" }
+tiara-format-verilog-a = { path = "crates/formats/verilog-a" }
+tiara-format-verilog-ams = { path = "crates/formats/verilog-ams" }
+tiara-format-ipr = { path = "crates/formats/ipr" }
+tiara-format-exa = { path = "crates/formats/exa" }
 tiara-format-kicad-library-table = { path = "crates/formats/kicad-library-table" }
 tiara-format-kicad-footprint = { path = "crates/formats/kicad-footprint" }
 tiara-format-kicad-symbol = { path = "crates/formats/kicad-symbol" }

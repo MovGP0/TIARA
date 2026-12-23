@@ -90,7 +90,28 @@ fn rereads_symbols_for_every_open_circuit() {
         let mut after = workspace.activate(owner).unwrap();
         assert!(after.symbols[0].available);
         assert_ne!(after.symbols[0].primitives, before.symbols[0].primitives);
+        // The changed drawing invalidates both previously rendered
+        // images. Restore the original geometry and recompute only the
+        // derived keys before comparing the rest of the snapshot.
+        #[cfg(feature = "desktop")]
+        {
+            assert!(after.picture_source.is_some());
+            assert_ne!(after.picture_source, before.picture_source);
+        }
+        #[cfg(all(windows, feature = "desktop"))]
+        {
+            assert!(after.clipboard_source.is_some());
+            assert_ne!(after.clipboard_source, before.clipboard_source);
+        }
         after.symbols.clone_from(&before.symbols);
+        #[cfg(feature = "desktop")]
+        {
+            after.picture_source = picture_export::picture_source(&after);
+        }
+        #[cfg(all(windows, feature = "desktop"))]
+        {
+            after.clipboard_source = clipboard::artwork_source(&after);
+        }
         assert_eq!(
             serde_json::to_value(after).unwrap(),
             serde_json::to_value(before).unwrap()

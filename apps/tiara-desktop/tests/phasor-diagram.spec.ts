@@ -485,6 +485,12 @@ test("phasor Copy sends the edited bitmap and vector artwork and can retry a bus
   await expect(copied).toBeVisible();
   const [original] = await readImages();
   expect([original.width, original.height]).toEqual([1400, 904]);
+  const dimensions = await page.evaluate(svg =>
+  {
+    const root = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+    return [Number(root.getAttribute("width")), Number(root.getAttribute("height"))];
+  }, original.svg);
+  expect(dimensions).toEqual([original.width / 2, original.height / 2]);
   expect(original.corner).toEqual([255, 255, 255, 255]);
   expect(original.colors["697285"]).toBeGreaterThan(30);
 

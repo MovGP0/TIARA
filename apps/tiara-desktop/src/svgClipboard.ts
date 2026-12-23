@@ -42,13 +42,17 @@ export async function svgClipboardImage(
   {
     throw new Error("The clipboard drawing bounds are invalid.");
   }
-  const scale = Math.min(2, 2048 / Math.max(across, down));
-  const pixelWidth = Math.max(1, Math.round(across * scale));
-  const pixelHeight = Math.max(1, Math.round(down * scale));
+  // Windows records the vector at logical size and expects two bitmap pixels
+  // per SVG unit. Round once, before doubling, even for large or fractional drawings.
+  const scale = Math.min(1, 1024 / Math.max(across, down));
+  const vectorWidth = Math.max(1, Math.round(across * scale));
+  const vectorHeight = Math.max(1, Math.round(down * scale));
+  const pixelWidth = vectorWidth * 2;
+  const pixelHeight = vectorHeight * 2;
   copy.removeAttribute("class");
   copy.setAttribute("viewBox", [x - margin, y - margin, across, down].join(" "));
-  copy.setAttribute("width", String(pixelWidth));
-  copy.setAttribute("height", String(pixelHeight));
+  copy.setAttribute("width", String(vectorWidth));
+  copy.setAttribute("height", String(vectorHeight));
   const serializer = new XMLSerializer();
   const encoded = new TextEncoder().encode(serializer.serializeToString(copy));
   // Embedded pictures are present in the RGBA image. A partial metafile would
@@ -60,6 +64,8 @@ export async function svgClipboardImage(
     style.textContent = await symbolFontImageCss();
     copy.prepend(style);
   }
+  copy.setAttribute("width", String(pixelWidth));
+  copy.setAttribute("height", String(pixelHeight));
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serializer.serializeToString(copy))}`;
   await image.decode();

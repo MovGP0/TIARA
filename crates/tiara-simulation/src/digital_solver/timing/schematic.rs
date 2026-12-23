@@ -50,6 +50,19 @@ pub fn picoseconds(seconds: f64) -> Result<u64, String> {
 // delay in 74190.CIR. There is no analog supply input to these gates.
 const fn model(kind: GateModel) -> (Gate, Delay) {
     let (logic, inputs, rise_ps, fall_ps) = match kind {
+        GateModel::Sn74hc00 => (Logic::Nand, 2, 15_000, 15_000),
+        GateModel::Sn74hc02 => (Logic::Nor, 2, 15_000, 15_000),
+        GateModel::Sn74hc04 => (Logic::Not, 1, 15_000, 15_000),
+        GateModel::Sn74hc08 => (Logic::And, 2, 15_000, 20_000),
+        GateModel::Sn74hc10 => (Logic::Nand, 3, 15_000, 15_000),
+        GateModel::Sn74hc11 => (Logic::And, 3, 20_000, 20_000),
+        GateModel::Sn74hc20 => (Logic::Nand, 4, 15_000, 15_000),
+        GateModel::Sn74hc21 => (Logic::And, 4, 18_000, 18_000),
+        GateModel::Sn74hc32 => (Logic::Or, 2, 18_000, 18_000),
+        GateModel::Sn74hc86 => (Logic::Xor, 2, 20_000, 20_000),
+        GateModel::Sn74ls04 => (Logic::Not, 1, 10_000, 10_000),
+        GateModel::Sn74ls08 => (Logic::And, 2, 13_000, 11_000),
+        GateModel::Sn7421 => (Logic::And, 4, 27_000, 19_000),
         GateModel::Sn74ls00 => (Logic::Nand, 2, 10_000, 10_000),
         GateModel::Sn7400 => (Logic::Nand, 2, 22_000, 15_000),
         GateModel::Sn7402 => (Logic::Nor, 2, 22_000, 15_000),
@@ -547,6 +560,9 @@ fn output_lanes(
 }
 
 #[cfg(test)]
+mod gate_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::path::Path;
@@ -560,7 +576,25 @@ mod tests {
         let catalogue = std::fs::read(Path::new(&home).join("clcf.cat")).unwrap();
         let mut verified = BTreeSet::new();
         let models = [
+            ("SN7400", GateModel::Sn7400),
+            ("SN7402", GateModel::Sn7402),
+            ("SN7404", GateModel::Sn7404),
+            ("SN7410", GateModel::Sn7410),
+            ("SN7411", GateModel::Sn7411),
             ("SN74LS00", GateModel::Sn74ls00),
+            ("SN74HC00", GateModel::Sn74hc00),
+            ("SN74HC02", GateModel::Sn74hc02),
+            ("SN74HC04", GateModel::Sn74hc04),
+            ("SN74HC08", GateModel::Sn74hc08),
+            ("SN74HC10", GateModel::Sn74hc10),
+            ("SN74HC11", GateModel::Sn74hc11),
+            ("SN74HC20", GateModel::Sn74hc20),
+            ("SN74HC21", GateModel::Sn74hc21),
+            ("SN74HC32", GateModel::Sn74hc32),
+            ("SN74HC86", GateModel::Sn74hc86),
+            ("SN74LS04", GateModel::Sn74ls04),
+            ("SN74LS08", GateModel::Sn74ls08),
+            ("SN7421", GateModel::Sn7421),
             ("SN7408", GateModel::Sn7408),
             ("SN7432", GateModel::Sn7432),
             ("SN7420", GateModel::Sn7420),
@@ -609,6 +643,10 @@ mod tests {
         // Independently drive each pin while the other inputs are at
         // their non-controlling levels. Also exercise both XOR parities.
         for (kind, count, other, initial, rise, fall) in [
+            (GateModel::Sn74hc08, 2, true, false, 15_000, 20_000),
+            (GateModel::Sn74ls08, 2, true, false, 13_000, 11_000),
+            (GateModel::Sn74ls04, 1, true, true, 10_000, 10_000),
+            (GateModel::Sn7421, 4, true, false, 27_000, 19_000),
             (GateModel::Sn74ls00, 2, true, true, 10_000, 10_000),
             (GateModel::Sn7400, 2, true, true, 22_000, 15_000),
             (GateModel::Sn7402, 2, false, true, 22_000, 15_000),
@@ -767,6 +805,9 @@ mod tests {
         };
         let mut library = SymbolLibrary::at(Some(home.into()));
         for (tag, kind, output) in [
+            (0x05ea, GateModel::Sn74hc04, "1"),
+            (0x05eb, GateModel::Sn74hc08, "2"),
+            (0x05ec, GateModel::Sn74hc32, "2"),
             (0x05ee, GateModel::Sn7400, "2"),
             (0x05f2, GateModel::Sn7402, "2"),
             (0x05f4, GateModel::Sn7410, "3"),
@@ -798,6 +839,9 @@ mod tests {
                     let connections = Connections::new(sheet.document()).unwrap();
                     let part = &sheet.document().parts()[0];
                     let (gate, delay) = model(kind);
+                    let mut short = part.clone();
+                    short.pins.pop();
+                    assert!(connections.gate(&short, gate, delay).is_err());
                     let bound = connections.gate(part, gate, delay).unwrap();
                     assert_eq!(bound.wired.output, connections.net(part, output).unwrap());
                     assert_eq!(bound.wired.inputs.len(), gate.inputs);

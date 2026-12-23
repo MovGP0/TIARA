@@ -399,3 +399,82 @@ fn one_terminal_sources_require_matching_classes_and_version_19() -> TestResult 
     assert!(models.iter().all(|r| r["model"]["type"] == "unavailable"));
     Ok(())
 }
+
+#[test]
+fn version_20_gate_numbers_cannot_change_classes_or_be_backdated() -> TestResult {
+    for (number, class) in [
+        ("SN74HC00", 0x05ee),
+        ("SN74HC02", 0x05f2),
+        ("SN74HC04", 0x05ea),
+        ("SN74HC08", 0x05eb),
+        ("SN74HC10", 0x05f4),
+        ("SN74HC11", 0x05f3),
+        ("SN74HC20", 0x05f9),
+        ("SN74HC21", 0x0aee),
+        ("SN74HC32", 0x05ec),
+        ("SN74HC86", 0x05fa),
+        ("SN74LS04", 0x05ea),
+        ("SN74LS08", 0x05eb),
+        ("SN7421", 0x0aee),
+    ] {
+        let mut record = signals()?;
+        record["circuit"]["native_classes"][2][1] = json!(class);
+        record["digitalModels"][2]["class"] = json!(class);
+        record["digitalModels"][2]["model"]["data"]["number"] = json!(number);
+        record["version"] = json!(19);
+        assert!(
+            Tsm.import(&serde_json::to_vec(&record)?).is_err(),
+            "{number}"
+        );
+        record["version"] = json!(20);
+        let model = Tsm.import(&serde_json::to_vec(&record)?)?;
+        let saved: Value = serde_json::from_slice(&export(model.circuit)?)?;
+        assert_eq!(saved["version"], 20);
+        assert_eq!(saved["digitalModels"][2], record["digitalModels"][2]);
+        let wrong = if class == 0x05ee { 0x05f4 } else { 0x05ee };
+        record["circuit"]["native_classes"][2][1] = json!(wrong);
+        record["digitalModels"][2]["class"] = json!(wrong);
+        assert!(
+            Tsm.import(&serde_json::to_vec(&record)?).is_err(),
+            "{number}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn native_hc_gates_keep_their_identity_but_old_unavailable_gates_stay_unknown() -> TestResult {
+    let path = Path::new(env!("TIARA_EXAMPLES")).join("HALFAVCC.TSC");
+    let doc = schematic_file::read(&path)?;
+    let devices = digital::devices(&doc)?;
+    assert_eq!(devices.len(), 6);
+    let mut outer = Sheet::default();
+    let id = outer.place("Macro", Point::new(0, 0));
+    assert!(outer.set_macro_body(id, doc));
+    let bytes = export(outer.project_document())?;
+    let restored = Tsm.import(&bytes)?;
+    assert_eq!(
+        digital::devices(restored.circuit.macro_body(id).ok_or("missing macro")?)?,
+        devices
+    );
+    let mut legacy: Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(legacy["version"], 20);
+    legacy["version"] = json!(15);
+    let mut replaced = 0;
+    for row in legacy["digitalModels"]
+        .as_array_mut()
+        .ok_or("missing models")?
+    {
+        if row["model"]["type"] == "gate" {
+            row["model"] = json!({"type":"unavailable"});
+            replaced += 1;
+        }
+    }
+    assert_eq!(replaced, 4);
+    let restored = Tsm.import(&serde_json::to_vec(&legacy)?)?;
+    assert!(digital::devices(restored.circuit.macro_body(id).ok_or("missing macro")?).is_err());
+    let saved: Value = serde_json::from_slice(&export(restored.circuit)?)?;
+    assert_eq!(saved["version"], 15);
+    assert_eq!(saved["digitalModels"], legacy["digitalModels"]);
+    Ok(())
+}

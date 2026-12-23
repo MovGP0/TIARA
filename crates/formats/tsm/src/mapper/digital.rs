@@ -24,7 +24,13 @@ pub(super) fn version(records: &[DigitalRecord]) -> u32 {
     records
         .iter()
         .map(|record| match &record.model {
-            Model::Gate { number } if number == "SN74LS00" => 17,
+            Model::Gate { number } => match number.as_str() {
+                "SN74LS00" => 17,
+                "SN74HC00" | "SN74HC02" | "SN74HC04" | "SN74HC08" | "SN74HC10" | "SN74HC11"
+                | "SN74HC20" | "SN74HC21" | "SN74HC32" | "SN74HC86" | "SN74LS04" | "SN74LS08"
+                | "SN7421" => 20,
+                _ => introduced(record.class),
+            },
             _ => introduced(record.class),
         })
         .max()

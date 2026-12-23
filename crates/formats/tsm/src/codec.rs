@@ -83,6 +83,7 @@ pub enum Model {
     DFlipFlop {
         number: String,
     },
+    /// HC gates, LS04, LS08 and SN7421 require version 20.
     Gate {
         number: String,
     },

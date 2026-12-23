@@ -83,6 +83,19 @@ pub enum GateModel {
     Sn7432,
     Sn7486,
     Cmos4082,
+    Sn74hc00,
+    Sn74hc02,
+    Sn74hc04,
+    Sn74hc08,
+    Sn74hc10,
+    Sn74hc11,
+    Sn74hc20,
+    Sn74hc21,
+    Sn74hc32,
+    Sn74hc86,
+    Sn74ls04,
+    Sn74ls08,
+    Sn7421,
 }
 
 /// Retain the original TTL model path for existing callers.
@@ -220,6 +233,7 @@ fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
         D_FLIP_FLOP_TAG => matches!(record.version, 0x42 | 0x44 | 0x46 | 0x47),
         LATCH_TAG => matches!(record.version, 0x42 | 0x44 | 0x46),
         tag if single_terminal(tag) => record.version == 0x46,
+        tag if has_gate_header(tag, record.version) => true,
         _ => matches!(record.version, 0x42 | 0x44),
     };
     if !supported {
@@ -308,7 +322,20 @@ pub(super) fn decode(record: &NativeRecord) -> Result<Device, &'static str> {
 }
 
 // The same class and part-number table validates native records and imports.
-const GATES: [(u16, &str, &str, GateModel); 11] = [
+const GATES: [(u16, &str, &str, GateModel); 24] = [
+    (NAND2, "SN74HC00", "High Speed CMOS", GateModel::Sn74hc00),
+    (NOR2, "SN74HC02", "High Speed CMOS", GateModel::Sn74hc02),
+    (INVERTER, "SN74HC04", "High Speed CMOS", GateModel::Sn74hc04),
+    (AND, "SN74HC08", "High Speed CMOS", GateModel::Sn74hc08),
+    (NAND3, "SN74HC10", "High Speed CMOS", GateModel::Sn74hc10),
+    (AND3, "SN74HC11", "High Speed CMOS", GateModel::Sn74hc11),
+    (NAND4, "SN74HC20", "High Speed CMOS", GateModel::Sn74hc20),
+    (AND4, "SN74HC21", "High Speed CMOS", GateModel::Sn74hc21),
+    (OR, "SN74HC32", "High Speed CMOS", GateModel::Sn74hc32),
+    (XOR, "SN74HC86", "High Speed CMOS", GateModel::Sn74hc86),
+    (INVERTER, "SN74LS04", "LS", GateModel::Sn74ls04),
+    (AND, "SN74LS08", "LS", GateModel::Sn74ls08),
+    (AND4, "SN7421", "TTL", GateModel::Sn7421),
     (NAND2, "SN74LS00", "LS", GateModel::Sn74ls00),
     (NAND2, "SN7400", "TTL", GateModel::Sn7400),
     (NOR2, "SN7402", "TTL", GateModel::Sn7402),
@@ -1162,12 +1189,10 @@ mod tests {
                     bad.data[i] = b'?';
                     assert!(super::decode(&bad).is_err());
                 }
-                for tag in [
-                    super::JK_FLIP_FLOP_TAG,
-                    super::NAND2,
-                    super::CLOCK,
-                    super::PULSE,
-                ] {
+                let mut wrong = record.clone();
+                wrong.tag = super::NAND2;
+                assert_eq!(super::decode(&wrong), Err("unsupported digital gate model"));
+                for tag in [super::JK_FLIP_FLOP_TAG, super::CLOCK, super::PULSE] {
                     let mut bad = record.clone();
                     bad.tag = tag;
                     assert_eq!(
@@ -1260,6 +1285,96 @@ mod tests {
             let document = schematic_file::decode(&bytes).unwrap();
             assert_eq!(schematic_file::encode(&document).unwrap(), bytes);
         }
+    }
+
+    #[test]
+    fn nested_gate_identity_requires_exact_class_number_and_technology() {
+        use std::collections::BTreeMap;
+        for (file, version, expected) in [
+            (
+                "Infineon/Applications/Power supplies/Computing POL/IR38060_digital_12Vin_1.0Vo_306KHz_6A_singleOut_intLDO_integrated_POL_AC_V2.TSC",
+                0x46,
+                [6, 5, 66, 49, 2, 14, 3, 2, 32, 1, 2, 4],
+            ),
+            (
+                "Design Tool/TLS4120.TSC",
+                0x47,
+                [12, 2, 47, 40, 2, 14, 2, 3, 18, 4, 0, 0],
+            ),
+        ] {
+            let mut numbers = BTreeMap::new();
+            for record in nested_records(file, super::has_gate_header) {
+                assert_eq!(record.version, version);
+                let Device::Gate(model) = super::decode(&record).unwrap() else {
+                    panic!()
+                };
+                let number = model.part_number().unwrap();
+                *numbers.entry(number).or_insert(0) += 1;
+                let start = data_start(&record).unwrap();
+                let family = start + 1 + usize::from(record.data[start]);
+                let end = family + 1 + usize::from(record.data[family]);
+                let mut wrong = record.clone();
+                wrong.tag = if record.tag == super::NAND2 {
+                    super::NAND3
+                } else {
+                    super::NAND2
+                };
+                assert!(super::decode(&wrong).is_err());
+                for technology in ["LS", "TTL", "High Speed CMOS", "High Speed CMOS "] {
+                    let mut changed = record.clone();
+                    changed.data.splice(
+                        family..end,
+                        std::iter::once(u8::try_from(technology.len()).unwrap())
+                            .chain(technology.bytes()),
+                    );
+                    let matches = match technology {
+                        "LS" => number.starts_with("SN74LS"),
+                        "TTL" => number[4..].bytes().all(|b| b.is_ascii_digit()),
+                        "High Speed CMOS" => number.starts_with("SN74HC"),
+                        _ => false,
+                    };
+                    assert_eq!(
+                        super::decode(&changed).is_ok(),
+                        matches,
+                        "{number} {technology}"
+                    );
+                }
+                let mut short = record.clone();
+                short.data.truncate(end - 1);
+                assert!(super::decode(&short).is_err());
+                if version == 0x47 {
+                    let (_, body) = super::component_label(version, &record.data).unwrap();
+                    let flag = body
+                        + super::properties::scalar_offset(0x46, &record.data[body..]).unwrap()
+                        - 1;
+                    let mut inactive = record;
+                    inactive.data[flag] = 1;
+                    assert_eq!(
+                        super::decode(&inactive),
+                        Err("deactivated digital component")
+                    );
+                }
+            }
+            for (number, count) in [
+                "SN74HC00", "SN74HC02", "SN74HC04", "SN74HC08", "SN74HC10", "SN74HC11", "SN74HC20",
+                "SN74HC21", "SN74HC32", "SN74HC86", "SN74LS08", "SN7421",
+            ]
+            .into_iter()
+            .zip(expected)
+            {
+                assert_eq!(
+                    numbers.get(number).copied().unwrap_or_default(),
+                    count,
+                    "{file} {number}"
+                );
+            }
+        }
+        let records = nested_records("SHFT4.TSC", super::has_gate_header);
+        assert_eq!(records.len(), 1);
+        assert_eq!(
+            super::decode(&records[0]),
+            Ok(Device::Gate(GateModel::Sn74ls04))
+        );
     }
 
     #[test]

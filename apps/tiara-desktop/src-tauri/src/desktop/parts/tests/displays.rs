@@ -5,6 +5,7 @@ use tiara_core::{electrical_rules::ElectricalRulesSettings, rules_check};
 use tiara_parts::drawing::{Drawing, Geometry};
 
 mod digits;
+mod modules;
 
 const MIDAS: &str = "DS_MIDAS_MCCOG42005A6W-BNMLWI";
 const OLED: &str = "DS_DV_EA OLEDL128-6LWA";
@@ -64,9 +65,19 @@ fn check_artwork(name: &str, unit: u16, body: &Drawing) {
         "DS_BURROUGHS_B-5440" => &["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
         "DS_PHILIPS_ZM1000" => &["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "dp"],
         "DS_LASCAR_SP200" => &["V", "U", "d", "3½ LCD"],
-        MIDAS => &["DPY", "LCD", "20 × 4", "5 × 8"],
+        "DS_LASCAR_DPM160" | "DS_LASCAR_DPM160_b" | "DS_MURATA_DMS-40LCD-1/2-5-C" => {
+            &["V", "U", "d", "4½ LCD"]
+        }
+        "DS_LASCAR_OEM 1L-LED" => &["V", "U", "d", "3½ LED"],
+        "DS_BATRON_BTHQ21605V" => &["DPY", "LCD", "16 × 2", "5 × 8"],
+        MIDAS | "DS_DISTAR_DS-C2004A2-YFSDYE-NAA" => &["DPY", "LCD", "20 × 4", "5 × 8"],
+        "DS_MIDAS_MDT0096A" => &["DPY", "TFT", "80 × 160", "RGB"],
+        "DS_OSRAM_DLR1414" => &["DPY", "LED", "4 × 1", "5 × 7", "Red"],
+        "DS_OSRAM_SLG2016" => &["DPY", "LED", "4 × 1", "5 × 7", "Green"],
         DOG => &["DPY", "LCD", "160 × 104"],
-        OLED | "DS_MIDAS_MDOB128064V2V-WI" => &["DPY", "OLED", "128 × 64"],
+        OLED | "DS_MIDAS_MDOB128064V2V-WI" | "DS_MIDAS_MDOB128064V1V-YS" => {
+            &["DPY", "OLED", "128 × 64"]
+        }
         _ if name.starts_with("7-Segment ") => {
             let (common, sign) = if name.contains(" CA ") {
                 ("A", "U+")
@@ -164,7 +175,7 @@ fn check_display_pins(
             assert_eq!(other, probes);
             check_pad(&spi, "31", "SI", "input");
         }
-        _ => {}
+        _ => modules::check(item, probes, body, saved)?,
     }
     Ok(())
 }
@@ -176,7 +187,6 @@ fn cern_display_pads_and_reserved_contacts_survive_reload() -> Result<(), String
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../libraries/cern/SchLib/LEDs & Displays.kicad_sym");
     let mut counts = (0, 0, 0);
-    let mut styled = (0, 0);
     for item in files::load(&path, None)? {
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(item.name);
@@ -191,20 +201,15 @@ fn cern_display_pads_and_reserved_contacts_survive_reload() -> Result<(), String
             let (probes, body) = probe_unit(&item, unit, 1, &[], &saved)?;
             counts.1 += 1;
             counts.2 += probes.len();
-            if symbol.body_styles.len() > 1 {
-                assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"]);
-                check_display_pins(&item, unit, &probes, &body, &saved)?;
-                let (alternative, drawing) = probe_unit(&item, unit, 2, &[], &saved)?;
-                assert_eq!(alternative, probes, "{name}");
-                assert_eq!(body.pins, drawing.pins, "{name}");
-                check_artwork(name, unit, &drawing);
-                check_display_pins(&item, unit, &alternative, &drawing, &saved)?;
-                styled.0 += 1;
-                styled.1 += probes.len();
-            }
+            assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"]);
+            check_display_pins(&item, unit, &probes, &body, &saved)?;
+            let (alternative, drawing) = probe_unit(&item, unit, 2, &[], &saved)?;
+            assert_eq!(alternative, probes, "{name}");
+            assert_eq!(body.pins, drawing.pins, "{name}");
+            check_artwork(name, unit, &drawing);
+            check_display_pins(&item, unit, &alternative, &drawing, &saved)?;
         }
     }
     assert_eq!(counts, (28, 34, 440));
-    assert_eq!(styled, (24, 306));
     Ok(())
 }

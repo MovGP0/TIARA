@@ -186,7 +186,7 @@ The nine display corrections keep the original graphics and all 131 terminal pos
 
 ### IEC 60617 display alternatives
 
-Eighteen display symbols have a second drawing. Both styles share all 306 terminals across 24 units. The references below use the numbering in DIN EN 60617 (1999). The drawings are TIARA adaptations to the existing package layouts.
+All 28 wired display and meter symbols have a second drawing. Both styles share all 440 terminals across 34 units. The references below use the numbering in DIN EN 60617 (1999). The drawings are TIARA adaptations to the existing package layouts.
 
 | Example | Application |
 | --- | --- |
@@ -233,5 +233,20 @@ The IEC drawing uses the crossed circle and adjacent type code from DIN EN 60617
 | [Schneider Harmony ZBVBx7](https://www.se.com/au/en/product/ZBVB17/light-block-harmony-xb4-harmony-xb5-white-for-head-22mm-integral-led-pins-for-printed-circuit-board-24v/) | LED | The protected 24 V indicator uses terminals 1 and 2. The [ZBVB37 data sheet](https://www.mouser.com/datasheet/2/357/Schneider-Electric-1577764.pdf#page=1) specifies AC/DC supply. The symbol represents the complete light block. |
 
 The five Schneider catalogue rows report zero pins. Each of the [CERN footprints](https://gitlab.com/ohwr/cern-kicad-libs/-/tree/4195920508ceb0670d11939a9a8e62dadd9b35bd/PcbLib/ICs%20And%20Semiconductors%20THD.pretty) for ZBVB17, 37, 47, 57 and 67 has pads 1 and 2. The original `[alt]` drawings still show diodes in **Standard**. Their hidden pin names now match the corresponding primary entries in both styles.
+
+### Panel meters and display interfaces
+
+The final ten alternatives use the differential voltmeter (08-02-11) or display (12-52-01) convention. Choose the drawing independently of the pin functions. Both styles share the electrical roles below.
+
+| Module | What to check when wiring |
+| --- | --- |
+| [Lascar DPM160, page 2](https://www.farnell.com/datasheets/82468.pdf#page=2) | Both layouts use weak bidirectional leads 1, 3, 4 and 11. The internal reference uses negative supply 7 and outputs 8 and 9. Pins 14 and 15 accept the measurement reference. COM on 10 is actively driven and DGND on 16 supplies the digital section. |
+| [Murata DMS-40LCD, pages 2–3](https://www.murata.com/-/media/webrenewal/products/power/datasheet/40lcd.pdf#page=2) | DP1–DP4 and HOLD on the non-backlit model are active low. Pin 7 accesses the internal reference in either direction. Keep ACOM on 10 separate from the supply return on 3. |
+| Lascar OEM 1L-LED | The schematic has eleven terminals. The footprint includes pad 8. Its function is unresolved (TIARA-s10v.166). |
+| [Batron BTHQ21605V, pages 6–7](https://www.farnell.com/datasheets/21334.pdf#page=6) | The serial data lead is pad 4. Pads 7 and 8 serve the backlight. |
+| [Distar DS-C2004A2-YFSDYE-NAA](https://www.scribd.com/document/375175385/4x20-lcd) | This 16-terminal variant has a parallel bus with bidirectional DB0–DB7 on 7–14. The [linked CERN footprint](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/4195920508ceb0670d11939a9a8e62dadd9b35bd/PcbLib/ICs%20And%20Semiconductors%20THD.pretty/DS_DISTAR_DS-C2004A2-YFSDYE-NAA.kicad_mod) has only four mounting holes. Do not assign those to the header (TIARA-s10v.165). |
+| [Midas MDOB128064V1V-YS, pages 2 and 4](https://midasdisplays.com/wp-content/uploads/2024/12/MDOB128064V1V-YS.pdf#page=2) | For I²C select SDA_I2C on 1 for the [controller acknowledgement](https://www.sunrom.com/download/SSD1306.pdf#page=21) and SA0 on 3. SPI uses SDA as an input and either D/C on 3 for four wires or VSS_TIE for three wires. Wire VSS_TIE to ground. For 3 V select NC on 7 and power 6. For 5 V select NC on 6 and power 7. |
+| Midas MDT0096A | The 80 × 160 TFT retains both grounds on 8 and 13, TP0 and TP1, and the original passive lead labelled NC on 9. Exact electrical roles require confirmation (TIARA-s10v.167). |
+| [DLR1414, pages 1–2](https://cricklewoodelectronics.com/uploads/files/DLR1414.pdf) and [SLG2016, pages 1 and 4](https://media.digikey.com/pdf/Data%20Sheets/Osram%20PDFs/SLx2016.pdf) | Both use four 5 × 7 characters. The red DLR1414 uses supply pins 6 and 7. The green 0.180-inch SLG2016 uses 4 and 14 and has separate blank and clear inputs. |
 
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

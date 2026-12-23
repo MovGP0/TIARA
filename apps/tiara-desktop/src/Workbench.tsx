@@ -402,12 +402,32 @@ export function Workbench()
     if (!wizardOwner || spec.token !== wizardToken.current) { return false; }
     const preview = await bridge.saveNewMacro(spec);
     if (!preview) { return false; }
-    if (placementOwner.current !== wizardOwner)
+    return stageMacro(wizardOwner, { token: spec.token, preview });
+  }
+  async function insertMacro()
+  {
+    const owner = document.interactiveOwner;
+    if (!tsmEditable || !owner || wizardOwner) { return; }
+    setError("");
+    try
     {
-      await bridge.discardMacroWizard(spec.token);
+      await rulesOperation(async () =>
+      {
+        const picked = await bridge.beginInsertMacro(owner);
+        if (picked) { await stageMacro(owner, picked); }
+      });
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  async function stageMacro(owner: string, picked: { token: string; preview: import("./types").ModelPreview })
+  {
+    if (placementOwner.current !== owner)
+    {
+      await bridge.discardMacroWizard(picked.token);
       throw new Error("The active sheet changed before macro placement.");
     }
-    setPendingMacro({ token: spec.token, owner: wizardOwner, preview });
+    wizardToken.current = picked.token;
+    setPendingMacro({ ...picked, owner });
     setTool("placeMacro"); setWizardOwner(undefined);
     requestAnimationFrame(() => schematic.current?.focus());
     return true;
@@ -1792,8 +1812,10 @@ export function Workbench()
         reason: noOutputSlot ? "All 100 output marker slots are in use." : unsupported ? "Native annotation editing is not supported yet." : undefined,
         run: () => choose(item.tool) }];
     })),
+    mnMacro: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void insertMacro() },
     mnMacroManager: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () =>
     {
+      if (pendingMacro) { discardWizard(); }
       setError(""); setTool("select"); setWizardOwner(document.interactiveOwner);
     } },
     mnTitleBlock: { disabled: !editable || !document.interactiveOwner || !!titleDraft, run: () => { void openTitleBlock(null); } },

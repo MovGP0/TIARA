@@ -650,6 +650,10 @@ export async function copySchematicArtwork(cut: boolean, source: string, image: 
 }
 import type { MacroShape, MacroSource, MacroSpec } from "./macro-wizard/types";
 
+export function beginInsertMacro(owner: string): Promise<{ token: string; preview: ModelPreview } | null>
+{
+  return requireNative("begin_insert_macro", { owner });
+}
 export function browseMacroSource(owner: string): Promise<MacroSource | null>
 {
   return requireNative("browse_macro_source", { owner });

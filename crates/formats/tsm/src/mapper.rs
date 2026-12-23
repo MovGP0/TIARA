@@ -4,7 +4,7 @@ use tiara_circuit::schematic_document::Document;
 use tiara_format_ports::{ExportMapper, ImportMapper};
 
 const MAGIC: &str = "TIARA macro";
-const VERSION: u32 = 27;
+const VERSION: u32 = 28;
 
 mod digital;
 
@@ -129,7 +129,11 @@ pub(super) fn document_version(document: &Document) -> u32 {
                 if let Some(tiara_circuit::device_catalogue::Symbol::Library { drawing, .. }) =
                     part.catalogue.as_ref().map(|id| &id.symbol)
                 {
-                    if drawing.is_some() { 27 } else { 26 }
+                    match drawing {
+                        Some(body) if body.pins.iter().any(|pin| pin.hidden) => 28,
+                        Some(_) => 27,
+                        None => 26,
+                    }
                 } else if part.native_package_selection().is_some() {
                     14
                 } else if part.native_tolerance_percent().is_some() {

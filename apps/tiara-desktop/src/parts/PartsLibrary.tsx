@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
-import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
+import { pinStacks, schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page } from "./types";
 import "./parts.css";
 
@@ -155,9 +155,9 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
 
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
   const pins = symbol ? schematicPins(symbol,unit,style) : [];
-  const supported = pins.length > 0 && pins.length <= 512 && !pins.some(p => p.hidden || !p.number.trim()) &&
-    new Set(pins.map(p => p.number)).size === pins.length &&
-    new Set(pins.map(p => p.position_nm.join(","))).size === pins.length;
+  const stacks = pinStacks(pins);
+  const supported = stacks !== null && pins.length > 0 && pins.length <= 512 && pins.every(p => p.number.trim()) &&
+    new Set(pins.map(p => p.number)).size === pins.length;
   return <Dialog title="Parts library" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
     onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name); } }}
     cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
@@ -167,9 +167,10 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
       <button type="button" onClick={() => void add(true)}>Open library folder…</button>
     </div>
     {symbol && <p className="parts-hint">{!draft ? "Open a TIARA draft to place parts."
-      : pins.some(p => p.hidden) ? "Hidden electrical pins need a connection mapping before placement."
+      : !stacks && pins.some(p => p.hidden) ? "Hidden electrical pins need a connection mapping before placement."
+      : supported && stacks && stacks.size < pins.length ? `${pins.length} physical pins share ${stacks.size} connection ${stacks.size === 1 ? "point" : "points"}. A wire connects every pad in its stack.`
       : supported ? "Placement keeps this body and its pin positions. SPICE assignments are saved for inspection."
-      : "Placement needs 1–512 visible pins with distinct numbers and positions."}</p>}
+      : "Placement needs 1–512 uniquely numbered pins and one visible pin per connection."}</p>}
     <div className="parts-grid">
       <div className="parts-index">
         <nav aria-label="Library results">{page.rows.map(row => <button type="button" key={row.id} aria-pressed={selected?.id === row.id} onClick={() => void open(row.id)}>

@@ -38,8 +38,7 @@ fn project(symbol: &Symbol) -> Option<Vec<Pin>> {
         .iter()
         .enumerate()
         .map(|(i, pin)| {
-            if pin.hidden
-                || !applies(pin.unit, pin.style)
+            if !applies(pin.unit, pin.style)
                 || pin.length_nm < 0
                 || pin.number != numbers[i]
                 || pin.name != pin_names[i]

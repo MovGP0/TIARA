@@ -329,14 +329,12 @@ fn placement(
     let mut seen = BTreeSet::new();
     if terminals
         .iter()
-        .any(|pin| pin.hidden || pin.number.trim().is_empty() || !seen.insert(&pin.number))
+        .any(|pin| pin.number.trim().is_empty() || !seen.insert(&pin.number))
     {
-        return Err(
-            "Hidden, unnamed or duplicate terminals require a custom symbol layout.".into(),
-        );
+        return Err("Each physical pin needs a distinct number.".into());
     }
     let grid_nm = grid_nm(&terminals)
-        .ok_or("Placement needs 1–512 distinct terminals on an exact supported grid.")?;
+        .ok_or("Placement needs 1–512 pins on a supported grid. Only matching passive pads may share a visible terminal.")?;
     let pins: Vec<_> = terminals.iter().map(|p| p.number.clone()).collect();
     let pin_names = terminals.iter().map(|p| p.name.clone()).collect();
     let mut artwork = component.artwork.clone();

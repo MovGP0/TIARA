@@ -26,6 +26,12 @@ function Body({ part, symbol, native }: { part: Part; symbol?: PartSymbol; nativ
     : <SymbolBody kind={!native && symbol?.class == null && !part.catalogue && !part.registry && draftLayoutMatches(part) ? part.kind : "unknown"} />;
 }
 
+function connectionPoints(part: Part, symbol?: PartSymbol)
+{
+  const library = symbol?.primitives.find(p => p.type === "library");
+  return library ? part.pins.filter((_,i) => !library.drawing.pins[i]?.hidden) : part.pins;
+}
+
 function PackageNumbers({ part, symbol }: { part: Part; symbol?: PartSymbol })
 {
   const pads = symbol?.packagePads;
@@ -63,7 +69,7 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
     <g ref={ref} data-complete-symbol>
       <g data-part-geometry transform={`rotate(${angles[part.rotation]}) scale(${part.mirrored ? -1 : 1} 1)`}>
         <Body part={part} symbol={symbol} native={native} />
-        {part.pins.map((pin, index) => <circle key={index} className="pin" cx={pin.offset.x * 12} cy={pin.offset.y * 12} r="2.5" />)}
+        {connectionPoints(part,symbol).map((pin, index) => <circle key={index} className="pin" cx={pin.offset.x * 12} cy={pin.offset.y * 12} r="2.5" />)}
       </g>
       <NativeTexts part={part} symbol={symbol} onLayout={measure} />
     </g>
@@ -80,7 +86,7 @@ export function SymbolPreview({ part, symbol, native }: { part: Part; symbol?: P
   return <svg viewBox={`${bounds.left * GRID - 6} ${bounds.top * GRID - 6} ${(bounds.right - bounds.left) * GRID + 12} ${(bounds.bottom - bounds.top) * GRID + 12}`}>
     <g ref={ref}>
       <Body part={canonical} symbol={symbol} native={native} />
-      {part.pins.map((pin, index) => <circle key={index} cx={pin.offset.x * GRID} cy={pin.offset.y * GRID} r="2" />)}
+      {connectionPoints(part,symbol).map((pin, index) => <circle key={index} cx={pin.offset.x * GRID} cy={pin.offset.y * GRID} r="2" />)}
       <NativeTexts part={canonical} symbol={symbol} onLayout={measure} />
     </g>
   </svg>;

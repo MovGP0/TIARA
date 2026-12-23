@@ -100,7 +100,7 @@ function Shape({ graphic }: { graphic: Graphic })
   }
 }
 
-function Terminal({ pin, art }: { pin: Pin; art: Artwork })
+function Terminal({ pin, art, numbers }: { pin: Pin; art: Artwork; numbers: string[] })
 {
   const length = pin.length_nm;
   const flip = pin.angle === 180 || pin.angle === 270;
@@ -111,7 +111,7 @@ function Terminal({ pin, art }: { pin: Pin; art: Artwork })
   const radius = Math.min(length / 2, 508000);
   const side = flip ? 1 : -1;
   return <g transform={`translate(${svg(pin.position_nm)}) rotate(${-pin.angle})`} opacity={pin.hidden ? 0.4 : 1}>
-    <title>{pin.number} {pin.name}</title>
+    <title>{numbers.join(", ")} {pin.name}</title>
     <g fill="none" stroke="currentColor" strokeWidth={152400}>
       <line x2={invert ? length - 2*radius : length} />
       {invert && <circle cx={length-radius} r={radius} />}
@@ -136,11 +136,37 @@ export function schematicPins(symbol: SymbolPart, unit: number, style: number)
   return symbol.pins.filter(p => visible(p,unit,style) && !(p.hidden && p.electrical === "no_connect"));
 }
 
+// Mirror the grid rules in tiara-parts. The backend rechecks every pin on placement and load.
+export function pinStacks(pins: Pin[])
+{
+  const anchors = new Map<string, Pin>();
+  const stacks = new Map<Pin, string[]>();
+  for (const pin of pins)
+  {
+    if (pin.hidden) { continue; }
+    const key = pin.position_nm.join(",");
+    if (anchors.has(key)) { return null; }
+    anchors.set(key,pin);
+    stacks.set(pin,[pin.number]);
+  }
+  for (const pad of pins)
+  {
+    if (!pad.hidden) { continue; }
+    const pin = anchors.get(pad.position_nm.join(","));
+    if (!pin || pad.electrical !== "passive" || pin.electrical === "no_connect" ||
+        pad.name !== pin.name || !pin.name.trim() || pin.name === "~" || pad.angle !== pin.angle) { return null; }
+    stacks.get(pin)?.push(pad.number);
+  }
+  return stacks;
+}
+
 export function LibraryDrawing({ pins, artwork }: { pins: Pin[]; artwork: Artwork })
 {
+  const stacks = pinStacks(pins);
   return <g strokeLinejoin="round" strokeLinecap="round" fill="currentColor">
     {artwork.graphics.map((graphic,i) => <Shape key={i} graphic={graphic} />)}
-    {pins.map((pin,i) => <Terminal key={i} pin={pin} art={artwork} />)}
+    {pins.map((pin,i) => stacks && pin.hidden ? null :
+      <Terminal key={i} pin={pin} art={artwork} numbers={stacks?.get(pin) ?? [pin.number]} />)}
   </g>;
 }
 

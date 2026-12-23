@@ -255,6 +255,117 @@ fn only_hidden_no_connect_pads_can_be_omitted() -> Result<(), String> {
 }
 
 #[test]
+fn amplifier_supply_pads_follow_one_wire_in_both_body_styles() -> Result<(), String> {
+    use tiara_circuit::{netlist, schematic_document::Point};
+    let f = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Amplifier_Operational.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (name, unit, rail, pad) in [
+        ("ADA4084-4xCP", 5, "10", "17"),
+        ("ADA4610-4xCP", 5, "10", "17"),
+        ("LTC6082xDHC", 5, "13", "17"),
+        ("LTC6226xDC", 1, "3", "7"),
+        ("LTC6228xDC", 1, "3", "7"),
+        ("LTC6229xMS8E", 3, "4", "9"),
+        ("LTC6269xMS8E", 3, "4", "9"),
+        ("MCP6V67xMNY", 3, "4", "9"),
+    ] {
+        let item = items.iter().find(|item| item.name == name).ok_or(name)?;
+        for style in [1, 2] {
+            let mut editor = crate::Editor::default();
+            let mut state =
+                editor.place_model(&placement(item, unit, style)?, Point::new(30, 30))?;
+            for step in 0..8 {
+                if step != 0 {
+                    state = editor.edit(if step == 4 {
+                        crate::Edit::Mirror {}
+                    } else {
+                        crate::Edit::Rotate {}
+                    })?;
+                }
+                let pins = state.parts[0].pin_places();
+                let locate = |n: &str| pins.iter().find(|(s, _)| *s == n).map(|p| p.1);
+                assert_eq!(
+                    locate(rail).ok_or("lost rail")?,
+                    locate(pad).ok_or("lost pad")?
+                );
+            }
+            let target = f.0.join(format!("{name}-{style}.tsm"));
+            editor.save(&target)?;
+            let unwired = tiara_core::macro_file::read(&target)
+                .map_err(|why| why.to_string())?
+                .circuit;
+            let id = state.parts[0].id;
+            let loose = netlist::loose_pins(&unwired);
+            for n in [rail, pad] {
+                assert!(loose.contains(&(id, n.to_owned())));
+            }
+            let from = state.parts[0]
+                .pin_places()
+                .into_iter()
+                .find(|(n, _)| *n == rail)
+                .ok_or("missing endpoint")?
+                .1;
+            let wired = editor.edit(crate::Edit::Wire {
+                from,
+                to: Point::new(from.x, from.y + 2),
+            })?;
+            editor.save(&target)?;
+            let reopened = crate::Editor::default().open(&target)?;
+            assert_eq!(wired.parts, reopened.parts);
+            assert_eq!(wired.symbols, reopened.symbols);
+            let circuit = tiara_core::macro_file::read(&target)
+                .map_err(|why| why.to_string())?
+                .circuit;
+            let net = netlist::net_at(&circuit, from).ok_or("missing wire")?;
+            assert_eq!(net.parts, [id]);
+            assert_eq!(net.pins, [(id, rail.to_owned()), (id, pad.to_owned())]);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn stacked_pin_validation_survives_draft_storage() -> Result<(), String> {
+    use tiara_circuit::schematic_document::Point;
+    let f = Fixture::new()?;
+    f.write(
+        "stack.kicad_sym",
+        r#"(kicad_symbol_lib(version 20241209)(symbol "Supply"
+        (symbol "Supply_1_1"
+          (pin passive line(at 0 -7.62 90)(length 3.81)(hide yes)(name "V-")(number "9"))
+          (pin power_in line(at 0 -7.62 90)(length 3.81)(name "V-")(number "4")))))"#,
+    )?;
+    let items = files::load(&f.0.join("stack.kicad_sym"), None)?;
+    let mut editor = crate::Editor::default();
+    editor.place_model(&placement(&items[0], 1, 1)?, Point::new(10, 10))?;
+    let saved = f.0.join("stack.tsm");
+    editor.save(&saved)?;
+    let record: serde_json::Value =
+        serde_json::from_slice(&fs::read(saved).map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
+    assert_eq!(record["version"], 28);
+    for (field, value) in [
+        ("/version", serde_json::json!(27)),
+        ("/circuit/parts/0/pins/0/name", serde_json::json!("5")),
+        (
+            "/circuit/parts/0/catalogue/symbol/Library/drawing/pins/0/electrical",
+            serde_json::json!("power_in"),
+        ),
+        (
+            "/circuit/parts/0/catalogue/symbol/Library/drawing/pins/0/hidden",
+            serde_json::json!(false),
+        ),
+    ] {
+        let mut bad = record.clone();
+        *bad.pointer_mut(field).ok_or(field)? = value;
+        assert!(tiara_core::macro_file::decode(bad.to_string().as_bytes()).is_err());
+    }
+    Ok(())
+}
+
+#[test]
 fn legacy_automatic_library_layout_stays_version_26() -> Result<(), String> {
     use tiara_circuit::{device_catalogue::Symbol, schematic_document::Point};
     let f = Fixture::new()?;

@@ -13,6 +13,10 @@ test("search, inspect model references and place one symbol unit from the librar
       { id: 1, name: "DIP", library: "Sockets", kind: "footprint" },
     ];
     const pin = { number: "2", name: "Y", electrical: "output", shape: "line", hidden: false, position_nm: [3000000,0], angle: 180, length_nm: 2000000, number_size_nm: 900000, name_size_nm: 900000, unit: 2, style: 0 };
+    const stack = [
+      { ...pin, name:"~{EN_{A}}B^{2}", number:"5", electrical:"passive", hidden:true },
+      { ...pin, name:"~{EN_{A}}B^{2}" },
+    ];
     const line = { stroke:{ width_nm:150000, pattern:"default", color:null }, fill:{kind:"none"}, unit:0 };
     const artwork = { show_names:true, show_numbers:true, name_offset_nm:200000, graphics:[
       { ...line, style:1, fill:{kind:"background"}, geometry:{ kind:"rectangle", start:[-1000000,1500000], end:[1000000,-1500000] } },
@@ -32,7 +36,7 @@ test("search, inspect model references and place one symbol unit from the librar
       if (command === "library_part" && args.id === 0)
       {
         return { asset: { kind: "symbol", data: { name: "Gate", artwork, body_styles:["Original","Inverted","IEC 60617"], fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [
-          {...pin,name:"~{EN_{A}}B^{2}"},{...pin,unit:1,number:"1"},
+          ...stack,{...pin,unit:1,number:"1"},
           {...pin,unit:0,number:"3",name:"NC",hidden:true,electrical:"no_connect"},
           {...pin,unit:1,style:2,number:"4",name:"V~{BAD",hidden:true,electrical:"power_in"},
         ] } },
@@ -47,10 +51,10 @@ test("search, inspect model references and place one symbol unit from the librar
       if (command === "place_library_part")
       {
         Object.assign(window,{__placement:args});
-        const drawing = { style:args.style, style_name:"IEC 60617", grid_nm:1000000, pins:[{...pin,name:"~{EN_{A}}B^{2}"}],
+        const drawing = { style:args.style, style_name:"IEC 60617", grid_nm:1000000, pins:stack,
           artwork:{ ...artwork, graphics:artwork.graphics.filter(g => g.style === args.style) } };
         return { ...empty, parts:[{id:1, kind:"Gate", at:args.at, rotation:"Quarter", mirrored:true,
-          label:"U1", value:"Gate", hidden:false, locked:false, pins:[{name:"2",offset:{x:3,y:0}}]}],
+          label:"U1", value:"Gate", hidden:false, locked:false, pins:stack.map(p => ({name:p.number,offset:{x:3,y:0}}))}],
           symbols:[{id:1,class:null,name:"Gate",available:true,notices:[],
             bounds:{left:-1,top:-1,right:3,bottom:1},primitives:[{type:"library",drawing}]}] };
       }
@@ -103,7 +107,8 @@ test("search, inspect model references and place one symbol unit from the librar
   await gate.click();
   await dialog.getByLabel("Unit").selectOption("2");
   await dialog.getByLabel("Body style").selectOption({label:"IEC 60617"});
-  await expect(preview.locator("title")).toHaveText("2 ~{EN_{A}}B^{2}");
+  await expect(dialog.getByText(/2 physical pins share 1 connection point/)).toBeVisible();
+  await expect(preview.locator("title")).toHaveText("2, 5 ~{EN_{A}}B^{2}");
   await expect(preview.locator("text").last()).toHaveText("ENAB2");
   await expect(preview.locator('tspan[text-decoration="overline"]')).toHaveText("ENA");
   await expect(preview.locator('tspan[baseline-shift="sub"]')).toHaveText("A");
@@ -114,6 +119,8 @@ test("search, inspect model references and place one symbol unit from the librar
   await page.locator(".schematic").click({position:{x:140,y:150}});
   await expect.poll(() => page.evaluate(() => (window as unknown as {__placement: unknown}).__placement)).toMatchObject({id:0,unit:2,style:3});
   const body = page.locator(".schematic [data-library-unit='3']");
+  await expect(body.locator("title")).toHaveText("2, 5 ~{EN_{A}}B^{2}");
+  await expect(page.locator(".schematic [data-part-geometry] .pin")).toHaveCount(1);
   await expect(body.locator('tspan[text-decoration="overline"]')).toHaveText("ENA");
   await expect(body.locator("circle[r='1000000']")).toBeVisible();
   await expect(body.locator("rect")).toHaveCount(0);

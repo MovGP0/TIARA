@@ -1,6 +1,7 @@
 //! Symbol-local drawing data shared by the library preview and saved units.
 use crate::Terminal;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 pub type Point = [i32; 2];
 pub type Color = [u8; 4];
@@ -158,7 +159,7 @@ const GRID_CANDIDATES_NM: [i32; 10] = [
 /// Picks the first supported grid on which every pin position lies exactly.
 ///
 /// Positions are never rounded. Returns `None` for no pins, more than 512
-/// pins, two pins at one position, a pin without a canonical cardinal
+/// pins, an ambiguous stack, a pin without a canonical cardinal
 /// direction, a pin more than 4095 cells from the origin on any axis, or when no
 /// candidate grid divides every coordinate.
 #[must_use]
@@ -171,14 +172,30 @@ pub fn grid_nm(pins: &[Terminal]) -> Option<i32> {
     {
         return None;
     }
-    let mut points: Vec<Point> = pins.iter().map(|pin| pin.position_nm).collect();
-    points.sort_unstable();
-    if points.windows(2).any(|pair| pair[0] == pair[1]) {
-        return None;
+    // KiCad's exploded stacks have a single visible pin and hidden passive
+    // pads at its endpoint. A hidden power input is an implicit global label.
+    // Resolve only within the selected unit/style, independent of file order.
+    let mut visible = BTreeMap::new();
+    for pin in pins.iter().filter(|pin| !pin.hidden) {
+        if visible.insert(pin.position_nm, pin).is_some() {
+            return None;
+        }
+    }
+    for pad in pins.iter().filter(|pin| pin.hidden) {
+        let pin = visible.get(&pad.position_nm)?;
+        if pad.electrical != "passive"
+            || pin.electrical == "no_connect"
+            || pad.angle != pin.angle
+            || pad.name != pin.name
+            || pin.name.trim().is_empty()
+            || pin.name == "~"
+        {
+            return None;
+        }
     }
     GRID_CANDIDATES_NM.iter().copied().find(|&grid| {
         let cell = i64::from(grid);
-        points.iter().flatten().all(|&coordinate| {
+        visible.keys().flatten().all(|&coordinate| {
             let value = i64::from(coordinate);
             value % cell == 0 && value.abs() / cell <= MAX_GRID_CELLS
         })
@@ -263,6 +280,36 @@ mod grid_tests {
     fn coincident_pins_are_refused() {
         let set = pins(&[[1_270_000, 0], [0, 0], [1_270_000, 0]]);
         assert_eq!(grid_nm(&set), None);
+    }
+
+    #[test]
+    fn hidden_passive_pads_must_match_one_visible_pin() {
+        let mut supply = pin_at([0, -7_620_000], 90);
+        supply.name = "V-".into();
+        supply.number = "4".into();
+        supply.electrical = "power_in".into();
+        let mut pad = supply.clone();
+        pad.number = "9".into();
+        pad.hidden = true;
+        pad.electrical = "passive".into();
+        assert_eq!(grid_nm(std::slice::from_ref(&pad)), None);
+        let mut group = [pad, supply];
+        assert_eq!(grid_nm(&group), Some(1_270_000));
+        group.reverse();
+        assert_eq!(grid_nm(&group), Some(1_270_000));
+        for kind in ["power_in", "output", "no_connect"] {
+            kind.clone_into(&mut group[1].electrical);
+            assert_eq!(grid_nm(&group), None);
+        }
+        "passive".clone_into(&mut group[1].electrical);
+        group[1].angle = 270;
+        assert_eq!(grid_nm(&group), None);
+        group[1].angle = 90;
+        "V+".clone_into(&mut group[1].name);
+        assert_eq!(grid_nm(&group), None);
+        "V-".clone_into(&mut group[1].name);
+        "no_connect".clone_into(&mut group[0].electrical);
+        assert_eq!(grid_nm(&group), None);
     }
 
     #[test]

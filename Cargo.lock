@@ -6661,6 +6661,7 @@ dependencies = [
 name = "tiara-format-excellon"
 version = "0.1.0"
 dependencies = [
+ "tiara-artwork",
  "tiara-format-ports",
 ]
 

@@ -932,8 +932,7 @@ fn component_body_pose(tag: u16, version: u16, body: &[u8]) -> Option<(u8, bool)
 fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
     // The 7408 caption has the same direction in TC-01030600 and
     // TC-01030700. The gate bodies point in opposite directions.
-    if (tag == digital::AND && matches!(version, 0x42 | 0x44))
-        || (digital::single_terminal(tag) && version == 0x46)
+    if digital::has_gate_header(tag, version) || (digital::single_terminal(tag) && version == 0x46)
     {
         return properties::scalar_offset(version, body).is_some();
     }

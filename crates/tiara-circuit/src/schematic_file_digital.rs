@@ -10,7 +10,7 @@ use crate::schematic_document::{Document, Id};
 use crate::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
 
 const INVERTER: u16 = 0x05ea;
-pub(super) const AND: u16 = 0x05eb;
+const AND: u16 = 0x05eb;
 const OR: u16 = 0x05ec;
 pub(super) const PULSE: u16 = 0x05ed;
 const NAND2: u16 = 0x05ee;
@@ -25,6 +25,14 @@ pub const LOGIC_INDICATOR: u16 = 0x0661;
 pub const SINGLE_PULSE: u16 = 0x06b1;
 pub const SINGLE_CLOCK: u16 = 0x06b2;
 pub const DIGITAL_HIGH: u16 = 0x2b03;
+
+pub(super) const fn has_gate_header(tag: u16, version: u16) -> bool {
+    matches!(version, 0x42 | 0x44 | 0x46 | 0x47)
+        && matches!(
+            tag,
+            INVERTER | AND | OR | NAND2 | NOR2 | AND3 | NAND3 | NAND4 | XOR | AND4
+        )
+}
 
 #[must_use]
 pub const fn single_terminal(tag: u16) -> bool {
@@ -1012,20 +1020,24 @@ mod tests {
         }
     }
 
-    fn nested_storage(file: &str) -> Vec<schematic_file::NativeRecord> {
+    fn nested_records(
+        file: &str,
+        include: fn(u16, u16) -> bool,
+    ) -> Vec<schematic_file::NativeRecord> {
         fn collect(
             records: Vec<schematic_file::NativeRecord>,
+            include: fn(u16, u16) -> bool,
             result: &mut Vec<schematic_file::NativeRecord>,
         ) {
             for record in records {
                 match record.tag {
-                    super::D_FLIP_FLOP_TAG | super::LATCH_TAG => result.push(record),
+                    tag if include(tag, record.version) => result.push(record),
                     schematic_file::MACRO_RECORD_TAG => {
                         if let Some(range) = schematic_file::embedded_range(&record.data).unwrap() {
                             let nested =
                                 schematic_file::decode_embedded_container(&record.data[range])
                                     .unwrap();
-                            collect(nested.records, result);
+                            collect(nested.records, include, result);
                         }
                     }
                     _ => {}
@@ -1035,10 +1047,87 @@ mod tests {
         let bytes = std::fs::read(Path::new(env!("TIARA_EXAMPLES")).join(file)).unwrap();
         let source = schematic_file::decode_container(&bytes).unwrap();
         let mut result = Vec::new();
-        collect(source.records, &mut result);
+        collect(source.records, include, &mut result);
         let document = schematic_file::decode(&bytes).unwrap();
         assert_eq!(schematic_file::encode(&document).unwrap(), bytes);
         result
+    }
+
+    fn nested_storage(file: &str) -> Vec<schematic_file::NativeRecord> {
+        nested_records(file, |tag, _| {
+            matches!(tag, super::D_FLIP_FLOP_TAG | super::LATCH_TAG)
+        })
+    }
+
+    #[test]
+    fn native_gate_body_edits_only_change_direction_and_mirror_bytes() {
+        use crate::schematic_document::Rotation;
+        for (file, version, differing) in [
+            ("SHFT4.TSC", 0x42, 1),
+            (
+                "MEAS/Digital/Digital circuits/TC-01030800 Serial or parallel-in shift register.TSC",
+                0x44,
+                12, // Eight AND gates and four OR gates.
+            ),
+            (
+                "Infineon/Applications/Motor control and drives/Brushed DC motor/motor_brushed_IFX9201SG_ind.tsc",
+                0x46,
+                7,
+            ),
+            (
+                "Infineon/Applications/Power supplies/Computing POL/IR38060_digital_12Vin_3.3Vo_1454KHz_6A_singleOut_intLDO_integrated_POL_TR_V3.TSC",
+                0x46,
+                7,
+            ),
+            (
+                "Infineon/Applications/Power supplies/Computing POL/IR3846_digital_12Vin_0.6-5Vo_300-1500KHz_35A_singleOut_intLDO_integrated_POL_TR_V1.TSC",
+                0x46,
+                5,
+            ),
+            (
+                "Infineon/Applications/Power supplies/Computing POL/TDA38812_Analog_12Vin_0.6-5Vo_600KHz-1000kHz_12A_singleOut_intLDO_integrated_POL.TSC",
+                0x46,
+                17,
+            ),
+            ("Design Tool/TLS4120.TSC", 0x47, 5),
+        ] {
+            let mut count = 0;
+            for record in nested_records(file, super::has_gate_header) {
+                let (_, start) = super::component_label(record.version, &record.data).unwrap();
+                let direction = record.data[start];
+                let mirror = record.data[start + 1] != 0;
+                let caption = record.data[8];
+                let rotation = Rotation::ALL[usize::from(direction)];
+                let expected = match rotation {
+                    Rotation::Quarter => Rotation::ThreeQuarters,
+                    Rotation::ThreeQuarters => Rotation::Quarter,
+                    other => other,
+                };
+                if (expected, mirror) == (Rotation::ALL[usize::from(caption & 3)], caption & 4 != 0)
+                {
+                    continue;
+                }
+                count += 1;
+                assert_eq!(record.version, version);
+                let mut sheet = Sheet::default();
+                schematic_file::load_component_record(&mut sheet, &record, 0, None).unwrap();
+                let mut part = sheet.document().parts()[0].clone();
+                assert_eq!((part.rotation, part.mirrored), (expected, mirror));
+                part.rotation = expected.right();
+                part.mirrored = !mirror;
+                let saved = schematic_file::encode_component_from_template(
+                    &record,
+                    &part,
+                    sheet.document(),
+                )
+                .unwrap();
+                let mut bytes = record.data;
+                bytes[start] = (direction + 3) % 4;
+                bytes[start + 1] = u8::from(!mirror);
+                assert_eq!(saved.data, bytes, "{file}");
+            }
+            assert_eq!(count, differing, "{file}");
+        }
     }
 
     #[test]

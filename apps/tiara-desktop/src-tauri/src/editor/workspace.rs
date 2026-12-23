@@ -310,6 +310,13 @@ impl Workspace {
     }
 
     #[cfg(feature = "desktop")]
+    pub(crate) fn discard_title(&mut self, token: &str) {
+        for document in &mut self.open {
+            document.editor.discard_title(token);
+        }
+    }
+
+    #[cfg(feature = "desktop")]
     pub(crate) fn discard_clipboard_picture(&mut self, owner: &str, id: u32) {
         for document in &mut self.open {
             document.editor.discard_clipboard_picture(owner, id);

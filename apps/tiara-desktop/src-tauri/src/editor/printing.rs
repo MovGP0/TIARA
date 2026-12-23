@@ -16,16 +16,19 @@ const RENDER_UNITS_PER_GRID: f64 = 12.0;
 impl schematic_pictures::PictureProjection {
     /// Whether measured SVG bounds contain the whole projected frame, border included.
     fn covered_by(&self, bounds: Bounds) -> bool {
-        let unit = RENDER_UNITS_PER_GRID;
-        let left = self.x * unit;
-        let top = self.y * unit;
-        let right = (self.x + self.width) * unit;
-        let bottom = (self.y + self.height) * unit;
-        f64::from(bounds.left) <= left + slack(left)
-            && f64::from(bounds.top) <= top + slack(top)
-            && f64::from(bounds.right) >= right - slack(right)
-            && f64::from(bounds.bottom) >= bottom - slack(bottom)
+        covered(bounds, self.x, self.y, self.width, self.height)
     }
+}
+fn covered(bounds: Bounds, x: f64, y: f64, width: f64, height: f64) -> bool {
+    let unit = RENDER_UNITS_PER_GRID;
+    let left = x * unit;
+    let top = y * unit;
+    let right = (x + width) * unit;
+    let bottom = (y + height) * unit;
+    f64::from(bounds.left) <= left + slack(left)
+        && f64::from(bounds.top) <= top + slack(top)
+        && f64::from(bounds.right) >= right - slack(right)
+        && f64::from(bounds.bottom) >= bottom - slack(bottom)
 }
 
 /// Allowance for the single-precision measurement of a double-precision frame.
@@ -124,6 +127,10 @@ impl Editor {
             .into_iter()
             .map(|frame| (frame.id, frame))
             .collect::<BTreeMap<_, _>>();
+        let titles = super::title_blocks::project(document)
+            .into_iter()
+            .map(|b| (b.id, b))
+            .collect::<BTreeMap<_, _>>();
         let expected = document
             .parts()
             .iter()
@@ -132,6 +139,7 @@ impl Editor {
             .chain(document.shapes().iter().map(|item| item.id.number()))
             .chain(document.notes().iter().map(|item| item.id.number()))
             .chain(frames.keys().copied())
+            .chain(titles.keys().copied())
             .collect::<BTreeSet<_>>();
         let ids = measured.iter().map(|item| item.id).collect::<BTreeSet<_>>();
         if ids != expected || ids.len() != measured.len() {
@@ -169,6 +177,17 @@ impl Editor {
                     "Picture {} was measured short of its frame.",
                     item.id
                 ));
+            }
+            if let Some(block) = titles.get(&item.id) {
+                if let Some(error) = &block.error {
+                    return Err(error.clone());
+                }
+                if !covered(bounds, block.x, block.y, block.width, block.height) {
+                    return Err(format!(
+                        "Title block {} was measured short of its frame.",
+                        item.id
+                    ));
+                }
             }
             items.push(PrintItem {
                 svg: String::new(),

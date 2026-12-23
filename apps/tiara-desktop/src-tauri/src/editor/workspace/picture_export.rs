@@ -11,6 +11,7 @@ pub(super) fn picture_source(sheet: &Snapshot) -> Option<String> {
         && sheet.shapes.is_empty()
         && sheet.notes.is_empty()
         && sheet.pictures.is_empty()
+        && sheet.title_blocks.is_empty()
     {
         return None;
     }
@@ -26,6 +27,7 @@ pub(super) fn picture_source(sheet: &Snapshot) -> Option<String> {
         &sheet.shapes,
         &sheet.notes,
         &sheet.pictures,
+        &sheet.title_blocks,
         &sheet.symbols,
         &sheet.net_names,
         &sheet.formatted_notes,

@@ -23,6 +23,7 @@ mod printer_setup;
 mod result_clipboard;
 mod schematic_links;
 mod tina_import;
+mod title_blocks;
 
 use crate::{
     CataloguePage, CatalogueQuery, ComponentLibrary, Edit, Editor, LibrarySnapshot, ModelPreview,
@@ -2960,6 +2961,9 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     leave_macro_scope,
     export_macro,
     graphics::insert_graphics,
+    title_blocks::begin_title_block,
+    title_blocks::commit_title_block,
+    title_blocks::discard_title_block,
     picture_export::export_schematic_picture,
     set_optimization_target,
     set_control_object,

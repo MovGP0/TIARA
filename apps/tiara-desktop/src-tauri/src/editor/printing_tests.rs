@@ -32,6 +32,15 @@ fn measured(editor: &Editor, bounds: Bounds) -> Vec<PrintMeasurement> {
         .chain(snapshot.shapes.iter().map(|item| item.id.number()))
         .chain(snapshot.notes.iter().map(|item| item.id.number()))
         .map(|id| PrintMeasurement { id, bounds })
+        .chain(snapshot.title_blocks.iter().map(|b| PrintMeasurement {
+            id: b.id,
+            bounds: Bounds {
+                left: units(b.x),
+                top: units(b.y),
+                right: units(b.x + b.width),
+                bottom: units(b.y + b.height),
+            },
+        }))
         .collect()
 }
 
@@ -299,6 +308,23 @@ fn pictures_need_a_measurement_covering_their_fractional_framed_sheet_extent() -
     let layout = editor.layout_print_preview(&info.session, &info.page.setup, &complete)?;
     editor.validate_print_preview(&info.session, &layout.revision, &info.page.setup)?;
 
+    let title = info
+        .document
+        .title_blocks
+        .first()
+        .ok_or("Missing embedded title block")?;
+    let mut clipped = complete.clone();
+    clipped
+        .iter_mut()
+        .find(|item| item.id == title.id)
+        .ok_or("No title measurement")?
+        .bounds
+        .bottom -= 1.0;
+    assert!(
+        editor
+            .layout_print_preview(&info.session, &info.page.setup, &clipped)
+            .is_err_and(|e| e.contains("Title block"))
+    );
     // Without the pictures, the measured set no longer matches the circuit.
     let objects = measured(&editor, bounds());
     let without = editor

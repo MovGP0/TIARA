@@ -6568,6 +6568,7 @@ dependencies = [
  "tiara-format-jpeg",
  "tiara-format-png",
  "tiara-format-ports",
+ "tiara-format-tbt",
  "tiara-format-wmf",
  "tiara-formats",
  "tiara-instrument-ammeter",

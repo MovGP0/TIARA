@@ -92,6 +92,9 @@ mod rules;
 #[cfg(any(feature = "desktop", test))]
 mod schematic_paste;
 mod schematic_pictures;
+mod title_blocks;
+#[cfg(feature = "desktop")]
+pub use title_blocks::Draft as TitleDraft;
 mod scopes;
 pub use schematic_pictures::PictureProjection;
 #[cfg(feature = "desktop")]
@@ -194,6 +197,13 @@ pub enum Edit {
         id: u32,
         from: Point,
         to: Point,
+        selected: Vec<u32>,
+    },
+    DragTitleBlock {
+        id: u32,
+        from: [f64; 2],
+        dx: i32,
+        dy: i32,
         selected: Vec<u32>,
     },
     DragPicture {
@@ -326,6 +336,8 @@ pub struct Snapshot {
     pub notes: Vec<Note>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub pictures: Vec<PictureProjection>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    title_blocks: Vec<title_blocks::Block>,
     #[cfg(any(feature = "desktop", test))]
     #[serde(skip_serializing_if = "Option::is_none")]
     pending_picture: Option<PictureProjection>,
@@ -401,6 +413,8 @@ pub struct Editor {
     materials: Option<materials::Session>,
     finder: finder::FinderState,
     printing: Option<printing::PrintSession>,
+    #[cfg(feature = "desktop")]
+    title_session: Option<title_blocks::Session>,
     spice_export: Option<spice_export::Session>,
     rules: rules::RulesState,
     targets: targets::Targets,
@@ -444,6 +458,8 @@ impl Default for Editor {
             materials: None,
             finder: finder::FinderState::default(),
             printing: None,
+            #[cfg(feature = "desktop")]
+            title_session: None,
             spice_export: None,
             rules: rules::RulesState::default(),
             targets: targets::Targets::default(),
@@ -536,6 +552,7 @@ impl Editor {
             shapes: document.shapes().to_vec(),
             notes: document.notes().to_vec(),
             pictures: schematic_pictures::project(document),
+            title_blocks: title_blocks::project(document),
             #[cfg(any(feature = "desktop", test))]
             pending_picture: None,
             #[cfg(any(feature = "desktop", test))]
@@ -860,6 +877,13 @@ impl Editor {
             } => {
                 drag_part(sheet, id, from, to, &selected)?;
             }
+            Edit::DragTitleBlock {
+                id,
+                from,
+                dx,
+                dy,
+                selected,
+            } => title_blocks::drag(sheet, id, from, dx, dy, &selected)?,
             Edit::DragPicture {
                 id,
                 from,
@@ -928,6 +952,7 @@ impl Editor {
             .chain(sheet.document().wires().iter().map(|wire| wire.id))
             .chain(sheet.document().shapes().iter().map(|shape| shape.id))
             .chain(sheet.document().notes().iter().map(|note| note.id))
+            .chain(sheet.document().title_blocks().iter().map(|b| b.id))
             .chain(sheet.document().pictures().iter().map(|picture| picture.id))
             .find(|id| id.number() == number)
             .ok_or_else(|| format!("Element {number} no longer exists"))
@@ -971,6 +996,10 @@ impl Editor {
         #[cfg(any(feature = "desktop", test))]
         {
             self.schematic_paste = schematic_paste::PicturePlacement::default();
+            #[cfg(feature = "desktop")]
+            {
+                self.title_session = None;
+            }
         }
         self.document_generation = NEXT_DOCUMENT.fetch_add(1, Ordering::Relaxed);
         self.clear_instruments();
@@ -1178,6 +1207,7 @@ fn selected_ids(document: &Document) -> Vec<u32> {
         .chain(document.wires().iter().map(|wire| wire.id))
         .chain(document.shapes().iter().map(|shape| shape.id))
         .chain(document.notes().iter().map(|note| note.id))
+        .chain(document.title_blocks().iter().map(|b| b.id))
         .chain(document.pictures().iter().map(|picture| picture.id))
         .filter(|id| document.is_selected(*id))
         .map(Id::number)

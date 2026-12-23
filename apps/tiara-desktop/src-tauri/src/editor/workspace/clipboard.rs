@@ -38,6 +38,7 @@ pub(super) fn artwork_source(snapshot: &Snapshot) -> Option<String> {
     hash_artwork_items(&mut hasher, &snapshot.notes, |note| {
         selected(note.id.number())
     })?;
+    hash_artwork_items(&mut hasher, &snapshot.title_blocks, |b| selected(b.id))?;
     hash_artwork_items(&mut hasher, &snapshot.pictures, |picture| {
         selected(picture.id)
     })?;
@@ -89,6 +90,7 @@ pub struct SelectionPlacementPreview {
     shapes: Vec<Shape>,
     notes: Vec<Note>,
     pictures: Vec<PictureProjection>,
+    title_blocks: Vec<super::super::title_blocks::Block>,
     symbols: Vec<PartSymbol>,
     formatted_notes: Vec<FormattedNote>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -212,6 +214,7 @@ impl Workspace {
             shapes: document.shapes().to_vec(),
             notes: document.notes().to_vec(),
             pictures: schematic_pictures::project(document),
+            title_blocks: super::super::title_blocks::project(document),
             symbols: symbols::project_catalogue(document, &editor.symbols),
             formatted_notes: formatted_text::project(document).notes,
             duplicate_wire_ids: selection.duplicate_wire_ids(editor.sheet.document()),

@@ -155,7 +155,7 @@ The original drawings and pin numbers are unchanged. Both styles use corrected h
 
 ### CERN LED stacks and display previews
 
-TIARA added 28 alternatives on 2026-12-23. The 114 CERN symbols with both styles now contain 225 units. Each of the 568 terminals keeps its wire through a TSM save and reload in both styles. The six addressable parts keep their existing power, data and clock connections. The three emitters inside each controller describe its light output. They do not model serial timing.
+TIARA added 28 alternatives on 2026-12-23. The 114 CERN emitter and controller symbols with both styles now contain 225 units. Each of the 568 terminals keeps its wire through a TSM save and reload in both styles. The six addressable parts keep their existing power, data and clock connections. The three emitters inside each controller describe its light output. They do not model serial timing.
 
 In a two-lead bicolour LED the two dies face opposite directions. The pin names refer to the upper die. In an independent pair each die has its own leads. For the [Lumex red and infrared pair](https://www.lumex.com/datasheet/files/SML-LX2530SRELC-TR.pdf), red runs from pad 4 to pad 1 and infrared from pad 2 to pad 3.
 
@@ -186,7 +186,7 @@ The nine display corrections keep the original graphics and all 131 terminal pos
 
 ### IEC 60617 display alternatives
 
-Ten symbols have a second drawing with the same 141 terminals. The references below use the numbering in DIN EN 60617 (1999). The drawings are TIARA adaptations to the existing package layouts.
+Eighteen display symbols have a second drawing. Both styles share all 306 terminals across 24 units. The references below use the numbering in DIN EN 60617 (1999). The drawings are TIARA adaptations to the existing package layouts.
 
 | Example | Application |
 | --- | --- |
@@ -196,5 +196,18 @@ Ten symbols have a second drawing with the same 141 terminals. The references be
 | 12-52-01 | The four LCD and OLED modules show their technology and resolution. The 20 × 4 character LCD includes its 5 × 8 dot matrix size and LED backlight. |
 
 On the [DOGXL160](https://www.displayvisions.us/fileadmin/eng/pdf/grafik/dogxl160-7e.pdf#page=2), the default A1+ through A3+ and C1− through C3− leads are passive connections for an optional backlight. For the display alone select NC on pads 1–3 and 14–16. Each pad keeps its physical position in both drawings.
+
+### Multidigit seven-segment displays
+
+The eight multidigit alternatives use DIN EN 60617 examples 12-52-01 and 12-53-02. The two multiplexed displays follow 12-53-05. D1 is the leftmost digit. For split symbols the digit number follows the unit. Changing the drawing keeps each of the 165 terminals at its original position.
+
+| Package and drawing | Digit connections |
+| --- | --- |
+| [HDSP-B04E](https://www.cl.cam.ac.uk/teaching/0506/ECADArch/datasheets/clock_display.pdf#page=5) | Select D1 through D4 on common anodes 12, 9, 8 and 6. The [front view](https://www.cl.cam.ac.uk/teaching/0506/ECADArch/datasheets/clock_display.pdf#page=2) shows the central colon. DP on pad 3 drives its upper dot with D3 and lower dot with D2. |
+| [DL-330M, page 4-4](https://bitsavers.trailing-edge.com/components/siemens/1987_Siemens_Optoelectronic_Data_Book.pdf#page=167) | Common cathodes 1, 4 and 7 select D1 through D3. The eleven segment and common leads are passive. Pin 12 is absent. |
+| [ACDC04-41](https://www.micro-semiconductor.jp/datasheet/ad-ACDC04-41SRWA-F01.pdf) and [KCDC03-105](https://www.kingbright.com/attachments/file/psearch/000/00/20160808bak/KCDC03-105%28Ver.11A%29.pdf) | D1 uses cathodes 3 and 18, D2 uses 8 and 13. Decimal points use 5 and 10. The combined KCDC03-105 and its split `_a` version share the same pad map. |
+| [BC56-13CGKWA](https://www.kingbright.com/attachments/file/psearch/000/00/20131112/BC56-13CGKWA%28Ver.5A%29.pdf) | D1 uses cathode 26, D2 uses both 8 and 21, and D3 uses 15. The decimal points use 4, 9 and 13. |
+| [CC56-11CGKWA](https://www.kingbrightusa.com/images/catalog/SPEC/CC56-11CGKWA.pdf) | The four units use cathodes 32, 31, 23 and 22 and decimal points 4, 9, 13 and 18. |
+| [LDD-C812RI](https://www.lumex.com/datasheet/files/LDD-C812RI.pdf#page=1) | This through-hole package uses cathodes 14 and 13 and decimal points 4 and 9. TIARA corrected the mounting description. |
 
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

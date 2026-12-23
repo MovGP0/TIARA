@@ -4,6 +4,8 @@ use tiara_circuit::schematic_document::Point;
 use tiara_core::{electrical_rules::ElectricalRulesSettings, rules_check};
 use tiara_parts::drawing::{Drawing, Geometry};
 
+mod digits;
+
 const MIDAS: &str = "DS_MIDAS_MCCOG42005A6W-BNMLWI";
 const OLED: &str = "DS_DV_EA OLEDL128-6LWA";
 const DOG: &str = "DS_EA_DOGXL160-7";
@@ -45,7 +47,7 @@ pub(super) fn is_display(name: &str) -> bool {
     name.starts_with("DS_") || name.starts_with("7-Segment ")
 }
 
-fn check_artwork(name: &str, body: &Drawing) {
+fn check_artwork(name: &str, unit: u16, body: &Drawing) {
     let labels: Vec<_> = body
         .artwork
         .graphics
@@ -55,6 +57,9 @@ fn check_artwork(name: &str, body: &Drawing) {
             _ => None,
         })
         .collect();
+    if digits::check(name, unit, body, &labels) {
+        return;
+    }
     let expected: &[&str] = match name {
         "DS_BURROUGHS_B-5440" => &["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"],
         "DS_PHILIPS_ZM1000" => &["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "dp"],
@@ -192,7 +197,7 @@ fn cern_display_pads_and_reserved_contacts_survive_reload() -> Result<(), String
                 let (alternative, drawing) = probe_unit(&item, unit, 2, &[], &saved)?;
                 assert_eq!(alternative, probes, "{name}");
                 assert_eq!(body.pins, drawing.pins, "{name}");
-                check_artwork(name, &drawing);
+                check_artwork(name, unit, &drawing);
                 check_display_pins(&item, unit, &alternative, &drawing, &saved)?;
                 styled.0 += 1;
                 styled.1 += probes.len();
@@ -200,6 +205,6 @@ fn cern_display_pads_and_reserved_contacts_survive_reload() -> Result<(), String
         }
     }
     assert_eq!(counts, (28, 34, 440));
-    assert_eq!(styled, (10, 141));
+    assert_eq!(styled, (24, 306));
     Ok(())
 }

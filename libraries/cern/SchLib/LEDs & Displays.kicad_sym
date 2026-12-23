@@ -2138,6 +2138,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "DS_AVAGO_HDSP-B04E"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -2188,6 +2189,224 @@
 			)
 		)
 		(symbol "DS_AVAGO_HDSP-B04E_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 35.56 -2.54 180)
+				(length 5.08)
+				(name "AN1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 35.56 -5.08 180)
+				(length 5.08)
+				(name "AN2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 35.56 -7.62 180)
+				(length 5.08)
+				(name "AN3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 35.56 -10.16 180)
+				(length 5.08)
+				(name "AN4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 35.56 -17.78 180)
+				(length 5.08)
+				(name "DP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS_AVAGO_HDSP-B04E_1_1"
 			(polyline
 				(pts
 					(xy 9.017 -6.604) (xy 9.271 -6.604) (xy 9.017 -8.636) (xy 8.763 -8.636) (xy 9.017 -6.604)
@@ -2628,220 +2847,579 @@
 					(type background)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "a"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "DS_AVAGO_HDSP-B04E_1_2"
+			(rectangle
+				(start 0 0)
+				(end 30.48 -20.32)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 15.24 -2.26 0)
+				(effects
+					(font
+						(size 1.24 1.24)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "b"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 5.005 -7.72)
+					(xy 7.3718 -7.72)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.7366 -10.16)
+					(xy 7.1034 -10.16)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.4682 -12.6)
+					(xy 6.835 -12.6)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.768 -7.9335)
+					(xy 4.5466 -9.9465)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.4996 -10.3735)
+					(xy 4.2782 -12.3865)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.5618 -7.9335)
+					(xy 7.3404 -9.9465)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.2934 -10.3735)
+					(xy 7.072 -12.3865)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "D1"
+				(at 5.92 -5.59 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "c"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U+"
+				(at 23.92 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(name "d"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 31.08 -2.92)
+					(xy 31.84 -2.16)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 31.08 -2.16)
+					(xy 31.84 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.105 -7.72)
+					(xy 11.4718 -7.72)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8366 -10.16)
+					(xy 11.2034 -10.16)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.5682 -12.6)
+					(xy 10.935 -12.6)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.868 -7.9335)
+					(xy 8.6466 -9.9465)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.5996 -10.3735)
+					(xy 8.3782 -12.3865)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.6618 -7.9335)
+					(xy 11.4404 -9.9465)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.3934 -10.3735)
+					(xy 11.172 -12.3865)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "D2"
+				(at 10.02 -5.59 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "e"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U+"
+				(at 23.92 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "f"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 31.08 -5.46)
+					(xy 31.84 -4.7)
 				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 31.08 -4.7)
+					(xy 31.84 -5.46)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.425 -7.72)
+					(xy 16.7918 -7.72)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.1566 -10.16)
+					(xy 16.5234 -10.16)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.8882 -12.6)
+					(xy 16.255 -12.6)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.188 -7.9335)
+					(xy 13.9666 -9.9465)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.9196 -10.3735)
+					(xy 13.6982 -12.3865)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 16.9818 -7.9335)
+					(xy 16.7604 -9.9465)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 16.7134 -10.3735)
+					(xy 16.492 -12.3865)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "D3"
+				(at 15.34 -5.59 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "g"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U+"
+				(at 23.92 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at 35.56 -2.54 180)
-				(length 5.08)
-				(name "AN1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 31.08 -8)
+					(xy 31.84 -7.24)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 31.08 -7.24)
+					(xy 31.84 -8)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.525 -7.72)
+					(xy 20.8918 -7.72)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.2566 -10.16)
+					(xy 20.6234 -10.16)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.9882 -12.6)
+					(xy 20.355 -12.6)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.288 -7.9335)
+					(xy 18.0666 -9.9465)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 18.0196 -10.3735)
+					(xy 17.7982 -12.3865)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.0818 -7.9335)
+					(xy 20.8604 -9.9465)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.8134 -10.3735)
+					(xy 20.592 -12.3865)
+				)
+				(stroke
+					(width 0.2257)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "D4"
+				(at 19.44 -5.59 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at 35.56 -5.08 180)
-				(length 5.08)
-				(name "AN2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U+"
+				(at 23.92 -10.16 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at 35.56 -7.62 180)
-				(length 5.08)
-				(name "AN3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 31.08 -10.54)
+					(xy 31.84 -9.78)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 35.56 -10.16 180)
-				(length 5.08)
-				(name "AN4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 31.08 -9.78)
+					(xy 31.84 -10.54)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin passive line
-				(at 35.56 -17.78 180)
-				(length 5.08)
-				(name "DP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(circle
+				(center 12.68 -9.02)
+				(radius 0.246)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 12.68 -11.3)
+				(radius 0.246)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
 				)
 			)
 		)
@@ -10170,6 +10748,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "DS_KINGBRIGHT_ACDC04-41"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -10220,6 +10799,368 @@
 			)
 		)
 		(symbol "DS_KINGBRIGHT_ACDC04-41_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DP1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -2.54 180)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -5.08 180)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -7.62 180)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -10.16 180)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -12.7 180)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -15.24 180)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -17.78 180)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -20.32 180)
+				(length 5.08)
+				(name "DP2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -22.86 180)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -25.4 180)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_ACDC04-41_1_1"
 			(polyline
 				(pts
 					(xy 9.906 -19.05) (xy 10.414 -18.796) (xy 14.224 -18.796) (xy 14.732 -19.05) (xy 14.224 -19.304)
@@ -10636,363 +11577,502 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "a"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "DS_KINGBRIGHT_ACDC04-41_1_2"
+			(rectangle
+				(start 0 0)
+				(end 35.56 -27.94)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "17"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 17.78 -2.54 0)
+				(effects
+					(font
+						(size 1.35 1.35)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "b"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U−"
+				(at 4.91 -22.86 0)
+				(effects
+					(font
+						(size 1 1)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "c"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.36 -23.24)
+					(xy -0.6 -22.48)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -22.48)
+					(xy -0.6 -23.24)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 30.65 -22.86 0)
+				(effects
+					(font
+						(size 1 1)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(name "d"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 36.16 -23.24)
+					(xy 36.92 -22.48)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36.16 -22.48)
+					(xy 36.92 -23.24)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 4.91 -25.4 0)
+				(effects
+					(font
+						(size 1 1)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "e"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.36 -25.78)
+					(xy -0.6 -25.02)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -25.02)
+					(xy -0.6 -25.78)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 30.65 -25.4 0)
+				(effects
+					(font
+						(size 1 1)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "f"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 36.16 -25.78)
+					(xy 36.92 -25.02)
 				)
-				(number "19"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36.16 -25.02)
+					(xy 36.92 -25.78)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "D1"
+				(at 11.6 -5.56 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "g"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.845 -9.27)
+					(xy 14.3846 -9.27)
 				)
-				(number "20"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.3302 -13.95)
+					(xy 13.8698 -13.95)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8154 -18.63)
+					(xy 13.355 -18.63)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.3905 -9.6795)
+					(xy 8.9657 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8757 -14.3595)
+					(xy 8.4509 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.7491 -9.6795)
+					(xy 14.3243 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.2343 -14.3595)
+					(xy 13.8095 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.2153 -19.0278)
+					(xy 16.0109 -19.0278)
+					(xy 16.0109 -18.2322)
+					(xy 15.2153 -18.2322)
+					(xy 15.2153 -19.0278)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 12.1499 -7.8309 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -20.32 0)
-				(length 5.08)
-				(name "DP1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "b"
+				(at 15.8237 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -22.86 0)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "c"
+				(at 15.3089 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -25.4 0)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "18"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "d"
+				(at 11.0501 -20.1042 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -2.54 180)
-				(length 5.08)
-				(name "a"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "e"
+				(at 7.3412 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -5.08 180)
-				(length 5.08)
-				(name "b"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "f"
+				(at 7.856 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -7.62 180)
-				(length 5.08)
-				(name "c"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "g"
+				(at 11.6 -12.6162 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -10.16 180)
-				(length 5.08)
-				(name "d"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "D2"
+				(at 23.96 -5.56 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -12.7 180)
-				(length 5.08)
-				(name "e"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 22.205 -9.27)
+					(xy 26.7446 -9.27)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.6902 -13.95)
+					(xy 26.2298 -13.95)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.1754 -18.63)
+					(xy 25.715 -18.63)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.7505 -9.6795)
+					(xy 21.3257 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.2357 -14.3595)
+					(xy 20.8109 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 27.1091 -9.6795)
+					(xy 26.6843 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 26.5943 -14.3595)
+					(xy 26.1695 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 27.5753 -19.0278)
+					(xy 28.3709 -19.0278)
+					(xy 28.3709 -18.2322)
+					(xy 27.5753 -18.2322)
+					(xy 27.5753 -19.0278)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 24.5099 -7.8309 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -15.24 180)
-				(length 5.08)
-				(name "f"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "b"
+				(at 28.1837 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -17.78 180)
-				(length 5.08)
-				(name "g"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "c"
+				(at 27.6689 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -20.32 180)
-				(length 5.08)
-				(name "DP2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "d"
+				(at 23.4101 -20.1042 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -22.86 180)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "e"
+				(at 19.7012 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -25.4 180)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "f"
+				(at 20.216 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "g"
+				(at 23.96 -12.6162 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
@@ -11000,6 +12080,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "DS_KINGBRIGHT_BC56-13CGKWA"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -11050,144 +12131,6 @@
 			)
 		)
 		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_1_0"
-			(polyline
-				(pts
-					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
-					(xy 4.826 -15.24) (xy 4.826 -15.24)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 0 255 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -10.16) (xy 5.842 -9.906) (xy 9.652 -9.906) (xy 10.16 -10.16) (xy 9.652 -10.414) (xy 5.842 -10.414)
-					(xy 5.334 -10.16) (xy 5.334 -10.16)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 0 255 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -10.414) (xy 5.08 -10.668) (xy 4.572 -14.732) (xy 4.826 -14.986) (xy 5.08 -14.732) (xy 5.588 -10.668)
-					(xy 5.334 -10.414) (xy 5.334 -10.414)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 0 255 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -5.08) (xy 6.35 -4.826) (xy 10.16 -4.826) (xy 10.668 -5.08) (xy 10.16 -5.334) (xy 6.35 -5.334)
-					(xy 5.842 -5.08) (xy 5.842 -5.08)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 0 255 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -5.334) (xy 5.588 -5.588) (xy 5.08 -9.652) (xy 5.334 -9.906) (xy 5.588 -9.652) (xy 6.096 -5.588)
-					(xy 5.842 -5.334) (xy 5.842 -5.334)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 0 255 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.414 -10.414) (xy 10.16 -10.668) (xy 9.652 -14.732) (xy 9.906 -14.986) (xy 10.16 -14.732)
-					(xy 10.668 -10.668) (xy 10.414 -10.414) (xy 10.414 -10.414)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 0 255 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.922 -5.334) (xy 10.668 -5.588) (xy 10.16 -9.652) (xy 10.414 -9.906) (xy 10.668 -9.652) (xy 11.176 -5.588)
-					(xy 10.922 -5.334) (xy 10.922 -5.334)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 0 255 0 1)
-				)
-			)
-			(circle
-				(center 12.446 -15.24)
-				(radius 0.508)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 0 255 0 1)
-				)
-			)
-			(rectangle
-				(start 15.24 0)
-				(end 0 -20.32)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "DIG.1"
-				(at 7.62 -2.54 0)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -11351,7 +12294,7 @@
 				)
 			)
 		)
-		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_2_0"
+		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_1_1"
 			(polyline
 				(pts
 					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
@@ -11482,7 +12425,7 @@
 					(type background)
 				)
 			)
-			(text "DIG.2"
+			(text "DIG.1"
 				(at 7.62 -2.54 0)
 				(effects
 					(font
@@ -11490,6 +12433,234 @@
 					)
 				)
 			)
+		)
+		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_1_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 6.4 -1.7 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "D1"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_2_0"
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -11671,7 +12842,7 @@
 				)
 			)
 		)
-		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_3_0"
+		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_2_1"
 			(polyline
 				(pts
 					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
@@ -11802,7 +12973,7 @@
 					(type background)
 				)
 			)
-			(text "DIG.3"
+			(text "DIG.2"
 				(at 7.62 -2.54 0)
 				(effects
 					(font
@@ -11810,6 +12981,268 @@
 					)
 				)
 			)
+		)
+		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_2_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 6.4 -1.7 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "D2"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 10.36 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -5.46)
+					(xy 16.6 -4.7)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -4.7)
+					(xy 16.6 -5.46)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_3_0"
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -11973,59 +13406,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "DS_KINGBRIGHT_CC56-11CGKWA"
-		(pin_names
-			(offset 1.27)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "DS"
-			(at 7.62 1.27 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 7.62 -21.59 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Four Digit, 7-Segment Common Cathode Green Display"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_1_0"
+		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_3_1"
 			(polyline
 				(pts
 					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
@@ -12156,7 +13537,7 @@
 					(type background)
 				)
 			)
-			(text "DIG.1"
+			(text "DIG.3"
 				(at 7.62 -2.54 0)
 				(effects
 					(font
@@ -12164,6 +13545,287 @@
 					)
 				)
 			)
+		)
+		(symbol "DS_KINGBRIGHT_BC56-13CGKWA_3_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 6.4 -1.7 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "D3"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "DS_KINGBRIGHT_CC56-11CGKWA"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "DS"
+			(at 7.62 1.27 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 7.62 -21.59 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Four Digit, 7-Segment Common Cathode Green Display"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_1_0"
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -12327,7 +13989,7 @@
 				)
 			)
 		)
-		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_2_0"
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_1_1"
 			(polyline
 				(pts
 					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
@@ -12458,7 +14120,7 @@
 					(type background)
 				)
 			)
-			(text "DIG.2"
+			(text "DIG.1"
 				(at 7.62 -2.54 0)
 				(effects
 					(font
@@ -12466,6 +14128,234 @@
 					)
 				)
 			)
+		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_1_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 6.4 -1.7 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "D1"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_2_0"
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -12629,7 +14519,7 @@
 				)
 			)
 		)
-		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_3_0"
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_2_1"
 			(polyline
 				(pts
 					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
@@ -12760,7 +14650,7 @@
 					(type background)
 				)
 			)
-			(text "DIG.3"
+			(text "DIG.2"
 				(at 7.62 -2.54 0)
 				(effects
 					(font
@@ -12768,6 +14658,234 @@
 					)
 				)
 			)
+		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_2_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 6.4 -1.7 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "D2"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_3_0"
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -12931,7 +15049,7 @@
 				)
 			)
 		)
-		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_4_0"
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_3_1"
 			(polyline
 				(pts
 					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
@@ -13062,7 +15180,7 @@
 					(type background)
 				)
 			)
-			(text "DIG.4"
+			(text "DIG.3"
 				(at 7.62 -2.54 0)
 				(effects
 					(font
@@ -13070,6 +15188,234 @@
 					)
 				)
 			)
+		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_3_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 6.4 -1.7 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "D3"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_4_0"
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -13233,9 +15579,376 @@
 				)
 			)
 		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_4_1"
+			(polyline
+				(pts
+					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
+					(xy 4.826 -15.24) (xy 4.826 -15.24)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 0 255 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 -10.16) (xy 5.842 -9.906) (xy 9.652 -9.906) (xy 10.16 -10.16) (xy 9.652 -10.414) (xy 5.842 -10.414)
+					(xy 5.334 -10.16) (xy 5.334 -10.16)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 0 255 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 -10.414) (xy 5.08 -10.668) (xy 4.572 -14.732) (xy 4.826 -14.986) (xy 5.08 -14.732) (xy 5.588 -10.668)
+					(xy 5.334 -10.414) (xy 5.334 -10.414)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 0 255 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.08) (xy 6.35 -4.826) (xy 10.16 -4.826) (xy 10.668 -5.08) (xy 10.16 -5.334) (xy 6.35 -5.334)
+					(xy 5.842 -5.08) (xy 5.842 -5.08)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 0 255 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.334) (xy 5.588 -5.588) (xy 5.08 -9.652) (xy 5.334 -9.906) (xy 5.588 -9.652) (xy 6.096 -5.588)
+					(xy 5.842 -5.334) (xy 5.842 -5.334)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 0 255 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.414 -10.414) (xy 10.16 -10.668) (xy 9.652 -14.732) (xy 9.906 -14.986) (xy 10.16 -14.732)
+					(xy 10.668 -10.668) (xy 10.414 -10.414) (xy 10.414 -10.414)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 0 255 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.922 -5.334) (xy 10.668 -5.588) (xy 10.16 -9.652) (xy 10.414 -9.906) (xy 10.668 -9.652) (xy 11.176 -5.588)
+					(xy 10.922 -5.334) (xy 10.922 -5.334)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 0 255 0 1)
+				)
+			)
+			(circle
+				(center 12.446 -15.24)
+				(radius 0.508)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 0 255 0 1)
+				)
+			)
+			(rectangle
+				(start 15.24 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DIG.4"
+				(at 7.62 -2.54 0)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_CC56-11CGKWA_4_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 6.4 -1.7 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "D4"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "DS_KINGBRIGHT_KCDC03-105"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -13286,6 +15999,368 @@
 			)
 		)
 		(symbol "DS_KINGBRIGHT_KCDC03-105_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DP1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -2.54 180)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -5.08 180)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -7.62 180)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -10.16 180)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -12.7 180)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -15.24 180)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -17.78 180)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -20.32 180)
+				(length 5.08)
+				(name "DP2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -22.86 180)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -25.4 180)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_KCDC03-105_1_1"
 			(polyline
 				(pts
 					(xy 9.906 -19.05) (xy 10.414 -18.796) (xy 14.224 -18.796) (xy 14.732 -19.05) (xy 14.224 -19.304)
@@ -13702,6 +16777,560 @@
 					)
 				)
 			)
+		)
+		(symbol "DS_KINGBRIGHT_KCDC03-105_1_2"
+			(rectangle
+				(start 0 0)
+				(end 35.56 -27.94)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 17.78 -2.54 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+			(text "U−"
+				(at 4.91 -22.86 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -23.24)
+					(xy -0.6 -22.48)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -22.48)
+					(xy -0.6 -23.24)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 30.65 -22.86 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36.16 -23.24)
+					(xy 36.92 -22.48)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36.16 -22.48)
+					(xy 36.92 -23.24)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 4.91 -25.4 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -25.78)
+					(xy -0.6 -25.02)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -25.02)
+					(xy -0.6 -25.78)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 30.65 -25.4 0)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36.16 -25.78)
+					(xy 36.92 -25.02)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36.16 -25.02)
+					(xy 36.92 -25.78)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "D1"
+				(at 11.6 -5.56 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.845 -9.27)
+					(xy 14.3846 -9.27)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.3302 -13.95)
+					(xy 13.8698 -13.95)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8154 -18.63)
+					(xy 13.355 -18.63)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.3905 -9.6795)
+					(xy 8.9657 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8757 -14.3595)
+					(xy 8.4509 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.7491 -9.6795)
+					(xy 14.3243 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.2343 -14.3595)
+					(xy 13.8095 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.2153 -19.0278)
+					(xy 16.0109 -19.0278)
+					(xy 16.0109 -18.2322)
+					(xy 15.2153 -18.2322)
+					(xy 15.2153 -19.0278)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 12.1499 -7.8309 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "b"
+				(at 15.8237 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "c"
+				(at 15.3089 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "d"
+				(at 11.0501 -20.1042 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "e"
+				(at 7.3412 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "f"
+				(at 7.856 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "g"
+				(at 11.6 -12.6162 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "D2"
+				(at 23.96 -5.56 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 22.205 -9.27)
+					(xy 26.7446 -9.27)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.6902 -13.95)
+					(xy 26.2298 -13.95)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.1754 -18.63)
+					(xy 25.715 -18.63)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.7505 -9.6795)
+					(xy 21.3257 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.2357 -14.3595)
+					(xy 20.8109 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 27.1091 -9.6795)
+					(xy 26.6843 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 26.5943 -14.3595)
+					(xy 26.1695 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 27.5753 -19.0278)
+					(xy 28.3709 -19.0278)
+					(xy 28.3709 -18.2322)
+					(xy 27.5753 -18.2322)
+					(xy 27.5753 -19.0278)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 24.5099 -7.8309 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "b"
+				(at 28.1837 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "c"
+				(at 27.6689 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "d"
+				(at 23.4101 -20.1042 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "e"
+				(at 19.7012 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "f"
+				(at 20.216 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+			(text "g"
+				(at 23.96 -12.6162 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "DS_KINGBRIGHT_KCDC03-105_a"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "DS"
+			(at 7.62 1.27 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 7.62 -21.59 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Dual Digit, SMD 7-Segment Common Cathode Hyper Red Display"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_KCDC03-105_a_1_0"
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -13829,25 +17458,7 @@
 				)
 			)
 			(pin passive line
-				(at -5.08 -20.32 0)
-				(length 5.08)
-				(name "DP1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -22.86 0)
+				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "C"
 					(effects
@@ -13865,7 +17476,7 @@
 				)
 			)
 			(pin passive line
-				(at -5.08 -25.4 0)
+				(at 20.32 -5.08 180)
 				(length 5.08)
 				(name "C"
 					(effects
@@ -13883,178 +17494,16 @@
 				)
 			)
 			(pin passive line
-				(at 40.64 -2.54 180)
+				(at 20.32 -17.78 180)
 				(length 5.08)
-				(name "a"
+				(name "DP"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -5.08 180)
-				(length 5.08)
-				(name "b"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -7.62 180)
-				(length 5.08)
-				(name "c"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -10.16 180)
-				(length 5.08)
-				(name "d"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -12.7 180)
-				(length 5.08)
-				(name "e"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -15.24 180)
-				(length 5.08)
-				(name "f"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -17.78 180)
-				(length 5.08)
-				(name "g"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -20.32 180)
-				(length 5.08)
-				(name "DP2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -22.86 180)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 40.64 -25.4 180)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "13"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14063,59 +17512,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "DS_KINGBRIGHT_KCDC03-105_a"
-		(pin_names
-			(offset 1.27)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "DS"
-			(at 7.62 1.27 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 7.62 -21.59 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Dual Digit, SMD 7-Segment Common Cathode Hyper Red Display"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "DS_KINGBRIGHT_KCDC03-105_a_1_0"
+		(symbol "DS_KINGBRIGHT_KCDC03-105_a_1_1"
 			(polyline
 				(pts
 					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
@@ -14254,326 +17651,268 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "a"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "17"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "b"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "c"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(name "d"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "e"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "f"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "19"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "g"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "20"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 20.32 -2.54 180)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 20.32 -5.08 180)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "18"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 20.32 -17.78 180)
-				(length 5.08)
-				(name "DP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 		)
-		(symbol "DS_KINGBRIGHT_KCDC03-105_a_2_0"
-			(polyline
-				(pts
-					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
-					(xy 4.826 -15.24) (xy 4.826 -15.24)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 255 0 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -10.16) (xy 5.842 -9.906) (xy 9.652 -9.906) (xy 10.16 -10.16) (xy 9.652 -10.414) (xy 5.842 -10.414)
-					(xy 5.334 -10.16) (xy 5.334 -10.16)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 255 0 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.334 -10.414) (xy 5.08 -10.668) (xy 4.572 -14.732) (xy 4.826 -14.986) (xy 5.08 -14.732) (xy 5.588 -10.668)
-					(xy 5.334 -10.414) (xy 5.334 -10.414)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 255 0 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -5.08) (xy 6.35 -4.826) (xy 10.16 -4.826) (xy 10.668 -5.08) (xy 10.16 -5.334) (xy 6.35 -5.334)
-					(xy 5.842 -5.08) (xy 5.842 -5.08)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 255 0 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -5.334) (xy 5.588 -5.588) (xy 5.08 -9.652) (xy 5.334 -9.906) (xy 5.588 -9.652) (xy 6.096 -5.588)
-					(xy 5.842 -5.334) (xy 5.842 -5.334)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 255 0 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.414 -10.414) (xy 10.16 -10.668) (xy 9.652 -14.732) (xy 9.906 -14.986) (xy 10.16 -14.732)
-					(xy 10.668 -10.668) (xy 10.414 -10.414) (xy 10.414 -10.414)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 255 0 0 1)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.922 -5.334) (xy 10.668 -5.588) (xy 10.16 -9.652) (xy 10.414 -9.906) (xy 10.668 -9.652) (xy 11.176 -5.588)
-					(xy 10.922 -5.334) (xy 10.922 -5.334)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 255 0 0 1)
-				)
-			)
-			(circle
-				(center 12.446 -15.24)
-				(radius 0.508)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 0 0 0 1)
-				)
-				(fill
-					(type color)
-					(color 255 0 0 1)
-				)
-			)
+		(symbol "DS_KINGBRIGHT_KCDC03-105_a_1_2"
 			(rectangle
-				(start 15.24 0)
-				(end 0 -20.32)
+				(start 0 0)
+				(end 15.24 -20.32)
 				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
+					(width 0)
+					(type default)
 				)
 				(fill
 					(type background)
 				)
 			)
-			(text "DIG.2"
-				(at 7.62 -2.54 0)
+			(text "DPY"
+				(at 6.4 -1.7 0)
 				(effects
 					(font
-						(size 1.524 1.524)
+						(size 1.14 1.14)
 					)
 				)
 			)
+			(text "D1"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 10.36 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -5.46)
+					(xy 16.6 -4.7)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -4.7)
+					(xy 16.6 -5.46)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_KCDC03-105_a_2_0"
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -14751,6 +18090,406 @@
 						(font
 							(size 1.27 1.27)
 						)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_KCDC03-105_a_2_1"
+			(polyline
+				(pts
+					(xy 4.826 -15.24) (xy 5.334 -14.986) (xy 9.144 -14.986) (xy 9.652 -15.24) (xy 9.144 -15.494) (xy 5.334 -15.494)
+					(xy 4.826 -15.24) (xy 4.826 -15.24)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 255 0 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 -10.16) (xy 5.842 -9.906) (xy 9.652 -9.906) (xy 10.16 -10.16) (xy 9.652 -10.414) (xy 5.842 -10.414)
+					(xy 5.334 -10.16) (xy 5.334 -10.16)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 255 0 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.334 -10.414) (xy 5.08 -10.668) (xy 4.572 -14.732) (xy 4.826 -14.986) (xy 5.08 -14.732) (xy 5.588 -10.668)
+					(xy 5.334 -10.414) (xy 5.334 -10.414)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 255 0 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.08) (xy 6.35 -4.826) (xy 10.16 -4.826) (xy 10.668 -5.08) (xy 10.16 -5.334) (xy 6.35 -5.334)
+					(xy 5.842 -5.08) (xy 5.842 -5.08)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 255 0 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.842 -5.334) (xy 5.588 -5.588) (xy 5.08 -9.652) (xy 5.334 -9.906) (xy 5.588 -9.652) (xy 6.096 -5.588)
+					(xy 5.842 -5.334) (xy 5.842 -5.334)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 255 0 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.414 -10.414) (xy 10.16 -10.668) (xy 9.652 -14.732) (xy 9.906 -14.986) (xy 10.16 -14.732)
+					(xy 10.668 -10.668) (xy 10.414 -10.414) (xy 10.414 -10.414)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 255 0 0 1)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.922 -5.334) (xy 10.668 -5.588) (xy 10.16 -9.652) (xy 10.414 -9.906) (xy 10.668 -9.652) (xy 11.176 -5.588)
+					(xy 10.922 -5.334) (xy 10.922 -5.334)
+				)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 255 0 0 1)
+				)
+			)
+			(circle
+				(center 12.446 -15.24)
+				(radius 0.508)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 0 0 0 1)
+				)
+				(fill
+					(type color)
+					(color 255 0 0 1)
+				)
+			)
+			(rectangle
+				(start 15.24 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DIG.2"
+				(at 7.62 -2.54 0)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+		)
+		(symbol "DS_KINGBRIGHT_KCDC03-105_a_2_2"
+			(rectangle
+				(start 0 0)
+				(end 15.24 -20.32)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 6.4 -1.7 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "D2"
+				(at 6.4 -3.96 0)
+				(effects
+					(font
+						(size 0.97 0.97)
+					)
+				)
+			)
+			(text "U−"
+				(at 10.36 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.92)
+					(xy 16.6 -2.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -2.16)
+					(xy 16.6 -2.92)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 10.36 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -5.46)
+					(xy 16.6 -4.7)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.84 -4.7)
+					(xy 16.6 -5.46)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.05 -7.65)
+					(xy 9.93 -7.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.61 -11.65)
+					(xy 9.49 -11.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.17 -15.65)
+					(xy 9.05 -15.65)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.6615 -8)
+					(xy 5.2985 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.2215 -12)
+					(xy 4.8585 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.2415 -8)
+					(xy 9.8785 -11.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.8015 -12)
+					(xy 9.4385 -15.3)
+				)
+				(stroke
+					(width 0.37)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.64 -15.99)
+					(xy 11.32 -15.99)
+					(xy 11.32 -15.31)
+					(xy 10.64 -15.31)
+					(xy 10.64 -15.99)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 8.02 -6.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "b"
+				(at 11.16 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "c"
+				(at 10.72 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "d"
+				(at 7.08 -16.91 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "e"
+				(at 3.91 -13.7 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "f"
+				(at 4.35 -9.6 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "g"
+				(at 7.55 -10.51 0)
+				(effects
+					(font
+						(size 0.84 0.84)
 					)
 				)
 			)
@@ -19238,6 +22977,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "DS_LUMEX_LDD-C812RI"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -19278,7 +23018,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Digit, SMD 7-Segment Common Cathode Green Display"
+		(property "Description" "Dual Digit, Through-Hole 7-Segment Common Cathode Green Display"
 			(at 0 0 0)
 			(effects
 				(font
@@ -19288,6 +23028,332 @@
 			)
 		)
 		(symbol "DS_LUMEX_LDD-C812RI_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DP1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -2.54 180)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -5.08 180)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -7.62 180)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -10.16 180)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -12.7 180)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -15.24 180)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -17.78 180)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -20.32 180)
+				(length 5.08)
+				(name "DP2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 40.64 -25.4 180)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS_LUMEX_LDD-C812RI_1_1"
 			(polyline
 				(pts
 					(xy 9.906 -19.05) (xy 10.414 -18.796) (xy 14.224 -18.796) (xy 14.732 -19.05) (xy 14.224 -19.304)
@@ -19692,327 +23758,434 @@
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "a"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "DS_LUMEX_LDD-C812RI_1_2"
+			(rectangle
+				(start 0 0)
+				(end 35.56 -27.94)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 17.78 -2.54 0)
+				(effects
+					(font
+						(size 1.35 1.35)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "b"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U−"
+				(at 4.91 -25.4 0)
+				(effects
+					(font
+						(size 1 1)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "c"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.36 -25.78)
+					(xy -0.6 -25.02)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.36 -25.02)
+					(xy -0.6 -25.78)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "U−"
+				(at 30.65 -25.4 0)
+				(effects
+					(font
+						(size 1 1)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(name "d"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 36.16 -25.78)
+					(xy 36.92 -25.02)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 36.16 -25.02)
+					(xy 36.92 -25.78)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "D1"
+				(at 11.6 -5.56 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "e"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.845 -9.27)
+					(xy 14.3846 -9.27)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.3302 -13.95)
+					(xy 13.8698 -13.95)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8154 -18.63)
+					(xy 13.355 -18.63)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.3905 -9.6795)
+					(xy 8.9657 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.8757 -14.3595)
+					(xy 8.4509 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.7491 -9.6795)
+					(xy 14.3243 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 14.2343 -14.3595)
+					(xy 13.8095 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.2153 -19.0278)
+					(xy 16.0109 -19.0278)
+					(xy 16.0109 -18.2322)
+					(xy 15.2153 -18.2322)
+					(xy 15.2153 -19.0278)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 12.1499 -7.8309 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "f"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "18"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "b"
+				(at 15.8237 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "g"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "17"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "c"
+				(at 15.3089 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -20.32 0)
-				(length 5.08)
-				(name "DP1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "d"
+				(at 11.0501 -20.1042 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at -5.08 -25.4 0)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "e"
+				(at 7.3412 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -2.54 180)
-				(length 5.08)
-				(name "a"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "f"
+				(at 7.856 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -5.08 180)
-				(length 5.08)
-				(name "b"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "g"
+				(at 11.6 -12.6162 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -7.62 180)
-				(length 5.08)
-				(name "c"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "D2"
+				(at 23.96 -5.56 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -10.16 180)
-				(length 5.08)
-				(name "d"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 22.205 -9.27)
+					(xy 26.7446 -9.27)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.6902 -13.95)
+					(xy 26.2298 -13.95)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.1754 -18.63)
+					(xy 25.715 -18.63)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.7505 -9.6795)
+					(xy 21.3257 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 21.2357 -14.3595)
+					(xy 20.8109 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 27.1091 -9.6795)
+					(xy 26.6843 -13.5405)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 26.5943 -14.3595)
+					(xy 26.1695 -18.2205)
+				)
+				(stroke
+					(width 0.4329)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 27.5753 -19.0278)
+					(xy 28.3709 -19.0278)
+					(xy 28.3709 -18.2322)
+					(xy 27.5753 -18.2322)
+					(xy 27.5753 -19.0278)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "a"
+				(at 24.5099 -7.8309 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -12.7 180)
-				(length 5.08)
-				(name "e"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "b"
+				(at 28.1837 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -15.24 180)
-				(length 5.08)
-				(name "f"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "c"
+				(at 27.6689 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -17.78 180)
-				(length 5.08)
-				(name "g"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "d"
+				(at 23.4101 -20.1042 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -20.32 180)
-				(length 5.08)
-				(name "DP2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "e"
+				(at 19.7012 -16.3485 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
-			(pin passive line
-				(at 40.64 -25.4 180)
-				(length 5.08)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "f"
+				(at 20.216 -11.5515 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "g"
+				(at 23.96 -12.6162 0)
+				(effects
+					(font
+						(size 0.9828 0.9828)
 					)
 				)
 			)
@@ -28945,6 +33118,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "DS_SIEMENS_DL-330M"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.27)
 		)
@@ -28995,6 +33169,206 @@
 			)
 		)
 		(symbol "DS_SIEMENS_DL-330M_1_0"
+			(pin passive line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "DP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "C-D1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "C-D2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -20.32 180)
+				(length 5.08)
+				(name "C-D3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS_SIEMENS_DL-330M_1_1"
 			(polyline
 				(pts
 					(xy 5.969 -6.604) (xy 6.223 -6.604) (xy 5.969 -8.636) (xy 5.715 -8.636) (xy 5.969 -6.604)
@@ -29373,202 +33747,472 @@
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "a"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "DS_SIEMENS_DL-330M_1_2"
+			(rectangle
+				(start 0 0)
+				(end 20.32 -22.86)
+				(stroke
+					(width 0)
+					(type default)
 				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(text "DPY"
+				(at 10.16 -2.14 0)
+				(effects
+					(font
+						(size 1.24 1.24)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "b"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 4.58 -7.12)
+					(xy 6.9856 -7.12)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.3072 -9.6)
+					(xy 6.7128 -9.6)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.0344 -12.08)
+					(xy 6.44 -12.08)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.3391 -7.337)
+					(xy 4.1141 -9.383)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.0663 -9.817)
+					(xy 3.8413 -11.863)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.1787 -7.337)
+					(xy 6.9537 -9.383)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.9059 -9.817)
+					(xy 6.6809 -11.863)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.4258 -12.2908)
+					(xy 7.8474 -12.2908)
+					(xy 7.8474 -11.8692)
+					(xy 7.4258 -11.8692)
+					(xy 7.4258 -12.2908)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D1"
+				(at 5.51 -5.26 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "c"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U−"
+				(at 12.12 -15.24 0)
+				(effects
+					(font
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(name "d"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 20.92 -15.62)
+					(xy 21.68 -14.86)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.92 -14.86)
+					(xy 21.68 -15.62)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.23 -7.12)
+					(xy 11.6356 -7.12)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.9572 -9.6)
+					(xy 11.3628 -9.6)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.6844 -12.08)
+					(xy 11.09 -12.08)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.9891 -7.337)
+					(xy 8.7641 -9.383)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.7163 -9.817)
+					(xy 8.4913 -11.863)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.8287 -7.337)
+					(xy 11.6037 -9.383)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 11.5559 -9.817)
+					(xy 11.3309 -11.863)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.0758 -12.2908)
+					(xy 12.4974 -12.2908)
+					(xy 12.4974 -11.8692)
+					(xy 12.0758 -11.8692)
+					(xy 12.0758 -12.2908)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D2"
+				(at 10.16 -5.26 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "e"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U−"
+				(at 12.12 -17.78 0)
+				(effects
+					(font
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "f"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 20.92 -18.16)
+					(xy 21.68 -17.4)
 				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.92 -17.4)
+					(xy 21.68 -18.16)
+				)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.88 -7.12)
+					(xy 16.2856 -7.12)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.6072 -9.6)
+					(xy 16.0128 -9.6)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.3344 -12.08)
+					(xy 15.74 -12.08)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.6391 -7.337)
+					(xy 13.4141 -9.383)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.3663 -9.817)
+					(xy 13.1413 -11.863)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 16.4787 -7.337)
+					(xy 16.2537 -9.383)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 16.2059 -9.817)
+					(xy 15.9809 -11.863)
+				)
+				(stroke
+					(width 0.2294)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 16.7258 -12.2908)
+					(xy 17.1474 -12.2908)
+					(xy 17.1474 -11.8692)
+					(xy 16.7258 -11.8692)
+					(xy 16.7258 -12.2908)
+				)
+				(stroke
+					(width 0.05)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(text "D3"
+				(at 14.81 -5.26 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "g"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "U−"
+				(at 12.12 -20.32 0)
+				(effects
+					(font
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(pin bidirectional line
-				(at -5.08 -20.32 0)
-				(length 5.08)
-				(name "DP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 20.92 -20.7)
+					(xy 21.68 -19.94)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.15)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin bidirectional line
-				(at 25.4 -15.24 180)
-				(length 5.08)
-				(name "C-D1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 20.92 -19.94)
+					(xy 21.68 -20.7)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0.15)
+					(type default)
 				)
-			)
-			(pin bidirectional line
-				(at 25.4 -17.78 180)
-				(length 5.08)
-				(name "C-D2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 25.4 -20.32 180)
-				(length 5.08)
-				(name "C-D3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)

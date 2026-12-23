@@ -3,6 +3,7 @@ import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { pinStacks, schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
 import type { Detail, Page } from "./types";
+import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
 import "./parts.css";
 
@@ -60,6 +61,7 @@ function Inspector({ detail, unit, setUnit, style, setStyle, open, load, assign,
       {styles.map((name,i) => <option key={i} value={i+1}>{name}</option>)}
     </select></label>}
     {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : <Layout detail={detail} />}
+    {symbol && <PowerPins pins={implicitPins(symbol,unit,style)} />}
     {symbol && <PinFunctions focus={focus} onFocusPin={setFocus} pins={schematicPins(symbol,unit,style)}
       onSelect={(pin,choice) => select(pin.number,choice)} />}
     {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}
@@ -174,8 +176,11 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
   const symbol = selected?.detail.asset.kind === "symbol" ? selected.detail.asset.data : undefined;
   const pins = symbol ? schematicPins(symbol,unit,style) : [];
   const stacks = pinStacks(pins);
-  const supported = stacks !== null && pins.length > 0 && pins.length <= 512 && pins.every(p => p.number.trim()) &&
-    new Set(pins.map(p => p.number)).size === pins.length;
+  const supplies = symbol ? implicitPins(symbol,unit,style) : [];
+  const pads = [...pins,...supplies];
+  const validPower = !symbol?.power || (pins.length === 1 && !pins[0].functions?.length && ["power_in","power_out"].includes(pins[0].electrical));
+  const supported = validPower && supplies.every(validSupply) && stacks !== null && pins.length > 0 && pads.length <= 512 &&
+    pads.every(p => p.number.trim()) && new Set(pads.map(p => p.number)).size === pads.length;
   return <Dialog title="Parts library" className="parts-library" busy={busy} error={error} helpAvailable={false} showHelp={false}
     onCancel={onClose} onSubmit={() => { if (selected && symbol && draft && supported) { onPlace(selected.id, unit, style, symbol.name, [...choices]); } }}
     cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
@@ -185,6 +190,10 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
       <button type="button" onClick={() => void add(true)}>Open library folder…</button>
     </div>
     {symbol && <p className="parts-hint">{!draft ? "Open a TIARA draft to place parts."
+      : !validPower || !supplies.every(validSupply) ? "Cannot safely identify the hidden supply or power symbol."
+      : supported && symbol.power && pins[0].electrical === "power_out" ? "This power flag marks a driver. It does not join separate wires."
+      : supported && symbol.power ? "This power symbol joins scalar wires by its editable value."
+      : supported && supplies.length ? "Hidden power inputs connect by name. Check their pad numbers and supply names below."
       : !stacks && pins.some(p => p.hidden) ? "Hidden electrical pins need a connection mapping before placement."
       : supported && stacks && stacks.size < pins.length ? `${pins.length} physical pins share ${stacks.size} connection ${stacks.size === 1 ? "point" : "points"}. A wire connects every pad in its stack.`
       : supported ? "Placement keeps this body and its pin positions. SPICE assignments are saved for inspection."

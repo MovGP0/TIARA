@@ -39,3 +39,9 @@
 .parts-library .dialog-fields .pin-choice button { padding: 5px 6px; color: var(--accent-bright); font-size: 12px; }
 .parts-library .dialog-fields .pin-choice button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); }
 .parts-library .dialog-fields figcaption button { margin-left: 8px; padding: 3px 6px; }
+
+.power-pins { margin: 10px 0; border-left: 3px solid var(--accent); padding: 8px 10px; background: var(--raised); font-size: 12px; }
+.power-pins ul { margin: 6px 0; padding: 0; list-style: none; }
+.power-pins li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; overflow-wrap: anywhere; }
+.power-pins b { color: var(--accent-bright); }
+.power-pins small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }

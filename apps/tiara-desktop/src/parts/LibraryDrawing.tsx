@@ -160,7 +160,9 @@ export function visible(item: { unit: number; style: number }, unit: number, sty
 
 export function schematicPins(symbol: SymbolPart, unit: number, style: number)
 {
-  return symbol.pins.filter(p => visible(p,unit,style) && !(p.hidden && p.electrical === "no_connect"));
+  const pads = symbol.pins.filter(p => visible(p,unit,style) && !(p.hidden && p.electrical === "no_connect"));
+  if (symbol.power && pads.length === 1) { return [{ ...pads[0], hidden:false }]; }
+  return pads.filter(p => !p.hidden || p.electrical !== "power_in");
 }
 
 // Mirror the grid rules in tiara-parts. The backend rechecks every pin on placement and load.

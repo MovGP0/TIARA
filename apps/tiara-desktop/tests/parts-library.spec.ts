@@ -39,7 +39,7 @@ test("search, inspect model references and place one symbol unit from the librar
         return { asset: { kind: "symbol", data: { name: "Gate", artwork, body_styles:["Original","Inverted","IEC 60617"], fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [
           ...stack,{...pin,unit:1,number:"1"},
           {...pin,unit:0,number:"3",name:"NC",hidden:true,electrical:"no_connect"},
-          {...pin,unit:1,style:2,position_nm:[12000000,-40000000],number:"4",name:"V~{BAD",hidden:true,electrical:"power_in"},
+          {...pin,unit:1,style:2,position_nm:[12000000,-40000000],number:"4",name:"V~{BAD",hidden:true,electrical:"input"},
         ] } },
           footprint_id: count === 2 ? 1 : null, links: [] };
       }
@@ -252,4 +252,55 @@ test("preview, place and reassign an alternate pin without changing the physical
   });
   await expect(panel.getByLabel("Pin 4 function")).toHaveValue("0");
   await expect(page.locator(".schematic [data-library-unit] title").filter({hasText:"4 D3"})).toHaveCount(1);
+});
+
+test("hidden power uses a named pad outside the physical terminal list", async ({page}) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const artwork={ show_names:true,show_numbers:true,name_offset_nm:200000,graphics:[] };
+    const input={number:"5",name:"1D",electrical:"input",shape:"line",hidden:false,position_nm:[-5080000,-10160000],
+      angle:0,length_nm:2540000,number_size_nm:900000,name_size_nm:900000,unit:1,style:1};
+    const supply={...input, unit:0, number:"14", name:"VCC", electrical:"power_in", hidden:true};
+    const rows=["Gate","Ambiguous"].map((name,id)=>({id,name,library:"Logic",kind:"symbol"}));
+    Object.assign(window,{isTauri:true,__TAURI_INTERNALS__:{ invoke:async(command:string,args:Record<string,unknown>={}) =>
+    {
+      if (command==="analysis_status") { return analysis; }
+      if (command==="library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command==="add_part_library") { return 0; }
+      if (command==="find_library_parts") { return {rows,total:2}; }
+      if (command==="library_part")
+      {
+        const name=rows[Number(args.id)].name;
+        const pins=[{...supply,name:args.id===0?"VCC":"Mech"},input];
+        return {asset:{kind:"symbol",data:{name,pins,artwork,fields:[],body_styles:["A"]}},links:[],footprint_id:null};
+      }
+      if (command==="place_library_part")
+      {
+        const drawing={style:1,style_name:"A",grid_nm:1270000,artwork,pins:[input],supplies:[supply]};
+        const catalogue={name:"Gate",category:"Logic",symbol:{Library:{unit:1,drawing,fields:[],numbers:["5","14"],pin_names:["1D","VCC"]}}};
+        return {...empty,interactiveOwner:"test:sheet", selected:[1], parts:[{id:1,catalogue,kind:"Gate",at:args.at,
+          label:"U1",value:"Gate",hidden:false,locked:false,rotation:"None",mirrored:false,pins:[{name:"5",offset:{x:-4,y:8}}]}],
+          symbols:[{id:1,class:null,name:"Gate",available:true,notices:[],
+            bounds:{left:-4,top:0,right:0,bottom:9},primitives:[{type:"library",drawing}]}]};
+      }
+      return structuredClone(empty);
+    }}});
+  },{empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog=page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByText("Open KiCad file…").click();
+  const place=dialog.getByText("Place on draft");
+  await dialog.getByRole("button",{name:/Ambiguous.*Logic/}).click();
+  await expect(place).toBeDisabled();
+  await expect(dialog.getByText(/Cannot safely identify/)).toBeVisible();
+  await dialog.getByRole("button",{name:/Gate.*Logic/}).click();
+  await expect(place).toBeEnabled();
+  await expect(dialog.locator(".power-pins li")).toHaveText("Pad 14VCC");
+  await expect(dialog.getByRole("img",{name:"Symbol preview"}).locator("title")).toHaveText("5 1D");
+  await place.click();
+  await page.locator(".schematic").click({position:{x:140,y:150}});
+  await expect(page.getByLabel("Properties panel").locator(".power-pins li")).toHaveText("Pad 14VCC");
+  await expect(page.locator(".schematic [data-part-geometry] .pin")).toHaveCount(1);
 });

@@ -89,6 +89,7 @@ import { PageSetupDialog } from "./page-setup/PageSetupDialog";
 import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
 import { PartsLibrary } from "./parts/PartsLibrary";
+import { PowerPins } from "./parts/PowerPins";
 import { PinFunctions, type Assignments } from "./parts/PinFunctions";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
 import type { GerberPreview } from "./gerber/types";
@@ -1386,6 +1387,9 @@ export function Workbench()
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden
     ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
+  const catalogueSymbol = selected?.catalogue?.symbol;
+  const libraryDrawing = catalogueSymbol && typeof catalogueSymbol === "object" && "Library" in catalogueSymbol
+    ? catalogueSymbol.Library.drawing : undefined;
   const picturePropertiesEditable = editable && document.selected.length === 1 && !!selectedPicture;
   const selectedMarker = selectedAnnotation && "text" in selectedAnnotation && selectedAnnotation.kind !== "Text"
     ? selectedAnnotation : undefined;
@@ -2203,10 +2207,12 @@ export function Workbench()
                 if (componentOwner) { void edit({ type: "componentReference", owner: componentOwner, id: selected.id,
                   previous: selected.label, label }); }
               }} />
-            <dl><dt>Pins</dt><dd>{selected.pins.length}</dd></dl>
-            {selected.catalogue && typeof selected.catalogue.symbol === "object" && "Library" in selected.catalogue.symbol &&
-              selected.catalogue.symbol.Library.drawing && <PinFunctions key={JSON.stringify([componentOwner,selected.id])}
-                pins={selected.catalogue.symbol.Library.drawing.pins} disabled={!tsmEditable || !propertiesEditable || !componentOwner}
+            <dl><dt>Pins</dt><dd>{selected.pins.length + (libraryDrawing?.supplies?.length ?? 0)}</dd></dl>
+            <PowerPins pins={libraryDrawing?.supplies} />
+            {libraryDrawing?.power && libraryDrawing.pins[0]?.electrical === "power_in" &&
+              <p className="property-help">Value names the {libraryDrawing.power} power net.</p>}
+            {libraryDrawing && <PinFunctions key={JSON.stringify([componentOwner,selected.id])}
+                pins={libraryDrawing.pins} disabled={!tsmEditable || !propertiesEditable || !componentOwner}
                 onSelect={(pin,choice) =>
                 {
                   if (componentOwner) { void edit({ type:"pinFunction", owner:componentOwner, id:selected.id,
@@ -2219,7 +2225,7 @@ export function Workbench()
                 if (componentOwner) { void edit({ type: "componentPlacement", owner: componentOwner, id: selected.id,
                   from: selected.at, fromRotation: selected.rotation, at, rotation }); }
               }} />
-            {selected.kind !== "GND" && <label className="value-field">Value<input key={`${selected.id}-${selected.value}`} aria-label="Component value" defaultValue={selected.value} disabled={!editable || selected.locked} maxLength={256} onKeyDown={(event) => { if (event.key === "Enter") { event.currentTarget.blur(); } }} onBlur={(event) => { if (event.currentTarget.value !== selected.value) { edit({ type: "value", id: selected.id, value: event.currentTarget.value }); } }} /></label>}
+            {(selected.kind !== "GND" || libraryDrawing?.power) && <label className="value-field">Value<input key={`${selected.id}-${selected.value}`} aria-label="Component value" defaultValue={selected.value} disabled={!editable || selected.locked} maxLength={256} onKeyDown={(event) => { if (event.key === "Enter") { event.currentTarget.blur(); } }} onBlur={(event) => { if (event.currentTarget.value !== selected.value) { edit({ type: "value", id: selected.id, value: event.currentTarget.value }); } }} /></label>}
             <button disabled={!propertiesEditable} onClick={() => { void openProperties(selected.id); }}>Edit component properties</button>
             {document.access === "inspect" && <p className="property-help">Read-only native inspection.</p>}
             {nativeGround && <p className="property-help">Native Ground supports position edits only.</p>}

@@ -184,4 +184,17 @@ The nine display corrections keep the original graphics and all 131 terminal pos
 | [EA DOGXL160-7](https://www.displayvisions.us/fileadmin/eng/pdf/grafik/dogxl160-7e.pdf#page=5) | For SPI keep CS0 on 28 and select SI on 31. For I²C select A2 on 28 and keep bidirectional SDA on 31. |
 | [Midas MDOB128064V2V-WI](https://midasdisplays.com/wp-content/uploads/2024/12/MDOB128064V2V-WI.pdf#page=4) | The description now identifies the white OLED. The four leads remain VCC, GND, SCL and SDA. |
 
+### IEC 60617 display alternatives
+
+Ten symbols have a second drawing with the same 141 terminals. The references below use the numbering in DIN EN 60617 (1999). The drawings are TIARA adaptations to the existing package layouts.
+
+| Example | Application |
+| --- | --- |
+| 12-52-01, 12-53-02 and 12-53-03 | The three seven-segment displays label each segment and show the decimal point. U+ identifies both common anodes on the [Kingbright SA52-11SRWA](https://www.kingbrightusa.com/images/catalog/SPEC/SA52-11SRWA.pdf#page=1). U− identifies the common cathodes on both HDSP parts. A cross along a common lead indicates a supply connection. A cross at the outer endpoint means the pad must remain unconnected. |
+| 05-14-05 | The B-5440 and ZM1000 use a gas-filled envelope, ten numeral cathodes and a common anode. Only the ZM1000 also shows a decimal cathode and primer. |
+| 08-02-11 | The SP 200 shows the differential voltage measurement inside the module. Its two measurement leads, reference input and reference output remain separate. |
+| 12-52-01 | The four LCD and OLED modules show their technology and resolution. The 20 × 4 character LCD includes its 5 × 8 dot matrix size and LED backlight. |
+
+On the [DOGXL160](https://www.displayvisions.us/fileadmin/eng/pdf/grafik/dogxl160-7e.pdf#page=2), the default A1+ through A3+ and C1− through C3− leads are passive connections for an optional backlight. For the display alone select NC on pads 1–3 and 14–16. Each pad keeps its physical position in both drawings.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

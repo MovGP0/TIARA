@@ -75,7 +75,7 @@ fn cern_led_styles_preserve_wiring_and_optical_direction() -> Result<(), String>
         let Asset::Symbol(symbol) = &item.asset else {
             return Err(item.name);
         };
-        if symbol.body_styles.len() == 1 {
+        if symbol.body_styles.len() == 1 || super::displays::is_display(&item.name) {
             continue;
         }
         counts.0 += 1;

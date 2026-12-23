@@ -21,4 +21,6 @@ controllers. All 114 alternative symbols share the original terminals.
 On 2026-12-23 TIARA corrected descriptions and electrical roles on nine
 display symbols and added ten selectable pin functions. All pad numbers,
 locations and unit assignments are unchanged.
+On 2026-12-23 TIARA added IEC 60617 alternatives for ten display symbols
+and six optional backlight pin functions for the DOGXL160.
 See ../README.md for the source revision and attribution.

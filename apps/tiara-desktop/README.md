@@ -203,6 +203,15 @@ require the desktop bridge; the preview does not simulate successful operations.
    Cursor A and B read real samples. Arrow keys move A, Ctrl+arrows move B,
    and Shift+Left/Right scrolls the X range. Escape cancels tools and keeps
    this surface open. Close returns to the editor.
+
+   Use **File → Print…** or **Ctrl+P** in Analysis results. **Curves** prints
+   the current diagram, including its grouped rows, visible traces, axes and
+   annotations. **Table** prints the displayed range of up to 100 rows for
+   paginated data. Use **Previous** or **Next** to select another range.
+   For an archived table, choose the curve first. Cancelling the system
+   dialog leaves the result open. If a live sample changes during validation,
+   review the updated result before retrying.
+
    To edit an impedance meter, open `examples/IMPPLOT.TSC`, select ZM1
    and choose **Edit component properties**. Set **Test frequency (Hz)**
    to `50`, then save a copy and reopen it. Each meter keeps its own
@@ -458,7 +467,7 @@ icons.
 | Draft persistence | TIARA `.tsm` format. Basic macros retain version 1. DDB catalogue identities use version 2. Registry parts, automatic packages, native macro references and component-catalogue references use version 3, including nested bodies. Older readers cannot silently discard identity. Unsupported native export is refused. |
 | Drawing scope | One sheet per circuit tab. Copy and Cut capture components, wires, buses, shapes, notes, and pictures together. Paste previews the selection in the active circuit. Click to place it or press Esc to cancel. On Windows, Paste also accepts clipboard metafiles and bitmaps. Select and drag a placed picture or double-click it to edit its properties. |
 | Analysis | Draft circuits support DC operating point, DC Transfer Characteristic, Transient Analysis and AC Transfer Characteristic. Supported native circuits can run DC operating point, AC nodal and transfer analyses, phasor diagrams and transient analysis. The solver checks the circuit and requested options before publishing results. An installed external simulator can handle some circuits beyond the built-in solvers. |
-| Results surface | Full-size chart/table surface with all five reference menu roots and ten toolbar slots. Real curve selection, visibility, rectangle zoom, core-rule zoom out, automatic ranges, live axes/grid visibility and A/B sample cursors. All measured point columns are drawn in both views. Persistent future-curve/vector-label defaults and staged standard curve presentation are connected. Stable result identities retain presentation across status refresh and reopen. Phasor Diagram Copy publishes a bitmap and includes an enhanced metafile on Windows. The remaining file, clipboard, processing, annotation, axis, property and advanced cursor commands are tracked in Beads. |
+| Results surface | Full-size chart/table surface with all five reference menu roots and ten toolbar slots. Real curve selection, visibility, rectangle zoom, core-rule zoom out, automatic ranges, live axes/grid visibility and A/B sample cursors. All measured point columns are drawn in both views. Persistent future-curve/vector-label defaults and staged standard curve presentation are connected. Stable result identities retain presentation across status refresh and reopen. File → Print sends the current diagram or displayed table range to the system print dialog. Phasor Diagram Copy publishes a bitmap and includes an enhanced metafile on Windows. The remaining file, clipboard, processing, annotation, axis, property and advanced cursor commands are tracked in Beads. |
 | Layout | Side and bottom panel sizes, visibility and the toolbar preference persist in the workbench. Open circuits use document tabs. Drag docking and the full window catalogue remain open. |
 
 Unresolved model shapes, component parameter editors, complete native creation

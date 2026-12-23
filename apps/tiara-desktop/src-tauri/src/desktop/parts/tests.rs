@@ -222,6 +222,53 @@ fn imported_styles_use_actual_pin_coordinates_and_survive_reopen() -> Result<(),
 }
 
 #[test]
+fn cern_buffer_keeps_supplies_and_no_connect_distinct_in_both_styles() -> Result<(), String> {
+    use tiara_circuit::{library_symbol, schematic_document::Point};
+    let f = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Standard Logic.kicad_sym");
+    let items = files::load(&path, None)?;
+    let buffer = items
+        .iter()
+        .find(|p| p.name == "NL17SV16")
+        .ok_or("CERN buffer")?;
+    let mut original = None;
+    for style in [1, 2] {
+        let entry = placement(buffer, 1, style)?;
+        let mut editor = crate::Editor::default();
+        let state = editor.place_model(&entry, Point::new(20, 20))?;
+        let path = f.0.join("buffer.tsm");
+        editor.save(&path)?;
+        let reopened = crate::Editor::default().open(&path)?;
+        assert_eq!(state.parts, reopened.parts);
+        assert_eq!(state.symbols, reopened.symbols);
+        let part = &reopened.parts[0];
+        let body = library_symbol::embedded(part).ok_or("lost drawing")?;
+        assert_eq!(body.style, style);
+        assert_eq!(part.pins.len(), 2);
+        assert_eq!(body.supplies.len(), 2);
+        assert!(body.terminal("1").is_none());
+        for (number, name, hidden) in [
+            ("2", "IN", false),
+            ("3", "GND", true),
+            ("4", "OUT", false),
+            ("5", "VCC", true),
+        ] {
+            let pin = body
+                .terminal(number)
+                .ok_or("missing active buffer terminal")?;
+            assert_eq!(pin.name, name);
+            assert_eq!(pin.hidden, hidden);
+        }
+        assert_eq!(
+            &part.pins,
+            original.get_or_insert_with(|| part.pins.clone())
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn only_hidden_no_connect_pads_can_be_omitted() -> Result<(), String> {
     let f = Fixture::new()?;
     for (electrical, hidden) in [

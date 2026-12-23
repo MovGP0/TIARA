@@ -25,4 +25,10 @@ The next batch added alternatives for 12 CERN designs, 51 KiCad base designs and
 
 Two derivatives inherit an alternate drawing but still need electrical review. The [AD8655](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8655_8656.pdf#page=1) inherits LM741 trim pins 1 and 5, and the [OPA134](https://www.ti.com/lit/ds/symlink/opa134.pdf#page=3) inherits OP07 trim pins 1 and 8. The linked data sheets mark those pins as NC. Leave them unconnected. Both reviews remain open under `TIARA-thzb.20` and `TIARA-thzb.249`.
 
+### Non-inverting buffers
+
+On 2026-12-23 TIARA added a rectangular alternative to NL17SV16 in `cern/SchLib/Standard Logic.kicad_sym` based on [IEC 60617 S01575](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1271). Both styles share all five pads and retain the original signal endpoints. The triangle remains the default. The reference and value moved outside both outlines.
+
+[Onsemi’s NL17SV16 pin table](https://www.onsemi.com/pdf/datasheet/nl17sv16-d.pdf#page=2) identifies pad 1 as NC on the five-pin SOT-553 device. TIARA changed that hidden pad from passive to no-connect. Pads 2 and 4 carry the input and output. Pads 3 and 5 retain their hidden GND and VCC connections. The footprint field remains empty.
+
 These modifications retain the corresponding licences above. The original symbols can be compared at TIARA commit `3ea57e5173f87249eee65c663def814ccf38a99f`.

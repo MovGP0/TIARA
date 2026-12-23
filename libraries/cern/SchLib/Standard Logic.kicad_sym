@@ -169756,7 +169756,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 0 0.635 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -169765,7 +169765,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 0 -10.795 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -169839,7 +169839,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 18.288 -9.144 180)
 				(length 5.08)
 				(hide yes)
@@ -169860,6 +169860,44 @@
 			)
 		)
 		(symbol "NL17SV16_1_0"
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 -5.08 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "NL17SV16_1_1"
 			(polyline
 				(pts
 					(xy 0 -1.27) (xy 7.62 -5.08)
@@ -169896,39 +169934,24 @@
 					(type none)
 				)
 			)
-			(pin input line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "IN"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+		)
+		(symbol "NL17SV16_1_2"
+			(rectangle
+				(start 0 -1.27)
+				(end 7.62 -8.89)
+				(stroke
+					(width 0)
+					(type solid)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin output line
-				(at 12.7 -5.08 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "1"
+				(at 3.81 -3.48 0)
+				(effects
+					(font
+						(size 1.524 1.524)
 					)
 				)
 			)

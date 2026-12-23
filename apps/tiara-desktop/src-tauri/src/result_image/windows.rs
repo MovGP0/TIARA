@@ -361,6 +361,7 @@ pub enum SchematicClipboardContents {
 #[cfg(feature = "desktop")]
 pub fn read_schematic_clipboard(
     excluded: Option<u32>,
+    gif: bool,
 ) -> Result<Option<SchematicClipboardContents>, String> {
     if schematic_sequence().is_none_or(|sequence| Some(sequence) == excluded) {
         return Ok(None);
@@ -376,7 +377,7 @@ pub fn read_schematic_clipboard(
     match format {
         SchematicFormat::Selection(format) => read_selection(&clipboard, format)
             .map(|bytes| Some(SchematicClipboardContents::Selection(bytes))),
-        SchematicFormat::Picture(format) => read_picture(clipboard, format)
+        SchematicFormat::Picture(format) => read_picture(clipboard, format, gif)
             .map(|picture| Some(SchematicClipboardContents::Picture(picture))),
     }
 }
@@ -420,7 +421,7 @@ unsafe fn copy_global_bytes(handle: HGLOBAL) -> Result<Vec<u8>, String> {
 }
 
 #[cfg(feature = "desktop")]
-fn read_picture(clipboard: Clipboard, format: u32) -> Result<EmbeddedPicture, String> {
+fn read_picture(clipboard: Clipboard, format: u32, gif: bool) -> Result<EmbeddedPicture, String> {
     // SAFETY: The clipboard is open and owns the returned bitmap or metafile.
     let handle = unsafe { GetClipboardData(format) };
     if handle.is_null() {
@@ -431,7 +432,11 @@ fn read_picture(clipboard: Clipboard, format: u32) -> Result<EmbeddedPicture, St
         // copies the pixels before the lock is released.
         let bitmap = unsafe { emf::Bitmap::read(handle, GetClipboardData(u32::from(CF_PALETTE)))? };
         drop(clipboard);
-        bitmap.into_picture()
+        if gif {
+            bitmap.into_gif()
+        } else {
+            bitmap.into_picture()
+        }
     } else {
         // SAFETY: Windows keeps the borrowed metafile handle live under the clipboard guard.
         let bytes = unsafe { emf::bytes(handle)? };

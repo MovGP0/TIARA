@@ -167,6 +167,7 @@ export function Workbench()
   }, [scopeRequest, generatorRequest, multimeterRequest, supplyRequest, loadRequest, patternRequest, analyzerRequest, rfRequest, spectrumRequest, networkRequest, signalRequest, xyRequest, document.interactiveOwner]);
   useEffect(() => { if (meterRequest) { setMeterRequest(undefined); } }, [meterRequest]);
   const [tool, setTool] = useState<Tool>("select");
+  const placedPicture = useRef<ClipboardPlacement | null>(null);
   const [clipboardPlacement, setClipboardPlacement] = useState<ClipboardPlacement | null>(null);
   const [renameDuplicateWireIds, setRenameDuplicateWireIds] = useState<boolean | null>(null);
   const [autoRepeat, setAutoRepeat] = useState(true);
@@ -353,6 +354,32 @@ export function Workbench()
       const snapshot = await bridge.enterMacroScope();
       setDocument(snapshot); setRulesReveal([]); setTool("select"); setNetlist("");
       schematic.current?.focus(); await refreshAnalysis();
+    });
+  }
+  function previewPicture(owner: string, preview: SheetPicture)
+  {
+    setClipboardPlacement({ type: "pastePicture", owner, preview });
+    setTool("pastePicture");
+    schematic.current?.focus();
+  }
+  async function insertGraphics()
+  {
+    const owner = document.interactiveOwner;
+    if (!owner) { return; }
+    await rulesOperation(async () =>
+    {
+      setError("");
+      const staged = await bridge.insertGraphics(owner);
+      if (!staged) { return; }
+      if (!staged.pendingPicture || staged.interactiveOwner !== owner)
+      {
+        if (staged.pendingPicture && staged.interactiveOwner)
+        {
+          await bridge.discardSchematicPicture(staged.interactiveOwner, staged.pendingPicture.id);
+        }
+        throw new Error("The active schematic changed. Insert the picture again.");
+      }
+      previewPicture(owner, staged.pendingPicture);
     });
   }
   async function exportPicture()
@@ -1049,9 +1076,7 @@ export function Workbench()
       }
       else if (snapshot.pendingPicture)
       {
-        setClipboardPlacement({ type: "pastePicture", owner, preview: snapshot.pendingPicture });
-        setTool("pastePicture");
-        schematic.current?.focus();
+        previewPicture(owner, snapshot.pendingPicture);
       }
       else if (clipboardPlacement) { setTool("select"); }
     }
@@ -1069,6 +1094,12 @@ export function Workbench()
         changeLayout({ properties: true });
         setMeterRequest(meter);
       }
+    }
+    if (action.type === "placePicture" && clipboardPlacement?.type === "pastePicture" &&
+        clipboardPlacement.owner === action.owner && clipboardPlacement.preview.id === action.id)
+    {
+      // Successful placement consumes the native preview. Only abandoned previews need disposal.
+      placedPicture.current = clipboardPlacement;
     }
     if (action.type === "optimizationTarget" || action.type === "controlObject" || action.type === "placePicture" || action.type === "placeSelection" ||
         (clipboardPlacement && (action.type === "copy" || action.type === "cut"))) { setTool("select"); }
@@ -1096,6 +1127,7 @@ export function Workbench()
     if (!clipboardPlacement) { return; }
     return () =>
     {
+      if (placedPicture.current === clipboardPlacement) { placedPicture.current = null; return; }
       const discard = clipboardPlacement.type === "pastePicture" ? bridge.discardSchematicPicture : bridge.discardSchematicSelection;
       void discard(clipboardPlacement.owner, clipboardPlacement.preview.id).catch((reason) => setError(String(reason)));
     };
@@ -1656,6 +1688,8 @@ export function Workbench()
         reason: noOutputSlot ? "All 100 output marker slots are in use." : unsupported ? "Native annotation editing is not supported yet." : undefined,
         run: () => choose(item.tool) }];
     })),
+    mnGraphics: { disabled: !editable || !document.interactiveOwner,
+      run: () => { void insertGraphics().catch((reason) => setError(String(reason))); } },
     mnText: { disabled: !editable || textInsertion !== null,
       run: () => { void openText(cursor).catch((reason) => setError(String(reason))); } },
     mnComponentBar: { checked: library, run: () => changeLayout({ library: !library }) },

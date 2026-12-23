@@ -77,6 +77,22 @@ impl Bitmap {
         })
     }
 
+    #[cfg(feature = "desktop")]
+    pub(in super::super) fn into_gif(mut self) -> Result<EmbeddedPicture, String> {
+        // GetDIBits returns top-down BGRX. Its unused fourth byte is not alpha.
+        for pixel in self.pixels.as_chunks_mut::<4>().0 {
+            pixel.swap(0, 2);
+            pixel[3] = 255;
+        }
+        let raster = tiara_format_ports::Raster::new(
+            self.width.unsigned_abs(),
+            self.height.unsigned_abs(),
+            self.pixels,
+        )
+        .map_err(|why| why.to_string())?;
+        crate::result_image::embed_bitmap(&raster, true)
+    }
+
     pub(in super::super) fn into_picture(self) -> Result<EmbeddedPicture, String> {
         let reference = Reference::new(RECORD_ERROR)?;
         let frame_length = |length, pixels, millimetres| {
@@ -185,6 +201,20 @@ mod tests {
         // SAFETY: The validated source fills exactly the newly allocated DIB.
         unsafe { copy_nonoverlapping(source.as_ptr(), pixels.cast(), source.len()) };
         Ok(guard)
+    }
+
+    #[cfg(feature = "desktop")]
+    #[test]
+    fn clipboard_bitmap_gif_mode_reads_bgrx_and_forces_opaque_pixels() -> TestResult {
+        use tiara_format_ports::Import;
+        let handle = test_bitmap(2, 1, &[3, 2, 1, 0, 255, 0, 0, 0])?;
+        // SAFETY: The fixture owns the live unselected true-colour bitmap.
+        let bitmap = unsafe { Bitmap::read(handle.0, null_mut())? };
+        let image = bitmap.into_gif()?;
+        let gif = crate::editor::schematic_picture_preview(&image)?;
+        let decoded = tiara_format_gif::Gif.import(&gif)?;
+        assert_eq!(decoded.rgba(), [1, 2, 3, 255, 0, 0, 255, 255]);
+        Ok(())
     }
 
     #[test]

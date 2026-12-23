@@ -12,6 +12,7 @@ use tauri_plugin_clipboard_manager::ClipboardExt;
 use tiara_circuit::schematic_document::PasteLabels;
 mod analysis_mode;
 mod gerber;
+mod graphics;
 pub mod instruments;
 mod interactive;
 mod netlist_clipboard;
@@ -2486,7 +2487,11 @@ async fn edit(
 ) -> Result<Snapshot, String> {
     if matches!(&edit, Edit::Paste {}) {
         #[cfg(windows)]
-        return paste_schematic(&state).await;
+        return paste_schematic(
+            &state,
+            schematic_editor_options(preferences)?.save_picture_as_gif,
+        )
+        .await;
         #[cfg(not(windows))]
         return with_workspace(
             &state,
@@ -2577,14 +2582,15 @@ async fn copy_schematic(
 }
 
 #[cfg(windows)]
-async fn paste_schematic(state: &EditorState<'_>) -> Result<Snapshot, String> {
+async fn paste_schematic(state: &EditorState<'_>, gif: bool) -> Result<Snapshot, String> {
     use crate::result_image::{SchematicClipboardContents, read_schematic_clipboard};
 
     let (owner, revision, excluded) =
         with_workspace(state, |workspace| Ok(workspace.clipboard_context()))?;
-    let contents = tauri::async_runtime::spawn_blocking(move || read_schematic_clipboard(excluded))
-        .await
-        .map_err(|error| format!("The schematic clipboard task failed: {error}"))??;
+    let contents =
+        tauri::async_runtime::spawn_blocking(move || read_schematic_clipboard(excluded, gif))
+            .await
+            .map_err(|error| format!("The schematic clipboard task failed: {error}"))??;
     with_workspace(state, |workspace| {
         let (current_owner, current_revision, _) = workspace.clipboard_context();
         if current_owner != owner {
@@ -2598,7 +2604,7 @@ async fn paste_schematic(state: &EditorState<'_>) -> Result<Snapshot, String> {
                 workspace.stage_external_clipboard_selection(&bytes)
             }
             Some(SchematicClipboardContents::Picture(picture)) => {
-                let snapshot = workspace.active_mut().stage_clipboard_picture(picture);
+                let snapshot = workspace.active_mut().stage_picture(picture);
                 Ok(workspace.decorate(snapshot))
             }
             None => Ok(workspace.stage_clipboard_selection()),
@@ -2953,6 +2959,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     enter_macro_scope,
     leave_macro_scope,
     export_macro,
+    graphics::insert_graphics,
     picture_export::export_schematic_picture,
     set_optimization_target,
     set_control_object,

@@ -648,6 +648,10 @@ export async function copySchematicArtwork(cut: boolean, source: string, image: 
   frame.set(image, 4 + metadata.length);
   return requireNative("copy_schematic_artwork", frame);
 }
+export async function insertGraphics(owner: string): Promise<Snapshot | null>
+{
+  return requireNative("insert_graphics", { owner });
+}
 export async function readSchematicPicture(owner: string, id: number, pending = false, selection?: number): Promise<ArrayBuffer>
 {
   return requireNative("schematic_picture_preview", { owner, id, pending, selection });

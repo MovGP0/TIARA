@@ -89,7 +89,15 @@ pub(super) fn project_at(id: u32, image: &EmbeddedPicture, [x, y]: [f64; 2]) -> 
             .and_then(|style| style.background)
             .and_then(display_color),
         media: geometry.and_then(|(media, _)| match media {
-            Media::Metafile if !cfg!(windows) => None,
+            Media::Metafile if !cfg!(windows) => {
+                #[cfg(feature = "desktop")]
+                if let Some(PictureContent::EnhancedMetafile { bytes, .. }) = image.content()
+                    && tiara_format_emf::bitmap_size(bytes).is_some()
+                {
+                    return Some(media);
+                }
+                None
+            }
             _ => Some(media),
         }),
     }
@@ -240,7 +248,26 @@ pub fn preview(image: &EmbeddedPicture) -> Result<Vec<u8>, String> {
         windows::preview(content, size, background)
     }
     #[cfg(not(windows))]
-    Err("Windows metafile previews are unavailable on this platform.".into())
+    {
+        #[cfg(feature = "desktop")]
+        if let PictureContent::EnhancedMetafile { bytes, .. } = content {
+            return bitmap_preview(bytes);
+        }
+        Err("Windows metafile previews are unavailable on this platform.".into())
+    }
+}
+
+#[cfg(all(feature = "desktop", any(not(windows), test)))]
+pub fn bitmap_preview(bytes: &[u8]) -> Result<Vec<u8>, String> {
+    use tiara_format_ports::{Export, Import};
+    let raster = tiara_format_emf::Bitmap
+        .import(bytes)
+        .map_err(|why| why.to_string())?;
+    let mut png = Vec::new();
+    tiara_format_png::Png
+        .export(&raster, &mut png)
+        .map_err(|why| why.to_string())?;
+    Ok(png)
 }
 
 #[cfg(all(windows, any(feature = "desktop", test)))]

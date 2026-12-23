@@ -8,6 +8,28 @@ pub use windows::{
     schematic_sequence, vector_file, write_schematic_clipboard,
 };
 
+#[cfg(feature = "desktop")]
+pub fn embed_bitmap(
+    image: &tiara_format_ports::Raster,
+    gif: bool,
+) -> Result<tiara_circuit::schematic_file::EmbeddedPicture, String> {
+    use tiara_circuit::schematic_file::EmbeddedPicture;
+    use tiara_format_ports::Export;
+    let mut bytes = Vec::new();
+    if gif {
+        tiara_format_gif::Gif
+            .export(image, &mut bytes)
+            .map_err(|why| why.to_string())?;
+        EmbeddedPicture::from_gif(&bytes)
+    } else {
+        tiara_format_emf::Emf
+            .export(image, &mut bytes)
+            .map_err(|why| why.to_string())?;
+        EmbeddedPicture::from_bitmap_metafile(&bytes)
+    }
+    .map_err(|why| why.to_string())
+}
+
 pub struct ResultImage<'a> {
     pub width: u32,
     pub height: u32,

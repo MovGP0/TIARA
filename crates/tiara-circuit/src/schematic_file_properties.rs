@@ -35,30 +35,18 @@ pub(super) fn package(version: u16, body: &[u8]) -> Option<crate::package::Packa
         return None;
     }
     let layout = property_header(version, body)?;
-    if layout.unit == 0 || !layout.package.is_ascii() {
-        return None;
-    }
     let text = std::str::from_utf8(layout.package).ok()?;
     let (footprint, component) = text.strip_suffix(')')?.split_once(" (")?;
-    if footprint.eq_ignore_ascii_case("NOPCB")
-        || footprint.eq_ignore_ascii_case("TIARA")
-        || [component, footprint].iter().any(|name| {
-            name.is_empty()
-                || name.trim() != *name
-                || name.contains(['(', ')'])
-                || name.chars().any(char::is_control)
-        })
-    {
-        return None;
-    }
-    Some(crate::package::PackageSelection {
+    let selection = crate::package::PackageSelection {
         id: crate::package::PackageId {
             component: component.to_owned(),
             footprint: footprint.to_owned(),
             unit: layout.unit,
         },
         permutations: permutations(layout.swaps)?,
-    })
+    };
+    selection.validate().ok()?;
+    Some(selection)
 }
 
 // FUN_00eaa4b0 reads comma-terminated destination:source pairs. Each
@@ -74,11 +62,7 @@ fn permutations(mut data: &[u8]) -> Option<Vec<crate::package::PadPermutation>> 
         let mut sources = BTreeMap::new();
         for pair in text.split(',') {
             let (to, from) = pair.split_once(':')?;
-            if [to, from]
-                .iter()
-                .any(|pad| pad.is_empty() || !pad.bytes().all(|b| b.is_ascii_alphanumeric()))
-                || sources.insert(to.to_owned(), from.to_owned()).is_some()
-            {
+            if sources.insert(to.to_owned(), from.to_owned()).is_some() {
                 return None;
             }
         }

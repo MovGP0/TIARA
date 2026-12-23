@@ -960,6 +960,15 @@ fn component_label(version: u16, data: &[u8]) -> Option<(String, usize)> {
     }
 }
 
+/// Ground has no package header. For digital and other label-derived kinds
+/// the class itself is authoritative, even after a caption change.
+pub(crate) fn supports_package(tag: u16, kind: &str) -> bool {
+    (FIRST_COMPONENT_TAG..FIRST_ANALYSIS_TAG).contains(&tag)
+        && tag != GROUND_RECORD_TAG
+        && (tag == crate::stock_components::JUMPER_TAG
+            || crate::stock_components::kind_for_native_tag(tag).is_none_or(|name| name == kind))
+}
+
 fn component_kind(tag: u16, label: &str) -> String {
     if tag == digital::PULSE {
         return "PSG".into();

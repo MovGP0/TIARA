@@ -26,6 +26,9 @@ use serde::{Deserialize, Serialize};
 #[path = "schematic_catalogue_tests.rs"]
 mod catalogue_tests;
 
+#[path = "schematic_packages.rs"]
+mod packages;
+
 #[path = "schematic_block.rs"]
 pub mod block;
 #[path = "schematic_symbol_edit.rs"]
@@ -242,6 +245,7 @@ impl PartialEq for Part {
             && self.catalogue == other.catalogue
             && self.registry == other.registry
             && self.native_tolerance == other.native_tolerance
+            && self.native_package == other.native_package
             && self.native_generator_signal_bytes() == other.native_generator_signal_bytes()
             && self.native_storage_startup_bytes() == other.native_storage_startup_bytes()
             && self.native_digital == other.native_digital
@@ -910,7 +914,13 @@ fn serialize_macro_bodies<S: serde::Serializer>(
 fn deserialize_macro_bodies<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<BTreeMap<Id, Document>, D::Error> {
-    Vec::<(Id, Document)>::deserialize(deserializer).map(|bodies| bodies.into_iter().collect())
+    let entries = Vec::<(Id, Document)>::deserialize(deserializer)?;
+    let count = entries.len();
+    let bodies: BTreeMap<_, _> = entries.into_iter().collect();
+    if bodies.len() != count {
+        return Err(serde::de::Error::custom("Duplicate macro body identity"));
+    }
+    Ok(bodies)
 }
 
 fn serialize_native_classes<S: serde::Serializer>(

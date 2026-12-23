@@ -24,6 +24,43 @@ pub struct PackageSelection {
     pub permutations: Vec<PadPermutation>,
 }
 
+impl PackageSelection {
+    /// Check the native identity and each simultaneous destination-to-source
+    /// permutation. The selected catalogue must still verify the actual pad set.
+    ///
+    /// # Errors
+    /// Rejects schematic placeholders, invalid short strings and swaps that
+    /// omit, invent or repeat a pad relative to the other entries.
+    pub fn validate(&self) -> Result<(), &'static str> {
+        let id = &self.id;
+        // The native string is "footprint (component)" plus a NUL byte.
+        if id.unit == 0
+            || id.footprint.eq_ignore_ascii_case("NOPCB")
+            || id.footprint.eq_ignore_ascii_case("TIARA")
+            || id.footprint.len() + id.component.len() + 4 > usize::from(u8::MAX)
+            || [&id.component, &id.footprint]
+                .iter()
+                .any(|name| !valid(name) || !name.is_ascii() || name.contains(['(', ')']))
+        {
+            return Err("Invalid native package identity.");
+        }
+        for row in &self.permutations {
+            let pads = &row.sources;
+            let sources: BTreeSet<_> = pads.values().collect();
+            if pads.is_empty()
+                || !pads.keys().eq(sources)
+                || !pads.keys().eq(self.permutations[0].sources.keys())
+                || pads.keys().any(|pad| pad.is_empty() || !pad.bytes().all(|b| b.is_ascii_alphanumeric()))
+                // Each native pair ends in a comma, and the row ends in NUL.
+                || pads.keys().map(|pad| 2 * (pad.len() + 1)).sum::<usize>() >= usize::from(u8::MAX)
+            {
+                return Err("Each package swap must permute the same set of pads.");
+            }
+        }
+        Ok(())
+    }
+}
+
 /// A named terminal and a logical pin number belong to different namespaces.
 /// In particular, a terminal named "2" need not be the second logical pin.
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -99,7 +136,28 @@ impl Package {
 
 #[cfg(test)]
 mod tests {
-    use super::{Package, PackageId, Terminal};
+    use super::{Package, PackageId, PackageSelection, PadPermutation, Terminal};
+
+    #[test]
+    fn native_selections_require_complete_consistent_swap_rows() {
+        let swap = |a: &str, b: &str| PadPermutation {
+            sources: [(a.to_owned(), b.to_owned()), (b.to_owned(), a.to_owned())].into(),
+        };
+        let mut selection = PackageSelection {
+            id: identity(),
+            permutations: vec![swap("A1", "B2")],
+        };
+        assert!(selection.validate().is_ok());
+        selection.permutations.push(swap("B2", "C3"));
+        assert!(selection.validate().is_err());
+        selection.permutations = vec![swap("A1", "A_")];
+        assert!(selection.validate().is_err());
+        selection.permutations.clear();
+        for bad in ["", " no", "TIARA", "NoPCB", "bad(", &"x".repeat(252)] {
+            selection.id.footprint = bad.to_owned();
+            assert!(selection.validate().is_err());
+        }
+    }
 
     fn identity() -> PackageId {
         PackageId {

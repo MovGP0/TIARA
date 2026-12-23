@@ -1,0 +1,11 @@
+.title-block-dialog { width: min(640px, calc(100vw - 48px)); }
+.title-block-fields .dialog-field input { width: 50%; }
+.title-block-count { width: 4.5em; flex-shrink: 0; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.title-block-fields input[aria-invalid="true"] { border-color: var(--danger, #c0392b); }
+.title-block-alignment { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; font-size: 12px; }
+.title-block-alignment legend { padding: 0 4px; }
+.title-block-alignment label { display: inline-flex; align-items: center; gap: 5px; }
+.title-block-preview { display: flex; justify-content: center; padding: 8px; border: 1px solid var(--line); border-radius: 5px; }
+.title-block-preview svg { display: block; width: 100%; max-height: 220px; }
+.title-block-preview-light { background: #ffffff; }
+.title-block-preview-dark { background: #000000; }

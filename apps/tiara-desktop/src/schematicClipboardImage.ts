@@ -1,6 +1,6 @@
 import { svgClipboardImage, svgNamespace } from "./svgClipboard";
 
-const objectIds = ["part", "wire", "shape", "note", "picture"].map((kind) => `data-${kind}-id`);
+const objectIds = ["part", "wire", "shape", "note", "picture", "title-block"].map((kind) => `data-${kind}-id`);
 const decorations = ".part-hit, .wire-hit, [data-annotation-hit]:not(text), .selection-box, .selection-rectangle, [data-optimization-target], [data-control-object]";
 
 /** Capture drawing objects in sheet order and measure them in world coordinates. */
@@ -22,6 +22,8 @@ export async function schematicClipboardImage(source: SVGSVGElement, ids: number
     const sheetDetail = wholeSheet && element.matches(".wire-junction, .net-name");
     if (!sheetDetail && (!id || !selected.has(id)) && (!wireLabel || !selected.has(wireLabel))) { continue; }
     if (id) { found.add(id); }
+    const titleError = element.getAttribute("data-title-block-error");
+    if (titleError) { throw new Error(titleError); }
     if (element.hasAttribute("data-picture-id") && !element.querySelector("image"))
     {
       throw new Error("A picture is unavailable for image export.");

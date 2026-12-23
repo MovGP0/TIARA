@@ -648,6 +648,19 @@ export async function copySchematicArtwork(cut: boolean, source: string, image: 
   frame.set(image, 4 + metadata.length);
   return requireNative("copy_schematic_artwork", frame);
 }
+export type TitleDraft = { token: string; block: import("./title-block/TitleBlock").Block };
+export async function beginTitleBlock(owner: string, id: number | null): Promise<TitleDraft | null>
+{
+  return requireNative("begin_title_block", { owner, id });
+}
+export async function commitTitleBlock(owner: string, token: string, values: string[], alignment: number): Promise<Snapshot>
+{
+  return requireNative("commit_title_block", { owner, token, values, alignment });
+}
+export async function discardTitleBlock(token: string): Promise<void>
+{
+  return requireNative("discard_title_block", { token });
+}
 export async function insertGraphics(owner: string): Promise<Snapshot | null>
 {
   return requireNative("insert_graphics", { owner });

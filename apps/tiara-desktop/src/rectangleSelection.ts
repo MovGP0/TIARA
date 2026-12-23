@@ -29,5 +29,7 @@ export function rectangleSelection(document: Snapshot, from: Point, to: Point,
     }).map((item) => item.id),
     ...(document.pictures ?? []).filter((picture) => contains({ left: picture.x, right: picture.x + picture.width,
       top: picture.y, bottom: picture.y + picture.height })).map((picture) => picture.id),
+    ...(document.titleBlocks ?? []).filter((block) => contains({ left: block.x, right: block.x + block.width,
+      top: block.y, bottom: block.y + block.height })).map((block) => block.id),
   ].sort((a, b) => a - b);
 }

@@ -20,6 +20,7 @@ import { ComponentPlacementFields } from "./component-properties/ComponentPlacem
 import { ComponentReferenceField } from "./component-properties/ComponentReferenceField";
 import type { PulseDraft, SheetNote, StorageStartup } from "./types";
 import { MarkerLabelDialog, canSetMarkerLabel } from "./MarkerLabelDialog";
+import { TitleBlockDialog } from "./title-block/TitleBlock";
 import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
 import { drawingTools, toolName } from "./drawingTools";
 import { Icon } from "./Icon";
@@ -224,6 +225,8 @@ export function Workbench()
   const [symbolRevision, setSymbolRevision] = useState(0);
   const [propertiesDialog, setPropertiesDialog] = useState<ComponentProperties | null>(null);
   const [markerDialog, setMarkerDialog] = useState<{ owner: string; previous: SheetNote } | null>(null);
+  const [titleDraft, setTitleDraft] = useState<(bridge.TitleDraft & { owner: string }) | null>(null);
+  const [titleError, setTitleError] = useState("");
   const [pictureProperties, setPictureProperties] = useState<{ owner: string; id: number; info: PicturePropertyInfo } | null>(null);
   const [display, setDisplay] = useState<DisplayOptions>({ grid: true, pins: true, labels: true, values: true });
   // View > Show Digital Node States only filters what the sheet draws. It starts
@@ -362,6 +365,50 @@ export function Workbench()
     setTool("pastePicture");
     schematic.current?.focus();
   }
+  async function openTitleBlock(id: number | null)
+  {
+    const owner = document.interactiveOwner;
+    if (!owner || document.access !== "edit" || titleDraft) { return; }
+    setError(""); setTitleError("");
+    try
+    {
+      await rulesOperation(async () =>
+      {
+        const draft = await bridge.beginTitleBlock(owner, id);
+        if (!draft) { return; }
+        if (placementOwner.current !== owner)
+        {
+          await bridge.discardTitleBlock(draft.token);
+          throw new Error("The active sheet changed. Open Title Block again.");
+        }
+        setTool("select");
+        setTitleDraft({ ...draft, owner });
+      });
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  async function commitTitle(values: string[], alignment: number)
+  {
+    if (!titleDraft || running.current) { return; }
+    try
+    {
+      await rulesOperation(async () =>
+      {
+        const { owner, token } = titleDraft;
+        setDocument(await bridge.commitTitleBlock(owner, token, values, alignment));
+        setTitleDraft(null);
+        schematic.current?.focus();
+      });
+    }
+    catch (reason) { setTitleError(String(reason)); }
+  }
+  function cancelTitle()
+  {
+    if (!titleDraft || running.current) { return; }
+    setTitleDraft(null);
+    void bridge.discardTitleBlock(titleDraft.token).catch((reason) => setError(String(reason)));
+    schematic.current?.focus();
+  }
   async function insertGraphics()
   {
     const owner = document.interactiveOwner;
@@ -388,7 +435,7 @@ export function Workbench()
     {
       setError("");
       if (!document.pictureSource || !schematic.current) { throw new Error("No schematic picture is available."); }
-      const items = [...document.parts, ...document.wires, ...document.shapes, ...document.notes, ...(document.pictures ?? [])];
+      const items = [...document.parts, ...document.wires, ...document.shapes, ...document.notes, ...(document.pictures ?? []), ...(document.titleBlocks ?? [])];
       const image = await schematic.current.copyArtwork(items.map(item => item.id), true);
       const path = await bridge.exportSchematicPicture(document.pictureSource, image);
       if (path)
@@ -1193,6 +1240,8 @@ export function Workbench()
   const selected = document.parts.find((part) => document.selected.includes(part.id));
   const selectedSymbol = document.symbols.find((symbol) => symbol.id === selected?.id);
   const selectedAnnotation = [...document.notes, ...document.shapes].find((item) => document.selected.includes(item.id));
+  const selectedTitle = document.titleBlocks?.find((item) => document.selected.includes(item.id));
+  const titleEditable = editable && document.selected.length === 1 && !!selectedTitle;
   const selectedPicture = document.pictures?.find((item) => document.selected.includes(item.id));
   const nativeGround = document.format === "tsc" && selectedSymbol?.class === 0x203;
   const transformable = editable && !!selected && !nativeGround;
@@ -1621,9 +1670,10 @@ export function Workbench()
       run: () => { void leaveMacroScope().catch((reason) => setError(String(reason))); } },
     mnERC: { disabled: !available, run: () => { void recheckRules().catch((reason) => setError(String(reason))); } },
     mnExit: { disabled: !available, run: () => { void bridge.closeApplication().catch((reason) => setError(String(reason))); } },
-    mnEditAttributes: { disabled: !propertiesEditable && !picturePropertiesEditable && !textPropertiesEditable && !markerEditable, run: () =>
+    mnEditAttributes: { disabled: !propertiesEditable && !titleEditable && !picturePropertiesEditable && !textPropertiesEditable && !markerEditable, run: () =>
     {
-      if (picturePropertiesEditable && selectedPicture) { void openPictureProperties(selectedPicture.id); }
+      if (titleEditable && selectedTitle) { void openTitleBlock(selectedTitle.id); }
+      else if (picturePropertiesEditable && selectedPicture) { void openPictureProperties(selectedPicture.id); }
       else if ((textPropertiesEditable || markerEditable) && selectedAnnotation) { openTextProperties(selectedAnnotation.id); }
       else if (selected) { void openProperties(selected.id); }
     } },
@@ -1688,6 +1738,7 @@ export function Workbench()
         reason: noOutputSlot ? "All 100 output marker slots are in use." : unsupported ? "Native annotation editing is not supported yet." : undefined,
         run: () => choose(item.tool) }];
     })),
+    mnTitleBlock: { disabled: !editable || !document.interactiveOwner || !!titleDraft, run: () => { void openTitleBlock(null); } },
     mnGraphics: { disabled: !editable || !document.interactiveOwner,
       run: () => { void insertGraphics().catch((reason) => setError(String(reason))); } },
     mnText: { disabled: !editable || textInsertion !== null,
@@ -1973,6 +2024,7 @@ export function Workbench()
             initialCamera={cameras.current.get(document.documentId ?? "preview")}
             onCameraChange={(camera) => { cameras.current.set(document.documentId ?? "preview", camera); }}
             onProbe={pickNodalVoltage}
+            onTitleBlockProperties={openTitleBlock}
             onPictureProperties={openPictureProperties}
             onTextProperties={openTextProperties}
             onTextLink={followTextLink}
@@ -2006,7 +2058,10 @@ export function Workbench()
             <button disabled={!propertiesEditable} onClick={() => { void openProperties(selected.id); }}>Edit component properties</button>
             {document.access === "inspect" && <p className="property-help">Read-only native inspection.</p>}
             {nativeGround && <p className="property-help">Native Ground supports position edits only.</p>}
-          </> : selectedPicture ? <div className="annotation-properties"><strong>Picture</strong>
+          </> : selectedTitle ? <div className="annotation-properties"><strong>Title Block</strong>
+            <dl><dt>Position</dt><dd>{selectedTitle.x}, {selectedTitle.y}</dd></dl>
+            <button disabled={!titleEditable} onClick={() => { void openTitleBlock(selectedTitle.id); }}>Edit title block</button>
+          </div> : selectedPicture ? <div className="annotation-properties"><strong>Picture</strong>
             <dl><dt>Position</dt><dd>{selectedPicture.x}, {selectedPicture.y}</dd></dl>
             <button disabled={!picturePropertiesEditable} onClick={() => { void openPictureProperties(selectedPicture.id); }}>Edit picture properties</button>
           </div> : selectedAnnotation ? <div className="annotation-properties"><strong>{selectedAnnotation.kind}</strong>
@@ -2058,6 +2113,8 @@ export function Workbench()
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}
+    {titleDraft && <TitleBlockDialog key={titleDraft.token} block={titleDraft.block} busy={busy} error={titleError}
+      onCommit={commitTitle} onClose={cancelTitle} />}
     {pictureProperties && <PicturePropertiesDialog key={`${pictureProperties.owner}:${pictureProperties.id}`} info={pictureProperties.info}
       busy={busy} onHelp={bridge.helpPictureProperties}
       onSubmit={acceptPictureProperties} onCancel={() => setPictureProperties(null)} />}
@@ -2171,7 +2228,7 @@ export function Workbench()
     {acOptimization && <AcOptimizationDialog key={acOptimization.session} initial={acOptimization} busy={busy} onSubmit={acceptAcOptimization} onCancel={cancelAcOptimization} />}
     {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
       revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.notes, document.shapes])}
-      blocked={busy || !!propertiesDialog || !!markerDialog || !!pictureProperties || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
+      blocked={busy || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
       onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
       onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
     {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}

@@ -9,6 +9,7 @@ import type { OnSymbolBounds } from "./useSymbolBounds";
 import { PartDrawing } from "./Symbol";
 import { SchematicPicture } from "./SchematicPicture";
 import { SelectionPlacementDrawing } from "./SelectionPlacementDrawing";
+import { TitleBlockDrawing } from "./title-block/TitleBlock";
 import { schematicClipboardImage } from "./schematicClipboardImage";
 import { AnnotationDrawing, MarkerSpan } from "./AnnotationDrawing";
 import { editableAnnotationText } from "./annotationText";
@@ -36,7 +37,7 @@ export interface DisplayOptions { grid: boolean; pins: boolean; labels: boolean;
 interface ComponentGesture
 {
   pointer: number; id: number; from: Point; world: Point; screen: Point; camera: Camera;
-  selected: number[]; ids: number[]; moving: boolean; picture: boolean;
+  selected: number[]; ids: number[]; moving: boolean; picture: boolean; titleBlock: boolean;
 }
 interface DragPreview { ids: number[]; delta: Point }
 interface SelectionGesture
@@ -88,6 +89,7 @@ interface Props
   onEscape: () => void;
   onProbe?: (at: Point, wire?: number, part?: number) => void;
   onPictureProperties?: (id: number) => void;
+  onTitleBlockProperties?: (id: number) => void;
   onTextProperties?: (id: number) => void;
   onTextLink?: (id: number, destination: string) => void;
   controller?: Ref<SchematicHandle>;
@@ -98,7 +100,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPictureProperties, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPictureProperties, onTitleBlockProperties, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -217,6 +219,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       wires: document.wires.map((wire) => moving.has(wire.id) ? { ...wire, from: move(wire.from), to: move(wire.to) } : wire),
       shapes: document.shapes.map((shape) => moving.has(shape.id) ? { ...shape, from: move(shape.from), to: move(shape.to) } : shape),
       pictures: document.pictures?.map((picture) => moving.has(picture.id) ? { ...picture, ...move(picture) } : picture),
+      titleBlocks: document.titleBlocks?.map((block) => moving.has(block.id) ? { ...block, ...move(block) } : block),
       notes: document.notes.map((note) => moving.has(note.id) ? { ...note, at: move(note.at),
         marker: note.marker && { ...note.marker, reference: move(note.marker.reference) } } : note) };
   }, [document, preview]);
@@ -256,6 +259,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       const selected = new Set(ids);
       const scope = { ...document, parts: document.parts.filter((part) => selected.has(part.id)),
         pictures: document.pictures?.filter((picture) => selected.has(picture.id)),
+        titleBlocks: document.titleBlocks?.filter((block) => selected.has(block.id)),
         wires: document.wires.filter((wire) => selected.has(wire.id)), shapes: document.shapes.filter((shape) => selected.has(shape.id)),
         notes: document.notes.filter((note) => selected.has(note.id)) };
       setCamera(fitCamera(scope, size.width, size.height, measurements.current, annotations.current));
@@ -364,21 +368,25 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       onEdit({ type: "place", kind: tool as Kind, at });
       return;
     }
-    const element = (event.target as Element).closest("[data-part-id], [data-wire-id], [data-shape-id], [data-note-id], [data-picture-id]");
+    const element = (event.target as Element).closest("[data-part-id], [data-wire-id], [data-shape-id], [data-note-id], [data-picture-id], [data-title-block-id]");
     const pictureId = element?.getAttribute("data-picture-id");
-    const id = element?.getAttribute("data-part-id") ?? element?.getAttribute("data-wire-id") ?? element?.getAttribute("data-shape-id") ?? element?.getAttribute("data-note-id") ?? pictureId;
+    const titleBlockId = element?.getAttribute("data-title-block-id");
+    const id = element?.getAttribute("data-part-id") ?? element?.getAttribute("data-wire-id") ?? element?.getAttribute("data-shape-id") ?? element?.getAttribute("data-note-id") ?? pictureId ?? titleBlockId;
     const part = document.parts.find((part) => part.id === Number(element?.getAttribute("data-part-id")));
-    const picture = document.pictures?.find((item) => item.id === Number(pictureId));
-    const drag = picture ? { id: picture.id, at: { x: picture.x, y: picture.y } } : part && !part.locked ? part : undefined;
+    const picture = pictureId == null ? undefined : document.pictures?.find((item) => item.id === Number(pictureId));
+    const titleBlock = titleBlockId == null ? undefined : document.titleBlocks?.find((item) => item.id === Number(titleBlockId));
+    const framed = picture ?? titleBlock;
+    const drag = framed ? { id: framed.id, at: { x: framed.x, y: framed.y } } : part && !part.locked ? part : undefined;
     if (drag && editable)
     {
       event.preventDefault();
       const ids = document.selected.includes(drag.id) ? [...document.selected] : [drag.id];
-      componentDrag.current = { pointer: event.pointerId, id: drag.id, from: drag.at, selected: [...document.selected], ids, picture: !!picture,
+      componentDrag.current = { pointer: event.pointerId, id: drag.id, from: drag.at, selected: [...document.selected], ids,
+        picture: !!picture, titleBlock: !!titleBlock,
         world: worldPoint(screenPoint(event), camera), screen: screenPoint(event), camera: { ...camera }, moving: false };
       setPreview({ ids, delta: { x: 0, y: 0 } });
-      // Keep picture clicks on their hit rectangle until there is an actual drag.
-      if (!picture) { ref.current?.setPointerCapture(event.pointerId); }
+      // Keep picture and title block clicks on their hit rectangle until there is an actual drag.
+      if (!framed) { ref.current?.setPointerCapture(event.pointerId); }
       return;
     }
     if (id)
@@ -418,7 +426,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       gesture.moving ||= Math.hypot(point.x - gesture.screen.x, point.y - gesture.screen.y) >= 3;
       if (gesture.moving)
       {
-        if (gesture.picture && !ref.current?.hasPointerCapture(event.pointerId)) { ref.current?.setPointerCapture(event.pointerId); }
+        if ((gesture.picture || gesture.titleBlock) && !ref.current?.hasPointerCapture(event.pointerId)) { ref.current?.setPointerCapture(event.pointerId); }
         setPreview({ ids: gesture.ids, delta: dragDelta(gesture, point) });
       }
     }
@@ -500,10 +508,12 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
     {
       const action: Edit = gesture.picture
         ? { type: "dragPicture", id: gesture.id, from: [gesture.from.x, gesture.from.y], dx: delta.x, dy: delta.y, selected: gesture.selected }
+        : gesture.titleBlock
+        ? { type: "dragTitleBlock", id: gesture.id, from: [gesture.from.x, gesture.from.y], dx: delta.x, dy: delta.y, selected: gesture.selected }
         : { type: "drag", id: gesture.id, from: gesture.from, to: { x: gesture.from.x + delta.x, y: gesture.from.y + delta.y }, selected: gesture.selected };
       void onEdit(action).finally(() => setPreview(null));
     }
-    else if (gesture.picture && gesture.selected.length === 1 && gesture.selected[0] === gesture.id) { setPreview(null); }
+    else if ((gesture.picture || gesture.titleBlock) && gesture.selected.length === 1 && gesture.selected[0] === gesture.id) { setPreview(null); }
     else { void onEdit({ type: "select", id: gesture.id }).finally(() => setPreview(null)); }
   }
   const meterIds = new Set([...(document.impedanceMeters ?? []), ...(document.quickMeters ?? [])].map(meter => meter.id));
@@ -516,14 +526,16 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       data-zoom-window={!!zoomRectangle}
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={(event) => endDrag(event)}
       onPointerCancel={(event) => endDrag(event, true)} onLostPointerCapture={(event) => endDrag(event, true)}
-      onPointerLeave={() => { if (componentDrag.current?.picture && !componentDrag.current.moving) { cancelComponentDrag(); } }}
+      onPointerLeave={() => { if ((componentDrag.current?.picture || componentDrag.current?.titleBlock) && !componentDrag.current.moving) { cancelComponentDrag(); } }}
       onDoubleClick={(event) =>
       {
         if (document.access !== "edit" || tool !== "select" || (event.target as Element).closest("[data-equation-link]")) { return; }
-        const element = (event.target as Element).closest("[data-picture-id], [data-note-id]");
+        const element = (event.target as Element).closest("[data-picture-id], [data-title-block-id], [data-note-id]");
         const picture = element?.getAttribute("data-picture-id");
+        const titleBlock = element?.getAttribute("data-title-block-id");
         const note = element?.getAttribute("data-note-id");
         if (picture) { onPictureProperties?.(Number(picture)); }
+        if (titleBlock) { onTitleBlockProperties?.(Number(titleBlock)); }
         if (note) { onTextProperties?.(Number(note)); }
       }}
       onContextMenu={(event) =>
@@ -605,6 +617,8 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
       <g data-testid="world" transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
         {drawing.pictures?.map((picture) => <SchematicPicture key={`${document.interactiveOwner}:${picture.id}`}
           picture={picture} owner={document.interactiveOwner} selected={drawing.selected.includes(picture.id)} />)}
+        {drawing.titleBlocks?.map((block) => <TitleBlockDrawing key={`${document.interactiveOwner}:title-block:${block.id}`}
+          block={block} selected={drawing.selected.includes(block.id)} />)}
         {drawing.wires.map((wire) => <g key={wire.id} data-wire-id={wire.id} className={`wire ${wire.kind === "Bus" ? "bus" : ""} ${drawing.selected.includes(wire.id) ? "selected" : ""}`}>
           <line className="wire-hit" x1={wire.from.x * GRID} y1={wire.from.y * GRID} x2={wire.to.x * GRID} y2={wire.to.y * GRID} />
           <line x1={wire.from.x * GRID} y1={wire.from.y * GRID} x2={wire.to.x * GRID} y2={wire.to.y * GRID} />
@@ -648,7 +662,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
     </svg>
     {textMenu && textMenu.owner === document.interactiveOwner && <ObjectMenu position={textMenu} label="Schematic text actions"
       onClose={() => setTextMenu(null)} actions={[{ label: "Properties…", run: () => onTextProperties?.(textMenu.id) }]} />}
-    {document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) === 0 && <div className="canvas-hint">
+    {document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 && <div className="canvas-hint">
       <span className="hint-mark">T</span><h2>A clear space for your next circuit</h2>
       <p>Choose a component, then click the grid.<br />Or open the voltage divider from the File menu.</p>
     </div>}

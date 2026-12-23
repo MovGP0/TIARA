@@ -116,6 +116,7 @@ export interface Snapshot
   notes: SheetNote[];
   pictures?: SheetPicture[];
   pendingPicture?: SheetPicture;
+  titleBlocks?: import("./title-block/TitleBlock").Block[];
   pendingSelection?: SelectionPlacementPreview;
   formattedNotes?: { id: number; content: import("./formatted-text/types").EquationText }[];
   selected: number[];
@@ -142,7 +143,7 @@ export interface SheetPicture
   background: string | null;
   media: "gif" | "metafile" | null;
 }
-export interface SelectionPlacementPreview extends Pick<Snapshot, "parts" | "wires" | "shapes" | "notes" | "pictures" | "symbols" | "formattedNotes">
+export interface SelectionPlacementPreview extends Pick<Snapshot, "parts" | "wires" | "shapes" | "notes" | "pictures" | "titleBlocks" | "symbols" | "formattedNotes">
 {
   id: number;
   anchor: Point;
@@ -186,6 +187,7 @@ export type Edit =
   | { type: "move"; dx: number; dy: number }
   | { type: "drag"; id: number; from: Point; to: Point; selected: number[] }
   | { type: "dragPicture"; id: number; from: [number, number]; dx: number; dy: number; selected: number[] }
+  | { type: "dragTitleBlock"; id: number; from: [number, number]; dx: number; dy: number; selected: number[] }
   | { type: "undo" | "redo" | "delete" | "rotate" | "rotateLeft" | "mirror" | "selectAll" | "copy" | "cut" | "paste" | "hide" | "clearLocks" | "renumber" }
   | { type: "lock"; locked: boolean }
   | { type: "arrange"; command: "mnBringToFront" | "mnSendToBack" | "mnBringForward" | "mnSendBackward" };

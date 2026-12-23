@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import * as bridge from "../bridge";
 import { PartDrawing } from "../Symbol";
 import { AnnotationDrawing } from "../AnnotationDrawing";
+import { TitleBlockDrawing } from "../title-block/TitleBlock";
 import { SchematicPicture } from "../SchematicPicture";
 import { GRID } from "../geometry";
 import { draftLayoutMatches } from "../symbolGeometry";
@@ -81,13 +82,13 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
     {
       setReady(false); setError(pictureState.error); return;
     }
-    const pictures = new Map((initial.document.pictures ?? []).map((picture) => [picture.id, picture]));
+    const frames = new Map([...(initial.document.pictures ?? []), ...(initial.document.titleBlocks ?? [])].map((frame) => [frame.id, frame]));
     const measured: PrintMeasurement[] = [];
     for (const element of svg.querySelectorAll<SVGGElement>("[data-print-item]"))
     {
       const id = Number(element.getAttribute("data-print-item"));
       const box = element.getBBox();
-      const picture = pictures.get(id);
+      const picture = frames.get(id);
       const part = partBounds.current.get(id);
       // Source extents in sheet units. A picture frame is projected exactly,
       // with its fractional anchor and border, whatever the decoded image covers.
@@ -110,7 +111,7 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
       const next = await bridge.layoutPrintPreview(initial.session, measured);
       if (!closed.current && measurement === version.current) { setLayout(next); setReady(true); }
     }).catch((reason) => { if (!closed.current && measurement === version.current) { setError(String(reason)); } });
-  }, [initial.session, initial.document.pictures, pictureCount, measurement]);
+  }, [initial.session, initial.document.pictures, initial.document.titleBlocks, pictureCount, measurement]);
   async function print()
   {
     if (!ready || !layout || running.current) { return; }
@@ -185,6 +186,9 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose, displa
         <g data-print-sheet transform={layout ? `translate(${layout.left} ${layout.top}) scale(${layout.scale})` : undefined}>
           {snapshot.pictures?.map((picture) => <g key={`${snapshot.interactiveOwner}:${picture.id}`} data-print-item={picture.id} data-print-pad={0}>
             <SchematicPicture picture={picture} owner={snapshot.interactiveOwner} print onStatus={onPictureStatus} />
+          </g>)}
+          {snapshot.titleBlocks?.map((block) => <g key={block.id} data-print-item={block.id} data-print-pad={0}>
+            <TitleBlockDrawing block={block} print />
           </g>)}
           {snapshot.wires.map((wire) => <g key={wire.id} data-print-item={wire.id} data-print-pad={wire.kind === "Bus" ? 2 : 1}>
             <line x1={wire.from.x * GRID} y1={wire.from.y * GRID} x2={wire.to.x * GRID} y2={wire.to.y * GRID} stroke="black" strokeWidth={wire.kind === "Bus" ? 4 : 0.8} />

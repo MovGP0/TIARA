@@ -64,6 +64,10 @@ export function fitCamera(document: Snapshot, width: number, height: number, mea
     { x: picture.x, y: picture.y },
     { x: picture.x + picture.width, y: picture.y + picture.height },
   ]),
+  ...(document.titleBlocks ?? []).flatMap((block) => [
+    { x: block.x, y: block.y },
+    { x: block.x + block.width, y: block.y + block.height },
+  ]),
   ...[...document.shapes, ...document.notes].flatMap((item) =>
   {
     const cached = annotations?.get(item.id);

@@ -1669,7 +1669,9 @@ export function Workbench()
     } },
     mnPinMarkers: { checked: display.pins, run: () => setDisplay({ ...display, pins: !display.pins }) },
     mnShowLabels: { checked: display.labels, run: () => setDisplay({ ...display, labels: !display.labels }) },
-    mnAppendValueToLabel: { checked: display.values, run: () => setDisplay({ ...display, values: !display.values }) },
+    // FUN_01c8e8b0 clears dependent annotations when values are hidden.
+    mnAppendValueToLabel: { checked: display.values, run: () => setDisplay({ ...display, values: !display.values, units: false }) },
+    mnAppendUnitToLabel: { checked: !!display.units, disabled: !display.values, run: () => setDisplay({ ...display, units: !display.units }) },
     ZoomIn: { run: () => schematic.current?.zoom(1.25) },
     ZoomOut: { run: () => schematic.current?.zoom(0.8) },
     ZoomNormal: { run: () => schematic.current?.normal() },
@@ -2075,7 +2077,7 @@ export function Workbench()
     {materialsReport && <MaterialsDialog key={materialsReport.session} initial={materialsReport} onClose={() => { setMaterialsReport(null); schematic.current?.focus(); }} />}
     {finderInfo && <FindComponentDialog key={finderInfo.session} initial={finderInfo} onInsert={acceptFinder} onClose={() => { setFinderInfo(null); schematic.current?.focus(); }} />}
     {pageSetupVisible && pageInfo && <PageSetupDialog initial={pageInfo} onChange={setPageInfo} onClose={() => { setPageSetupVisible(false); schematic.current?.focus(); }} />}
-    {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
+    {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
     {gerberLayers && <GerberViewer layers={gerberLayers} onClose={() => { setGerberLayers(null); schematic.current?.focus(); }} />}
     {spiceExport && <SpiceExportDialog key={spiceExport.session} initial={spiceExport} onClose={() => { setSpiceExport(null); schematic.current?.focus(); }} />}
     {drawingPreferences && <DrawingPreferencesDialog key={drawingPreferences.session} initial={drawingPreferences} onClose={() => { setDrawingPreferences(null); schematic.current?.focus(); }} />}

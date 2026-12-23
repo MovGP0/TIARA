@@ -32,7 +32,7 @@ export interface SchematicHandle
   focus: () => void;
   copyArtwork: (ids: number[]) => Promise<Uint8Array>;
 }
-export interface DisplayOptions { grid: boolean; pins: boolean; labels: boolean; values: boolean; wireIds?: boolean }
+export interface DisplayOptions { grid: boolean; pins: boolean; labels: boolean; values: boolean; units?: boolean; wireIds?: boolean }
 interface ComponentGesture
 {
   pointer: number; id: number; from: Point; world: Point; screen: Point; camera: Camera;
@@ -510,7 +510,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
   return <div className="canvas-area">
     <svg ref={ref} className={`schematic tool-${tool}`} role="application" aria-label="Schematic sheet" tabIndex={0}
       data-zoom={camera.scale} data-camera-x={camera.x} data-camera-y={camera.y}
-      data-pins-visible={display?.pins ?? true} data-labels-visible={display?.labels ?? true} data-values-visible={display?.values ?? true}
+      data-pins-visible={display?.pins ?? true}
       data-dragging={!!preview}
       data-selecting={!!selectionRectangle}
       data-zoom-window={!!zoomRectangle}
@@ -615,7 +615,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingPi
           <text key={net.wire ?? net.name} className="net-name" data-wire-label-for={net.wire} x={net.at.x * GRID} y={net.at.y * GRID} dy={net.wire == null ? undefined : -3}>{net.name}</text>)}
         {drawing.parts.map((part) => <PartDrawing key={part.id} part={part} selected={drawing.selected.includes(part.id)}
           meter={tool === "select" && meterIds.has(part.id)}
-          liveValue={meterValues?.get(part.id)}
+          liveValue={meterValues?.get(part.id)} display={display}
           targeted={document.optimizationTarget?.id === part.id}
           controlled={document.controlObject?.id === part.id}
           symbol={symbols.get(part.id)} native={document.format === "tsc"} onBounds={onBounds} />)}

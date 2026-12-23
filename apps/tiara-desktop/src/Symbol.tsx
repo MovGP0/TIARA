@@ -1,3 +1,5 @@
+import { displayedPartValue } from "./partValue";
+import type { DisplayOptions } from "./Schematic";
 import type { Part, PartSymbol } from "./types";
 import { useMemo } from "react";
 import { GRID } from "./geometry";
@@ -24,7 +26,7 @@ function Body({ part, symbol, native }: { part: Part; symbol?: PartSymbol; nativ
     : <SymbolBody kind={!native && symbol?.class == null && !part.catalogue && !part.registry && draftLayoutMatches(part) ? part.kind : "unknown"} />;
 }
 
-export function PartDrawing({ part, selected, targeted, controlled, symbol, native, onBounds, print = false, liveValue, meter }: { part: Part; selected: boolean; targeted?: boolean; controlled?: boolean; symbol?: PartSymbol; native: boolean; onBounds?: OnSymbolBounds; print?: boolean; liveValue?: string; meter?: boolean })
+export function PartDrawing({ part, selected, targeted, controlled, symbol, native, onBounds, print = false, liveValue, meter, display }: { part: Part; display?: DisplayOptions; selected: boolean; targeted?: boolean; controlled?: boolean; symbol?: PartSymbol; native: boolean; onBounds?: OnSymbolBounds; print?: boolean; liveValue?: string; meter?: boolean })
 {
   const { bounds, ref, measure } = useSymbolBounds(part, symbol, onBounds);
   const hit = { x: (bounds.left - 0.75) * GRID, y: (bounds.top - 0.75) * GRID,
@@ -46,8 +48,8 @@ export function PartDrawing({ part, selected, targeted, controlled, symbol, nati
       </g>
       <NativeTexts part={part} symbol={symbol} onLayout={measure} />
     </g>
-    <text className="part-label" x="12" y={labelY}>{part.label}</text>
-    <text className="part-value" x="12" y={labelY + 15}>{liveValue ?? part.value}</text>
+    {display?.labels !== false && <text className="part-label" x="12" y={labelY}>{part.label}</text>}
+    {display?.values !== false && <text className="part-value" x="12" y={labelY + 15}>{liveValue ?? displayedPartValue(part, display?.units)}</text>}
   </g>;
 }
 

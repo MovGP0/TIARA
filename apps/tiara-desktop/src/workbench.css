@@ -80,7 +80,7 @@ button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accen
 .menu-check, .menu-arrow { width: 12px; flex: none; }
 .menu-arrow { text-align: right; }
 .menu-separator { height: 1px; margin: 5px 6px; background: var(--line); }
-.schematic[data-pins-visible="false"] .pin, .schematic[data-labels-visible="false"] .part-label, .schematic[data-values-visible="false"] .part-value { display: none; }
+.schematic[data-pins-visible="false"] .pin { display: none; }
 kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: nowrap; }
 .preview-banner { color: var(--warning); background: var(--hover); padding: 7px 16px; font-size: 12px; flex: none; }
 .work-area { display: flex; flex: 1; min-height: 0; min-width: 0; }

@@ -6,13 +6,14 @@ import { AnnotationDrawing } from "../AnnotationDrawing";
 import { GRID } from "../geometry";
 import { draftLayoutMatches } from "../symbolGeometry";
 import { trapFocus, useModal } from "../shared/modal";
+import type { DisplayOptions } from "../Schematic";
 import type { Bounds } from "../types";
 import type { OnSymbolBounds } from "../useSymbolBounds";
 import type { OnAnnotationBounds } from "../AnnotationDrawing";
 import type { PrintLayout, PrintMeasurement, PrintPreviewInfo } from "./types";
 import "./print-preview.css";
 
-export function PrintPreviewDialog({ initial, automatic = false, onClose }: { initial: PrintPreviewInfo; automatic?: boolean; onClose: () => void })
+export function PrintPreviewDialog({ initial, automatic = false, onClose, display }: { initial: PrintPreviewInfo; display: DisplayOptions; automatic?: boolean; onClose: () => void })
 {
   const ref = useModal("[data-print-close]");
   const title = useId();
@@ -164,7 +165,7 @@ export function PrintPreviewDialog({ initial, automatic = false, onClose }: { in
             const owned = snapshot.format !== "tsc" && symbol?.class == null && !part.registry && !part.catalogue && draftLayoutMatches(part);
             const notice = symbol?.notices.join(" ") || (!symbol?.available && !owned ? `${part.label}: symbol unavailable (${part.kind}). Saved pins are shown.` : "");
             return <g key={part.id} data-print-item={part.id}>
-              <PartDrawing part={part} symbol={symbol} native={snapshot.format === "tsc"} selected={false} print onBounds={onBounds} />
+              <PartDrawing part={part} symbol={symbol} native={snapshot.format === "tsc"} selected={false} print display={display} onBounds={onBounds} />
               {notice && <text className="print-symbol-notice" x={part.at.x * GRID} y={part.at.y * GRID + Math.max(42, (symbol?.bounds.bottom ?? 0) * GRID + 18)}>{notice}</text>}
             </g>;
           })}

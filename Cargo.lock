@@ -6831,6 +6831,8 @@ dependencies = [
 name = "tiara-format-png"
 version = "0.1.0"
 dependencies = [
+ "crc32fast",
+ "image 0.25.9",
  "tiara-format-ports",
 ]
 

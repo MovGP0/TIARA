@@ -13,3 +13,5 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+crc32fast.workspace = true
+image = { workspace = true, features = ["png"] }

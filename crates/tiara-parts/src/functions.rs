@@ -70,7 +70,7 @@ impl Terminal {
 }
 
 /// Apply a choice from the embedded library to one visible endpoint.
-/// The caller supplies one validated unit, with all passive stack members.
+/// The caller supplies one validated unit, with all stack members.
 ///
 /// # Errors
 /// Rejects unavailable choices and changes that would invalidate a stack.

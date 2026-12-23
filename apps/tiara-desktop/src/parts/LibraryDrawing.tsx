@@ -165,6 +165,21 @@ export function schematicPins(symbol: SymbolPart, unit: number, style: number)
   return pads.filter(p => !p.hidden || p.electrical !== "power_in");
 }
 
+// Keep legacy pin stacks consistent with tiara-parts' stack_member.
+// Passive aliases of a named lead need not have the same electrical role.
+const stackRoles = new Set(["passive", "input", "output", "bidirectional",
+  "tri_state", "open_collector", "open_emitter", "power_out"]);
+
+function stackMember(pin: Pin, pad: Pin)
+{
+  if (pin.electrical === "no_connect" || pin.name !== pad.name || pin.angle !== pad.angle) { return false; }
+  const named = pin.name.trim() !== "" && pin.name !== "~";
+  if (pad.electrical === "passive" && named) { return true; }
+  return (named || pin.electrical === "passive") && pin.electrical === pad.electrical &&
+    stackRoles.has(pin.electrical) && pin.shape === pad.shape && pin.length_nm === pad.length_nm &&
+    !pin.functions?.length && !pad.functions?.length;
+}
+
 // Mirror the grid rules in tiara-parts. The backend rechecks every pin on placement and load.
 export function pinStacks(pins: Pin[])
 {
@@ -182,8 +197,7 @@ export function pinStacks(pins: Pin[])
   {
     if (!pad.hidden) { continue; }
     const pin = anchors.get(pad.position_nm.join(","));
-    if (!pin || pad.electrical !== "passive" || pin.electrical === "no_connect" ||
-        pad.name !== pin.name || !pin.name.trim() || pin.name === "~" || pad.angle !== pin.angle) { return null; }
+    if (!pin || !stackMember(pin,pad)) { return null; }
     stacks.get(pin)?.push(pad.number);
   }
   return stacks;

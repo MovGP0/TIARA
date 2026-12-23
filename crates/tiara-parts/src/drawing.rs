@@ -211,6 +211,36 @@ const GRID_CANDIDATES_NM: [i32; 10] = [
     1_270_000, 1_000_000, 500_000, 250_000, 200_000, 100_000, 635_000, 317_500, 254_000, 127_000,
 ];
 
+// Modern stacks expand into passive companions. Older libraries sometimes
+// repeat the electrical role on coincident leads. Only accept that form
+// when the leads are identical and neither has an independent function.
+fn stack_member(pin: &Terminal, pad: &Terminal) -> bool {
+    if pin.electrical == "no_connect" || pin.name != pad.name || pin.angle != pad.angle {
+        return false;
+    }
+    let named = !pin.name.trim().is_empty() && pin.name != "~";
+    if pad.electrical == "passive" && named {
+        return true;
+    }
+    (named || pin.electrical == "passive")
+        && pin.electrical == pad.electrical
+        && matches!(
+            pin.electrical.as_str(),
+            "passive"
+                | "input"
+                | "output"
+                | "bidirectional"
+                | "tri_state"
+                | "open_collector"
+                | "open_emitter"
+                | "power_out"
+        )
+        && pin.shape == pad.shape
+        && pin.length_nm == pad.length_nm
+        && pin.functions.is_empty()
+        && pad.functions.is_empty()
+}
+
 /// Picks the first supported grid on which every pin position lies exactly.
 ///
 /// Positions are never rounded. Returns `None` for no pins, more than 512
@@ -227,8 +257,7 @@ pub fn grid_nm(pins: &[Terminal]) -> Option<i32> {
     {
         return None;
     }
-    // KiCad's exploded stacks have a single visible pin and hidden passive
-    // pads at its endpoint. A hidden power input is an implicit global label.
+    // Hidden power inputs are implicit supplies and never stack members.
     // Resolve only within the selected unit/style, independent of file order.
     let mut visible = BTreeMap::new();
     for pin in pins.iter().filter(|pin| !pin.hidden) {
@@ -238,13 +267,7 @@ pub fn grid_nm(pins: &[Terminal]) -> Option<i32> {
     }
     for pad in pins.iter().filter(|pin| pin.hidden) {
         let pin = visible.get(&pad.position_nm)?;
-        if pad.electrical != "passive"
-            || pin.electrical == "no_connect"
-            || pad.angle != pin.angle
-            || pad.name != pin.name
-            || pin.name.trim().is_empty()
-            || pin.name == "~"
-        {
+        if !stack_member(pin, pad) {
             return None;
         }
     }
@@ -368,6 +391,41 @@ mod grid_tests {
         "V-".clone_into(&mut group[1].name);
         "no_connect".clone_into(&mut group[0].electrical);
         assert_eq!(grid_nm(&group), None);
+    }
+
+    #[test]
+    fn legacy_stacks_require_a_single_matching_lead() {
+        let mut pin = pin_at([0, 0], 180);
+        pin.number = "1".into();
+        pin.electrical = "passive".into();
+        pin.shape = "line".into();
+        let mut pad = pin.clone();
+        pad.number = "2".into();
+        pad.hidden = true;
+        let mut pair = [pad, pin];
+        assert_eq!(grid_nm(&pair), Some(1_270_000));
+        for member in &mut pair {
+            "output".clone_into(&mut member.electrical);
+        }
+        assert_eq!(grid_nm(&pair), None);
+        for member in &mut pair {
+            "Y".clone_into(&mut member.name);
+        }
+        assert_eq!(grid_nm(&pair), Some(1_270_000));
+        pair[0].length_nm = 1;
+        assert_eq!(grid_nm(&pair), None);
+        pair[0].length_nm = 0;
+        "inverted".clone_into(&mut pair[0].shape);
+        assert_eq!(grid_nm(&pair), None);
+        "line".clone_into(&mut pair[0].shape);
+        "input".clone_into(&mut pair[0].electrical);
+        assert_eq!(grid_nm(&pair), None);
+        for role in ["power_in", "no_connect", "unknown"] {
+            for member in &mut pair {
+                role.clone_into(&mut member.electrical);
+            }
+            assert_eq!(grid_nm(&pair), None);
+        }
     }
 
     #[test]

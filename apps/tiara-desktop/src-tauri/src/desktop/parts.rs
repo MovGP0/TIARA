@@ -351,7 +351,7 @@ fn configured_placement(
         return Err("Each physical pin needs a distinct number.".into());
     }
     let grid_nm = grid_nm(&terminals)
-        .ok_or("Placement needs 1–512 pins on a supported grid. Only matching passive pads may share a visible terminal.")?;
+        .ok_or("Placement needs 1–512 pins on a supported grid. Only matching pads may share a visible terminal.")?;
     let mut assigned = BTreeSet::new();
     for (number, choice) in functions {
         if !assigned.insert(number) {

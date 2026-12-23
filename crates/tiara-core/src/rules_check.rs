@@ -35,7 +35,7 @@ pub const BY_HAND: u8 = crate::electrical_rules::MANUAL_RECHECK_MODE;
 
 /// Turns a sheet into the shape the recovered check reads.
 ///
-/// A net becomes a node carrying one pin per part pin on it. A node is
+/// A net becomes a node carrying one pin per logical endpoint. A node is
 /// grounded when a ground part sits on it, and floating when nothing but
 /// one pin is there.
 #[must_use]
@@ -74,15 +74,23 @@ fn schematic_on_nets(
             let pins: Vec<ErcPin> = net
                 .pins
                 .iter()
-                .map(|(part, pin)| ErcPin {
-                    name: format!("{}.{pin}", called(document, *part)),
-                    electrical_type: document
-                        .parts()
-                        .iter()
-                        .find(|item| item.id == *part)
-                        .and_then(|item| pin_type(document, item, pin, class_of))
-                        .unwrap_or(PinElectricalType::Passive),
-                    target: target_for(*part),
+                .filter_map(|(part, pin)| {
+                    let item = document.parts().iter().find(|item| item.id == *part);
+                    // The netlist tracks every physical pad. The ERC matrix
+                    // compares logical endpoints, so a stack cannot drive
+                    // itself. Implicit supplies live separately from pins.
+                    if item.and_then(library_symbol::embedded).is_some_and(|body| {
+                        body.pins.iter().any(|pad| pad.hidden && pad.number == *pin)
+                    }) {
+                        return None;
+                    }
+                    Some(ErcPin {
+                        name: format!("{}.{pin}", called(document, *part)),
+                        electrical_type: item
+                            .and_then(|item| pin_type(document, item, pin, class_of))
+                            .unwrap_or(PinElectricalType::Passive),
+                        target: target_for(*part),
+                    })
                 })
                 .collect();
             ErcNode {

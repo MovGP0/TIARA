@@ -38,6 +38,11 @@ test("search, inspect model references and place one symbol unit from the librar
       {
         return { asset: { kind: "symbol", data: { name: "Gate", artwork, body_styles:["Original","Inverted","IEC 60617"], fields: [{name:"Footprint",value:"Sockets:DIP"}], simulation: { pins:"2=OUT" }, pins: [
           ...stack,{...pin,unit:1,number:"1"},
+          {...pin,unit:3,number:"8",hidden:true}, {...pin,unit:3,number:"7"},
+          {...pin,unit:4,name:"",electrical:"passive",number:"1"},
+          {...pin,unit:4,name:"",electrical:"passive",number:"4",hidden:true},
+          {...pin,unit:5}, {...pin,unit:5,number:"4",hidden:true,shape:"inverted"},
+          {...pin,unit:6}, {...pin,unit:6,number:"4",hidden:true,electrical:"input"},
           {...pin,unit:0,number:"3",name:"NC",hidden:true,electrical:"no_connect"},
           {...pin,unit:1,style:2,position_nm:[12000000,-40000000],number:"4",name:"V~{BAD",hidden:true,electrical:"input"},
         ] } },
@@ -114,6 +119,20 @@ test("search, inspect model references and place one symbol unit from the librar
   await dialog.getByText("View linked footprint").click();
   await expect(dialog.getByRole("heading",{name:"DIP"})).toBeVisible();
   await gate.click();
+  for (const [unit, title] of [["3","7, 8 Y"], ["4","1, 4"]])
+  {
+    await dialog.getByLabel("Unit").selectOption(unit);
+    await expect(dialog.getByText("Place on draft")).toBeEnabled();
+    await expect(dialog.getByText(/2 physical pins share 1 connection point/)).toBeVisible();
+    await expect(preview.locator("title")).toHaveText(title);
+    await expect(preview.locator("[data-library-pin]")).toHaveCount(1);
+  }
+  for (const unit of ["5","6"])
+  {
+    await dialog.getByLabel("Unit").selectOption(unit);
+    await expect(dialog.getByText("Place on draft")).toBeDisabled();
+    await expect(dialog.getByText(/Hidden electrical pins/)).toBeVisible();
+  }
   await dialog.getByLabel("Unit").selectOption("2");
   await dialog.getByLabel("Body style").selectOption({label:"IEC 60617"});
   await expect(dialog.getByText(/2 physical pins share 1 connection point/)).toBeVisible();

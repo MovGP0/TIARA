@@ -13,7 +13,7 @@ use tiara_circuit::{
     package::{Package, PackageSelection},
     schematic_document::{Part, Pin},
     stock_components::{CURRENT_ARROW_TAG, OP_AMP_TAG, VOLTAGE_TAP_TAG},
-    symbol_library::D_FLIP_FLOP_TAG,
+    symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG},
 };
 use tiara_format_pdb::{
     Pdb, SectionKind,
@@ -218,7 +218,10 @@ fn pads_for(
             return Vec::new();
         }
         // The two outputs have different polarity. A substituted drawing
-        // with reordered pins must not inherit the 7474 terminal order.
+        // with reordered pins must not inherit the storage terminal order.
+        Some(JK_FLIP_FLOP_TAG) if names().ne(["J", ">", "K", "~C~", "~Q~", "Q", "~P~"]) => {
+            return Vec::new();
+        }
         Some(D_FLIP_FLOP_TAG) if names().ne(["D", ">", "~C~", "~Q~", "Q", "~P~"]) => {
             return Vec::new();
         }
@@ -237,7 +240,8 @@ fn pads_for(
         })
         .collect();
     if pads.iter().all(Vec::is_empty)
-        || (matches!(class, Some(D_FLIP_FLOP_TAG | OP_AMP_TAG)) && pads.iter().any(Vec::is_empty))
+        || (matches!(class, Some(D_FLIP_FLOP_TAG | JK_FLIP_FLOP_TAG | OP_AMP_TAG))
+            && pads.iter().any(Vec::is_empty))
     {
         Vec::new()
     } else {

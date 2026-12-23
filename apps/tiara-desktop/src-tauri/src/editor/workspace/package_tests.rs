@@ -489,3 +489,35 @@ fn installed_probe_body_pose_and_op_amp_terminals_land_on_wires() -> TestResult 
     }
     Ok(())
 }
+
+#[test]
+fn installed_jk_storage_maps_both_dip16_units_and_rejects_reordered_drawings() -> TestResult {
+    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
+        return Ok(());
+    };
+    let source = fs::read(Path::new(&home).join("TINA.PCB/TINA.PDB"))?;
+    let database = Document::parse(&source)?;
+    let section = SectionKind::DigitalIcs;
+    let mut library = SymbolLibrary::at(Some(home.into()));
+    let symbol = tiara_circuit::symbol_library::stock_symbol_for_native_tag(JK_FLIP_FLOP_TAG)
+        .ok_or("missing drawing")?;
+    let drawing = library.pins_of(&symbol);
+    for (unit, expected) in [
+        (1, [["3"], ["1"], ["2"], ["15"], ["6"], ["5"], ["4"]]),
+        (2, [["11"], ["13"], ["12"], ["14"], ["7"], ["9"], ["10"]]),
+    ] {
+        let package = PackageMapper(Pdb {
+            section,
+            component: "74LS112",
+            footprint: "DIP16",
+            unit,
+        })
+        .with_permutations(&database, &[])?;
+        let pads = |pins: &[Pin]| pads_for(pins, Some(JK_FLIP_FLOP_TAG), section, &package);
+        assert_eq!(pads(&drawing), expected);
+        let mut reversed = drawing.clone();
+        reversed.swap(0, 2);
+        assert!(pads(&reversed).is_empty());
+    }
+    Ok(())
+}

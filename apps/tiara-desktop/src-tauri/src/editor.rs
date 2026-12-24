@@ -9,8 +9,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 use tiara_circuit::schematic_document::{
-    Arrange, Document, Id, Note, NoteKind, Part, Pin, Point, Rotation, Shape, ShapeKind, Sheet,
-    Wire, WireKind,
+    Arrange, Document, FootprintChange, FootprintRow, Id, Note, NoteKind, Part, Pin, Point,
+    Rotation, Shape, ShapeKind, Sheet, Wire, WireKind,
 };
 use tiara_core::{dc_solver, macro_file, schematic_file, spice_netlist};
 use tiara_simulation::analysis_request::AnalysisSettings;
@@ -196,6 +196,10 @@ pub enum Edit {
     },
     ComponentPlacement(ComponentPlacement),
     ComponentReference(ComponentReference),
+    Footprints {
+        owner: String,
+        changes: Vec<FootprintChange>,
+    },
     PinFunction {
         owner: String,
         id: u32,
@@ -345,6 +349,8 @@ pub struct Snapshot {
     pub documents: Vec<DocumentTab>,
     pub name: String,
     pub parts: Vec<Part>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub footprints: Vec<FootprintRow>,
     pub wires: Vec<Wire>,
     pub net_names: Vec<NetName>,
     pub shapes: Vec<Shape>,
@@ -578,6 +584,7 @@ impl Editor {
                     |name| name.to_string_lossy().into_owned(),
                 ),
             parts: document.parts().to_vec(),
+            footprints: document.footprints().collect(),
             wires: document.wires().to_vec(),
             net_names: net_names::of_document(document),
             shapes: document.shapes().to_vec(),
@@ -641,7 +648,9 @@ impl Editor {
             Edit::ComponentPlacement(placement) => Some(placement.owner.as_str()),
             Edit::ComponentReference(reference) => Some(reference.owner.as_str()),
             Edit::MarkerLabel(change) => Some(change.owner.as_str()),
-            Edit::PinFunction { owner, .. } => Some(owner.as_str()),
+            Edit::Footprints { owner, .. } | Edit::PinFunction { owner, .. } => {
+                Some(owner.as_str())
+            }
             _ => None,
         };
         if owner.is_some_and(|owner| owner != self.interactive_owner()) {
@@ -905,6 +914,7 @@ impl Editor {
             Edit::ComponentPlacement(placement) => placement.apply(sheet)?,
             Edit::ComponentReference(reference) => reference.apply(sheet)?,
             Edit::MarkerLabel(change) => change.apply(sheet)?,
+            Edit::Footprints { changes, .. } => sheet.set_footprints(&changes)?,
             Edit::PinFunction {
                 id,
                 number,

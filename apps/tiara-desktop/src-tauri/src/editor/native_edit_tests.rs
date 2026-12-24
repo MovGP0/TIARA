@@ -82,6 +82,55 @@ fn marker_label_edit_checks_identity_and_round_trips_both_file_formats() -> Resu
     Ok(())
 }
 
+#[test]
+fn footprint_report_checks_scope_and_persists_one_native_transaction() -> Result<(), String> {
+    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let target = test_file("footprints.tsc").map_err(|why| why.to_string())?;
+    let mut editor = Editor::default();
+    let opened = editor.open(&source)?;
+    let owner = opened.interactive_owner.as_str();
+    let row = |component: &str| {
+        opened
+            .footprints
+            .iter()
+            .find(|row| row.component == component)
+            .ok_or("missing package")
+    };
+    let r = row("R")?;
+    let c = row("C")?;
+    let edit = |owner: &str, name: &str| {
+        serde_json::from_value::<Edit>(serde_json::json!({
+            "type":"footprints", "owner":owner, "changes":[
+                {"id":r.id, "previous":r.footprint, "footprint":"R_0805"},
+                {"id":c.id, "previous":c.footprint, "footprint":name}
+            ]
+        }))
+        .map_err(|why| why.to_string())
+    };
+    assert!(editor.edit(edit("other", "C_1206")?).is_err());
+    assert!(editor.edit(edit(owner, "NOPCB")?).is_err());
+    assert_eq!(editor.snapshot().parts, opened.parts);
+    let updated = editor.edit(edit(owner, "C_1206")?)?;
+    assert_eq!(updated.wires, opened.wires);
+    assert!(updated.modified);
+    assert!(editor.edit(edit(owner, "C_1206")?).is_err());
+    assert_eq!(editor.edit(Edit::Undo {})?.parts, opened.parts);
+    assert_eq!(editor.edit(Edit::Redo {})?.parts, updated.parts);
+    editor.save(&target)?;
+    let reopened = editor.open(&target)?;
+    assert!(!reopened.modified);
+    for (component, footprint) in [("R", "R_0805"), ("C", "C_1206")] {
+        assert!(
+            reopened
+                .footprints
+                .iter()
+                .any(|r| r.component == component && r.footprint == footprint)
+        );
+    }
+    std::fs::remove_file(target).map_err(|why| why.to_string())?;
+    Ok(())
+}
+
 fn native_file(name: &str) -> Result<PathBuf, String> {
     let path = test_file(name).map_err(|error| error.to_string())?;
     let mut sheet = Sheet::default();

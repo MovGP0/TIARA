@@ -87,6 +87,7 @@ import { MaterialsDialog } from "./bill-of-materials/MaterialsDialog";
 import type { MaterialsReport } from "./bill-of-materials/types";
 import { FindComponentDialog } from "./find-component/FindComponentDialog";
 import type { FinderChoice, FinderInfo } from "./find-component/types";
+import { FootprintNameEditor } from "./footprint-name-editor/FootprintNameEditor";
 import { PageSetupDialog } from "./page-setup/PageSetupDialog";
 import type { PageInfo } from "./page-setup/types";
 import { PrintPreviewDialog } from "./print-preview/PrintPreviewDialog";
@@ -233,6 +234,11 @@ export function Workbench()
   const [indexMode, setIndexMode] = useState<bridge.LibraryIndexMode>();
   const [symbolRevision, setSymbolRevision] = useState(0);
   const [propertiesDialog, setPropertiesDialog] = useState<ComponentProperties | null>(null);
+  const [footprintOwner, setFootprintOwner] = useState<string>();
+  useEffect(() =>
+  {
+    if (footprintOwner !== document.interactiveOwner) { setFootprintOwner(undefined); }
+  }, [footprintOwner, document.interactiveOwner]);
   const [markerDialog, setMarkerDialog] = useState<{ owner: string; previous: SheetNote } | null>(null);
   const [titleDraft, setTitleDraft] = useState<(bridge.TitleDraft & { owner: string }) | null>(null);
   const [titleError, setTitleError] = useState("");
@@ -1985,6 +1991,8 @@ export function Workbench()
     mnLock: { disabled: !tsmEditable || !selectedParts.some((part) => !part.locked), reason: document.format === "tsc" ? "Native locking is not supported yet." : undefined, run: () => edit({ type: "lock", locked: true }) },
     mnUnlock: { disabled: !editable || !selectedParts.some((part) => part.locked), run: () => edit({ type: "lock", locked: false }) },
     mnClearLock: { disabled: !editable || !document.parts.some((part) => part.locked), run: () => edit({ type: "clearLocks" }) },
+    mnCompReport: { disabled: !editable || !componentOwner || !document.footprints?.length,
+      run: () => setFootprintOwner(componentOwner) },
     mnRenumberComps: { disabled: !editable || !document.parts.length, run: () => edit({ type: "renumber" }) },
     ...Object.fromEntries((["mnBringToFront", "mnSendToBack", "mnBringForward", "mnSendBackward"] as const).map((command) => [command,
       { disabled: !editable || !selectedParts.length, run: () => edit({ type: "arrange", command }) }])),
@@ -2406,6 +2414,17 @@ export function Workbench()
     {spectrumRequest && spectrumRequest.owner === document.interactiveOwner && <SpectrumPanel sheet={document}
       focusRequest={spectrumRequest} onClose={() => { setSpectrumRequest(undefined); schematic.current?.focus(); }} />}
     {propertiesDialog && <ComponentPropertiesDialog key={propertiesDialog.session} properties={propertiesDialog} busy={busy} helpAvailable={analysis.helpAvailable} onSubmit={acceptProperties} onCancel={cancelProperties} onHelp={help} />}
+    {footprintOwner && footprintOwner === componentOwner && document.footprints && <FootprintNameEditor
+      key={footprintOwner} rows={document.footprints} busy={busy} helpAvailable={analysis.helpAvailable} onHelp={help}
+      canRenumber={!document.parts.some(part => part.locked) && !document.footprints.some(row => row.unit > 1)}
+      onLocate={ids => schematic.current?.reveal(ids)}
+      onClose={() => { setFootprintOwner(undefined); schematic.current?.focus(); }}
+      onEdit={async changes =>
+      {
+        const snapshot = await rulesOperation(() => bridge.editDocument(changes
+          ? { type: "footprints", owner: footprintOwner, changes } : { type: "renumber" }));
+        setDocument(snapshot); setNetlist("");
+      }} />}
     {markerDialog && <MarkerLabelDialog previous={markerDialog.previous} busy={busy} helpAvailable={analysis.helpAvailable}
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}
     {wizardOwner && blockDraft && <BlockWizard editing={blockDraft.editing} initialName={blockDraft.name} onPreview={blockDraft.preview}

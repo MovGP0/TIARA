@@ -100,10 +100,22 @@ export interface PartSymbol
   primitives: NativePrimitive[];
   notices: string[];
 }
+export interface FootprintRow
+{
+  id: number;
+  class: number;
+  component: string;
+  label: string;
+  unit: number;
+  footprint: string;
+  restriction: string | null;
+}
+export interface FootprintChange { id: number; previous: string; footprint: string }
 export interface Snapshot
 {
   canSolveDraftNodal?: boolean;
   interactiveOwner?: string;
+  footprints?: FootprintRow[];
   impedanceMeters?: import("./instruments/types").SchematicMeter[];
   quickMeters?: import("./instruments/types").QuickMeter[];
   clipboardSource?: string;
@@ -193,6 +205,7 @@ export type Edit =
   | { type: "selectMany"; ids: number[]; add: boolean }
   | { type: "value"; id: number; value: string }
   | { type: "componentPlacement"; owner: string; id: number; from: Point; fromRotation: Part["rotation"]; at: Point; rotation: Part["rotation"] }
+  | { type: "footprints"; owner: string; changes: FootprintChange[] }
   | { type: "pinFunction"; owner: string; id: number; number: string; previous: number; choice: number }
   | { type: "componentReference"; owner: string; id: number; previous: string; label: string }
   | { type: "move"; dx: number; dy: number }

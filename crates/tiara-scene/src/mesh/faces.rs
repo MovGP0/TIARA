@@ -48,6 +48,7 @@ pub(super) fn box_surface(
         material,
         solid,
         normals: vec![],
+        colors: vec![],
     })
 }
 
@@ -73,30 +74,45 @@ fn index(i: i32) -> io::Result<usize> {
     usize::try_from(i).map_err(|_| invalid("Negative vertex index."))
 }
 
-struct Normals<'a> {
+// Colours and normals use the same four per-face/per-corner indexing
+// rules. Duplicate a vertex at each corner so shared coordinates can still
+// have distinct attributes across adjacent triangles.
+struct Attribute<'a> {
     values: &'a Value,
     indices: &'a [i32],
     per_vertex: bool,
 }
-impl<'a> Normals<'a> {
-    fn read(scene: &'a Scene, node: &'a Node, coords: &[i32]) -> io::Result<Option<Self>> {
-        let Some(id) = child(node, "normal")? else {
+
+impl<'a> Attribute<'a> {
+    fn read(
+        scene: &'a Scene,
+        node: &'a Node,
+        coords: &[i32],
+        name: &str,
+    ) -> io::Result<Option<Self>> {
+        let Some(id) = child(node, name)? else {
             return Ok(None);
         };
-        let values = field(lookup(scene, id)?, "vector")?;
-        let Value::MFInt32(indices) = field(node, "normalIndex")? else {
-            return Err(invalid("Invalid normal indices."));
+        let values = field(
+            lookup(scene, id)?,
+            if name == "normal" { "vector" } else { "color" },
+        )?;
+        let Value::MFInt32(indices) = field(node, &format!("{name}Index"))? else {
+            return Err(invalid("Invalid attribute indices."));
         };
-        let per_vertex = boolean(node, "normalPerVertex")?;
+        let per_vertex = boolean(node, &format!("{name}PerVertex"))?;
+        // The VRML reader adds a trailing -1 to coordIndex only. A
+        // matching final marker in the other arrays is optional.
+        let coords = coords.strip_suffix(&[-1]).unwrap_or(coords);
         if per_vertex
             && !indices.is_empty()
-            && (coords.len() != indices.len()
+            && (indices.len() < coords.len()
                 || coords
                     .iter()
                     .zip(indices)
                     .any(|(&c, &n)| (c == -1) != (n == -1)))
         {
-            return Err(invalid("Coordinate and normal faces differ."));
+            return Err(invalid("Attribute indices do not match coordinate faces."));
         }
         Ok(Some(Self {
             values,
@@ -105,18 +121,27 @@ impl<'a> Normals<'a> {
         }))
     }
 
-    fn at(&self, face: usize, corner: usize, vertex: usize) -> io::Result<DVec3> {
-        let id = if self.indices.is_empty() {
-            if self.per_vertex { vertex } else { face }
-        } else {
-            index(
-                *self
-                    .indices
-                    .get(if self.per_vertex { corner } else { face })
-                    .ok_or_else(|| invalid("Missing normal index."))?,
-            )?
-        };
-        vector_at(self.values, id)
+    fn at(&self, face: usize, corner: usize, vertex: usize) -> io::Result<usize> {
+        if self.indices.is_empty() {
+            return Ok(if self.per_vertex { vertex } else { face });
+        }
+        let offset = if self.per_vertex { corner } else { face };
+        index(
+            *self
+                .indices
+                .get(offset)
+                .ok_or_else(|| invalid("Missing face attribute index."))?,
+        )
+    }
+
+    fn rgba(&self, id: usize) -> io::Result<[f32; 4]> {
+        // Read only the referenced colours. Shared palettes can be large.
+        match self.values {
+            Value::MFColor(v) => v.as_chunks::<3>().0.get(id).map(|p| [p[0], p[1], p[2], 1.]),
+            Value::MFColorRGBA(v) => v.as_chunks::<4>().0.get(id).copied(),
+            _ => None,
+        }
+        .ok_or_else(|| invalid("Missing indexed colour."))
     }
 }
 
@@ -156,24 +181,31 @@ pub(super) fn indexed(
     budget: &mut usize,
     work: &mut usize,
 ) -> io::Result<Surface> {
-    if child(node, "color")?.is_some() {
-        return Err(invalid("Vertex colours are not supported in preview."));
-    }
     let coord = child(node, "coord")?.ok_or_else(|| invalid("Missing coordinates."))?;
     let data = field(lookup(scene, coord)?, "point")?;
     let Value::MFInt32(indices) = field(node, "coordIndex")? else {
         return Err(invalid("Missing face indices."));
     };
     charge(budget, indices.len())?;
-    let assigned = Normals::read(scene, node, indices)?;
+    let assigned = Attribute::read(scene, node, indices, "normal")?;
+    let colors = Attribute::read(scene, node, indices, "color")?;
     let ccw = boolean(node, "ccw")?;
     let mut surface = Surface {
         positions: vec![],
         triangles: vec![],
         material,
         normals: vec![],
+        colors: vec![],
         solid: boolean(node, "solid")?,
     };
+    // ColorRGBA replaces the material alpha. Footprint opacity is
+    // applied separately when placing this mesh.
+    if colors
+        .as_ref()
+        .is_some_and(|c| matches!(c.values, Value::MFColorRGBA(_)))
+    {
+        surface.material.opacity = 1.;
+    }
     let mut vertices = vec![];
     let mut cursor = 0;
     for (face, ids) in indices
@@ -188,10 +220,14 @@ pub(super) fn indexed(
         for (i, &number) in ids.iter().enumerate() {
             let id = index(number)?;
             surface.positions.push(vector_at(data, id)?.to_array());
+            if let Some(palette) = &colors {
+                let key = palette.at(face, cursor + i, id)?;
+                surface.colors.push(palette.rgba(key)?);
+            }
             if let Some(source) = &assigned {
                 surface
                     .normals
-                    .push(source.at(face, cursor + i, id)?.to_array());
+                    .push(vector_at(source.values, source.at(face, cursor + i, id)?)?.to_array());
             } else {
                 vertices.push(id);
             }

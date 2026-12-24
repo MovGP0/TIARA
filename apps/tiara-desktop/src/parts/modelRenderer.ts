@@ -2,7 +2,12 @@ import type { Mesh } from "./types";
 
 type Surface = Mesh["surfaces"][number];
 type Vec3 = [number, number, number];
+export function hasVisibleFaces(s: Surface): boolean {
+  return s.material.opacity > 0 && (!s.colors?.length || s.colors.some(c => c[3] > 0));
+}
+
 interface GpuSurface {
+  indexed: boolean; translucent: boolean;
   vao: WebGLVertexArrayObject; buffers: WebGLBuffer[]; count: number; solid: boolean; opacity: number;
   centre: Vec3; diffuse: Vec3; emissive: Vec3; specular: Vec3; shininess: number;
 }
@@ -10,19 +15,23 @@ interface GpuSurface {
 const VERTEX = `#version 300 es
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec4 aColor;
 uniform mat3 uView;
 uniform vec2 uScale;
 out vec3 vNormal;
+out vec4 vColor;
 void main() {
   vec3 p = uView * aPos;
   vNormal = uView * aNormal;
+  vColor = aColor;
   gl_Position = vec4(p.xy * uScale, -p.z * 0.99, 1.0);
 }`;
 
 const FRAGMENT = `#version 300 es
 precision highp float;
 in vec3 vNormal;
-uniform vec3 uDiffuse, uEmissive, uSpecular;
+in vec4 vColor;
+uniform vec3 uEmissive, uSpecular;
 uniform float uShininess, uOpacity;
 out vec4 outColor;
 void main() {
@@ -32,8 +41,9 @@ void main() {
   float lambert = max(dot(n, key), 0.0);
   float fill = 0.25 * max(dot(n, normalize(vec3(-0.5, -0.3, 0.4))), 0.0);
   float spec = lambert > 0.0 ? pow(max(dot(n, normalize(key + vec3(0.0, 0.0, 1.0))), 0.0), uShininess) : 0.0;
-  vec3 c = min(uEmissive + uDiffuse * (0.22 + 0.7 * lambert + fill) + uSpecular * spec, vec3(1.0));
-  outColor = vec4(c * uOpacity, uOpacity);
+  vec3 c = min(uEmissive + vColor.rgb * (0.22 + 0.7 * lambert + fill) + uSpecular * spec, vec3(1.0));
+  float alpha = vColor.a * uOpacity;
+  outColor = vec4(c * alpha, alpha);
 }`;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -107,7 +117,7 @@ export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(ya
     if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost())
       throw new Error(`Model renderer: the shader program failed to link: ${gl.getProgramInfoLog(program) ?? "no log"}`);
     const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-    mesh.surfaces.filter(s => s.material.opacity > 0).forEach((s, i) => s.positions.forEach((v, j) => {
+    mesh.surfaces.filter(hasVisibleFaces).forEach((s, i) => s.positions.forEach((v, j) => {
       for (let a = 0; a < 3; a++) {
         if (!Number.isFinite(v[a])) throw new Error(`Model renderer: surface ${i} vertex ${j} has a non-finite coordinate`);
         lo[a] = Math.min(lo[a], v[a]); hi[a] = Math.max(hi[a], v[a]);
@@ -120,11 +130,12 @@ export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(ya
     const k = 1 / radius;
     mesh.surfaces.forEach((s, i) => {
       const m = s.material, opacity = clamp01(Number.isFinite(m?.opacity) ? m.opacity : 1);
-      if (s.triangles.length === 0 || opacity <= 0) return;
+      if (s.triangles.length === 0 || !hasVisibleFaces(s)) return;
       const g = geometry(s, i, centre, k);
       const vao = gl.createVertexArray();
       if (!vao) throw new Error("Model renderer: could not create a vertex array (WebGL context lost?)");
       const gpu: GpuSurface = {
+        indexed: !!g.idx, translucent: opacity < 1 || !!s.colors?.some(c => c[3] < 1),
         vao, buffers: [], count: g.idx ? g.idx.length : g.pos.length / 3, solid: s.solid, opacity,
         centre: s.positions.reduce<Vec3>((sum, v) => {
           for (let a = 0; a < 3; a++) sum[a] += (v[a] - centre[a]) * k / s.positions.length;
@@ -135,29 +146,36 @@ export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(ya
       };
       surfaces.push(gpu);
       gl.bindVertexArray(vao);
-      const upload = (target: number, data: Float32Array<ArrayBuffer> | Uint32Array<ArrayBuffer>, attribute?: number) => {
+      const upload = (target: number, data: Float32Array<ArrayBuffer> | Uint32Array<ArrayBuffer>, attribute?: number, width = 3) => {
         const buffer = gl.createBuffer();
         if (!buffer) throw new Error("Model renderer: could not create a GPU buffer (out of memory or context lost)");
         gpu.buffers.push(buffer);
         gl.bindBuffer(target, buffer);
         gl.bufferData(target, data, gl.STATIC_DRAW);
-        if (attribute !== undefined) { gl.enableVertexAttribArray(attribute); gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 0, 0); }
+        if (attribute !== undefined) { gl.enableVertexAttribArray(attribute); gl.vertexAttribPointer(attribute, width, gl.FLOAT, false, 0, 0); }
       };
       upload(gl.ARRAY_BUFFER, g.pos, 0);
       upload(gl.ARRAY_BUFFER, g.nrm, 1);
+      if (s.colors?.length) {
+        const colors = s.colors;
+        const values = g.idx ? colors.flat() : s.triangles.flatMap(t => t.flatMap(i => colors[i]));
+        upload(gl.ARRAY_BUFFER, new Float32Array(values), 2, 4);
+      }
       if (g.idx) upload(gl.ELEMENT_ARRAY_BUFFER, g.idx);
       gl.bindVertexArray(null);
     });
   } catch (error) { dispose(); throw error; }
   const prog = program as WebGLProgram;
   const u = (name: string) => gl.getUniformLocation(prog, name);
-  const loc = { view: u("uView"), scale: u("uScale"), diffuse: u("uDiffuse"), emissive: u("uEmissive"), specular: u("uSpecular"), shininess: u("uShininess"), opacity: u("uOpacity") };
+  const loc = { view: u("uView"), scale: u("uScale"), emissive: u("uEmissive"), specular: u("uSpecular"), shininess: u("uShininess"), opacity: u("uOpacity") };
   const render = (s: GpuSurface) => {
     if (s.solid) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE);
-    gl.uniform3fv(loc.diffuse, s.diffuse); gl.uniform3fv(loc.emissive, s.emissive); gl.uniform3fv(loc.specular, s.specular);
+    // This constant supplies the colour when the VAO has no colour buffer.
+    gl.vertexAttrib4f(2, ...s.diffuse, 1);
+    gl.uniform3fv(loc.emissive, s.emissive); gl.uniform3fv(loc.specular, s.specular);
     gl.uniform1f(loc.shininess, s.shininess); gl.uniform1f(loc.opacity, s.opacity);
     gl.bindVertexArray(s.vao);
-    if (s.buffers.length === 3) gl.drawElements(gl.TRIANGLES, s.count, gl.UNSIGNED_INT, 0); else gl.drawArrays(gl.TRIANGLES, 0, s.count);
+    if (s.indexed) gl.drawElements(gl.TRIANGLES, s.count, gl.UNSIGNED_INT, 0); else gl.drawArrays(gl.TRIANGLES, 0, s.count);
   };
   return {
     draw(yaw: number, pitch: number, zoom: number) {
@@ -180,9 +198,9 @@ export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(ya
       gl.frontFace(gl.CCW);
       gl.cullFace(gl.BACK);
       gl.disable(gl.BLEND);
-      surfaces.filter((s) => s.opacity >= 1).forEach(render);
+      surfaces.filter((s) => !s.translucent).forEach(render);
       const depth = (s: GpuSurface) => s.centre[0] * d[0] + s.centre[1] * d[1] + s.centre[2] * d[2];
-      const translucent = surfaces.filter((s) => s.opacity < 1).sort((a, b) => depth(a) - depth(b));
+      const translucent = surfaces.filter((s) => s.translucent).sort((a, b) => depth(a) - depth(b));
       if (translucent.length > 0) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

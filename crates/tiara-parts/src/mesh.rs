@@ -18,6 +18,9 @@ pub struct Material {
 pub struct Surface {
     pub positions: Vec<[f64; 3]>,
     pub normals: Vec<[f64; 3]>,
+    /// Optional per-vertex diffuse RGBA. Alpha multiplies material opacity.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub colors: Vec<[f32; 4]>,
     pub triangles: Vec<[u32; 3]>,
     pub material: Material,
     pub solid: bool,
@@ -58,6 +61,16 @@ impl Surface {
                 .any(|&i| i as usize >= self.positions.len())
         {
             return Err(invalid("Missing triangles or invalid mesh index."));
+        }
+        if !self.colors.is_empty()
+            && (self.colors.len() != self.positions.len()
+                || self
+                    .colors
+                    .iter()
+                    .flatten()
+                    .any(|c| !(0.0..=1.0).contains(c)))
+        {
+            return Err(invalid("Invalid mesh vertex colours."));
         }
         if !self.material.valid()
             || (!self.normals.is_empty() && self.normals.len() != self.positions.len())
@@ -145,6 +158,7 @@ mod tests {
                 positions: vec![point, [1., 0., 0.], [0., 0., 1.]],
                 triangles: vec![[0, 1, 2]],
                 normals: vec![normal; 3],
+                colors: vec![],
                 solid: true,
                 material: Material {
                     diffuse: [0.5; 3],

@@ -99,6 +99,7 @@ pub(super) fn curved(
     let mut surface = Surface {
         positions: vec![],
         normals: vec![],
+        colors: vec![],
         triangles: vec![],
         solid: boolean(geo, "solid")?,
         material,

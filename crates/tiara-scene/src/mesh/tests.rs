@@ -276,3 +276,48 @@ fn collinear_vertices_are_retained_and_the_budget_is_shared() -> io::Result<()> 
     assert!(triangulate::append(&points, true, 0, &mut triangles, &mut work).is_err());
     Ok(())
 }
+
+#[test]
+fn shared_points_can_have_different_face_and_vertex_colours() -> io::Result<()> {
+    let red = [1., 0., 0., 1.];
+    let green = [0., 1., 0., 1.];
+    let blue = [0., 0., 1., 1.];
+    let yellow = [1., 1., 0., 1.];
+    for (fields, want) in [
+        ("colorPerVertex FALSE", [red, red, red, green, green, green]),
+        (
+            "colorPerVertex FALSE colorIndex [2 3]",
+            [blue, blue, blue, yellow, yellow, yellow],
+        ),
+        ("", [red, green, blue, red, blue, yellow]),
+        (
+            "colorIndex [2 2 3 -1 0 1 3]",
+            [blue, blue, yellow, red, green, yellow],
+        ),
+    ] {
+        let src=format!("Shape {{appearance Appearance {{material Material {{transparency 0.25}}}}
+            geometry IndexedFaceSet {{ coord Coordinate {{point [0 0 0,1 0 0,1 1 0,0 1 0]}}
+            coordIndex [0 1 2 -1 0 2 3] color Color {{color [1 0 0,0 1 0,0 0 1,1 1 0]}} {fields} }} }}");
+        let mesh = map(&src, MeshMapper::Metres)?;
+        let surface = &mesh.surfaces[0];
+        assert_eq!(surface.colors, want);
+        assert!((surface.material.opacity - 0.75).abs() < 1e-8);
+    }
+    Ok(())
+}
+
+#[test]
+fn invalid_colour_references_fail_instead_of_falling_back_to_material() {
+    for fields in [
+        "colorIndex [0 0 -1 0]",
+        "colorIndex [0 0]",
+        "colorIndex [0 1 0 -1]",
+        "colorPerVertex FALSE colorIndex [-1]",
+    ] {
+        let src = format!(
+            "Shape {{geometry IndexedFaceSet {{coord Coordinate {{point [0 0 0,1 0 0,0 1 0]}}
+            coordIndex [0 1 2 -1] color Color {{color [1 0 0]}} {fields} }} }}"
+        );
+        assert!(map(&src, MeshMapper::Metres).is_err(), "{fields}");
+    }
+}

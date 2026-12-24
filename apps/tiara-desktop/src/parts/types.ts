@@ -50,6 +50,7 @@ export type Mesh = {
   surfaces: {
     positions: number[][];
     normals: number[][];
+    colors?: number[][];
     triangles: number[][];
     solid: boolean;
     material: { diffuse: number[]; emissive: number[]; specular: number[]; shininess: number; opacity: number };

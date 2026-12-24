@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { partsLibrary } from "../bridge";
-import { createRenderer } from "./modelRenderer";
+import { createRenderer, hasVisibleFaces } from "./modelRenderer";
 import type { Mesh } from "./types";
 
 const home = { yaw: 0.7, pitch: 0.6, zoom: 1 };
@@ -125,7 +125,7 @@ export function ModelPreview({ footprint, index }: { footprint: number; index: n
     try
     {
       const result = await partsLibrary.previewModel(footprint, index);
-      if (!result.surfaces.some(s => s.material.opacity > 0)) { setError("This model is fully transparent."); }
+      if (!result.surfaces.some(hasVisibleFaces)) { setError("This model is fully transparent."); }
       else { setMesh(result); }
     }
     catch (why) { setError(String(why)); }

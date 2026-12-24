@@ -54,3 +54,32 @@ fn a_concave_face_after_a_triangle_keeps_local_indices() -> io::Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn rgba_replaces_material_opacity_and_placement_still_modulates_it() -> io::Result<()> {
+    let source = br#"<X3D version="3.3" profile="Immersive"><Scene><Shape>
+        <Appearance><Material transparency="1"/></Appearance>
+        <IndexedFaceSet coordIndex="0 1 2">
+            <Coordinate point="0 0 0 1 0 0 0 1 0"/>
+            <ColorRGBA color="1 0 0 0.25 0 1 0 0.5 0 0 1 1"/>
+        </IndexedFaceSet>
+    </Shape></Scene></X3D>"#;
+    let mesh = MeshMapper::Metres.to_model(&X3d.import(source)?)?;
+    assert!((mesh.surfaces[0].material.opacity - 1.).abs() < 1e-8);
+    let model = tiara_parts::Model3d {
+        path: "body.x3d".into(),
+        scale: [1.; 3],
+        offset_mm: [0.; 3],
+        rotation_deg: [0.; 3],
+        opacity: 0.5,
+        visible: true,
+    };
+    let placed = model.place_mesh(mesh)?;
+    let surface = &placed.surfaces[0];
+    assert!((surface.material.opacity - 0.5).abs() < 1e-8);
+    assert_eq!(
+        surface.colors,
+        [[1., 0., 0., 0.25], [0., 1., 0., 0.5], [0., 0., 1., 1.]]
+    );
+    Ok(())
+}

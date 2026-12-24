@@ -742,3 +742,48 @@ test("previews only requested Web3D models and supports rotation, zoom and hidde
     { footprint: 0, model: 0 }, { footprint: 0, model: 1 }, { footprint: 0, model: 1 }, { footprint: 0, model: 0 },
   ]);
 });
+
+test("WebGL uses corner colours and alpha for indexed and flat triangles", async ({ page }) =>
+{
+  await page.goto("/");
+  const samples = await page.evaluate(async () =>
+  {
+    const path = "/src/parts/modelRenderer.ts";
+    const { createRenderer, hasVisibleFaces }: typeof import("../src/parts/modelRenderer") = await import(path);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 101;
+    const base = {
+      positions: [[-1,0,-1],[1,0,-1],[0,0,1]], triangles: [[0,1,2]], solid: true,
+      material: { diffuse: [0,1,0], emissive: [0,0,0], specular: [0,0,0], shininess: 0, opacity: 1 },
+    };
+    const draw = (smooth: boolean, colors?: number[][]) =>
+    {
+      const surface = { ...base, normals: smooth ? Array(3).fill([0,-1,0]) : [], colors };
+      if (!hasVisibleFaces(surface)) { return null; }
+      const renderer = createRenderer(canvas, { visible: true, surfaces: [surface] });
+      renderer.draw(0,0,1);
+      const gl = canvas.getContext("webgl2")!;
+      const pixel = new Uint8Array(4);
+      gl.readPixels(50,50,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+      renderer.dispose();
+      return Array.from(pixel);
+    };
+    return {
+      indexed: draw(true, [[1,0,0,1],[0,1,0,1],[0,0,1,1]]),
+      flat: draw(false, Array(3).fill([1,0,0,0.5])),
+      clear: draw(true, Array(3).fill([1,0,0,0])),
+      plain: draw(false),
+    };
+  });
+  const [r,g,b,a] = samples.indexed!;
+  expect(a).toBe(255);
+  expect(r).toBeGreaterThan(20);
+  expect(Math.abs(r-g)).toBeLessThanOrEqual(1);
+  expect(Math.abs(2*r-b)).toBeLessThanOrEqual(2);
+  expect(samples.flat![0]).toBeGreaterThan(60);
+  expect(samples.flat!.slice(1,3)).toEqual([0,0]);
+  expect(Math.abs(samples.flat![3]-128)).toBeLessThanOrEqual(1);
+  expect(samples.clear).toBeNull();
+  expect(samples.plain![0]).toBe(0);
+  expect(samples.plain![1]).toBeGreaterThan(120);
+});

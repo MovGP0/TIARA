@@ -42,6 +42,9 @@ use crate::transient_timing::{MAX_TRANSIENT_STEPS, TransientOutput, TransientTim
 
 #[path = "dc_solver_bound.rs"]
 mod bound;
+#[path = "dc_solver_jfet.rs"]
+mod jfet;
+pub(crate) use jfet::BoundJfet;
 #[path = "dc_solver_fixed_grid.rs"]
 mod fixed_grid;
 #[path = "dc_solver_initial_voltage.rs"]
@@ -296,6 +299,7 @@ pub(crate) fn read_devices(lines: &[String]) -> Result<Vec<Part>, Error> {
 #[derive(Debug, Clone, PartialEq)]
 struct Circuit {
     diode_models: BTreeMap<usize, spicesharp::DiodeModel>,
+    jfets: Vec<BoundJfet>,
     clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
     drives: Vec<(usize, Waveform)>,
@@ -435,6 +439,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
     }
     Ok(Circuit {
         diode_models: BTreeMap::new(),
+        jfets: Vec::new(),
         clamps: Vec::new(),
         parts,
         drives,
@@ -1237,6 +1242,7 @@ pub(crate) fn edited_transient(
     netlist: &crate::spice_netlist::Netlist,
     request: &crate::spice_netlist::Analysis,
     models: BTreeMap<usize, spicesharp::DiodeModel>,
+    jfets: Vec<BoundJfet>,
 ) -> Result<Table, Error> {
     let crate::spice_netlist::Analysis::TransientConfigured {
         step,
@@ -1271,6 +1277,7 @@ pub(crate) fn edited_transient(
         }
     }
     circuit.diode_models = models;
+    circuit.jfets = jfets;
     timed_run(
         &circuit,
         timing,
@@ -1654,15 +1661,15 @@ fn general_step(
         let elapsed = next - at;
         let integration = history.integration(elapsed);
         let devices = companion(circuit, integration, history, next);
-        let table = if circuit.diode_models.is_empty() {
-            pwl::transient(circuit, devices, &mut history.segments, next)?
-        } else {
+        let table = if circuit.has_models() {
             bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(
                 |why| match why {
                     Error::DoesNotSettle => why,
                     _ => Error::Unreadable(format!("At {next:e} s: {why}")),
                 },
             )?
+        } else {
+            pwl::transient(circuit, devices, &mut history.segments, next)?
         };
         remember(&circuit.parts, &table, integration, history)?;
         if matches!(history.rule, TransientRule::Gear(_)) {
@@ -1704,7 +1711,7 @@ fn transient_start(
     };
     let parts = &circuit.parts;
     let table = if initial_state == crate::spice_netlist::TransientInitialState::OperatingPoint {
-        let table = if !circuit.diode_models.is_empty() {
+        let table = if circuit.has_models() {
             bound::solve(circuit, parts, &mut history, bound::Mode::Bias)?
         } else if circuit.voltage_presets.is_empty() {
             pwl::initial(circuit, parts, &mut history.segments)?
@@ -2008,7 +2015,7 @@ fn transient_topology(netlist: &crate::spice_netlist::Netlist) -> Vec<String> {
 
 fn transient_columns(circuit: &Circuit) -> Vec<String> {
     let parts = &circuit.parts;
-    let mut indices = nodes_of(parts);
+    let mut indices = circuit.bound_nodes();
     for node in circuit.clamps.iter().flat_map(pwl::Branch::nodes) {
         if node != GROUND {
             let next = indices.len();
@@ -2050,9 +2057,9 @@ fn solve_at_fixed_storage(
         &parts,
         history,
         presets,
-        !circuit.clamps.is_empty() || !circuit.diode_models.is_empty(),
+        !circuit.clamps.is_empty() || circuit.has_models(),
     )?;
-    if !circuit.diode_models.is_empty() {
+    if circuit.has_models() {
         return bound::solve(circuit, &devices, history, bound::Mode::Edge);
     }
     pwl::transient(circuit, devices, &mut history.segments, at)

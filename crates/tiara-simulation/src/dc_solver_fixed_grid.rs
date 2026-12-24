@@ -63,7 +63,7 @@ impl Grid<'_> {
         let names = labels(&circuit.parts);
         let linear = match rule {
             // PWL conductances must be recomputed at every integration step.
-            _ if !circuit.clamps.is_empty() => None,
+            _ if !circuit.clamps.is_empty() || circuit.has_models() => None,
             TransientRule::Trapezoidal if !self.history.ramp_caps.is_empty() => None,
             TransientRule::Gear(_) => None,
             _ => Linear::new(&circuit.parts, &names, false)?,

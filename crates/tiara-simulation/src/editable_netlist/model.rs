@@ -21,32 +21,41 @@ impl Model {
     pub(super) fn read(record: &Record<'_>) -> Result<Self, Diagnostic> {
         let declaration = model::parse(record).map_err(problem)?;
         let name = Name::read(&declaration.name)?;
-        if !declaration.family.text.eq_ignore_ascii_case("D") {
-            return Err(Diagnostic::at(
-                &declaration.family,
-                "Only local diode models are supported.",
-            ));
-        }
+        let family = match declaration.family.text.to_ascii_uppercase().as_str() {
+            "D" => "diode",
+            "NJF" | "PJF" => "JFET",
+            _ => {
+                return Err(Diagnostic::at(
+                    &declaration.family,
+                    "Supported local models are D, NJF and PJF.",
+                ));
+            }
+        };
         let mut parameters: Vec<Parameter> = Vec::new();
         for (key, token) in declaration.assignments {
             if parameters
                 .iter()
                 .any(|p| p.name.text.eq_ignore_ascii_case(key.text))
             {
-                return Err(Diagnostic::at(&key, "Duplicate diode parameter."));
+                return Err(Diagnostic::at(
+                    &key,
+                    format!("Duplicate {family} parameter."),
+                ));
             }
             let value = number(&token)?;
-            let valid = match key.text.to_ascii_uppercase().as_str() {
-                "IS" | "N" | "VJ" | "BV" | "IBV" => value > 0.,
-                "RS" | "CJO" | "TT" => value >= 0.,
-                "M" => (0.0..1.0).contains(&value),
-                _ => return Err(Diagnostic::at(&key, "Unsupported diode parameter.")),
-            };
-            if !valid {
-                return Err(Diagnostic::at(
-                    &token,
-                    format!("Invalid diode {} value.", key.text),
-                ));
+            if family == "diode" {
+                let valid = match key.text.to_ascii_uppercase().as_str() {
+                    "IS" | "N" | "VJ" | "BV" | "IBV" => value > 0.,
+                    "RS" | "CJO" | "TT" => value >= 0.,
+                    "M" => (0.0..1.0).contains(&value),
+                    _ => return Err(Diagnostic::at(&key, "Unsupported diode parameter.")),
+                };
+                if !valid {
+                    return Err(Diagnostic::at(
+                        &token,
+                        format!("Invalid diode {} value.", key.text),
+                    ));
+                }
             }
             parameters.push(Parameter {
                 name: Name::read(&key)?,
@@ -54,15 +63,28 @@ impl Model {
                 bytes: token.bytes,
             });
         }
-        Ok(Self {
+        let model = Self {
             name,
             family: Name::read(&declaration.family)?,
             parameters,
             bytes: record.bytes(),
-        })
+        };
+        if family == "JFET" {
+            model.jfet()?;
+        }
+        Ok(model)
+    }
+
+    pub(super) fn device_kind(&self) -> u8 {
+        if self.family.text.eq_ignore_ascii_case("D") {
+            b'D'
+        } else {
+            b'J'
+        }
     }
 
     pub(super) fn card(&self) -> String {
+        let family = self.family.text.to_ascii_uppercase();
         let assignments = self
             .parameters
             .iter()
@@ -70,9 +92,9 @@ impl Model {
             .collect::<Vec<_>>()
             .join(" ");
         if assignments.is_empty() {
-            format!(".MODEL {} D", self.name.text)
+            format!(".MODEL {} {family}", self.name.text)
         } else {
-            format!(".MODEL {} D({assignments})", self.name.text)
+            format!(".MODEL {} {family}({assignments})", self.name.text)
         }
     }
 }

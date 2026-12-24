@@ -6,6 +6,7 @@ pub use ac::AcNodeVoltage;
 pub use ac_transfer::{AcResponse, AcTransfer};
 mod device;
 mod diode;
+mod jfet;
 pub(crate) use diode::selected_diode;
 mod nodal;
 mod transfer;
@@ -75,7 +76,7 @@ fn problem(e: Problem) -> Diagnostic {
 struct Symbols {
     references: BTreeSet<String>,
     nodes: BTreeMap<String, String>,
-    models: BTreeMap<String, String>,
+    models: BTreeMap<String, (String, u8)>,
 }
 
 impl Symbols {
@@ -154,7 +155,7 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
                 .models
                 .insert(
                     model.name.text.to_ascii_uppercase(),
-                    model.name.text.clone(),
+                    (model.name.text.clone(), model.device_kind()),
                 )
                 .is_some()
             {

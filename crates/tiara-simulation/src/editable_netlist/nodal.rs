@@ -57,7 +57,7 @@ impl Program {
     pub fn dc_nodal_voltages(mut self) -> Result<Vec<NodeVoltage>, Diagnostic> {
         let mut nodes = Self::checked_nodes(&self.elements, false)?;
         if self.elements.iter().any(|e| e.model.is_some()) {
-            return self.diode_bias(&nodes);
+            return self.model_bias(&nodes);
         }
         // Unused declarations follow the devices and do not participate in DC.
         self.netlist.lines.truncate(self.elements.len());

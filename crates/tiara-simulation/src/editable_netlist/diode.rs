@@ -1,4 +1,4 @@
-//! Bind local diode models before translating the device cards for DC.
+//! Resolve local semiconductor models before building the solver circuit.
 use super::{Diagnostic, Model, NodeVoltage, Program};
 use crate::{
     dc_solver::{self, Part},
@@ -17,7 +17,13 @@ pub fn selected_diode(
 }
 
 impl Model {
-    fn diode(&self) -> Result<DiodeModel, Diagnostic> {
+    pub(super) fn diode(&self) -> Result<DiodeModel, Diagnostic> {
+        if self.device_kind() != b'D' {
+            return Err(Diagnostic {
+                bytes: self.family.bytes.clone(),
+                message: "Expected a diode model.".into(),
+            });
+        }
         let mut model = DiodeModel::default();
         let mut ibv = None;
         for param in &self.parameters {
@@ -95,12 +101,32 @@ impl Program {
             })
     }
 
+    pub(super) fn has_jfet(&self) -> bool {
+        self.elements
+            .iter()
+            .any(|e| e.reference.text.starts_with(['j', 'J']))
+    }
+
+    /// The legacy reader handles only two-terminal and controlled devices.
+    /// Keep J cards out of it and consume this list in the same filtered order.
     pub(super) fn device_parts(&self) -> Result<Vec<Part>, Diagnostic> {
-        let parts = dc_solver::read_devices(self.device_cards()?).map_err(|why| Diagnostic {
+        let lines = self.device_cards()?;
+        let filtered: Vec<_>;
+        let cards = if self.has_jfet() {
+            filtered = lines
+                .iter()
+                .filter(|l| !l.starts_with(['J', 'j']))
+                .cloned()
+                .collect();
+            &filtered[..]
+        } else {
+            lines
+        };
+        let parts = dc_solver::read_devices(cards).map_err(|why| Diagnostic {
             bytes: 0..0,
             message: why.to_string(),
         })?;
-        if parts.len() != self.elements.len() {
+        if parts.len() != cards.len() {
             return Err(Diagnostic {
                 bytes: 0..0,
                 message: "Incomplete circuit.".into(),
@@ -109,7 +135,7 @@ impl Program {
         Ok(parts)
     }
 
-    pub(super) fn diode_models(&self) -> Result<BTreeMap<usize, DiodeModel>, Diagnostic> {
+    pub(super) fn local_models(&self) -> Result<BTreeMap<usize, &Model>, Diagnostic> {
         let models: BTreeMap<_, _> = self
             .models
             .iter()
@@ -122,9 +148,9 @@ impl Program {
                     .get(&reference.text.to_ascii_uppercase())
                     .ok_or_else(|| Diagnostic {
                         bytes: reference.bytes.clone(),
-                        message: "Unknown local diode model.".into(),
+                        message: "Unknown local model.".into(),
                     })?;
-                bound.insert(index, model.diode()?);
+                bound.insert(index, *model);
             }
         }
         Ok(bound)
@@ -135,29 +161,47 @@ impl Program {
         parts: &'a [Part],
         bias: bool,
     ) -> Result<Circuit<'a>, Diagnostic> {
-        let models = self.diode_models()?;
-        let mut devices = Vec::with_capacity(parts.len());
-        for (index, (part, device)) in parts.iter().zip(&self.elements).enumerate() {
+        let models = self.local_models()?;
+        let mut devices = Vec::with_capacity(self.elements.len());
+        let mut basic = parts.iter();
+        for (index, (device, card)) in self.elements.iter().zip(self.device_cards()?).enumerate() {
             let name = &device.reference;
-            let model = match (part, models.get(&index)) {
-                (Part::Diode { .. }, Some(model)) => Some(Element::Diode(*model)),
-                (_, None) => linear::element(part, bias),
-                _ => None,
-            }
-            .ok_or_else(|| Diagnostic {
+            let invalid = || Diagnostic {
                 bytes: name.bytes.clone(),
                 message: format!(
-                    "Cannot represent {} in a circuit with diode models.",
+                    "Cannot represent {} in a circuit with local models.",
                     name.text
                 ),
-            })?;
+            };
+            let model = models.get(&index);
+            let label = name.text.as_str();
+            if label.starts_with(['J', 'j']) {
+                // Compiled cards use the first spelling of each node throughout.
+                let mut pins = card.split_whitespace().skip(1);
+                let d = pins.next().ok_or_else(invalid)?;
+                let g = pins.next().ok_or_else(invalid)?;
+                let s = pins.next().ok_or_else(invalid)?;
+                devices.push((
+                    label,
+                    d,
+                    s,
+                    Element::Jfet(g, model.ok_or_else(invalid)?.jfet()?),
+                ));
+                continue;
+            }
+            let part = basic.next().ok_or_else(invalid)?;
+            let element = match (part, model) {
+                (Part::Diode { .. }, Some(m)) => Element::Diode(m.diode()?),
+                (_, None) => linear::element(part, bias).ok_or_else(invalid)?,
+                _ => return Err(invalid()),
+            };
             let [from, to] = dc_solver::ends_of(part);
-            devices.push((name.text.as_str(), from, to, model));
+            devices.push((label, from, to, element));
         }
         Circuit::new(devices).map_err(|e| self.solve_error(&e))
     }
 
-    pub(super) fn diode_bias(
+    pub(super) fn model_bias(
         &self,
         nodes: &BTreeMap<String, &str>,
     ) -> Result<Vec<NodeVoltage>, Diagnostic> {

@@ -10,6 +10,7 @@ impl Symbols {
         let kind = key.as_bytes()[0];
         let count = match kind {
             b'G' => 4,
+            b'J' => 3,
             b'R' | b'C' | b'L' | b'V' | b'I' | b'D' => 2,
             _ => return Err(Diagnostic::at(head, "Unsupported device.")),
         };
@@ -42,11 +43,15 @@ impl Symbols {
                 return Err(Diagnostic::at(extra, "Unexpected device field."));
             }
             let arg = &args[0];
-            if kind == b'D' {
-                let binding = self
+            if matches!(kind, b'D' | b'J') {
+                let family = if kind == b'J' { "JFET" } else { "diode" };
+                let (binding, expected) = self
                     .models
                     .get(&arg.text.to_ascii_uppercase())
-                    .ok_or_else(|| Diagnostic::at(arg, "Unknown local diode model."))?;
+                    .ok_or_else(|| Diagnostic::at(arg, format!("Unknown local {family} model.")))?;
+                if kind != *expected {
+                    return Err(Diagnostic::at(arg, format!("Expected a {family} model.")));
+                }
                 words.push(binding.clone());
                 model = Some(Name::read(arg)?);
             } else {

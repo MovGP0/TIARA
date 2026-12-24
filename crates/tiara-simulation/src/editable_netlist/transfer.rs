@@ -86,7 +86,19 @@ impl Program {
         };
         let nodes = Self::checked_nodes(&self.elements, false)?;
         let parts = self.device_parts()?;
-        let mut ordered: Vec<_> = dc_solver::nodes_of(&parts).into_iter().collect();
+        let mut order = dc_solver::nodes_of(&parts);
+        // A terminal connected solely through gate leakage is a genuine DC node.
+        for device in &self.elements {
+            if device.reference.text.starts_with(['J', 'j']) {
+                for terminal in &device.nodes {
+                    if let Some(&name) = nodes.get(&terminal.text.to_ascii_uppercase()) {
+                        let next = order.len();
+                        order.entry(name.to_owned()).or_insert(next);
+                    }
+                }
+            }
+        }
+        let mut ordered: Vec<_> = order.into_iter().collect();
         ordered.sort_unstable_by_key(|(_, idx)| *idx);
         if ordered.len() != nodes.len() {
             return Err(problem(
@@ -110,7 +122,7 @@ impl Program {
             .chain(branches.iter().map(|n| format!("I({n})")))
             .collect::<Vec<_>>();
         // Keep the existing linear solver's behavior for sub-picoohm resistors.
-        // Never send a bound diode through the generic device path.
+        // Never send a bound model through the generic device path.
         let tiny = parts.iter().any(
             |p| matches!(p, Part::Resistor { ohms, .. } if *ohms < spicesharp::MIN_RESISTANCE),
         );

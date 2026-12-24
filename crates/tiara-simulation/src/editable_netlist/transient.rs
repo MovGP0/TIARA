@@ -46,9 +46,24 @@ impl Program {
             return Err(problem("Expected a transient request.".into()));
         };
         let nodes = Self::checked_nodes(&self.elements, true)?;
-        let models = self.diode_models()?;
+        let mut diodes = std::collections::BTreeMap::new();
+        let mut jfets = Vec::new();
+        for (index, model) in self.local_models()? {
+            if model.device_kind() == b'J' {
+                jfets.push(
+                    dc_solver::BoundJfet::new(&self.netlist.lines[index], model.jfet()?)
+                        .map_err(|why| problem(why.to_string()))?,
+                );
+            } else {
+                // Model indices follow the remaining two-terminal cards.
+                diodes.insert(index - jfets.len(), model.diode()?);
+            }
+        }
         self.netlist.lines.truncate(self.elements.len());
-        let mut table = dc_solver::edited_transient(&self.netlist, &request, models)
+        self.netlist
+            .lines
+            .retain(|line| !line.starts_with(['J', 'j']));
+        let mut table = dc_solver::edited_transient(&self.netlist, &request, diodes, jfets)
             .map_err(|why| problem(why.to_string()))?;
         let sources = self
             .elements

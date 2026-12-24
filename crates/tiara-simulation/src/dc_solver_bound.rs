@@ -3,7 +3,7 @@
 //! even when it expands a capacitor or inductor into several cards.
 use super::{
     Circuit, Error, IntegrationStep, Part, StoredEnergy, Table, TransientHistory, TransientRule,
-    VoltageForest, ends_of, nodes_of,
+    VoltageForest, ends_of,
 };
 use crate::linear;
 use spicesharp::{DiodeModel, Element};
@@ -82,7 +82,7 @@ pub(super) fn solve(
             Element::Diode(model)
         } else {
             linear::element(part, false).ok_or_else(|| {
-                Error::Beyond("unsupported transient device with a diode model".into())
+                Error::Beyond("unsupported transient device with local models".into())
             })?
         };
         devices.push((name, a, b, kind));
@@ -90,16 +90,17 @@ pub(super) fn solve(
     if models.next().is_some() {
         return Err(Error::DoesNotSettle);
     }
+    for (i, fet) in circuit.jfets.iter().enumerate() {
+        fet.load(
+            circuit.parts.len() + 2 * i,
+            history,
+            mode,
+            &mut forest,
+            &mut devices,
+        )?;
+    }
     let model = spicesharp::Circuit::new(devices)?;
-    let point = match mode {
-        Mode::Step(step) => model
-            .transient_point(step.interval.recip(), &offsets)
-            .map_err(|why| match why {
-                spicesharp::Error::NoConvergence(_) => Error::DoesNotSettle,
-                other => Error::from(other),
-            })?,
-        Mode::Bias | Mode::Edge => model.op()?,
-    };
+    let point = evaluate(&model, mode, &offsets)?;
     for (k, diode, name, a, b) in junctions {
         let i = point.current(name)?;
         let voltage = (-diode.resistance).mul_add(i, point.voltage(a)? - point.voltage(b)?);
@@ -116,7 +117,26 @@ pub(super) fn solve(
             },
         );
     }
+    for (i, fet) in circuit.jfets.iter().enumerate() {
+        fet.remember(circuit.parts.len() + 2 * i, history, mode, &point)?;
+    }
     measurements(circuit, parts, &labels, &point)
+}
+
+fn evaluate<'a>(
+    model: &spicesharp::Circuit<'a>,
+    mode: Mode,
+    offsets: &[(&str, f64)],
+) -> Result<spicesharp::Point<'a, f64>, Error> {
+    Ok(match mode {
+        Mode::Step(step) => model
+            .transient_point(step.interval.recip(), offsets)
+            .map_err(|why| match why {
+                spicesharp::Error::NoConvergence(_) => Error::DoesNotSettle,
+                other => Error::from(other),
+            })?,
+        Mode::Bias | Mode::Edge => model.op()?,
+    })
 }
 
 fn measurements(
@@ -127,7 +147,7 @@ fn measurements(
 ) -> Result<Table, Error> {
     let mut columns = Vec::new();
     let mut row = Vec::new();
-    for node in nodes_of(&circuit.parts).keys() {
+    for node in circuit.bound_nodes().keys() {
         columns.push(format!("V({node})"));
         row.push(point.voltage(node)?);
     }

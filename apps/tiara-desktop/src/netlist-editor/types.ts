@@ -26,6 +26,7 @@ export interface NetlistEditorInfo
   generation: number;
   fileOutcome: "saved" | "opened" | "cancelled" | "failed" | null;
   fileError: string | null;
+  compilation?: { success: boolean; message: string } | null;
   search: NetlistFindInfo;
   optionsRequest: string | null;
   modalRequest: NetlistModalRequest | null;
@@ -34,5 +35,5 @@ export interface NetlistEditorInfo
   printAvailable?: boolean;
   warningsVisible: boolean;
 }
-export type NetlistEditorCommand = { type: "text"; text: string; selection?: NetlistSelection } | { type: "selectAll"; text: string; generation: number } | { type: "find"; source: NetlistSelectionSource; options: NetlistFindOptions } | { type: "findReplacement"; source: NetlistSelectionSource; options: NetlistReplaceOptions } | { type: "replace"; source: NetlistSelectionSource; options: NetlistReplaceOptions; mode: "one" | "all" } | { type: "cut" | "copy" | "paste" | "delete" | "searchAgain"; source: NetlistSelectionSource } | { type: "requestClose" | "cancelQuestion" | "discardQuestion" | "saveAs" | "save" | "new" | "openFile" | "readOpen" | "undo" | "openFind" | "openReplace" | "closeFind" | "beginOptions" | "beginMode" | "beginPrinterSetup" | "beginPrint" | "help" | "toggleWarnings" };
+export type NetlistEditorCommand = { type: "text"; text: string; selection?: NetlistSelection } | { type: "selectAll" | "compile"; text: string; generation: number } | { type: "find"; source: NetlistSelectionSource; options: NetlistFindOptions } | { type: "findReplacement"; source: NetlistSelectionSource; options: NetlistReplaceOptions } | { type: "replace"; source: NetlistSelectionSource; options: NetlistReplaceOptions; mode: "one" | "all" } | { type: "cut" | "copy" | "paste" | "delete" | "searchAgain"; source: NetlistSelectionSource } | { type: "requestClose" | "cancelQuestion" | "discardQuestion" | "saveAs" | "save" | "new" | "openFile" | "readOpen" | "undo" | "openFind" | "openReplace" | "closeFind" | "beginOptions" | "beginMode" | "beginPrinterSetup" | "beginPrint" | "help" | "toggleWarnings" };
 export type NetlistEditorAction = { type: "open" } | { type: "finishOptions"; session: string; revision: number; request: string } | { type: "finishModal"; session: string; revision: number; generation: number; kind: NetlistModalKind; request: string } | { type: "clipboardStatus"; session: string; revision: number } | { type: "change"; session: string; revision: number; command: NetlistEditorCommand };

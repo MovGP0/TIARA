@@ -53,6 +53,10 @@ export class NetlistEditorController
   {
     return !this.state.busy && !this.state.closed && !this.state.info.pendingAction && !this.state.info.openReady && !this.modalPending;
   }
+  compile()
+  {
+    if (this.canSelectAll) { this.command({ type: "compile", text: this.state.body, generation: this.state.info.generation }); }
+  }
   selectAll()
   {
     if (this.canSelectAll) { this.command({ type: "selectAll", text: this.state.body, generation: this.state.info.generation }); }
@@ -308,7 +312,7 @@ export class NetlistEditorController
     if (command.type === "toggleWarnings" && !this.canSelectAll) { return; }
     if (command.type === "undo" && (this.state.info.pendingAction || this.state.info.openReady
       || (!this.state.info.canUndo && this.state.pendingEdits === 0 && this.state.body === this.state.info.text))) { return; }
-    if (command.type === "selectAll" && !this.canSelectAll) { return; }
+    if ((command.type === "selectAll" || command.type === "compile") && !this.canSelectAll) { return; }
     if ((command.type === "openFind" || command.type === "openReplace" || command.type === "closeFind" || command.type === "find" || command.type === "findReplacement") && !this.canSelectAll) { return; }
     if (command.type === "find" && !this.state.info.search.open) { return; }
     if (command.type === "findReplacement" && !this.state.info.search.replaceOpen) { return; }
@@ -335,7 +339,7 @@ export class NetlistEditorController
   private enqueue(command: NetlistEditorCommand, control: boolean)
   {
     const sequence = ++this.sequence;
-    const keepsSelection = command.type === "help" || command.type === "toggleWarnings";
+    const keepsSelection = command.type === "compile" || command.type === "help" || command.type === "toggleWarnings";
     const preservedSource = keepsSelection ? this.state.selected : null;
     const fileCommand = command.type === "saveAs" || command.type === "save" || command.type === "readOpen";
     this.tail = this.tail.then(async () =>
@@ -346,15 +350,21 @@ export class NetlistEditorController
       {
         throw new Error("This netlist selection is no longer current. Select the source again.");
       }
-      if (command.type === "selectAll" && (command.text !== info.text || command.generation !== info.generation))
+      if ((command.type === "selectAll" || command.type === "compile") && (command.text !== info.text || command.generation !== info.generation))
       {
         throw new Error("This netlist source is no longer current. Select the source again.");
       }
       const reply = await this.port({ type: "change", session: info.session, revision: info.revision, command });
+      if (command.type === "compile" && (!reply?.compilation || reply.session !== info.session || reply.revision !== info.revision + 1
+        || reply.text !== command.text || reply.generation !== command.generation || sequence !== this.sequence))
+      {
+        throw new Error("The compile result does not belong to this editor revision.");
+      }
       if (reply === null) { this.publish({ closed: true }); }
       else
       {
-        const range = keepsSelection ? preservedSource?.text === reply.text && preservedSource.generation === reply.generation ? preservedSource.selection : null
+        const failed = command.type === "compile" && reply.compilation?.success === false;
+        const range = failed ? reply.selection : keepsSelection ? preservedSource?.text === reply.text && preservedSource.generation === reply.generation ? preservedSource.selection : null
           : command.type === "copy" || (command.type === "paste" && reply.pasteAvailable === false) || (command.type === "searchAgain" && reply.search.outcome === null) ? command.source.selection
           : command.type === "undo" || command.type === "cut" || command.type === "paste" || command.type === "delete" || command.type === "selectAll" || command.type === "find" || command.type === "searchAgain" || command.type === "findReplacement" || command.type === "replace" ? reply.selection : null;
         const selected = this.state.selected;
@@ -362,7 +372,7 @@ export class NetlistEditorController
           selected: range ? { text: reply.text, generation: reply.generation, selection: range }
             : selected?.text === reply.text && selected.generation === reply.generation ? selected : null } : {}),
           ...(range && sequence === this.sequence ? { restoredSelection: range } : {}),
-          error: reply.fileError ?? "",
+          error: failed ? reply.compilation!.message : reply.fileError ?? "",
           ...(command.type === "cancelQuestion" || (fileCommand && (reply.fileOutcome === "cancelled" || reply.fileOutcome === "failed")) ? { exitRequested: false } : {}) });
       }
     }).catch((reason) =>

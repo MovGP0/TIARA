@@ -1,0 +1,130 @@
+use super::{NetlistEditorState, SelectionMode};
+use serde::Serialize;
+use tiara_core::netlist_editor::{EditorCompileKind, compile_request};
+
+/// Delivered only on the matching change reply. No stale compiled program
+/// survives a document edit, replacement, or a switch to another session.
+#[derive(Debug, Clone, Serialize)]
+pub struct NetlistCompilation {
+    pub success: bool,
+    pub message: String,
+}
+
+fn count(n: usize, noun: &str) -> String {
+    let plural = if n == 1 { "" } else { "s" };
+    format!("{n} {noun}{plural}")
+}
+
+impl NetlistEditorState {
+    pub(super) fn compile_source(
+        &mut self,
+        text: &str,
+        generation: u64,
+    ) -> Result<NetlistCompilation, String> {
+        if self.document.reset_generation != generation || self.document.editor.text != text {
+            return Err("This netlist source is no longer current.".into());
+        }
+        let request = compile_request(&self.document, EditorCompileKind::Compile);
+        Ok(match request.compile(&self.document) {
+            Ok(program) => NetlistCompilation {
+                success: true,
+                message: format!(
+                    "Compiled {}, {} and {}.",
+                    count(program.elements.len(), "device"),
+                    count(program.models.len(), "model"),
+                    count(program.analyses.locations.len(), "analysis request")
+                ),
+            },
+            Err(diagnostic) => {
+                let line = text[..diagnostic.bytes.start]
+                    .replace("\r\n", "\n")
+                    .matches(['\r', '\n'])
+                    .count()
+                    + 1;
+                self.document
+                    .editor
+                    .set_selection(diagnostic.bytes, SelectionMode::Normal);
+                NetlistCompilation {
+                    success: false,
+                    message: format!("Line {line} — {}", diagnostic.message),
+                }
+            }
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::{
+        NetlistEditorCommand as Command, NetlistEditorInfo,
+        tests::{change, open},
+    };
+    use super::*;
+
+    fn compile(info: &NetlistEditorInfo) -> Command {
+        serde_json::from_value(
+            serde_json::json!({"type":"compile","generation":info.generation,"text":info.text}),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn compile_only_reports_the_exact_owned_draft_and_preserves_history() {
+        let mut state = NetlistEditorState::default();
+        let generated = open(&mut state, "Generated\nR1 a 0 1k\n.end");
+        let text = "Edited\nV1 a 0 4\nR1 a 0 2k\n.op\n.end";
+        let info = change(
+            &mut state,
+            &generated,
+            Command::Text {
+                text: text.into(),
+                selection: None,
+            },
+        )
+        .unwrap()
+        .unwrap();
+        let before = state.document.clone();
+        let result = change(&mut state, &info, compile(&info)).unwrap().unwrap();
+        assert_eq!(state.document, before);
+        assert!(result.modified && result.can_undo);
+        let report = result.compilation.as_ref().unwrap();
+        assert!(report.success);
+        assert_eq!(
+            report.message,
+            "Compiled 2 devices, 0 models and 1 analysis request."
+        );
+        assert!(state.info().unwrap().compilation.is_none());
+        assert!(change(&mut state, &info, compile(&info)).is_err());
+        assert!(change(&mut state, &result, compile(&generated)).is_err());
+        assert!(
+            change(
+                &mut state,
+                &result,
+                Command::Compile {
+                    text: text.into(),
+                    generation: result.generation + 1
+                }
+            )
+            .is_err()
+        );
+        let next = open(&mut state, "Other\n.end");
+        let mut previous = result;
+        previous.revision = next.revision;
+        assert!(change(&mut state, &previous, compile(&next)).is_err());
+    }
+
+    #[test]
+    fn mixed_newline_diagnostic_selects_only_bad_token_even_in_read_only_source() {
+        let mut state = NetlistEditorState::default();
+        let text = "Test \u{1f600}\r\n* \u{3a9}\nR1 a 0\r+ 1e3k2\n.end";
+        let info = open(&mut state, text);
+        state.document.editor.read_only = true;
+        let result = change(&mut state, &info, compile(&info)).unwrap().unwrap();
+        let report = result.compilation.unwrap();
+        assert!(!report.success);
+        assert!(report.message.starts_with("Line 4"));
+        assert_eq!(&text[result.selection.start..result.selection.end], "1e3k2");
+        assert_eq!(text, result.text);
+        assert!(!result.modified && !result.can_undo);
+    }
+}

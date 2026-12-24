@@ -33,7 +33,7 @@ export function netlistToolbar(controller: NetlistEditorController, copy: () => 
       run: guarded(() => controller.canCopy, copy) },
     { id: "PasteButton", label: "Paste", icon: "paste", title: "Paste (Ctrl+V)", disabled: !controller.canPaste,
       run: guarded(() => controller.canPaste, paste) },
-    { id: "CompileButton", label: "Compile", icon: "compile", disabled: true,
-      title: "Netlist compilation and source-location bindings are not connected." },
+    { id: "CompileButton", label: "Compile", icon: "compile", disabled: !available(),
+      title: "Compile the edited netlist", run: guarded(available, () => controller.compile()) },
   ];
 }

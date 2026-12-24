@@ -237,15 +237,18 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
           controller.edit(event.currentTarget.value, selection);
         }} />
       <section className="netlist-editor-messages" aria-label="Netlist messages" hidden={!state.info.warningsVisible}>
-        <h3>Messages</h3><p>No messages.</p>
+        <h3>Messages</h3>
+        {state.error ? <p className="dialog-error" role="alert">{state.error}</p> : <p>No messages.</p>}
       </section>
-      <footer><span role="status">{state.busy ? "Applying editor changes…" : state.info.fileOutcome === "saved" ? `Saved ${state.info.fileName}`
+      <footer><span role="status">{state.busy ? "Applying editor changes…"
+        : !state.error && !state.pendingEdits && state.info.compilation?.success ? state.info.compilation.message
+        : state.info.fileOutcome === "saved" ? `Saved ${state.info.fileName}`
         : state.info.fileOutcome === "opened" ? `Opened ${state.info.fileName}`
         : state.info.fileOutcome === "cancelled" ? "File operation cancelled."
         : state.info.search.outcome === "notFound" ? `Not found: ${state.info.search.options.query}`
         : state.info.search.outcome === "replaced" ? `Replaced ${state.info.search.replacementCount} match(es).`
         : state.info.search.outcome === "found" ? "Match selected in the netlist source." : "Netlist text is separate from the schematic."}</span></footer>
-      {state.error && <p className="dialog-error" role="alert">{state.error}</p>}
+      {state.error && !state.info.warningsVisible && <p className="dialog-error" role="alert">{state.error}</p>}
       {hasNetlistModal(state.info) && !state.busy && <button type="button" onClick={() => controller.finishModal()}>Return to Netlist Editor</button>}
       {(state.info.search.open || state.info.search.replaceOpen) && <NetlistFindWindow controller={controller} focusRequest={findFocus} onOpen={openSearch} />}
     </section>

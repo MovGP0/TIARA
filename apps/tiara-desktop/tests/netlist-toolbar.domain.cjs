@@ -93,7 +93,7 @@ test("toolbar clipboard callbacks capture current source selection and preserve 
   }
 });
 
-test("toolbar actions recheck busy/question/file/Options/closed ownership and Compile never dispatches a placeholder", async () =>
+test("toolbar actions recheck busy/question/file/Options/closed ownership including Compile", async () =>
 {
   for (const fields of [{ pendingAction: "close" }, { pendingAction: "new" }, { pendingAction: "open" }, { openReady: true }, { optionsRequest: "lease" }])
   {
@@ -101,7 +101,7 @@ test("toolbar actions recheck busy/question/file/Options/closed ownership and Co
     const controller = new NetlistEditorController({ ...initial(), ...fields }, async () => { calls++; throw new Error("unexpected"); });
     const toolbar = buttons(controller);
     for (const action of toolbar) { assert.equal(action.disabled, true); action.run?.(); }
-    await tick(); assert.equal(calls, 0); assert.equal(toolbar.find((item) => item.id === "CompileButton").run, undefined);
+    await tick(); assert.equal(calls, 0);
   }
   let calls = 0;
   const controller = new NetlistEditorController(initial(), async () => { calls++; return null; });
@@ -127,4 +127,61 @@ test("toolbar Close retains the unsaved guard through Cancel and closes only aft
   controller.close(); await tick(); controller.command({ type: "discardQuestion" }); await tick();
   assert.equal(controller.getSnapshot().closed, true);
   assert.deepEqual(calls, ["requestClose", "cancelQuestion", "requestClose", "discardQuestion"]);
+});
+
+
+test("Compile waits for typing and selects the offending token through mixed newlines and Unicode", async () =>
+{
+  const { textareaSelection, textareaText } = require("../src/netlist-editor/selection.ts");
+  const text = "Divider \u{1f600}\r\n* \u03a9 note\nV1 1 0 DC 10\rR1 1 2 1k\nR2 2 0\r\n+ 3e\n.OP\n.END\n";
+  let info = initial();
+  const calls = [];
+  const controller = new NetlistEditorController(info, async (action) =>
+  {
+    calls.push(action);
+    info = { ...info, text, revision: info.revision + 1, modified: true };
+    if (action.command.type === "text") { return info; }
+    return { ...info, selection: { start: 57, end: 59 }, compilation: { success: false, message: "Line 6 invalid number" } };
+  });
+  controller.edit(text);
+  button(controller, "CompileButton").run();
+  await tick();
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1], { type: "change", session: "editor-1", revision: 2, command: { type: "compile", text, generation: 1 } });
+  const result = controller.getSnapshot();
+  assert.equal(result.error, "Line 6 invalid number");
+  const range = textareaSelection(result.body, result.restoredSelection);
+  assert.equal(textareaText(result.body).slice(range.start, range.end), "3e");
+  assert.equal(result.body, text);
+  assert.equal(result.info.modified, true);
+});
+
+test("Compile accepts only the captured session, next revision, generation and text", async () =>
+{
+  for (const change of [{ session: "foreign" }, { revision: 1 }, { generation: 2 }, { text: "other" }, { compilation: null }])
+  {
+    const info = initial();
+    const controller = new NetlistEditorController(info, async () => ({ ...info, revision: 2, compilation: { success: true, message: "stale" }, ...change }));
+    controller.compile();
+    await tick();
+    const state = controller.getSnapshot();
+    assert.equal(state.info, info);
+    assert.match(state.error, /compile result/);
+    assert.equal(state.body, info.text);
+    assert.equal(state.closed, false);
+  }
+});
+
+test("successful Compile preserves a read-only selection and its original dirty state", async () =>
+{
+  const info = { ...initial(), readOnly: true, modified: true };
+  const controller = new NetlistEditorController(info, async () => ({ ...info, revision: 2, compilation: { success: true, message: "Compiled" } }));
+  controller.select({ start: 1, end: 7 });
+  button(controller, "CompileButton").run();
+  await tick();
+  const state = controller.getSnapshot();
+  assert.equal(state.info.compilation.message, "Compiled");
+  assert.equal(state.info.modified, true);
+  assert.deepEqual(state.restoredSelection, { start: 1, end: 7 });
+  assert.equal(state.error, "");
 });

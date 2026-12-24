@@ -19,9 +19,11 @@ pub use options::NetlistPrinterSetupRequest;
 #[cfg(any(feature = "desktop", test))]
 pub use options::NetlistPrinterSetupRequest as NetlistPrintRequest;
 pub use options::{NetlistModalKind, NetlistModalRequest};
+mod compilation;
 #[cfg(any(feature = "desktop", test))]
 mod paste;
 mod search;
+pub use compilation::NetlistCompilation;
 #[cfg(any(feature = "desktop", test))]
 mod warnings;
 pub use search::{NetlistFindInfo, NetlistFindOptions, NetlistReplaceMode, NetlistReplaceOptions};
@@ -93,6 +95,7 @@ pub struct NetlistEditorInfo {
     pub printer_setup_available: bool,
     pub print_available: bool,
     pub warnings_visible: bool,
+    pub compilation: Option<Box<NetlistCompilation>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -115,6 +118,10 @@ pub enum NetlistEditorCommand {
     },
     Delete {
         source: NetlistSelectionSource,
+    },
+    Compile {
+        text: String,
+        generation: u64,
     },
     SelectAll {
         text: String,
@@ -259,6 +266,7 @@ impl NetlistEditorState {
         {
             return Err("Finish opening the netlist file first.".into());
         }
+        let mut compilation = None;
         match action {
             NetlistEditorAction::Open => {
                 let source = circuit_source.ok_or("No circuit netlist was supplied.")?;
@@ -288,16 +296,23 @@ impl NetlistEditorState {
                 if self.revision != revision {
                     return Err("The netlist changed. Use the current editor revision.".into());
                 }
-                self.change(command)?;
+                compilation = self.change(command)?;
             }
         }
         self.file_outcome = None;
         self.file_error = None;
         self.revision = self.revision.saturating_add(1);
-        Ok(self.info())
+        let mut info = self.info();
+        if let Some(reply) = &mut info {
+            reply.compilation = compilation.map(Box::new);
+        }
+        Ok(info)
     }
 
-    fn change(&mut self, command: NetlistEditorCommand) -> Result<(), String> {
+    fn change(
+        &mut self,
+        command: NetlistEditorCommand,
+    ) -> Result<Option<NetlistCompilation>, String> {
         if let Some(action) = self.pending_action {
             match command {
                 NetlistEditorCommand::CancelQuestion => self.pending_action = None,
@@ -359,6 +374,9 @@ impl NetlistEditorState {
                     self.replace_source(&source, options, mode)?;
                 }
                 NetlistEditorCommand::Delete { source } => self.delete_source(&source)?,
+                NetlistEditorCommand::Compile { text, generation } => {
+                    return self.compile_source(&text, generation).map(Some);
+                }
                 NetlistEditorCommand::SelectAll { text, generation } => {
                     if text != self.document.editor.text
                         || generation != self.document.reset_generation
@@ -388,7 +406,7 @@ impl NetlistEditorState {
                 }
             }
         }
-        Ok(())
+        Ok(None)
     }
 
     fn request_action(&mut self, action: PendingAction) {
@@ -473,6 +491,7 @@ impl NetlistEditorState {
             printer_setup_available: self.printers.setup,
             print_available: self.printers.printing,
             warnings_visible: self.warnings == WarningVisibility::Visible,
+            compilation: None,
         })
     }
 }

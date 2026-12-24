@@ -30,7 +30,6 @@ function unavailable(entry: NetlistMenuReference): string
   switch (entry.id)
   {
     case "MISetParameters": return "The parameter dialog and source-directive update are not available yet.";
-    case "MICompile": return "Netlist compilation is not available yet.";
     case "MIERC": return "Checking the edited netlist is not available yet.";
     default: return `${entry.label.replace(/\.\.\.$/, "")} is not available for netlist text yet.`;
   }
@@ -62,6 +61,7 @@ export function netlistMenus(bindings: NetlistMenuBindings): Menu[]
     MIPaste: { enabled: () => controller.canPaste, run: bindings.paste,
       reason: () => controller.getSnapshot().info.pasteAvailable === false ? "The clipboard does not contain text." : "Paste requires available text and editable source." },
     MIDelete: { enabled: () => controller.canDelete, run: () => controller.deleteSelection() },
+    MICompile: { enabled: available, run: () => controller.compile() },
     MISelectAll: { enabled: available, run: () => controller.selectAll() },
     MIFind: { enabled: available, run: () => bindings.search("find") },
     MIReplace: { enabled: available, run: () => bindings.search("replace") },

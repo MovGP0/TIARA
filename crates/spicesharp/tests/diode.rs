@@ -193,3 +193,41 @@ fn antiparallel_junctions_obey_kcl_and_odd_symmetry_under_large_steps() -> Resul
     }
     Ok(())
 }
+
+#[test]
+fn trial_integrator_offsets_apply_to_junction_charge_without_mutating_bias() -> Result<(), Error> {
+    let d = DiodeModel {
+        capacitance: 1e-9,
+        grading: 0.,
+        ..Default::default()
+    };
+    let c = Circuit::new([
+        ("V", "in", "0", Voltage(-1.)),
+        ("D", "in", "0", Diode(d)),
+        ("C", "in", "0", Capacitor(3e-9)),
+        ("L", "out", "0", Inductor(2e-6)),
+        ("R", "in", "out", Resistor(10.)),
+    ])?;
+    let slope = 1e6;
+    let j = d.junction(-1.)?;
+    let step = c.transient_point(slope, &[("D", 2e-4), ("C", 1e-4), ("L", 0.5)])?;
+    close(
+        step.current("D")?,
+        slope.mul_add(j.charge, j.current) + 2e-4,
+    );
+    close(step.current("C")?, slope.mul_add(-3e-9, 1e-4));
+    close(step.current("L")?, (-1. - 0.5) / slope.mul_add(2e-6, 10.));
+    close(c.op()?.current("D")?, j.current);
+    for offsets in [
+        vec![("D", 1.), ("D", 2.)],
+        vec![("R", 1.)],
+        vec![("missing", 1.)],
+        vec![("C", f64::NAN)],
+    ] {
+        assert!(c.transient_point(slope, &offsets).is_err());
+    }
+    for k in [0., -1., f64::INFINITY] {
+        assert!(c.transient_point(k, &[]).is_err());
+    }
+    Ok(())
+}

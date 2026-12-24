@@ -20,6 +20,49 @@ pub struct Transient<'c, 'a> {
 }
 
 impl<'a> Circuit<'a> {
+    /// Solve a trial step for a caller-managed integration history.
+    /// The derivative is slope times charge (or flux) plus the supplied
+    /// history offset in amperes (or volts for an inductor). Omitted offsets
+    /// are zero. The caller advances its history only after accepting the point.
+    ///
+    /// # Errors
+    /// Rejects invalid slopes and offsets, non-storage names and failed solves.
+    pub fn transient_point(
+        &self,
+        slope: f64,
+        offsets: &[(&str, f64)],
+    ) -> Result<Point<'a, f64>, Error> {
+        if !slope.is_finite() || slope <= 0. {
+            return Err(Error::InvalidValue("derivative slope".into()));
+        }
+        let mut history = BTreeMap::new();
+        for &(name, value) in offsets {
+            let d = self
+                .devices
+                .iter()
+                .find(|d| d.name == name)
+                .ok_or_else(|| Error::Unknown(name.into()))?;
+            if !value.is_finite()
+                || !matches!(
+                    d.element,
+                    Element::Capacitor(_) | Element::Inductor(_) | Element::Diode(_)
+                )
+            {
+                return Err(Error::InvalidValue(name.into()));
+            }
+            if history.insert(name, C::from(value)).is_some() {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
+        self.solve(&Drive {
+            s: slope.into(),
+            ac: false,
+            sources: BTreeMap::new(),
+            history,
+        })
+        .map(Self::real)
+    }
+
     /// Start from the DC operating point.
     ///
     /// # Errors

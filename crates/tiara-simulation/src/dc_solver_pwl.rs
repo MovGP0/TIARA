@@ -1,15 +1,16 @@
-//! DC operating points for two-terminal PWL current laws. Each linear
+//! DC and transient solutions for two-terminal PWL current laws. Each linear
 //! segment is a conductance in parallel with a fixed current. Iterate on
 //! the active segments and accept only a solution within all measured ranges.
-use super::{Error, GROUND, Part, TRIES, Table, read_cards};
+use super::{Circuit, Error, GROUND, Part, TRIES, Table, read_cards};
 use crate::spice_netlist::Netlist;
 use tiara_format_spice_library::body::CurrentTable;
 
-struct Branch {
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct Branch {
     name: String,
     from: String,
     to: String,
-    law: CurrentTable,
+    law: std::sync::Arc<CurrentTable>,
     segment: usize,
 }
 
@@ -30,11 +31,15 @@ impl Branch {
             name: name.into(),
             from: from.into(),
             to: to.into(),
-            law,
+            law: std::sync::Arc::new(law),
             segment: 0,
         };
         branch.segment = branch.interval(0.);
         Ok(branch)
+    }
+
+    pub(super) fn nodes(&self) -> [&str; 2] {
+        [&self.from, &self.to]
     }
 
     fn interval(&self, voltage: f64) -> usize {
@@ -168,6 +173,16 @@ pub(super) fn small_signal(netlist: &Netlist) -> Result<Vec<Part>, Error> {
 }
 
 fn bias(netlist: &Netlist, instruments: Vec<Part>) -> Result<Bias, Error> {
+    let circuit = read(netlist)?;
+    let mut parts = circuit.parts;
+    parts.extend(instruments);
+    resolve(parts, circuit.clamps, false)
+}
+
+pub(super) fn read(netlist: &Netlist) -> Result<Circuit, Error> {
+    if !netlist.lines.iter().any(|line| behavioral(line)) {
+        return Circuit::read(netlist);
+    }
     if let Some(reason) = netlist.wanting.first() {
         return Err(Error::Beyond(reason.clone()));
     }
@@ -180,12 +195,65 @@ fn bias(netlist: &Netlist, instruments: Vec<Part>) -> Result<Bias, Error> {
             cards.push(line.clone());
         }
     }
-    let circuit = read_cards(&cards)?;
+    let mut circuit = read_cards(&cards)?;
     if !circuit.nodesets.is_empty() {
         return Err(Error::Beyond("PWL bias with nodesets".into()));
     }
-    let mut parts = circuit.parts;
-    parts.extend(instruments);
+    circuit.clamps = branches;
+    Ok(circuit)
+}
+
+// Integrator companions are fixed for the duration of a segment search.
+// Only accepted solutions update history, including on adaptive retries.
+pub(super) fn transient(
+    circuit: &Circuit,
+    parts: Vec<Part>,
+    segments: &mut Vec<usize>,
+    at: f64,
+) -> Result<Table, Error> {
+    if circuit.clamps.is_empty() {
+        return super::solve(&parts);
+    }
+    continue_from(circuit, parts, segments, false).map_err(|why| match why {
+        Error::PwlDomain(reason) => Error::PwlDomain(format!("{reason} at t={at:e} s")),
+        other => other,
+    })
+}
+
+pub(super) fn initial(
+    circuit: &Circuit,
+    parts: &[Part],
+    segments: &mut Vec<usize>,
+) -> Result<Table, Error> {
+    if circuit.clamps.is_empty() {
+        return super::solve_with_nodesets(parts, &circuit.nodesets, true);
+    }
+    continue_from(circuit, parts.to_vec(), segments, true)
+}
+
+// Segment indices travel with the rest of the accepted storage history.
+// Adaptive trials and interactive retries work on their own history copies.
+fn continue_from(
+    circuit: &Circuit,
+    parts: Vec<Part>,
+    segments: &mut Vec<usize>,
+    measure_coils: bool,
+) -> Result<Table, Error> {
+    let mut branches = circuit.clamps.clone();
+    for (branch, &index) in branches.iter_mut().zip(segments.iter()) {
+        branch.segment = index;
+    }
+    let solved = resolve(parts, branches, measure_coils)?;
+    segments.clear();
+    segments.extend(solved.branches.iter().map(|branch| branch.segment));
+    Ok(solved.table)
+}
+
+fn resolve(
+    mut parts: Vec<Part>,
+    mut branches: Vec<Branch>,
+    measure_coils: bool,
+) -> Result<Bias, Error> {
     let fixed = parts.len();
     for _ in 0..TRIES {
         parts.truncate(fixed);
@@ -194,7 +262,7 @@ fn bias(netlist: &Netlist, instruments: Vec<Part>) -> Result<Bias, Error> {
         }
         // Exact inductor branch equations avoid subtracting potentials
         // across a 1 nΩ package when measuring microampere clamp currents.
-        let table = crate::linear::bias_with_ideal_coils(&parts)
+        let table = crate::linear::bias_with_ideal_coils(&parts, measure_coils)
             .ok_or_else(|| Error::Beyond("PWL bias with nonlinear devices".into()))??;
         let mut changed = false;
         let mut outside = None;

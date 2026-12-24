@@ -172,6 +172,48 @@ impl<'a> VoltageForest<'a> {
     }
 }
 
+/// A voltage fixed by ideal PWL sources is linear between breakpoints.
+/// Mark only capacitors constrained by those sources or fixed supplies.
+pub(super) fn ramp_capacitors(
+    circuit: &Circuit,
+) -> Result<std::collections::BTreeSet<usize>, Error> {
+    use super::Waveform;
+    let mut result = std::collections::BTreeSet::new();
+    if circuit.drives.is_empty() {
+        return Ok(result);
+    }
+    let mut sources = VoltageForest::default();
+    let mut ramp = false;
+    for (i, part) in circuit.parts.iter().enumerate() {
+        let Part::Voltage { from, to, .. } = part else {
+            continue;
+        };
+        if let Ok(index) = circuit.drives.binary_search_by_key(&i, |(part, _)| *part) {
+            if !matches!(
+                circuit.drives[index].1,
+                Waveform::Pwl(_) | Waveform::RepeatingPwl { .. } | Waveform::Periodic(_)
+            ) {
+                continue;
+            }
+            ramp = true;
+        }
+        // Only connectivity matters. Simulated voltages can change with time.
+        sources.add(from, to, 0., "source")?;
+    }
+    if ramp {
+        for (i, part) in circuit.parts.iter().enumerate() {
+            if let Part::Capacitor { from, to, .. } = part
+                && sources.edges.contains_key(from.as_str())
+                && sources.edges.contains_key(to.as_str())
+                && sources.offsets_from(from)?.contains_key(to.as_str())
+            {
+                result.insert(i);
+            }
+        }
+    }
+    Ok(result)
+}
+
 pub(super) fn seed_marked_capacitors(
     circuit: &Circuit,
     history: &mut TransientHistory,

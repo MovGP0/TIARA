@@ -19,7 +19,7 @@ pub(super) fn run(
 ) -> Result<Table, Error> {
     let (mut history, initial) = transient_start(circuit, initial_state, rule)?;
     let mut output = Table {
-        columns: transient_columns(&circuit.parts),
+        columns: transient_columns(circuit),
         rows: Vec::new(),
     };
     if start == 0.0 {
@@ -40,8 +40,15 @@ pub(super) fn run(
             .iter()
             .map(|(_, wave)| wave.adaptive_step_limit(at))
             .fold(max_step, f64::min);
-        let bound = (at + trial_interval.min(drive_limit)).min(stop);
-        let (next, _) = transient_boundary(circuit, at, bound, 0.0);
+        // Avoid a final half-step a few ulps wide after adding step limits.
+        // Its companion conductance would amplify roundoff into a current.
+        let proposed = at + trial_interval.min(drive_limit);
+        let bound = if stop - proposed <= 8. * f64::EPSILON * stop && proposed > at.midpoint(stop) {
+            stop
+        } else {
+            proposed
+        };
+        let (next, _) = transient_boundary(circuit, at, bound, 4. * f64::EPSILON * bound);
         if next <= at {
             return Err(Error::DoesNotSettle);
         }
@@ -81,8 +88,15 @@ pub(super) fn run(
             .map(|(&coarse, &fine)| normalized_error(coarse, fine))
             .chain(fine_history.held.iter().map(|(&part, fine)| {
                 let coarse = coarse_history.at(part).value;
-                let initial = history.at(part).value;
-                storage_error(initial, coarse, fine.value)
+                // An ideal ramp fixes the capacitor voltage exactly. Its zero
+                // crossing is not an unresolved storage transient. Limiting
+                // relative change there forces attosecond steps and loses
+                // precision in the computed pin current.
+                if history.ramp_caps.contains(&part) {
+                    normalized_error(coarse, fine.value)
+                } else {
+                    storage_error(history.at(part).value, coarse, fine.value)
+                }
             }))
             .fold(0.0_f64, f64::max);
         if error > 1.0 {

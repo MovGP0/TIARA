@@ -15,7 +15,7 @@ pub(super) fn run(
     samples: impl Iterator<Item = f64>,
     max_step: Option<f64>,
 ) -> Result<Table, Error> {
-    let columns = transient_columns(&circuit.parts);
+    let columns = transient_columns(circuit);
     let count = samples.size_hint().0;
     if count.saturating_mul(columns.len()) > crate::run_results::MAX_TABLE_CELLS {
         return Err(Error::Beyond(
@@ -44,7 +44,7 @@ pub(super) struct Grid<'a> {
 impl Grid<'_> {
     pub fn advance(&mut self, at: f64, next: f64) -> Result<Table, Error> {
         self.collect(
-            transient_columns(&self.circuit.parts),
+            transient_columns(self.circuit),
             at,
             std::iter::once(next),
             None,
@@ -62,6 +62,9 @@ impl Grid<'_> {
         let rule = self.history.rule;
         let names = labels(&circuit.parts);
         let linear = match rule {
+            // PWL conductances must be recomputed at every integration step.
+            _ if !circuit.clamps.is_empty() => None,
+            TransientRule::Trapezoidal if !self.history.ramp_caps.is_empty() => None,
             TransientRule::Gear(_) => None,
             _ => Linear::new(&circuit.parts, &names, false)?,
         };

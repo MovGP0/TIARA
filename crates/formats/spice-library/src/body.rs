@@ -70,7 +70,7 @@ pub fn select(source: &str, model: &str) -> io::Result<Body> {
 
 /// Two-terminal behavioral current source, controlled by its own voltage.
 /// The orientation flips for the high-side clamp of an IBIS receiver.
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct CurrentTable {
     pub reversed: bool,
     pub points: Vec<(f64, f64)>,

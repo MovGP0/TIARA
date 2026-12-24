@@ -288,6 +288,7 @@ pub(crate) fn read_netlist(netlist: &crate::spice_netlist::Netlist) -> Result<Ve
 
 #[derive(Debug, Clone, PartialEq)]
 struct Circuit {
+    clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
     drives: Vec<(usize, Waveform)>,
     saved_storage: Vec<StoragePreset>,
@@ -425,6 +426,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         });
     }
     Ok(Circuit {
+        clamps: Vec::new(),
         parts,
         drives,
         saved_storage,
@@ -1193,16 +1195,13 @@ pub fn transient_with_integration(
     if until / step > f64::from(MAX_TRANSIENT_STEPS) {
         return Err(transient_step_limit());
     }
-    let circuit = Circuit::read(netlist)?;
-    let samples = std::iter::successors(Some(0.0_f64), |&at| {
-        if at >= until {
-            None
-        } else if until - at <= step * (1.0 + 1e-9) {
-            Some(until)
-        } else {
-            Some(at + step)
-        }
-    });
+    let circuit = pwl::read(netlist)?;
+    // Accumulating dt can leave a rounding-sized final integration interval.
+    // Index the grid directly and include the requested end exactly once.
+    let samples = (0..=MAX_TRANSIENT_STEPS)
+        .map(|index| f64::from(index) * step)
+        .take_while(|&at| at < (8. * f64::EPSILON).mul_add(-until, until))
+        .chain(std::iter::once(until));
     fixed_grid::run(&circuit, initial_state, rule, samples, None)
 }
 
@@ -1225,7 +1224,7 @@ pub fn transient_with_ceiling(
     let samples = match timing.output {
         TransientOutput::AcceptedSteps { start, stop } => {
             return transient_adaptive::run(
-                &Circuit::read(netlist)?,
+                &pwl::read(netlist)?,
                 initial_state,
                 rule,
                 start,
@@ -1239,7 +1238,7 @@ pub fn transient_with_ceiling(
     if stop / integration_step > f64::from(MAX_TRANSIENT_STEPS) {
         return Err(transient_step_limit());
     }
-    let circuit = Circuit::read(netlist)?;
+    let circuit = pwl::read(netlist)?;
     fixed_grid::run(
         &circuit,
         initial_state,
@@ -1283,6 +1282,8 @@ struct StoredEnergy {
 
 #[derive(Debug, Clone)]
 struct TransientHistory {
+    ramp_caps: BTreeSet<usize>,
+    segments: Vec<usize>,
     rule: TransientRule,
     has_step: bool,
     held: BTreeMap<usize, StoredEnergy>,
@@ -1443,6 +1444,17 @@ impl IntegrationStep {
         held
     }
 
+    // For imposed ramps, C ΔV/Δt is exact on each segment. Reusing the
+    // old trapezoidal current after a slope change would alternate the
+    // error indefinitely. Leave the other storage elements at full order.
+    fn for_capacitor(self, history: &TransientHistory, which: usize) -> Self {
+        if matches!(self.history, StepHistory::Trapezoidal) && history.ramp_caps.contains(&which) {
+            Self::backward_euler(2. * self.interval)
+        } else {
+            self
+        }
+    }
+
     /// The conductance and history current of the capacitor companion.
     fn capacitor(self, farads: f64, held: StoredEnergy) -> (f64, f64) {
         let conductance = farads / self.interval;
@@ -1475,7 +1487,9 @@ fn transient_boundary(circuit: &Circuit, at: f64, bound: f64, tolerance: f64) ->
     let next_corner = circuit
         .drives
         .iter()
-        .filter_map(|(_, wave)| wave.next_breakpoint(at))
+        // An ordinary corner rounded to the previous report time has
+        // already been integrated. Discontinuities are checked separately.
+        .filter_map(|(_, wave)| wave.next_breakpoint(4.0_f64.mul_add(f64::EPSILON * at, at)))
         .filter(|corner| bound - corner > tolerance)
         .fold(bound, f64::min);
     // A discontinuity must still be honored when close to a report time.
@@ -1551,7 +1565,12 @@ fn general_step(
         let (next, jump) = next_step(circuit, at, to, max_step, steps)?;
         let elapsed = next - at;
         let integration = history.integration(elapsed);
-        let table = solve(&companion(circuit, integration, history, next))?;
+        let table = pwl::transient(
+            circuit,
+            companion(circuit, integration, history, next),
+            &mut history.segments,
+            next,
+        )?;
         remember(&circuit.parts, &table, integration, history)?;
         if matches!(history.rule, TransientRule::Gear(_)) {
             history.gear.record_interval(elapsed);
@@ -1562,8 +1581,11 @@ fn general_step(
             // drive changes immediately, while stored voltages and currents
             // carry over into the new integration history.
             history.restart();
-            if next >= to {
-                return solve_at_fixed_storage(circuit, history, next, &[]);
+            if next >= to || !circuit.clamps.is_empty() {
+                let edge = solve_at_fixed_storage(circuit, history, next, &[])?;
+                if next >= to {
+                    return Ok(edge);
+                }
             }
         }
         if next >= to {
@@ -1579,6 +1601,8 @@ fn transient_start(
     rule: TransientRule,
 ) -> Result<(TransientHistory, Table), Error> {
     let mut history = TransientHistory {
+        ramp_caps: initial_voltage::ramp_capacitors(circuit)?,
+        segments: Vec::new(),
         rule,
         has_step: false,
         held: BTreeMap::new(),
@@ -1587,13 +1611,13 @@ fn transient_start(
     let parts = &circuit.parts;
     let table = if initial_state == crate::spice_netlist::TransientInitialState::OperatingPoint {
         let table = if circuit.voltage_presets.is_empty() {
-            solve_with_nodesets(parts, &circuit.nodesets, true)?
+            pwl::initial(circuit, parts, &mut history.segments)?
         } else {
             let mut initial_parts = parts.clone();
             let mut forest = VoltageForest::default();
             forest.include_circuit_sources(parts, true)?;
             forest.append_presets(&circuit.voltage_presets, &mut initial_parts)?;
-            solve_with_nodesets(&initial_parts, &circuit.nodesets, true)?
+            pwl::initial(circuit, &initial_parts, &mut history.segments)?
         };
         let mut inductor = 0;
         for (which, (part, across)) in parts.iter().zip(across_each(parts, &table)).enumerate() {
@@ -1619,7 +1643,7 @@ fn transient_start(
         } else {
             &[]
         };
-        solve_at_fixed_storage(circuit, &history, 0.0, presets)?
+        solve_at_fixed_storage(circuit, &mut history, 0.0, presets)?
     };
     Ok((history, table))
 }
@@ -1655,8 +1679,8 @@ fn apply_saved_storage(circuit: &Circuit, history: &mut TransientHistory) -> Res
     Ok(())
 }
 
-fn transient_sample(parts: &[Part], table: &Table, at: f64) -> Result<Table, Error> {
-    let columns = transient_columns(parts);
+fn transient_sample(circuit: &Circuit, table: &Table, at: f64) -> Result<Table, Error> {
+    let columns = transient_columns(circuit);
     let row = transient_row(&columns, table, at)?;
     Ok(Table {
         columns,
@@ -1683,6 +1707,7 @@ impl Circuit {
     fn interpolate_drives(&mut self, previous: &Self, first: usize, at: f64, next: f64) -> bool {
         if self.parts.len() != previous.parts.len()
             || self.parts[..first] != previous.parts[..first]
+            || self.clamps != previous.clamps
             || self.drives != previous.drives
             || self.nodesets != previous.nodesets
             || self.voltage_presets != previous.voltage_presets
@@ -1775,12 +1800,12 @@ impl TransientState {
             ));
         }
         let rule = TransientRule::selected(integration)?;
-        let mut circuit = Circuit::read(netlist)?;
+        let mut circuit = pwl::read(netlist)?;
         let retain_circuit =
             !instruments.is_empty() || !matches!(rule, TransientRule::BackwardEuler);
         circuit.parts.extend(instruments);
         let (history, table) = transient_start(&circuit, initial_state, rule)?;
-        let sample = transient_sample(&circuit.parts, &table, 0.0)?;
+        let sample = transient_sample(&circuit, &table, 0.0)?;
         Ok(Self {
             topology: transient_topology(netlist),
             history,
@@ -1826,7 +1851,7 @@ impl TransientState {
         if !next.is_finite() || next <= self.time {
             return Err(Error::DoesNotSettle);
         }
-        let mut circuit = Circuit::read(netlist)?;
+        let mut circuit = pwl::read(netlist)?;
         let first = circuit.parts.len();
         let native_drives = circuit.drives.len();
         circuit.parts.extend(instruments);
@@ -1842,6 +1867,7 @@ impl TransientState {
             // Rebuild their companion history from the new component values.
             history.restart();
         }
+        history.ramp_caps = initial_voltage::ramp_capacitors(&circuit)?;
         let mut steps = 0;
         let sample = fixed_grid::Grid {
             circuit: &circuit,
@@ -1884,8 +1910,16 @@ fn transient_topology(netlist: &crate::spice_netlist::Netlist) -> Vec<String> {
         .collect()
 }
 
-fn transient_columns(parts: &[Part]) -> Vec<String> {
-    let mut nodes: Vec<(String, usize)> = nodes_of(parts).into_iter().collect();
+fn transient_columns(circuit: &Circuit) -> Vec<String> {
+    let parts = &circuit.parts;
+    let mut indices = nodes_of(parts);
+    for node in circuit.clamps.iter().flat_map(pwl::Branch::nodes) {
+        if node != GROUND {
+            let next = indices.len();
+            indices.entry(node.to_owned()).or_insert(next);
+        }
+    }
+    let mut nodes: Vec<_> = indices.into_iter().collect();
     nodes.sort_by_key(|(_, index)| *index);
     let mut columns = vec!["time".to_owned()];
     columns.extend(nodes.into_iter().map(|(name, _)| format!("V({name})")));
@@ -1903,12 +1937,12 @@ fn transient_columns(parts: &[Part]) -> Vec<String> {
 pub fn transient_output_columns(
     netlist: &crate::spice_netlist::Netlist,
 ) -> Result<Vec<String>, Error> {
-    Ok(transient_columns(&read_netlist(netlist)?))
+    Ok(transient_columns(&pwl::read(netlist)?))
 }
 
 fn solve_at_fixed_storage(
     circuit: &Circuit,
-    history: &TransientHistory,
+    history: &mut TransientHistory,
     at: f64,
     presets: &[VoltagePreset],
 ) -> Result<Table, Error> {
@@ -1916,7 +1950,12 @@ fn solve_at_fixed_storage(
     for (index, wave) in &circuit.drives {
         set_source_value(&mut parts[*index], wave.at(at));
     }
-    solve(&fixed_storage(&parts, history, presets)?)
+    pwl::transient(
+        circuit,
+        fixed_storage(&parts, history, presets, !circuit.clamps.is_empty())?,
+        &mut history.segments,
+        at,
+    )
 }
 
 /// Hold capacitor voltages and inductor currents while an independent drive changes.
@@ -1924,6 +1963,7 @@ fn fixed_storage(
     parts: &[Part],
     history: &TransientHistory,
     presets: &[VoltagePreset],
+    has_clamps: bool,
 ) -> Result<Vec<Part>, Error> {
     // Keep real source currents before temporary capacitor source currents.
     let mut standing: Vec<Part> = parts
@@ -1932,7 +1972,10 @@ fn fixed_storage(
         .cloned()
         .collect();
     let mut forest = VoltageForest::default();
-    if !presets.is_empty() {
+    // A receiver pin capacitor can be directly across an ideal drive.
+    // Avoid imposing its voltage twice when the constraints agree.
+    let check_constraints = has_clamps || !history.ramp_caps.is_empty() || !presets.is_empty();
+    if check_constraints {
         forest.include_circuit_sources(parts, false)?;
         forest.append_presets(presets, &mut standing)?;
     }
@@ -1943,7 +1986,7 @@ fn fixed_storage(
                 let (pair, _) = oriented_pair(ends_of(part));
                 let volts = history.at(which).value;
                 if capacitor_pairs.insert(pair)
-                    && (presets.is_empty() || forest.add(from, to, volts, "capacitor voltage")?)
+                    && (!check_constraints || forest.add(from, to, volts, "capacitor voltage")?)
                 {
                     standing.push(Part::Voltage {
                         from: from.clone(),
@@ -1983,6 +2026,7 @@ fn companion(
         }
         match part {
             Part::Capacitor { from, to, farads } => {
+                let integration = integration.for_capacitor(history, which);
                 let (conductance, carried) =
                     integration.capacitor(*farads, integration.held(history, which));
                 standing.push(Part::Resistor {
@@ -2049,6 +2093,7 @@ fn remember(
             Part::Capacitor { from, to, farads } => {
                 let value = voltage(from) - voltage(to);
                 let previous = history.at(which);
+                let integration = integration.for_capacitor(history, which);
                 let conjugate = if keep_conjugate {
                     let past_current = if matches!(integration.history, StepHistory::Trapezoidal) {
                         previous.conjugate
@@ -2086,3 +2131,7 @@ fn remember(
 #[cfg(test)]
 #[path = "dc_solver_tests.rs"]
 mod dc_solver_tests;
+
+#[cfg(test)]
+#[path = "dc_solver_pwl_transient_tests.rs"]
+mod pwl_transient_tests;

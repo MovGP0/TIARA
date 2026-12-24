@@ -92,14 +92,18 @@ impl<'a> Linear<'a> {
 }
 
 pub fn bias(parts: &[Part]) -> Option<Result<Table, Error>> {
-    bias_model(parts, true)
+    bias_model(parts, true, false)
 }
 
-pub fn bias_with_ideal_coils(parts: &[Part]) -> Option<Result<Table, Error>> {
-    bias_model(parts, false)
+pub fn bias_with_ideal_coils(parts: &[Part], measure_coils: bool) -> Option<Result<Table, Error>> {
+    bias_model(parts, false, measure_coils)
 }
 
-fn bias_model(parts: &[Part], regularize_coils: bool) -> Option<Result<Table, Error>> {
+fn bias_model(
+    parts: &[Part],
+    regularize_coils: bool,
+    measure_coils: bool,
+) -> Option<Result<Table, Error>> {
     let names = labels(parts);
     let model = match Linear::new(parts, &names, regularize_coils) {
         Ok(model) => model?,
@@ -107,15 +111,28 @@ fn bias_model(parts: &[Part], regularize_coils: bool) -> Option<Result<Table, Er
     };
     let point = model.circuit.op().map_err(Error::from);
     Some(point.and_then(|point| {
-        let columns = model
+        let mut columns: Vec<_> = model
             .nodes
             .iter()
             .map(|n| format!("V({n})"))
             .chain((1..=model.branches.len()).map(|i| format!("I(V{i})")))
             .collect();
+        let mut row = model.values(&point)?;
+        if measure_coils {
+            // Keep the solved ideal branch current for transient initialization.
+            // Voltage across an ideal DC short cannot recover this value.
+            let mut coil = 0;
+            for (part, name) in parts.iter().zip(&names) {
+                if matches!(part, Part::Inductor { .. }) {
+                    coil += 1;
+                    columns.push(format!("I(L{coil})"));
+                    row.push(point.current(name)?);
+                }
+            }
+        }
         Ok(Table {
             columns,
-            rows: vec![model.values(&point)?],
+            rows: vec![row],
         })
     }))
 }

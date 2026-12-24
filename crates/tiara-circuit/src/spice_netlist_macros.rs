@@ -3,7 +3,7 @@
 //! No path stored in an imported draft grants access to a model library.
 use super::{BTreeMap, BTreeSet, Document, Net, Part, nodes_of};
 use crate::macro_interface::Source;
-use tiara_format_spice_library::body::{CurrentTable, Statement, select};
+use tiara_format_spice_library::body::{Body, Call, CurrentTable, Definition, Statement, select};
 
 /// Flatten the visible SPICE instances with the solver's node numbers and
 /// reference namespace. The caller handles the remaining stock components.
@@ -86,43 +86,146 @@ pub(super) fn expand(
 ///
 /// # Errors
 /// Returns the first invalid binding, element or parameter.
-pub fn validate_linked_model(body: &tiara_format_spice_library::body::Body) -> Result<(), String> {
+pub fn validate_linked_model(body: &Body) -> Result<(), String> {
     let nodes = (1..=body.root().signature.terminals.len()).map(|n| n.to_string());
     compile(body, 0, nodes, &mut BTreeSet::new()).map(drop)
 }
 
 fn compile(
-    selected: &tiara_format_spice_library::body::Body,
+    selected: &Body,
     instance: u32,
     ordered: impl Iterator<Item = String>,
     names: &mut BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
-    let signature = &selected.root().signature;
-    let model = &signature.name;
-    let mut scope = Scope {
+    let mut expansion = Expansion {
+        library: selected,
         prefix: format!("XM{instance}_"),
-        nodes: BTreeMap::from([("0".into(), "0".into())]),
-        parameters: parameters(&signature.defaults)?,
+        path: Vec::new(),
+        instances: 0,
+        bytes: 16 * 1024 * 1024,
+        names: BTreeSet::new(),
+        lines: Vec::new(),
     };
-    for (terminal, node) in signature.terminals.iter().zip(ordered) {
-        scope.bind(terminal, node)?;
+    expansion.instantiate(selected.root(), ordered.collect(), BTreeMap::new())?;
+    if let Some(id) = names.intersection(&expansion.names).next() {
+        return Err(format!("Duplicate element {id}."));
     }
-    for (pin, default) in &signature.optional_terminals {
-        let node = scope
+    names.append(&mut expansion.names);
+    Ok(expansion.lines)
+}
+
+// Limits apply across the entire call tree of one placement, including
+// repeated visits to the same small definition in a high-fanout library.
+struct Expansion<'a> {
+    library: &'a Body,
+    prefix: String,
+    path: Vec<usize>,
+    instances: usize,
+    bytes: usize,
+    names: BTreeSet<String>,
+    lines: Vec<String>,
+}
+
+fn brief(text: &str) -> &str {
+    &text[..text.floor_char_boundary(128)]
+}
+
+impl<'a> Expansion<'a> {
+    fn charge(&mut self, bytes: usize) -> Result<(), String> {
+        self.bytes = self
+            .bytes
+            .checked_sub(bytes)
+            .ok_or("SPICE expansion exceeds 16 MiB.")?;
+        Ok(())
+    }
+
+    fn instantiate(
+        &mut self,
+        definition: &'a Definition,
+        nodes: Vec<String>,
+        overrides: BTreeMap<String, f64>,
+    ) -> Result<(), String> {
+        let model = brief(&definition.signature.name);
+        if self.path.contains(&definition.line) {
+            return Err(format!(
+                "Recursive call to {model} at line {}.",
+                definition.line
+            ));
+        }
+        if self.path.len() >= 32 || self.instances >= 8192 {
+            return Err("SPICE expansion exceeds 32 levels or 8192 instances.".into());
+        }
+        if definition.cards.is_empty() {
+            return Err(format!("Empty .SUBCKT {model}."));
+        }
+        self.charge(definition.header_bytes)?;
+        // An ordinal keeps identifiers short and avoids path separator collisions.
+        let prefix = if self.path.is_empty() {
+            self.prefix.clone()
+        } else {
+            format!("{}X{}_", self.prefix, self.instances)
+        };
+        self.instances += 1;
+        self.path.push(definition.line);
+        let mut scope = Scope::new(definition, prefix, nodes, overrides)
+            .map_err(|why| format!("{model} line {}: {}", definition.line, brief(&why)))?;
+        let mut calls = BTreeSet::new();
+        for card in &definition.cards {
+            self.charge(card.text.len())?;
+            if card.text.starts_with(['X', 'x']) {
+                self.child(definition, &mut scope, &mut calls, &card.text)
+                    .map_err(|why| {
+                        format!(
+                            "{model} line {} {}: {why}",
+                            card.line,
+                            brief(card.text.split_whitespace().next().unwrap_or_default())
+                        )
+                    })?;
+            } else {
+                if self.lines.len() >= 65_536 {
+                    return Err("More than 65,536 expanded cards.".into());
+                }
+                let line = scope
+                    .element(card, &mut self.names)
+                    .map_err(|why| format!("{model} line {}: {}", card.line, brief(&why)))?;
+                self.charge(line.len())?;
+                self.lines.push(line);
+            }
+        }
+        self.path.pop();
+        Ok(())
+    }
+
+    fn child(
+        &mut self,
+        parent: &Definition,
+        scope: &mut Scope,
+        calls: &mut BTreeSet<String>,
+        text: &str,
+    ) -> Result<(), String> {
+        let call = Call::parse(text)?;
+        if !token(call.instance) || !calls.insert(call.instance.to_ascii_uppercase()) {
+            return Err("Invalid or duplicate instance.".into());
+        }
+        let target = self
+            .library
+            .resolve(parent, call.model)
+            .ok_or_else(|| format!("Unknown subcircuit {}.", brief(call.model)))?;
+        let nodes = call
             .nodes
-            .get(&default.to_ascii_uppercase())
-            .ok_or_else(|| format!("Unresolved optional terminal {pin}={default}."))?
-            .clone();
-        scope.bind(pin, node)?;
+            .into_iter()
+            .map(|name| scope.node(name))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|why| brief(&why).to_owned())?;
+        let mut overrides = BTreeMap::new();
+        for (key, value) in call.overrides {
+            overrides.insert(
+                key,
+                scope.value(value).map_err(|why| brief(&why).to_owned())?,
+            );
+        }
+        self.instantiate(target, nodes, overrides)
     }
-    let mut lines = Vec::new();
-    for card in &selected.root().cards {
-        let line = scope
-            .element(card, names)
-            .map_err(|why| format!("{model} line {}: {why}", card.line))?;
-        lines.push(line);
-    }
-    Ok(lines)
 }
 
 fn token(text: &str) -> bool {
@@ -168,6 +271,46 @@ struct Scope {
 }
 
 impl Scope {
+    fn new(
+        definition: &Definition,
+        prefix: String,
+        nodes: Vec<String>,
+        overrides: BTreeMap<String, f64>,
+    ) -> Result<Self, String> {
+        let signature = &definition.signature;
+        let required = signature.terminals.len();
+        let total = required + signature.optional_terminals.len();
+        if !(required..=total).contains(&nodes.len()) {
+            return Err(format!(
+                "Expected {required} to {total} terminals, got {}.",
+                nodes.len()
+            ));
+        }
+        let mut scope = Self {
+            prefix,
+            nodes: BTreeMap::from([("0".into(), "0".into())]),
+            parameters: parameters(&signature.defaults)?,
+        };
+        for (key, value) in overrides {
+            *scope
+                .parameters
+                .get_mut(&key)
+                .ok_or_else(|| format!("Unknown parameter {key}."))? = value;
+        }
+        let mut supplied = nodes.into_iter();
+        for terminal in &signature.terminals {
+            scope.bind(terminal, supplied.next().ok_or("Missing terminal value.")?)?;
+        }
+        for (pin, default) in &signature.optional_terminals {
+            let node = supplied
+                .next()
+                .or_else(|| scope.nodes.get(&default.to_ascii_uppercase()).cloned())
+                .ok_or_else(|| format!("Unresolved optional terminal {pin}={default}."))?;
+            scope.bind(pin, node)?;
+        }
+        Ok(scope)
+    }
+
     fn bind(&mut self, pin: &str, node: String) -> Result<(), String> {
         if !token(pin) || self.nodes.insert(pin.to_ascii_uppercase(), node).is_some() {
             return Err(format!("Invalid SPICE terminal {pin}."));
@@ -241,3 +384,7 @@ impl Scope {
         Ok(format!("{line} {value:e}"))
     }
 }
+
+#[cfg(test)]
+#[path = "spice_netlist_macro_tests.rs"]
+mod tests;

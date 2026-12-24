@@ -4,7 +4,7 @@ import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
 import type { Report } from "../src/proteus/Proteus";
 
-async function start(page: Page, missing = false, gates: Report["gates"] = [], logic = false, dc = false)
+async function start(page: Page, missing = false, gates: Report["gates"] = [], logic = false, dc = false, meterLoad?: string)
 {
   const report: Report = {
     gates, session: "p1", name: "Divider.pdsprj", sheet: "CCT000", version: 814, issues: [], nets: ["", "", "GND"],
@@ -19,6 +19,16 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [], l
         pins: [{ name: "port", number: "", net: 2 }] },
     ],
   };
+  if (meterLoad !== undefined)
+  {
+    report.version = 830;
+    report.devices[1].value = report.devices[2].value = "100M";
+    report.devices.splice(3, 0, {
+      reference: "", device: "$IDC VOLTMETER", model: "Voltmeter", issue: null, value: "",
+      meter: { name: "VM1", shunt: meterLoad ? ["RVM1", meterLoad] : null },
+      pins: [{ name: "-", number: "", net: 2 }, { name: "+", number: "", net: 1 }],
+    });
+  }
   if (gates.length)
   {
     report.name = "Gates.pdsprj";
@@ -220,3 +230,22 @@ test("assigning a DC source never clears an unrelated model error", async ({ pag
   await expect(dialog.getByText("No verified native model")).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
 });
+
+for (const [load, expected] of [["100M", "100 MΩ"], ["100m", "100 mΩ"], ["", "No input load"]])
+{
+  test("DC meter review shows " + expected + " and both contacts", async ({ page }) =>
+  {
+    const dialog = await start(page, false, [], false, false, load);
+    const meter = dialog.getByRole("row").filter({ hasText: "$IDC VOLTMETER" });
+    await expect(meter.getByText("VM1", { exact: true })).toBeVisible();
+    await expect(meter.getByText(load ? "Parallel load RVM1 · " + expected : expected)).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeEnabled();
+    await meter.getByRole("button", { name: "#2 · Unnamed" }).click();
+    await expect(dialog.getByText("BAT1")).toHaveCount(0);
+    await meter.getByRole("button", { name: "#3 · GND" }).click();
+    await expect(dialog.getByText("BAT1")).toBeVisible();
+    await dialog.getByRole("searchbox").fill(load ? "rvm1" : "vm1");
+    await expect(dialog.getByRole("row")).toHaveCount(2);
+    await expect(meter).toBeVisible();
+  });
+}

@@ -108,12 +108,19 @@ struct GateReport {
 
 #[derive(Serialize)]
 struct PartReport {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    meter: Option<MeterReport>,
     reference: String,
     device: String,
     value: String,
     model: Option<&'static str>,
     issue: Option<&'static str>,
     pins: Vec<Pin>,
+}
+#[derive(Serialize)]
+struct MeterReport {
+    name: String,
+    shunt: Option<(String, String)>,
 }
 #[derive(Serialize)]
 struct Pin {
@@ -192,7 +199,15 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
         devices: inspected
             .devices
             .into_iter()
-            .map(|d| PartReport {
+            .enumerate()
+            .map(|(index, d)| PartReport {
+                meter: inspected.meters.get(&index).map(|m| MeterReport {
+                    name: m.name.clone(),
+                    shunt: m
+                        .shunt
+                        .as_ref()
+                        .map(|(name, load)| (name.clone(), (*load).to_owned())),
+                }),
                 reference: d.reference.into(),
                 device: d.device.into(),
                 value: d.value.into(),
@@ -345,5 +360,7 @@ pub fn close_proteus(store: tauri::State<'_, Store>, session: String) -> Result<
 mod dc_tests;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod divider;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod meter_tests;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod tests;

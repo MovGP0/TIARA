@@ -96,6 +96,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     assert!(invoke("convert_proteus", &token).is_err());
     assert_eq!(std::fs::read(path)?, original);
     super::dc_tests::verify_sources(&state, &app.state::<Picker>(), dir.path(), invoke)?;
+    super::meter_tests::verify(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     if let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") {
         app.state::<Picker>()
             .0
@@ -265,6 +266,14 @@ fn external_project_review() -> Result<(), Box<dyn std::error::Error>> {
                 if dc.inline { "9" } else { "3.3" }
             );
             assert!(!session.dc_available);
+            if dc.inline {
+                let meter = report
+                    .devices
+                    .iter()
+                    .find_map(|p| p.meter.as_ref())
+                    .ok_or("DC voltmeter")?;
+                assert_eq!(meter.shunt.as_ref().map(|s| s.1.as_str()), Some("100M"));
+            }
         }
         eprintln!(
             "{}: {} devices, {} nets, {} unresolved",

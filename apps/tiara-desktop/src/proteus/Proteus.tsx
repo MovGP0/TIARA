@@ -15,8 +15,19 @@ function dcReading(value: string, unit: "V" | "A")
   return Number(level.toPrecision(6)) === level ? engineeringReading(level, unit) : value + " " + unit;
 }
 
+interface Meter { name: string; shunt: [name: string, resistance: string] | null }
+
+function MeterModel({ meter }: { meter: Meter })
+{
+  const [name, resistance] = meter.shunt ?? [];
+  const ohms = resistance?.replace(/([a-zA-Z]?)$/, " $1").replace(" u", " µ");
+  return <><strong>{meter.name}</strong> · DC voltmeter<br />
+    <small>{name ? <>Parallel load {name} · {ohms}Ω</> : "No input load"}</small></>;
+}
+
 interface Device
 {
+  meter?: Meter;
   reference: string;
   device: string;
   value: string;
@@ -91,7 +102,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const netName = (index: number) => "#" + (index + 1) + " · " + (report.nets[index] || "Unnamed");
   const matches = devices.filter(item =>
     (!unresolved || item.issue) && (net === null || item.pins.some(pin => pin.net === net)) &&
-    [item.reference, item.device, item.value].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
+    [item.reference, item.device, item.value, item.meter?.name ?? "", ...(item.meter?.shunt ?? [])].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
 
   function trace(index: number | null)
   {
@@ -169,7 +180,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
           {pin.net === null ? <small>Unconnected</small> :
             <button type="button" aria-pressed={net === pin.net} onClick={() => trace(pin.net)}>{netName(pin.net)}</button>}
         </div>)}</td>
-        <td>{item.issue ? <span className="proteus-gap">{item.issue}</span> : item.model}</td>
+        <td>{item.issue ? <span className="proteus-gap">{item.issue}</span> : item.meter ? <MeterModel meter={item.meter} /> : item.model}</td>
       </tr>)}</tbody>
     </table>{!matches.length && <p>No matching devices</p>}</div>
     {report.issues.map(issue => <div className="proteus-gap" key={issue}>{issue}</div>)}

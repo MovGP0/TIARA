@@ -19,6 +19,8 @@ struct Part<'a> {
     position: Point,
     index: u32,
     pins: [(u32, &'a str, &'a str); 2],
+    /// The meter's LOAD property, `None` for every other device.
+    load: Option<&'a str>,
 }
 
 fn latin1(text: &str) -> io::Result<Vec<u8>> {
@@ -103,13 +105,21 @@ impl Bytes {
         self.0.push(0);
         self.label(part.reference, [x, y + 100], "COMPONENT ID")?;
         self.label(part.value, [x, y - 100], "COMPONENT VALUE")?;
-        let (subcircuit, properties) = if part.device == "R_2K" {
-            (
+        let block = part
+            .load
+            .map(|load| {
+                latin1(&format!(
+                    "{{MODDLL=READOUT}}\n{{MODFILE=DCVMETER}}\n{{STATE=2}}\n{{LOAD={load}}}\n"
+                ))
+            })
+            .transpose()?;
+        let (subcircuit, properties) = match (part.device, &block) {
+            ("R_2K", _) => (
                 part.device,
                 b"{PRIMITIVE=ANALOG}\n{PRIMTYPE=RESISTOR}\n\n{PACKAGE=RES40}\n".as_slice(),
-            )
-        } else {
-            ("", &[][..])
+            ),
+            (_, Some(block)) => (part.device, block.as_slice()),
+            _ => ("", &[][..]),
         };
         self.label(subcircuit, part.position, "SUBCKT NAME")?;
         self.label("", part.position, "PROPERTIES")?;
@@ -196,7 +206,61 @@ impl Bytes {
     }
 }
 
-fn schematic(source: Option<(&str, bool)>) -> io::Result<(Vec<u8>, Vec<u8>)> {
+const METER: &str = "$IDC VOLTMETER";
+
+/// R1 and R2. A metered divider uses two plain 100M resistors.
+fn resistors(supply: u32, middle: u32, ground: u32, metered: bool) -> Vec<Part<'static>> {
+    let (low, high, device) = if metered {
+        ("100M", "100M", "RES")
+    } else {
+        ("1k", "2k", "R_2K")
+    };
+    vec![
+        Part {
+            reference: "R1",
+            value: low,
+            device: "RES",
+            position: [0, 100],
+            index: 0x102,
+            pins: [(supply, "1", "1"), (middle, "2", "2")],
+            load: None,
+        },
+        Part {
+            reference: "R2",
+            value: high,
+            device,
+            position: [400, 0],
+            index: 0x103,
+            pins: [(middle, "1", "1"), (ground, "2", "2")],
+            load: None,
+        },
+    ]
+}
+
+/// An anonymous DC voltmeter across R2, minus lead first. `reversed` swaps
+/// the nets of its two leads.
+const fn voltmeter(load: &str, reversed: bool, middle: u32, ground: u32) -> Part<'_> {
+    let (minus, plus) = if reversed {
+        (middle, ground)
+    } else {
+        (ground, middle)
+    };
+    Part {
+        reference: "",
+        value: "",
+        device: METER,
+        position: [600, 0],
+        index: 0x104,
+        pins: [(minus, "-", ""), (plus, "+", "")],
+        load: Some(load),
+    }
+}
+
+/// `meter` adds the voltmeter with its load and direction to the battery divider.
+fn schematic(
+    source: Option<(&str, bool)>,
+    meter: Option<(&str, bool)>,
+) -> io::Result<(Vec<u8>, Vec<u8>)> {
     let mut dsn = Bytes(b"ISIS SCHEMATIC FILE\x1a".to_vec());
     let pointer = dsn.0.len();
     dsn.word(0);
@@ -216,24 +280,7 @@ fn schematic(source: Option<(&str, bool)>) -> io::Result<(Vec<u8>, Vec<u8>)> {
     let branch = dsn.wire(-200, [0, 200])?;
     dsn.junction([0, -100], [ground, branch, 0, 0]);
     dsn.ground([200, -200], branch)?;
-    let mut parts = vec![
-        Part {
-            reference: "R1",
-            value: "1k",
-            device: "RES",
-            position: [0, 100],
-            index: 0x102,
-            pins: [(supply, "1", "1"), (middle, "2", "2")],
-        },
-        Part {
-            reference: "R2",
-            value: "2k",
-            device: "R_2K",
-            position: [400, 0],
-            index: 0x103,
-            pins: [(middle, "1", "1"), (ground, "2", "2")],
-        },
-    ];
+    let mut parts = resistors(supply, middle, ground, meter.is_some());
     if inline {
         // R3 loads the second generator lead so its net shows a visible attachment.
         parts.push(Part {
@@ -243,6 +290,7 @@ fn schematic(source: Option<(&str, bool)>) -> io::Result<(Vec<u8>, Vec<u8>)> {
             position: [-700, 0],
             index: 0x104,
             pins: [(split, "1", "1"), (ground, "2", "2")],
+            load: None,
         });
     }
     if let Some((value, _)) = source {
@@ -259,8 +307,12 @@ fn schematic(source: Option<(&str, bool)>) -> io::Result<(Vec<u8>, Vec<u8>)> {
                 position: [-400, 0],
                 index: 0x101,
                 pins: [(ground, "-", "2"), (supply, "+", "1")],
+                load: None,
             },
         );
+    }
+    if let Some((load, reversed)) = meter {
+        parts.push(voltmeter(load, reversed, middle, ground));
     }
     for part in &parts {
         dsn.component(part)?;
@@ -300,16 +352,27 @@ fn file(path: &str, contents: Vec<u8>) -> File {
 /// Fails when a string is not Latin-1, a length overflows its field or the
 /// package cannot be packed.
 pub(super) fn divider() -> io::Result<Vec<u8>> {
-    pack(None)
+    pack(None, None)
 }
 
 pub(super) fn generated_divider(value: &str, inline: bool) -> io::Result<Vec<u8>> {
-    pack(Some((value, inline)))
+    pack(Some((value, inline)), None)
 }
 
-fn pack(source: Option<(&str, bool)>) -> io::Result<Vec<u8>> {
-    let (dsn, cache) = schematic(source)?;
-    let project = if source.is_some() {
+/// The battery divider with R1 and R2 at 100M and a DC voltmeter across R2.
+/// `load` fills its LOAD property and may be blank and `reversed` swaps the
+/// nets of its minus and plus leads.
+///
+/// # Errors
+///
+/// Fails as [`divider`] does.
+pub(super) fn metered_divider(load: &str, reversed: bool) -> io::Result<Vec<u8>> {
+    pack(None, Some((load, reversed)))
+}
+
+fn pack(source: Option<(&str, bool)>, meter: Option<(&str, bool)>) -> io::Result<Vec<u8>> {
+    let (dsn, cache) = schematic(source, meter)?;
+    let project = if source.is_some() || meter.is_some() {
         PROJECT.replace("814", "830")
     } else {
         PROJECT.to_owned()

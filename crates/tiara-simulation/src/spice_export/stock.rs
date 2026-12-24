@@ -22,7 +22,7 @@ pub struct StockExportAnalyses {
 }
 
 /// Verified converters for stock devices and flattened SPICE components.
-/// Native, installed and hierarchical schematic models require separate mappings.
+/// Editable blocks share the draft compiler. Native and installed models require separate mappings.
 #[derive(Debug, Default)]
 pub struct StockCircuitExporter;
 
@@ -258,7 +258,7 @@ fn statements(
         {
             if macro_mode != MacroMode::Content {
                 return Err(format!(
-                    "{}: choose Content to export a SPICE macro without library paths.",
+                    "{}: choose Content to export a block or SPICE macro.",
                     part.label
                 ));
             }
@@ -319,6 +319,9 @@ fn statements(
                     char::from(kind)
                 ));
             }
+            // The only ground can be inside an editable block. Inspect
+            // electrode positions only, never the device value or name.
+            ground |= card.split_whitespace().skip(1).take(2).any(|n| n == "0");
             lines.push(card);
         }
     }

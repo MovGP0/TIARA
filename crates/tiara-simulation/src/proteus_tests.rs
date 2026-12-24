@@ -180,7 +180,7 @@ fn incomplete_topology_never_returns_partial_voltages() -> Result<(), String> {
 #[test]
 fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
     let card = ".model 2n2222 NpN(IS=2f BF=125 BR=3 NF=1.02 NR=1.05 VA=80 VB=30 IK=3M IKR=1m ISE=2e-13 ISC=5e-14 NE=1.55 NC=1.8 rc=12 RE=1.5 RB=0.1k rbm=10 IRB=20u)";
-    let super::Selected::Npn(model, _) = super::selected(card)? else {
+    let super::Selected::Npn(model, _, _) = super::selected(card)? else {
         return Err("NPN expected".into());
     };
     assert_eq!(model.forward_knee, Some(0.003));
@@ -198,7 +198,13 @@ fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
         "BF=0",
         "IS=-1p",
         "NR=NaN",
-        "IS=1p CJS=1p",
+        "CJS=-1p",
+        "VJS=0",
+        "MJS=-0.01",
+        "CJS=1p ccs=2p",
+        "PS=1 vjs=0.8",
+        "MJS=0.2 ms=0.1",
+        "CJS=1p UNSUPPORTED=1",
         "RB=-5",
         "RB=10 RBM=15",
         "RB=10 RBM=-5",
@@ -242,7 +248,7 @@ fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
 #[test]
 fn dynamic_model_parameters_keep_units_and_aliases() -> Result<(), String> {
     let card = ".model 2N2222 NPN(cje=12p CJC=8p PE=0.8 pc=0.72 ME=0.4 mc=0.35 XCJC=0.6 FC=0.45 TF=4n TR=20n PTF=35 XTF=1.2 VTF=1.5 ITF=100u)";
-    let super::Selected::Npn(_, p) = super::selected(card)? else {
+    let super::Selected::Npn(_, p, _) = super::selected(card)? else {
         return Err("NPN expected".into());
     };
     for (got, want) in [
@@ -587,4 +593,45 @@ mod transient_tests {
         }
         Ok(())
     }
+}
+
+#[test]
+fn three_pin_npn_cards_load_the_collector_to_ground_in_ac_and_time() -> Result<(), String> {
+    // Hold B at ground and tie E to the supply so emitter and substrate
+    // are distinguishable. Both active junctions stay reverse biased.
+    let mut net = fixture([1, 0])?;
+    net.branches[2].kind = Kind::Npn { group: 0, base: 2 };
+    let cap = 1e-9;
+    for args in ["CJS=1n VJS=0.8 MJS=0", "ccs=1n ps=0.8 mS=0"] {
+        net.cards[0] = format!(".model Q1 NPN({args})");
+        assert!((operating_point(&net)?[1] - VS).abs() < 1e-6);
+        for [hz, re, im] in ac_sweep(&net, FREQUENCIES)? {
+            let k = std::f64::consts::TAU * hz * R * cap;
+            let gain = k.mul_add(k, 1.).recip();
+            assert!((re - gain).abs() < 1e-7 && k.mul_add(gain, im).abs() < 1e-7);
+        }
+        let trace = super::transient(
+            &net,
+            super::TransientRequest {
+                source: 0,
+                output: 1,
+                stop: 2. * R * cap,
+                intervals: 2,
+                zero_storage: true,
+                waveform: super::Excitation::Constant { value: VS },
+                method: super::Integration::BackwardEuler,
+            },
+        )?;
+        // Each backward Euler step of duration RC halves the remaining error.
+        assert!((trace[0][2] - VS / 2.).abs() < 1e-7);
+        assert!(VS.mul_add(-0.75, trace[1][2]).abs() < 1e-7);
+    }
+    let super::Selected::Npn(_, _, p) = super::selected(".model Q1 NPN(CCS=8p MS=0.4 PS=0.9)")?
+    else {
+        return Err("NPN expected".into());
+    };
+    assert!(
+        (p.cjs - 8e-12).abs() < 1e-22 && (p.vjs - 0.9).abs() < 1e-12 && (p.mjs - 0.4).abs() < 1e-12
+    );
+    Ok(())
 }

@@ -5,7 +5,11 @@ use tiara_circuit::proteus::operating_point::{Kind, Network};
 
 enum Selected {
     Diode(spicesharp::DiodeModel),
-    Npn(spicesharp::BipolarModel, Box<spicesharp::BipolarDynamics>),
+    Npn(
+        spicesharp::BipolarModel,
+        Box<spicesharp::BipolarDynamics>,
+        spicesharp::BipolarSubstrate,
+    ),
 }
 
 // Each input is an isolated logical card. Reserve the first physical line
@@ -26,6 +30,7 @@ fn selected(card: &str) -> Result<Selected, String> {
     }
     let mut model = spicesharp::BipolarModel::default();
     let mut storage = spicesharp::BipolarDynamics::default();
+    let mut substrate = spicesharp::BipolarSubstrate::default();
     let mut seen = std::collections::BTreeSet::new();
     for (key, token) in declaration.assignments {
         let name = key.text.to_ascii_uppercase();
@@ -37,6 +42,9 @@ fn selected(card: &str) -> Result<Selected, String> {
             "PC" => "VJC",
             "ME" => "MJE",
             "MC" => "MJC",
+            "CCS" => "CJS",
+            "PS" => "VJS",
+            "MS" => "MJS",
             name => name,
         };
         if !seen.insert(name.to_owned()) {
@@ -65,6 +73,9 @@ fn selected(card: &str) -> Result<Selected, String> {
             "IRB" => model.half_resistance_current = value,
             "CJE" => storage.cje = value,
             "CJC" => storage.cjc = value,
+            "CJS" => substrate.cjs = value,
+            "VJS" => substrate.vjs = value,
+            "MJS" => substrate.mjs = value,
             "VJE" => storage.vje = value,
             "VJC" => storage.vjc = value,
             "MJE" => storage.mje = value,
@@ -80,10 +91,10 @@ fn selected(card: &str) -> Result<Selected, String> {
             _ => return Err("Unsupported NPN parameter.".into()),
         }
     }
-    if !model.valid() || !storage.valid() {
+    if !model.valid() || !storage.valid() || !substrate.valid() {
         return Err("NPN parameter outside the supported range.".into());
     }
-    Ok(Selected::Npn(model, Box::new(storage)))
+    Ok(Selected::Npn(model, Box::new(storage), substrate))
 }
 
 fn with_circuit<T>(
@@ -140,19 +151,22 @@ fn with_circuit<T>(
                 Element::Diode(*diode)
             }
             Kind::Npn { group, base } => {
-                let Some(Selected::Npn(model, storage)) = models.get(group) else {
+                let Some(Selected::Npn(model, storage, substrate)) = models.get(group) else {
                     return Err("Missing NPN model.".into());
                 };
-                dynamics.push((name.as_str(), **storage));
+                dynamics.push((name.as_str(), **storage, *substrate));
                 Element::Bipolar(node(base)?, *model)
             }
         };
         parts.push((name.as_str(), node(a)?, node(b)?, element));
     }
     let mut circuit = Circuit::new(parts).map_err(|e| e.to_string())?;
-    for (name, storage) in dynamics {
+    for (name, storage, substrate) in dynamics {
         circuit = circuit
             .with_bipolar_dynamics(name, storage)
+            // Reviewed three-pin Q devices omit the optional substrate node.
+            // SPICE connects this terminal to ground, even for a floating emitter.
+            .and_then(|bound| bound.with_bipolar_substrate(name, "0", substrate))
             .map_err(|e| e.to_string())?;
     }
     evaluate(&circuit, &nodes, &names)

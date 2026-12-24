@@ -10,6 +10,7 @@ use tiara_format_ports::{Format, Import, ImportMapper};
 
 pub mod body;
 pub mod codec;
+pub use codec::index;
 pub mod mapper;
 pub mod selection;
 
@@ -36,6 +37,10 @@ impl Import<Vec<SubcircuitSignature>> for Subcircuits {
 /// # Errors
 /// Rejects oversized files, unsupported encodings and invalid declarations.
 pub fn decode(bytes: &[u8]) -> io::Result<Vec<codec::Subcircuit>> {
+    codec::parse(&text(bytes)?)
+}
+
+fn text(bytes: &[u8]) -> io::Result<std::borrow::Cow<'_, str>> {
     if bytes.len() > MAX_BYTES {
         return Err(io::Error::other("SPICE library exceeds 8 MiB."));
     }
@@ -47,8 +52,9 @@ pub fn decode(bytes: &[u8]) -> io::Result<Vec<codec::Subcircuit>> {
     }
     // Some vendor catalogues use local code pages in comments. Never
     // allow a replacement character into the mapped interface.
-    let source = String::from_utf8_lossy(bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes));
-    codec::parse(&source)
+    Ok(String::from_utf8_lossy(
+        bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes),
+    ))
 }
 
 /// Unmodified local library with a source-ordered index.

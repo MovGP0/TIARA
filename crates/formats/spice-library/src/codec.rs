@@ -6,6 +6,7 @@
 //! across ignored lines. Only `.SUBCKT` and `.ENDS` are recognised, without
 //! regard to ASCII case. Other cards and includes are ignored. Nested
 //! declarations are checked and kept private to their enclosing subcircuit.
+pub mod index;
 use std::io;
 use std::str::SplitWhitespace;
 

@@ -41,6 +41,7 @@ pub struct NetlistDocument {
     pub selection: Range<usize>,
     pub selection_mode: SelectionMode,
     pub read_only: bool,
+    source_revision: u64,
     saved_text: Option<String>,
     undo: Vec<EditorSnapshot>,
     redo: Vec<EditorSnapshot>,
@@ -54,6 +55,7 @@ impl Default for NetlistDocument {
             selection: 0..0,
             selection_mode: SelectionMode::Normal,
             read_only: false,
+            source_revision: 0,
             saved_text: Some(String::new()),
             undo: Vec::new(),
             redo: Vec::new(),
@@ -62,7 +64,18 @@ impl Default for NetlistDocument {
 }
 
 impl NetlistDocument {
+    /// Advances on edits and undo, independently of selection and save history.
+    #[must_use]
+    pub const fn source_revision(&self) -> u64 {
+        self.source_revision
+    }
+
+    pub(super) const fn invalidate_source(&mut self) {
+        self.source_revision = self.source_revision.saturating_add(1);
+    }
+
     pub fn create_new(&mut self) {
+        self.invalidate_source();
         self.text.clear();
         self.modified = true;
         self.selection = 0..0;
@@ -73,6 +86,7 @@ impl NetlistDocument {
     }
 
     pub fn load(&mut self, text: String) {
+        self.invalidate_source();
         self.text = text;
         self.modified = true;
         self.selection = 0..0;
@@ -166,6 +180,7 @@ impl NetlistDocument {
             return false;
         };
         self.redo.push(self.snapshot());
+        self.invalidate_source();
         self.restore(snapshot);
         true
     }
@@ -181,6 +196,7 @@ impl NetlistDocument {
     }
 
     fn push_undo(&mut self) {
+        self.invalidate_source();
         self.undo.push(self.snapshot());
         self.redo.clear();
     }

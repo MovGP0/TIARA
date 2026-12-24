@@ -14,6 +14,9 @@ use crate::netlist_viewer::{
     Diagnostic, DiagnosticNavigation, NetlistDocument, navigate_diagnostic,
 };
 
+mod analysis_run;
+pub use analysis_run::AnalysisRun;
+
 pub const DEFAULT_FILE_NAME: &str = "noname.cir";
 pub const HELP_CONTEXT_ID: u32 = 0x1195;
 pub const PASTE_COMMAND_ID: u16 = 0x0302;
@@ -105,6 +108,9 @@ impl NetlistEditorDocument {
 
     pub fn complete_save(&mut self, request: &SaveFileRequest) {
         if request.update_path {
+            if self.file_name != request.path {
+                self.editor.invalidate_source();
+            }
             request.path.clone_into(&mut self.file_name);
             self.touch_recent(request.path.clone());
         }
@@ -171,6 +177,7 @@ pub enum EditorContextPolicy {
 pub struct EditorCompileRequest {
     pub kind: EditorCompileKind,
     pub compile_mode: u8,
+    pub source_revision: u64,
     pub generation: u64,
     pub source: String,
     pub context: EditorContextPolicy,
@@ -193,7 +200,10 @@ impl EditorCompileRequest {
         if self.kind != EditorCompileKind::Compile || self.compile_mode != 0 {
             return Err(reject("Unsupported netlist compile mode."));
         }
-        if self.generation != current.reset_generation || self.source != current.editor.text {
+        if self.generation != current.reset_generation
+            || self.source_revision != current.editor.source_revision()
+            || self.source != current.editor.text
+        {
             return Err(reject("This netlist source is no longer current."));
         }
         crate::editable_netlist::compile(&self.source)
@@ -208,6 +218,7 @@ pub fn compile_request(
     EditorCompileRequest {
         kind,
         compile_mode: 0,
+        source_revision: document.editor.source_revision(),
         generation: document.reset_generation,
         source: document.editor.text.clone(),
         context: EditorContextPolicy::CaptureAndRestore,

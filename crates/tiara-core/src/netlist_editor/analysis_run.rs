@@ -1,0 +1,131 @@
+//! An immutable analysis input owned by one exact editor document.
+use super::{AnalysisCommand, AnalysisRequest, NetlistEditorDocument};
+use crate::editable_netlist::{self, Diagnostic, Program};
+use std::path::PathBuf;
+
+#[derive(Debug)]
+pub struct AnalysisRun {
+    request: AnalysisRequest,
+    file: PathBuf,
+    generation: u64,
+    source_revision: u64,
+}
+
+impl AnalysisRun {
+    /// Bind an editor action to the source acknowledged by the host.
+    ///
+    /// # Errors
+    /// Reject unacknowledged edits and replaced documents.
+    pub fn capture(
+        document: &NetlistEditorDocument,
+        command: AnalysisCommand,
+        generation: u64,
+        text: String,
+    ) -> Result<Self, String> {
+        if generation != document.reset_generation || text != document.editor.text {
+            return Err("The netlist source changed before analysis.".into());
+        }
+        Ok(Self {
+            request: AnalysisRequest::new(command, text),
+            file: document.file_name.clone(),
+            generation,
+            source_revision: document.editor.source_revision(),
+        })
+    }
+
+    #[must_use]
+    pub const fn request(&self) -> &AnalysisRequest {
+        &self.request
+    }
+
+    #[must_use]
+    pub fn is_current(&self, document: &NetlistEditorDocument) -> bool {
+        self.generation == document.reset_generation
+            && self.source_revision == document.editor.source_revision()
+            && self.file == document.file_name
+            && self.request.source == document.editor.text
+    }
+
+    /// Run the DC nodal voltage command on this exact captured draft.
+    ///
+    /// # Errors
+    /// Reject a mismatched analysis or any compiler or solver diagnostic.
+    pub fn dc_nodal_voltages(&self) -> Result<Vec<editable_netlist::NodeVoltage>, Diagnostic> {
+        if self.request.command != AnalysisCommand::DcNodalVoltages
+            || self.request.result_route != super::AnalysisResultRoute::ShowResultForm
+        {
+            return Err(Diagnostic {
+                bytes: 0..0,
+                message: "Expected a DC nodal voltage request.".into(),
+            });
+        }
+        self.compile()?.dc_nodal_voltages()
+    }
+
+    /// Compile inside the worker using only the captured editor input.
+    ///
+    /// # Errors
+    /// Report malformed or unsupported cards at their original byte ranges.
+    pub fn compile(&self) -> Result<Program, Diagnostic> {
+        editable_netlist::compile(&self.request.source)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::netlist_editor::{EditorCompileKind, compile_request};
+    use crate::netlist_viewer::{ReplaceMode, SearchOptions, replace_matches};
+
+    const SOURCE: &str = "Divider\nV9 a 0 2\nR7 a 0 1k\n.END";
+    const DC: AnalysisCommand = AnalysisCommand::DcNodalVoltages;
+    fn setup() -> (NetlistEditorDocument, AnalysisRun) {
+        let mut doc = NetlistEditorDocument::default();
+        doc.load("a.cir".into(), SOURCE.into());
+        let run = AnalysisRun::capture(&doc, DC, doc.reset_generation, SOURCE.into()).unwrap();
+        (doc, run)
+    }
+
+    #[test]
+    fn exact_source_survives_selection_and_save_but_never_edit_then_undo() {
+        let (mut doc, run) = setup();
+        let request = compile_request(&doc, EditorCompileKind::Compile);
+        assert!(AnalysisRun::capture(&doc, DC, doc.reset_generation, "different".into()).is_err());
+        assert!(AnalysisRun::capture(&doc, DC, 0, SOURCE.into()).is_err());
+        doc.editor.select_all();
+        doc.editor.mark_saved();
+        assert!(run.is_current(&doc));
+        doc.editor.record_editor_text("Changed".into());
+        assert!(!run.is_current(&doc));
+        assert!(doc.editor.undo());
+        assert_eq!(doc.editor.text, SOURCE);
+        assert!(!run.is_current(&doc));
+        assert!(request.compile(&doc).is_err());
+        assert_eq!(run.compile().unwrap().netlist.title, "Divider");
+    }
+
+    #[test]
+    fn replacing_all_or_reopening_the_same_text_never_reactivates_an_old_run() {
+        let (mut doc, run) = setup();
+        replace_matches(
+            &mut doc.editor,
+            &SearchOptions {
+                query: "1k".into(),
+                replacement: "2k".into(),
+                replace_mode: ReplaceMode::All,
+                ..SearchOptions::default()
+            },
+        );
+        assert!(doc.editor.undo());
+        assert!(!run.is_current(&doc));
+        let (mut doc, run) = setup();
+        for path in ["b.cir", "a.cir"] {
+            let save = doc.plan_save_as(path.into());
+            doc.complete_save(&save);
+            assert!(!run.is_current(&doc));
+        }
+        let (mut doc, run) = setup();
+        doc.load("a.cir".into(), SOURCE.into());
+        assert!(!run.is_current(&doc));
+    }
+}

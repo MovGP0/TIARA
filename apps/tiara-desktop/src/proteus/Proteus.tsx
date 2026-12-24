@@ -5,6 +5,7 @@ import { GateTables, type GatePreview } from "./GateTables";
 import { Potentiometers, assignments as wiperAssignments, type Wiper, type WiperAssignment } from "./Potentiometers";
 import { ModelRequirements, modelFields, type ModelGroup } from "./ModelRequirements";
 import type { Preview } from "./ModelPicker";
+import { Transient } from "./Transient";
 import { AcSweep } from "./AcSweep";
 import { OperatingPoint } from "./OperatingPoint";
 import "./proteus.css";
@@ -204,6 +205,8 @@ export function Proteus({ report, onClose, onConvert }: Props)
       report={report} models={tokens} drives={assignments} wipers={settings} net={net} trace={trace} netName={netName}
       blocked={analogBlocked} />}
     {analog && <AcSweep key={report.session} report={report} models={tokens} drives={assignments} wipers={settings}
+      blocked={analogBlocked} net={net} trace={trace} netName={netName} />}
+    {analog && <Transient key={"time:" + report.session} report={report} models={tokens} drives={assignments} wipers={settings}
       blocked={analogBlocked} net={net} trace={trace} netName={netName} />}
     <div className="proteus-filters">
       <input type="search" aria-label="Find device" placeholder={fields.size ? "Device, model, library or pin" : "Reference, device or value"} value={query} onChange={event => setQuery(event.target.value)} />

@@ -1,42 +1,7 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { engineeringReading } from "../analysis-results/axes";
+import { left, Trace, usePlotSize } from "./AnalysisPlot";
 import { readingText } from "../instruments/controls/units";
-
-const left = 78, right = 68, height = 72;
-function scale(values: (number | null)[], phase: boolean)
-{
-  const valid = values.filter(v => v !== null);
-  const low = valid.length ? Math.min(...valid) : 0;
-  const high = valid.length ? Math.max(...valid) : 0;
-  const mid = (low + high) / 2;
-  const half = Math.max(phase ? 0.1 : 0.5, (high - low) * 0.6);
-  return [mid - half, mid, mid + half];
-}
-
-function Trace({ width, values, cursor, top, label, phase = false }:
-  { width: number; values: (number | null)[]; cursor: number; top: number; label: string; phase?: boolean })
-{
-  const ticks = scale(values, phase);
-  const x = (i: number) => left + width * i / (values.length - 1);
-  const y = (v: number) => top + height * (ticks[2] - v) / (ticks[2] - ticks[0]);
-  const path = values.map((v, i) =>
-  {
-    if (v === null) { return ""; }
-    const last = values[i - 1];
-    const jump = last == null || (phase && Math.abs(last - v) > 180);
-    return (jump ? "M" : "L") + x(i) + " " + y(v);
-  }).join(" ");
-  const point = values[cursor];
-  return <g className={phase ? "ac-phase" : "ac-level"}>
-    <text x={left} y={top - 10} className="ac-label">{label}</text>
-    {ticks.map((v, i) => <g key={i}>
-      <text x={left - 10} y={y(v) + 4} textAnchor="end">{Number(v.toFixed(3))}</text>
-      <line x1={left} x2={left + width} y1={y(v)} y2={y(v)} />
-    </g>)}
-    <path d={path} fill="none" stroke="currentColor" strokeWidth="2.25" />
-    {point !== null && <circle cx={x(cursor)} cy={y(point)} r="4" fill="currentColor" />}
-  </g>;
-}
 
 function sample([hz, re, im]: [number, number, number])
 {
@@ -51,19 +16,7 @@ function db(v: number | null) { return v === null ? "−∞" : String(Number(v.t
 export function SweepPlot({ rows, current }: { rows: [number, number, number][]; current: boolean })
 {
   const [cursor, setCursor] = useState(0);
-  const panel = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState(816);
-  useLayoutEffect(() =>
-  {
-    const node = panel.current;
-    if (!node) { return; }
-    const measure = () => setSize(Math.max(340, node.clientWidth));
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    measure();
-    return () => observer.disconnect();
-  }, []);
-  const width = size - left - right;
+  const { panel, width, size } = usePlotSize();
   const data = rows.map(sample);
   const active = data[cursor];
   const last = rows.length - 1;

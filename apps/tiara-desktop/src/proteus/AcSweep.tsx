@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { proteusAcSweep } from "../bridge";
 import { parseQuantity } from "../instruments/controls/units";
-import type { AnalysisProps } from "./OperatingPoint";
+import { analogSelection, type AnalysisProps } from "./OperatingPoint";
 import { SweepPlot } from "./SweepPlot";
 
 export interface Sweep
@@ -16,36 +16,22 @@ export interface Sweep
 
 export function AcSweep(props: AnalysisProps)
 {
-  const { report, drives, wipers, models, blocked, netName } = props;
+  const { drives, wipers, models, netName } = props;
   const [source, setSource] = useState<number>();
   const [output, setOutput] = useState<number>();
   const [low, setLow] = useState("10 Hz");
   const [high, setHigh] = useState("10 MHz");
   const [count, setCount] = useState("121");
   const [logarithmic, setLogarithmic] = useState(true);
-  const generators = new Set(report.dc?.map(g => g.device));
-  const sources = report.devices.flatMap((d, i) =>
-  {
-    if (!generators.has(i) && d.model !== "VS" && d.model !== "IS") { return []; }
-    const drive = drives.find(s => s.device === i)?.drive;
-    const current = drive ? drive !== "voltage" : d.model === "IS";
-    return [{ index: i, reference: d.reference, current, pins: d.pins }];
-  });
-  const ground = report.devices.find(d => d.model === "GND")?.pins[0]?.net;
-  if (!sources.length || ground == null) { return null; }
-  const input = sources.find(item => item.index === source) ?? sources[0];
-  const outputs = report.nets.map((_, i) => i).filter(i => i !== ground);
-  if (!outputs.length) { return null; }
-  const target = output ?? outputs.find(i => !input.pins.some(p => p.net === i)) ?? outputs[0];
+  const selection = analogSelection(props, source, output);
+  if (!selection) { return null; }
+  const { sources, outputs, input, target } = selection;
   const start = parseQuantity(low, "Hz") ?? 0;
   const stop = parseQuantity(high, "Hz") ?? 0;
   const points = Number(count);
-  const reason = blocked ? "Resolve the remaining project issues." :
-    models.length !== (report.requirements?.length ?? 0) ? "Confirm a model for each group." :
-    drives.length !== (report.dc?.length ?? 0) || wipers.length !== (report.wipers?.length ?? 0) ?
-      "Complete the source and wiper settings." :
+  const reason = selection.reason || (
     !(start > 0 && stop > start && Number.isFinite(stop * 2 * Math.PI)) ? "Enter positive, increasing frequencies." :
-    !Number.isInteger(points) || points < 2 || points > 1001 ? "Enter 2 to 1001 points." : "";
+    !Number.isInteger(points) || points < 2 || points > 1001 ? "Enter 2 to 1001 points." : "");
   const sweep = { source: input.index, output: target, start, stop, points, logarithmic };
   return <details className="proteus-logic proteus-ac">
     <summary>AC sweep</summary>

@@ -97,6 +97,20 @@ async function openReport(page: Page, report: Report)
         if (command === "interactive_status") { return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc", running: false, busy: false, analysis }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command.endsWith("_proteus") || command.endsWith("_proteus_model")) { calls.push({ command, args }); }
+        if (command === "proteus_transient")
+        {
+          calls.push({ command, args });
+          const timing = args.timing as { stop: number; intervals: number; zeroStorage: boolean };
+          const rows = [[0, 0, 0], [1e-4, 0, 0], [2e-4, 5, 2], [5e-4, 5, 3], [1e-3, 0, 1]];
+          if (timing.intervals === 4)
+          {
+            return new Promise(resolve => Object.assign(window, { finishTime: () => resolve(rows) }));
+          }
+          if (timing.intervals === 5) { throw new Error("Too many pulse edges."); }
+          if (timing.intervals === 6) { return [[0, 0, 0], [0, 0, 0]]; }
+          if (timing.zeroStorage) { return [[5e-4, 0.001, -1], [1e-3, 0.001, -1]]; }
+          return rows;
+        }
         if (command === "proteus_ac_sweep")
         {
           calls.push({ command, args });
@@ -721,4 +735,105 @@ test("replaced bindings and edited AC settings discard late results and errors",
   await expect(reading).toBeVisible();
   await page.setViewportSize({ width: 540, height: 720 });
   await expect.poll(() => dialog.locator(".proteus-ac").evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThan(2);
+});
+
+
+test("transient pulse settings, off-grid cursor, net tracing and stale replies", async ({ page }) =>
+{
+  const dialog = await start(page);
+  await dialog.getByText("Transient analysis", { exact: true }).click();
+  const panel = dialog.locator(".proteus-transient");
+  const run = panel.getByRole("button", { name: "Run transient" });
+  const result = panel.getByLabel("Transient reading");
+  const count = panel.getByLabel("Intervals");
+  const edit = (name: string, value: string) => panel.getByLabel(name, { exact: true }).fill(value);
+  await edit("Duration", "1 ms");
+  await edit("Delay", "100 us");
+  await edit("Rise", "0 s");
+  await expect(run).toBeDisabled();
+  await edit("Rise", "100 µs");
+  await edit("Period", "10 ns");
+  await expect(run).toBeDisabled();
+  await edit("Period", "1 ms");
+  await edit("High", "5 A");
+  await expect(run).toBeDisabled();
+  await edit("High", "5 V");
+  await count.fill("4");
+  await run.click();
+  await expect(panel.getByText("Simulating…")).toBeVisible();
+  await edit("High", "3 V");
+  await edit("High", "5 V");
+  await page.evaluate(() => (window as unknown as { finishTime: () => void }).finishTime());
+  await expect(result).toHaveCount(0);
+  await count.fill("2");
+  await run.click();
+  await expect(result).toContainText("0 s");
+  expect((await calls(page)).at(-1)).toEqual({ command: "proteus_transient",
+    args: { session: "p1", models: [], dcSources: [], wipers: [],
+      timing: { source: 0, output: 1, stop: 0.001, intervals: 2, method: "trapezoidal", zeroStorage: false,
+        waveform: { kind: "pulse", low: 0, high: 5, delay: 1e-4, rise: 1e-4, fall: 5e-5, width: 4e-4, period: 0.001 } } } });
+  const cursor = panel.getByLabel("Time cursor");
+  await cursor.press("ArrowRight");
+  await expect(result).toContainText("100 µs");
+  await expect(cursor).toHaveValue("0.1");
+  const chart = panel.getByRole("img");
+  const x = await chart.evaluate(node => 78 + (node.clientWidth - 146) * 0.205);
+  await chart.click({ position: { x, y: 80 } });
+  await expect(result).toContainText("200 µs");
+  await expect(result).toContainText("Output 2 V");
+  await panel.getByText("Samples (5)").click();
+  await panel.getByRole("button", { name: "1 ms", exact: true }).click();
+  await expect(result).toContainText("Output 1 V");
+  await panel.getByRole("button", { name: "Trace net #2" }).click();
+  await expect(dialog.getByLabel("Trace net", { exact: true })).toHaveValue("1");
+  await count.fill("5");
+  await expect(result).toHaveCount(0);
+  await run.click();
+  await expect(panel.getByRole("alert")).toContainText("Too many pulse edges");
+  await count.fill("6");
+  await run.click();
+  await expect(panel.getByRole("alert")).toContainText("invalid transient samples");
+  await panel.getByLabel("Waveform").selectOption("sine");
+  await edit("Frequency", "2 kHz");
+  await expect(run).toBeDisabled();
+  await count.fill("8");
+  await expect(run).toBeEnabled();
+});
+
+test("transient follows confirmed current direction, model replacement and zero storage", async ({ page }) =>
+{
+  const report = diodeReport();
+  report.dc = [{ device: 0, output: 0, ground: 2, label: "", inline: false }];
+  report.devices[0] = { reference: "GEN", device: "$DCGEN", value: "0.001", model: null, issue: "Choose DC type",
+    pins: [{ name: "port", net: 0, number: "" }] };
+  const { dialog, choose, confirm } = await diodeControls(page, report);
+  await dialog.getByText("Transient analysis", { exact: true }).click();
+  const panel = dialog.locator(".proteus-transient");
+  const run = panel.getByRole("button", { name: "Run transient" });
+  await expect(run).toBeDisabled();
+  await dialog.getByLabel("DC source for GEN").selectOption("inject");
+  await panel.getByLabel("Waveform (A)").selectOption("constant");
+  await panel.getByLabel("Initial state").selectOption("zero");
+  await panel.getByLabel("Integration").selectOption("backwardEuler");
+  await panel.getByLabel("Duration").fill("1 ms");
+  await panel.getByLabel("Intervals").fill("2");
+  await run.click();
+  const reading = panel.getByLabel("Transient reading");
+  await expect(reading).toContainText("500 µs");
+  await expect(reading).toContainText("Source 1 mA");
+  expect((await calls(page)).at(-1)).toMatchObject({ command: "proteus_transient",
+    args: { models: ["diode-1"], dcSources: [{ device: 0, drive: "inject" }],
+      timing: { method: "backwardEuler", zeroStorage: true, waveform: { kind: "constant", value: 0.001 } } } });
+  await choose.click();
+  await expect(reading).toBeVisible();
+  await confirm.click();
+  await expect(reading).toHaveCount(0);
+  await run.click();
+  await expect(reading).toBeVisible();
+  await page.setViewportSize({ width: 540, height: 720 });
+  await expect.poll(() => panel.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThan(2);
+  await panel.getByLabel("Time cursor").press("End");
+  await expect(reading).toContainText("1 ms");
+  await panel.getByLabel("Measure net").selectOption("0");
+  await expect(reading).toHaveCount(0);
 });

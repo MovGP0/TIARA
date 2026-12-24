@@ -91,6 +91,7 @@ fn headings(point: &NoisePoint<'_>) -> Vec<String> {
     for term in &point.contributions {
         let kind = match term.kind {
             NoiseKind::Thermal => "thermal",
+            NoiseKind::Flicker => "flicker",
             NoiseKind::Junction => "junction",
             NoiseKind::SeriesResistance => "series",
         };

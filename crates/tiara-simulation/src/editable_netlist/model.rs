@@ -48,8 +48,8 @@ impl Model {
             let value = number(&token)?;
             if family == "diode" {
                 let valid = match key.text.to_ascii_uppercase().as_str() {
-                    "IS" | "N" | "VJ" | "BV" | "IBV" => value > 0.,
-                    "RS" | "CJO" | "TT" => value >= 0.,
+                    "IS" | "N" | "VJ" | "BV" | "IBV" | "AF" => value > 0.,
+                    "RS" | "CJO" | "TT" | "KF" => value >= 0.,
                     "M" => (0.0..1.0).contains(&value),
                     _ => return Err(Diagnostic::at(&key, "Unsupported diode parameter.")),
                 };

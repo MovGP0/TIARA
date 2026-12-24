@@ -15,6 +15,7 @@ pub enum NoiseReference {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NoiseKind {
     Thermal,
+    Flicker,
     Junction,
     SeriesResistance,
 }
@@ -147,7 +148,7 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         for d in &c.devices {
             let sensitivity = (z[d.n] - z[d.p]).norm();
             if let Some(diode) = self.diodes.get(d.name) {
-                diode.contribute(omega, d.name, sensitivity, &mut contributions);
+                diode.contribute(hz, d.name, sensitivity, &mut contributions);
                 continue;
             }
             let ohms = match d.element {
@@ -199,6 +200,7 @@ struct DiodeNoise {
     capacitance: f64,
     series: f64,
     shot: f64,
+    flicker_at_one_hz: Option<f64>,
 }
 impl DiodeNoise {
     fn new(
@@ -214,6 +216,7 @@ impl DiodeNoise {
         // At equilibrium use Nyquist for the actual model slope. Elsewhere
         // detailed balance gives I+ + I- = (I+ - I-) coth(qV / 2kT).
         // This is a low-frequency, single-charge diffusion model.
+        let transport = model.transport(v).0;
         let power = if v.abs() <= f64::EPSILON * crate::diode::VT {
             THERMAL * (model.saturation_current / (model.emission * crate::diode::VT))
         } else {
@@ -226,7 +229,6 @@ impl DiodeNoise {
             if model.knee().is_some_and(|knee| v <= -knee) {
                 return Err(Error::UnsupportedNoise(d.name.into(), "avalanche"));
             }
-            let transport = model.transport(v).0;
             2. * Q * transport / (2. * Q * v / THERMAL).tanh()
         };
         if !power.is_finite() || power < 0. {
@@ -237,26 +239,38 @@ impl DiodeNoise {
             capacitance: state.capacitance,
             series: model.resistance,
             shot: power.sqrt(),
+            flicker_at_one_hz: (model.flicker_coefficient > 0.).then(|| {
+                model.flicker_coefficient.sqrt()
+                    * transport.abs().powf(0.5 * model.flicker_exponent)
+            }),
         })
     }
     fn terminal(&self, omega: f64) -> (C, f64) {
         let intrinsic = C::new(self.conductance, omega * self.capacitance);
         let divisor = C::ONE + self.series * intrinsic;
-        (intrinsic.fdiv(divisor), self.shot / divisor.norm())
+        (intrinsic.fdiv(divisor), divisor.norm().recip())
     }
     fn contribute<'a>(
         &self,
-        omega: f64,
+        hz: f64,
         name: &'a str,
         sensitivity: f64,
         result: &mut Vec<NoiseContribution<'a>>,
     ) {
-        let (admittance, shot) = self.terminal(omega);
+        let (admittance, attenuation) = self.terminal(TAU * hz);
+        let transfer = sensitivity * attenuation;
         result.push(NoiseContribution {
             name,
             kind: NoiseKind::Junction,
-            density: sensitivity * shot,
+            density: transfer * self.shot,
         });
+        if let Some(flicker) = self.flicker_at_one_hz {
+            result.push(NoiseContribution {
+                name,
+                kind: NoiseKind::Flicker,
+                density: transfer * (flicker / hz.sqrt()),
+            });
+        }
         if self.series > 0. {
             result.push(NoiseContribution {
                 name,

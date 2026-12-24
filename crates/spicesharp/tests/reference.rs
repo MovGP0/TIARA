@@ -209,6 +209,7 @@ fn diode_samples() -> Result<Vec<[f64; 5]>, Error> {
         grading: 0.4,
         breakdown: Some(5.),
         breakdown_current: 1e-3,
+        ..spicesharp::DiodeModel::default()
     };
     let mut samples = Vec::new();
     for rail in [-7., -1., 0.3, 5.] {

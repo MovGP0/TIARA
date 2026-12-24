@@ -33,6 +33,8 @@ impl Model {
                 "N" => model.emission = value,
                 "RS" => model.resistance = value,
                 "TT" => model.transit_time = value,
+                "KF" => model.flicker_coefficient = value,
+                "AF" => model.flicker_exponent = value,
                 "CJO" => model.capacitance = value,
                 "VJ" => model.potential = value,
                 "M" => model.grading = value,

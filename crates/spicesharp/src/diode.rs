@@ -27,6 +27,10 @@ pub struct DiodeModel {
     pub breakdown: Option<f64>,
     /// IBV, amperes.
     pub breakdown_current: f64,
+    /// KF, coefficient of the intrinsic current power spectrum KF |I|^AF / f.
+    pub flicker_coefficient: f64,
+    /// AF, positive current exponent for the flicker model.
+    pub flicker_exponent: f64,
 }
 
 impl Default for DiodeModel {
@@ -41,6 +45,8 @@ impl Default for DiodeModel {
             transit_time: 0.,
             breakdown: None,
             breakdown_current: 1e-3,
+            flicker_coefficient: 0.,
+            flicker_exponent: 1.,
         }
     }
 }
@@ -64,12 +70,18 @@ impl DiodeModel {
             self.emission * VT,
             self.potential,
             self.breakdown_current,
+            self.flicker_exponent,
         ]
         .into_iter()
         .all(positive)
-            && [self.resistance, self.capacitance, self.transit_time]
-                .into_iter()
-                .all(|v| v >= 0. && v.is_finite())
+            && [
+                self.resistance,
+                self.capacitance,
+                self.transit_time,
+                self.flicker_coefficient,
+            ]
+            .into_iter()
+            .all(|v| v >= 0. && v.is_finite())
             && (0.0..1.0).contains(&self.grading)
             && self.breakdown.is_none_or(positive)
     }

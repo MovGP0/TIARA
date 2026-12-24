@@ -77,9 +77,10 @@ fn solve(
     }
     match built_in(deck) {
         Ok(table) => Ok((table, false)),
+        Err(tiara_simulation::dc_solver::Error::PwlDomain(reason)) => Err(reason),
         Err(why) => {
             let found = engine.get_or_init(Simulator::found);
-            external_table(deck, &why, found.as_ref()).map(|table| (table, true))
+            external_table(deck, &why.to_string(), found.as_ref()).map(|table| (table, true))
         }
     }
 }

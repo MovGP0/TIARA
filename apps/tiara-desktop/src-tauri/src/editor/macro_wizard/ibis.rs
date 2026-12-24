@@ -365,7 +365,7 @@ mod tests {
         editor
             .sheet
             .place_pinned("GND", ground, vec![Pin::new("0", Point::default())]);
-        for (number, x, drive) in [("1", 0, "-0.61"), ("2", 40, "4.0104")] {
+        for (number, x, drive) in [("1", 0, "DC -0.61 AC 1"), ("2", 40, "DC 4.0104 AC 1")] {
             let ctx = editor.wizard_context(&editor.interactive_owner())?;
             let draft = editor.start_ibis(ctx, Loaded::read(&file)?)?;
             let spec = Selection {
@@ -391,8 +391,8 @@ mod tests {
             for (name, at) in positions {
                 let value = match name.as_str() {
                     "SIG" => drive,
-                    "LO" => "0.2",
-                    "HI" => "3.3",
+                    "LO" => "DC 0.2 AC 0",
+                    "HI" => "DC 3.3 AC 0",
                     _ => return Err("unexpected pin".into()),
                 };
                 editor.sheet.draw_wire(at, at.moved(1, 0), WireKind::Wire);
@@ -432,6 +432,67 @@ mod tests {
                 .parse::<f64>()?;
             assert!((actual - current).abs() < 1e-8, "{point}");
         }
+        check_ac_pair(&mut fresh)
+    }
+
+    fn check_ac_pair(editor: &mut Editor) -> Result<(), Box<dyn std::error::Error>> {
+        use crate::editor::analysis::AnalysisRequest;
+        use tiara_core::editor_settings::AcBaseFunction;
+        use tiara_simulation::analysis_request::{AcTransferSettings, Spacing};
+
+        let request = AnalysisRequest::AcNodal {
+            frequency: "10meg".into(),
+        };
+        let prepared = editor
+            .prepare_analysis(request.clone())?
+            .with_ac_base_function(AcBaseFunction::Cosine);
+        let point = prepared.execute_with_fallback(|_, why| Err(why.to_owned()))?;
+        assert_eq!(point.engine, "Built-in solver");
+        // I(Vsignal) = -[s*Cpin + 1/(R+s*L + 1/(g+s*Cdie))].
+        let omega = std::f64::consts::TAU * 1e7;
+        for (name, r, g) in [("V1", 2., 0.08_f64), ("V4", 0.5, 0.064)] {
+            let b = omega * 4e-12;
+            let d = g.mul_add(g, b * b);
+            let re = r + g / d;
+            let im = omega.mul_add(4e-9, -b / d);
+            let norm = re.mul_add(re, im * im);
+            let &(real, imag) = point.nodal.currents.get(name).ok_or("missing current")?;
+            assert!((real + re / norm).abs() < 1e-11, "{name}: {real}");
+            assert!(
+                omega.mul_add(2e-12, imag - im / norm).abs() < 1e-11,
+                "{name}: {imag}"
+            );
+        }
+        let sweep = AnalysisRequest::AcTransfer {
+            settings: AcTransferSettings {
+                start_frequency: "1meg".into(),
+                end_frequency: "10meg".into(),
+                points: "10".into(),
+                sweep_type: Spacing::Linear,
+                ..Default::default()
+            },
+        };
+        let plot = editor
+            .prepare_analysis(sweep.clone())?
+            .execute_with_fallback(|_, why| Err(why.to_owned()))?;
+        assert_eq!(plot.table.rows.len(), 10);
+        assert!(plot.plots.is_some_and(|p| !p.is_empty()));
+        let sig = editor.sheet.part_called("V1").ok_or("no signal")?;
+        // At -0.3 V die bias the two ground clamp slopes differ.
+        editor.sheet.set_value(sig, "DC -0.32 AC 1");
+        for analysis in [request, sweep] {
+            let error = editor
+                .prepare_analysis(analysis)?
+                .execute_with_fallback(|_, _| panic!("ambiguous AC must not fall through"))
+                .unwrap_err();
+            assert!(error.contains("breakpoint"), "{error}");
+        }
+        editor.sheet.set_value(sig, "DC -50 AC 1");
+        let failure = editor
+            .prepare_analysis(AnalysisRequest::OperatingPoint)?
+            .execute_with_fallback(|_, _| panic!("outside the measured domain"))
+            .unwrap_err();
+        assert!(failure.contains("outside measured"), "{failure}");
         Ok(())
     }
 

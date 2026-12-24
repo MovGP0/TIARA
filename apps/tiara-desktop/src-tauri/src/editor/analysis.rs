@@ -1116,22 +1116,20 @@ impl PreparedAnalysis {
                 voltage_solution_unavailable = true;
                 return Err(dc_solver::Error::NoGround.to_string());
             }
-            let result = nodal_result.map_or_else(
-                || built_in(netlist),
-                |result| {
-                    result.map_err(|error| {
-                        use dc_solver::Error;
-                        voltage_solution_unavailable =
-                            matches!(error, Error::DoesNotSettle | Error::NoGround);
-                        error.to_string()
-                    })
-                },
-            );
-            match result {
+            if matches!(
+                nodal_result,
+                Some(Err(
+                    dc_solver::Error::DoesNotSettle | dc_solver::Error::NoGround
+                ))
+            ) {
+                voltage_solution_unavailable = true;
+            }
+            match nodal_result.unwrap_or_else(|| built_in(netlist)) {
                 Ok(table) => Ok(table),
+                Err(dc_solver::Error::PwlDomain(reason)) => Err(reason),
                 Err(why) => {
                     external = true;
-                    fallback(netlist, &why)
+                    fallback(netlist, &why.to_string())
                 }
             }
         };
@@ -1289,21 +1287,22 @@ fn value(text: &str) -> Result<f64, String> {
     expression::evaluate(text).map_err(|_| format!("Invalid analysis value: {text}"))
 }
 
-pub(super) fn built_in(netlist: &Netlist) -> Result<Table, String> {
-    let result = match netlist.asking.as_ref() {
+pub(super) fn built_in(netlist: &Netlist) -> Result<Table, dc_solver::Error> {
+    let parse = |text: &str| value(text).map_err(dc_solver::Error::Unreadable);
+    match netlist.asking.as_ref() {
         Some(Analysis::OperatingPoint) => dc_solver::operating_point(netlist),
         Some(Analysis::Ac {
             sweep,
             points,
             from,
             to,
-        }) => ac_solver::ac_sweep(netlist, *sweep, *points, value(from)?, value(to)?),
+        }) => ac_solver::ac_sweep(netlist, *sweep, *points, parse(from)?, parse(to)?),
         Some(Analysis::DcSweep {
             source,
             from,
             to,
             step,
-        }) => dc_solver::dc_sweep(netlist, source, value(from)?, value(to)?, value(step)?),
+        }) => dc_solver::dc_sweep(netlist, source, parse(from)?, parse(to)?, parse(step)?),
         Some(Analysis::TransientConfigured {
             step,
             stop,
@@ -1312,37 +1311,34 @@ pub(super) fn built_in(netlist: &Netlist) -> Result<Table, String> {
             initial_state,
             integration,
         }) => {
-            let step = value(step)?;
-            let start = value(start)?;
+            let step = parse(step)?;
+            let start = parse(start)?;
             if let Some(max_step) = max_step {
                 return dc_solver::transient_with_ceiling(
                     netlist,
                     step,
                     start,
-                    value(stop)?,
-                    value(max_step)?,
+                    parse(stop)?,
+                    parse(max_step)?,
                     *initial_state,
                     *integration,
-                )
-                .map_err(|error| error.to_string());
+                );
             }
             let mut table = dc_solver::transient_with_integration(
                 netlist,
                 step,
-                value(stop)?,
+                parse(stop)?,
                 *initial_state,
                 *integration,
-            )
-            .map_err(|error| error.to_string())?;
+            )?;
             let first = step.mul_add(-1e-9, start);
             table
                 .rows
                 .retain(|row| row.first().is_some_and(|at| *at >= first));
-            return Ok(table);
+            Ok(table)
         }
-        _ => return Err("This analysis is not supported by the built-in solver".into()),
-    };
-    result.map_err(|error| error.to_string())
+        _ => Err(dc_solver::Error::Beyond("This analysis".into())),
+    }
 }
 
 pub(super) fn external_table(

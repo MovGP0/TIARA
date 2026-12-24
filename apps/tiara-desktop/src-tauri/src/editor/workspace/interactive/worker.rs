@@ -45,9 +45,10 @@ impl InteractiveJob {
                     }
                     match analysis::built_in(netlist) {
                         Ok(table) => Ok(table),
+                        Err(tiara_simulation::dc_solver::Error::PwlDomain(reason)) => Err(reason),
                         Err(reason) => {
                             external = true;
-                            fallback(netlist, &reason)
+                            fallback(netlist, &reason.to_string())
                         }
                     }
                 };

@@ -286,6 +286,11 @@ pub(crate) fn read_netlist(netlist: &crate::spice_netlist::Netlist) -> Result<Ve
     Ok(Circuit::read(netlist)?.parts)
 }
 
+/// Parse device cards after the editor has bound local models separately.
+pub(crate) fn read_devices(lines: &[String]) -> Result<Vec<Part>, Error> {
+    Ok(read_cards(lines)?.parts)
+}
+
 #[derive(Debug, Clone, PartialEq)]
 struct Circuit {
     clamps: Vec<pwl::Branch>,

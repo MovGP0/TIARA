@@ -19,6 +19,12 @@ fn forward_model_binding_retains_spelling_parameters_and_refuses_a_default_solut
     assert_eq!(p.netlist.lines[2], "d1 OUT 0 Local");
     assert!(p.netlist.lines[3].starts_with(".MODEL Local D("));
     assert!(dc_solver::operating_point(&p.netlist).is_err());
+    let rows = p.dc_nodal_voltages().unwrap();
+    let v = rows.iter().find(|r| r.node == "OUT").unwrap().volts;
+    let current = (1. - v) / 1000.;
+    let junction = (-4.0_f64).mul_add(current, v);
+    let expected = junction.mul_add(1e-12, 2e-12 * (junction / (1.2 * VT)).exp_m1());
+    assert!((current - expected).abs() < 1e-12);
 }
 
 #[test]
@@ -155,10 +161,15 @@ fn no_partial_dc_voltages_for_invalid_circuits_or_missing_model_support() {
         let err = compile(&text).unwrap().dc_nodal_voltages().unwrap_err();
         assert!(!err.message.is_empty());
     }
-    let text = "T\nV1 a 0 1\nD7 a 0 Local\n.model Local D(Is=3n)\n.end";
-    let error = compile(text).unwrap().dc_nodal_voltages().unwrap_err();
-    assert_eq!(&text[error.bytes], "Local");
-    assert!(error.message.contains("D7"));
+    for (cards, token) in [
+        ("D7 a 0 Local\n.model Local D(Is=3n IBV=1m)", "IBV"),
+        ("D7 a 0 Local\n.model Local D(Is=3n)\nRtiny a 0 1f", "Rtiny"),
+    ] {
+        let text = format!("T\nV1 a 0 1\n{cards}\n.end");
+        let error = compile(&text).unwrap().dc_nodal_voltages().unwrap_err();
+        assert_eq!(&text[error.bytes], token);
+        assert!(error.message.contains(token));
+    }
     let text = "T\nV1 a 0 -3m\n.model unused D(Is=3n)\n.end";
     let rows = compile(text).unwrap().dc_nodal_voltages().unwrap();
     assert_eq!(rows[0].node, "a");
@@ -181,4 +192,32 @@ fn dc_unknown_limit_applies_before_both_dense_solver_paths() {
         );
         assert!(error.message.contains("dense solver limit"));
     }
+}
+
+const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+
+#[test]
+fn each_diode_uses_its_own_model_including_shared_and_forward_references() {
+    let text = "Bias\nI1 0 FastA 1m\nD1 fasta 0 fast\nI2 0 b 1m\nD2 b 0 SLOW\n.model slow D(Is=1p N=2 RS=10)\nI3 0 c 2m\nD3 c 0 FAST\n.model Fast D(IS=2n N=1 RS=4 TT=2n CJO=30p VJ=.8 M=.4)\n.end";
+    let rows = compile(text).unwrap().dc_nodal_voltages().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (node, i, is, n, rs) in [
+        ("FastA", 1e-3_f64, 2e-9, 1., 4.),
+        ("b", 1e-3, 1e-12, 2., 10.),
+        ("c", 2e-3, 2e-9, 1., 4.),
+    ] {
+        let v = rows.iter().find(|r| r.node == node).unwrap().volts;
+        // Invert the diode law after removing the parallel minimum conductance.
+        let conduction = i.mul_add(-rs, v).mul_add(-1e-12, i);
+        let expected = (n * VT).mul_add((conduction / is).ln_1p(), i * rs);
+        assert!((v - expected).abs() < 1e-10, "{node}: {v} vs {expected}");
+    }
+}
+
+#[test]
+fn reverse_bias_and_controlled_source_use_the_named_breakdown_voltage() {
+    let text = "Clamp\nV1 drive 0 1\nG1 clamp 0 DRIVE 0 1m\nD1 clamp 0 Z\n.model Z D(BV=5.1 IBV=1m IS=1p RS=5)\n.end";
+    let rows = compile(text).unwrap().dc_nodal_voltages().unwrap();
+    let v = rows.iter().find(|r| r.node == "clamp").unwrap().volts;
+    assert!(1e-3_f64.mul_add(5., v + 5.1).abs() < 1e-7, "{v}");
 }

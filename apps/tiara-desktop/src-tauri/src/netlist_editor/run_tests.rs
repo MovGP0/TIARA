@@ -209,11 +209,43 @@ fn dc_command_returns_only_the_edited_node_voltages_and_keeps_the_dirty_draft() 
 }
 
 #[test]
+fn dc_command_applies_the_edited_series_resistance_to_a_named_diode() {
+    let mut state = NetlistEditorState::default();
+    let source = "Diode bias\nI1 0 Test 1m\nD1 test 0 local\n.model Local D(IS=2p RS=3)\n.end";
+    let info = open(&mut state, source);
+    let read = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
+        let done = dispatch(state, info);
+        let reply = state.finish_run(done).unwrap().unwrap();
+        let data = serde_json::to_value(&reply).unwrap();
+        let rows = data["compilation"]["voltages"].as_array().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["node"], "Test");
+        (reply, rows[0]["volts"].as_f64().unwrap())
+    };
+    let (first, before) = read(&mut state, &info);
+    let draft = change(
+        &mut state,
+        &first,
+        Command::Text {
+            text: source.replace("RS=3", "RS=103"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let (reply, after) = read(&mut state, &draft);
+    assert!(reply.modified && reply.can_undo);
+    // Both junctions see the same current. Only the ohmic drop changes.
+    assert!((after - before - 0.1).abs() < 1e-10);
+}
+
+#[test]
 fn dc_failures_and_late_diagnostics_cannot_replace_the_current_document_or_its_selection() {
     let mut state = NetlistEditorState::default();
     for (text, token) in [
         ("Draft \u{1f600}\r\nR1 a 0\r+ 1e3k2\n.end", "1e3k2"),
-        ("Draft\nD1 a 0 Local\n.model Local D\n.end", "Local"),
+        ("Draft\nD1 a 0 Local\n.model Local D\n+ Ibv=2m\n.end", "Ibv"),
+        ("Draft\nD1 a 0 Local\n.end", "Local"),
         ("Floating\nR1 a b 1k\n.end", ""),
     ] {
         let info = open(&mut state, text);

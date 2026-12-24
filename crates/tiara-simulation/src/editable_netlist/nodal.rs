@@ -21,15 +21,6 @@ impl Program {
         let mut nodes = BTreeMap::new();
         let mut branches = 0;
         for element in &self.elements {
-            if let Some(model) = &element.model {
-                return Err(Diagnostic {
-                    bytes: model.bytes.clone(),
-                    message: format!(
-                        "{} requires diode model {}. DC analysis cannot apply this model yet.",
-                        element.reference.text, model.text
-                    ),
-                });
-            }
             if element.reference.text.starts_with(['V', 'v']) {
                 branches += 1;
             }
@@ -49,8 +40,10 @@ impl Program {
                 });
             }
         }
-        // Model cards follow all devices. At this point no device references
-        // a model, so unused declarations do not participate in this solve.
+        if self.elements.iter().any(|e| e.model.is_some()) {
+            return self.diode_bias(&nodes);
+        }
+        // Unused declarations follow the devices and do not participate in DC.
         self.netlist.lines.truncate(self.elements.len());
         self.netlist.asking = Some(Analysis::OperatingPoint);
         let circuit_error = |message: String| Diagnostic {

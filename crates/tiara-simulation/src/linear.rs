@@ -18,12 +18,16 @@ pub fn labels(parts: &[Part]) -> Vec<String> {
 
 // None means the original solver has semantics that the library cannot
 // represent. In particular, never silently clamp a TIARA resistor.
-fn element(part: &Part) -> Option<Element<'_>> {
+pub fn element(part: &Part, bias: bool) -> Option<Element<'_>> {
     Some(match part {
         Part::Resistor { ohms, .. } if *ohms >= spicesharp::MIN_RESISTANCE => {
             Element::Resistor(*ohms)
         }
         Part::Capacitor { farads, .. } if *farads > 0.0 => Element::Capacitor(*farads),
+        // DC in TIARA models even parallel coils as very short wires.
+        Part::Inductor { henries, .. } if bias && *henries > 0.0 => {
+            Element::Resistor(DC_INDUCTOR_CONDUCTANCE.recip())
+        }
         Part::Inductor { henries, .. } if *henries > 0.0 => Element::Inductor(*henries),
         Part::Voltage { volts, .. } => Element::Voltage(*volts),
         Part::Current { amps, .. } => Element::Current(*amps),
@@ -54,13 +58,9 @@ impl<'a> Linear<'a> {
         let mut devices = Vec::with_capacity(parts.len());
         let mut branches = Vec::new();
         for (part, name) in parts.iter().zip(names) {
-            let Some(mut model) = element(part) else {
+            let Some(model) = element(part, bias) else {
                 return Ok(None);
             };
-            if bias && matches!(model, Element::Inductor(_)) {
-                // DC in TIARA models even parallel coils as very short wires.
-                model = Element::Resistor(DC_INDUCTOR_CONDUCTANCE.recip());
-            }
             if matches!(model, Element::Voltage(_)) {
                 branches.push(name.as_str());
             }

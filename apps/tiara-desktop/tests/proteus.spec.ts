@@ -22,12 +22,12 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [])
   if (gates.length)
   {
     report.name = "Gates.pdsprj";
-    report.issues = ["Digital gates can be inspected here. Native TSC conversion is unavailable."];
+    report.issues = [];
     report.nets = ["", "", ""];
-    const gate = { model: null, issue: "Digital preview only" };
+    const gate = { model: "SN7486", issue: null };
     report.devices = [
       { ...gate, reference: "U1", device: "XOR", value: "XOR", pins: ["D0", "D1", "Q"].map((name, net) => ({ name, net, number: "" })) },
-      ...["LOGICSTATE", "LOGICSTATE", "LOGICPROBE"].map((device, net) => ({ ...gate, reference: "", device, value: "",
+      ...["LOGICSTATE", "LOGICSTATE", "LOGICPROBE"].map((device, net) => ({ ...gate, reference: "", device, value: "", model: net === 2 ? "Logic indicator" : "High/low switch",
         pins: [{ name: net === 2 ? "D0" : "Q0", number: "", net }] })),
     ];
   }
@@ -112,7 +112,8 @@ test("trace computed Q and distinguish a saved probe mismatch", async ({ page })
   await expect(table.getByText("Saved probe differs from Q 1")).toBeVisible();
   await expect(table.locator("td[aria-current]")).toHaveText("1");
   await expect(table.locator("td").nth(6)).toHaveAttribute("aria-current", "true");
-  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeEnabled();
+  await expect(dialog.getByText(/5 V high\/low switches/)).toBeVisible();
   await dialog.getByRole("searchbox").fill("LOGICSTATE");
   const button = table.getByRole("button", { name: "Trace U1 Q net 3" });
   await expect(button).toHaveText("#3 · 1");

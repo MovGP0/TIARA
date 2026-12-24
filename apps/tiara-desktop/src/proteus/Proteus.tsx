@@ -88,6 +88,8 @@ export function Proteus({ report, onClose, onConvert }: Props)
       </tr>)}</tbody>
     </table>{!matches.length && <p>No matching devices</p>}</div>
     {report.issues.map(issue => <div className="proteus-gap" key={issue}>{issue}</div>)}
+    {report.gates.length > 0 && !blocked && <p>Opens a new TSC with 5 V high/low switches, TTL gates and logic indicators.
+      Edit a switch in Properties to save its level. Digital Step-by-Step changes are temporary. Timing uses the TIARA gate models.</p>}
     {report.gates.length === 0 && <p>{blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
       "Opens a new, editable circuit using stock symbols and automatic wiring. The original layout, artwork and firmware stay in the Proteus file."}</p>}
   </Dialog>;

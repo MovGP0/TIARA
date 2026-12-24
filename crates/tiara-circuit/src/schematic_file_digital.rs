@@ -10,15 +10,15 @@ use crate::schematic_document::{Document, Id};
 use crate::symbol_library::{D_FLIP_FLOP_TAG, JK_FLIP_FLOP_TAG, LATCH_TAG};
 
 const INVERTER: u16 = 0x05ea;
-const AND: u16 = 0x05eb;
-const OR: u16 = 0x05ec;
+pub(crate) const AND: u16 = 0x05eb;
+pub(crate) const OR: u16 = 0x05ec;
 pub(super) const PULSE: u16 = 0x05ed;
 const NAND2: u16 = 0x05ee;
 const NOR2: u16 = 0x05f2;
 const AND3: u16 = 0x05f3;
 const NAND3: u16 = 0x05f4;
 const NAND4: u16 = 0x05f9;
-const XOR: u16 = 0x05fa;
+pub(crate) const XOR: u16 = 0x05fa;
 const AND4: u16 = 0x0aee;
 const CLOCK: u16 = 0x05ff;
 pub const DIGITAL_SUPPLY: u16 = 0x0660;

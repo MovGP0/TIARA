@@ -187,12 +187,7 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
         });
     }
     let gates = super::logic::preview(source, &rows, &connections).unwrap_or_default();
-    if !gates.is_empty() {
-        for device in &mut devices {
-            device.model = Err("Digital preview only");
-        }
-        issues.push("Digital gates can be inspected here. Native TSC conversion is unavailable.");
-    } else if !grounded {
+    if gates.is_empty() && !grounded {
         issues.push("No explicit connected GND terminal");
     }
     if source.components.is_empty() {
@@ -204,12 +199,16 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
     if rows.iter().any(|row| row.contacts.len() < 2) {
         issues.push("A net has fewer than two contacts");
     }
-    Ok(Inspection {
+    let mut report = Inspection {
         gates,
         devices,
         nets: rows.iter().map(|r| r.name.unwrap_or_default()).collect(),
         issues,
-    })
+    };
+    if !report.gates.is_empty() {
+        super::digital::resolve(&mut report);
+    }
+    Ok(report)
 }
 
 #[cfg(test)]

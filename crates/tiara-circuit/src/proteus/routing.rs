@@ -11,9 +11,9 @@ use std::collections::BTreeSet;
 use tiara_format_pdsprj::Schematic;
 
 #[derive(Default)]
-struct Row {
-    points: Vec<Point>,
-    pins: BTreeSet<(Id, String)>,
+pub(super) struct Row {
+    pub(super) points: Vec<Point>,
+    pub(super) pins: BTreeSet<(Id, String)>,
 }
 
 fn position(index: usize, ground: bool, rows: usize) -> Result<Point, String> {
@@ -94,8 +94,12 @@ pub fn to_native(source: &Schematic, symbols: &mut SymbolLibrary) -> Result<Docu
     }
     let mut sheet = Sheet::holding(new_document().map_err(|e| e.to_string())?);
     let mut rows: Vec<_> = inspection.nets.iter().map(|_| Row::default()).collect();
-    for (index, device) in inspection.devices.iter().enumerate() {
-        place(&mut sheet, symbols, &mut rows, index, device)?;
+    if inspection.gates.is_empty() {
+        for (index, device) in inspection.devices.iter().enumerate() {
+            place(&mut sheet, symbols, &mut rows, index, device)?;
+        }
+    } else {
+        super::digital::route(&mut sheet, symbols, &inspection, &mut rows)?;
     }
     for (row, name) in rows.iter_mut().zip(inspection.nets) {
         row.points.sort_by_key(|p| p.x);

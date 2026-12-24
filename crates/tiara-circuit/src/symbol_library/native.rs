@@ -186,6 +186,9 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
             &[("+", 0, 0, Facing::Up), ("-", 0, SPAN, Facing::Down)],
         )
     });
+    if let Some(symbol) = digital(tag) {
+        return Some(symbol);
+    }
     Some(match crate::stock_components::kind_for_native_tag(tag)? {
         "R" => &RESISTOR,
         "C" => &CAPACITOR,
@@ -195,6 +198,66 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         "GND" => &GROUND,
         "Output" => &OUTPUT,
         "Voltmeter" => &METER,
+        _ => return None,
+    })
+}
+
+// The two-input native gates share pin geometry. Draw IEC function marks
+// separately from the external library, including the three lead strokes.
+fn gate(mark: &str) -> SymbolDrawing {
+    drawing(
+        "U",
+        vec![
+            path(&[(8, 0), (40, 0), (40, 32), (8, 32), (8, 0)]),
+            line(0, 8, 8, 8),
+            line(0, 24, 8, 24),
+            line(40, 16, 48, 16),
+            Figure::Text(crate::ddb_graphics::Text::owned(
+                mark.into(),
+                Place { x: 16, y: 8 },
+            )),
+        ],
+        &[
+            ("0", 0, 8, Facing::Left),
+            ("1", 0, 24, Facing::Left),
+            ("2", 48, 16, Facing::Right),
+        ],
+    )
+}
+
+fn digital(tag: u16) -> Option<&'static SymbolDrawing> {
+    use crate::schematic_file::digital;
+    static AND: LazyLock<SymbolDrawing> = LazyLock::new(|| gate("&"));
+    static OR: LazyLock<SymbolDrawing> = LazyLock::new(|| gate("≥1"));
+    static XOR: LazyLock<SymbolDrawing> = LazyLock::new(|| gate("=1"));
+    static SWITCH: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        drawing(
+            "S",
+            vec![
+                path(&[(0, 0), (36, 0), (36, 16), (0, 16), (0, 0)]),
+                line(36, 8, 48, 8),
+                path(&[(5, 11), (14, 11), (14, 5), (30, 5)]),
+            ],
+            &[("3", 48, 8, Facing::Right)],
+        )
+    });
+    static PROBE: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        drawing(
+            "P",
+            vec![
+                line(0, 0, 0, -6),
+                circle(0, -14, 8),
+                path(&[(-5, -11), (-1, -11), (-1, -17), (5, -17)]),
+            ],
+            &[("1", 0, 0, Facing::Down)],
+        )
+    });
+    Some(match tag {
+        digital::AND => &AND,
+        digital::OR => &OR,
+        digital::XOR => &XOR,
+        digital::HIGH_LOW_SWITCH => &SWITCH,
+        digital::LOGIC_INDICATOR_2 => &PROBE,
         _ => return None,
     })
 }

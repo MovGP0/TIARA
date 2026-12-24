@@ -73,8 +73,11 @@ fn gate_preview_uses_pin_names_and_keeps_stale_probe_metadata_separate() -> std:
         assert_eq!(gate.inputs, [false, true]);
         assert!(!gate.probe);
         assert_eq!(gate.table, expected);
-        assert!(!report.issues.is_empty());
-        assert!(!report.issues.iter().any(|issue| issue.contains("GND")));
+        assert!(report.issues.is_empty());
+        let mut symbols = crate::symbol_library::SymbolLibrary::default();
+        let native = super::to_native(&source, &mut symbols).map_err(std::io::Error::other)?;
+        assert_eq!(native.parts().len(), 4);
+        assert_eq!(crate::netlist::nets(&native).len(), 3);
     }
     Ok(())
 }
@@ -101,5 +104,36 @@ fn gate_preview_requires_complete_metadata_and_direction() -> std::io::Result<()
         c[1].pins[0].wire = 30;
         c[3].pins[0].wire = 10;
     })?;
+    Ok(())
+}
+
+#[test]
+fn public_gates_open_as_native_schematic() -> Result<(), Box<dyn std::error::Error>> {
+    use crate::symbol_library::SymbolLibrary;
+    use tiara_format_pdsprj::Proteus;
+    use tiara_format_ports::Import;
+    let Some(path) = std::env::var_os("TIARA_PROTEUS_LOGIC") else {
+        return Ok(());
+    };
+    let source = Proteus.import(&std::fs::read(path)?)?.schematic()?;
+    let mut symbols = SymbolLibrary::at(std::env::var_os("TIARA_TINA_HOME").map(Into::into));
+    let native = super::to_native(&source, &mut symbols)?;
+    assert_eq!(native.parts().len(), 12);
+    assert_eq!(crate::netlist::nets(&native).len(), 9);
+    Ok(())
+}
+
+#[test]
+fn reject_collisions_with_generated_input_labels() -> std::io::Result<()> {
+    let mut source = sample("XOR");
+    source.components[3].reference.text = "u1_d1".into();
+    assert!(!inspect(&source)?.issues.is_empty());
+    assert!(
+        super::to_native(
+            &source,
+            &mut crate::symbol_library::SymbolLibrary::default()
+        )
+        .is_err()
+    );
     Ok(())
 }

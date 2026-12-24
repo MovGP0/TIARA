@@ -30,6 +30,8 @@ mod checked;
 mod clipboard;
 #[path = "schematic_file_digital.rs"]
 pub mod digital;
+#[path = "schematic_file_digital_create.rs"]
+pub(crate) mod digital_create;
 #[path = "schematic_file_header.rs"]
 mod header;
 #[path = "schematic_file_impedance.rs"]
@@ -1775,6 +1777,9 @@ fn replace_component_value(
 
 fn encode_new_component(part: &Part, document: &Document) -> Result<NativeRecord, Error> {
     validate_part_state(part)?;
+    if let Some(Ok(device)) = &part.native_digital {
+        return digital_create::record(part, device);
+    }
     let tag = crate::stock_components::code_for_name(&part.kind)
         .and_then(|code| code.checked_add(0x201))
         .filter(|&tag| {

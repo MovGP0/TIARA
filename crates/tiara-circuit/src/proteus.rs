@@ -12,6 +12,7 @@ use tiara_format_ports::ImportMapper;
 
 pub struct Mapper;
 
+mod digital;
 mod logic;
 mod native;
 pub use logic::GatePreview;

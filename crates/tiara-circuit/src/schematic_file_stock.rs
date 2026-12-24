@@ -142,7 +142,7 @@ pub(super) fn body(
     Ok(bytes)
 }
 
-fn append_component_metadata(bytes: &mut Vec<u8>, model_index: u8) {
+pub(super) fn append_component_metadata(bytes: &mut Vec<u8>, model_index: u8) {
     // FUN_01cf7770 reads flags, two empty name tables and optional metadata.
     bytes.extend([0, 0, 0xff, 0xff, 0, 0]);
     bytes.extend(0_u16.to_le_bytes()); // First property-index list.
@@ -167,7 +167,7 @@ pub(super) fn value_error(error: Error) -> Error {
     }
 }
 
-fn append_number(bytes: &mut Vec<u8>, number: u8, option: Option<u8>) {
+pub(super) fn append_number(bytes: &mut Vec<u8>, number: u8, option: Option<u8>) {
     bytes.extend(f64::from(number).to_le_bytes());
     bytes.extend(option);
     append_default_expression(bytes, number);

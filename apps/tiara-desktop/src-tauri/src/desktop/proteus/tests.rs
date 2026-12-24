@@ -40,28 +40,15 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
             super::open_proteus,
             super::convert_proteus,
             crate::desktop::analysis_run,
+            crate::desktop::component_properties,
+            crate::desktop::apply_component_properties,
+            crate::desktop::digital_steps,
             super::close_proteus
         ])
         .build(test::mock_context(test::noop_assets()))?;
     let window = WebviewWindowBuilder::new(&app, "main", tauri::WebviewUrl::default()).build()?;
     let url = url::Url::parse("http://tauri.localhost")?;
-    let invoke = |cmd: &str, args: &Value| -> Result<Value, String> {
-        test::get_ipc_response(
-            &window,
-            InvokeRequest {
-                cmd: cmd.into(),
-                callback: CallbackFn(0),
-                error: CallbackFn(1),
-                url: url.clone(),
-                body: InvokeBody::Json(args.clone()),
-                headers: tauri::http::HeaderMap::new(),
-                invoke_key: test::INVOKE_KEY.to_owned(),
-            },
-        )
-        .map_err(|why| why.to_string())?
-        .deserialize::<Value>()
-        .map_err(|why| why.to_string())
-    };
+    let invoke = |cmd: &str, args: &Value| invoke_command(&window, &url, cmd, args);
 
     let args = json!({"owner":owner});
     assert!(invoke("open_proteus", &json!({"owner":"wrong"})).is_err());
@@ -110,6 +97,14 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     invoke("close_proteus", &token)?;
     assert!(invoke("convert_proteus", &token).is_err());
     assert_eq!(std::fs::read(path)?, original);
+    if let Some(logic) = std::env::var_os("TIARA_PROTEUS_LOGIC") {
+        app.state::<Picker>()
+            .0
+            .lock()
+            .map_err(|_| "picker")?
+            .push(Some(logic.into()));
+        edit_saved_switch(&state, &dir.path().join("gates.tsc"), invoke)?;
+    }
     Ok(())
 }
 
@@ -254,7 +249,8 @@ fn external_logic_gate_project() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     };
     let (report, session) = read(Path::new(&path), "owner".into())?;
-    assert!(!session.ready);
+    assert!(session.ready, "{:?}", report.issues);
+    run_gate_vectors(&session.source)?;
     assert_eq!(report.gates.len(), 3);
     assert_eq!(report.nets.len(), 9);
     for (gate, (reference, nets, table)) in report.gates.iter().zip([
@@ -269,4 +265,162 @@ fn external_logic_gate_project() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(gate.probe, table[1]);
     }
     Ok(())
+}
+
+fn vectors() -> impl Iterator<Item = ([bool; 6], [bool; 3])> {
+    (0_u8..64).map(|bits| {
+        let inputs: [bool; 6] = std::array::from_fn(|i| (bits >> i) & 1 == 1);
+        let [a1, b1, a2, b2, a3, b3] = inputs;
+        (inputs, [a1 && b1, a2 || b2, a3 != b3])
+    })
+}
+
+fn run_gate_vectors(source: &Schematic) -> Result<(), Box<dyn std::error::Error>> {
+    use tiara_circuit::{schematic_document::Sheet, schematic_file, symbol_library::SymbolLibrary};
+    use tiara_simulation::digital_solver::timing;
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("gates.tsc");
+    let mut symbols = SymbolLibrary::default();
+    let mut sheet = Sheet::holding(tiara_circuit::proteus::to_native(source, &mut symbols)?);
+    schematic_file::write(&path, &mut sheet)?;
+    for (inputs, expected) in vectors() {
+        let mut edited = Sheet::holding(schematic_file::read_with_symbols(&path, &mut symbols)?);
+        for (i, high) in inputs.into_iter().enumerate() {
+            let name = format!("U{}_D{}", 1 + i / 2, i % 2);
+            let id = edited
+                .document()
+                .parts()
+                .iter()
+                .find(|p| p.label == name)
+                .ok_or("missing switch")?
+                .id;
+            edited.set_switch_state(id, name, high)?;
+        }
+        schematic_file::write(&path, &mut edited)?;
+        let doc = schematic_file::read_with_symbols(&path, &mut symbols)?;
+        let nets = tiara_circuit::netlist::nets(&doc);
+        assert_eq!(nets.len(), 9);
+        let run = timing::analyze(&doc, &|_| None, 1e-6, false)?;
+        assert_eq!(run.inputs.len(), 6);
+        assert_eq!(run.lanes.len(), 3);
+        for (i, high) in inputs.into_iter().enumerate() {
+            let name = format!("U{}_D{}", 1 + i / 2, i % 2);
+            let part = doc
+                .parts()
+                .iter()
+                .find(|p| p.label == name)
+                .ok_or("missing saved switch")?;
+            assert_eq!(part.native_switch_high(), Some(high));
+            let gate = doc
+                .parts()
+                .iter()
+                .find(|p| p.label == format!("U{}", 1 + i / 2))
+                .ok_or("gate")?;
+            assert!(
+                nets.iter()
+                    .any(|net| net.pins.contains(&(part.id, "3".into()))
+                        && net.pins.contains(&(gate.id, (i % 2).to_string())))
+            );
+        }
+        for (i, high) in expected.into_iter().enumerate() {
+            let name = format!("U{}_Q", i + 1);
+            let probe = run
+                .lanes
+                .iter()
+                .find(|lane| lane.name == name)
+                .ok_or("missing probe")?;
+            let actual = run
+                .nets
+                .get(&probe.net)
+                .and_then(|edges| edges.last())
+                .ok_or("empty probe")?;
+            assert_eq!(
+                actual.level,
+                timing::PulseLevel::from(high),
+                "{name} with {inputs:?}"
+            );
+        }
+    }
+    Ok(())
+}
+
+fn edit_saved_switch(
+    state: &Mutex<Workspace>,
+    path: &Path,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let owner = state
+        .lock()
+        .map_err(|_| "lock")?
+        .active_mut()
+        .interactive_owner();
+    let report = invoke("open_proteus", &json!({"owner":owner}))?;
+    assert_eq!(report["issues"], json!([]));
+    let native = invoke("convert_proteus", &json!({"session":report["session"]}))?;
+    assert_eq!(native["parts"].as_array().ok_or("parts")?.len(), 12);
+    let id = {
+        let mut guard = state.lock().map_err(|_| "lock")?;
+        let editor = guard.active_mut();
+        editor.save(path)?;
+        let saved = editor.open(path)?;
+        let id = saved
+            .parts
+            .iter()
+            .find(|p| p.label == "U1_D1")
+            .ok_or("switch")?
+            .id
+            .number();
+        editor.edit(crate::Edit::Select { id: Some(id) })?;
+        drop(guard);
+        id
+    };
+    let properties = invoke("component_properties", &json!({"id":id}))?;
+    assert_eq!(properties["switch_high"], true);
+    let edit =
+        json!({"session":properties["session"],"label":"U1_D1","value":"","switchHigh":false});
+    invoke("apply_component_properties", &edit)?;
+    assert!(invoke("apply_component_properties", &edit).is_err());
+    let owner = {
+        let mut guard = state.lock().map_err(|_| "lock")?;
+        let editor = guard.active_mut();
+        editor.save(path)?;
+        let reopened = editor.open(path)?;
+        let part = reopened
+            .parts
+            .iter()
+            .find(|p| p.label == "U1_D1")
+            .ok_or("switch")?;
+        assert_eq!(part.native_switch_high(), Some(false));
+        let owner = editor.interactive_owner();
+        drop(guard);
+        owner
+    };
+    let page = invoke("digital_steps", &json!({"owner":owner,"changes":{}}))?;
+    let nodes = page["nodes"].as_array().ok_or("nodes")?;
+    assert_eq!(nodes.len(), 9);
+    assert_eq!(nodes.iter().filter(|n| n["input"] == true).count(), 6);
+    Ok(())
+}
+
+fn invoke_command(
+    window: &tauri::WebviewWindow<test::MockRuntime>,
+    url: &url::Url,
+    cmd: &str,
+    args: &Value,
+) -> Result<Value, String> {
+    test::get_ipc_response(
+        window,
+        InvokeRequest {
+            cmd: cmd.into(),
+            callback: CallbackFn(0),
+            error: CallbackFn(1),
+            url: url.clone(),
+            body: InvokeBody::Json(args.clone()),
+            headers: tauri::http::HeaderMap::new(),
+            invoke_key: test::INVOKE_KEY.to_owned(),
+        },
+    )
+    .map_err(|why| why.to_string())?
+    .deserialize::<Value>()
+    .map_err(|why| why.to_string())
 }

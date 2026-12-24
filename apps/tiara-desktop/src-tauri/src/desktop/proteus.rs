@@ -25,6 +25,23 @@ pub struct Report {
     gates: Vec<GateReport>,
     drawing: Option<Vec<LogicPart>>,
     dc: Vec<DcReport>,
+    wipers: Vec<WiperReport>,
+}
+
+#[derive(Serialize)]
+struct WiperReport {
+    device: usize,
+    state: String,
+    ohms: f64,
+    nets: [usize; 3],
+    arms: [Option<String>; 2],
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct WiperAssignment {
+    device: usize,
+    basis_points: u16,
 }
 
 #[derive(Serialize)]
@@ -135,12 +152,41 @@ struct Opened {
     source: Schematic,
     ready: bool,
     logic_available: bool,
-    dc_available: bool,
+    review_available: bool,
 }
 #[derive(Default)]
 pub struct Store(Mutex<Option<Arc<Opened>>>);
 const STALE: &str = "Reopen the Proteus project on the active tab.";
 static NEXT: AtomicU64 = AtomicU64::new(1);
+
+fn part_report(
+    d: tiara_circuit::proteus::Device<'_>,
+    meter: Option<&tiara_circuit::proteus::Meter<'_>>,
+) -> PartReport {
+    PartReport {
+        meter: meter.map(|m| MeterReport {
+            name: m.name.clone(),
+            shunt: m
+                .shunt
+                .as_ref()
+                .map(|(name, load)| (name.clone(), (*load).to_owned())),
+        }),
+        reference: d.reference.into(),
+        device: d.device.into(),
+        value: d.value.into(),
+        model: d.model.ok(),
+        issue: d.model.err(),
+        pins: d
+            .pins
+            .into_iter()
+            .map(|p| Pin {
+                name: p.name.into(),
+                number: p.number.into(),
+                net: p.net,
+            })
+            .collect(),
+    }
+}
 
 fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
     if !path
@@ -168,6 +214,17 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .into_owned(),
         sheet: source.sheet.clone(),
         version: manifest.file_version,
+        wipers: inspected
+            .wipers
+            .into_iter()
+            .map(|(device, w)| WiperReport {
+                device,
+                state: w.state.into(),
+                ohms: w.ohms,
+                nets: w.nets,
+                arms: w.arms,
+            })
+            .collect(),
         dc: inspected
             .dc
             .into_iter()
@@ -200,36 +257,15 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .devices
             .into_iter()
             .enumerate()
-            .map(|(index, d)| PartReport {
-                meter: inspected.meters.get(&index).map(|m| MeterReport {
-                    name: m.name.clone(),
-                    shunt: m
-                        .shunt
-                        .as_ref()
-                        .map(|(name, load)| (name.clone(), (*load).to_owned())),
-                }),
-                reference: d.reference.into(),
-                device: d.device.into(),
-                value: d.value.into(),
-                model: d.model.ok(),
-                issue: d.model.err(),
-                pins: d
-                    .pins
-                    .into_iter()
-                    .map(|p| Pin {
-                        name: p.name.into(),
-                        number: p.number.into(),
-                        net: p.net,
-                    })
-                    .collect(),
-            })
+            .map(|(index, d)| part_report(d, inspected.meters.get(&index)))
             .collect(),
     };
     let ready = report.issues.is_empty() && report.devices.iter().all(|d| d.issue.is_none());
     let logic_available = report.drawing.is_some();
-    let dc_available = report.issues.is_empty()
-        && !report.dc.is_empty()
-        && report.devices.iter().filter(|d| d.issue.is_some()).count() == report.dc.len();
+    let pending = report.dc.len() + report.wipers.len();
+    let review_available = report.issues.is_empty()
+        && pending > 0
+        && report.devices.iter().filter(|d| d.issue.is_some()).count() == pending;
     Ok((
         report,
         Opened {
@@ -238,7 +274,7 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             source,
             ready,
             logic_available,
-            dc_available,
+            review_available,
         },
     ))
 }
@@ -297,6 +333,7 @@ pub async fn convert_proteus(
     session: String,
     logic_only: Option<bool>,
     dc_sources: Option<Vec<DcAssignment>>,
+    wipers: Option<Vec<WiperAssignment>>,
 ) -> Result<crate::Snapshot, String> {
     let opened = store
         .0
@@ -312,10 +349,15 @@ pub async fn convert_proteus(
         .into_iter()
         .map(DcAssignment::binding)
         .collect();
-    let allowed = match (logic, drives.is_empty()) {
+    let settings: Vec<_> = wipers
+        .unwrap_or_default()
+        .into_iter()
+        .map(|w| (w.device, w.basis_points))
+        .collect();
+    let allowed = match (logic, drives.is_empty() && settings.is_empty()) {
         (true, true) => opened.logic_available,
         (false, true) => opened.ready,
-        (false, false) => opened.dc_available,
+        (false, false) => opened.review_available,
         (true, false) => false,
     };
     if !allowed {
@@ -328,7 +370,12 @@ pub async fn convert_proteus(
         let doc = if logic {
             tiara_circuit::proteus::to_logic_drawing(&opened.source, &mut symbols)
         } else {
-            tiara_circuit::proteus::to_native_with_dc(&opened.source, &mut symbols, &drives)
+            tiara_circuit::proteus::to_native_reviewed(
+                &opened.source,
+                &mut symbols,
+                &drives,
+                &settings,
+            )
         };
         doc.map(|doc| (doc, symbols, opened.owner.clone()))
     })
@@ -362,5 +409,7 @@ mod dc_tests;
 mod divider;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod meter_tests;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod pot_tests;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod tests;

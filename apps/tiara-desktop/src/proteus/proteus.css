@@ -40,3 +40,11 @@
 .proteus-drive > div span { color: var(--muted); }
 .proteus-drive p { flex: 1 0 100%; margin: 0; }
 .proteus-drive select { flex: 0 1 290px; }
+
+.proteus-pot input {
+  width: 7em; color: var(--text); font: inherit; background: var(--sheet); border: 1px solid var(--line);
+  padding: 6px 9px; border-radius: 5px; text-align: right;
+}
+.proteus-pot input[aria-invalid=true] { border-color: #d59a4a; }
+.proteus-pot .proteus-arms { flex: 1 0 100%; gap: 20px; font-variant-numeric: tabular-nums; }
+.proteus-arms strong { color: var(--text); }

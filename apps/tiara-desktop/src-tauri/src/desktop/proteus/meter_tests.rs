@@ -83,33 +83,12 @@ pub(super) fn verify(
             editor.open(&target)?;
             drop(guard);
         }
-        let doc = tiara_circuit::schematic_file::read_with_symbols(
-            &target,
-            &mut SymbolLibrary::default(),
-        )?;
-        let outputs = spice_netlist::voltage_outputs(&doc)?;
-        let [probe] = outputs.as_slice() else {
-            return Err("Expected one voltage output".into());
-        };
-        assert_eq!(probe.name, "VM1");
         let result = invoke(
             "analysis_run",
             &json!({"request":{"type":"operatingPoint"}}),
         )?;
+        let actual = reading(&target, &result["table"])?;
         let table = &result["table"];
-        let voltage = |node: &str| {
-            if node == "0" {
-                return Some(0.0);
-            }
-            let name = format!("V({node})");
-            let index = table["columns"]
-                .as_array()?
-                .iter()
-                .position(|v| v == &name)?;
-            table["rows"][0][index].as_f64()
-        };
-        let actual = voltage(&probe.node).ok_or("positive pin")?
-            - voltage(&probe.reference).ok_or("negative pin")?;
         let leg = (1.0 / 1e8 + ohms.recip()).recip();
         let expected = if reversed { -9.0 } else { 9.0 } * leg / (1e8 + leg);
         assert!(
@@ -119,4 +98,30 @@ pub(super) fn verify(
         assert_eq!(std::fs::read(path)?, original);
     }
     Ok(())
+}
+
+pub(super) fn reading(target: &Path, table: &Value) -> Result<f64, Box<dyn std::error::Error>> {
+    let doc =
+        tiara_circuit::schematic_file::read_with_symbols(target, &mut SymbolLibrary::default())?;
+    let outputs = spice_netlist::voltage_outputs(&doc)?;
+    let [probe] = outputs.as_slice() else {
+        return Err("Expected one voltage output".into());
+    };
+    assert_eq!(probe.name, "VM1");
+
+    let voltage = |node: &str| {
+        if node == "0" {
+            return Some(0.0);
+        }
+        let name = format!("V({node})");
+        let index = table["columns"]
+            .as_array()?
+            .iter()
+            .position(|v| v == &name)?;
+        table["rows"][0][index].as_f64()
+    };
+    let actual = voltage(&probe.node).ok_or("positive pin")?
+        - voltage(&probe.reference).ok_or("negative pin")?;
+
+    Ok(actual)
 }

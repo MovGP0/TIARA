@@ -4,7 +4,7 @@ import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
 import type { Report } from "../src/proteus/Proteus";
 
-async function start(page: Page, missing = false, gates: Report["gates"] = [], logic = false, dc = false, meterLoad?: string)
+async function start(page: Page, missing = false, gates: Report["gates"] = [], logic = false, dc = false, meterLoad?: string, pot = false)
 {
   const report: Report = {
     gates, session: "p1", name: "Divider.pdsprj", sheet: "CCT000", version: 814, issues: [], nets: ["", "", "GND"],
@@ -65,6 +65,19 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [], l
       issue: "Choose a DC source type and confirm its connections", pins: [{ name: "port", number: "", net: 0 }] });
     report.dc = [{ device: 3, label: "24V", output: 0, ground: 2, inline: true }];
   }
+  if (pot)
+  {
+    report.version = 830;
+    const device = dc ? 0 : 1;
+    const nets: [number, number, number] = [2, 1, missing ? 1 : 0];
+    const arms: [string, string | null] = ["RV1_12", missing ? null : "RV1_23"];
+    report.devices.splice(device, missing ? 1 : 2, {
+      reference: "RV1", device: "3059Y-1-103LF", value: "10K", model: null, issue: "Confirm the fixed wiper position",
+      pins: [3, 1, 2].map(n => ({ name: String(n), number: "", net: nets[n - 1] })),
+    });
+    report.wipers = [{ device, state: "5", ohms: 10000, nets, arms }];
+    if (report.dc) { report.dc[0].device = report.devices.length - 1; }
+  }
   await mockTauri(page, ({ report, snapshot, analysis }) =>
   {
     const calls: unknown[] = [];
@@ -80,7 +93,7 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [], l
         if (command === "open_proteus") { return report; }
         if (command === "convert_proteus")
         {
-          if (!report.dc && !report.drawing && ++conversions === 1) { throw new Error("Missing VS symbol"); }
+          if (!report.wipers && !report.dc && !report.drawing && ++conversions === 1) { throw new Error("Missing VS symbol"); }
           return { ...snapshot, name: "Noname2.tsc", documentId: "2" };
         }
         return null;
@@ -249,3 +262,53 @@ for (const [load, expected] of [["100M", "100 MΩ"], ["100m", "100 mΩ"], ["", "
     await expect(meter).toBeVisible();
   });
 }
+
+test("potentiometer settings require a percentage and only send the reviewed fraction", async ({ page }) =>
+{
+  const dialog = await start(page, false, [], false, false, "", true);
+  const review = dialog.getByRole("region", { name: "Linear potentiometers" });
+  const position = review.getByLabel("Wiper percentage for RV1");
+  const open = dialog.getByRole("button", { name: "Open as TSC" });
+  await expect(position).toHaveValue("");
+  await expect(review.getByText("10 kΩ · State 5")).toBeVisible();
+  await expect(open).toBeDisabled();
+  for (const invalid of ["0", "100", "-1", "25.555", "2e1", "5a"])
+  {
+    await position.fill(invalid);
+    await expect(review.getByRole("alert")).toBeVisible();
+    await expect(open).toBeDisabled();
+  }
+  await position.fill("25");
+  await expect(review.getByText("2.5 kΩ", { exact: true })).toBeVisible();
+  await expect(review.getByText("7.5 kΩ", { exact: true })).toBeVisible();
+  await review.getByRole("button", { name: "Wiper 2 · #2" }).click();
+  await expect(dialog.getByText("BAT1")).toHaveCount(0);
+  await expect(dialog.getByText("VM1", { exact: true })).toBeVisible();
+  await position.fill("33,33");
+  await expect(review.getByText("3.333 kΩ", { exact: true })).toBeVisible();
+  await open.click();
+  await expect(dialog).toHaveCount(0);
+  expect((await calls(page)).at(-1)).toEqual({ command: "convert_proteus",
+    args: { session: "p1", wipers: [{ device: 1, basisPoints: 3333 }] } });
+});
+
+test("a bypassed arm is omitted and an unrelated model still blocks conversion", async ({ page }) =>
+{
+  const dialog = await start(page, true, [], false, false, undefined, true);
+  await dialog.getByLabel("Wiper percentage for RV1").fill("99.99");
+  await expect(dialog.getByText("2–3 · Bypassed")).toBeVisible();
+  await expect(dialog.getByText("No verified native model")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+});
+
+test("DC and potentiometer choices must both be explicit", async ({ page }) =>
+{
+  const dialog = await start(page, false, [], false, true, "", true);
+  const open = dialog.getByRole("button", { name: "Open as TSC" });
+  await dialog.getByLabel("DC source for M00000004").selectOption("voltage");
+  await expect(open).toBeDisabled();
+  await dialog.getByLabel("Wiper percentage for RV1").fill("0.01");
+  await open.click();
+  expect((await calls(page)).at(-1)).toEqual({ command: "convert_proteus",
+    args: { session: "p1", wipers: [{ device: 0, basisPoints: 1 }], dcSources: [{ device: 3, drive: "voltage" }] } });
+});

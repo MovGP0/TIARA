@@ -97,6 +97,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!(std::fs::read(path)?, original);
     super::dc_tests::verify_sources(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     super::meter_tests::verify(&state, &app.state::<Picker>(), dir.path(), invoke)?;
+    super::pot_tests::verify(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     if let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") {
         app.state::<Picker>()
             .0
@@ -265,7 +266,8 @@ fn external_project_review() -> Result<(), Box<dyn std::error::Error>> {
                 report.devices[dc.device].value,
                 if dc.inline { "9" } else { "3.3" }
             );
-            assert!(!session.dc_available);
+            assert!(!session.review_available);
+            assert_eq!(report.wipers.len(), if dc.inline { 3 } else { 0 });
             if dc.inline {
                 let meter = report
                     .devices

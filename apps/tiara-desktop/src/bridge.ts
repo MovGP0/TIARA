@@ -606,9 +606,10 @@ export function openProteus(owner: string): Promise<import("./proteus/Proteus").
 {
   return requireNative("open_proteus", { owner });
 }
-export function convertProteus(session: string, logicOnly = false, dcSources: import("./proteus/Proteus").DcAssignment[] = []): Promise<Snapshot>
+export function convertProteus(session: string, logicOnly = false, dcSources: import("./proteus/Proteus").DcAssignment[] = [],
+  wipers: import("./proteus/Potentiometers").WiperAssignment[] = []): Promise<Snapshot>
 {
-  return requireNative("convert_proteus", { session, ...(logicOnly && { logicOnly }), ...(dcSources.length > 0 && { dcSources }) });
+  return requireNative("convert_proteus", { session, ...(logicOnly && { logicOnly }), ...(dcSources.length > 0 && { dcSources }), ...(wipers.length > 0 && { wipers }) });
 }
 export function closeProteus(session: string): Promise<void>
 {

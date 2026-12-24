@@ -2,6 +2,7 @@ import { useState } from "react";
 import { engineeringReading } from "../analysis-results/axes";
 import { Dialog } from "../shared/Dialog";
 import { GateTables, type GatePreview } from "./GateTables";
+import { Potentiometers, assignments as wiperAssignments, type Wiper, type WiperAssignment } from "./Potentiometers";
 import "./proteus.css";
 
 type DcDrive = "voltage" | "inject" | "sink";
@@ -57,13 +58,14 @@ export interface Report
   gates: GatePreview[];
   drawing?: LogicPart[] | null;
   dc?: DcContact[];
+  wipers?: Wiper[];
 }
 
 interface Props
 {
   report: Report;
   onClose: () => void;
-  onConvert: (logicOnly: boolean, dcSources: DcAssignment[]) => Promise<void>;
+  onConvert: (logicOnly: boolean, dcSources: DcAssignment[], wipers: WiperAssignment[]) => Promise<void>;
 }
 
 export function Proteus({ report, onClose, onConvert }: Props)
@@ -75,6 +77,11 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const [error, setError] = useState("");
   const [logicOnly, setLogicOnly] = useState(false);
   const [choices, setChoices] = useState<Record<number, DcDrive | "">>({});
+  const [positions, setPositions] = useState<Record<number, string>>({});
+  const wipers = report.wipers ?? [];
+  const settings = wiperAssignments(wipers, positions);
+  const fixed = new Map(wipers.map(w => [w.device, w.arms.filter(Boolean).join(" + ")]));
+  const confirmed = new Set(settings.map(w => w.device));
   const dc = report.dc ?? [];
   const assignments = dc.flatMap(({ device }) =>
   {
@@ -85,6 +92,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const models = new Map(plan?.map(part => [part.device, part]));
   const devices = report.devices.map((item, index) =>
   {
+    if (confirmed.has(index)) { return { ...item, model: fixed.get(index)!, issue: null }; }
     const drive = choices[index];
     if (drive)
     {
@@ -98,11 +106,12 @@ export function Proteus({ report, onClose, onConvert }: Props)
   });
   const missing = devices.filter(item => item.issue).length;
   const pending = assignments.length < dc.length;
-  const blocked = pending || missing > 0 || report.issues.length > 0 || (!!plan && !logicOnly);
+  const incomplete = settings.length < wipers.length;
+  const blocked = incomplete || pending || missing > 0 || report.issues.length > 0 || (!!plan && !logicOnly);
   const netName = (index: number) => "#" + (index + 1) + " · " + (report.nets[index] || "Unnamed");
-  const matches = devices.filter(item =>
+  const matches = devices.filter((item, index) =>
     (!unresolved || item.issue) && (net === null || item.pins.some(pin => pin.net === net)) &&
-    [item.reference, item.device, item.value, item.meter?.name ?? "", ...(item.meter?.shunt ?? [])].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
+    [item.reference, item.device, item.value, fixed.get(index) ?? "", item.meter?.name ?? "", ...(item.meter?.shunt ?? [])].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
 
   function trace(index: number | null)
   {
@@ -114,7 +123,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
   async function convert()
   {
     setError(""); setBusy(true);
-    try { await onConvert(!!plan && logicOnly, assignments); }
+    try { await onConvert(!!plan && logicOnly, assignments, settings); }
     catch (reason) { setError(String(reason)); setBusy(false); }
   }
 
@@ -163,6 +172,8 @@ export function Proteus({ report, onClose, onConvert }: Props)
         </div>;
       })}
     </section>}
+    {wipers.length > 0 && <Potentiometers report={report} entries={positions} net={net} trace={trace}
+      update={next => { setPositions(next); setUnresolved(false); }} />}
     <div className="proteus-filters">
       <input type="search" aria-label="Find device" placeholder="Reference, device or value" value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Trace net" value={net ?? ""} onChange={event => setNet(event.target.value === "" ? null : Number(event.target.value))}>
@@ -187,7 +198,8 @@ export function Proteus({ report, onClose, onConvert }: Props)
     {report.gates.length > 0 && !blocked && <p>Opens a new TSC with 5 V high/low switches, TTL gates and logic indicators.
       Edit a switch in Properties to save its level. Digital Step-by-Step changes are temporary. Timing uses the TIARA gate models.</p>}
     {plan && <p>The table shows the original connections. Use Properties in the new circuit to change saved switch levels.</p>}
-    {!plan && report.gates.length === 0 && <p>{pending ? "Choose a source for every DC generator to continue." : blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
+    {!plan && report.gates.length === 0 && <p>{pending ? "Choose a source for every DC generator to continue." : incomplete ?
+      "Enter a fixed position for every potentiometer to continue." : blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
       "Opens a new, editable circuit using stock symbols and automatic wiring. The original layout, artwork and firmware stay in the Proteus file."}</p>}
   </Dialog>;
 }

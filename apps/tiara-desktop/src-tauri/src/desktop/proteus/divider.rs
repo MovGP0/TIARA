@@ -1,7 +1,8 @@
 //! Generated Proteus 8 project for TIARA IPC tests. A 9 V battery feeds a
 //! 1 k over 2 k divider with an explicit ground terminal. Connectivity comes
 //! only from absolute wire pointers and the junction, so the three nets do
-//! not depend on coordinates. No external binaries are read.
+//! not depend on coordinates. A potentiometer variant replaces the divider
+//! with one wiper part. No external binaries are read.
 use std::io;
 use tiara_format_pdsprj::{File, Package};
 
@@ -10,6 +11,9 @@ type Point = [i32; 2];
 const HEADER: &[u8] = b"ISIS CIRCUIT FILE\x1a\x00\x01\x00\x01\x00\x01\x00\xc0\x92\x83\x01\x20\x4d\x0f\x01\x00\x00OBJECT DATA\0";
 const PROJECT: &str = r#"<PROJECT><TIMESTAMP RELEASE="806" FILEVER="814"/></PROJECT>"#;
 const FONT: &str = "Default Font";
+/// RV1's device and subcircuit, and its properties held inline in the label.
+const POT: &str = "3059Y-1-103LF";
+const POT_PROPERTIES: &str = "{MODFILE=POT_LIN}\n{STATE=5}\n{PACKAGE=PRE-MT1.25}\n";
 
 /// One placed device: its pins in DSN order as (wire, name, number).
 struct Part<'a> {
@@ -18,7 +22,7 @@ struct Part<'a> {
     device: &'a str,
     position: Point,
     index: u32,
-    pins: [(u32, &'a str, &'a str); 2],
+    pins: Vec<(u32, &'a str, &'a str)>,
     /// The meter's LOAD property, `None` for every other device.
     load: Option<&'a str>,
 }
@@ -105,33 +109,28 @@ impl Bytes {
         self.0.push(0);
         self.label(part.reference, [x, y + 100], "COMPONENT ID")?;
         self.label(part.value, [x, y - 100], "COMPONENT VALUE")?;
-        let block = part
-            .load
-            .map(|load| {
-                latin1(&format!(
-                    "{{MODDLL=READOUT}}\n{{MODFILE=DCVMETER}}\n{{STATE=2}}\n{{LOAD={load}}}\n"
-                ))
-            })
-            .transpose()?;
-        let (subcircuit, properties) = match (part.device, &block) {
+        let block = part.load.map(|load| {
+            format!("{{MODDLL=READOUT}}\n{{MODFILE=DCVMETER}}\n{{STATE=2}}\n{{LOAD={load}}}\n")
+        });
+        let (subcircuit, properties, inline) = match (part.device, &block) {
             ("R_2K", _) => (
                 part.device,
-                b"{PRIMITIVE=ANALOG}\n{PRIMTYPE=RESISTOR}\n\n{PACKAGE=RES40}\n".as_slice(),
+                "{PRIMITIVE=ANALOG}\n{PRIMTYPE=RESISTOR}\n\n{PACKAGE=RES40}\n",
+                false,
             ),
-            (_, Some(block)) => (part.device, block.as_slice()),
-            _ => ("", &[][..]),
+            (POT, _) => (POT, POT_PROPERTIES, true),
+            (_, Some(block)) => (part.device, block.as_str(), false),
+            _ => ("", "", false),
         };
         self.label(subcircuit, part.position, "SUBCKT NAME")?;
-        self.label("", part.position, "PROPERTIES")?;
-        self.word(u32::try_from(properties.len()).map_err(io::Error::other)?);
-        self.0.extend(properties);
+        self.properties(properties, part.position, inline)?;
         self.short(u16::try_from(part.pins.len()).map_err(io::Error::other)?);
         self.counted(part.device)?;
         self.point(part.position);
         self.int(0);
         self.word(part.index);
         self.0.extend([0; 9]);
-        for (wire, _, _) in part.pins {
+        for &(wire, _, _) in &part.pins {
             self.word(wire);
         }
         Ok(())
@@ -142,7 +141,7 @@ impl Bytes {
         }
         self.counted(part.reference)?;
         self.word(u32::try_from(part.pins.len()).map_err(io::Error::other)?);
-        for (_, name, number) in part.pins {
+        for &(_, name, number) in &part.pins {
             self.counted(name)?;
             self.counted(number)?;
         }
@@ -179,17 +178,7 @@ impl Bytes {
         self.counted(GENERATOR_NAME)?;
         self.counted("$DCGEN")?;
         self.label(GENERATOR_LABEL, [x, y + 100], "GENERATOR LABEL")?;
-        let block = latin1(properties)?;
-        let len = u32::try_from(block.len()).map_err(io::Error::other)?;
-        if inline {
-            // The length equals the label's character count, so no block follows.
-            self.label(properties, position, "PROPERTIES")?;
-            self.word(len);
-        } else {
-            self.label("", position, "PROPERTIES")?;
-            self.word(len);
-            self.0.extend(block);
-        }
+        self.properties(properties, position, inline)?;
         self.0.push(0);
         self.0.push(u8::from(wires[1] != 0));
         self.word(wires[0]);
@@ -201,6 +190,17 @@ impl Bytes {
         } else {
             self.word(13);
             self.0.extend([0; 9]);
+        }
+        Ok(())
+    }
+    /// A PROPERTIES label and its byte count. Inline text sits in the label,
+    /// whose length then equals the count, so no block follows.
+    fn properties(&mut self, text: &str, position: Point, inline: bool) -> io::Result<()> {
+        let block = latin1(text)?;
+        self.label(if inline { text } else { "" }, position, "PROPERTIES")?;
+        self.word(u32::try_from(block.len()).map_err(io::Error::other)?);
+        if !inline {
+            self.0.extend(block);
         }
         Ok(())
     }
@@ -222,7 +222,7 @@ fn resistors(supply: u32, middle: u32, ground: u32, metered: bool) -> Vec<Part<'
             device: "RES",
             position: [0, 100],
             index: 0x102,
-            pins: [(supply, "1", "1"), (middle, "2", "2")],
+            pins: vec![(supply, "1", "1"), (middle, "2", "2")],
             load: None,
         },
         Part {
@@ -231,7 +231,7 @@ fn resistors(supply: u32, middle: u32, ground: u32, metered: bool) -> Vec<Part<'
             device,
             position: [400, 0],
             index: 0x103,
-            pins: [(middle, "1", "1"), (ground, "2", "2")],
+            pins: vec![(middle, "1", "1"), (ground, "2", "2")],
             load: None,
         },
     ]
@@ -239,7 +239,7 @@ fn resistors(supply: u32, middle: u32, ground: u32, metered: bool) -> Vec<Part<'
 
 /// An anonymous DC voltmeter across R2, minus lead first. `reversed` swaps
 /// the nets of its two leads.
-const fn voltmeter(load: &str, reversed: bool, middle: u32, ground: u32) -> Part<'_> {
+fn voltmeter(load: &str, reversed: bool, middle: u32, ground: u32) -> Part<'_> {
     let (minus, plus) = if reversed {
         (middle, ground)
     } else {
@@ -251,15 +251,17 @@ const fn voltmeter(load: &str, reversed: bool, middle: u32, ground: u32) -> Part
         device: METER,
         position: [600, 0],
         index: 0x104,
-        pins: [(minus, "-", ""), (plus, "+", "")],
+        pins: vec![(minus, "-", ""), (plus, "+", "")],
         load: Some(load),
     }
 }
 
 /// `meter` adds the voltmeter with its load and direction to the battery divider.
+/// `potentiometer` replaces R1 and R2 with RV1, whose wiper drives the middle net.
 fn schematic(
     source: Option<(&str, bool)>,
     meter: Option<(&str, bool)>,
+    potentiometer: bool,
 ) -> io::Result<(Vec<u8>, Vec<u8>)> {
     let mut dsn = Bytes(b"ISIS SCHEMATIC FILE\x1a".to_vec());
     let pointer = dsn.0.len();
@@ -280,7 +282,19 @@ fn schematic(
     let branch = dsn.wire(-200, [0, 200])?;
     dsn.junction([0, -100], [ground, branch, 0, 0]);
     dsn.ground([200, -200], branch)?;
-    let mut parts = resistors(supply, middle, ground, meter.is_some());
+    let mut parts = if potentiometer {
+        vec![Part {
+            reference: "RV1",
+            value: "10K",
+            device: POT,
+            position: [0, 0],
+            index: 0x102,
+            pins: vec![(supply, "3", ""), (ground, "1", ""), (middle, "2", "")],
+            load: None,
+        }]
+    } else {
+        resistors(supply, middle, ground, meter.is_some())
+    };
     if inline {
         // R3 loads the second generator lead so its net shows a visible attachment.
         parts.push(Part {
@@ -289,7 +303,7 @@ fn schematic(
             device: "RES",
             position: [-700, 0],
             index: 0x104,
-            pins: [(split, "1", "1"), (ground, "2", "2")],
+            pins: vec![(split, "1", "1"), (ground, "2", "2")],
             load: None,
         });
     }
@@ -306,7 +320,7 @@ fn schematic(
                 device: "BATTERY",
                 position: [-400, 0],
                 index: 0x101,
-                pins: [(ground, "-", "2"), (supply, "+", "1")],
+                pins: vec![(ground, "-", "2"), (supply, "+", "1")],
                 load: None,
             },
         );
@@ -352,11 +366,11 @@ fn file(path: &str, contents: Vec<u8>) -> File {
 /// Fails when a string is not Latin-1, a length overflows its field or the
 /// package cannot be packed.
 pub(super) fn divider() -> io::Result<Vec<u8>> {
-    pack(None, None)
+    pack(None, None, false)
 }
 
 pub(super) fn generated_divider(value: &str, inline: bool) -> io::Result<Vec<u8>> {
-    pack(Some((value, inline)), None)
+    pack(Some((value, inline)), None, false)
 }
 
 /// The battery divider with R1 and R2 at 100M and a DC voltmeter across R2.
@@ -367,11 +381,26 @@ pub(super) fn generated_divider(value: &str, inline: bool) -> io::Result<Vec<u8>
 ///
 /// Fails as [`divider`] does.
 pub(super) fn metered_divider(load: &str, reversed: bool) -> io::Result<Vec<u8>> {
-    pack(None, Some((load, reversed)))
+    pack(None, Some((load, reversed)), false)
 }
 
-fn pack(source: Option<(&str, bool)>, meter: Option<(&str, bool)>) -> io::Result<Vec<u8>> {
-    let (dsn, cache) = schematic(source, meter)?;
+/// The battery across RV1, a 10K linear potentiometer, in a version 830
+/// project with a DC voltmeter from its wiper to ground. `load` fills the
+/// meter's LOAD property and may be blank.
+///
+/// # Errors
+///
+/// Fails as [`divider`] does.
+pub(super) fn potentiometer(load: &str) -> io::Result<Vec<u8>> {
+    pack(None, Some((load, false)), true)
+}
+
+fn pack(
+    source: Option<(&str, bool)>,
+    meter: Option<(&str, bool)>,
+    potentiometer: bool,
+) -> io::Result<Vec<u8>> {
+    let (dsn, cache) = schematic(source, meter, potentiometer)?;
     let project = if source.is_some() || meter.is_some() {
         PROJECT.replace("814", "830")
     } else {

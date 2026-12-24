@@ -2,6 +2,8 @@
 //! constructing any DC, AC, noise or transient circuit.
 use super::{Diagnostic, Name, Symbols, Token, number, problem};
 use tiara_format_spice::passive;
+mod geometry;
+pub(super) use geometry::Parameters;
 
 pub(super) struct Winding {
     pub name: String,
@@ -19,6 +21,7 @@ fn scalar(option: Option<&passive::Assignment<'_>>, default: f64) -> Result<f64,
 
 fn at_temperature(
     nominal: f64,
+    model: &Parameters,
     options: &passive::Options<'_>,
     at: &Token<'_>,
 ) -> Result<(f64, f64), Diagnostic> {
@@ -28,12 +31,12 @@ fn at_temperature(
     {
         return Err(Diagnostic::at(&s.value, "Passive SCALE must be positive."));
     }
-    let tc1 = scalar(options.tc1.as_ref(), 0.)?;
-    let tc2 = scalar(options.tc2.as_ref(), 0.)?;
+    let tc1 = scalar(options.tc1.as_ref(), model.tc1.unwrap_or_default())?;
+    let tc2 = scalar(options.tc2.as_ref(), model.tc2.unwrap_or_default())?;
     let rise = scalar(options.dtemp.as_ref(), 0.)?;
     // TEMP overrides DTEMP regardless of their order on the card.
     let celsius = scalar(options.temp.as_ref(), AMBIENT + rise)?;
-    let delta = celsius - AMBIENT;
+    let delta = celsius - model.tnom.unwrap_or(AMBIENT);
     let kelvin = celsius + 273.15;
     if !kelvin.is_finite() || kelvin <= 0. {
         let field = options.temp.as_ref().or(options.dtemp.as_ref());
@@ -42,12 +45,22 @@ fn at_temperature(
             "Passive temperature must be above absolute zero.",
         ));
     }
-    let factor = tc2.mul_add(delta, tc1).mul_add(delta, 1.);
+    let tce = options
+        .tce
+        .as_ref()
+        .map(|a| number(&a.value))
+        .transpose()?
+        .or(model.tce);
+    let factor = tce.map_or_else(
+        || tc2.mul_add(delta, tc1).mul_add(delta, 1.),
+        |exponent| 1.01_f64.powf(exponent * delta),
+    );
     let adjusted = nominal * scale * factor;
     if adjusted <= 0. || !adjusted.is_finite() {
         let field = options
-            .tc2
+            .tce
             .as_ref()
+            .or(options.tc2.as_ref())
             .or(options.tc1.as_ref())
             .or(options.scale.as_ref());
         return Err(Diagnostic::at(
@@ -61,23 +74,42 @@ fn at_temperature(
 impl Symbols {
     pub(super) fn passive(
         &mut self,
-        reference: &Name,
+        head: &Token<'_>,
         kind: u8,
         args: &[Token<'_>],
+        models: &[super::Model],
         words: &mut Vec<String>,
-    ) -> Result<(), Diagnostic> {
-        let value = number(&args[0])?;
-        if value <= 0. {
+    ) -> Result<Option<Name>, Diagnostic> {
+        let card = passive::read(head, args).map_err(problem)?;
+        let default = Parameters::default();
+        let model = if let Some(token) = &card.model {
+            let key = token.text.to_ascii_uppercase();
+            let index = self
+                .models
+                .get(&key)
+                .ok_or_else(|| Diagnostic::at(token, "Unknown local passive model."))?;
+            if models[*index].device_kind() != kind {
+                return Err(Diagnostic::at(
+                    token,
+                    format!("Expected a {} model.", char::from(kind)),
+                ));
+            }
+            &self.passives[&key]
+        } else {
+            &default
+        };
+        let value = model.value(kind, &card, &args[0])?;
+        if value <= 0. || !value.is_finite() {
             return Err(Diagnostic::at(
                 &args[0],
                 "Expected a positive component value.",
             ));
         }
-        let options = passive::options(&args[1..]).map_err(problem)?;
-        let (value, kelvin) = at_temperature(value, &options, &args[0])?;
+        let options = card.options;
+        let (value, kelvin) = at_temperature(value, model, &options, &args[0])?;
         if kind == b'R' && (options.temp.is_some() || options.dtemp.is_some()) {
             self.resistor_temperatures
-                .insert(reference.text.clone(), kelvin);
+                .insert(head.text.to_owned(), kelvin);
         }
         let (effective, multiplier) = if let Some(option) = options.multiplier {
             let m = number(&option.value)?;
@@ -112,11 +144,11 @@ impl Symbols {
         }
         if kind == b'L' {
             self.windings.push(Winding {
-                name: reference.text.clone(),
+                name: head.text.to_owned(),
                 henries: effective,
                 multiplier,
             });
         }
-        Ok(())
+        card.model.as_ref().map(Name::read).transpose()
     }
 }

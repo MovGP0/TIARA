@@ -1,4 +1,4 @@
-//! Scalar assignments following the nominal value of an R, L or C card.
+//! R, L and C cards with an optional nominal value, model and scalar assignments.
 //! Keep physical source locations even when an assignment crosses lines.
 use super::source::{Problem, Token, parts};
 
@@ -17,6 +17,55 @@ pub struct Options<'a> {
     pub dtemp: Option<Assignment<'a>>,
     pub tc1: Option<Assignment<'a>>,
     pub tc2: Option<Assignment<'a>>,
+    pub tce: Option<Assignment<'a>>,
+    pub length: Option<Assignment<'a>>,
+    pub width: Option<Assignment<'a>>,
+    pub squares: Option<Assignment<'a>>,
+    pub turns: Option<Assignment<'a>>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Card<'a> {
+    pub value: Option<Token<'a>>,
+    pub model: Option<Token<'a>>,
+    pub options: Options<'a>,
+}
+
+/// Parse fields after the two terminals, preserving authored text.
+///
+/// A numeric first field can be followed by a positional model name or
+/// immediately by assignments (including a space before the equals sign).
+///
+/// # Errors
+/// Returns the source range of an invalid assignment or missing value/model.
+pub fn read<'a>(head: &Token<'_>, fields: &[Token<'a>]) -> Result<Card<'a>, Problem> {
+    let Some((first, rest)) = fields.split_first() else {
+        return Err(Problem {
+            bytes: head.bytes.clone(),
+            message: "Missing passive value or model.",
+        });
+    };
+    let numeric = first.text.starts_with(['+', '-', '.'])
+        || first.text.starts_with(|c: char| c.is_ascii_digit());
+    let mut model = None;
+    let mut tail = rest;
+    if !numeric {
+        model = Some(first.clone());
+    } else if let Some((name, remaining)) = rest.split_first()
+        && !name.text.contains('=')
+        && !remaining
+            .first()
+            .is_some_and(|s| s.text.starts_with(|c: char| c.is_ascii_digit()))
+        && !remaining.first().is_some_and(|s| s.text.starts_with('='))
+    {
+        model = Some(name.clone());
+        tail = remaining;
+    }
+    Ok(Card {
+        value: numeric.then(|| first.clone()),
+        model,
+        options: options(tail)?,
+    })
 }
 
 /// Read scalar options in any order. The mapper interprets units, terminal
@@ -36,6 +85,11 @@ pub fn options<'a>(tokens: &[Token<'a>]) -> Result<Options<'a>, Problem> {
             "DTEMP" => &mut result.dtemp,
             "TC1" => &mut result.tc1,
             "TC2" => &mut result.tc2,
+            "TCE" => &mut result.tce,
+            "L" => &mut result.length,
+            "W" => &mut result.width,
+            "NRS" => &mut result.squares,
+            "NT" => &mut result.turns,
             _ => {
                 return Err(Problem {
                     bytes: key.bytes,
@@ -76,6 +130,27 @@ pub fn options<'a>(tokens: &[Token<'a>]) -> Result<Options<'a>, Problem> {
 mod tests {
     use super::*;
     use crate::source::scan;
+
+    #[test]
+    fn positional_models_and_dimension_assignments_keep_their_source() -> Result<(), Problem> {
+        let text = "Δ local\r\nR1 x 0 1k2 Film\r\n+ l = 4u W=2u\r\nC1 x 0 plate L=6u\r\nL1 x 0 4m IC = 1\r\n.end";
+        let deck = scan(text)?;
+        let card = |index: usize| {
+            let row = &deck.records[index];
+            read(&row.head, &row.fields[2..])
+        };
+        let r = card(0)?;
+        assert_eq!(r.value.unwrap().text, "1k2");
+        assert_eq!(&text[r.model.unwrap().bytes], "Film");
+        assert_eq!(&text[r.options.length.unwrap().value.bytes], "4u");
+        let c = card(1)?;
+        assert_eq!(c.model.unwrap().text, "plate");
+        assert!(c.value.is_none());
+        let coil = card(2)?;
+        assert_eq!(coil.options.initial.unwrap().value.text, "1");
+        assert!(coil.model.is_none());
+        Ok(())
+    }
 
     #[test]
     fn local_settings_preserve_spelling_and_locations() -> Result<(), Problem> {

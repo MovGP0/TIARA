@@ -81,7 +81,7 @@ impl Symbols {
             } else if kind == b'G' {
                 words.push(format!("{:e}", number(arg)?));
             } else {
-                self.passive(&reference, kind, args, &mut words)?;
+                model = self.passive(head, kind, args, models, &mut words)?;
             }
         }
         let line = words.join(" ");

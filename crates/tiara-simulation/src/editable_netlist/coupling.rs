@@ -9,7 +9,7 @@ impl Program {
             || self
                 .elements
                 .iter()
-                .any(|e| e.model.is_some() || e.line.is_some())
+                .any(|e| e.runtime_model().is_some() || e.line.is_some())
     }
 }
 

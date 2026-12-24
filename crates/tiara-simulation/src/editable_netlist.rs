@@ -53,6 +53,22 @@ pub struct Name {
     pub text: String,
     pub bytes: Range<usize>,
 }
+impl Element {
+    // Passive model references are retained for source navigation. Their
+    // values have already been evaluated in the normalized device cards.
+    fn runtime_model(&self) -> Option<&Name> {
+        if self
+            .reference
+            .text
+            .starts_with(['R', 'r', 'L', 'l', 'C', 'c'])
+        {
+            None
+        } else {
+            self.model.as_ref()
+        }
+    }
+}
+
 impl Name {
     fn read(token: &Token<'_>) -> Result<Self, Diagnostic> {
         if !identifier(token.text) {
@@ -93,6 +109,7 @@ fn problem(e: Problem) -> Diagnostic {
 struct Symbols {
     resistor_temperatures: BTreeMap<String, f64>,
     windings: Vec<passive::Winding>,
+    passives: BTreeMap<String, passive::Parameters>,
     references: BTreeSet<String>,
     voltage_sources: BTreeMap<String, (String, usize)>,
     nodes: BTreeMap<String, String>,
@@ -187,6 +204,12 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
                     bytes: model.name.bytes,
                     message: "Duplicate model.".into(),
                 });
+            }
+            if matches!(model.device_kind(), b'R' | b'C' | b'L') {
+                symbols.passives.insert(
+                    model.name.text.to_ascii_uppercase(),
+                    passive::Parameters::read(&model)?,
+                );
             }
             models.push(model);
         }

@@ -147,7 +147,7 @@ impl Program {
             .collect();
         let mut bound = BTreeMap::new();
         for (index, device) in self.elements.iter().enumerate() {
-            if let Some(reference) = &device.model {
+            if let Some(reference) = device.runtime_model() {
                 let model = models
                     .get(&reference.text.to_ascii_uppercase())
                     .ok_or_else(|| Diagnostic {

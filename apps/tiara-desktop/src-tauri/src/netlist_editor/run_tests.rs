@@ -1421,6 +1421,70 @@ fn editor_noise_exposes_intrinsic_and_series_sources_from_local_models() {
 }
 
 #[test]
+fn editor_resolves_passive_models_and_selects_invalid_plate_dimensions() {
+    let mut state = NetlistEditorState::default();
+    let run = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
+        let command = Command::Noise {
+            text: info.text.clone(),
+            generation: info.generation,
+        };
+        let report = state
+            .prepare_analysis_command(&info.session, info.revision, command, None)
+            .unwrap()
+            .solve();
+        state.finish_run(report).unwrap().unwrap()
+    };
+    let text = r"Passive model checks
+Iprobe 0 out DC 1m AC 1
+Rfilm out 0 Sheet L=21u TEMP=67 M=2
+Cplate out 0 plate TEMP=67 M=2
+Idrive 0 p AC 1
+Lp p 0 winding TEMP=67
+Ls s 0 1m
+K1 Lp Ls 0.25
+.model sheet R(RSH=40 DEFW=5u SHORT=1u NARROW=1u
++ TC1=2m TC2=10u TNOM=17)
+.model plate C(CJ=2m CJSW=1n DEFL=10u DEFW=10u TC1=2m TNOM=17)
+.model winding L(CSECT=4u LENGTH=40m MU=1000 NT=100 TC1=-2m TNOM=17)
+.op
+.ac DEC 10 1 10G
+.noise V(out) Iprobe DEC 10 1 10G
+.end";
+    let info = open(&mut state, text);
+    let response = run(&mut state, &info);
+    let report = response.compilation.as_ref().unwrap();
+    let Some(Transfer::NoiseResults { columns, rows, .. }) = &report.transfer else {
+        panic!("{}", report.message)
+    };
+    assert_eq!(rows.len(), 101);
+    assert_eq!(columns[5], "Rfilm thermal [V/√Hz]");
+    let r = 45. * 19. / 3. / 2.;
+    let cap = 2. * 1.1 * (1e-9_f64.mul_add(40e-6, 2e-3 * 100e-12));
+    for row in rows {
+        let gain = r / 1_f64.hypot(std::f64::consts::TAU * row[0].unwrap() * r * cap);
+        assert!((row[4].unwrap() / gain - 1.).abs() < 1e-10);
+    }
+    let bad = change(
+        &mut state,
+        &response,
+        Command::Text {
+            text: text.replace("0 plate TEMP", "0 plate W=0 TEMP"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let rejected = run(&mut state, &bad);
+    let error = rejected.compilation.unwrap();
+    assert!(!error.success && error.transfer.is_none());
+    assert!(error.message.contains("positive dimension"));
+    assert_eq!(
+        &bad.text[rejected.selection.start..rejected.selection.end],
+        "0"
+    );
+}
+
+#[test]
 fn editor_applies_local_resistor_temperatures_and_rejects_nonphysical_edits() {
     let mut state = NetlistEditorState::default();
     let run = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {

@@ -22,6 +22,7 @@ impl Model {
         let declaration = model::parse(record).map_err(problem)?;
         let name = Name::read(&declaration.name)?;
         let family = match declaration.family.text.to_ascii_uppercase().as_str() {
+            "R" | "C" | "L" => "passive",
             "SW" | "CSW" => "switch",
             "NPN" | "PNP" => "bipolar",
             "D" => "diode",
@@ -30,7 +31,7 @@ impl Model {
             _ => {
                 return Err(Diagnostic::at(
                     &declaration.family,
-                    "Supported local models are D, NJF, PJF, NMOS, PMOS, NPN, PNP, SW and CSW.",
+                    "Supported local models are R, C, L, D, NJF, PJF, NMOS, PMOS, NPN, PNP, SW and CSW.",
                 ));
             }
         };
@@ -89,6 +90,9 @@ impl Model {
             "NPN" | "PNP" => b'Q',
             "SW" => b'S',
             "CSW" => b'W',
+            "R" => b'R',
+            "C" => b'C',
+            "L" => b'L',
             "D" => b'D',
             "NJF" | "PJF" => b'J',
             "NMOS" | "PMOS" => b'M',

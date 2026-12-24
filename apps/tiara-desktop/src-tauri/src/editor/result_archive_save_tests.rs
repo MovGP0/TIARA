@@ -1628,3 +1628,83 @@ fn inserted_anchor_can_be_reassigned_without_editing_neighbours() -> TestResult 
     assert_eq!(&labels[..2], tdr::decode(&fs::read(input)?)?.chart_text()?);
     Ok(())
 }
+
+#[test]
+fn figure_projection_resolves_native_curve_ids_and_survives_save_as() -> TestResult {
+    let base = fs::read(fixture("IBIS/Impedance matching of TMS320C6748.tdr"))?;
+    let archive = tdr::decode(&base)?;
+    let page = archive
+        .chart_pages()?
+        .into_iter()
+        .find(|p| {
+            p.coordinates
+                .iter()
+                .flat_map(|g| &g.curves)
+                .any(|c| c.id == 18)
+        })
+        .ok_or("Missing IBIS curve")?
+        .id;
+    let pen = ChartPen {
+        color: 0x0012_3456,
+        style: 1,
+        width: 3,
+    };
+    let circle = tdr::ChartDrawing {
+        geometry: tdr::ChartGeometry::Circle {
+            corners: [[1., 2.], [3., 4.]],
+            pixels: [[5, 6], [7, 8]],
+        },
+        pen,
+        curve: Some(18),
+    };
+    let line = tdr::ChartDrawing {
+        geometry: tdr::ChartGeometry::Line {
+            capacity: 50,
+            pixels: vec![[1, 2], [4, 5], [6, 7]],
+            flags: 1,
+            position_flag: 1,
+            positions: vec![[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]],
+        },
+        pen,
+        curve: None,
+    };
+    let bytes = tdr::encode_figures(
+        &archive,
+        page,
+        &[
+            tdr::FigureEdit::Insert(&line),
+            tdr::FigureEdit::Insert(&circle),
+        ],
+    )?;
+    let source = TestFile::new("tdr");
+    fs::write(&source.0, &bytes)?;
+    let mut workspace = Workspace::default();
+    let run = open(&mut workspace, &source.0)?
+        .result
+        .ok_or("Missing results")?;
+    let plots = &run.archive.as_ref().ok_or("Missing archive")?.plots;
+    let first = &plots[0].saved_figures[0];
+    assert!(first.anchor.is_none());
+    let json = serde_json::to_value(first)?;
+    assert_eq!(json["kind"], "line");
+    assert_eq!(json["pen"]["color"], "#563412");
+    assert_eq!(json["points"][2], serde_json::json!([0.5, 0.6]));
+    let (plot, figure) = plots
+        .iter()
+        .flat_map(|p| p.saved_figures.iter().map(move |f| (p, f)))
+        .find(|(_, f)| f.anchor.is_some())
+        .ok_or("Missing linked figure")?;
+    let index = figure.anchor.ok_or("Missing attachment")?;
+    assert_eq!(plot.curves[index].native_curve, 18);
+    assert_eq!(figure.object_index, archive.objects.len() + 1);
+    let json = serde_json::to_value(figure)?;
+    assert_eq!(json["kind"], "circle");
+    assert_eq!(json["first"], serde_json::json!([1., 2.]));
+    let output = TestFile::new("tdr");
+    let draft = workspace
+        .active_mut()
+        .prepare_result_archive_save(&run.id)?;
+    workspace.finish_result_archive_save(&draft, &output.0)?;
+    assert_eq!(fs::read(&output.0)?, bytes);
+    Ok(())
+}

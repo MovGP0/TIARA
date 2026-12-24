@@ -21,6 +21,7 @@ use super::context::DocumentContext;
 use super::fourier::{series_points, series_title};
 use super::{AnalysisRun, AnalysisStatus, Editor};
 
+mod figures;
 mod save;
 mod text;
 #[cfg(any(feature = "desktop", test))]
@@ -110,6 +111,8 @@ struct ArchivedPlot {
     saved_rows: Vec<ArchivedRow>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     saved_text: Vec<text::SavedText>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    saved_figures: Vec<figures::SavedFigure>,
     saved_view: ArchiveView,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     saved_hidden: Vec<usize>,
@@ -395,6 +398,12 @@ fn project_archive(
         })
         .collect();
     let pages = archive.chart_pages().map_err(invalid)?;
+    let mut drawings = BTreeMap::<_, Vec<_>>::new();
+    for figure in archive.chart_figures().map_err(invalid)? {
+        if let Some(page) = figure.page {
+            drawings.entry(page).or_default().push(figure);
+        }
+    }
     let mut labels = BTreeMap::<_, Vec<_>>::new();
     for label in archive.chart_text().map_err(invalid)? {
         if let Some(page) = label.page {
@@ -431,6 +440,9 @@ fn project_archive(
             }
             for plot in &mut plots {
                 plot.restore_view(&page.view);
+            }
+            if let Some(items) = drawings.remove(&page.id) {
+                figures::restore(&mut plots, items);
             }
             if let Some(items) = labels.remove(&page.id) {
                 text::restore(&mut plots, items)?;
@@ -549,6 +561,7 @@ fn project_group(
                 },
                 saved_rows: Vec::new(),
                 saved_text: Vec::new(),
+                saved_figures: Vec::new(),
                 saved_view: ArchiveView::default(),
                 saved_hidden: Vec::new(),
                 axes: ArchivedAxes {

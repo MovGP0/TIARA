@@ -27,60 +27,70 @@ const SCALES: [(&str, f64); 10] = [
     ("f", 1e-15),
 ];
 
+fn scale(text: &str) -> Option<(&str, f64)> {
+    SCALES.iter().find_map(|&(prefix, value)| {
+        let (start, rest) = text.split_at_checked(prefix.len())?;
+        start.eq_ignore_ascii_case(prefix).then_some((rest, value))
+    })
+}
+
 pub(crate) fn prefix_scale(suffix: &str) -> f64 {
-    SCALES
-        .iter()
-        .find(|(prefix, _)| {
-            suffix
-                .get(..prefix.len())
-                .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
-        })
-        .map_or(1.0, |(_, scale)| *scale)
+    scale(suffix).map_or(1.0, |(_, factor)| factor)
 }
 
 /// Parses one finite SPICE number with an optional exponent and scale.
-///
-/// Trailing ASCII unit letters after a scale or an unscaled value are allowed.
-/// The native parser reads a scale between decimal digits as a multiplier,
-/// so `1k2` is `12k`.
+/// TINA also reads one scale between mantissa digits as a multiplier,
+/// so `1k2` is `12k`. ASCII unit letters may follow the number.
 ///
 /// # Errors
-/// Refuses nonfinite results, incomplete exponents, and other numeric syntax.
+/// Refuses nonfinite results, repeated scales and malformed exponents.
 pub fn parse_number(token: &str) -> Result<f64, String> {
-    let decimal = token.trim_end_matches(|character: char| character.is_ascii_alphabetic());
+    let decimal = token.trim_end_matches(|c: char| c.is_ascii_alphabetic());
     let suffix = &token[decimal.len()..];
     let invalid = || format!("{token:?} is not a finite SPICE number");
-    if suffix.eq_ignore_ascii_case("e") {
+    // Reserve E for the exponent, even if a unit follows the missing digits.
+    if suffix.starts_with(['e', 'E']) {
         return Err(invalid());
     }
     let value = if let Ok(value) = decimal.parse::<f64>() {
-        value * prefix_scale(suffix)
+        if let Some((unit, factor)) = scale(suffix) {
+            if repeated_scale(unit) {
+                return Err(invalid());
+            }
+            value * factor
+        } else {
+            value
+        }
     } else {
+        if repeated_scale(suffix) {
+            return Err(invalid());
+        }
         embedded_scale(decimal).ok_or_else(invalid)?
     };
-    if value.is_finite() {
-        Ok(value)
-    } else {
-        Err(invalid())
-    }
+    value.is_finite().then_some(value).ok_or_else(invalid)
 }
 
-// FUN_016a4200 removes a scale marker from the numeric part before parsing
-// the remaining digits and multiplying by that marker's scale.
+fn repeated_scale(unit: &str) -> bool {
+    // F is also the unit of capacitance (uF, nF, pF).
+    !unit.eq_ignore_ascii_case("F") && scale(unit).is_some()
+}
+
+// FUN_016a4200 joins mantissa digits around a scale. Never search past
+// the first letter: an exponent must not acquire digits from a later scale.
 fn embedded_scale(decimal: &str) -> Option<f64> {
-    let lowercase = decimal.to_ascii_lowercase();
-    let (start, marker, scale) = SCALES
-        .iter()
-        .find_map(|&(marker, scale)| lowercase.find(marker).map(|start| (start, marker, scale)))?;
-    let before = &decimal[..start];
-    let after = &decimal[start + marker.len()..];
-    if !before.ends_with(|character: char| character.is_ascii_digit())
-        || !after.starts_with(|character: char| character.is_ascii_digit())
+    let start = decimal.find(|c: char| c.is_ascii_alphabetic())?;
+    let (before, tail) = decimal.split_at(start);
+    let (after, factor) = scale(tail)?;
+    if !before.ends_with(|c: char| c.is_ascii_digit())
+        || !after.starts_with(|c: char| c.is_ascii_digit())
     {
         return None;
     }
-    let joined = [before, after].concat();
-    joined.parse::<f64>().ok().map(|value| value * scale)
+    [before, after]
+        .concat()
+        .parse::<f64>()
+        .ok()
+        .map(|value| value * factor)
 }
 
 fn before_comment(source: &str) -> &str {

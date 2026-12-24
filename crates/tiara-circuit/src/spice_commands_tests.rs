@@ -455,3 +455,29 @@ fn noise_directives_preserve_the_output_and_reference_order() -> Result<(), Stri
     }
     Ok(())
 }
+
+#[test]
+fn ambiguous_exponents_and_scales_never_reach_a_typed_directive() {
+    for token in [
+        "1e3k2", "1kk", "1MEGk", "2E-3M4", "1k2k", "1p5meg", "1MIL2uV", "1eV", "1Eu", "1k2E",
+        "1m2k3", "1k2e+", "1k2e3n",
+    ] {
+        assert!(parse_number(token).is_err(), "{token}");
+        assert!(dc::parse(&format!("V1 LIST {token}")).is_err(), "{token}");
+        assert!(transient::parse(&format!("0 {token}")).is_err(), "{token}");
+        assert!(ac::parse(&format!("LIN 3 1n {token}")).is_err(), "{token}");
+    }
+    for (token, want) in [
+        ("1K2V", 12. * 1e3),
+        ("1.2k3", 1.23 * 1e3),
+        ("1e3mV", 1e3 * 1e-3),
+        ("-2.5e-2KOhm", -2.5e-2 * 1e3),
+        ("1Meg2Hz", 12. * 1e6),
+        ("2.0E-3uF", 2e-3 * 1e-6),
+    ] {
+        assert!(
+            (parse_number(token).unwrap() - want).abs() <= want.abs() * 1e-14,
+            "{token}"
+        );
+    }
+}

@@ -423,3 +423,44 @@ fn descending_adapter_families_reject_reordered_duplicate_and_misaligned_rows() 
         assert_eq!(calls, 2);
     }
 }
+
+#[test]
+fn ambiguous_exponents_and_scales_stop_before_dc_solver() -> Result<(), String> {
+    use tiara_circuit::spice_commands::dc::parse;
+    let mut calls = 0;
+    let mut solve = |text: &str| {
+        let request = CommandRequest::from_spice(parse(text)?)?;
+        request.run(&circuit(), |case| {
+            calls += 1;
+            let Some(Analysis::DcSweep {
+                source,
+                from,
+                to,
+                step,
+            }) = &case.asking
+            else {
+                return Err("Missing DC sample".into());
+            };
+            crate::dc_solver::dc_sweep(
+                case,
+                source,
+                from.parse().unwrap(),
+                to.parse().unwrap(),
+                step.parse().unwrap(),
+            )
+            .map_err(|why| why.to_string())
+        })
+    };
+    for bad in ["1e3k2", "1k2k", "1eV"] {
+        assert!(solve(&format!("V1 LIST {bad}")).is_err(), "{bad}");
+    }
+    let table = solve("V1 LIST 1e3mV 1K2V")?;
+    let out = table.column("V(out)").ok_or("missing output")?;
+    // V2 is grounded and both arms are 1k.
+    for (value, source) in out.iter().zip([1e3 * 1e-3, 12. * 1e3]) {
+        assert!((value - source / 2.).abs() < 1e-10);
+    }
+    assert_eq!(out.len(), 2);
+    assert_eq!(calls, 2);
+    Ok(())
+}

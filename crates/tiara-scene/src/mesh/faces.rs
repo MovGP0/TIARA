@@ -2,13 +2,13 @@ use super::{
     DVec3, Material, Node, Scene, Surface, Value, child, field, invalid, io, lookup, scalar,
 };
 
-fn boolean(node: &Node, key: &str) -> io::Result<bool> {
+pub(super) fn boolean(node: &Node, key: &str) -> io::Result<bool> {
     match field(node, key)? {
         Value::SFBool(v) => Ok(*v),
         _ => Err(invalid("Invalid geometry flag.")),
     }
 }
-fn charge(left: &mut usize, cost: usize) -> io::Result<()> {
+pub(super) fn charge(left: &mut usize, cost: usize) -> io::Result<()> {
     *left = left
         .checked_sub(cost)
         .ok_or_else(|| invalid("Model exceeds the preview geometry limit."))?;
@@ -17,6 +17,7 @@ fn charge(left: &mut usize, cost: usize) -> io::Result<()> {
 
 pub(super) fn box_surface(
     size: DVec3,
+    solid: bool,
     material: Material,
     budget: &mut usize,
 ) -> io::Result<Surface> {
@@ -45,7 +46,7 @@ pub(super) fn box_surface(
         positions,
         triangles,
         material,
-        solid: true,
+        solid,
         normals: vec![],
     })
 }

@@ -52,7 +52,7 @@ fn indexed_quad_converts_meters_winding_and_normals() -> io::Result<()> {
 fn refuses_partial_or_excessive_geometry() {
     for source in [
         "Inline {url [\"missing.wrl\"]}",
-        "Shape {geometry Box {}} Shape {geometry Sphere {}}",
+        "Shape {geometry Box {}} Shape {geometry IndexedLineSet {}}",
         "Shape {geometry IndexedFaceSet {coord Coordinate {point [0 0 0,1 0 0,0 1 0]} coordIndex [0 1 3]}}",
     ] {
         assert!(map(source, MeshMapper::Metres).is_err());
@@ -101,4 +101,100 @@ fn usb_enclosures_preserve_materials_and_all_indexed_triangles() -> io::Result<(
         }
     }
     Ok(())
+}
+
+fn check_winding(surface: &Surface) {
+    for &triangle in &surface.triangles {
+        let [a, b, c] = triangle.map(|index| DVec3::from_array(surface.positions[index as usize]));
+        let front = (b - a).cross(c - a);
+        for index in triangle {
+            let normal = DVec3::from_array(surface.normals[index as usize]);
+            assert!((normal.length() - 1.).abs() < 1e-10);
+            assert!(
+                front.dot(normal) > 0.,
+                "triangle {triangle:?} is reversed or degenerate"
+            );
+        }
+    }
+}
+
+#[test]
+fn round_primitives_face_outwards_with_separate_cap_normals() -> io::Result<()> {
+    let mesh = map(
+        r"Shape { geometry Cylinder {radius 2 height 6} }
+        Shape { geometry Cone { bottomRadius 2 height 6 } }
+        Shape { geometry Sphere { radius 2 } }",
+        MeshMapper::Metres,
+    )?;
+    assert_eq!(mesh.surfaces.len(), 3);
+    for (i, s) in mesh.surfaces.iter().enumerate() {
+        check_winding(s);
+        assert!(s.solid);
+        for (&point, &normal) in s.positions.iter().zip(&s.normals) {
+            let p = DVec3::from_array(point);
+            let n = DVec3::from_array(normal);
+            if i == 2 {
+                assert!(p.abs_diff_eq(2000. * n, 1e-8));
+                continue;
+            }
+            assert!((p.y.abs() - 3000.).abs() < 1e-8);
+            if n.y.abs() > 0.999 {
+                assert!(n.y * p.y > 0.);
+                assert!(i == 0 || p.y < 0.);
+            } else if i == 0 {
+                assert!(n.y.abs() < 1e-8);
+                assert!((n.dot(p) - 2000.).abs() < 1e-8);
+            } else {
+                assert!((n.y - 1. / 10.0_f64.sqrt()).abs() < 1e-8);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn caps_can_be_selected_independently_and_invisible_shapes_are_skipped() -> io::Result<()> {
+    let mesh = map(
+        r"Shape { geometry Cylinder { side FALSE top FALSE } }
+        Shape { geometry Cylinder { side FALSE bottom FALSE } }
+        Shape { geometry Cone { bottom FALSE side FALSE } }
+        Shape { geometry Cone { bottom FALSE } }
+        Shape { geometry Cylinder { bottom FALSE top FALSE } }",
+        MeshMapper::KiCadVrml,
+    )?;
+    assert_eq!(mesh.surfaces.len(), 4);
+    for (s, y) in mesh.surfaces[..2].iter().zip([-1., 1.]) {
+        assert!(s.normals.iter().all(|n| (n[1] - y).abs() < 1e-8));
+        assert!(
+            s.positions
+                .iter()
+                .all(|p| f64::mul_add(y, -2.54, p[1]).abs() < 1e-8)
+        );
+        check_winding(s);
+    }
+    assert!(
+        mesh.surfaces[2]
+            .normals
+            .iter()
+            .all(|n| n[1] > 0. && n[1] < 1.)
+    );
+    assert!(mesh.surfaces[3].normals.iter().all(|n| n[1].abs() < 1e-8));
+    Ok(())
+}
+
+#[test]
+fn invalid_dimensions_and_excessive_shared_spheres_fail_explicitly() {
+    for kind in [
+        "Sphere {radius -1}",
+        "Cylinder {height 0}",
+        "Cone {bottomRadius 0}",
+    ] {
+        let src = format!("Shape {{geometry {kind}}}");
+        assert!(map(&src, MeshMapper::Metres).is_err());
+    }
+    let src = format!(
+        "DEF part Shape {{ geometry Sphere {{}} }} {}",
+        "USE part ".repeat(700)
+    );
+    assert!(map(&src, MeshMapper::Metres).is_err_and(|e| e.to_string().contains("geometry limit")));
 }

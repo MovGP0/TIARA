@@ -7,6 +7,7 @@ use tiara_format_ports::ImportMapper;
 use tiara_parts::mesh::{Material, Mesh, Surface};
 
 mod faces;
+mod primitives;
 #[cfg(test)]
 mod tests;
 
@@ -191,8 +192,21 @@ impl Builder<'_> {
                     "IndexedFaceSet" => {
                         faces::indexed(scene, geo, material, &mut self.remaining_vertices)?
                     }
+                    "Cylinder" | "Cone" | "Sphere" => {
+                        let Some(shape) = primitives::curved(
+                            &geometry_type,
+                            geo,
+                            material,
+                            &mut self.remaining_vertices,
+                        )?
+                        else {
+                            return Ok(());
+                        };
+                        shape
+                    }
                     "Box" => faces::box_surface(
                         vector(geo, "size")?,
+                        faces::boolean(geo, "solid")?,
                         material,
                         &mut self.remaining_vertices,
                     )?,

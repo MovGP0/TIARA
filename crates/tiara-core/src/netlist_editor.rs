@@ -171,9 +171,33 @@ pub enum EditorContextPolicy {
 pub struct EditorCompileRequest {
     pub kind: EditorCompileKind,
     pub compile_mode: u8,
+    pub generation: u64,
     pub source: String,
     pub context: EditorContextPolicy,
     pub bind_message_locations: bool,
+}
+
+impl EditorCompileRequest {
+    /// Compile only the unchanged source captured in this editor generation.
+    ///
+    /// # Errors
+    /// Return a source diagnostic or reject a stale or unsupported request.
+    pub fn compile(
+        &self,
+        current: &NetlistEditorDocument,
+    ) -> Result<crate::editable_netlist::Program, crate::editable_netlist::Diagnostic> {
+        let reject = |message: &str| crate::editable_netlist::Diagnostic {
+            bytes: 0..0,
+            message: message.into(),
+        };
+        if self.kind != EditorCompileKind::Compile || self.compile_mode != 0 {
+            return Err(reject("Unsupported netlist compile mode."));
+        }
+        if self.generation != current.reset_generation || self.source != current.editor.text {
+            return Err(reject("This netlist source is no longer current."));
+        }
+        crate::editable_netlist::compile(&self.source)
+    }
 }
 
 #[must_use]
@@ -184,6 +208,7 @@ pub fn compile_request(
     EditorCompileRequest {
         kind,
         compile_mode: 0,
+        generation: document.reset_generation,
         source: document.editor.text.clone(),
         context: EditorContextPolicy::CaptureAndRestore,
         bind_message_locations: kind == EditorCompileKind::ElectricalRulesCheck,

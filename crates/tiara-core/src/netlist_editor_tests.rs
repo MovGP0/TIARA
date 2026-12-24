@@ -319,3 +319,33 @@ fn warnings_help_and_diagnostic_navigation_are_typed() {
     document.editor.set_selection(0..0, SelectionMode::Normal);
     assert!(document.editor.copy_selection().is_none());
 }
+
+#[test]
+fn compilation_uses_the_edited_snapshot_and_is_invalidated_by_changes_and_reloads() {
+    let mut document = NetlistEditorDocument::default();
+    let generated = "Generated\nV1 a 0 42\nR1 a 0 1k\n.end";
+    let edited = "Draft\nV1 a 0 7\nR1 a 0 2k\n.op\n.end";
+    document.show_netlist(generated);
+    let stale = compile_request(&document, EditorCompileKind::Compile);
+    document.editor.record_editor_text(edited.into());
+    assert!(stale.compile(&document).is_err());
+    let saved = document.clone();
+    let request = compile_request(&document, EditorCompileKind::Compile);
+    let program = request.compile(&document).unwrap();
+    assert_eq!(program.netlist.title, "Draft");
+    assert_eq!(program.netlist.lines[0], "V1 a 0 7e0");
+    assert_eq!(document, saved);
+    assert!(
+        compile_request(&document, EditorCompileKind::ElectricalRulesCheck)
+            .compile(&document)
+            .is_err()
+    );
+    document.load(PathBuf::from("other.cir"), edited.into());
+    assert!(request.compile(&document).is_err());
+    document
+        .editor
+        .record_editor_text("Invalid\nR1 a 0 1k2k\n.end".into());
+    let invalid = compile_request(&document, EditorCompileKind::Compile);
+    let error = invalid.compile(&document).unwrap_err();
+    assert_eq!(&invalid.source[error.bytes], "1k2k");
+}

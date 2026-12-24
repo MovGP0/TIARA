@@ -156,8 +156,8 @@ pub use tiara_circuit::{
 
 pub use tiara_simulation::{
     ac_optimizer, ac_response, ac_solver, algebra, analysis_request, analysis_result_publishing,
-    dc_solver, dc_sweep, digital_solver, fourier, interactive, noise, optimizer, run_results,
-    simulator, spice_export, symbolic, temperature,
+    dc_solver, dc_sweep, digital_solver, editable_netlist, fourier, interactive, noise, optimizer,
+    run_results, simulator, spice_export, symbolic, temperature,
 };
 
 pub use tiara_formats::{

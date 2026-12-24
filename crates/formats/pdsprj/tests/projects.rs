@@ -238,3 +238,49 @@ fn external_linear_pots_use_cached_names_and_inline_fields() -> io::Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn verify_analog_refs() -> std::io::Result<()> {
+    use tiara_format_pdsprj::ModelReference;
+    let Some(path) = std::env::var_os("TIARA_PROTEUS_CLAP") else {
+        return Ok(());
+    };
+    let source = Proteus.import(&std::fs::read(path)?)?.schematic()?;
+    let mut families = [0; 3];
+    for part in &source.components {
+        let Some(r) = part.analog_reference()? else {
+            continue;
+        };
+        match (part.device.as_str(), r.model) {
+            (
+                "2N2222",
+                ModelReference::Model {
+                    name: "LX_NPN_SSHF",
+                    kind: "BIPOLAR",
+                },
+            ) => families[0] += 1,
+            (
+                "1N4001",
+                ModelReference::Spice {
+                    model: "1N4001",
+                    library: "DIODESINC",
+                    pins: None,
+                },
+            ) => families[1] += 1,
+            (
+                "LM358",
+                ModelReference::Spice {
+                    model: "LM358/NS",
+                    library: "NATOA",
+                    pins: Some(pins),
+                },
+            ) => {
+                assert_eq!(pins, ["+IP", "-IP", "V+", "V-", "OP"]);
+                families[2] += 1;
+            }
+            _ => return Err(io::Error::other("Unexpected model")),
+        }
+    }
+    assert_eq!(families, [6, 2, 2]);
+    Ok(())
+}

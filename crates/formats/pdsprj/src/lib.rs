@@ -21,6 +21,8 @@ mod led;
 pub use led::LedA;
 mod pot;
 pub use pot::LinearPot;
+mod references;
+pub use references::{AnalogReference, ModelReference};
 mod records;
 pub use records::{
     Component, DigitalPrimitive, Drawing, Generator, Junction, Label, Pin, Point, Primitive,

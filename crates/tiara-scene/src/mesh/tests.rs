@@ -198,3 +198,81 @@ fn invalid_dimensions_and_excessive_shared_spheres_fail_explicitly() {
     );
     assert!(map(&src, MeshMapper::Metres).is_err_and(|e| e.to_string().contains("geometry limit")));
 }
+
+#[test]
+fn recessed_outline_keeps_the_opening_and_each_corner_normal() -> io::Result<()> {
+    // A vertical 4 x 4 face with a 2 x 3 notch in the top edge.
+    let mesh = map(
+        r"Shape { geometry IndexedFaceSet { convex FALSE ccw FALSE
+        coord Coordinate {point [2 0 0,2 4 0,2 4 4,2 3 4,2 3 1,2 1 1,2 1 4,2 0 4]}
+        coordIndex [7 6 5 4 3 2 1 0 -1]
+        normal Normal {vector [1 0 0, 1 1 0]}
+        normalIndex [0 0 0 0 1 0 0 0 -1] } }",
+        MeshMapper::Metres,
+    )?;
+    let face = &mesh.surfaces[0];
+    assert_eq!(face.triangles.len(), 6);
+    check_winding(face);
+    assert_eq!(face.positions[4], [2000., 3000., 4000.]);
+    assert!(
+        DVec3::from_array(face.normals[4]).abs_diff_eq(DVec3::new(1., 1., 0.).normalize(), 1e-8)
+    );
+    let mut twice_area = 0.;
+    let mut covered = [false; 8];
+    for &triangle in &face.triangles {
+        let [a, b, c] = triangle.map(|id| {
+            covered[id as usize] = true;
+            DVec3::from_array(face.positions[id as usize]) / 1000.
+        });
+        twice_area += (b - a).cross(c - a).x;
+        // An edge joining the two uprights above the notch would seal it.
+        for (u, v) in [(a, b), (b, c), (c, a)] {
+            let midpoint = (u + v) * 0.5;
+            assert!(midpoint.z <= 1. || midpoint.y <= 1. || midpoint.y >= 3.);
+        }
+    }
+    assert!(covered.into_iter().all(|v| v));
+    assert!((twice_area / 2. - (16. - 6.)).abs() < 1e-8);
+    Ok(())
+}
+
+#[test]
+fn ambiguous_polygons_are_rejected_even_with_a_convex_hint() {
+    for coordinates in [
+        "0 0 0, 4 0 0, 4 4 0, 0 4 1",
+        "0 0 0, 4 0 0, 4 4 0, 2 0 0",
+        "0 0 0, 4 0 0, 4 0 0, 0 4 0",
+        "0 0 0, 4 3 0, 0 3 0, 3 0 0",
+        "0 3 0, 2 -3 0, -3 1 0, 3 1 0, -2 -3 0",
+    ] {
+        let indices = if coordinates.matches(',').count() == 4 {
+            "0 1 2 3 4"
+        } else {
+            "0 1 2 3"
+        };
+        let src = format!(
+            "Shape {{geometry IndexedFaceSet {{coord Coordinate {{point [{coordinates}]}} coordIndex [{indices}]}}}}"
+        );
+        assert!(map(&src, MeshMapper::Metres).is_err(), "{coordinates}");
+    }
+}
+
+#[test]
+fn collinear_vertices_are_retained_and_the_budget_is_shared() -> io::Result<()> {
+    let points = [
+        [0., 0., 0.],
+        [1., 0., 1.],
+        [2., 0., 2.],
+        [2., 2., 2.],
+        [0., 2., 0.],
+    ];
+    let mut triangles = Vec::new();
+    let mut work = 40;
+    triangulate::append(&points, true, 9, &mut triangles, &mut work)?;
+    assert_eq!(triangles.len(), 3);
+    for id in 9..14 {
+        assert!(triangles.iter().any(|t| t.contains(&id)));
+    }
+    assert!(triangulate::append(&points, true, 0, &mut triangles, &mut work).is_err());
+    Ok(())
+}

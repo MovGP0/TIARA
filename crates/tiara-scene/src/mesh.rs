@@ -10,6 +10,7 @@ mod faces;
 mod primitives;
 #[cfg(test)]
 mod tests;
+mod triangulate;
 
 /// Select the length convention at the call site. A standalone `Web3D`
 /// scene uses metres. A VRML part in a `KiCad` library uses legacy units.
@@ -28,6 +29,7 @@ impl ImportMapper<Scene, Mesh> for MeshMapper {
             surfaces: vec![],
             remaining_visits: 32_768,
             remaining_vertices: 300_000,
+            polygon_work: 8_000_000,
         };
         let mut factor = match self {
             Self::Metres => 1000.,
@@ -137,6 +139,7 @@ struct Builder<'a> {
     surfaces: Vec<Surface>,
     remaining_visits: usize,
     remaining_vertices: usize,
+    polygon_work: usize,
 }
 impl Builder<'_> {
     fn visit(&mut self, id: NodeId, mut world: DAffine3, depth: u8) -> io::Result<()> {
@@ -189,9 +192,13 @@ impl Builder<'_> {
                 let geo = lookup(scene, geometry)?;
                 let material = material(scene, node)?;
                 let surface = match geometry_type.as_str() {
-                    "IndexedFaceSet" => {
-                        faces::indexed(scene, geo, material, &mut self.remaining_vertices)?
-                    }
+                    "IndexedFaceSet" => faces::indexed(
+                        scene,
+                        geo,
+                        material,
+                        &mut self.remaining_vertices,
+                        &mut self.polygon_work,
+                    )?,
                     "Cylinder" | "Cone" | "Sphere" => {
                         let Some(shape) = primitives::curved(
                             &geometry_type,

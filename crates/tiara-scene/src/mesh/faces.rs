@@ -120,29 +120,6 @@ impl<'a> Normals<'a> {
     }
 }
 
-fn polygon(points: &[[f64; 3]], ccw: bool) -> io::Result<DVec3> {
-    let origin = DVec3::from_array(points[0]);
-    let edges = points[1..]
-        .windows(2)
-        .map(|p| (DVec3::from_array(p[0]) - origin).cross(DVec3::from_array(p[1]) - origin));
-    let axis = edges
-        .clone()
-        .sum::<DVec3>()
-        .try_normalize()
-        .ok_or_else(|| invalid("Degenerate indexed face."))?;
-    if points.len() > 3 {
-        for i in 0..points.len() {
-            let [a, b, c] = [0, 1, 2].map(|j| DVec3::from_array(points[(i + j) % points.len()]));
-            if (b - a).cross(c - b).dot(axis) < 0. {
-                return Err(invalid(
-                    "Concave faces require triangulation before preview.",
-                ));
-            }
-        }
-    }
-    Ok(if ccw { axis } else { -axis })
-}
-
 // Duplicate a corner where two faces require distinct normals. Use only
 // incident faces inside the crease angle. Bound work for high-valence fans.
 fn smooth(normals: &mut [[f64; 3]], vertices: &[usize], angle: f64) -> io::Result<()> {
@@ -177,6 +154,7 @@ pub(super) fn indexed(
     node: &Node,
     material: Material,
     budget: &mut usize,
+    work: &mut usize,
 ) -> io::Result<Surface> {
     if child(node, "color")?.is_some() {
         return Err(invalid("Vertex colours are not supported in preview."));
@@ -218,20 +196,18 @@ pub(super) fn indexed(
                 vertices.push(id);
             }
         }
-        let axis = polygon(&surface.positions[start..], ccw)?;
+        let first = u32::try_from(start).map_err(io::Error::other)?;
+        let axis = super::triangulate::append(
+            &surface.positions[start..],
+            ccw,
+            first,
+            &mut surface.triangles,
+            work,
+        )?;
         if assigned.is_none() {
             surface
                 .normals
                 .resize(surface.positions.len(), axis.to_array());
-        }
-        let first = u32::try_from(start).map_err(io::Error::other)?;
-        let end = u32::try_from(surface.positions.len()).map_err(io::Error::other)?;
-        for b in first + 1..end - 1 {
-            surface.triangles.push(if ccw {
-                [first, b, b + 1]
-            } else {
-                [first, b + 1, b]
-            });
         }
         cursor += ids.len() + 1;
     }

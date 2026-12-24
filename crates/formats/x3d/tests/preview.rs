@@ -34,3 +34,23 @@ fn primitives_preserve_two_sided_surfaces_and_cap_flags() -> io::Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn a_concave_face_after_a_triangle_keeps_local_indices() -> io::Result<()> {
+    let source = br#"<X3D version="3.3" profile="Immersive"><Scene>
+        <Shape><IndexedFaceSet convex="false" coordIndex="0 1 2 -1 3 4 5 6 7">
+            <Coordinate point="0 0 0 1 0 0 0 1 0 0 0 1 4 0 1 4 4 1 2 1 1 0 4 1"/>
+        </IndexedFaceSet></Shape>
+    </Scene></X3D>"#;
+    let mesh = MeshMapper::Metres.to_model(&X3d.import(source)?)?;
+    let face = &mesh.surfaces[0];
+    assert_eq!(face.triangles.len(), 4);
+    assert_eq!(face.triangles[0], [0, 1, 2]);
+    assert!(
+        face.triangles[1..]
+            .iter()
+            .flatten()
+            .all(|i| (3..8).contains(i))
+    );
+    Ok(())
+}

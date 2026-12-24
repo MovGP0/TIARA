@@ -1515,6 +1515,9 @@ fn encode_preserved_component(
         }
     }
     encode_storage_startup(&mut changed, part)?;
+    if let Some(high) = part.native_switch_high() {
+        digital::write_switch(&mut changed, high)?;
+    }
     if let Some(sequence) = part.native_pulse_sequence() {
         digital::write_sequence(&mut changed, sequence)?;
     }

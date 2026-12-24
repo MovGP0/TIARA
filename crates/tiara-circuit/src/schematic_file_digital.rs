@@ -364,6 +364,15 @@ pub(super) const fn has_single_terminal_header(tag: u16, version: u16) -> bool {
     }
 }
 
+pub(super) fn write_switch(record: &mut NativeRecord, high: bool) -> Result<(), Error> {
+    if !matches!(decode(record), Ok(Device::HighLowSwitch(_))) {
+        return Err(Error::NativeWriteUnsupported);
+    }
+    let offset = data_start(record).map_err(|_| Error::NativeWriteUnsupported)?;
+    record.data[offset] = u8::from(!high);
+    Ok(())
+}
+
 fn data_start(record: &NativeRecord) -> Result<usize, &'static str> {
     let supported = match record.tag {
         D_FLIP_FLOP_TAG => matches!(record.version, 0x42 | 0x44 | 0x46 | 0x47),

@@ -408,10 +408,11 @@ export async function savePwlSignal(session: string, text: string, saveAs: boole
   return requireNative("save_pwl_signal", { session, text, saveAs, repeatEntire });
 }
 export async function applyComponentProperties(session: string, label: string, value: string,
-  generatorSignal?: GeneratorSignal, storageStartup?: StorageStartup, digitalPulse?: PulseDraft): Promise<Snapshot>
+  generatorSignal?: GeneratorSignal, storageStartup?: StorageStartup, digitalPulse?: PulseDraft, switchHigh?: boolean): Promise<Snapshot>
 {
   return requireNative("apply_component_properties", { session, label, value,
-    ...(generatorSignal && { generatorSignal }), ...(storageStartup && { storageStartup }), ...(digitalPulse && { digitalPulse }) });
+    ...(generatorSignal && { generatorSignal }), ...(storageStartup && { storageStartup }), ...(digitalPulse && { digitalPulse }),
+    ...(switchHigh !== undefined && { switchHigh }) });
 }
 export async function cancelComponentProperties(session: string): Promise<void> { return requireNative("cancel_component_properties", { session }); }
 

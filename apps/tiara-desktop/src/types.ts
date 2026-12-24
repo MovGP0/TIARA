@@ -67,6 +67,7 @@ export interface ComponentProperties
   storage_startup?: StorageStartup;
   storage_startup_can_disable?: boolean;
   digital_pulse?: PulseDraft;
+  switch_high?: boolean;
   digital_pulse_error?: string;
   impedance_frequency_editable?: boolean;
   /** Present only for draft voltage/current sources whose value the native side can preview. */

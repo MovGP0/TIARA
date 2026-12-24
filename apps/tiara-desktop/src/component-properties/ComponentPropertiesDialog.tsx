@@ -10,7 +10,7 @@ import { draftSummary } from "./draftSource";
 interface Props
 {
   properties: ComponentProperties; busy: boolean; helpAvailable: boolean;
-  onSubmit: (label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft) => Promise<string | null>;
+  onSubmit: (label: string, value: string, signal?: GeneratorSignal, startup?: StorageStartup, pulse?: PulseDraft, switchHigh?: boolean) => Promise<string | null>;
   onCancel: () => void; onHelp: () => void;
 }
 
@@ -20,6 +20,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
   const [value, setValue] = useState(properties.part.value);
   const [signal, setSignal] = useState(properties.generator_signal);
   const [startup, setStartup] = useState(properties.storage_startup);
+  const [switchHigh, setSwitchHigh] = useState(properties.switch_high);
   const original = properties.digital_pulse;
   const [pulse, setPulse] = useState(original?.rows);
   const [repeat, setRepeat] = useState(!!original?.repeatFrom);
@@ -63,7 +64,7 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
     const changedPulse = pulse && original && (repeatFrom !== original.repeatFrom || pulse.length !== original.rows.length
       || pulse.some((row, i) => row.time !== original.rows[i].time || row.level !== original.rows[i].level))
       ? { rows: pulse, repeatFrom } : undefined;
-    const why = await onSubmit(label, value, changedSignal, changedStartup, changedPulse);
+    const why = await onSubmit(label, value, changedSignal, changedStartup, changedPulse, switchHigh);
     if (why) { setError(why); }
   }
 
@@ -96,7 +97,12 @@ export function ComponentPropertiesDialog({ properties, busy, helpAvailable, onS
     <Dialog title={`Properties of ${properties.part.kind}`} busy={busy || choosingFile} error={error} onCancel={onCancel} onHelp={onHelp} helpAvailable={helpAvailable}
       onSubmit={() => void submit()}>
       <label className="dialog-field">Label<input value={label} maxLength={256} onChange={(event) => { setLabel(event.target.value); setError(""); }} /></label>
-      {pulse ? <PulseSequence rows={pulse} fileName={pulseFile} onFile={(action) => void choosePulseFile(action)}
+      {switchHigh !== undefined ? <label className="dialog-field">Saved logic level
+        <select value={switchHigh ? "1" : "0"} onChange={event => { setSwitchHigh(event.target.value === "1"); setError(""); }}>
+          <option value="0">0 · Low</option>
+          <option value="1">1 · High</option>
+        </select>
+      </label> : pulse ? <PulseSequence rows={pulse} fileName={pulseFile} onFile={(action) => void choosePulseFile(action)}
         repeat={repeat} rowText={rowText} onRepeat={toggleRepeat} onRowText={(text) => { setRowText(text); setError(""); }}
         onChange={(rows) => { setPulse(rows); setError(""); }} />
         : properties.digital_pulse_error ? <p role="status">Pulse sequence unavailable ({properties.digital_pulse_error}). You can still edit the label.</p>

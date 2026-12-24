@@ -1553,6 +1553,10 @@ async fn save_pwl_signal(
 }
 
 #[tauri::command]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "The existing IPC contract has separate optional device fields"
+)]
 fn apply_component_properties(
     state: EditorState<'_>,
     session: String,
@@ -1561,8 +1565,15 @@ fn apply_component_properties(
     generator_signal: Option<tiara_circuit::schematic_file::GeneratorSignal>,
     storage_startup: Option<tiara_circuit::schematic_file::StorageStartup>,
     digital_pulse: Option<crate::editor::PulseDraft>,
+    switch_high: Option<bool>,
 ) -> Result<Snapshot, String> {
     with_snapshot(&state, |editor| {
+        if let Some(high) = switch_high {
+            if generator_signal.is_some() || storage_startup.is_some() || digital_pulse.is_some() {
+                return Err("A switch cannot apply generator, storage or pulse fields.".into());
+            }
+            return editor.apply_switch_properties(&session, label, &value, high);
+        }
         if let Some(pulse) = digital_pulse {
             if generator_signal.is_some() || storage_startup.is_some() {
                 return Err(

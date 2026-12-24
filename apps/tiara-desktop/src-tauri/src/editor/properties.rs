@@ -43,6 +43,8 @@ pub struct ComponentProperties {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub digital_pulse: Option<PulseDraft>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub switch_high: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub digital_pulse_error: Option<&'static str>,
     /// Only present for native impedance meters. False means an unknown layout.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -160,6 +162,7 @@ impl Editor {
             .flatten();
         Ok(ComponentProperties {
             session: token,
+            switch_high: part.native_switch_high().filter(|_| self.native_file),
             digital_pulse: part
                 .native_pulse_sequence()
                 .filter(|_| self.native_file)
@@ -256,6 +259,30 @@ impl Editor {
         )? {
             return Err("The component properties cannot be changed.".into());
         }
+        let accepted = self.accept_sheet(candidate, false)?;
+        self.properties = None;
+        Ok(accepted)
+    }
+
+    /// Save a native switch level with its caption in a single undo step.
+    ///
+    /// # Errors
+    /// Rejects stale sessions, incompatible edits and non-switch devices.
+    pub fn apply_switch_properties(
+        &mut self,
+        session: &str,
+        label: String,
+        value: &str,
+        high: bool,
+    ) -> Result<Snapshot, String> {
+        let part = self.current_properties_part(session)?;
+        selected_unlocked_component(self.sheet.document(), part.id.number())?;
+        if !self.native_file || part.native_switch_high().is_none() || value != part.value {
+            return Err("Select an editable native high/low switch.".into());
+        }
+        validate_component_field("label", &label)?;
+        let mut candidate = self.sheet.clone();
+        candidate.set_switch_state(part.id, label, high)?;
         let accepted = self.accept_sheet(candidate, false)?;
         self.properties = None;
         Ok(accepted)

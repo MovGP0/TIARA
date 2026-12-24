@@ -19,6 +19,11 @@ async function start(page: Page, mode = "single")
       state.format = "tsc";
       Object.assign(state.parts[0], { kind: "ImpedanceMeter", label: "ZM1", value: mode === "impedance" ? "1000" : "" });
     }
+    if (mode === "digital-switch")
+    {
+      state.format = "tsc";
+      Object.assign(state.parts[0], { kind: "HighLowSwitch", label: "U1_D1", value: "" });
+    }
     if (mode === "native-ground")
     {
       state.format = "tsc";
@@ -80,6 +85,7 @@ async function start(page: Page, mode = "single")
         return { session: "owned-session", part: structuredClone(state.parts[0]), generator_signal: generatorSignal,
           impedance_frequency_editable: mode === "impedance" ? true : mode === "unsupported-meter" ? false : undefined,
           storage_startup: storageStartup, storage_startup_can_disable: mode === "legacy-storage" ? false : undefined,
+          switch_high: mode === "digital-switch" ? true : undefined,
           digital_pulse: structuredClone(digitalPulse), digital_pulse_error: mode === "unsupported-pulse" ? "unsupported digital pulse mode" : undefined };
       }
       if (command === "preview_component_signal")
@@ -905,3 +911,17 @@ for (const mode of ["none", "multiple", "locked"])
     await expect(page.getByRole("menuitem", { name: "Properties...", exact: true })).toBeDisabled();
   });
 }
+
+test("a saved high/low switch submits an explicit low and its new caption", async ({ page }) =>
+{
+  await start(page, "digital-switch");
+  await page.getByRole("button", { name: "Edit component properties" }).click();
+  const dialog = page.getByRole("dialog", { name: "Properties of HighLowSwitch" });
+  await expect(dialog.getByLabel("Saved logic level")).toHaveValue("1");
+  await dialog.getByLabel("Saved logic level").selectOption("0");
+  await dialog.getByLabel("Label", { exact: true }).fill("InputB");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await calls(page)).toContainEqual({ command: "apply_component_properties",
+    args: { session: "owned-session", label: "InputB", value: "", switchHigh: false } });
+});

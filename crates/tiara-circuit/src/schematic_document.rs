@@ -2997,3 +2997,45 @@ fn merge_scope_items<T: Clone>(
 #[cfg(test)]
 #[path = "schematic_document_tests.rs"]
 mod schematic_document_tests;
+
+impl Part {
+    /// Saved state of a decoded native high/low switch.
+    #[must_use]
+    pub fn native_switch_high(&self) -> Option<bool> {
+        match self.native_digital.as_ref()?.as_ref().ok()?.as_ref() {
+            digital::Device::HighLowSwitch(switch) => Some(switch.high),
+            _ => None,
+        }
+    }
+}
+
+impl Sheet {
+    /// Change the switch and its label together without altering its voltage parameters.
+    ///
+    /// # Errors
+    /// The selected part must be a decoded and unlocked switch.
+    pub fn set_switch_state(&mut self, id: Id, label: String, high: bool) -> Result<(), String> {
+        let index = self
+            .document
+            .parts
+            .iter()
+            .position(|p| p.id == id && !p.locked)
+            .ok_or("Select an unlocked digital switch.")?;
+        let part = &self.document.parts[index];
+        let Some(Ok(device)) = &part.native_digital else {
+            return Err("Missing digital model.".into());
+        };
+        let digital::Device::HighLowSwitch(mut switch) = **device else {
+            return Err("Select a high/low switch.".into());
+        };
+        if switch.high == high && part.label == label {
+            return Ok(());
+        }
+        switch.high = high;
+        self.remember();
+        let part = &mut self.document.parts[index];
+        part.label = label;
+        part.native_digital = Some(Ok(Arc::new(digital::Device::HighLowSwitch(switch))));
+        Ok(())
+    }
+}

@@ -1,9 +1,11 @@
-//! Gummel-Poon DC equations at 300.15 K, following the MIT
+//! Gummel-Poon DC equations at the device temperature, following the MIT
 //! `SpiceSharp` 3.2.3 Bipolars/Biasing and `ModelParameters` behaviors.
 mod dynamics;
-use crate::{Error, diode::GMIN, thermal::VT};
+mod temperature;
+use crate::{Error, diode::GMIN};
 pub use dynamics::Binding;
 pub use dynamics::{BipolarDynamics, BipolarSubstrate};
+pub use temperature::{BipolarParameters, BipolarTemperature};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Polarity {
@@ -19,6 +21,8 @@ pub enum Polarity {
 /// [`crate::Circuit::with_bipolar_substrate`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BipolarModel {
+    /// Absolute temperature at which the model parameters apply.
+    pub kelvin: f64,
     pub polarity: Polarity,
     /// IS in amperes.
     pub saturation_current: f64,
@@ -56,6 +60,7 @@ pub struct BipolarModel {
 impl Default for BipolarModel {
     fn default() -> Self {
         Self {
+            kelvin: 300.15,
             polarity: Polarity::Npn,
             saturation_current: 1e-16,
             flicker_coefficient: 0.,
@@ -116,15 +121,16 @@ impl Evaluation {
 impl BipolarModel {
     #[must_use]
     pub fn valid(&self) -> bool {
+        let vt = crate::thermal::voltage(self.kelvin);
         let positive = |x: f64| x.is_finite() && x > 0. && x.recip().is_finite();
         [
             self.saturation_current,
             self.forward_beta,
             self.reverse_beta,
-            VT * self.forward_emission,
-            VT * self.reverse_emission,
-            VT * self.emitter_leak_emission,
-            VT * self.collector_leak_emission,
+            vt * self.forward_emission,
+            vt * self.reverse_emission,
+            vt * self.emitter_leak_emission,
+            vt * self.collector_leak_emission,
         ]
         .into_iter()
         .all(positive)
@@ -175,7 +181,8 @@ impl BipolarModel {
         leak: f64,
         leak_emission: f64,
     ) -> Junction {
-        let thermal = VT * emission;
+        let vt = crate::thermal::voltage(self.kelvin);
+        let thermal = vt * emission;
         // Each current has its own emission factor. Differentiate the same
         // exponential used for DC, including beyond the reverse-bias knee.
         let pair = |saturation: f64, scale: f64| {
@@ -187,7 +194,7 @@ impl BipolarModel {
             }
         };
         let (i, g) = pair(self.saturation_current, thermal);
-        let (extra, extra_slope) = pair(leak, leak_emission * VT);
+        let (extra, extra_slope) = pair(leak, leak_emission * vt);
         let transport = GMIN.mul_add(v, i);
         let slope = g + GMIN;
         Junction {

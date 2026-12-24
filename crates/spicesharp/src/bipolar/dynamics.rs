@@ -1,4 +1,4 @@
-//! Charge and capacitance at 300.15 K, following `SpiceSharp` Bipolars/Dynamic.
+//! Charge and capacitance at device temperature, following `SpiceSharp` Bipolars/Dynamic.
 use super::Evaluation;
 use crate::{Circuit, Error};
 

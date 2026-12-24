@@ -395,6 +395,57 @@ fn authored_transfer_runs_the_dirty_draft_and_rejects_late_replies() {
 }
 
 #[test]
+fn bipolar_temperature_sweeps_check_gain_and_signed_terminal_currents() {
+    let mut state = NetlistEditorState::default();
+    let text = "Thermal gain
+VC c 0 .45
+VB b 0 .45
+VE e 0 0
+Q1 c b e amp DTEMP=10
+Q2 c b e amp TEMP=27 DTEMP=100
+.model amp NPN(IS=2p TNOM=27 BF=100 XTB=1 XTI=2 EG=.9)
+.dc TEMP -33 67 50 NPN amp(XTB) LIST 1 2 1
+.end";
+    let info = open(&mut state, text);
+    let command = transfer(&mut state, &info, None);
+    let reply = state.finish_run(command).unwrap().unwrap();
+    assert_eq!(reply.text, text);
+    let data = &serde_json::to_value(&reply).unwrap()["compilation"]["transfer"];
+    assert_eq!(data["columns"][0], "TEMP");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (row, t) in rows.iter().zip([250.15_f64, 300.15, 350.15]) {
+        for (start, exp) in [(4_usize, 1), (10, 2), (16, 1)] {
+            let ic = -row[start].as_f64().unwrap();
+            let ib = -row[start + 1].as_f64().unwrap();
+            let ie = -row[start + 2].as_f64().unwrap();
+            assert!(ic > 0. && ib > 0. && (ic + ib + ie).abs() < 1e-12);
+            let fixed = 2e-12_f64.mul_add(
+                (0.45 * 1.602_176_634e-19 / (1.380_649e-23 * 300.15_f64)).exp_m1(),
+                0.45e-12,
+            );
+            let beta = (ic - fixed) / (ib - fixed / 100.);
+            assert!((beta / 100. - (t / 300.15).powi(exp)).abs() < 1e-8);
+        }
+    }
+    let draft = change(
+        &mut state,
+        &reply,
+        Command::Text {
+            text: text.replace("DTEMP=10\n", "DTEMP=-250\n"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let cmd = transfer(&mut state, &draft, None);
+    let err = state.finish_run(cmd).unwrap().unwrap();
+    let report = err.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert!(draft.text[err.selection.start..err.selection.end].starts_with(".dc"));
+}
+
+#[test]
 fn diode_bias_uses_each_ambient_and_preserves_local_overrides() {
     let mut state = NetlistEditorState::default();
     let text = "Matched diodes

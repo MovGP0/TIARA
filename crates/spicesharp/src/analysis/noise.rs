@@ -3,7 +3,7 @@
 use super::{C, Circuit, Device, Drive, Element, Error, Matrix, TAU, nonlinear};
 use crate::{
     DiodeModel, SwitchStates,
-    thermal::{KT, Q, VT},
+    thermal::{KT, Q},
 };
 mod bipolar;
 mod fet;

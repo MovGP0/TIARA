@@ -94,6 +94,12 @@ test.beforeEach(async ({ page }) =>
         }
         if (command.type === "dcTransfer")
         {
+          if (info.text.includes("amp(TRC1)"))
+          {
+            const columns = ["NPN amp(TRC1)", "V(c) [NPN amp(TREF)=27]"];
+            const rows = [[0, 0.45], [0.002, 0.45]];
+            return { ...info, compilation: { success: true, transfer: { type: "results", columns, rows } } };
+          }
           if (info.text.includes("pair(EG)"))
           {
             const columns = ["D pair(EG)", "V(out) [D pair(TCV)=0.002]"];
@@ -319,6 +325,12 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
   await result.getByRole("button", { name: "Table", exact: true }).click();
   await expect(values.getByRole("columnheader", { name: "D pair(EG) (eV)" })).toBeVisible();
   await expect(values.getByRole("columnheader", { name: "V(out) [D pair(TCV) = 2 mV/K]" })).toBeVisible();
+  await result.getByRole("button", { name: "Close", exact: true }).click();
+  await source.fill("Bipolar\nVC c 0 .45\nQ1 c c 0 amp TEMP=77\n.model amp NPN(TNOM=27 RC=10 TRC1=1m)\n.dc NPN amp(TRC1) 0 2m 2m NPN amp(TREF) LIST 27\n.end");
+  await run();
+  await result.getByRole("button", { name: "Table", exact: true }).click();
+  await expect(values.getByRole("columnheader", { name: "NPN amp(TRC1) (K⁻¹)" })).toBeVisible();
+  await expect(values.getByRole("columnheader", { name: "V(c) [NPN amp(TREF) = 27 °C]" })).toBeVisible();
   for (const directive of [".dc R sheet(RSH) 50 100 50 TEMP LIST 17", ".dc I1 0 1m 1m R sheet(RSH) LIST 1k"])
   {
     await result.getByRole("button", { name: "Close", exact: true }).click();

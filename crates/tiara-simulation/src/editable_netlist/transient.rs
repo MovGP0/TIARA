@@ -110,7 +110,9 @@ impl Program {
             if let Some(switch) = &self.elements[index].switch {
                 switches.push(switch.as_ref().clone());
             } else if let Some(q) = &self.elements[index].bipolar {
-                bipolars.push(q.as_ref().clone());
+                let mut bound = q.nominal.clone();
+                bound.parameters = q.at(&e.reference, 27.)?;
+                bipolars.push(bound);
             } else if let Some(instance) = &self.elements[index].mosfet {
                 mosfets.push(
                     dc_solver::BoundMosfet::new(

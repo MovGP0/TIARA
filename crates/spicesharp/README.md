@@ -58,7 +58,7 @@ When the two runtimes disagree, investigate the device equations first.
 | DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | `Circuit::dc` sweeps one independent source. [Mixed DC points](tests/bias.rs) use `Circuit::op_at` with `DcOverride::Source` and `DcOverride::Resistance`. Pass effective ohms (at least 1 pΩ) and reuse the last accepted switch states within a sweep. Start each outer curve with `None`. AC uses complex peak phasors around the DC bias. |
 | Controlled switches | [Switch tests](tests/switch.rs) cover signed sensors, forward references, memory, feedback, rejected steps and charge balance. | Hard thresholds, finite resistances, nonnegative hysteresis and independent voltage-source sensors. |
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area with a numerical shunt of 1 pS. [Temperature tests](tests/diode_temperature.rs) cover IS, N, RS, CJO, VJ, BV and IBV. TT is constant. |
-| Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
+| Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at the [device temperature](#bipolar-temperature), with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
 | [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise defaults to 27 °C. [Per-sweep resistor temperature tests](tests/resistor_temperature.rs) check local Johnson noise at fixed gain. `NoiseAnalysis::set_resistor_temperature` takes kelvin and expects the resistance to be evaluated at that temperature. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction, lead and [flicker noise](tests/mos1_flicker.rs). The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier, lead and [base flicker](tests/bipolar_flicker.rs) sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. Channel, gate diffusion, flicker and lead resistance noise. No temperature sweep. |
@@ -206,10 +206,31 @@ charge. Keep its returned states only after accepting the step. At a source
 jump, `bipolar_bias` can hold independent BE, BC, external base-to-collector
 and substrate-to-collector voltages behind series resistances.
 
+### Bipolar temperature
+
+Put the nominal model, dynamics and substrate in `BipolarParameters`.
+Set `model.kelvin` to the measurement temperature (default 300.15 K).
+Call `BipolarTemperature::at(&nominal, kelvin)` on the configured law
+for each sample, then use the returned model and its matching dynamics
+and substrate for that circuit. Use the same nominal inputs for every
+sample. A nonpositive lead factor on a positive resistance, loss of a
+nonzero saturation current or an invalid depletion fit returns an error.
+
+The [temperature tests](tests/bipolar_temperature.rs) use independent
+terminal equations, the equilibrium impedance and silicon junction
+potentials. The [default SPICE temperature law](https://github.com/ngspice/ngspice/blob/master/src/spicelib/devices/bjt/bjttemp.c)
+scales IS by `a = (T/Tnom)^XTI × exp(EG × (1/VTnom − 1/VT))`
+and the two gains by `b = (T/Tnom)^XTB`. Scale ISE by `a^(1/NE)/b`
+and ISC by `a^(1/NC)/b`. NF and NR enter the voltage exponents.
+A specified polynomial replaces the corresponding gain factor while
+the leakage law still uses `b`. The lead coefficients apply independently
+to RC, RE, RB, RBM and IRB. The three depletion junctions use the
+same silicon law as the diode.
+
 ### Bipolar noise
 
 `noise` uses the same internal node voltages and AC matrix as the signal
-analysis. At 27 °C, let `F = exp(VBE/VT)` and `R = exp(VBC/VT)` in
+analysis. At the device temperature, let `F = exp(VBE/VT)` and `R = exp(VBC/VT)` in
 polarity-normalized voltages. Independent transfer events contribute these
 one-sided current power densities in A²/Hz for unit emission coefficients.
 

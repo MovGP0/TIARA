@@ -5,6 +5,8 @@ use super::source::{Problem, Token, parts};
 pub struct Options<'a> {
     pub area: Option<Token<'a>>,
     pub multiplier: Option<Token<'a>>,
+    pub temp: Option<Token<'a>>,
+    pub dtemp: Option<Token<'a>>,
     /// VBE followed by optional VCE, with physical source locations.
     pub initial: Vec<Token<'a>>,
 }
@@ -25,6 +27,8 @@ pub fn options<'a>(tokens: &[Token<'a>]) -> Result<Options<'a>, Problem> {
     let mut out = Options {
         area: None,
         multiplier: None,
+        temp: None,
+        dtemp: None,
         initial: Vec::new(),
     };
     let mut first = true;
@@ -45,11 +49,15 @@ pub fn options<'a>(tokens: &[Token<'a>]) -> Result<Options<'a>, Problem> {
             "IC" if out.initial.is_empty() => (),
             "AREA" if out.area.is_none() => (),
             "M" if out.multiplier.is_none() => (),
-            "IC" | "AREA" | "M" => return Err(error(&key, "Duplicate bipolar option.")),
+            "TEMP" if out.temp.is_none() => (),
+            "DTEMP" if out.dtemp.is_none() => (),
+            "IC" | "AREA" | "M" | "TEMP" | "DTEMP" => {
+                return Err(error(&key, "Duplicate bipolar option."));
+            }
             _ => {
                 return Err(error(
                     &key,
-                    "Unsupported bipolar option. Expected AREA, M or IC.",
+                    "Unsupported bipolar option. Expected AREA, M, TEMP, DTEMP or IC.",
                 ));
             }
         }
@@ -67,6 +75,8 @@ pub fn options<'a>(tokens: &[Token<'a>]) -> Result<Options<'a>, Problem> {
         match name.as_str() {
             "AREA" => out.area = Some(v),
             "M" => out.multiplier = Some(v),
+            "TEMP" => out.temp = Some(v),
+            "DTEMP" => out.dtemp = Some(v),
             _ => {
                 out.initial.push(v);
                 if let Some(comma) = fields.next_if(|t| t.text == ",") {

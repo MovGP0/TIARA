@@ -3,9 +3,7 @@ use super::{
     Circuit, Error, StepHistory, StoredEnergy, TransientHistory, TransientRule, VoltageForest,
     bound::Mode,
 };
-use spicesharp::{
-    BipolarDynamics, BipolarModel, BipolarState, BipolarStep, BipolarSubstrate, Element,
-};
+use spicesharp::{BipolarModel, BipolarParameters, BipolarState, BipolarStep, Element};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundBipolar {
@@ -13,22 +11,19 @@ pub struct BoundBipolar {
     pins: [String; 4],
     internal: [String; 3],
     contact: String,
-    model: BipolarModel,
-    dynamics: BipolarDynamics,
-    substrate: BipolarSubstrate,
+    pub(crate) parameters: BipolarParameters,
     initial: Option<[f64; 2]>,
 }
 
 impl BoundBipolar {
     pub(crate) fn new(
         words: &[String],
-        model: BipolarModel,
-        dynamics: BipolarDynamics,
-        substrate: BipolarSubstrate,
+        parameters: &BipolarParameters,
         initial: Option<[f64; 2]>,
     ) -> Self {
         // The compiler has validated C B E [S] and appended the model name.
         let name = words[0].clone();
+        let model = &parameters.model;
         Self {
             internal: std::array::from_fn(|i| {
                 if [
@@ -54,16 +49,18 @@ impl BoundBipolar {
                     "0".into()
                 },
             ],
-            model,
-            dynamics,
-            substrate,
+            parameters: *parameters,
             initial,
         }
     }
 
-    pub(crate) fn load<'a>(&'a self, devices: &mut Vec<(&'a str, &'a str, &'a str, Element<'a>)>) {
+    pub(crate) fn load<'a>(
+        &'a self,
+        model: BipolarModel,
+        devices: &mut Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
+    ) {
         let [c, b, e, s] = &self.pins;
-        devices.push((&self.name, c, e, Element::Bipolar(b, self.model)));
+        devices.push((&self.name, c, e, Element::Bipolar(b, model)));
         if s != "0" {
             // Register even a floating substrate without introducing a DC path.
             devices.push((&self.contact, s, "0", Element::Current(0.)));
@@ -73,10 +70,11 @@ impl BoundBipolar {
     pub(crate) fn bind<'a>(
         &self,
         circuit: spicesharp::Circuit<'a>,
+        params: &BipolarParameters,
     ) -> Result<spicesharp::Circuit<'a>, spicesharp::Error> {
         circuit
-            .with_bipolar_dynamics(&self.name, self.dynamics)?
-            .with_bipolar_substrate(&self.name, &self.pins[3], self.substrate)
+            .with_bipolar_dynamics(&self.name, params.dynamics)?
+            .with_bipolar_substrate(&self.name, &self.pins[3], params.substrate)
     }
 }
 
@@ -91,12 +89,12 @@ impl BoundBipolar {
         forest: &mut VoltageForest<'a>,
     ) -> Result<[bool; 4], Error> {
         let [collector, base, emitter] = &self.internal;
-        let d = self.dynamics;
+        let d = self.parameters.dynamics;
         let active = [
             d.cje > 0. || d.tf > 0.,
             (d.cjc > 0. && d.xcjc > 0.) || d.tr > 0.,
             d.cjc > 0. && d.xcjc < 1.,
-            self.substrate.cjs > 0.,
+            self.parameters.substrate.cjs > 0.,
         ];
         let pairs = [
             (base, emitter),
@@ -131,7 +129,7 @@ impl Circuit {
         mos: &[(&str, spicesharp::Mos1Step)],
     ) -> Result<spicesharp::Point<'a, f64>, Error> {
         for q in &self.bipolars {
-            model = q.bind(model)?;
+            model = q.bind(model, &q.parameters)?;
         }
         if let Some(previous) = &history.switches {
             model.restore_switches(previous)?;

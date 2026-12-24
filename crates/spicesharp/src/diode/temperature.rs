@@ -75,34 +75,16 @@ impl DiodeTemperature {
         d.breakdown = n
             .breakdown
             .map(|bv| (-self.breakdown_coefficient).mul_add(dt, bv));
-        if n.capacitance > 0. {
-            depletion(&n, &mut d);
-            if d.capacitance <= 0. {
-                return Err(invalid());
-            }
-        }
+        crate::thermal::depletion(
+            n.kelvin,
+            kelvin,
+            &mut d.potential,
+            &mut d.capacitance,
+            d.grading,
+        )?;
         if !d.valid() {
             return Err(invalid());
         }
         Ok(d)
     }
-}
-
-// Refer VJ and CJO back to 27 °C before applying the new temperature.
-// The empirical silicon gap in the depletion model is distinct from EG.
-fn depletion(n: &DiodeModel, d: &mut DiodeModel) {
-    const REF: f64 = 300.15;
-    let offset = |m: &DiodeModel| {
-        let ratio = m.kelvin / REF;
-        let gap = 1.16 - 7.02e-4 * m.kelvin.powi(2) / (m.kelvin + 1108.);
-        (-3. * m.thermal_voltage()).mul_add(ratio.ln(), (-1.115_087_7_f64).mul_add(ratio, gap))
-    };
-    let base = (n.potential - offset(n)) / (n.kelvin / REF);
-    let factor = |m: &DiodeModel| {
-        let change = (m.potential - base) / base;
-        m.grading
-            .mul_add(400e-6_f64.mul_add(m.kelvin - REF, -change), 1.)
-    };
-    d.potential = base.mul_add(d.kelvin / REF, offset(d));
-    d.capacitance *= factor(d) / factor(n);
 }

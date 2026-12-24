@@ -1,8 +1,5 @@
 //! Unit-area diode. Voltages exclude the ohmic series drop.
-use crate::{
-    Error,
-    thermal::{BOLTZMANN, Q},
-};
+use crate::Error;
 mod temperature;
 pub use temperature::DiodeTemperature;
 
@@ -65,8 +62,8 @@ pub struct Junction {
 }
 
 impl DiodeModel {
-    pub(crate) fn thermal_voltage(&self) -> f64 {
-        BOLTZMANN * self.kelvin / Q
+    pub(crate) const fn thermal_voltage(&self) -> f64 {
+        crate::thermal::voltage(self.kelvin)
     }
 
     #[must_use]

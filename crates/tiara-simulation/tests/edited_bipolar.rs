@@ -35,7 +35,7 @@ fn bad_cards_select_physical_tokens() {
         ("foo 0", "NPN", "0"),
         ("foo m=-2", "NPN", "-2"),
         ("foo OFF", "NPN", "OFF"),
-        ("foo DTEMP=1", "NPN", "DTEMP"),
+        ("foo DTEMP=1 DTEMP=2", "NPN", "DTEMP"),
         ("foo IC=1,2,3", "NPN", ","),
         ("foo IC=1,", "NPN", ","),
         ("foo IC=1,\n+ bogus", "PNP", "bogus"),

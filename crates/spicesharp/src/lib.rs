@@ -21,14 +21,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 pub use sweep::Sweep;
 
-// Exact SI defining constants at the solver's nominal 27 °C.
-// Use the same energy and charge for transport, its derivatives and noise.
-mod thermal {
-    pub const BOLTZMANN: f64 = 1.380_649e-23;
-    pub const KT: f64 = BOLTZMANN * 300.15;
-    pub const Q: f64 = 1.602_176_634e-19;
-    pub const VT: f64 = KT / Q;
-}
+mod thermal;
 
 mod analysis;
 mod bipolar;
@@ -48,7 +41,10 @@ pub use analysis::transient::{
     BipolarState, BipolarStep, Integration, Mos1Step, Transient, TrialPoint,
 };
 pub use analysis::{DcOverride, MIN_RESISTANCE};
-pub use bipolar::{BipolarDynamics, BipolarModel, BipolarSubstrate, Polarity};
+pub use bipolar::{
+    BipolarDynamics, BipolarModel, BipolarParameters, BipolarSubstrate, BipolarTemperature,
+    Polarity,
+};
 pub use diode::{DiodeModel, DiodeTemperature, Junction};
 /// Maximum simultaneous equations, excluding the reference node.
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;

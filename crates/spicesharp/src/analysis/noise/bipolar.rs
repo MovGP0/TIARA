@@ -1,6 +1,6 @@
 //! Low-frequency bipolar noise. Electron transfers between the same two
 //! terminals share one source even when their net current is zero.
-use super::{C, Device, Error, NoiseContribution, NoiseKind, Q, THERMAL, VT};
+use super::{C, Device, Error, NoiseContribution, NoiseKind, Q};
 use crate::{
     BipolarModel,
     analysis::bipolar::{Context, Stamp},
@@ -92,7 +92,12 @@ impl<'m> BipolarNoise<'m> {
         .zip(self.leads)
         {
             if r > 0. {
-                add(kind, p, n, (THERMAL / r).sqrt());
+                add(
+                    kind,
+                    p,
+                    n,
+                    (4. * crate::thermal::BOLTZMANN * self.context.model.kelvin / r).sqrt(),
+                );
             }
         }
     }
@@ -107,7 +112,9 @@ fn powers(
     charge: f64,
 ) -> Result<[f64; 3], Error> {
     let unsupported = |why| Error::UnsupportedNoise(name.into(), why);
-    let at_zero = |v: f64| v.abs() <= f64::EPSILON * VT;
+    let vt = crate::thermal::voltage(m.kelvin);
+    let thermal = 4. * crate::thermal::BOLTZMANN * m.kelvin;
+    let at_zero = |v: f64| v.abs() <= f64::EPSILON * vt;
     let equilibrium = at_zero(be) && at_zero(bc);
     let is = m.saturation_current;
     let nf = m.forward_emission;
@@ -120,15 +127,15 @@ fn powers(
                 "nonreciprocal equilibrium (NF differs from NR)",
             ));
         }
-        let conductance = is / (nf * VT);
+        let conductance = is / (nf * vt);
         return Ok([
-            THERMAL * conductance,
-            THERMAL
+            thermal * conductance,
+            thermal
                 * (conductance / m.forward_beta
-                    + m.emitter_leakage / (m.emitter_leak_emission * VT)),
-            THERMAL
+                    + m.emitter_leakage / (m.emitter_leak_emission * vt)),
+            thermal
                 * (conductance / m.reverse_beta
-                    + m.collector_leakage / (m.collector_leak_emission * VT)),
+                    + m.collector_leakage / (m.collector_leak_emission * vt)),
         ]);
     }
 
@@ -150,14 +157,14 @@ fn powers(
 
     // Below high injection the Early factor scales both carrier rates.
     // Use their sum, never their difference or the external collector current.
-    let f = (be / VT).exp();
-    let r = (bc / VT).exp();
+    let f = (be / vt).exp();
+    let r = (bc / vt).exp();
     let ce = (2. * Q).mul_add(is * r, 2. * Q * (is * f)) / charge;
     let base = |v: f64, rate: f64, beta: f64, leakage: f64, emission: f64, reason| {
         let excess = if leakage == 0. {
             0.
         } else if at_zero(v) {
-            THERMAL * (leakage / (emission * VT))
+            thermal * (leakage / (emission * vt))
         } else if emission.to_bits() == 1_f64.to_bits() {
             2. * Q * leakage * (rate + 1.)
         } else {

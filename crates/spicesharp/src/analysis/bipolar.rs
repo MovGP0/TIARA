@@ -257,6 +257,7 @@ impl Stamp {
                 raw
             } else {
                 DiodeModel {
+                    kelvin: model.kelvin,
                     saturation_current: model.saturation_current,
                     emission,
                     ..DiodeModel::default()

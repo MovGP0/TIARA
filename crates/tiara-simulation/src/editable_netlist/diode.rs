@@ -244,6 +244,7 @@ impl Program {
         let models = self.local_models()?;
         let mut devices = Vec::with_capacity(self.elements.len());
         let mut basic = parts.iter();
+        let mut bipolars = Vec::new();
         for (index, (device, card)) in self.elements.iter().zip(self.device_cards()?).enumerate() {
             let name = &device.reference;
             let invalid = || Diagnostic {
@@ -264,7 +265,9 @@ impl Program {
                 continue;
             }
             if let Some(q) = &device.bipolar {
-                q.load(&mut devices);
+                let params = q.at(name, ambient)?;
+                q.nominal.load(params.model, &mut devices);
+                bipolars.push((&q.nominal, params));
                 continue;
             }
             if label.starts_with(['J', 'j', 'M', 'm']) {
@@ -296,8 +299,8 @@ impl Program {
         let mut circuit = Circuit::new(devices)
             .and_then(|c| c.with_couplings(&self.couplings))
             .map_err(|e| self.solve_error(&e))?;
-        for q in self.elements.iter().filter_map(|e| e.bipolar.as_ref()) {
-            circuit = q.bind(circuit).map_err(|e| self.solve_error(&e))?;
+        for (q, params) in bipolars {
+            circuit = q.bind(circuit, &params).map_err(|e| self.solve_error(&e))?;
         }
         Ok(circuit)
     }

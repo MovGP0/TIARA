@@ -93,7 +93,7 @@ pub(super) fn solve(
     }
     let steps = load_fets(circuit, history, mode, &mut forest, &mut devices)?;
     for q in &circuit.bipolars {
-        q.load(&mut devices);
+        q.load(q.parameters.model, &mut devices);
     }
     circuit.load_switches(parts, &labels, &mut devices)?;
     devices.extend(circuit.lines.iter().map(super::BoundLine::device));

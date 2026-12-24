@@ -94,7 +94,7 @@ impl Program {
         let semiconductor = self
             .elements
             .iter()
-            .find(|e| e.reference.text.starts_with(['J', 'j', 'Q', 'q', 'M', 'm']));
+            .find(|e| e.reference.text.starts_with(['J', 'j', 'M', 'm']));
         if !sources.is_empty() && (semiconductor.is_none() || self.analyses.requests.dc.is_some()) {
             sources.push(SWEPT.into());
         }
@@ -160,10 +160,10 @@ impl Program {
         order
     }
 
-    fn sweeps_diode_temperature(&self, grid: &SourceGrid) -> bool {
+    fn sweeps_junction_temperature(&self, grid: &SourceGrid) -> bool {
         self.elements
             .iter()
-            .any(|e| e.reference.text.starts_with(['D', 'd']))
+            .any(|e| e.reference.text.starts_with(['D', 'd', 'Q', 'q']))
             && std::iter::once(&grid.main)
                 .chain(&grid.nested)
                 .any(|axis| axis.name == SWEPT)
@@ -207,7 +207,7 @@ impl Program {
         let cards = self.axes.cards()?;
         // Keep the existing linear solver's behavior for sub-picoohm resistors.
         // Never send a bound model through the generic device path.
-        let thermal = self.sweeps_diode_temperature(grid);
+        let thermal = self.sweeps_junction_temperature(grid);
         let circuit = if cards.is_none() && !thermal {
             self.sweep_circuit(&parts, 27.)?
         } else {

@@ -1,6 +1,11 @@
 //! Map local Gummel-Poon declarations and scale each Q independently.
 use super::{Diagnostic, Model, Parameter, Record, Symbols, Token, number, problem};
-use spicesharp::{BipolarDynamics, BipolarModel, BipolarSubstrate, Polarity};
+use spicesharp::{
+    BipolarDynamics, BipolarModel, BipolarParameters, BipolarSubstrate, BipolarTemperature,
+    Polarity,
+};
+mod temperature;
+pub(super) use temperature::{Device, canonical};
 use tiara_format_spice::bipolar::options;
 
 #[derive(Debug, Default, Clone, Copy)]
@@ -8,6 +13,7 @@ pub(super) struct Instance {
     pub model: BipolarModel,
     pub dynamics: BipolarDynamics,
     pub substrate: BipolarSubstrate,
+    pub temperature: BipolarTemperature,
     /// Physical VBE and VCE. Unspecified UIC voltages start at zero.
     pub initial: Option<[f64; 2]>,
 }
@@ -57,7 +63,10 @@ impl Model {
 
 impl Instance {
     fn parameter(&mut self, p: &Parameter) -> Result<(), Diagnostic> {
-        let name = p.name.text.to_ascii_uppercase();
+        let name = canonical(&p.name.text);
+        if self.temperature_parameter(&name, p)? {
+            return Ok(());
+        }
         let value = p.value;
         let m = &mut self.model;
         let d = &mut self.dynamics;
@@ -171,7 +180,7 @@ impl Instance {
         binding: &Model,
         args: &[Token<'_>],
         words: &mut Vec<String>,
-    ) -> Result<crate::dc_solver::BoundBipolar, Diagnostic> {
+    ) -> Result<Device, Diagnostic> {
         let mut device = binding.bipolar()?;
         let pins = words.len();
         let fields = options(args).map_err(problem)?;
@@ -214,12 +223,21 @@ impl Instance {
         }
         device.scale(area);
         device.validate(&head.bytes)?;
-        Ok(crate::dc_solver::BoundBipolar::new(
+        let nominal = crate::dc_solver::BoundBipolar::new(
             &words[..pins],
-            device.model,
-            device.dynamics,
-            device.substrate,
+            &BipolarParameters {
+                model: device.model,
+                dynamics: device.dynamics,
+                substrate: device.substrate,
+            },
             device.initial,
-        ))
+        );
+        Device::new(
+            nominal,
+            device.temperature,
+            fields.temp.as_ref(),
+            fields.dtemp.as_ref(),
+            words,
+        )
     }
 }

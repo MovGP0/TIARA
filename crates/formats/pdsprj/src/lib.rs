@@ -36,6 +36,9 @@ pub struct Manifest {
     pub release: u32,
     pub file_version: u32,
     pub scripts: Vec<String>,
+    /// Set for active, missing or unrecognized script records. A single
+    /// PWRRAILS.DAT with empty rails and bindings carries no electrical data.
+    pub requires_script_review: bool,
 }
 
 impl Project {
@@ -87,6 +90,7 @@ impl Project {
         Ok(Manifest {
             release: number("RELEASE")?,
             file_version: number("FILEVER")?,
+            requires_script_review: self.requires_script_review(root),
             scripts: root
                 .children()
                 .filter(|n| n.has_tag_name("SCRIPTS"))
@@ -94,6 +98,40 @@ impl Project {
                 .filter_map(|n| n.text().map(str::to_owned))
                 .collect(),
         })
+    }
+
+    fn requires_script_review(&self, root: roxmltree::Node<'_, '_>) -> bool {
+        let mut files = self.package.files().filter(|file| {
+            file.name
+                .split('/')
+                .next()
+                .is_some_and(|s| s.eq_ignore_ascii_case("SCRIPTS"))
+        });
+        let mut sections = root.children().filter(|node| node.has_tag_name("SCRIPTS"));
+        let Some(section) = sections.next() else {
+            return files.next().is_some();
+        };
+        if sections.next().is_some() || section.attributes().len() != 0 {
+            return true;
+        }
+        let mut entries = section
+            .children()
+            .filter(|node| !node.is_text() || node.text().is_some_and(|s| !s.trim().is_empty()));
+        let Some(entry) = entries.next() else {
+            return files.next().is_some();
+        };
+        if entries.next().is_some()
+            || !entry.has_tag_name("STRING")
+            || entry.attributes().len() != 0
+            || entry.children().count() != 1
+            || entry.text() != Some("PWRRAILS.DAT")
+        {
+            return true;
+        }
+        // Only inspect the fixed archive member. Never follow the manifest as a path.
+        !matches!(files.next(), Some(file) if file.name == "SCRIPTS/PWRRAILS.DAT" &&
+            file.contents == b"*RAILS\n*BINDINGS\n")
+            || files.next().is_some()
     }
 
     /// # Errors

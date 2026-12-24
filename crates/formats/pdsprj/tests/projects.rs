@@ -97,3 +97,46 @@ fn external_full_adder_cache() -> io::Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn only_a_single_empty_rail_table_can_be_ignored() -> io::Result<()> {
+    let check = |xml: &str, data: Option<&[u8]>, extra: bool| -> io::Result<bool> {
+        let mut files=vec![
+          File{path:"PROJECT.XML".into(),contents:format!(r#"<PROJECT><TIMESTAMP RELEASE="817" FILEVER="847"/><SCRIPTS>{xml}</SCRIPTS></PROJECT>"#).into_bytes()},
+          File{path:"ROOT.DSN".into(),contents:b"ISIS SCHEMATIC FILE\x1a".to_vec()},
+        ];
+        if let Some(data) = data {
+            files.push(File {
+                path: "SCRIPTS/PWRRAILS.DAT".into(),
+                contents: data.to_vec(),
+            });
+        }
+        if extra {
+            files.push(File {
+                path: "SCRIPTS/unknown".into(),
+                contents: vec![],
+            });
+        }
+        Ok(
+            Project::from_package(Package::pack(&files, b"").map_err(io::Error::other)?)?
+                .manifest()?
+                .requires_script_review,
+        )
+    };
+    let entry = "<STRING>PWRRAILS.DAT</STRING>";
+    let empty = b"*RAILS\n*BINDINGS\n".as_slice();
+    assert!(!check(entry, Some(empty), false)?);
+    assert!(!check("", None, false)?);
+    assert!(check(entry, None, false)?);
+    assert!(check("", Some(empty), false)?);
+    assert!(check(entry, Some(empty), true)?);
+    assert!(check(entry, Some(b"*RAILS\nVCC\n*BINDINGS\n"), false)?);
+    assert!(check(&entry.repeat(2), Some(empty), false)?);
+    assert!(check(
+        "<STRING>../PWRRAILS.DAT</STRING>",
+        Some(empty),
+        false
+    )?);
+    assert!(check("<OTHER/>", None, false)?);
+    Ok(())
+}

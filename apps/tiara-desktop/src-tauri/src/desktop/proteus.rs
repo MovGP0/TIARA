@@ -75,8 +75,8 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
     let inspected = inspect(&source).map_err(|e| e.to_string())?;
     let token = format!("proteus-{}", NEXT.fetch_add(1, Ordering::Relaxed));
     let mut issues: Vec<_> = inspected.issues.into_iter().map(str::to_owned).collect();
-    if !manifest.scripts.is_empty() {
-        issues.push("The project declares scripts. They cannot be run or converted.".to_owned());
+    if manifest.requires_script_review {
+        issues.push("The project contains unverified scripts or rail bindings. They cannot be run or converted.".to_owned());
     }
     let report = Report {
         session: token.clone(),

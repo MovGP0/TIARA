@@ -718,3 +718,97 @@ fn erc_compile_errors_select_source_without_partial_findings() {
         "X1"
     );
 }
+
+#[test]
+fn jfet_editor_commands_follow_the_unsaved_model_and_select_invalid_fields() {
+    let mut state = NetlistEditorState::default();
+    let source = r"JFET common source
+Vdd Supply 0 DC 5 AC 0
+Rd Supply Out 10k
+J1 Out Gate 0 Amp
+Vg Gate 0 DC -1 AC 1 PWL(0 -1 1n -0.5 100n -0.5)
+.model Amp NJF(VTO=-2 BETA=100u CGS=2p CGD=1p PB=1)
+.op
+.dc Vg -2 -0.5 0.5
+.ac LIN 2 1meg 3meg
+.tran 1n 100n 0 10p
+.end";
+    let info = open(&mut state, source);
+    let dc = dispatch(&mut state, &info);
+    let bias = state.finish_run(dc).unwrap().unwrap();
+    let json = serde_json::to_value(&bias).unwrap();
+    let rows = json["compilation"]["voltages"].as_array().unwrap();
+    let drain = rows.iter().find(|row| row["node"] == "Out").unwrap();
+    assert!((drain["volts"].as_f64().unwrap() - 4.).abs() < 1e-7);
+
+    let grid = transfer(&mut state, &bias, None);
+    let swept = state.finish_run(grid).unwrap().unwrap();
+    let json = serde_json::to_value(&swept).unwrap();
+    let table = &json["compilation"]["transfer"];
+    assert_eq!(table["columns"][2], "V(Out)");
+    assert!((table["rows"][3][2].as_f64().unwrap() - 2.75).abs() < 1e-7);
+
+    let ac = sweep(&mut state, &swept, None);
+    let frequency = state.finish_run(ac).unwrap().unwrap();
+    let json = serde_json::to_value(&frequency).unwrap();
+    let response = &json["compilation"]["transfer"];
+    assert_eq!(response["current"]["columns"][3], "I(Vg)");
+    let volts = &response["voltage"];
+    let col = volts["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(Out)")
+        .unwrap();
+    let gain = volts["rows"][0][col].as_f64().unwrap();
+    assert!((1.99..2.).contains(&gain));
+
+    let timed = transient(&mut state, &frequency, None);
+    let trace = state.finish_run(timed).unwrap().unwrap();
+    let json = serde_json::to_value(&trace).unwrap();
+    let tr = &json["compilation"]["transfer"];
+    assert_eq!(tr["columns"][2], "V(Out)");
+    let samples = tr["rows"].as_array().unwrap();
+    assert_eq!(samples.len(), 101);
+    // The finer internal grid resolves gate-drain feedthrough before settling.
+    assert!((4.30..4.32).contains(&samples[1][2].as_f64().unwrap()));
+    assert!((samples[100][2].as_f64().unwrap() - 2.75).abs() < 1e-6);
+    let draft = change(
+        &mut state,
+        &trace,
+        Command::Text {
+            text: source.replace("100u", "50u"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let changed = dispatch(&mut state, &draft);
+    let done = state.finish_run(changed).unwrap().unwrap();
+    let json = serde_json::to_value(&done).unwrap();
+    let drain = json["compilation"]["voltages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["node"] == "Out")
+        .unwrap();
+    assert!((drain["volts"].as_f64().unwrap() - 4.5).abs() < 1e-7);
+    let invalid = change(
+        &mut state,
+        &done,
+        Command::Text {
+            text: source.replace("CGS=2p", "CGS=-2p"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let failed = transient(&mut state, &invalid, None);
+    let reply = state.finish_run(failed).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "-2p"
+    );
+}

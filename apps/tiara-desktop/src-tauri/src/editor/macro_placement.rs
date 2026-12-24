@@ -56,6 +56,7 @@ mod tests {
         let body = Document::default().with_macro_interface(Interface {
             name: "Amp".into(),
             source: Source::Spice {
+                link: None,
                 library: "local.cir".into(),
                 model: "NonInv".into(),
                 defaults: String::new(),

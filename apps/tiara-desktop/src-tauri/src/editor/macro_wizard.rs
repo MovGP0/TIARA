@@ -178,10 +178,7 @@ impl SavedMacro {
         }
         // Never follow a library path supplied by an imported document.
         if let Source::Spice {
-            model,
-            defaults,
-            embedded,
-            ..
+            defaults, embedded, ..
         } = &interface.source
         {
             if saved.parameters != *defaults {
@@ -190,11 +187,7 @@ impl SavedMacro {
             if let Some(text) = embedded {
                 let records = library::decode(text.as_bytes()).map_err(|e| e.to_string())?;
                 let signatures = Signatures.to_model(&records).map_err(|e| e.to_string())?;
-                if !signatures.iter().any(|item| {
-                    item.name == *model
-                        && item.defaults == *defaults
-                        && item.terminals == interface.terminals
-                }) {
+                if !signatures.iter().any(|item| interface.matches_spice(item)) {
                     return Err(
                         "The embedded SPICE declaration differs from the saved macro interface."
                             .into(),
@@ -306,6 +299,10 @@ impl Loaded {
                 Document::default(),
                 Source::Spice {
                     library: self.file.path.clone(),
+                    link: (!spec.embed).then(|| tiara_circuit::macro_interface::SpiceLink {
+                        optional_terminals: choice.optional_terminals.clone(),
+                        snapshot: None,
+                    }),
                     model: choice.name.clone(),
                     defaults: choice.defaults.clone(),
                     embedded,

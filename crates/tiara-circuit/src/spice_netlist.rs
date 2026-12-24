@@ -40,6 +40,7 @@ use crate::stock_components::{
 
 #[path = "spice_netlist_macros.rs"]
 mod macros;
+pub use macros::{placed_macro_cards, validate_linked_model};
 #[path = "spice_netlist_markers.rs"]
 mod markers;
 #[path = "spice_netlist_probes.rs"]

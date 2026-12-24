@@ -240,6 +240,7 @@ fn check_placed(rx: &Receiver<'_>, source: &str, terminals: &[String]) -> io::Re
     let interface = Interface {
         name: "Test".into(),
         source: Source::Spice {
+            link: None,
             library: "input.ibs".into(),
             model: "Receiver".into(),
             defaults: String::new(),

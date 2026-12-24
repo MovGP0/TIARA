@@ -6,6 +6,7 @@ fn definition() -> Interface {
     Interface {
         name: "Buffer".into(),
         source: Source::Spice {
+            link: None,
             library: "original.lib".into(),
             model: "Buf".into(),
             defaults: "gain=2".into(),
@@ -185,5 +186,50 @@ fn edited_automatic_symbols_retain_spice_mapping_and_require_version_twelve()
     assert_eq!(data["version"], 12);
     data["version"] = 11.into();
     assert!(Tsm.import(&serde_json::to_vec(&data)?).is_err());
+    Ok(())
+}
+
+#[test]
+fn linked_signatures_need_version_32_and_preserve_known_empty_bindings()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::{Export, Import, Tsm};
+    use tiara_circuit::macro_interface::SpiceLink;
+    let mut interface = definition();
+    let Source::Spice { link, embedded, .. } = &mut interface.source else {
+        unreachable!()
+    };
+    *embedded = None;
+    *link = Some(SpiceLink {
+        optional_terminals: vec![],
+        snapshot: None,
+    });
+    let linked = Macro {
+        circuit: Document::default().with_macro_interface(interface)?,
+        ..Macro::default()
+    };
+    let mut bytes = Vec::new();
+    Tsm.export(&linked, &mut bytes)?;
+    assert_eq!(Tsm.import(&bytes)?, linked);
+    let mut record: serde_json::Value = serde_json::from_slice(&bytes)?;
+    assert_eq!(record["version"], 32);
+    record["version"] = 31.into();
+    assert!(Tsm.import(&serde_json::to_vec(&record)?).is_err());
+    record["version"] = 10.into();
+    record["circuit"]["macro_interface"]["source"]["Spice"]
+        .as_object_mut()
+        .ok_or("missing source")?
+        .remove("link");
+    let old = Tsm.import(&serde_json::to_vec(&record)?)?;
+    assert!(matches!(
+        old.circuit
+            .macro_interface()
+            .ok_or("missing interface")?
+            .source,
+        Source::Spice {
+            link: None,
+            embedded: None,
+            ..
+        }
+    ));
     Ok(())
 }

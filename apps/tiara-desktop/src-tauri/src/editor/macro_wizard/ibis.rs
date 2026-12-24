@@ -206,6 +206,7 @@ impl Loaded {
         let interface = Interface {
             name,
             source: Source::Spice {
+                link: None,
                 library: self.source.path.clone(),
                 model,
                 defaults: String::new(),

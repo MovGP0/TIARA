@@ -7,12 +7,24 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+/// New links record even an empty optional pin list. Older sources have
+/// no such evidence, so they cannot safely accept a replacement file.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpiceLink {
+    pub optional_terminals: Vec<(String, String)>,
+    /// Last explicitly selected source. Never load a path from a draft.
+    pub snapshot: Option<Arc<str>>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Source {
     Spice {
         library: PathBuf,
         model: String,
         defaults: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        link: Option<SpiceLink>,
         /// None keeps a reference to the original library.
         embedded: Option<Arc<str>>,
     },
@@ -52,6 +64,28 @@ fn valid_name(name: &str) -> bool {
 }
 
 impl Interface {
+    /// Compare the declaration before using an embedded or refreshed body.
+    #[must_use]
+    pub fn matches_spice(&self, signature: &tiara_format_ports::SubcircuitSignature) -> bool {
+        let Source::Spice {
+            model,
+            defaults,
+            link,
+            embedded,
+            ..
+        } = &self.source
+        else {
+            return false;
+        };
+        signature.name == *model
+            && signature.terminals == self.terminals
+            && signature.defaults == *defaults
+            && link.as_ref().map_or_else(
+                || embedded.is_some(),
+                |saved| saved.optional_terminals == signature.optional_terminals,
+            )
+    }
+
     #[must_use]
     pub fn symbol(&self) -> Symbol {
         let layout = match self.source {
@@ -103,6 +137,7 @@ impl Interface {
                 library,
                 model,
                 embedded,
+                link,
                 ..
             } => {
                 if library.as_os_str().is_empty()
@@ -112,6 +147,12 @@ impl Interface {
                         .is_some_and(|s| s.is_empty() || s.contains('\0'))
                 {
                     return Err("The macro is missing a valid SPICE source.");
+                }
+                if let Some(link) = link {
+                    if embedded.is_some() {
+                        return Err("A linked macro cannot have a separate embedded library.");
+                    }
+                    self.validate_link(link, model, &mut names)?;
                 }
                 if !body.parts().is_empty() || !body.wires().is_empty() {
                     return Err("A SPICE macro cannot also contain schematic components.");
@@ -158,6 +199,27 @@ impl Interface {
                 {
                     return Err("The schematic macro pins changed. Rebuild the terminal mapping.");
                 }
+            }
+        }
+        Ok(())
+    }
+
+    fn validate_link(
+        &self,
+        link: &SpiceLink,
+        model: &str,
+        names: &mut BTreeSet<String>,
+    ) -> Result<(), &'static str> {
+        for (pin, node) in &link.optional_terminals {
+            if !valid_name(pin) || !valid_name(node) || !names.insert(pin.to_ascii_lowercase()) {
+                return Err("Invalid or duplicate optional SPICE terminal.");
+            }
+        }
+        if let Some(source) = &link.snapshot {
+            let selected = tiara_format_spice_library::body::select(source, model)
+                .map_err(|_| "Invalid linked SPICE snapshot.")?;
+            if !self.matches_spice(&selected.signature) {
+                return Err("Linked SPICE declaration differs from the saved interface.");
             }
         }
         Ok(())

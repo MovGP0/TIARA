@@ -8,6 +8,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 fn divider(body: Option<&str>, header: &str) -> Result<Document> {
     let source = Source::Spice {
+        link: None,
         library: "never-open.lib".into(),
         model: "Divider".into(),
         defaults: "high=3k low=1k".into(),

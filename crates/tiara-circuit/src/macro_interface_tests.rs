@@ -5,6 +5,7 @@ fn definition() -> Interface {
     Interface {
         name: "Buffer".into(),
         source: Source::Spice {
+            link: None,
             library: "original.lib".into(),
             model: "Buf".into(),
             defaults: "gain=2".into(),
@@ -51,4 +52,43 @@ fn rejects_partial_duplicate_and_out_of_bounds_bindings() {
     let mut bad = definition();
     bad.pins.pop();
     assert!(Document::default().with_macro_interface(bad).is_err());
+}
+
+#[test]
+fn linked_snapshot_requires_the_same_ordered_optional_bindings() -> Result<(), &'static str> {
+    let source = ".subckt Buf a b OPTIONAL: VSS=0 REF=VSS params: gain=2\nR1 a REF 1k\n.ends";
+    let mut interface = definition();
+    let Source::Spice { link, embedded, .. } = &mut interface.source else {
+        unreachable!()
+    };
+    *embedded = None;
+    *link = Some(super::SpiceLink {
+        optional_terminals: vec![("VSS".into(), "0".into()), ("REF".into(), "VSS".into())],
+        snapshot: Some(source.into()),
+    });
+    interface.validate(&Document::default())?;
+    for changed in ["", "OPTIONAL: REF=VSS VSS=0", "OPTIONAL: VSS=b REF=VSS"] {
+        let Source::Spice {
+            link: Some(saved), ..
+        } = &mut interface.source
+        else {
+            unreachable!()
+        };
+        saved.snapshot = Some(source.replace("OPTIONAL: VSS=0 REF=VSS", changed).into());
+        assert!(interface.validate(&Document::default()).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn preflight_refuses_invalid_replacements_before_a_macro_is_wired() {
+    use crate::spice_netlist::validate_linked_model;
+    let check = |card: &str| {
+        let text = format!(".subckt x a b params: gain=2\n{card}\n.ends");
+        validate_linked_model(&tiara_format_spice_library::body::select(&text, "x").unwrap())
+    };
+    assert!(check("R1 a b {gain}").is_ok());
+    assert!(check("R1 a b {absent}").is_err());
+    assert!(check("X1 a b Missing").is_err());
+    assert!(check("R1 a b 2\nr1 b a 4").is_err());
 }

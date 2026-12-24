@@ -5,6 +5,29 @@ use super::{BTreeMap, BTreeSet, Document, Net, Part, nodes_of};
 use crate::macro_interface::Source;
 use tiara_format_spice_library::body::{CurrentTable, Statement, select};
 
+/// Flatten the visible SPICE instances with the solver's node numbers and
+/// reference namespace. The caller handles the remaining stock components.
+///
+/// # Errors
+/// A single invalid or unresolved instance refuses the entire expansion.
+pub fn placed_macro_cards(document: &Document) -> Result<Vec<String>, String> {
+    let nets = super::netlist::nets(document);
+    let numbers = super::number_the_nodes(document, &nets);
+    let mut names = super::draft_references(document);
+    let mut cards = Vec::new();
+    for part in document
+        .parts()
+        .iter()
+        .filter(|p| !p.hidden && p.kind == "Macro")
+    {
+        cards.extend(
+            expand(document, part, &nets, &numbers, &mut names)
+                .map_err(|why| format!("{}: {why}", part.label))?,
+        );
+    }
+    Ok(cards)
+}
+
 pub(super) fn expand(
     document: &Document,
     part: &Part,
@@ -22,7 +45,7 @@ pub(super) fn expand(
     }
     let Source::Spice {
         model,
-        defaults,
+        link,
         embedded,
         ..
     } = &interface.source
@@ -31,15 +54,12 @@ pub(super) fn expand(
     };
     let text = embedded
         .as_deref()
-        .ok_or("Linked SPICE model is unresolved. Embed the library in the macro wizard.")?;
+        .or_else(|| link.as_ref()?.snapshot.as_deref())
+        .ok_or("Linked SPICE model is unresolved. Select its library in Properties or rebuild older links with the macro wizard.")?;
     let selected = select(text, model).map_err(|why| why.to_string())?;
-    let signature = selected.signature;
-    if signature.name != *model
-        || signature.terminals != interface.terminals
-        || signature.defaults != *defaults
-    {
+    if !interface.matches_spice(&selected.signature) {
         return Err(format!(
-            "Embedded .SUBCKT {model} differs from its saved declaration."
+            ".SUBCKT {model} differs from its saved declaration."
         ));
     }
     if nets
@@ -53,21 +73,47 @@ pub(super) fn expand(
         return Err(format!("Unconnected macro pins: {}.", loose.join(", ")));
     }
     let ordered = interface.in_terminal_order(&visual)?;
+    compile(
+        &selected,
+        part.id.number(),
+        ordered.into_iter().cloned(),
+        names,
+    )
+}
+
+/// Validate a replacement before editing the document, even when the
+/// instance has not yet been wired. Only the external node numbers differ.
+///
+/// # Errors
+/// Returns the first invalid binding, element or parameter.
+pub fn validate_linked_model(body: &tiara_format_spice_library::body::Body) -> Result<(), String> {
+    let nodes = (1..=body.signature.terminals.len()).map(|n| n.to_string());
+    compile(body, 0, nodes, &mut BTreeSet::new()).map(drop)
+}
+
+fn compile(
+    selected: &tiara_format_spice_library::body::Body,
+    instance: u32,
+    ordered: impl Iterator<Item = String>,
+    names: &mut BTreeSet<String>,
+) -> Result<Vec<String>, String> {
+    let signature = &selected.signature;
+    let model = &signature.name;
     let mut scope = Scope {
-        prefix: format!("XM{}_", part.id.number()),
+        prefix: format!("XM{instance}_"),
         nodes: BTreeMap::from([("0".into(), "0".into())]),
-        parameters: parameters(defaults)?,
+        parameters: parameters(&signature.defaults)?,
     };
     for (terminal, node) in signature.terminals.iter().zip(ordered) {
-        scope.bind(terminal, node.clone())?;
+        scope.bind(terminal, node)?;
     }
-    for (pin, default) in signature.optional_terminals {
+    for (pin, default) in &signature.optional_terminals {
         let node = scope
             .nodes
             .get(&default.to_ascii_uppercase())
             .ok_or_else(|| format!("Unresolved optional terminal {pin}={default}."))?
             .clone();
-        scope.bind(&pin, node)?;
+        scope.bind(pin, node)?;
     }
     let mut lines = Vec::new();
     for card in &selected.cards {

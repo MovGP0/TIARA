@@ -1,12 +1,12 @@
 //! Collector and base rows relative to the emitter, plus the external
-//! base to internal collector branch of a split BC junction.
+//! base and substrate branches to the internal collector.
 use super::{C, Error, Matrix};
-use crate::{BipolarDynamics, BipolarModel, DiodeModel};
+use crate::{BipolarModel, DiodeModel, bipolar::Binding};
 
 #[derive(Clone, Copy, Default)]
 pub(super) struct State {
-    charge: [f64; 3],
-    derivative: [f64; 3],
+    charge: [f64; 4],
+    derivative: [f64; 4],
     delayed: f64,
     previous: f64,
     dt: f64,
@@ -14,7 +14,7 @@ pub(super) struct State {
 
 #[derive(Clone, Copy)]
 pub(super) struct History {
-    offset: [f64; 3],
+    offset: [f64; 4],
     scale: f64,
     phase: f64,
     last: f64,
@@ -24,7 +24,7 @@ pub(super) struct History {
 impl Default for History {
     fn default() -> Self {
         Self {
-            offset: [0.; 3],
+            offset: [0.; 4],
             scale: 1.,
             phase: 0.,
             last: 0.,
@@ -64,7 +64,7 @@ impl State {
 #[derive(Clone, Copy)]
 pub(super) struct Context<'a> {
     pub model: &'a BipolarModel,
-    pub dynamics: Option<&'a BipolarDynamics>,
+    pub dynamics: Option<&'a Binding>,
     pub s: C,
     pub ac: bool,
     pub history: History,
@@ -80,13 +80,13 @@ struct Row {
 pub(super) struct Stamp {
     rows: [Row; 2],
     series: [f64; 3],
-    bias: [f64; 3],
-    bx: [C; 2],
+    bias: [f64; 4],
+    extra: [[C; 2]; 2],
     pub state: State,
 }
 
 impl Stamp {
-    pub fn new(ctx: Context<'_>, bias: [f64; 3]) -> Result<Self, Error> {
+    pub fn new(ctx: Context<'_>, bias: [f64; 4]) -> Result<Self, Error> {
         let Context {
             model,
             dynamics,
@@ -101,7 +101,7 @@ impl Stamp {
             bc: r.bc.into(),
             offset: r.current.into(),
         });
-        let mut bx = [C::ZERO; 2];
+        let mut extra = [[C::ZERO; 2]; 2];
         let mut state = State::default();
         if let Some(params) = dynamics {
             let q = params.storage(&point, bias)?;
@@ -113,8 +113,8 @@ impl Stamp {
                 previous: if h.dt == 0. { delayed } else { h.last },
                 dt: h.dt,
             };
-            let [ibe, ibc, ibx] = state.derivative.map(|i| i * sign);
-            let [be, bc, external] = q.cap.map(|cap| s * cap);
+            let [ibe, ibc, ibx, isc] = state.derivative.map(|i| i * sign);
+            let [be, bc, external, substrate] = q.cap.map(|cap| s * cap);
             if ac {
                 rows[0].be *= (-s * params.delay()).exp();
             }
@@ -123,13 +123,19 @@ impl Stamp {
             rows[1].offset += ibe + ibc;
             rows[1].be += be;
             rows[1].bc += bc + s * q.cross;
-            bx = [
-                external,
-                if ac {
-                    C::ZERO
-                } else {
-                    C::from(ibx) - external * (sign * bias[2])
-                },
+            let branch = |g: C, i: f64, v: f64| {
+                [
+                    g,
+                    if ac {
+                        C::ZERO
+                    } else {
+                        C::from(i) - g * (sign * v)
+                    },
+                ]
+            };
+            extra = [
+                branch(external, ibx, bias[2]),
+                branch(substrate, isc, bias[3]),
             ];
             if !delayed.is_finite() || !state.derivative.into_iter().all(f64::is_finite) {
                 return Err(Error::NonFinite);
@@ -145,7 +151,7 @@ impl Stamp {
         Ok(Self {
             rows,
             bias,
-            bx,
+            extra,
             state,
             series: [
                 model.collector_resistance,
@@ -155,7 +161,7 @@ impl Stamp {
         })
     }
 
-    pub fn load(&self, matrix: &mut Matrix, external: [usize; 3], internal: [usize; 3]) {
+    pub fn load(&self, matrix: &mut Matrix, external: [usize; 4], internal: [usize; 3]) {
         for ((p, n), r) in external.into_iter().zip(internal).zip(self.series) {
             if p != n {
                 matrix.transconductance(p, n, p, n, r.recip().into());
@@ -168,23 +174,31 @@ impl Stamp {
             matrix.source(p, -row.offset);
             matrix.source(e, row.offset);
         }
-        let [conductance, offset] = self.bx;
-        matrix.transconductance(external[1], c, external[1], c, conductance);
-        matrix.source(external[1], -offset);
-        matrix.source(c, offset);
+        for (p, [conductance, offset]) in [external[1], external[3]].into_iter().zip(self.extra) {
+            matrix.transconductance(p, c, p, c, conductance);
+            matrix.source(p, -offset);
+            matrix.source(c, offset);
+        }
     }
 
-    pub fn currents(&self, [be, bc, bx]: [C; 3]) -> [C; 3] {
+    pub fn currents(&self, [be, bc, bx, sc]: [C; 4]) -> [C; 4] {
         let [ic, ib] = self.rows.map(|row| be * row.be + bc * row.bc + row.offset);
-        let external = self.bx[0] * bx + self.bx[1];
-        [ic - external, ib + external, -(ic + ib)]
+        let [[gbx, ibx], [gsc, isc]] = self.extra;
+        let external = gbx * bx + ibx;
+        let substrate = gsc * sc + isc;
+        [
+            ic - external - substrate,
+            ib + external,
+            -(ic + ib),
+            substrate,
+        ]
     }
 
-    pub fn update(&mut self, ctx: Context<'_>, v: [C; 3]) -> Result<([f64; 3], bool), Error> {
+    pub fn update(&mut self, ctx: Context<'_>, v: [C; 4]) -> Result<([f64; 4], bool), Error> {
         let model = ctx.model;
         let mut next = self.bias;
         let mut done = true;
-        for (i, emission) in [model.forward_emission, model.reverse_emission, 1.]
+        for (i, emission) in [model.forward_emission, model.reverse_emission, 1., 1.]
             .into_iter()
             .enumerate()
         {
@@ -192,7 +206,7 @@ impl Stamp {
             if !raw.is_finite() {
                 return Err(Error::NonFinite);
             }
-            next[i] = if i == 2 {
+            next[i] = if i >= 2 {
                 raw
             } else {
                 DiodeModel {

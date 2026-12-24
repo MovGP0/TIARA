@@ -101,18 +101,22 @@ impl<'a> Circuit<'a> {
                         ac: drive.ac,
                         history: drive.bipolar.get(d.name).copied().unwrap_or_default(),
                     };
-                    Some((d.name, [c, b, e, self.nodes[base]], ctx))
+                    Some((
+                        d.name,
+                        [c, b, e, self.nodes[base], self.substrate_node(d.name)],
+                        ctx,
+                    ))
                 }
                 _ => None,
             })
             .collect();
-        let mut biases = vec![[0.; 3]; transistors.len()];
+        let mut biases = vec![[0.; 4]; transistors.len()];
         let linear = junctions.is_empty() && transistors.is_empty();
         if drive.ac && !linear {
             // The AC excitation never changes the DC operating point.
             let (dc, stamps) = self.iterate(&Drive::default())?;
-            for ((_, [c, b, e, ext], ctx), v) in transistors.iter().zip(&mut biases) {
-                *v = [(b, e), (b, c), (ext, c)]
+            for ((_, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(&mut biases) {
+                *v = [(b, e), (b, c), (ext, c), (sub, c)]
                     .map(|(i, j)| ctx.model.sign() * (dc[*i] - dc[*j]).re);
             }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
@@ -143,12 +147,15 @@ impl<'a> Circuit<'a> {
                 return Ok((x, stamps));
             }
             let mut converged = true;
-            for (&(name, [c, b, e, ext], ctx), v) in transistors.iter().zip(&mut biases) {
+            for (&(name, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(&mut biases) {
                 let stamp = stamps
                     .bipolar
                     .get_mut(name)
                     .ok_or_else(|| Error::Unknown(name.into()))?;
-                let (next, done) = stamp.update(ctx, [x[b] - x[e], x[b] - x[c], x[ext] - x[c]])?;
+                let (next, done) = stamp.update(
+                    ctx,
+                    [x[b] - x[e], x[b] - x[c], x[ext] - x[c], x[sub] - x[c]],
+                )?;
                 *v = next;
                 if !done {
                     converged = false;

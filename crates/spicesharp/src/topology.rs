@@ -25,9 +25,10 @@ pub fn problem<'a>(
     devices: &[Device<'a>],
     indices: &std::collections::BTreeMap<&str, usize>,
     nodes: &[&'a str],
-    dynamic: bool,
+    storage: Option<&std::collections::BTreeMap<&str, crate::bipolar::Binding>>,
 ) -> Option<&'a str> {
     use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
+    let dynamic = storage.is_some();
     let mut paths = Groups((0..nodes.len()).collect());
     let mut constraints = Groups((0..nodes.len()).collect());
     for d in devices {
@@ -37,6 +38,13 @@ pub fn problem<'a>(
             Resistor(_) | Element::Diode(_) => false,
             Element::Bipolar(base, _) => {
                 paths.join(indices[base], d.n);
+                if let Some((s, params)) = storage
+                    .and_then(|m| m.get(d.name))
+                    .and_then(|b| b.substrate)
+                    && params.cjs > 0.
+                {
+                    paths.join(s, d.p);
+                }
                 false
             }
             Capacitor(c) if dynamic && c > 0.0 => false,

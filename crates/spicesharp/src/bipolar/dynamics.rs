@@ -51,8 +51,124 @@ impl Default for BipolarDynamics {
     }
 }
 
+/// Collector-to-substrate depletion parameters. Voltages reference the
+/// intrinsic collector, on the transistor side of RC.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BipolarSubstrate {
+    /// Zero-bias capacitance in farads (CJS or CCS).
+    pub cjs: f64,
+    /// Built-in potential in volts (VJS or PS).
+    pub vjs: f64,
+    /// Grading exponent (MJS or MS).
+    pub mjs: f64,
+}
+
+impl Default for BipolarSubstrate {
+    fn default() -> Self {
+        Self {
+            cjs: 0.,
+            vjs: 0.75,
+            mjs: 0.,
+        }
+    }
+}
+
+impl BipolarSubstrate {
+    #[must_use]
+    pub const fn valid(self) -> bool {
+        self.cjs.is_finite()
+            && self.cjs >= 0.
+            && self.vjs.is_finite()
+            && self.vjs > 0.
+            && self.vjs.recip().is_finite()
+            && self.mjs.is_finite()
+            && self.mjs >= 0.
+    }
+}
+
+#[derive(Default, Debug)]
+pub struct Binding {
+    junctions: Option<BipolarDynamics>,
+    pub substrate: Option<(usize, BipolarSubstrate)>,
+}
+
+impl Binding {
+    pub fn delay(&self) -> f64 {
+        self.junctions.as_ref().map_or(0., BipolarDynamics::delay)
+    }
+
+    pub fn storage(&self, point: &Evaluation, bias: [f64; 4]) -> Result<Storage, Error> {
+        let [be, bc, bx, sc] = bias;
+        let mut result = if let Some(params) = &self.junctions {
+            params.storage(point, [be, bc, bx])?
+        } else {
+            Storage::default()
+        };
+        if let Some((_, params)) = self.substrate {
+            // The substrate knee is zero, independent of the BE/BC fit coefficient.
+            (result.charge[3], result.cap[3]) =
+                depletion(sc, params.cjs, params.vjs, params.mjs, 0.);
+            if !result.charge[3].is_finite() || !result.cap[3].is_finite() {
+                return Err(Error::NonFinite);
+            }
+        }
+        Ok(result)
+    }
+}
+
 impl Circuit<'_> {
-    /// Attach charge storage and excess phase to a three-terminal BJT.
+    /// Connect a substrate to an existing circuit node, including ground.
+    /// Independent of [`Self::with_bipolar_dynamics`]. A DC solution still
+    /// requires a conductive return path at the substrate.
+    ///
+    /// # Errors
+    /// Rejects unknown nodes or transistors, invalid values and duplicate bindings.
+    pub fn with_bipolar_substrate(
+        mut self,
+        name: &str,
+        node: &str,
+        params: BipolarSubstrate,
+    ) -> Result<Self, Error> {
+        let (&key, _) = self
+            .bipolar_nodes
+            .get_key_value(name)
+            .ok_or_else(|| Error::Unknown(name.into()))?;
+        let &s = self
+            .nodes
+            .get(node)
+            .ok_or_else(|| Error::Unknown(node.into()))?;
+        if !params.valid() {
+            return Err(Error::InvalidValue(name.into()));
+        }
+        if self
+            .dynamics
+            .entry(key)
+            .or_default()
+            .substrate
+            .replace((s, params))
+            .is_some()
+        {
+            return Err(Error::Duplicate(name.into()));
+        }
+        if self.dynamic_issue.is_some() && params.cjs > 0. {
+            self.dynamic_issue = crate::topology::problem(
+                &self.devices,
+                &self.nodes,
+                &self.labels[..self.nodes.len()],
+                Some(&self.dynamics),
+            );
+        }
+        Ok(self)
+    }
+
+    pub(crate) fn substrate_node(&self, name: &str) -> usize {
+        self.dynamics
+            .get(name)
+            .and_then(|b| b.substrate)
+            .map_or(0, |(s, _)| s)
+    }
+
+    /// Attach junction charge storage and excess phase to a BJT.
     ///
     /// # Errors
     /// Rejects invalid values, unknown transistors and duplicate bindings.
@@ -68,7 +184,14 @@ impl Circuit<'_> {
         if !params.valid() {
             return Err(Error::InvalidValue(name.into()));
         }
-        if self.dynamics.insert(key, params).is_some() {
+        if self
+            .dynamics
+            .entry(key)
+            .or_default()
+            .junctions
+            .replace(params)
+            .is_some()
+        {
             return Err(Error::Duplicate(name.into()));
         }
         Ok(self)
@@ -77,9 +200,9 @@ impl Circuit<'_> {
 
 #[derive(Default)]
 pub struct Storage {
-    // Polarity-normalized BE, BC and external base to internal collector.
-    pub charge: [f64; 3],
-    pub cap: [f64; 3],
+    // Normalized BE, BC, external base and substrate to internal collector.
+    pub charge: [f64; 4],
+    pub cap: [f64; 4],
     pub cross: f64,
 }
 
@@ -93,7 +216,14 @@ fn depletion(voltage: f64, capacitance: f64, potential: f64, grading: f64, fc: f
     let low = voltage.min(knee);
     let log = (-low / potential).ln_1p();
     let cap = capacitance * (-grading * log).exp();
-    let q = -potential * capacitance * ((1. - grading) * log).exp_m1() / (1. - grading);
+    let exponent = 1. - grading;
+    let q = -potential
+        * capacitance
+        * if exponent == 0. {
+            log
+        } else {
+            (exponent * log).exp_m1() / exponent
+        };
     let dv = voltage - low;
     let change = grading * dv / (potential - knee);
     (
@@ -163,11 +293,13 @@ impl BipolarDynamics {
             self.tf.mul_add(current, qbe),
             self.tr.mul_add(point.r.transport, qbc),
             qbx,
+            0.,
         ];
         let cap = [
             self.tf.mul_add(slope, cbe),
             self.tr.mul_add(point.r.slope, cbc),
             cbx,
+            0.,
         ];
         if !cross.is_finite() || !charge.into_iter().chain(cap).all(f64::is_finite) {
             return Err(Error::NonFinite);

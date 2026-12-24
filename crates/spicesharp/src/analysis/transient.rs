@@ -200,7 +200,8 @@ impl<'a> Transient<'_, 'a> {
     }
 
     /// Set intrinsic BE and CE voltages before the first step, in volts.
-    /// The external base starts at the intrinsic base potential. For an
+    /// The external base starts at the intrinsic base potential and the
+    /// substrate junction starts at zero volts. For an
     /// exact in-memory checkpoint, clone the accepted transient instead.
     ///
     /// # Errors
@@ -230,7 +231,7 @@ impl<'a> Transient<'_, 'a> {
             ac: false,
             history: bipolar::History::default(),
         };
-        let bias = [vbe, vbe - vce, vbe - vce].map(|v| model.sign() * v);
+        let bias = [vbe, vbe - vce, vbe - vce, 0.].map(|v| model.sign() * v);
         self.bipolar
             .insert(key, bipolar::Stamp::new(ctx, bias)?.state);
         Ok(())

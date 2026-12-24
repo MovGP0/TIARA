@@ -5,7 +5,8 @@ use crate::{
     Error,
     diode::{GMIN, VT},
 };
-pub use dynamics::BipolarDynamics;
+pub use dynamics::Binding;
+pub use dynamics::{BipolarDynamics, BipolarSubstrate};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Polarity {
@@ -13,11 +14,12 @@ pub enum Polarity {
     Pnp,
 }
 
-/// Unit-area, three-terminal transistor. Optional Early voltages
+/// Unit-area transistor with an optional substrate. Optional Early voltages
 /// and roll-off currents are disabled when absent.
 ///
 /// Optional charge and delay parameters are supplied via
-/// [`crate::Circuit::with_bipolar_dynamics`].
+/// [`crate::Circuit::with_bipolar_dynamics`]. Bind a fourth terminal with
+/// [`crate::Circuit::with_bipolar_substrate`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BipolarModel {
     pub polarity: Polarity,

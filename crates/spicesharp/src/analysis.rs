@@ -176,7 +176,11 @@ impl<'a> Circuit<'a> {
         } = *device;
         match element {
             Element::Bipolar(base, _) => {
-                stamps.bipolar[name].load(m, [p, self.nodes[base], n], self.bipolar_nodes[name]);
+                stamps.bipolar[name].load(
+                    m,
+                    [p, self.nodes[base], n, self.substrate_node(name)],
+                    self.bipolar_nodes[name],
+                );
             }
             Element::Diode(_) => {
                 let d = &stamps.diodes[name];
@@ -265,8 +269,12 @@ impl<'a> Circuit<'a> {
                     if drive.bipolar.contains_key(name) {
                         states.insert(name, stamp.state);
                     }
-                    let values =
-                        stamp.currents([x[b] - x[e], x[b] - x[c], x[self.nodes[base]] - x[c]]);
+                    let values = stamp.currents([
+                        x[b] - x[e],
+                        x[b] - x[c],
+                        x[self.nodes[base]] - x[c],
+                        x[self.substrate_node(name)] - x[c],
+                    ]);
                     if !values.iter().all(|v| v.is_finite()) {
                         return Err(Error::NonFinite);
                     }

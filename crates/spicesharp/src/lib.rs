@@ -26,7 +26,7 @@ mod bipolar;
 mod diode;
 pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{Integration, Transient};
-pub use bipolar::{BipolarDynamics, BipolarModel, Polarity};
+pub use bipolar::{BipolarDynamics, BipolarModel, BipolarSubstrate, Polarity};
 pub use diode::{DiodeModel, Junction};
 /// Maximum simultaneous equations, excluding the reference node.
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;
@@ -113,7 +113,7 @@ pub struct Circuit<'a> {
     nodes: BTreeMap<&'a str, usize>,
     branches: BTreeMap<&'a str, usize>,
     bipolar_nodes: BTreeMap<&'a str, [usize; 3]>,
-    dynamics: BTreeMap<&'a str, BipolarDynamics>,
+    dynamics: BTreeMap<&'a str, bipolar::Binding>,
     labels: Vec<&'a str>,
     dc_issue: Option<&'a str>,
     dynamic_issue: Option<&'a str>,
@@ -213,14 +213,16 @@ impl<'a> Circuit<'a> {
                 return Err(Error::InvalidControl(control.into()));
             }
         }
-        let dc_issue = topology::problem(&devices, &nodes, &labels[..nodes.len()], false);
-        let dynamic_issue = topology::problem(&devices, &nodes, &labels[..nodes.len()], true);
+        let dynamics = BTreeMap::new();
+        let dc_issue = topology::problem(&devices, &nodes, &labels[..nodes.len()], None);
+        let dynamic_issue =
+            topology::problem(&devices, &nodes, &labels[..nodes.len()], Some(&dynamics));
         Ok(Self {
             devices,
             nodes,
             branches,
             bipolar_nodes,
-            dynamics: BTreeMap::new(),
+            dynamics,
             labels,
             dc_issue,
             dynamic_issue,
@@ -233,7 +235,7 @@ impl<'a> Circuit<'a> {
 pub struct Point<'a, T> {
     voltages: BTreeMap<&'a str, T>,
     currents: BTreeMap<&'a str, T>,
-    bipolar: BTreeMap<&'a str, [T; 3]>,
+    bipolar: BTreeMap<&'a str, [T; 4]>,
 }
 
 impl<T: Copy> Point<'_, T> {
@@ -261,6 +263,16 @@ impl<T: Copy> Point<'_, T> {
     /// # Errors
     /// Returns an error for an unknown name or a non-bipolar device.
     pub fn bipolar_currents(&self, name: &str) -> Result<[T; 3], Error> {
+        let [c, b, e, _] = self.bipolar_terminal_currents(name)?;
+        Ok([c, b, e])
+    }
+
+    /// Currents entering collector, base, emitter and substrate, respectively.
+    /// The last current is zero for a three-terminal device.
+    ///
+    /// # Errors
+    /// Returns an error for an unknown name or a non-bipolar device.
+    pub fn bipolar_terminal_currents(&self, name: &str) -> Result<[T; 4], Error> {
         self.bipolar
             .get(name)
             .copied()

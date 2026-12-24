@@ -13,6 +13,7 @@ use std::io::{self, Write};
 use tiara_format_ports::{Export, Import};
 
 mod catalogue;
+mod geometry;
 #[cfg(test)]
 mod pad_tests;
 mod pads;

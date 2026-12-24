@@ -106,7 +106,7 @@ impl Library {
     }
 }
 
-/// Catalogue metadata only. The returned footprint has no physical geometry.
+/// Map a catalogue entry for metadata only, or a full footprint record for pads.
 pub struct Mapper;
 
 impl ImportMapper<Entry, Footprint> for Mapper {

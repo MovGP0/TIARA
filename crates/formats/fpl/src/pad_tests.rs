@@ -1,6 +1,6 @@
-use crate::{Fpl, Library, PadRecord, Record, wire};
+use crate::{Fpl, LayerShape, Library, Mapper, PadRecord, Record, wire};
 use std::io;
-use tiara_format_ports::{Export, Import};
+use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
 
 fn record(tag: &str, subtype: u16, data: Vec<u8>) -> Record {
     Record {
@@ -156,5 +156,114 @@ fn catalogue_inference_excludes_pad_headers() -> io::Result<()> {
         record("Other", 2, data),
     ];
     assert_eq!(lib.candidate_tag()?, b"Other");
+    Ok(())
+}
+
+#[test]
+fn map_mils_from_footprint_origin_and_preserve_axis_aligned_land_dimensions() -> io::Result<()> {
+    let footprints = library()?.footprints()?;
+    let first = Mapper.to_model(&footprints[0])?;
+    assert_eq!(first.description, "example");
+    assert_eq!(first.pads.len(), 1);
+    let through = &first.pads[0];
+    assert_eq!(through.kind, "thru_hole");
+    assert_eq!(through.shape, "circle");
+    assert_eq!(through.layers, ["F.Cu", "B.Cu"]);
+    assert_eq!(through.position_mm, [-100.0 * 0.0254, 50.0 * 0.0254]);
+    assert_eq!(through.size_mm, [50.0 * 0.0254; 2]);
+    assert_eq!(through.drill_mm, Some([24.0 * 0.0254; 2]));
+    assert!(Mapper.to_record(&first).is_err());
+    let smd = Mapper.to_model(&footprints[1])?;
+    let pad = &smd.pads[0];
+    assert_eq!(pad.number, "A1");
+    assert_eq!(pad.kind, "smd");
+    assert_eq!(pad.shape, "rect");
+    assert_eq!(pad.layers, ["F.Cu", "F.Mask"]);
+    assert_eq!(pad.position_mm, [50.0 * 0.0254, -50.0 * 0.0254]);
+    assert_eq!(pad.size_mm, [40.0 * 0.0254, 100.0 * 0.0254]);
+    assert_eq!(pad.drill_mm, None);
+    assert!(pad.angle.abs() < f64::EPSILON);
+    Ok(())
+}
+
+#[test]
+fn mirrored_surface_and_unresolved_corner_style_remain_distinct() -> io::Result<()> {
+    let mut lib = library()?;
+    lib.records.splice(
+        8..11,
+        stack("TSmdPad", true, &["BOTTOM", "SMBOTTOM", "SPBOTTOM"])?,
+    );
+    let Some(style) = lib.records[9].data.last_mut() else {
+        return Err(io::Error::other("missing style"));
+    };
+    *style = 1;
+    let group = &lib.footprints()?[1];
+    let model = Mapper.to_model(group)?;
+    assert_eq!(model.pads[0].layers, ["B.Cu", "B.Mask", "B.Paste"]);
+    assert!(model.pads[0].has_shape_overrides);
+    assert_eq!(model.pads[0].corner_radius_mm, None);
+    Ok(())
+}
+
+#[test]
+fn refuse_a_partial_footprint_when_one_pad_is_ambiguous() -> io::Result<()> {
+    for names in [
+        &["TOP", "BOTTOM"][..],
+        &["DRILLD", "DRILLT"],
+        &["TOP", "DRILLD", "DRILLT"],
+    ] {
+        let mut lib = library()?;
+        lib.records.splice(7..7, stack("TPad", true, names)?);
+        let fp = &lib.footprints()?[0];
+        assert_eq!(fp.pads.len(), 2);
+        assert!(Mapper.to_model(fp).is_err());
+    }
+    for i in [1, 2, 3] {
+        let mut groups = library()?.footprints()?;
+        let PadRecord::Through(pad) = &mut groups[0].pads[0] else {
+            return Err(io::Error::other("missing TPad"));
+        };
+        pad.0.layers[i].shape = LayerShape::FilledCircle {
+            center: [400.0, 850.0],
+            radius: 15.0,
+        };
+        assert!(Mapper.to_model(&groups[0]).is_err());
+    }
+    let mut lib = library()?;
+    lib.records
+        .splice(8..11, stack("TSmdPad", true, &["TOP", "BOTTOM"])?);
+    assert!(Mapper.to_model(&lib.footprints()?[1]).is_err());
+    Ok(())
+}
+
+#[test]
+fn square_land_has_a_round_bore_and_rejects_an_off_centre_drill() -> io::Result<()> {
+    let mut groups = library()?.footprints()?;
+    let PadRecord::Through(pad) = &mut groups[0].pads[0] else {
+        return Err(io::Error::other("missing TPad"));
+    };
+    for layer in &mut pad.0.layers {
+        let half = if layer.name.starts_with("DRILL") {
+            12.0
+        } else {
+            25.0
+        };
+        layer.shape = LayerShape::FilledRect {
+            first: [400.0 - half, 850.0 - half],
+            second: [400.0 + half, 850.0 + half],
+            style: 0,
+        };
+    }
+    let model = Mapper.to_model(&groups[0])?;
+    assert_eq!(model.pads[0].shape, "rect");
+    assert_eq!(model.pads[0].drill_mm, Some([24.0 * 0.0254; 2]));
+    let PadRecord::Through(pad) = &mut groups[0].pads[0] else {
+        return Err(io::Error::other("missing TPad"));
+    };
+    pad.0.layers[2].shape = LayerShape::FilledCircle {
+        center: [401.0, 850.0],
+        radius: 12.0,
+    };
+    assert!(Mapper.to_model(&groups[0]).is_err());
     Ok(())
 }

@@ -126,6 +126,7 @@ fn installed_libraries_preserve_every_byte() -> io::Result<()> {
                     .count()
             );
             eprintln!("Verified {pads} pads and {layers} layer primitives");
+            verify_physical(&groups)?;
         }
     }
     Ok(())
@@ -193,5 +194,84 @@ fn verify_catalogue_round_trip(original: &[u8]) -> io::Result<()> {
         restored == original,
         "restore did not reproduce the original bytes"
     );
+    Ok(())
+}
+
+fn verify_physical(groups: &[tiara_format_fpl::FootprintRecord]) -> io::Result<()> {
+    let mut mapped = 0;
+    let mut pads = 0;
+    let mut overrides = 0;
+    let mut rejected = std::collections::BTreeMap::new();
+    for group in groups {
+        match Mapper.to_model(group) {
+            Ok(model) => {
+                assert_eq!(model.pads.len(), group.pads.len());
+                mapped += 1;
+                pads += model.pads.len();
+                overrides += model
+                    .pads
+                    .iter()
+                    .filter(|pad| pad.has_shape_overrides)
+                    .count();
+                for (raw, pad) in group.pads.iter().zip(&model.pads) {
+                    assert_eq!(raw.stack().number, pad.number);
+                    assert!(pad.position_mm.iter().all(|v| v.is_finite()));
+                    assert!(pad.size_mm.iter().all(|&v| v > 0.0));
+                }
+                check_known_dimensions(&model)?;
+            }
+            Err(error) => {
+                let reason = error.to_string();
+                let message = reason.rsplit_once(": ").map_or(reason.as_str(), |(_, s)| s);
+                *rejected.entry(message.to_owned()).or_insert(0_u32) += 1;
+                if matches!(
+                    group.entry.name.as_str(),
+                    "DIP8" | "PG-DIP-7" | "R2012_0805" | "SOT23"
+                ) {
+                    return Err(error);
+                }
+            }
+        }
+    }
+    eprintln!(
+        "Mapped {mapped} footprints, {pads} pads, {overrides} custom contours. Refusals {rejected:?}"
+    );
+    Ok(())
+}
+
+fn check_known_dimensions(model: &tiara_parts::Footprint) -> io::Result<()> {
+    let pad = |number: &str| {
+        model
+            .pads
+            .iter()
+            .find(|p| p.number == number)
+            .ok_or_else(|| io::Error::other(format!("Missing {number} in {}", model.name)))
+    };
+    let close = |value: f64, expected: f64| {
+        assert!((value - expected).abs() < 0.0001, "{value} != {expected}");
+    };
+    match model.name.as_str() {
+        "DIP8" | "PG-DIP-7" => {
+            let first = pad("1")?;
+            assert_eq!(first.kind, "thru_hole");
+            close(pad("2")?.position_mm[0] - first.position_mm[0], 2.54);
+            if model.name == "DIP8" {
+                assert_eq!(model.pads.len(), 8);
+                close(first.position_mm[1] - pad("8")?.position_mm[1], 3.0 * 2.54);
+                close(first.position_mm[0] + pad("4")?.position_mm[0], 0.0);
+            }
+        }
+        "R2012_0805" | "SOT23" => {
+            let first = pad("1")?;
+            assert_eq!(first.kind, "smd");
+            assert!(first.drill_mm.is_none());
+            close(pad("2")?.position_mm[0] - first.position_mm[0], 1.90);
+            if model.name == "R2012_0805" {
+                close(first.size_mm[0], 1.3);
+                close(first.size_mm[1], 1.5);
+            }
+        }
+        _ => {}
+    }
     Ok(())
 }

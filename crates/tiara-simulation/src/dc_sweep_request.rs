@@ -73,11 +73,10 @@ impl Request {
         let horizontal = super::values(&self.main)?;
         if let Some(nested) = &self.nested {
             if self.main.source.eq_ignore_ascii_case(nested.source()) {
-                return Err(if self.main.source.starts_with(['R', 'r']) {
-                    "Main sweep and Nested sweep must use different resistors".to_owned()
-                } else {
-                    "Main sweep and Nested sweep must use different sources".to_owned()
-                });
+                return Err(
+                    "Main sweep and Nested sweep must use different sources or parameters"
+                        .to_owned(),
+                );
             }
             let outer = nested.values()?;
             if horizontal

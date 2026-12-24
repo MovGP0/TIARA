@@ -94,6 +94,14 @@ test.beforeEach(async ({ page }) =>
         }
         if (command.type === "dcTransfer")
         {
+          if (info.text.includes(".dc TEMP -43 57 50") || info.text.includes(".dc Vref 0 3 3 TEMP LIST -43 57"))
+          {
+            const gain = (t: number) => 1 / (2 + 0.001 * (t - 27));
+            const primary = info.text.includes(".dc TEMP");
+            const columns = primary ? ["TEMP", "V(Out)"] : ["Vref", "V(Out) [TEMP=-43]", "V(Out) [TEMP=57]"];
+            const rows = primary ? [-43, 7, 57].map(t => [t, 3 * gain(t)]) : [0, 3].map(x => [x, x * gain(-43), x * gain(57)]);
+            return { ...info, compilation: { success: true, transfer: { type: "results", columns, rows } } };
+          }
           if (info.text.includes(".dc R1 1k 2k 1k R2 LIST 1k 2k"))
           {
             const columns = ["R1", "V(Out) [R2=1000]", "V(Out) [R2=2000]"];
@@ -102,7 +110,7 @@ test.beforeEach(async ({ page }) =>
           }
           if (!info.text.includes(".dc"))
           {
-            if (!command.settings) { return { ...info, compilation: { success: true, transfer: { type: "settings", sources: ["Vref", "Iload", "R1", "R2"] } } }; }
+            if (!command.settings) { return { ...info, compilation: { success: true, transfer: { type: "settings", sources: ["Vref", "Iload", "R1", "R2", "TEMP"] } } }; }
             if (command.settings.main.points !== "51") { return { ...info, compilation: { success: false, message: "Invalid point count" } }; }
             if (command.settings.main.input !== "Vref" || command.settings.nested.input !== "Iload") { throw new Error("Missing sweep settings"); }
           }
@@ -261,6 +269,7 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
   await run();
   await expect(result.getByLabel("Input")).toHaveValue("Vref");
   await expect(result.getByLabel("Input").locator("option[value=R1]")).toHaveCount(1);
+  await expect(result.getByLabel("Input").locator("option[value=TEMP]")).toHaveCount(1);
   await result.getByLabel("Number of points").fill("1");
   await result.getByRole("button", { name: "OK", exact: true }).click();
   await expect(result.getByRole("alert")).toHaveText("Invalid point count");
@@ -281,6 +290,16 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
   await result.getByRole("button", { name: "Table", exact: true }).click();
   await expect(values.getByRole("columnheader", { name: "R1 (Ω)" })).toBeVisible();
   await expect(values.getByRole("columnheader", { name: "V(Out) [R2 = 2 kΩ]" })).toBeVisible();
+  for (const directive of [".dc TEMP -43 57 50", ".dc Vref 0 3 3 TEMP LIST -43 57"])
+  {
+    await result.getByRole("button", { name: "Close", exact: true }).click();
+    await source.fill(divider.replace("R1 In Out 1k", "R1 In Out 1k TC1=1m") + directive + "\n.end");
+    await run();
+    const primary = directive.startsWith(".dc TEMP");
+    if (primary) { await expect(result.getByText("TEMP (°C)", { exact: true })).toBeVisible(); }
+    await result.getByRole("button", { name: "Table", exact: true }).click();
+    await expect(values.getByRole("columnheader", { name: primary ? "TEMP (°C)" : "V(Out) [TEMP = -43 °C]" })).toBeVisible();
+  }
 });
 
 test("AC transfer plots a draft, pages signed current phasors and retries dialog settings", async ({ page }) =>

@@ -1,5 +1,6 @@
 //! DC transfer analysis for a compiled, immutable editor snapshot.
 use super::{Diagnostic, Program};
+use crate::temperature::SWEPT;
 use crate::{
     analysis_request::DcTransferSettings,
     dc_solver::{self, Part},
@@ -28,15 +29,48 @@ impl Program {
             .collect()
     }
 
-    fn change<'s>(&self, name: &'s str, value: f64) -> Result<DcOverride<'s>, String> {
-        if let Some(resistor) = self.resistors.get(name) {
-            let ohms = resistor
-                .effective(value)
-                .ok_or_else(|| format!("Invalid effective resistance for {name}={value}."))?;
-            Ok(DcOverride::Resistance(name, ohms))
-        } else {
-            Ok(DcOverride::Source(name, value))
+    fn changes<'s>(
+        &'s self,
+        main: (&'s str, f64),
+        outer: Option<(&'s str, f64)>,
+        changes: &mut Vec<DcOverride<'s>>,
+    ) -> Result<(), String> {
+        changes.clear();
+        let inputs = std::iter::once(main).chain(outer);
+        let ambient = inputs
+            .clone()
+            .find_map(|(name, value)| (name == SWEPT).then_some(value));
+        if ambient.is_some_and(|t| !t.is_finite() || t <= -273.15) {
+            return Err("Ambient temperature must be above absolute zero.".into());
         }
+        let mut override_r = None;
+        for (name, value) in inputs {
+            if name == SWEPT {
+                continue;
+            }
+            if let Some(resistor) = self.passive_values.get(name) {
+                let ohms = resistor
+                    .dc_value(Some(value), ambient)
+                    .map_err(|why| format!("{name}={value}: {why}."))?
+                    .ok_or_else(|| format!("{name} is not a resistor."))?;
+                changes.push(DcOverride::Resistance(name, ohms));
+                override_r = Some(name);
+            } else {
+                changes.push(DcOverride::Source(name, value));
+            }
+        }
+        if ambient.is_some() {
+            for (name, device) in &self.passive_values {
+                if Some(name.as_str()) != override_r
+                    && let Some(ohms) = device
+                        .dc_value(None, ambient)
+                        .map_err(|why| format!("{name}: {why}."))?
+                {
+                    changes.push(DcOverride::Resistance(name, ohms));
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Run a local DC command or configure a sweep for a draft without one.
@@ -57,7 +91,15 @@ impl Program {
             bytes: location.clone(),
             message,
         };
-        let sources = self.sweep_targets();
+        let mut sources = self.sweep_targets();
+        let semiconductor = self.elements.iter().find(|e| {
+            e.reference
+                .text
+                .starts_with(['D', 'd', 'J', 'j', 'Q', 'q', 'M', 'm'])
+        });
+        if !sources.is_empty() && (semiconductor.is_none() || self.analyses.requests.dc.is_some()) {
+            sources.push(SWEPT.into());
+        }
         if sources.is_empty() {
             return Err(problem(
                 "DC Transfer Characteristic requires an independent source or resistor.".into(),
@@ -79,6 +121,14 @@ impl Program {
             (None, None) => return Ok(DcTransfer::ChooseSources(sources)),
         };
         for axis in std::iter::once(&mut grid.main).chain(grid.nested.as_mut()) {
+            if axis.name == SWEPT
+                && let Some(part) = semiconductor
+            {
+                return Err(problem(format!(
+                    "{} has no supported ambient temperature law.",
+                    part.reference.text
+                )));
+            }
             let name = sources
                 .iter()
                 .find(|s| s.eq_ignore_ascii_case(&axis.name))
@@ -149,15 +199,8 @@ impl Program {
         let tiny = parts.iter().any(
             |p| matches!(p, Part::Resistor { ohms, .. } if *ohms < spicesharp::MIN_RESISTANCE),
         );
-        let tiny_sweep = std::iter::once(&grid.main).chain(&grid.nested).any(|axis| {
-            self.resistors.get(&axis.name).is_some_and(|r| {
-                axis.values.iter().any(|&value| {
-                    r.effective(value)
-                        .is_some_and(|ohms| ohms < spicesharp::MIN_RESISTANCE)
-                })
-            })
-        });
-        let circuit = if (tiny || tiny_sweep) && !self.requires_binding() {
+        let allow_linear = !self.requires_binding();
+        let circuit = if tiny && allow_linear {
             None
         } else {
             Some(self.bound_circuit(&parts, true)?)
@@ -165,18 +208,16 @@ impl Program {
         let axis = &grid.main;
         let family = |outer: Option<(&str, f64)>| -> Result<Table, String> {
             // Every outer value starts a fresh sweep with the instance hints.
-            let outer = outer
-                .map(|(name, value)| self.change(name, value))
-                .transpose()?;
+            let mut changes = Vec::with_capacity(2);
             let mut accepted = None;
             let mut solve = |value| -> Result<Vec<f64>, String> {
-                let main = self.change(&axis.name, value)?;
-                let changes = std::iter::once(main).chain(outer);
-                let Some(circuit) = &circuit else {
-                    return self.linear_point(&parts, changes);
+                self.changes((&axis.name, value), outer, &mut changes)?;
+                let tiny = changes.iter().any(|change| matches!(change, DcOverride::Resistance(_, r) if *r < spicesharp::MIN_RESISTANCE));
+                let Some(circuit) = circuit.as_ref().filter(|_| !(allow_linear && tiny)) else {
+                    return self.linear_point(&parts, changes.iter().copied());
                 };
                 let point = circuit
-                    .op_at(changes, accepted.as_ref())
+                    .op_at(changes.iter().copied(), accepted.as_ref())
                     .map_err(|why| why.to_string())?;
                 accepted = Some(point.switches().clone());
                 ordered

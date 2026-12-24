@@ -395,6 +395,37 @@ fn authored_transfer_runs_the_dirty_draft_and_rejects_late_replies() {
 }
 
 #[test]
+fn ambient_sweeps_update_effective_sheet_resistance_at_every_sample() {
+    let mut state = NetlistEditorState::default();
+    let text = "Ambient resistance
+V1 in 0 6
+Rfilm in out sheet NRS=10 SCALE=1.5 M=2 DTEMP=10
+Rload out 0 1k
+.model sheet R(RSH=100 TC1=2m TC2=10u TNOM=17)
+.dc TEMP -43 57 50 Rfilm LIST 1k 2k
+.end";
+    let info = open(&mut state, text);
+    let command = transfer(&mut state, &info, None);
+    let reply = state.finish_run(command).unwrap().unwrap();
+    let data = &serde_json::to_value(&reply).unwrap()["compilation"]["transfer"];
+    assert_eq!(data["columns"][0], "TEMP");
+    assert_eq!(data["columns"][5], "V(out) [Rfilm=2000]");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (row, t) in rows.iter().zip([-43., 7., 57.]) {
+        assert!((row[0].as_f64().unwrap() - t).abs() < 1e-10);
+        let dt = t - 7.;
+        let f = 1e-5_f64.mul_add(dt, 2e-3).mul_add(dt, 1.);
+        for (start, nominal) in [(1_usize, 1000.), (4, 2000.)] {
+            let v = row[start + 1].as_f64().unwrap();
+            let current = -row[start + 2].as_f64().unwrap();
+            assert!(current.mul_add(-1000., v).abs() < 1e-10);
+            assert!(current.mul_add(0.75 * nominal * f, v - 6.).abs() < 1e-10);
+        }
+    }
+}
+
+#[test]
 fn resistor_sweeps_publish_the_nominal_grid_and_clear_results_on_failure() {
     let mut state = NetlistEditorState::default();
     let text = "Resistance and supply sweep
@@ -445,7 +476,7 @@ fn transfer_settings_use_only_draft_sources_and_never_publish_partial_results() 
     let json = serde_json::to_value(&setup).unwrap();
     assert_eq!(
         json["compilation"]["transfer"],
-        serde_json::json!({"type":"settings","sources":["Vref","R7"]})
+        serde_json::json!({"type":"settings","sources":["Vref","R7","TEMP"]})
     );
     let mut settings = DcTransferSettings::default();
     settings.main.input = "Vref".into();

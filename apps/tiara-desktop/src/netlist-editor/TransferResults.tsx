@@ -8,12 +8,12 @@ import type { TransferReply } from "./types";
 type Data = Extract<TransferReply, { type: "results" }>;
 const PAGE = 8;
 
-function unit(name: string) { return /^i/i.test(name) ? "A" : /^r/i.test(name) ? "Ω" : "V"; }
+function unit(name: string) { return name === "TEMP" ? "°C" : /^i/i.test(name) ? "A" : /^r/i.test(name) ? "Ω" : "V"; }
 
 function curveLabel(name: string, exact = false)
 {
   return name.replace(/\[([^=\]]+)=([^ \]]+)/, (_, source: string, value: string) =>
-    "[" + source + " = " + (exact ? value + " " + unit(source) : engineeringReading(Number(value), unit(source))));
+    "[" + source + " = " + (exact || source === "TEMP" ? value + " " + unit(source) : engineeringReading(Number(value), unit(source))));
 }
 
 function outputs(columns: string[])
@@ -44,7 +44,7 @@ export function TransferResults({ data, close }: { data: Data; close: () => void
   {
     const keys = [0, ...family.slice(start, start + PAGE)];
     const columns = keys.map(i => data.columns[i]);
-    if (/^r/i.test(columns[0])) { columns[0] += " (Ω)"; }
+    if (/^r/i.test(columns[0]) || columns[0] === "TEMP") { columns[0] += " (" + unit(columns[0]) + ")"; }
     const labels = columns.map(name => curveLabel(name));
     // Keep distinct setpoints distinguishable when six digits round alike.
     return { title: "DC Transfer Characteristic", engine: "TIARA", domain: "sweep", summary: output,

@@ -313,10 +313,10 @@ test("a stale sweep dialog cannot apply settings to a different source", async (
   const info = initial();
   const controller = new NetlistEditorController(info, async ({ command, revision }) => ({
     ...info, revision: revision + 1, text: command.text,
-    compilation: { success: true, transfer: { type: "settings", sources: ["Va", "Ib", "rLoad"] } }
+    compilation: { success: true, transfer: { type: "settings", sources: ["Va", "Ib", "rLoad", "TEMP"] } }
   }));
   await controller.dcTransfer();
-  assert.deepEqual(controller.getSnapshot().transfer.sources, ["Va", "Ib", "rLoad"]);
+  assert.deepEqual(controller.getSnapshot().transfer.sources, ["Va", "Ib", "rLoad", "TEMP"]);
   controller.edit("Changed");
   await tick();
   assert.match(await controller.dcTransfer({ main: { input: "Va" } }), /expired/);

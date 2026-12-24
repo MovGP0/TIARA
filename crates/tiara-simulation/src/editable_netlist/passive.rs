@@ -11,36 +11,83 @@ pub(super) struct Winding {
     pub multiplier: f64,
 }
 
-// Only local passive temperatures are evaluated here. The circuit ambient
-// and nominal reference are both 27 °C for value-only R, C and L cards.
-const AMBIENT: f64 = 27.;
+// Value-only cards and models without TNOM use the same fixed reference.
+const REFERENCE: f64 = 27.;
 
 fn scalar(option: Option<&passive::Assignment<'_>>, default: f64) -> Result<f64, Diagnostic> {
     option.map_or(Ok(default), |a| number(&a.value))
 }
 
-// Preserve the evaluation order of the static card. Inferring a ratio
-// from the rounded effective value loses precision and can overflow.
+/// Original coefficients and nominal value. Always start a trial at the
+/// nominal value so nested sweeps never compound temperature changes.
 #[derive(Debug)]
-pub(super) struct Resistance {
+pub(super) struct Passive {
+    kind: u8,
+    nominal: f64,
     scale: f64,
-    factor: f64,
     multiplier: f64,
+    temp: Option<f64>,
+    rise: f64,
+    tnom: f64,
+    tc1: f64,
+    tc2: f64,
+    tce: Option<f64>,
 }
 
-impl Resistance {
-    pub(super) fn effective(&self, nominal: f64) -> Option<f64> {
-        let ohms = nominal * self.scale * self.factor / self.multiplier;
-        (ohms > 0. && ohms.recip().is_finite() && ohms.is_finite()).then_some(ohms)
+impl Passive {
+    fn temperature(&self, ambient: f64) -> f64 {
+        self.temp.unwrap_or(ambient + self.rise)
+    }
+
+    fn adjusted(&self, nominal: f64, celsius: f64) -> f64 {
+        let delta = celsius - self.tnom;
+        let factor = self.tce.map_or_else(
+            || self.tc2.mul_add(delta, self.tc1).mul_add(delta, 1.),
+            |exponent| 1.01_f64.powf(exponent * delta),
+        );
+        nominal * self.scale * factor
+    }
+
+    fn parallel(&self, value: f64) -> f64 {
+        if self.kind == b'C' {
+            value * self.multiplier
+        } else {
+            value / self.multiplier
+        }
+    }
+
+    pub(super) fn dc_value(
+        &self,
+        value: Option<f64>,
+        ambient: Option<f64>,
+    ) -> Result<Option<f64>, &'static str> {
+        let celsius = self.temperature(ambient.unwrap_or(REFERENCE));
+        if !celsius.is_finite() || celsius <= -273.15 {
+            return Err("temperature must be above absolute zero");
+        }
+        let effective = self.parallel(self.adjusted(value.unwrap_or(self.nominal), celsius));
+        if !effective.is_finite() || effective <= 0. {
+            return Err("effective value must be finite and positive");
+        }
+        if self.kind != b'R' {
+            // At DC a capacitor is open and a winding is a short. Their
+            // values must still be physically valid at this temperature.
+            return Ok(None);
+        }
+        if !effective.recip().is_finite() {
+            return Err("conductance exceeds the numeric range");
+        }
+        Ok(Some(effective))
     }
 }
 
 fn at_temperature(
+    kind: u8,
     nominal: f64,
     model: &Parameters,
     options: &passive::Options<'_>,
     at: &Token<'_>,
-) -> Result<(f64, f64, f64, f64), Diagnostic> {
+) -> Result<(Passive, f64, f64), Diagnostic> {
     let scale = scalar(options.scale.as_ref(), 1.)?;
     if let Some(s) = &options.scale
         && scale <= 0.
@@ -51,8 +98,30 @@ fn at_temperature(
     let tc2 = scalar(options.tc2.as_ref(), model.tc2.unwrap_or_default())?;
     let rise = scalar(options.dtemp.as_ref(), 0.)?;
     // TEMP overrides DTEMP regardless of their order on the card.
-    let celsius = scalar(options.temp.as_ref(), AMBIENT + rise)?;
-    let delta = celsius - model.tnom.unwrap_or(AMBIENT);
+    let temp = options
+        .temp
+        .as_ref()
+        .map(|a| number(&a.value))
+        .transpose()?;
+    let tce = options
+        .tce
+        .as_ref()
+        .map(|a| number(&a.value))
+        .transpose()?
+        .or(model.tce);
+    let params = Passive {
+        kind,
+        nominal,
+        scale,
+        multiplier: 1.,
+        temp,
+        rise,
+        tnom: model.tnom.unwrap_or(REFERENCE),
+        tc1,
+        tc2,
+        tce,
+    };
+    let celsius = params.temperature(REFERENCE);
     let kelvin = celsius + 273.15;
     if !kelvin.is_finite() || kelvin <= 0. {
         let field = options.temp.as_ref().or(options.dtemp.as_ref());
@@ -61,17 +130,7 @@ fn at_temperature(
             "Passive temperature must be above absolute zero.",
         ));
     }
-    let tce = options
-        .tce
-        .as_ref()
-        .map(|a| number(&a.value))
-        .transpose()?
-        .or(model.tce);
-    let factor = tce.map_or_else(
-        || tc2.mul_add(delta, tc1).mul_add(delta, 1.),
-        |exponent| 1.01_f64.powf(exponent * delta),
-    );
-    let adjusted = nominal * scale * factor;
+    let adjusted = params.adjusted(nominal, celsius);
     if adjusted <= 0. || !adjusted.is_finite() {
         let field = options
             .tce
@@ -84,7 +143,7 @@ fn at_temperature(
             "Scaled passive value at this temperature must be finite and positive.",
         ));
     }
-    Ok((adjusted, kelvin, scale, factor))
+    Ok((params, adjusted, kelvin))
 }
 
 impl Symbols {
@@ -122,7 +181,7 @@ impl Symbols {
             ));
         }
         let options = card.options;
-        let (value, kelvin, scale, factor) = at_temperature(value, model, &options, &args[0])?;
+        let (mut params, value, kelvin) = at_temperature(kind, value, model, &options, &args[0])?;
         if kind == b'R' && (options.temp.is_some() || options.dtemp.is_some()) {
             self.resistor_temperatures
                 .insert(head.text.to_owned(), kelvin);
@@ -135,7 +194,8 @@ impl Symbols {
                     "Passive multiplier M must be positive.",
                 ));
             }
-            let scaled = if kind == b'C' { value * m } else { value / m };
+            params.multiplier = m;
+            let scaled = params.parallel(value);
             if !scaled.is_finite() || scaled == 0. {
                 return Err(Diagnostic::at(
                     &option.value,
@@ -146,16 +206,7 @@ impl Symbols {
         } else {
             (value, 1.)
         };
-        if kind == b'R' {
-            self.resistors.insert(
-                head.text.to_owned(),
-                Resistance {
-                    scale,
-                    factor,
-                    multiplier,
-                },
-            );
-        }
+        self.passive_values.insert(head.text.to_owned(), params);
         words.push(format!("{effective:e}"));
         if let Some(ic) = options.initial {
             if kind == b'R' {

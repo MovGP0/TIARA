@@ -46,7 +46,7 @@ fn dialog_uses_draft_sources_and_nested_logarithmic_grid() {
     else {
         panic!("missing source selection")
     };
-    assert_eq!(sources, ["Vref", "Iload", "R1", "R2"]);
+    assert_eq!(sources, ["Vref", "Iload", "R1", "R2", "TEMP"]);
     let mut fields = DcTransferSettings::default();
     fields.main.input = "VREF".into();
     fields.main.points = "3".into();

@@ -45,7 +45,7 @@ pub struct Program {
     pub models: Vec<Model>,
     pub analyses: Analyses,
     couplings: spicesharp::Couplings,
-    resistors: BTreeMap<String, passive::Resistance>,
+    passive_values: BTreeMap<String, passive::Passive>,
     resistor_temperatures: BTreeMap<String, f64>,
 }
 
@@ -108,7 +108,7 @@ fn problem(e: Problem) -> Diagnostic {
 
 #[derive(Default)]
 struct Symbols {
-    resistors: BTreeMap<String, passive::Resistance>,
+    passive_values: BTreeMap<String, passive::Passive>,
     resistor_temperatures: BTreeMap<String, f64>,
     windings: Vec<passive::Winding>,
     passives: BTreeMap<String, passive::Parameters>,
@@ -152,13 +152,19 @@ impl Symbols {
         {
             let mut first: Option<&str> = None;
             for sweep in std::iter::once(&dc.main).chain(&dc.nested) {
-                let Target::Named(name) = &sweep.target else {
-                    return Err(Diagnostic::at(
-                        &card.head,
-                        "Choose an independent source or resistor for the DC sweep.",
-                    ));
+                let name = match &sweep.target {
+                    Target::Named(name) => {
+                        self.validate_input(card, name, true)?;
+                        name.as_str()
+                    }
+                    Target::Temperature => crate::temperature::SWEPT,
+                    _ => {
+                        return Err(Diagnostic::at(
+                            &card.head,
+                            "Choose an independent source, resistor or TEMP for the DC sweep.",
+                        ));
+                    }
                 };
-                self.validate_input(card, name, true)?;
                 if first.is_some_and(|s| s.eq_ignore_ascii_case(name)) {
                     return Err(Diagnostic::at(
                         &card.head,
@@ -265,7 +271,7 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
         models,
         analyses,
         couplings,
-        resistors: symbols.resistors,
+        passive_values: symbols.passive_values,
         resistor_temperatures: symbols.resistor_temperatures,
     })
 }

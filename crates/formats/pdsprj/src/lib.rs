@@ -19,6 +19,8 @@ mod dsn;
 mod generator;
 mod led;
 pub use led::LedA;
+mod pot;
+pub use pot::LinearPot;
 mod records;
 pub use records::{
     Component, DigitalPrimitive, Drawing, Generator, Junction, Label, Pin, Point, Primitive,

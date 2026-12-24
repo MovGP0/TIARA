@@ -186,3 +186,22 @@ impl Component {
             .then_some(DigitalPrimitive { name, state })
     }
 }
+
+const SUFFIXES: [char; 10] = ['f', 'p', 'n', 'u', 'm', 'k', 'K', 'M', 'G', 'T'];
+
+fn is_digits(text: &str) -> bool {
+    !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// A positive decimal with at most one SI suffix letter with no sign or exponent.
+pub fn is_resistance(value: &str) -> bool {
+    let number = value.strip_suffix(SUFFIXES).unwrap_or(value);
+    let (whole, fraction) = number
+        .split_once('.')
+        .map_or((number, None), |(w, f)| (w, Some(f)));
+    is_digits(whole)
+        && fraction.is_none_or(is_digits)
+        && number
+            .parse::<f64>()
+            .is_ok_and(|v| v.is_finite() && v > 0.0)
+}

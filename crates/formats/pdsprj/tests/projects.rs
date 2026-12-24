@@ -208,3 +208,33 @@ fn external_dc_meter() -> io::Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn external_linear_pots_use_cached_names_and_inline_fields() -> io::Result<()> {
+    let Some(path) = std::env::var_os("TIARA_PROTEUS_CLAP") else {
+        return Ok(());
+    };
+    let sheet = Proteus.import(&fs::read(path)?)?.schematic()?;
+    let pots: Vec<_> = sheet
+        .components
+        .iter()
+        .filter_map(|part| {
+            let p = part.linear_pot()?;
+            Some((
+                part.reference.text.as_str(),
+                p.resistance,
+                p.state,
+                p.package,
+            ))
+        })
+        .collect();
+    assert_eq!(
+        pots,
+        [
+            ("RV1", "3k", "5", "PRE-MT1.25"),
+            ("RV2", "50K", "5", "PRE-MT1.25"),
+            ("RV3", "10K", "5", "PRE-MT1.25")
+        ]
+    );
+    Ok(())
+}

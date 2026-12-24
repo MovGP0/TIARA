@@ -11,8 +11,6 @@ pub struct DcMeter<'a> {
 }
 
 const KEYS: [&str; 4] = ["MODDLL", "MODFILE", "STATE", "LOAD"];
-const SUFFIXES: [char; 9] = ['f', 'p', 'n', 'u', 'm', 'k', 'M', 'G', 'T'];
-
 impl Component {
     /// Only a `$IDC VOLTMETER` instance with no value, no inline properties
     /// and exactly the readout property block defines these parameters.
@@ -27,23 +25,6 @@ impl Component {
         }
         parse_dc_meter(self.property_block.as_deref()?)
     }
-}
-
-fn is_digits(text: &str) -> bool {
-    !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
-}
-
-/// A positive decimal with at most one SI suffix letter; no sign or exponent.
-fn is_load(value: &str) -> bool {
-    let number = value.strip_suffix(SUFFIXES).unwrap_or(value);
-    let (whole, fraction) = number
-        .split_once('.')
-        .map_or((number, None), |(w, f)| (w, Some(f)));
-    is_digits(whole)
-        && fraction.is_none_or(is_digits)
-        && number
-            .parse::<f64>()
-            .is_ok_and(|v| v.is_finite() && v > 0.0)
 }
 
 fn parse_dc_meter(block: &str) -> Option<DcMeter<'_>> {
@@ -65,7 +46,7 @@ fn parse_dc_meter(block: &str) -> Option<DcMeter<'_>> {
     let [Some("READOUT"), Some("DCVMETER"), Some(state), Some(load)] = slots else {
         return None;
     };
-    (matches!(state, "0" | "1" | "2") && (load.is_empty() || is_load(load)))
+    (matches!(state, "0" | "1" | "2") && (load.is_empty() || crate::records::is_resistance(load)))
         .then_some(DcMeter { load, state })
 }
 

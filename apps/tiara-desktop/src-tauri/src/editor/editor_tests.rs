@@ -574,20 +574,27 @@ fn installed_native_projection_uses_class_identity_when_all_labels_are_r() -> Re
 }
 
 #[test]
-fn native_projection_without_an_installation_names_unavailable_geometry() -> Result<(), String> {
+fn native_projection_without_an_installation_draws_each_rlc_symbol() -> Result<(), String> {
     let path = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
     let mut editor = Editor {
         symbols: tiara_circuit::symbol_library::SymbolLibrary::at(None),
         ..Editor::default()
     };
     let snapshot = editor.open(&path)?;
-    assert!(snapshot.parts.iter().all(|part| part.pins.is_empty()));
-    assert!(snapshot.symbols.iter().all(|symbol| !symbol.available));
+    assert_eq!(snapshot.parts.len(), 6);
+    assert_eq!(snapshot.symbols.len(), snapshot.parts.len());
+    assert!(snapshot.parts.iter().all(|part| !part.pins.is_empty()));
     assert!(
         snapshot
+            .symbols
+            .iter()
+            .all(|symbol| symbol.available && !symbol.primitives.is_empty())
+    );
+    assert!(
+        !snapshot
             .notices
             .iter()
-            .any(|notice| notice.contains("Installed R symbol unavailable"))
+            .any(|notice| notice.contains("symbol unavailable"))
     );
     assert!(!snapshot.modified);
     Ok(())

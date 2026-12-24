@@ -411,11 +411,14 @@ fn missing_native_placement_library_is_named_and_does_not_create_a_part() -> Res
     let before = serde_json::to_value(editor.snapshot()).unwrap();
     let error = editor
         .edit(Edit::Place {
-            kind: "R".into(),
+            kind: "I".into(),
             at: Point::new(20, 20),
         })
         .unwrap_err();
-    assert!(error.contains("Installed native R symbol unavailable"));
+    assert!(
+        error.contains("Installed native IS symbol unavailable"),
+        "{error}"
+    );
     assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
     std::fs::remove_file(path).map_err(|error| error.to_string())?;
     Ok(())
@@ -423,9 +426,6 @@ fn missing_native_placement_library_is_named_and_does_not_create_a_part() -> Res
 
 #[test]
 fn native_undo_redo_restores_new_symbol_identity_and_saved_wire_edits() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let path = native_file("native-history.tsc")?;
     let mut editor = Editor::default();
     let original = editor.open(&path)?;

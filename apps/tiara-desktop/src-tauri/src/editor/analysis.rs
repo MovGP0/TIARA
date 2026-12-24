@@ -195,6 +195,7 @@ impl Plan {
 pub struct PreparedAnalysis {
     source: DocumentContext,
     netlist: Netlist,
+    native_cases: Option<Vec<(String, Netlist)>>,
     impedance_ports: Vec<(Id, ImpedancePort)>,
     ac_base_function: AcBaseFunction,
     plan: Plan,
@@ -598,6 +599,27 @@ impl Editor {
     ) -> Result<PreparedAnalysis, String> {
         let netlist = if self.native_file {
             let document = self.sheet.document();
+            // Fourier requests need one transient, not a family of waveforms.
+            if let Plan::Single(analysis @ Analysis::OperatingPoint)
+            | Plan::Transient { analysis, .. }
+            | Plan::AcNodal { analysis, .. } = &mut plan
+                && let Some(cases) = spice_netlist::native_stepped_analysis(
+                    document,
+                    "TIARA circuit",
+                    analysis,
+                    self.path.as_deref().and_then(Path::parent),
+                )?
+            {
+                // Every case carries the same saved integration ceiling.
+                let request = cases
+                    .first()
+                    .and_then(|(_, deck)| deck.asking.as_ref())
+                    .ok_or("Saved Parameter stepping produced no analysis request.")?;
+                analysis.clone_from(request);
+                let mut prepared = self.capture_plan(plan, title, Netlist::default());
+                prepared.native_cases = Some(cases);
+                return Ok(prepared);
+            }
             match &mut plan {
                 Plan::Single(Analysis::OperatingPoint) => {
                     spice_netlist::native_operating_point(document, "TIARA circuit")?
@@ -722,6 +744,7 @@ impl Editor {
         PreparedAnalysis {
             source: DocumentContext::capture(self),
             netlist,
+            native_cases: None,
             impedance_ports,
             ac_base_function: AcBaseFunction::default(),
             plan,
@@ -875,6 +898,11 @@ impl PreparedAnalysis {
     /// # Errors
     /// Refuses failed, partial, non-finite or excessive results by name.
     pub fn execute(&self) -> Result<AnalysisRun, String> {
+        if self.native_cases.is_some() {
+            return Err(
+                "Collect Parameter stepping cases with the multi-page execution path.".into(),
+            );
+        }
         if let Some((transfer, steps, settings)) = self.parameter_steps() {
             if steps.separate {
                 return Err(
@@ -898,6 +926,13 @@ impl PreparedAnalysis {
     /// # Errors
     /// Reports solver, data and projection errors before any page is published.
     pub fn execute_pages(&self) -> Result<Vec<AnalysisRun>, String> {
+        if let Some(cases) = &self.native_cases {
+            let mut simulator = None;
+            return self.execute_cases(cases, |deck, why| {
+                let found = simulator.get_or_insert_with(Simulator::found);
+                external_table(deck, why, found.as_ref())
+            });
+        }
         if let Some((transfer, steps, settings)) = self.parameter_steps() {
             return parameter_steps::execute(transfer, steps, settings, self.title);
         }
@@ -925,18 +960,26 @@ impl PreparedAnalysis {
         &self,
         fallback: impl FnMut(&Netlist, &str) -> Result<Table, String>,
     ) -> Result<AnalysisRun, String> {
+        self.execute_deck(&self.netlist, fallback)
+    }
+
+    fn execute_deck(
+        &self,
+        deck: &Netlist,
+        fallback: impl FnMut(&Netlist, &str) -> Result<Table, String>,
+    ) -> Result<AnalysisRun, String> {
         let frequency = match &self.plan {
             Plan::AcNodal { frequency, .. } => Some(value(frequency)?),
             Plan::AcPhasor { frequency, .. } => Some(*frequency),
             _ => None,
         };
-        let mut nodal = self.measure_impedances(frequency);
+        let mut nodal = self.measure_impedances(deck, frequency);
         let TableAttempt {
             result,
             dc_width,
             external,
             voltage_solution_unavailable,
-        } = self.solve_table(frequency, fallback);
+        } = self.solve_table(deck, frequency, fallback);
         let result = result.and_then(|table| {
             validate_table(&table)?;
             let Some(hertz) = frequency else {
@@ -957,7 +1000,7 @@ impl PreparedAnalysis {
             }
             Err(error) => return Err(error),
         };
-        let speaker_audio = self.add_transient_curves(&mut table, external)?;
+        let speaker_audio = self.add_transient_curves(deck, &mut table, external)?;
         let (plots, summary) = if let Some(summary) = nodal_summary {
             (Some(Vec::new()), summary)
         } else if let Plan::Ac(_, settings) = &self.plan {
@@ -970,7 +1013,7 @@ impl PreparedAnalysis {
             )
         } else {
             if matches!(self.plan, Plan::Single(Analysis::OperatingPoint)) {
-                nodal.currents = dc_nodal_currents(&self.netlist, &table, external)?;
+                nodal.currents = dc_nodal_currents(deck, &table, external)?;
             }
             (None, run_results::described(&table))
         };
@@ -1014,7 +1057,7 @@ impl PreparedAnalysis {
             return phasor_diagram::project(
                 run,
                 self.source.circuit(),
-                &self.netlist,
+                deck,
                 meters,
                 *frequency,
                 self.ac_base_function,
@@ -1056,6 +1099,7 @@ impl PreparedAnalysis {
 
     fn add_transient_curves(
         &self,
+        deck: &Netlist,
         table: &mut Table,
         external: bool,
     ) -> Result<Option<SpeakerAudio>, String> {
@@ -1069,7 +1113,7 @@ impl PreparedAnalysis {
         } = &self.plan
         {
             run_results::append_transient_excitation(
-                &self.netlist,
+                deck,
                 table,
                 (!external).then_some(*initial_state),
             )?;
@@ -1086,6 +1130,7 @@ impl PreparedAnalysis {
 
     fn solve_table(
         &self,
+        deck: &Netlist,
         frequency: Option<f64>,
         mut fallback: impl FnMut(&Netlist, &str) -> Result<Table, String>,
     ) -> TableAttempt {
@@ -1096,7 +1141,7 @@ impl PreparedAnalysis {
         {
             return TableAttempt {
                 dc_width: 0,
-                result: ac_solver::ac_sweep_at(&self.netlist, grid).map_err(|why| {
+                result: ac_solver::ac_sweep_at(deck, grid).map_err(|why| {
                     format!("{why}; the external simulator cannot run the exact native logarithmic frequency grid")
                 }),
                 external: false,
@@ -1144,12 +1189,10 @@ impl PreparedAnalysis {
             | Plan::Transient { analysis, .. }
             | Plan::Ac(AcSweep::Directive(analysis), _)
             | Plan::AcNodal { analysis, .. }
-            | Plan::AcPhasor { analysis, .. } => {
-                solve(&self.netlist.clone().asking_for(analysis.clone()))
-            }
+            | Plan::AcPhasor { analysis, .. } => solve(&deck.clone().asking_for(analysis.clone())),
             // Resolve the original node columns before the sweep adds family
             // suffixes. Both built-in and external solutions take this path.
-            Plan::Dc(request, outputs) => request.run(&self.netlist, |deck| {
+            Plan::Dc(request, outputs) => request.run(deck, |deck| {
                 let mut table = solve(deck)?;
                 output_voltages::measure(
                     &mut table,
@@ -1167,9 +1210,9 @@ impl PreparedAnalysis {
                 } else {
                     "Temperature sweeps require an external simulator"
                 };
-                request.run(&self.netlist, |netlist| fallback(netlist, reason))
+                request.run(deck, |netlist| fallback(netlist, reason))
             }
-            Plan::DcCommand(request) => request.run(&self.netlist, &mut solve),
+            Plan::DcCommand(request) => request.run(deck, &mut solve),
             Plan::Noise(..) => {
                 Err("Collect Noise Analysis with the multi-page execution path.".into())
             }
@@ -1183,11 +1226,11 @@ impl PreparedAnalysis {
         }
     }
 
-    fn measure_impedances(&self, frequency: Option<f64>) -> NodalSamples {
+    fn measure_impedances(&self, deck: &Netlist, frequency: Option<f64>) -> NodalSamples {
         if self.impedance_ports.is_empty() {
             return NodalSamples::default();
         }
-        let network = ImpedanceNetwork::from_netlist(&self.netlist, frequency);
+        let network = ImpedanceNetwork::from_netlist(deck, frequency);
         let impedances = self
             .impedance_ports
             .iter()

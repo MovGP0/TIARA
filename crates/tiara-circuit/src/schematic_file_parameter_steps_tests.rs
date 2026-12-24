@@ -70,6 +70,75 @@ fn saved_parameter_steps_decode_component_order_and_sweep_modes() {
 }
 
 #[test]
+fn saved_parameter_steps_compile_nodal_and_transient_cases_without_unit_drive() {
+    use crate::spice_netlist::{Analysis, Sweep, native_stepped_analysis};
+    let mut symbols = crate::symbol_library::SymbolLibrary::at(None);
+    let bytes = example(RLC);
+    let document = crate::schematic_file::decode_with_symbols(&bytes, Some(&mut symbols)).unwrap();
+    let source = document.parts().iter().find(|p| p.kind == "VG").unwrap().id;
+    let mut sheet = Sheet::holding(document);
+    let signal = crate::schematic_file::GeneratorSignal {
+        kind: crate::schematic_file::GeneratorSignalKind::Sine,
+        values: vec!["2".into(), "1000".into(), "0".into()],
+    };
+    assert!(
+        sheet
+            .set_properties_with_signal(source, "Source".into(), "3".into(), Some(&signal))
+            .unwrap()
+    );
+    let document = sheet.document();
+    let before = checked::encode(document).unwrap().0;
+    let analyses = [
+        Analysis::OperatingPoint,
+        Analysis::Ac {
+            sweep: Sweep::Linear,
+            points: 1,
+            from: "1000".into(),
+            to: "1000".into(),
+        },
+        Analysis::Transient {
+            step: "1u".into(),
+            stop: "10u".into(),
+            start: "0".into(),
+        },
+    ];
+    for analysis in &analyses {
+        let cases = native_stepped_analysis(document, "RLC", analysis, None)
+            .unwrap()
+            .unwrap();
+        assert_eq!(cases.len(), 3);
+        for ((label, deck), resistance) in cases.iter().zip([100.0, 600.0, 1100.0]) {
+            assert!(label.contains("R = "), "{label}");
+            assert!(
+                deck.lines
+                    .iter()
+                    .any(|card| card.starts_with("R ")
+                        && card.ends_with(&format!(" {resistance:e}")))
+            );
+            let source = deck
+                .lines
+                .iter()
+                .find(|line| line.starts_with("V_Source "))
+                .unwrap();
+            match analysis {
+                Analysis::OperatingPoint => assert!(source.ends_with("DC 3e0 AC 0"), "{source}"),
+                Analysis::Ac { .. } => {
+                    let rms = source
+                        .split_whitespace()
+                        .nth(6)
+                        .unwrap()
+                        .parse::<f64>()
+                        .unwrap();
+                    assert!((rms - std::f64::consts::SQRT_2).abs() < 1e-12, "{source}");
+                }
+                _ => assert!(source.contains("SIN(3e0 2e0 1e3"), "{source}"),
+            }
+        }
+    }
+    assert_eq!(checked::encode(document).unwrap().0, before);
+}
+
+#[test]
 fn saved_parameter_steps_parallel_uses_shared_count_for_full_ranges() {
     let source = example("Parameter Stepping/RLC_1 Combinational Paremeter Stepping.TSC");
     let mut container = decode_container(&source).unwrap();

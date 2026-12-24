@@ -6,6 +6,29 @@ use super::{
     validate_table,
 };
 
+impl super::PreparedAnalysis {
+    // Each nodal solution has its own meter readings and each transient can
+    // have a distinct time grid. Keep them on individually labelled pages.
+    pub(super) fn execute_cases(
+        &self,
+        cases: &[(String, Netlist)],
+        mut fallback: impl FnMut(&Netlist, &str) -> Result<Table, String>,
+    ) -> Result<Vec<AnalysisRun>, String> {
+        let mut remaining = run_results::MAX_TABLE_CELLS;
+        cases.iter().map(|(name, deck)| {
+            let mut page = self.execute_deck(deck, &mut fallback)
+                .map_err(|why| format!("{name}: {why}"))?;
+            let cells = page.table.rows.len().saturating_mul(page.table.columns.len());
+            remaining = remaining.checked_sub(cells).ok_or_else(|| format!(
+                "{name}: Parameter stepping exceeds {} result cells. Reduce the number of cases or samples.",
+                run_results::MAX_TABLE_CELLS
+            ))?;
+            page.title = format!("{} · {name}", page.title);
+            Ok(page)
+        }).collect()
+    }
+}
+
 #[derive(Debug)]
 pub(super) struct SteppedRun {
     pub(super) cases: Vec<(String, Netlist)>,

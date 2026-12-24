@@ -835,11 +835,16 @@ fn native_class_identity_is_independent_of_labels_and_wire_ids() {
 }
 
 #[test]
-fn unavailable_libraries_keep_native_classes_without_inventing_pins() {
+fn native_fallback_uses_class_identity_even_when_all_labels_say_resistor() {
     let source = circuit(&colliding_class_records(), false);
     let mut symbols = crate::symbol_library::SymbolLibrary::at(None);
     let document = super::decode_with_symbols(&source, Some(&mut symbols)).unwrap();
-    assert!(document.parts().iter().all(|part| part.pins.is_empty()));
+    assert!(document.parts()[0].pins.is_empty());
+    let pins = &document.parts()[1].pins;
+    assert_eq!(pins.len(), 2);
+    assert_eq!(pins[0].offset, Point::new(0, 0));
+    assert_eq!(pins[1].offset, Point::new(5, 0));
+    assert!(document.parts()[2].pins.is_empty());
     assert_eq!(
         document.native_component_class(document.parts()[0].id),
         Some(0x204)
@@ -868,11 +873,9 @@ fn installed_pin_initialization_uses_record_classes_instead_of_colliding_labels(
 }
 
 #[test]
-fn installed_native_rlc_import_initializes_pins_at_original_wire_endpoints() {
-    let Some(root) = std::env::var_os("TIARA_TINA_HOME") else {
-        return;
-    };
-    let mut symbols = crate::symbol_library::SymbolLibrary::at(Some(PathBuf::from(root)));
+fn native_rlc_import_initializes_pins_at_original_wire_endpoints() {
+    let root = std::env::var_os("TIARA_TINA_HOME").map(PathBuf::from);
+    let mut symbols = crate::symbol_library::SymbolLibrary::at(root);
     let path = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
     let document = super::read_with_symbols(&path, &mut symbols).unwrap();
     for (kind, from, to) in [

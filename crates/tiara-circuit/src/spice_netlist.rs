@@ -56,7 +56,8 @@ pub(crate) use native::waveform_clause;
 #[path = "spice_netlist_transfer.rs"]
 mod transfer;
 pub use transfer::{
-    NativeSteppedTransfer, NativeVoltageTransfer, native_stepped_transfer, native_voltage_transfer,
+    NativeSteppedTransfer, NativeVoltageTransfer, native_stepped_analysis, native_stepped_transfer,
+    native_voltage_transfer,
 };
 
 /// What SPICE calls ground.

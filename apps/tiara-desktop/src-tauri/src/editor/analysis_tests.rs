@@ -1048,9 +1048,6 @@ fn newly_placed_native_stock_resistor_solves_before_save_and_after_reopen() -> R
 
 #[test]
 fn native_dc_operating_point_publishes_and_repeats_the_current_divider() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
     let snapshot = editor.open(&native_example("Python/nodal-solver-res-series.TSC"))?;
     assert!(!editor.analysis_status().can_repeat);
@@ -2361,9 +2358,6 @@ fn native_square_wave_runs_the_shipped_fourier_example_and_repeats() -> Result<(
 
 #[test]
 fn native_sinusoid_runs_through_tauri_with_the_saved_phase() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
     editor.open(&native_example("Python/RC filter p.TSC"))?;
     let result = generator_transient(&mut editor, "10m")?;
@@ -3458,22 +3452,181 @@ fn accepted_draft_grid_timestep_drives_the_rc_transient_and_survives_tsm_reopen(
 }
 
 #[test]
-fn native_dc_preflight_names_unsupported_settings_and_components_without_recording_a_repeat()
+fn native_dc_preflight_names_unsupported_components_without_recording_a_repeat()
 -> Result<(), String> {
     let mut editor = Editor::default();
-    for (relative, diagnostic) in [
-        ("1st Steps/RLC_1.TSC", "Parameter stepping"),
-        ("Coupled Inductor Equivalent Circuits.TSC", "class 0x020D"),
-    ] {
-        editor.open(&native_example(relative))?;
-        let Err(error) = editor.prepare_analysis(AnalysisRequest::OperatingPoint) else {
-            return Err(format!("{relative} unexpectedly passed DC preflight"));
-        };
-        assert!(error.contains(diagnostic), "{error}");
-        assert!(!editor.analysis_status().can_repeat);
-        assert!(editor.analysis_status().result.is_none());
+    editor.open(&native_example("Coupled Inductor Equivalent Circuits.TSC"))?;
+    let error = editor
+        .prepare_analysis(AnalysisRequest::OperatingPoint)
+        .unwrap_err();
+    assert!(error.contains("class 0x020D"), "{error}");
+    assert!(!editor.analysis_status().can_repeat);
+    assert!(editor.analysis_status().result.is_none());
+    Ok(())
+}
+
+#[test]
+fn saved_parameter_steps_solve_and_repeat_the_native_rlc_operating_points() -> Result<(), String> {
+    let mut editor = Editor::default();
+    editor.open(&native_example("1st Steps/RLC_1.TSC"))?;
+    let prepared = editor.prepare_analysis(AnalysisRequest::OperatingPoint)?;
+    let pages = prepared.execute_pages()?;
+    assert_eq!(pages.len(), 3);
+    assert!(pages.iter().all(|page| page.domain == "point"));
+    editor.finish_analysis_pages(&prepared, pages)?;
+    assert_eq!(
+        editor
+            .prepare_analysis(AnalysisRequest::Repeat)?
+            .execute_pages()?
+            .len(),
+        3
+    );
+    Ok(())
+}
+
+#[test]
+fn saved_parameter_steps_use_the_native_rlc_drive_for_ac_and_transient() -> Result<(), String> {
+    use tiara_circuit::schematic_file::{GeneratorSignal, GeneratorSignalKind};
+
+    let mut editor = Editor::default();
+    editor.open(&native_example("1st Steps/RLC_1.TSC"))?;
+    let source = editor.sheet.part_called("Source").ok_or("Missing source")?;
+    let signal = GeneratorSignal {
+        kind: GeneratorSignalKind::Sine,
+        values: vec!["2".into(), "100000".into(), "0".into()],
+    };
+    assert!(editor.sheet.set_properties_with_signal(
+        source,
+        "Source".into(),
+        "0".into(),
+        Some(&signal)
+    )?);
+    let output = spice_netlist::node_at(editor.sheet.document(), Point::new(33, 19)).unwrap();
+    let column_name = format!("V({output})");
+    let ac = editor
+        .prepare_analysis(AnalysisRequest::AcNodal {
+            frequency: "100k".into(),
+        })?
+        .execute_pages()?;
+    assert_eq!(ac.len(), 3);
+    let omega = std::f64::consts::TAU * 100_000.0;
+    for (page, r) in ac.iter().zip([100.0, 600.0, 1100.0]) {
+        let column = page
+            .table
+            .columns
+            .iter()
+            .position(|name| name == &column_name)
+            .unwrap();
+        let denominator = (omega.powi(2) * 1e-3)
+            .mul_add(-1e-9, 1.0)
+            .hypot(omega * r * 1e-9);
+        let expected = std::f64::consts::SQRT_2 / denominator;
+        assert!((page.table.rows[0][column] - expected).abs() < 1e-8);
+    }
+    let transient = editor
+        .prepare_analysis(AnalysisRequest::Transient {
+            settings: TransientSettings::default(),
+        })?
+        .execute_pages()?;
+    assert_eq!(transient.len(), 3);
+    for page in &transient {
+        let excitation = page
+            .table
+            .columns
+            .iter()
+            .position(|name| name == "Excitation V(V_Source)")
+            .ok_or("Missing source waveform")?;
+        assert!(page.table.rows.len() > 1);
+        for row in &page.table.rows {
+            let expected = 2.0 * (omega * row[0]).sin();
+            assert!((row[excitation] - expected).abs() < 1e-9);
+        }
     }
     Ok(())
+}
+
+fn stepped_divider(plan: Plan) -> PreparedAnalysis {
+    let editor = Editor::default();
+    let mut prepared = editor.capture_plan(plan, "Divider", Netlist::default());
+    prepared.native_cases = Some(
+        [1000, 3000]
+            .into_iter()
+            .map(|ohms| {
+                (
+                    format!("R1 = {ohms}"),
+                    Netlist {
+                        lines: vec![
+                            "Vdrive 1 0 DC 8 AC 6".into(),
+                            format!("R1 1 2 {ohms}"),
+                            "R2 2 0 1k".into(),
+                        ],
+                        ..Netlist::default()
+                    },
+                )
+            })
+            .collect(),
+    );
+    prepared
+}
+
+#[test]
+fn saved_parameter_steps_solve_each_dc_ac_and_transient_deck() -> Result<(), String> {
+    for (plan, drive) in [
+        (Plan::Single(Analysis::OperatingPoint), 8.0),
+        (
+            Plan::AcNodal {
+                analysis: ac_nodal_request("1k")?,
+                frequency: "1k".into(),
+            },
+            6.0,
+        ),
+        (
+            Plan::Transient {
+                analysis: TransientSettings::default().request()?,
+                draw_excitation: false,
+                outputs: Vec::new(),
+            },
+            8.0,
+        ),
+    ] {
+        let prepared = stepped_divider(plan);
+        assert!(prepared.execute().is_err());
+        let pages = prepared.execute_pages()?;
+        assert_eq!(pages.len(), 2);
+        assert_ne!(pages[0].id, pages[1].id);
+        for (page, r) in pages.iter().zip([1000, 3000]) {
+            assert_eq!(page.title, format!("Divider · R1 = {r}"));
+            assert_eq!(page.engine, "Built-in solver");
+            let column = page
+                .table
+                .columns
+                .iter()
+                .position(|name| name == "V(2)")
+                .unwrap();
+            let expected = drive * 1000.0 / (f64::from(r) + 1000.0);
+            assert!(!page.table.rows.is_empty());
+            for row in &page.table.rows {
+                assert!((row[column] - expected).abs() < 1e-10, "{row:?}");
+            }
+            if page.domain == "point" {
+                assert!((page.nodal.currents["VDRIVE"].0 + expected / 1000.0).abs() < 1e-12);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn saved_parameter_steps_name_a_later_failure_without_partial_results() {
+    let mut prepared = stepped_divider(Plan::Single(Analysis::OperatingPoint));
+    let cases = prepared.native_cases.as_mut().unwrap();
+    cases[1].1.lines.push("Xbad 1 0 unknown".into());
+    let error = prepared
+        .execute_cases(prepared.native_cases.as_ref().unwrap(), |_, _| {
+            Err("rejected".into())
+        })
+        .unwrap_err();
+    assert_eq!(error, "R1 = 3000: rejected");
 }
 
 #[test]
@@ -4089,9 +4242,6 @@ fn native_ac_transfer_uses_generator_input_and_matches_the_manual_rlc_response()
 
 #[test]
 fn saved_parameter_steps_keep_output_identity_across_indexed_ac_cases() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
     editor.open(&native_example("RLC_1.TSC"))?;
     let settings = editor.native_ac_transfer_settings()?;
@@ -4119,9 +4269,6 @@ fn saved_parameter_steps_keep_output_identity_across_indexed_ac_cases() -> Resul
 
 #[test]
 fn saved_parameter_steps_plot_original_rlc_cases_and_repeat() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     for path in ["1st Steps/RLC_1.TSC", "RLC_1.TSC"] {
         check_saved_rlc_case_repeat(path)?;
     }
@@ -4173,9 +4320,6 @@ fn check_saved_rlc_case_repeat(path: &str) -> Result<(), String> {
 
 #[test]
 fn saved_parameter_steps_present_parallel_cases_in_separate_pages() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     check_saved_parallel_cases(
         "Parameter Stepping/RLC_1 Combinational Stepping with Separate Cases in Diagrams.TSC",
         true,
@@ -4214,9 +4358,6 @@ fn check_saved_parallel_cases(path: &str, separate: bool) -> Result<(), String> 
 
 #[test]
 fn saved_parameter_steps_combine_cartesian_cases_with_saved_list_values() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
     editor.open(&native_example(
         "Parameter Stepping/RLC_1 Combinational Paremeter Stepping.TSC",

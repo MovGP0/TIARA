@@ -1,0 +1,200 @@
+//! TIARA's IEC-style stock drawings for native sheets. Drawing units are
+//! eighths of a grid square. The terminal spans come from the RLC, divider
+//! and parallel stepping TSC examples, independently of the body outlines.
+
+use super::{Figure, Pin, Place, Point, SymbolDrawing};
+use crate::ddb_device::{Facing, UNITS_PER_SQUARE};
+use crate::ddb_graphics::{Shape, ShapeMode};
+use std::sync::LazyLock;
+
+const SPAN: i16 = 5 * UNITS_PER_SQUARE;
+
+const fn line(x: i16, y: i16, end_x: i16, end_y: i16) -> Figure {
+    Figure::Line {
+        from: Place { x, y },
+        to: Place { x: end_x, y: end_y },
+    }
+}
+
+const fn circle(x: i16, y: i16, radius: i16) -> Figure {
+    Figure::Shape(Shape {
+        mode: ShapeMode::Ellipse,
+        from: Place {
+            x: x - radius,
+            y: y - radius,
+        },
+        to: Place {
+            x: x + radius,
+            y: y + radius,
+        },
+        stroke: [0; 3],
+        fill: None,
+        width: 0,
+    })
+}
+
+fn path(points: &[(i16, i16)]) -> Figure {
+    Figure::Polyline {
+        points: points.iter().map(|&(x, y)| Place { x, y }).collect(),
+    }
+}
+
+fn drawing(
+    kind: &str,
+    mut figures: Vec<Figure>,
+    terminals: &[(&str, i16, i16, Facing)],
+) -> SymbolDrawing {
+    let pins = terminals
+        .iter()
+        .map(|&(name, x, y, facing)| {
+            let at = Place { x, y };
+            figures.push(Figure::Pin {
+                name: name.into(),
+                at,
+                facing,
+            });
+            let (x, y) = at.in_squares();
+            Pin::new(name, Point::new(x.into(), y.into())).facing(facing)
+        })
+        .collect();
+    SymbolDrawing {
+        designator: kind.into(),
+        figures,
+        pins,
+    }
+}
+
+fn horizontal(kind: &str, body: Vec<Figure>, names: [&str; 2]) -> SymbolDrawing {
+    drawing(
+        kind,
+        body,
+        &[
+            (names[0], 0, 0, Facing::Left),
+            (names[1], SPAN, 0, Facing::Right),
+        ],
+    )
+}
+
+fn source(generator: bool) -> SymbolDrawing {
+    let mut body = vec![
+        line(0, 0, 10, 0),
+        circle(20, 0, 10),
+        line(30, 0, SPAN, 0),
+        line(4, -7, 4, -3),
+        line(2, -5, 6, -5),
+        line(34, -5, 38, -5),
+    ];
+    if generator {
+        body.push(path(&[
+            (13, 0),
+            (15, -3),
+            (17, -4),
+            (19, -2),
+            (21, 2),
+            (23, 4),
+            (25, 3),
+            (27, 0),
+        ]));
+    } else {
+        body.extend([
+            line(14, -2, 26, -2),
+            line(14, 2, 16, 2),
+            line(19, 2, 21, 2),
+            line(24, 2, 26, 2),
+        ]);
+    }
+    horizontal(if generator { "VG" } else { "VS" }, body, ["+", "-"])
+}
+
+/// A fallback for a verified native class only. Numbered library devices
+/// and user catalogue entries retain their own identities and pin mappings.
+#[must_use]
+pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
+    static RESISTOR: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        horizontal(
+            "R",
+            vec![
+                line(0, 0, 8, 0),
+                path(&[(8, -5), (32, -5), (32, 5), (8, 5), (8, -5)]),
+                line(32, 0, SPAN, 0),
+            ],
+            ["1", "2"],
+        )
+    });
+    static CAPACITOR: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        horizontal(
+            "C",
+            vec![
+                line(0, 0, 17, 0),
+                line(17, -10, 17, 10),
+                line(23, -10, 23, 10),
+                line(23, 0, SPAN, 0),
+            ],
+            ["1", "2"],
+        )
+    });
+    static INDUCTOR: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        let mut body = vec![line(0, 0, 4, 0), line(36, 0, SPAN, 0)];
+        for x in [4, 12, 20, 28] {
+            body.push(path(&[
+                (x, 0),
+                (x, -3),
+                (x + 1, -5),
+                (x + 2, -6),
+                (x + 4, -7),
+                (x + 6, -6),
+                (x + 7, -5),
+                (x + 8, -3),
+                (x + 8, 0),
+            ]));
+        }
+        horizontal("L", body, ["1", "2"])
+    });
+    static DC: LazyLock<SymbolDrawing> = LazyLock::new(|| source(false));
+    static GENERATOR: LazyLock<SymbolDrawing> = LazyLock::new(|| source(true));
+    static GROUND: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        drawing(
+            "GND",
+            vec![
+                line(0, 0, 0, 6),
+                line(-8, 6, 8, 6),
+                line(-5, 9, 5, 9),
+                line(-2, 12, 2, 12),
+            ],
+            &[("1", 0, 0, Facing::Up)],
+        )
+    });
+    static OUTPUT: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        drawing(
+            "Output",
+            vec![line(0, 0, 0, -5), circle(0, -8, 3)],
+            &[("1", 0, 0, Facing::Down)],
+        )
+    });
+    static METER: LazyLock<SymbolDrawing> = LazyLock::new(|| {
+        drawing(
+            "Voltmeter",
+            vec![
+                line(0, 0, 0, 10),
+                circle(0, 20, 10),
+                line(0, 30, 0, SPAN),
+                path(&[(-5, 15), (0, 25), (5, 15)]),
+                line(-7, 5, -3, 5),
+                line(-5, 3, -5, 7),
+                line(-7, 35, -3, 35),
+            ],
+            &[("+", 0, 0, Facing::Up), ("-", 0, SPAN, Facing::Down)],
+        )
+    });
+    Some(match crate::stock_components::kind_for_native_tag(tag)? {
+        "R" => &RESISTOR,
+        "C" => &CAPACITOR,
+        "L" => &INDUCTOR,
+        "VG" => &GENERATOR,
+        "VS" => &DC,
+        "GND" => &GROUND,
+        "Output" => &OUTPUT,
+        "Voltmeter" => &METER,
+        _ => return None,
+    })
+}

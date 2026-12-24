@@ -3,6 +3,7 @@ use super::{
     netlist, nodes_of, number_the_nodes, voltage_outputs,
 };
 use crate::schematic_file::{NativeLinearModel, parameter_steps};
+use std::path::Path;
 
 /// A native sweep and the terminal voltages used to calculate its transfer ratios.
 #[derive(Debug)]
@@ -58,35 +59,84 @@ pub fn native_stepped_transfer(
     };
     let part = selected_input(document)?;
     let (input, outputs) = probe_layout(document, part)?;
-    let per_case = document
-        .parts()
-        .len()
-        .max((*points as usize).saturating_mul(outputs.len()));
-    if steps.count.saturating_mul(per_case) > 1_000_000 {
-        return Err("Saved Parameter stepping exceeds 1000000 component cards or output samples; reduce the number of cases or frequency points.".into());
-    }
-    let cases = (0..steps.count)
-        .map(|index| {
-            let case = steps.case(index)?;
-            let deck = compile_native_deck(
-                document,
-                title,
-                analysis.clone(),
-                Some(part.id),
-                steps.settings.shunt_conductance,
-                Some(&case),
-                None,
-            )
-            .map_err(|why| format!("{}: {why}", case.label))?;
-            Ok((case.label, deck))
-        })
-        .collect::<Result<_, String>>()?;
+    let per_case = (*points as usize).saturating_mul(outputs.len());
+    check_size(document, &steps, per_case)?;
+    let cases = compile_cases(document, title, analysis, &steps, Some(part.id), None)?;
     Ok(Some(NativeSteppedTransfer {
         cases,
         separate: steps.separate,
         input,
         outputs,
     }))
+}
+
+/// Prepare labelled DC operating point, AC nodal or transient cases with the
+/// saved excitation. A transfer sweep instead uses a unit input.
+///
+/// # Errors
+/// Rejects invalid axes, unsupported analyses, oversized plans and invalid decks.
+pub fn native_stepped_analysis(
+    document: &Document,
+    title: &str,
+    analysis: &Analysis,
+    source_directory: Option<&Path>,
+) -> Result<Option<Vec<(String, Netlist)>>, String> {
+    let Some(steps) = parameter_steps::read(document)? else {
+        return Ok(None);
+    };
+    check_size(document, &steps, 1)?;
+    let request = match analysis {
+        Analysis::OperatingPoint | Analysis::Ac { points: 1, .. } => analysis.clone(),
+        Analysis::Transient { .. } | Analysis::TransientConfigured { .. } => {
+            super::transient_request_with_max_step(
+                analysis.clone(),
+                steps.settings.transient_max_step,
+            )?
+        }
+        _ => return Err(
+            "Saved Parameter stepping requires DC operating point, AC nodal or transient analysis."
+                .into(),
+        ),
+    };
+    compile_cases(document, title, &request, &steps, None, source_directory).map(Some)
+}
+
+fn check_size(
+    document: &Document,
+    steps: &parameter_steps::Steps,
+    samples: usize,
+) -> Result<(), String> {
+    let per_case = document.parts().len().max(samples);
+    if steps.count.saturating_mul(per_case) > 1_000_000 {
+        return Err("Saved Parameter stepping exceeds 1000000 component cards or output samples; reduce the number of cases or frequency points.".into());
+    }
+    Ok(())
+}
+
+fn compile_cases(
+    document: &Document,
+    title: &str,
+    analysis: &Analysis,
+    steps: &parameter_steps::Steps,
+    transfer_input: Option<super::Id>,
+    source_directory: Option<&Path>,
+) -> Result<Vec<(String, Netlist)>, String> {
+    (0..steps.count)
+        .map(|index| {
+            let case = steps.case(index)?;
+            let deck = compile_native_deck(
+                document,
+                title,
+                analysis.clone(),
+                transfer_input,
+                steps.settings.shunt_conductance,
+                Some(&case),
+                source_directory,
+            )
+            .map_err(|why| format!("{}: {why}", case.label))?;
+            Ok((case.label, deck))
+        })
+        .collect()
 }
 
 fn probe_layout(

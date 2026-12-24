@@ -10,11 +10,8 @@
 //! megabytes - and a circuit uses the same few libraries over and over, so
 //! the first part of a kind pays for it and the rest do not.
 //!
-//! Nothing here fails loudly. An installation that is not there, a library
-//! that is missing, a symbol the catalogue names but the library does not
-//! carry: each gives a part with no pins, which joins a net at its own
-//! place exactly as parts did before any of this. A missing library must
-//! not stop a circuit being drawn.
+//! Unresolved catalogue symbols have no pins. Native classes can use
+//! TIARA's own geometry when their installed stock drawing is absent.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -23,6 +20,9 @@ use crate::ddb_device::{self, Figure, Place};
 use crate::device_catalogue::Symbol;
 use crate::obss::Container;
 use crate::schematic_document::{Pin, Point};
+
+mod native;
+pub use native::native_fallback;
 
 /// What the library holding the numbered devices is called.
 pub const DEFAULT_LIBRARY: &str = "DEVICES";
@@ -72,6 +72,20 @@ pub struct SymbolLibrary {
 }
 
 impl SymbolLibrary {
+    /// Prefer the original stock drawing. Only native records have the
+    /// verified grid and terminal conventions needed by the owned fallback.
+    pub fn native_drawing(&mut self, tag: u16) -> Option<SymbolDrawing> {
+        self.drawing_of(&stock_symbol_for_native_tag(tag)?)
+            .or_else(|| native_fallback(tag).cloned())
+    }
+
+    /// Look up the corresponding native drawing during presentation.
+    #[must_use]
+    pub fn cached_native_drawing(&self, tag: u16) -> Option<&SymbolDrawing> {
+        self.cached_drawing_of(&stock_symbol_for_native_tag(tag)?)
+            .or_else(|| native_fallback(tag))
+    }
+
     /// Resolves a numbered symbol through the native catalogue when its DDB
     /// device is absent. Stores the actual source in the resulting identity.
     pub fn drawing_with_component_fallback(

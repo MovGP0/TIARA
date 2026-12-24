@@ -280,9 +280,7 @@ pub(super) fn warm_catalogue(document: &Document, symbols: &mut SymbolLibrary) {
 }
 
 fn project_native_part(part: &Part, class: Option<u16>, symbols: &SymbolLibrary) -> PartSymbol {
-    let drawing = class
-        .and_then(stock_symbol_for_native_tag)
-        .and_then(|symbol| symbols.cached_drawing_of(&symbol));
+    let drawing = class.and_then(|tag| symbols.cached_native_drawing(tag));
     let matching = drawing.filter(|drawing| drawing.pins == part.pins);
     let mut result = project_part(part.id.number(), class, matching, &part.pins);
     if drawing.is_some() && matching.is_none() {

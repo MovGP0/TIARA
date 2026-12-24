@@ -321,9 +321,9 @@ fn decode(source: &[u8]) -> Result<Document, Error> {
 /// This does not change source bytes or create an editor action.
 ///
 /// # Errors
-/// Returns the same native file and format errors as [`read`]. Missing library
-/// geometry or an unrecognized model class leaves the affected parts without
-/// pins. Source labels never select a stock class.
+/// Returns the same native file and format errors as [`read`]. Classes with
+/// neither a library drawing nor a verified TIARA drawing remain without pins.
+/// Source labels never select a stock class.
 pub fn read_with_symbols(
     path: &Path,
     symbols: &mut crate::symbol_library::SymbolLibrary,
@@ -436,11 +436,11 @@ pub fn validate_write(sheet: &Sheet) -> Result<(), Error> {
     checked::encode(&sheet.project_document()).map(|_| ())
 }
 
-/// Places a stock part with verified native identity and installed pins.
+/// Places a stock part with verified native identity and terminal geometry.
 /// The caller must validate the complete candidate before accepting it.
 ///
 /// # Errors
-/// Refuses unknown native record schemas, invalid values and unavailable installed symbols.
+/// Refuses unknown native record schemas, invalid values and unavailable symbols.
 pub fn place_stock(
     sheet: &mut Sheet,
     symbols: &mut crate::symbol_library::SymbolLibrary,
@@ -456,9 +456,8 @@ pub fn place_stock(
     if tag != GROUND_RECORD_TAG {
         stock::footprint(tag).ok_or(Error::NativeWriteUnsupported)?;
     }
-    let symbol = crate::symbol_library::stock_symbol(kind).ok_or(Error::NativeWriteUnsupported)?;
     let drawing = symbols
-        .drawing_of(&symbol)
+        .native_drawing(tag)
         .filter(|drawing| !drawing.pins.is_empty())
         .ok_or_else(|| Error::NativeSymbolUnavailable(kind.to_owned()))?;
     let value = stock::initial_value(tag, value);
@@ -679,13 +678,10 @@ fn load_component_record(
         component.label,
         component.value,
     );
-    let pins = if let Some(symbols) = symbols.as_deref_mut()
-        && let Some(symbol) = crate::symbol_library::stock_symbol_for_native_tag(record.tag)
-    {
-        symbols.pins_of(&symbol)
-    } else {
-        Vec::new()
-    };
+    let pins = symbols
+        .as_deref_mut()
+        .and_then(|library| library.native_drawing(record.tag))
+        .map_or_else(Vec::new, |drawing| drawing.pins);
     sheet.load_native_identity(id, record.tag, pins, native_point_on_grid(&record.data, 0));
     if let Some(package) = body.and_then(|bytes| properties::package(record.version, bytes)) {
         sheet.load_native_package(id, package);

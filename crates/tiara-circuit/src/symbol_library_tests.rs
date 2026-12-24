@@ -170,13 +170,25 @@ fn stock_aliases_match_the_installed_registry_codes_and_device_labels() {
 }
 
 #[test]
+fn native_fallback_preserves_library_precedence_and_catalogue_identity() {
+    let mut library = SymbolLibrary::at(None);
+    let resistor = library.native_drawing(0x020a).unwrap();
+    assert_eq!(library.cached_native_drawing(0x020a), Some(&resistor));
+    assert!(library.drawing_of(&Symbol::Default("9".into())).is_none());
+    assert!(library.native_drawing(0x020d).is_none());
+    let mut custom = resistor;
+    custom.pins[1].offset.x = 7;
+    let mut supplied =
+        SymbolLibrary::holding(DEFAULT_LIBRARY, [("9".into(), custom.clone())].into());
+    assert_eq!(supplied.native_drawing(0x020a).as_ref(), Some(&custom));
+    assert_eq!(supplied.cached_native_drawing(0x020a), Some(&custom));
+}
+
+#[test]
 fn canonical_stock_pins_meet_the_independent_native_rlc_wire_endpoints() {
-    let Some(root) = installed() else {
-        return;
-    };
     let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
     let document = crate::schematic_file::read(&path).unwrap();
-    let mut library = SymbolLibrary::at(Some(root));
+    let mut library = SymbolLibrary::at(installed());
     for (kind, from, to) in [
         ("R", (19, 19), (24, 19)),
         ("L", (26, 19), (31, 19)),
@@ -189,7 +201,10 @@ fn canonical_stock_pins_meet_the_independent_native_rlc_wire_endpoints() {
             .find(|part| part.kind == kind)
             .unwrap()
             .clone();
-        part.pins = library.pins_of(&super::stock_symbol(kind).unwrap());
+        part.pins = library
+            .native_drawing(document.native_component_class(part.id).unwrap())
+            .unwrap()
+            .pins;
         let points = part
             .pin_places()
             .into_iter()

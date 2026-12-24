@@ -2,13 +2,14 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import type { PointerEvent } from "react";
 import { ercSummary } from "./erc";
 import { NodalVoltages } from "./NodalVoltages";
+import { TemperatureDialog } from "../temperature-analysis/TemperatureDialog";
 import { DcTransferDialog } from "../dc-transfer-analysis/DcTransferDialog";
 import { AcTransferDialog } from "../ac-transfer-analysis/AcTransferDialog";
 import { NoiseResults } from "./NoiseResults";
 import { AcTransferResults } from "./AcTransferResults";
 import { TransientDialog } from "../transient-analysis/TransientDialog";
 import { TransientResults } from "./TransientResults";
-import { defaultAc, defaultDc, defaultTransient } from "../analysis";
+import { defaultAc, defaultDc, defaultTemperature, defaultTransient } from "../analysis";
 import { TransferResults } from "./TransferResults";
 import { AcNodalDialog } from "../ac-nodal-analysis/AcNodalDialog";
 import { MenuBar } from "../MenuBar";
@@ -36,6 +37,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
   const closed = useRef(false);
   const [timing, setTiming] = useState(defaultTransient);
   const [acSweep, setAcSweep] = useState(defaultAc);
+  const [temperatures, setTemperatures] = useState(defaultTemperature);
   const [dc, setDc] = useState({ settings: defaultDc, tab: 0 });
   const [acOpen, setAcOpen] = useState(false);
   const [frequency, setFrequency] = useState("1k");
@@ -309,6 +311,15 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
       data={state.transfer} close={() => controller.dismissTransfer()} />}
     {!question && state.transfer?.type === "acResults" && <AcTransferResults
       data={state.transfer} close={() => controller.dismissTransfer()} />}
+    {!question && state.transfer?.type === "temperatureSettings" && <TemperatureDialog
+      settings={temperatures} busy={state.busy} helpAvailable={controller.canHelp} onHelp={() => controller.help()}
+      onSubmit={async settings =>
+      {
+        const error = await controller.temperature(settings);
+        if (!error) { setTemperatures(settings); }
+        return error;
+      }}
+      onCancel={() => controller.dismissTransfer()} />}
     {!question && state.transfer?.type === "settings" && <DcTransferDialog
       sources={state.transfer.sources} settings={dc.settings} initialTab={dc.tab} busy={state.busy}
       helpAvailable={controller.canHelp} onHelp={() => controller.help()}
@@ -319,7 +330,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
         return error;
       }}
       onCancel={() => controller.dismissTransfer()} />}
-    {!question && state.transfer?.type === "results" && <TransferResults
+    {!question && (state.transfer?.type === "results" || state.transfer?.type === "temperatureResults") && <TransferResults
       data={state.transfer} close={() => controller.dismissTransfer()} />}
     {acOpen && !question && <AcNodalDialog frequency={frequency} busy={state.busy}
       helpAvailable={controller.canHelp} onHelp={() => controller.help()}

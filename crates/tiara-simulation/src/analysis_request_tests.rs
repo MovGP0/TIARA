@@ -331,3 +331,37 @@ fn transient_ceiling_validates_hidden_steps_and_allows_exactly_a_million() {
     settings.max_step = Some("1u".into());
     assert!(settings.request().unwrap_err().contains("one million"));
 }
+
+#[test]
+fn temperature_grids_are_distinct_even_across_changes_in_floating_point_spacing() {
+    let settings = |start: &str, end: &str, points: &str| super::TemperatureSettings {
+        start: start.into(),
+        end: end.into(),
+        points: points.into(),
+    };
+    for (start, end, n) in [
+        ("-273.15", "27", "3"),
+        ("1e16", "10000000000000002", "3"),
+        ("0.9999999999999991", "1.0000000000000018", "16"),
+    ] {
+        let args = settings(start, end, n);
+        assert!(
+            args.request().is_err() && args.samples().is_err(),
+            "{args:?}"
+        );
+    }
+    for (start, end, n) in [
+        ("-273.149", "27", "2"),
+        ("27", "100", "10"),
+        ("0", "1e-12", "100000"),
+    ] {
+        let values = settings(start, end, n).samples().unwrap();
+        assert_eq!(values.len(), n.parse::<usize>().unwrap());
+        assert_eq!(values[0].to_bits(), start.parse::<f64>().unwrap().to_bits());
+        assert_eq!(
+            values.last().unwrap().to_bits(),
+            end.parse::<f64>().unwrap().to_bits()
+        );
+        assert!(values.windows(2).all(|p| p[0] < p[1]));
+    }
+}

@@ -7,9 +7,12 @@ use super::{
 };
 use tiara_core::analysis_options::ErcOptions;
 use tiara_core::analysis_request::{
-    AcTransferSettings, DcTransferSettings, TransientSettings, ac_nodal_frequency,
+    AcTransferSettings, DcTransferSettings, TemperatureSettings, TransientSettings,
+    ac_nodal_frequency,
 };
-use tiara_core::editable_netlist::{AcTransfer, DcTransfer, Diagnostic, TransientRun};
+use tiara_core::editable_netlist::{
+    AcTransfer, DcTransfer, Diagnostic, TemperatureRun, TransientRun,
+};
 use tiara_core::netlist_editor::{
     AnalysisCommand, AnalysisRun, EditorCompileKind, EditorCompileRequest, NetlistEditorDocument,
     compile_request,
@@ -20,6 +23,7 @@ enum RunKind {
     Dc,
     Noise,
     Ac(Frequency),
+    Temperature(Option<Box<TemperatureSettings>>),
     Transfer(Option<Box<DcTransferSettings>>),
     Sweep(Option<Box<AcTransferSettings>>),
     Transient(Option<Box<TransientSettings>>),
@@ -133,6 +137,9 @@ fn solve_analysis(run: &AnalysisRun, kind: &RunKind) -> Result<NetlistCompilatio
             }),
         RunKind::Transient(settings) => run.transient(settings.as_deref()).map(transient_report),
         RunKind::Sweep(settings) => run.ac_transfer(settings.as_deref()).map(ac_report),
+        RunKind::Temperature(settings) => {
+            run.temperature(settings.as_deref()).map(temperature_report)
+        }
         RunKind::Transfer(settings) => run.dc_transfer(settings.as_deref()).map(transfer_report),
     }
 }
@@ -172,6 +179,33 @@ fn ac_report(response: AcTransfer) -> NetlistCompilation {
             Transfer::AcResults {
                 voltage: Box::new(voltages.into()),
                 current: currents.map(|c| Box::new(c.into())),
+            },
+        ),
+    };
+    NetlistCompilation {
+        success: true,
+        message,
+        voltages: None,
+        ac: None,
+        transfer: Some(transfer),
+        findings: None,
+    }
+}
+
+fn temperature_report(response: TemperatureRun) -> NetlistCompilation {
+    let (message, transfer) = match response {
+        TemperatureRun::Settings => (
+            "Choose the temperature range and number of points.".into(),
+            Transfer::TemperatureSettings,
+        ),
+        TemperatureRun::Results(table) => (
+            format!(
+                "Temperature analysis with {} samples per curve.",
+                table.rows.len()
+            ),
+            Transfer::TemperatureResults {
+                columns: table.columns,
+                rows: table.rows,
             },
         ),
     };
@@ -246,6 +280,11 @@ impl NetlistEditorState {
                 generation,
                 settings,
             } => (text, generation, RunKind::Sweep(settings)),
+            NetlistEditorCommand::Temperature {
+                text,
+                generation,
+                settings,
+            } => (text, generation, RunKind::Temperature(settings)),
             NetlistEditorCommand::DcTransfer {
                 text,
                 generation,
@@ -306,6 +345,7 @@ impl NetlistEditorState {
             RunKind::Noise => AnalysisCommand::Noise,
             RunKind::Dc => AnalysisCommand::DcNodalVoltages,
             RunKind::Ac(_) => AnalysisCommand::AcNodalVoltages,
+            RunKind::Temperature(_) => AnalysisCommand::Temperature,
             RunKind::Transfer(_) => AnalysisCommand::DcTransferCharacteristic,
             RunKind::Sweep(_) => AnalysisCommand::AcTransferCharacteristic,
             RunKind::Transient(_) => AnalysisCommand::Transient,

@@ -1,6 +1,6 @@
 import { locateFindings, type LocatedFinding } from "./erc.ts";
 import { hasNetlistModal, netlistModal } from "./modal.ts";
-import type { AcTransferSettings, DcTransferSettings, TransientSettings } from "../analysis";
+import type { AcTransferSettings, DcTransferSettings, TemperatureSettings, TransientSettings } from "../analysis";
 import type { FrequencyResponse, TransferReply, AcFrequency, NetlistModalKind, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
 import type { NetlistEditorAction, NetlistEditorCommand, NetlistEditorInfo, NetlistFindOptions, NetlistReplaceOptions, NetlistSelection, NetlistSelectionSource, NetlistVoltage } from "./types.ts";
 
@@ -91,6 +91,14 @@ export class NetlistEditorController
     if (!this.canSelectAll || (settings && this.state.transfer?.type !== "acSettings"))
     { return "The sweep setup has expired. Open AC Transfer Characteristic again."; }
     this.command({ type: "acTransfer", text: this.state.body, generation: this.state.info.generation, ...(settings ? { settings } : {}) });
+    await this.tail;
+    return this.state.error || null;
+  }
+  async temperature(settings?: TemperatureSettings): Promise<string | null>
+  {
+    if (!this.canSelectAll || (settings && this.state.transfer?.type !== "temperatureSettings"))
+    { return "The temperature setup has expired. Open Temperature Analysis again."; }
+    this.command({ type: "temperature", text: this.state.body, generation: this.state.info.generation, ...(settings ? { settings } : {}) });
     await this.tail;
     return this.state.error || null;
   }
@@ -399,7 +407,7 @@ export class NetlistEditorController
     if (command.type === "toggleWarnings" && !this.canSelectAll) { return; }
     if (command.type === "undo" && (this.state.info.pendingAction || this.state.info.openReady
       || (!this.state.info.canUndo && this.state.pendingEdits === 0 && this.state.body === this.state.info.text))) { return; }
-    if ((command.type === "selectAll" || command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
+    if ((command.type === "selectAll" || command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "temperature" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
     if ((command.type === "openFind" || command.type === "openReplace" || command.type === "closeFind" || command.type === "find" || command.type === "findReplacement") && !this.canSelectAll) { return; }
     if (command.type === "find" && !this.state.info.search.open) { return; }
     if (command.type === "findReplacement" && !this.state.info.search.replaceOpen) { return; }
@@ -407,7 +415,7 @@ export class NetlistEditorController
     if (command.type === "searchAgain" && !this.canSearchAgain) { return; }
     if ((command.type === "cut" || command.type === "copy" || command.type === "paste" || command.type === "delete") && (this.state.info.pendingAction || this.state.info.openReady || (command.type !== "copy" && this.state.info.readOnly)
       || (command.type !== "paste" && command.source.selection.start === command.source.selection.end))) { return; }
-    const configured = command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
+    const configured = command.type === "temperature" || command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     this.publish({ busy: true, error: "", restoredSelection: null,
       ...(command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || configured
         ? { findings: null, voltages: null, ac: null, transfer: configured && command.settings ? this.state.transfer : null } : {}) });
@@ -431,7 +439,7 @@ export class NetlistEditorController
     const sequence = ++this.sequence;
     const analysis = command.type === "dcNodalVoltages" || command.type === "acNodalVoltages";
     const mode = command.type === "acNodalVoltages" ? "AC" : "DC";
-    const sweep = command.type === "noise" || command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
+    const sweep = command.type === "noise" || command.type === "temperature" || command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     const validatesSource = analysis || sweep || command.type === "compile" || command.type === "erc";
     const keepsSelection = validatesSource || command.type === "help" || command.type === "toggleWarnings";
     const preservedSource = keepsSelection ? this.state.selected : null;
@@ -498,6 +506,19 @@ export class NetlistEditorController
               || (transfer.current && !validResponse(transfer.current, "I", transfer.voltage))))
           {
             throw new Error("The AC sweep response is incomplete.");
+          }
+        }
+        if (command.type === "temperature" && !failed)
+        {
+          if (!transfer || voltages || ac || (transfer.type === "temperatureSettings" ? command.settings
+            : transfer.type !== "temperatureResults" || transfer.columns[0] !== "TEMP" || transfer.columns.length < 2
+              || transfer.columns.slice(1).some(name => !/^[VI]\(.+\)(?: \[.+\])?$/.test(name))
+              || new Set(transfer.columns).size !== transfer.columns.length || !transfer.rows.length
+              || (command.settings && transfer.rows.length !== Number(command.settings.points))
+              || transfer.rows.some((row, i) => row.length !== transfer.columns.length || row.some(value => !Number.isFinite(value))
+                || row[0] <= -273.15 || (command.settings && i > 0 && row[0] <= transfer.rows[i - 1][0]))))
+          {
+            throw new Error("The temperature sweep response is incomplete.");
           }
         }
         if (command.type === "dcTransfer" && !failed)

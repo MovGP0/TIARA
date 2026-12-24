@@ -281,6 +281,67 @@ test("AC readings keep their frequency through selection and reject mismatched o
   }
 });
 
+test("Temperature Analysis waits for edits and rejects stale sessions, unrelated axes and malformed tables", async () =>
+{
+  const result = { type: "temperatureResults", columns: ["TEMP", "V(out)", "I(V1)"], rows: [[-5, 1, -0.001], [35, 2, -0.002]] };
+  for (const change of [null, { session: "other" }, { generation: 99 }, { text: "earlier" }, { revision: 1 }, { fileName: "old.cir" },
+    { compilation: null }, ...[{ ...result, type: "results" }, { type: "settings", sources: ["TEMP"] },
+      { ...result, columns: ["I1", "V(out)", "I(V1)"] }, { ...result, columns: ["TEMP", "V(out)", "V(out)"] },
+      { ...result, rows: [] }, { ...result, rows: [[-273.15, 1, 0]] }, { ...result, rows: [[27, 1]] },
+      { ...result, rows: [[27, 1, Infinity]] }].map(transfer => ({ compilation: { success: true, transfer } }))])
+  {
+    let info = initial();
+    const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+    {
+      info = { ...info, revision: revision + 1, text: command.text };
+      if (command.type === "text") { return info; }
+      assert.equal(command.type, "temperature");
+      assert.equal(command.text, "Edited circuit");
+      assert.equal(revision, 2);
+      return { ...info, compilation: { success: true, transfer: result }, ...change };
+    });
+    controller.edit("Edited circuit");
+    const error = await controller.temperature();
+    assert.equal(!!error, !!change);
+    assert.deepEqual(controller.getSnapshot().transfer, change ? null : result);
+    controller.edit("Later");
+    assert.equal(controller.getSnapshot().transfer, null);
+  }
+});
+
+test("temperature setup is bound to the draft and requires exactly the submitted number of increasing points", async () =>
+{
+  const info = initial();
+  const settings = { start: "0", end: "100", points: "3" };
+  for (const samples of [[0, 100], [0, 50, 50], [100, 50, 0], [0, 50, 100]])
+  {
+    const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+    {
+      const transfer = !command.settings ? { type: "temperatureSettings" }
+        : { type: "temperatureResults", columns: ["TEMP", "V(out)"], rows: samples.map(t => [t, 2]) };
+      return { ...info, revision: revision + 1, text: command.text, compilation: { success: true, transfer } };
+    });
+    await controller.temperature();
+    assert.equal(controller.getSnapshot().transfer.type, "temperatureSettings");
+    assert.match(await controller.dcTransfer({}), /expired/);
+    const error = await controller.temperature(settings);
+    if (samples.length === 3 && samples[2] === 100)
+    {
+      assert.equal(error, null);
+      assert.equal(controller.getSnapshot().transfer.type, "temperatureResults");
+    }
+    else
+    {
+      assert.match(error, /incomplete/);
+      assert.equal(controller.getSnapshot().transfer.type, "temperatureSettings");
+    }
+    controller.edit("New source");
+    await tick();
+    assert.equal(controller.getSnapshot().transfer, null);
+    assert.match(await controller.temperature(settings), /expired/);
+  }
+});
+
 test("DC transfer waits for queued edits and rejects mixed or incomplete matrices", async () =>
 {
   const result = { type: "results", columns: ["V1", "V(out)"], rows: [[0, 0], [1, 0.5]] };

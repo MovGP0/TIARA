@@ -2,7 +2,7 @@
 use super::{Diagnostic, Program};
 use crate::temperature::SWEPT;
 use crate::{
-    analysis_request::DcTransferSettings,
+    analysis_request::{DcTransferSettings, TemperatureSettings},
     dc_solver::{self, Part},
     dc_sweep::{self, CommandRequest, SourceGrid},
     simulator::Table,
@@ -14,6 +14,13 @@ use std::ops::Range;
 #[derive(Debug)]
 pub enum DcTransfer {
     ChooseSources(Vec<String>),
+    Results(Table),
+}
+
+/// Temperature Analysis uses its own settings and always plots Celsius.
+#[derive(Debug)]
+pub enum TemperatureRun {
+    Settings,
     Results(Table),
 }
 
@@ -72,6 +79,53 @@ impl Program {
         Ok(ambient)
     }
 
+    fn dc_location(&self) -> Range<usize> {
+        self.analyses
+            .locations
+            .iter()
+            .find(|l| l.keyword.eq_ignore_ascii_case(".dc"))
+            .map_or(0..0, |l| l.bytes.clone())
+    }
+
+    /// Run the authored ambient sweep, or use a count-based dialog grid.
+    ///
+    /// # Errors
+    /// Rejects conflicting directives, invalid ranges or failed samples.
+    pub fn temperature(
+        self,
+        settings: Option<&TemperatureSettings>,
+    ) -> Result<TemperatureRun, Diagnostic> {
+        let problem = |message: String| Diagnostic {
+            bytes: self.dc_location(),
+            message,
+        };
+        if let Some(dc) = &self.analyses.requests.dc {
+            if !matches!(dc.main.target, super::Target::Temperature) {
+                return Err(problem("Temperature Analysis requires TEMP as the main .DC input. Use DC Transfer Characteristic for this directive.".into()));
+            }
+            if settings.is_some() {
+                return Err(problem(
+                    "Edit the existing .DC TEMP directive to change its sweep.".into(),
+                ));
+            }
+            return self.dc_transfer(None).map(|result| match result {
+                DcTransfer::Results(table) => TemperatureRun::Results(table),
+                DcTransfer::ChooseSources(_) => TemperatureRun::Settings,
+            });
+        }
+        let Some(fields) = settings else {
+            return Ok(TemperatureRun::Settings);
+        };
+        let grid = SourceGrid {
+            main: dc_sweep::SourceAxis {
+                name: SWEPT.into(),
+                values: fields.samples().map_err(problem)?,
+            },
+            nested: None,
+        };
+        self.transfer_grid(&grid, 0..0).map(TemperatureRun::Results)
+    }
+
     /// Run a local DC command or configure a sweep for a draft without one.
     ///
     /// # Errors
@@ -80,12 +134,7 @@ impl Program {
         mut self,
         settings: Option<&DcTransferSettings>,
     ) -> Result<DcTransfer, Diagnostic> {
-        let location = self
-            .analyses
-            .locations
-            .iter()
-            .find(|l| l.keyword.eq_ignore_ascii_case(".dc"))
-            .map_or(0..0, |l| l.bytes.clone());
+        let location = self.dc_location();
         let problem = |message: String| Diagnostic {
             bytes: location.clone(),
             message,

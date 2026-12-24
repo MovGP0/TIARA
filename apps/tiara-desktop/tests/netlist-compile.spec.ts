@@ -17,14 +17,14 @@ test.beforeEach(async ({ page }) =>
         if (method === "analysis_status") { return { sources: [], canRepeat: false, result: null }; }
         if (method === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (method !== "netlist_editor_dialog") { return snapshot; }
-        const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string; settings?: { endDisplay?: string; maxStep?: string; startingPoint?: string; drawExcitation?: boolean; integration?: { method: string; order: number }; points?: string; diagrams?: string[]; main: { input: string; points: string }; nested: { input: string } } } };
+        const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string; settings?: { start?: string; end?: string; endDisplay?: string; maxStep?: string; startingPoint?: string; drawExcitation?: boolean; integration?: { method: string; order: number }; points?: string; diagrams?: string[]; main: { input: string; points: string }; nested: { input: string } } } };
         if (action.type !== "change") { return { ...info }; }
         if (action.session !== info.session || action.revision !== info.revision) { throw new Error("Stale session"); }
         const command = action.command;
         if (command.type === "acNodalVoltages" && command.frequency === "0") { throw new Error("Frequency must be greater than zero"); }
         info.revision++;
         if (command.type === "text") { info.text = command.text; info.modified = true; return { ...info }; }
-        if (!["compile", "erc", "dcNodalVoltages", "acNodalVoltages", "dcTransfer", "acTransfer", "transient", "noise"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
+        if (!["compile", "erc", "dcNodalVoltages", "acNodalVoltages", "temperature", "dcTransfer", "acTransfer", "transient", "noise"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
         if (info.text.includes("+ 3e"))
         {
           return { ...info, selection: { start: 57, end: 59 }, compilation: { success: false, message: "Line 6 invalid number" } };
@@ -91,6 +91,31 @@ test.beforeEach(async ({ page }) =>
             return { columns: ["frequency", name, current ? "P(V1)" : "P(Out)"], rows, plots };
           }
           return { ...info, compilation: { success: true, transfer: { type: "acResults", voltage: response(false), current: response(true) } } };
+        }
+        if (command.type === "temperature")
+        {
+          const index = info.text.indexOf(".dc V1");
+          if (index >= 0)
+          {
+            return { ...info, selection: { start: index, end: index + 6 },
+              compilation: { success: false, message: "Use DC Transfer Characteristic for this directive." } };
+          }
+          if (!command.settings && !info.text.includes(".dc TEMP"))
+          {
+            return { ...info, compilation: { success: true, transfer: { type: "temperatureSettings" } } };
+          }
+          if (command.settings && command.settings.points !== "3")
+          {
+            return { ...info, compilation: { success: false, message: "Number of points must be an integer between 2 and 100000" } };
+          }
+          if (command.settings && (command.settings.start !== "-30" || command.settings.end !== "70"))
+          { throw new Error("Wrong temperature settings"); }
+          const columns = ["TEMP", "V(In)", "V(Out)", "I(V1)"];
+          const rows = [-30, 20, 70].map(t => {
+            const current = 6 / (2000 + 10 * (t - 20));
+            return [t, 6, 1000 * current, -current];
+          });
+          return { ...info, compilation: { success: true, transfer: { type: "temperatureResults", columns, rows } } };
         }
         if (command.type === "dcTransfer")
         {
@@ -264,6 +289,56 @@ test("AC nodal voltages use the selected frequency and keep draft errors in the 
   await expect(result).toBeVisible();
   await source.fill(draft.replace("90", "0"));
   await expect(result).toHaveCount(0);
+});
+
+test("Temperature Analysis retries settings, keeps the draft, and routes only temperature axes", async ({ page }) =>
+{
+  const source = page.getByLabel("Netlist source", { exact: true });
+  const dialog = page.getByRole("dialog", { name: "Temperature Analysis", exact: true });
+  const run = async () =>
+  {
+    await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
+    await page.locator('[data-command-id="MIDCAnalysis"]').hover();
+    await page.locator('[data-command-id="MITemperatureAnalysis"]').click();
+  };
+  const draft = "Temperature-sensitive divider\nV1 In 0 6\nRfilm In Out 1k TC1=10m DTEMP=7\nRload Out 0 1k\n.end";
+  await source.fill(draft);
+  await run();
+  const start = dialog.getByLabel("Start temperature [C]");
+  const end = dialog.getByLabel("End temperature [C]");
+  const count = dialog.getByLabel("Number of points");
+  await expect(start).toHaveValue("27");
+  await start.fill("-30");
+  await end.fill("70");
+  await count.fill("1");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toContainText("between 2 and 100000");
+  await expect(start).toHaveValue("-30");
+  await count.fill("3");
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog.getByRole("img", { name: "Analysis curves" })).toBeVisible();
+  await expect(dialog.getByRole("combobox")).toHaveValue("V(Out)");
+  await dialog.getByRole("button", { name: "Table", exact: true }).click();
+  const table = dialog.getByRole("table", { name: "Analysis values" });
+  await expect(table.getByRole("columnheader", { name: "TEMP (°C)" })).toBeVisible();
+  await expect(table.getByRole("row")).toHaveCount(4);
+  await dialog.getByRole("combobox").selectOption("I(V1)");
+  await expect(table.getByRole("columnheader", { name: "I(V1)" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(source).toHaveValue(draft);
+  await run();
+  await expect(start).toHaveValue("-30");
+  await expect(count).toHaveValue("3");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await source.fill(draft.replace(".end", ".dc TEMP -30 70 50\n.end"));
+  await run();
+  await expect(dialog.getByText("3 samples · 1 curve")).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await source.fill(draft.replace(".end", ".dc V1 0 6 1\n.end"));
+  await run();
+  await expect(page.getByText("Use DC Transfer Characteristic for this directive.")).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  expect(await source.evaluate((field: HTMLTextAreaElement) => field.value.slice(field.selectionStart, field.selectionEnd))).toBe(".dc V1");
 });
 
 test("DC transfer selects diagnostics, runs nested draft sweeps and switches curves and table", async ({ page }) =>

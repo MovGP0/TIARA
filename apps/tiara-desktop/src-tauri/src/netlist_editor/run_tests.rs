@@ -348,6 +348,105 @@ fn stale_ac_success_and_failure_cannot_overwrite_dc_or_another_session() {
     assert_eq!(state.document.editor.selection, 0..0);
 }
 
+fn temperature(
+    state: &mut NetlistEditorState,
+    info: &NetlistEditorInfo,
+    settings: Option<&TemperatureSettings>,
+) -> CompletedRun {
+    let command=serde_json::from_value(serde_json::json!({"type":"temperature","text":info.text,"generation":info.generation,"settings":settings})).unwrap();
+    state
+        .prepare_analysis_command(&info.session, info.revision, command, None)
+        .unwrap()
+        .solve()
+}
+
+#[test]
+fn temperature_dialog_retries_the_exact_draft_and_rejects_an_old_session() {
+    let mut state = NetlistEditorState::default();
+    let original = open(&mut state, SOURCE);
+    let text = "Temperature-sensitive divider
+V1 In 0 6
+Rfilm In Out 1k TC1=10m DTEMP=7
+Rload Out 0 1k
+.end";
+    let draft = change(
+        &mut state,
+        &original,
+        Command::Text {
+            text: text.into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let cmd = temperature(&mut state, &draft, None);
+    let setup = state.finish_run(cmd).unwrap().unwrap();
+    assert_eq!(
+        serde_json::to_value(&setup).unwrap()["compilation"]["transfer"]["type"],
+        "temperatureSettings"
+    );
+    let mut args = TemperatureSettings {
+        start: "-30".into(),
+        end: "70".into(),
+        points: "1".into(),
+    };
+    let invalid = temperature(&mut state, &setup, Some(&args));
+    let failed = state.finish_run(invalid).unwrap().unwrap();
+    assert!(failed.compilation.as_ref().unwrap().transfer.is_none());
+    assert_eq!(failed.selection.start, setup.selection.start);
+    assert_eq!(failed.selection.end, setup.selection.end);
+    args.points = "3".into();
+    let cmd = temperature(&mut state, &failed, Some(&args));
+    let solved = state.finish_run(cmd).unwrap().unwrap();
+    assert!(solved.modified && solved.can_undo);
+    assert_eq!(solved.text, text);
+    let json = serde_json::to_value(&solved).unwrap();
+    let data = &json["compilation"]["transfer"];
+    assert_eq!(data["type"], "temperatureResults");
+    assert_eq!(data["columns"][0], "TEMP");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (t, row) in [-30_f64, 20., 70.].into_iter().zip(rows) {
+        assert_eq!(row[0], t);
+        let v = 6000. / 10_f64.mul_add(t - 20., 2000.);
+        assert!((row[2].as_f64().unwrap() - v).abs() < 1e-12);
+    }
+    let late = temperature(&mut state, &solved, Some(&args));
+    let replacement = open(&mut state, text);
+    assert!(state.finish_run(late).is_err());
+    assert_eq!(state.info().unwrap().revision, replacement.revision);
+}
+
+#[test]
+fn temperature_command_selects_conflicting_dc_and_discards_obsolete_results() {
+    let mut state = NetlistEditorState::default();
+    let text = SOURCE.replace(".END", ".dc Vref 0 3 1\n.END");
+    let draft = open(&mut state, &text);
+    let cmd = temperature(&mut state, &draft, None);
+    let reply = state.finish_run(cmd).unwrap().unwrap();
+    assert!(text[reply.selection.start..reply.selection.end].starts_with(".dc Vref"));
+    let failure = reply.compilation.as_ref().unwrap();
+    assert!(!failure.success && failure.transfer.is_none());
+    let updated = change(
+        &mut state,
+        &reply,
+        Command::Text {
+            text: text.replace("Vref 0 3 1", "TEMP 0 20 10"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let old = temperature(&mut state, &updated, None);
+    let fresh = temperature(&mut state, &updated, None);
+    assert!(state.finish_run(old).is_err());
+    let result = state.finish_run(fresh).unwrap().unwrap();
+    assert!(matches!(
+        result.compilation.unwrap().transfer,
+        Some(Transfer::TemperatureResults { .. })
+    ));
+}
+
 fn transfer(
     state: &mut NetlistEditorState,
     info: &NetlistEditorInfo,

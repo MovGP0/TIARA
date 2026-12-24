@@ -23,7 +23,7 @@ mod transient;
 // Cards bound directly by the editor bypass the legacy device reader.
 const DIRECT: [char; 12] = ['T', 't', 'J', 'j', 'M', 'm', 'Q', 'q', 'S', 's', 'W', 'w'];
 pub use nodal::NodeVoltage;
-pub use transfer::DcTransfer;
+pub use transfer::{DcTransfer, TemperatureRun};
 pub use transient::TransientRun;
 mod model;
 mod model_axes;

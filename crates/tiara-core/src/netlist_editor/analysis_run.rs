@@ -100,6 +100,25 @@ impl AnalysisRun {
         self.compile()?.dc_transfer(settings)
     }
 
+    /// Run Temperature Analysis for this exact editor draft.
+    ///
+    /// # Errors
+    /// Rejects a mismatched request or invalid source, settings or response.
+    pub fn temperature(
+        &self,
+        settings: Option<&crate::analysis_request::TemperatureSettings>,
+    ) -> Result<editable_netlist::TemperatureRun, Diagnostic> {
+        if self.request.command != AnalysisCommand::Temperature
+            || self.request.result_route != super::AnalysisResultRoute::Temperature
+        {
+            return Err(Diagnostic {
+                bytes: 0..0,
+                message: "Expected a temperature analysis request.".into(),
+            });
+        }
+        self.compile()?.temperature(settings)
+    }
+
     /// Evaluate the bound noise request on this exact editor draft.
     ///
     /// # Errors

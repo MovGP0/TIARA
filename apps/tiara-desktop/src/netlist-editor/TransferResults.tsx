@@ -5,7 +5,7 @@ import { RunResults } from "../analysis-results/RunResults";
 import { trapFocus, useModal } from "../shared/modal";
 import type { TransferReply } from "./types";
 
-type Data = Extract<TransferReply, { type: "results" }>;
+type Data = Extract<TransferReply, { type: "results" | "temperatureResults" }>;
 const PAGE = 8;
 
 function outputs(columns: string[])
@@ -23,6 +23,7 @@ function outputs(columns: string[])
 
 export function TransferResults({ data, close }: { data: Data; close: () => void })
 {
+  const title = data.type === "temperatureResults" ? "Temperature Analysis" : "DC Transfer Characteristic";
   const ref = useModal();
   const id = useId();
   const groups = useMemo(() => outputs(data.columns), [data.columns]);
@@ -39,14 +40,14 @@ export function TransferResults({ data, close }: { data: Data; close: () => void
     if (/^r/i.test(columns[0]) || columns[0] === "TEMP" || columns[0].includes(" ")) { columns[0] = axisLabel(columns[0]); }
     const labels = columns.map(name => curveLabel(name));
     // Keep distinct setpoints distinguishable when six digits round alike.
-    return { title: "DC Transfer Characteristic", engine: "TIARA", domain: "sweep", summary: output,
+    return { title, engine: "TIARA", domain: "sweep", summary: output,
       table: { columns: new Set(labels).size === labels.length ? labels : columns.map(name => curveLabel(name, true)), rows: data.rows.map(row => keys.map(i => row[i])) } };
-  }, [data, output, family, start]);
+  }, [data, output, family, start, title]);
   return <dialog ref={ref} className="workbench-dialog netlist-transfer" aria-labelledby={id}
     onCancel={event => { event.preventDefault(); close(); }}
     onKeyDown={event => { event.stopPropagation(); trapFocus(event, ref.current!); }}>
     <header>
-      <h2 id={id}>DC Transfer Characteristic</h2>
+      <h2 id={id}>{title}</h2>
       <button type="button" aria-label="Close transfer results" onClick={close}>×</button>
     </header>
     <div className="transfer-controls">

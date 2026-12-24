@@ -32,6 +32,7 @@ pub async fn netlist_editor_dialog(
             | NetlistEditorCommand::Transient { .. }
             | NetlistEditorCommand::Noise { .. }
             | NetlistEditorCommand::AcTransfer { .. }
+            | NetlistEditorCommand::Temperature { .. }
             | NetlistEditorCommand::DcTransfer { .. }
             | NetlistEditorCommand::DcNodalVoltages { .. }
             | NetlistEditorCommand::AcNodalVoltages { .. }),

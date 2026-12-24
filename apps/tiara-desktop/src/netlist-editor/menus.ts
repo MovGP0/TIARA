@@ -65,6 +65,7 @@ export function netlistMenus(bindings: NetlistMenuBindings): Menu[]
     MINoiseAnalysis: { enabled: available, run: () => controller.noise() },
     MITransient: { enabled: available, run: () => { void controller.transient(); } },
     MIACTransferCharacteristic: { enabled: available, run: () => { void controller.acTransfer(); } },
+    MITemperatureAnalysis: { enabled: available, run: () => { void controller.temperature(); } },
     MIDCTransferCharacteristic: { enabled: available, run: () => { void controller.dcTransfer(); } },
     MIDCCalculateNodalVoltages: { enabled: available, run: () => controller.calculateDcVoltages() },
     MIERC: { enabled: available, run: () => controller.checkRules() },

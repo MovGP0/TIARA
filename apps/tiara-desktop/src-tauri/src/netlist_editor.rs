@@ -139,6 +139,11 @@ pub enum NetlistEditorCommand {
         generation: u64,
         settings: Option<Box<tiara_core::analysis_request::AcTransferSettings>>,
     },
+    Temperature {
+        text: String,
+        generation: u64,
+        settings: Option<Box<tiara_core::analysis_request::TemperatureSettings>>,
+    },
     DcTransfer {
         text: String,
         generation: u64,
@@ -350,14 +355,7 @@ impl NetlistEditorState {
         command: NetlistEditorCommand,
     ) -> Result<Option<NetlistCompilation>, String> {
         if let Some(action) = self.pending_action {
-            match command {
-                NetlistEditorCommand::CancelQuestion => self.pending_action = None,
-                NetlistEditorCommand::DiscardQuestion => self.perform_action(action),
-                NetlistEditorCommand::RequestClose => {
-                    self.pending_action = Some(PendingAction::Close);
-                }
-                _ => return Err("Resolve the unsaved netlist question first.".into()),
-            }
+            self.answer_question(action, &command)?;
         } else {
             match command {
                 NetlistEditorCommand::Text { text, selection } => {
@@ -434,6 +432,7 @@ impl NetlistEditorState {
                 | NetlistEditorCommand::Transient { .. }
                 | NetlistEditorCommand::Noise { .. }
                 | NetlistEditorCommand::AcTransfer { .. }
+                | NetlistEditorCommand::Temperature { .. }
                 | NetlistEditorCommand::DcTransfer { .. }
                 | NetlistEditorCommand::AcNodalVoltages { .. }
                 | NetlistEditorCommand::DcNodalVoltages { .. }
@@ -450,6 +449,22 @@ impl NetlistEditorState {
             }
         }
         Ok(None)
+    }
+
+    fn answer_question(
+        &mut self,
+        action: PendingAction,
+        command: &NetlistEditorCommand,
+    ) -> Result<(), String> {
+        match command {
+            NetlistEditorCommand::CancelQuestion => self.pending_action = None,
+            NetlistEditorCommand::DiscardQuestion => self.perform_action(action),
+            NetlistEditorCommand::RequestClose => {
+                self.pending_action = Some(PendingAction::Close);
+            }
+            _ => return Err("Resolve the unsaved netlist question first.".into()),
+        }
+        Ok(())
     }
 
     fn request_action(&mut self, action: PendingAction) {

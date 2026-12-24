@@ -27,6 +27,11 @@ pub enum Transfer {
         columns: Vec<String>,
         rows: Vec<Vec<Option<f64>>>,
     },
+    TemperatureSettings,
+    TemperatureResults {
+        columns: Vec<String>,
+        rows: Vec<Vec<f64>>,
+    },
     TransientSettings,
     TransientResults {
         columns: Vec<String>,

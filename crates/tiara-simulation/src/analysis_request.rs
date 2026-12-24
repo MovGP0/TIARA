@@ -40,8 +40,21 @@ impl TemperatureSettings {
     /// # Errors
     /// Rejects invalid fields instead of emitting the reference's invalid-input fallback.
     pub fn request(&self) -> Result<Analysis, String> {
+        let (from, to, step) = self.range(|_| {})?;
+        Ok(Analysis::DcSweep {
+            source: crate::temperature::SWEPT.into(),
+            from: from.to_string(),
+            to: to.to_string(),
+            step: step.to_string(),
+        })
+    }
+
+    fn range(&self, mut sample: impl FnMut(f64)) -> Result<(f64, f64, f64), String> {
         let from = number("Start temperature", &self.start)?;
         let to = number("End temperature", &self.end)?;
+        if from <= -273.15 {
+            return Err("Start temperature must be above absolute zero.".into());
+        }
         if to <= from {
             return Err("End temperature must be greater than Start temperature".into());
         }
@@ -57,12 +70,29 @@ impl TemperatureSettings {
         if !step.is_finite() || step <= 0.0 || from + step <= from {
             return Err("Temperature increment cannot be represented".into());
         }
-        Ok(Analysis::DcSweep {
-            source: crate::temperature::SWEPT.into(),
-            from: from.to_string(),
-            to: to.to_string(),
-            step: step.to_string(),
-        })
+        // Preserve the exact count even when the step is rounded. Precision
+        // can change across the interval, so check more than the first step.
+        sample(from);
+        let mut prev = from;
+        for i in 1..=intervals {
+            let t = if i == intervals {
+                to
+            } else {
+                step.mul_add(f64::from(i), from)
+            };
+            if !t.is_finite() || t <= prev || t > to {
+                return Err("Temperature increment cannot be represented".into());
+            }
+            sample(t);
+            prev = t;
+        }
+        Ok((from, to, step))
+    }
+
+    pub(crate) fn samples(&self) -> Result<Vec<f64>, String> {
+        let mut values = Vec::new();
+        self.range(|t| values.push(t))?;
+        Ok(values)
     }
 }
 

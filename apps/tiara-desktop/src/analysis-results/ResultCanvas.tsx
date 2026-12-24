@@ -112,7 +112,7 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
         minY + (340 - bottom) / 310 * (maxY - minY), minY + (340 - top) / 310 * (maxY - minY)]);
     }}>
     <defs><clipPath id={clip}><rect x="78" y="30" width="740" height="310" /></clipPath></defs>
-    <PlotAxes axes={state.axes} range={range} box={[78, 30, 740, 310]} grid={grid} show={axes} wholeX={plot.harmonicStems} onEdit={onAxisProperties} />
+    <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 30, 740, 310]} grid={grid} show={axes} wholeX={plot.harmonicStems} onEdit={onAxisProperties} />
     <g clipPath={`url(#${clip})`}>{[...state.visible].map((index) =>
     {
       const style = state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);

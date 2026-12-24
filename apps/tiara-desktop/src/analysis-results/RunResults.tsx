@@ -57,7 +57,7 @@ export function RunResults({ run, mode, session, phasorTools, textTools }: { run
   return <div className="run-results curves">
     {range ? <svg viewBox="0 0 880 212" role="img" aria-label="Analysis curves">
       <defs><clipPath id={clip}><rect x="58" y="18" width="780" height="136" /></clipPath></defs>
-      <PlotAxes axes={state.axes} range={range} box={[58, 22, 780, 132]} show={state.showAxes} grid={state.showGrid} />
+      <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[58, 22, 780, 132]} show={state.showAxes} grid={state.showGrid} />
       <g clipPath={`url(#${clip})`}>{[...state.visible].map((index) => <g key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}><title>{style(index).title}</title>{style(index).lineStyle !== "clear" && segments(plot.curves[index].points.map((point) => validPoint(point, state.axes) ? point : null)).map((segment, part) => segment.length === 1
         ? <circle key={part} cx={x(segment[0][0])} cy={y(segment[0][1])} r="2" fill="currentColor" />
         : <polyline key={part} className="curve-line" style={{ strokeWidth: style(index).lineWidth || 1 / window.devicePixelRatio }} strokeDasharray={dashes[style(index).lineStyle]} vectorEffect={style(index).lineWidth === 0 ? "non-scaling-stroke" : undefined} points={segment.map((point) => `${x(point[0])},${y(point[1])}`).join(" ")} />)}</g>)}</g>

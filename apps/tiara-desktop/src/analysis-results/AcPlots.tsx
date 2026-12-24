@@ -60,7 +60,7 @@ function AcPlot({ plot, state, onVisible, annotations, indexes }: { plot: Analys
     <h3>{plot.title}</h3>
     {range ? <svg viewBox="0 0 880 210" role="img" aria-label={plot.title}>
       <defs><clipPath id={clip}><rect x="78" y="22" width="740" height="132" /></clipPath></defs>
-      <PlotAxes axes={state.axes} range={range} box={[78, 26, 740, 128]} show={state.showAxes} grid={state.showGrid} wholeX={plot.harmonicStems} />
+      <PlotAxes plot={plot} visible={state.visible} axes={state.axes} range={range} box={[78, 26, 740, 128]} show={state.showAxes} grid={state.showGrid} wholeX={plot.harmonicStems} />
       <g clipPath={`url(#${clip})`}>{[...state.visible].map((index) => <g key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}><title>{style(index).title}</title>{baseline !== undefined
         ? <HarmonicStems points={plot.curves[index].points} axes={state.axes} x={x} y={y} baseline={baseline} style={style(index)} />
         : style(index).lineStyle !== "clear" && segments(plot.curves[index].points.map((point) => validPoint(point, state.axes) ? point : null)).map((segment, part) => segment.length === 1

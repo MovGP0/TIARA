@@ -63,6 +63,17 @@ function engineeringExponent(value: number)
   return value === 0 ? 0 : Math.floor(Math.log10(Math.abs(value)) / 3) * 3;
 }
 
+/** Scale generated transient labels only. The stored axes, cursor values, and samples stay in base units. */
+export function transientAxis(axis: AxisPresentation, bounds: [number, number], quantity: string, unit: string)
+{
+  if (axis.scale !== "linear" || axis.numberFormat !== "general" || axis.divideByFactor !== 1 || axis.manualScale) { return axis; }
+  const extent = Math.max(Math.abs(bounds[0]), Math.abs(bounds[1]));
+  const exponent = engineeringExponent(extent);
+  const prefix = engineeringPrefixes.get(exponent);
+  if (prefix === undefined) { return axis; }
+  return { ...axis, title: quantity + " [" + prefix + unit + "]", divideByFactor: 10 ** exponent };
+}
+
 function archiveTick(number: number, step: number, format: AxisNumberFormat, precision: number): string
 {
   // FUN_00F05E70 dispatches the legacy notation after division. The display

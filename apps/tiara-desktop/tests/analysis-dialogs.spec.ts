@@ -25,6 +25,8 @@ test.beforeEach(async ({ page }) =>
         const prepared = { title: request.type === "transient" ? "Transient Analysis" : "DC Transfer Characteristic", engine: "Built-in solver", summary: "2 curves over 2 points",
           table: { columns: ["V1", "V(out) [I1=0.001]", "V(out) [I1=0.01]"], rows: [[0, 0.5, 5], [2, 1.5, 6]] } };
         prepared.table.rows = (window as unknown as { __rows?: number[][] }).__rows ?? prepared.table.rows;
+        const columns = (window as unknown as { __transientColumns?: string[] }).__transientColumns;
+        if (columns) { Object.assign(prepared, { id: "time-traces", domain: "time" }); prepared.table.columns = columns; }
         if ((window as unknown as { __delayAnalysis?: boolean }).__delayAnalysis)
         {
           await new Promise((resolve) => Object.assign(window, { __finishAnalysis: resolve }));
@@ -159,6 +161,32 @@ test("a busy analysis blocks duplicate submit and Escape until the native job co
   await expect(dialog).toHaveCount(0);
   const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string }[] }).__calls);
   expect(calls.filter((call) => call.command === "analysis_run")).toHaveLength(1);
+});
+
+test("time plots use SI scales for visible signals and keep the original table in base units", async ({ page }) =>
+{
+  await page.evaluate(() =>
+  {
+    Object.assign(window, {
+      __transientColumns: ["time", "I(V1)", "I(V4)", "V(pin)"],
+      __rows: [[0, 0, 0, 1.65], [25e-9, 0.03, -0.0208, -0.61], [50e-9, 0, 0, 1.65]],
+    });
+  });
+  await openTransient(page);
+  await page.getByRole("dialog").getByRole("button", { name: "OK", exact: true }).click();
+  const plot = page.getByRole("img", { name: "Analysis curves" });
+  await expect(plot.locator('[data-axis-title="x"]')).toHaveText("Time [ns]");
+  await expect(plot.locator('[data-axis-tick="x"]')).toHaveText(["0", "10", "20", "30", "40", "50"]);
+  await expect(plot.locator('[data-axis-title="y"]')).toHaveText("Value");
+  await page.getByRole("checkbox", { name: "V(pin)" }).uncheck();
+  await expect(plot.locator('[data-axis-title="y"]')).toHaveText("Current [mA]");
+  await expect(plot.locator('[data-axis-tick="y"]').first()).toHaveText("-20.8");
+  await expect(plot.locator('[data-axis-tick="y"]').last()).toHaveText("30");
+  await page.getByRole("checkbox", { name: "V(pin)" }).check();
+  for (const name of ["I(V1)", "I(V4)"]) { await page.getByRole("checkbox", { name }).uncheck(); }
+  await expect(plot.locator('[data-axis-title="y"]')).toHaveText("Voltage [V]");
+  await page.getByRole("tab", { name: "Table", exact: true }).click();
+  for (const value of ["2.5e-8", "-0.0208"]) { await expect(page.locator('td[title="' + value + '"]')).toHaveCount(1); }
 });
 
 test("large result curves retain extrema and the table exposes every page", async ({ page }) =>

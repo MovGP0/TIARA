@@ -281,7 +281,7 @@ export function resultPlots(run: AnalysisRun): AnalysisPlot[]
   }
   if (run.plots) { return run.plots; }
   const point = run.domain === "point" || (!run.domain && run.table.rows.length === 1);
-  return [{ title: run.title, xLabel: point ? "Point result" : run.table.columns[0], yLabel: "Value", logarithmic: false,
+  return [{ title: run.title, transientTime: run.domain === "time" && /^time$/i.test(run.table.columns[0]), xLabel: point ? "Point result" : run.table.columns[0], yLabel: "Value", logarithmic: false,
     curves: run.table.columns.slice(point ? 0 : 1).map((name, offset) => ({ name,
       points: run.table.rows.map((row) => [point ? 0 : row[0], row[offset + (point ? 0 : 1)]]) })) }];
 }

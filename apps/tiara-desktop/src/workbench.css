@@ -427,6 +427,9 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .component-position { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .component-placement button { justify-self: start; }
 .component-position-error { font-size: 11px; margin: 0; }
+.spice-link { display: grid; gap: 5px; margin: 0 15px 16px; padding: 10px; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; font-size: 11px; overflow-wrap: anywhere; }
+.spice-link p, .spice-link span { margin: 0; color: var(--muted); line-height: 1.5; }
+.spice-link button { margin-top: 3px; padding: 7px; color: var(--accent-bright); background: var(--accent-soft); border-radius: 4px; white-space: normal; }
 .property-help { margin: 24px 15px; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .empty-properties { display: flex; align-items: center; flex-direction: column; text-align: center; padding-top: 35px; }
 .empty-properties > .icon { width: 30px; height: 30px; color: var(--muted); margin-bottom: 18px; }

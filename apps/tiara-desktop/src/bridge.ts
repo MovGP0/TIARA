@@ -703,6 +703,10 @@ export function beginInsertMacro(owner: string): Promise<{ token: string; previe
 {
   return requireNative("begin_insert_macro", { owner });
 }
+export function refreshSpiceLink(owner: string, id: number): Promise<Snapshot | null>
+{
+  return requireNative("refresh_spice_link", { owner, id });
+}
 export function browseMacroSource(owner: string): Promise<MacroSource | null>
 {
   return requireNative("browse_macro_source", { owner });

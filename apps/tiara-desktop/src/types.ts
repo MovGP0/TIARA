@@ -112,6 +112,7 @@ export interface Snapshot
   documentId?: string;
   documents?: { id: string; name: string; modified: boolean }[];
   macroDepth?: number;
+  spiceLink?: { id: number; model: string; file: string; resolved: boolean; legacy: boolean };
   optimizationTarget?: { id: number; label: string; node: string | null };
   controlObject?: { id: number; label: string; node: string | null };
   rules?: import("./electrical-rules-check/types").RulesReport;

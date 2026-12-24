@@ -19,14 +19,25 @@ async function open(page: Page, mode = "normal")
       value: "Buf", hidden: false, locked: false, pins: [] }, symbol: { id: 1, name: "Buf", available: true, class: null,
         bounds: { left: 0, top: 0, right: 6, bottom: 3 }, notices: [], primitives: [
           { type: "shape", mode: "rectangle", from: { x: 0, y: 0 }, to: { x: 6, y: 3 }, stroke: [0,0,0], fill: null, width: 1 }] } };
+    const linked = { ...snapshot, parts: [preview.part], symbols: [preview.symbol], selected: [1],
+      spiceLink: { id: 1, model: "Buf", file: "original.lib", resolved: false, legacy: mode === "legacy" } };
     Object.assign(window, { isTauri: true, __macroCalls: calls, __TAURI_INTERNALS__: {
       invoke: async (command: string, args: Record<string, unknown> = {}) =>
       {
-        if (command.includes("macro")) { calls.push({ command, args }); }
+        if (command.includes("macro") || command === "refresh_spice_link") { calls.push({ command, args }); }
         switch (command)
         {
           case "analysis_status": return { sources: [], canRepeat: false, result: null };
           case "library_snapshot": return { installed: false, totalModels: 0, categories: [], groups: [] };
+          case "refresh_spice_link":
+          {
+            const count = calls.filter(c => c.command === command).length;
+            if (count === 1) { return null; }
+            if (count === 2) { throw new Error(".SUBCKT Buf differs from its saved declaration."); }
+            if (count === 4) { throw new Error("The macro source changed. Browse to it again."); }
+            linked.spiceLink = { ...linked.spiceLink, file: "replacement.lib", resolved: true };
+            return structuredClone(linked);
+          }
           case "browse_macro_source":
             if (mode === "bad" && calls.filter(c => c.command === command).length === 2) { throw new Error("Line 3 has a duplicate terminal."); }
             return source;
@@ -36,12 +47,13 @@ async function open(page: Page, mode = "normal")
             if (mode === "stale") { throw new Error("The macro source changed. Browse to it again."); }
             return mode === "cancel" ? null : preview;
           case "place_new_macro": return { ...snapshot, parts: [{ ...preview.part, at: args.at }], symbols: [preview.symbol], selected: [1] };
-          default: return snapshot;
+          default: return mode === "linked" || mode === "legacy" ? structuredClone(linked) : snapshot;
         }
       }
     } });
   }, { empty: emptySnapshot, mode });
   await page.goto("/");
+  if (mode === "linked" || mode === "legacy") { return; }
   await page.getByRole("menuitem", { name: "Tools", exact: true }).click();
   const item = page.locator('[data-command-id="mnMacroManager"]');
   if (mode === "native") { await expect(item).toBeDisabled(); return; }
@@ -179,4 +191,34 @@ test("Ctrl+Shift+M reopens the wizard and a different declaration replaces the m
   await page.keyboard.press("Enter");
   await expect(page.locator(".pending-macro")).toHaveCount(0);
   expect(await calls(page,"place_new_macro")).toHaveLength(1);
+});
+
+test("a linked placement keeps its last accepted file across cancel and stale refresh", async ({page}) =>
+{
+  await open(page, "linked");
+  const panel = page.getByRole("region", { name: "Linked SPICE model" });
+  await expect(panel).toContainText("original.lib");
+  await expect(panel).toContainText("entire file");
+  const choose = panel.getByRole("button", { name: "Choose SPICE library…" });
+  await choose.click();
+  await expect(choose).toBeEnabled();
+  await expect(panel).toContainText("original.lib");
+  await choose.click();
+  await expect(page.getByText(/differs from its saved declaration/)).toBeVisible();
+  await expect(panel).toContainText("original.lib");
+  await choose.click();
+  await expect(panel).toContainText("replacement.lib");
+  await expect(panel).toContainText("Simulation uses the saved copy");
+  await panel.getByRole("button", { name: "Refresh SPICE library…" }).click();
+  await expect(page.getByText(/macro source changed/)).toBeVisible();
+  await expect(panel).toContainText("replacement.lib");
+  expect(await calls(page, "refresh_spice_link")).toEqual(Array(4).fill({owner:"a:[]",id:1}));
+});
+
+test("old links with no recorded terminal defaults explain how to rebuild", async ({page}) =>
+{
+  await open(page, "legacy");
+  const panel = page.getByRole("region", { name: "Linked SPICE model" });
+  await expect(panel).toContainText("Rebuild it in New Macro Wizard");
+  await expect(panel.getByRole("button")).toHaveCount(0);
 });

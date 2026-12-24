@@ -501,6 +501,21 @@ export function Workbench()
     await stageMacro(wizardOwner, { token: spec.token, preview });
     setIbisDraft(undefined);
   }
+  async function refreshSpiceLink(owner: string, id: number)
+  {
+    setError("");
+    try
+    {
+      await rulesOperation(async () =>
+      {
+        const updated = await bridge.refreshSpiceLink(owner, id);
+        if (!updated) { return; }
+        setDocument(updated);
+        setNetlist("");
+      });
+    }
+    catch (reason) { setError(String(reason)); }
+  }
   async function insertMacro()
   {
     const owner = document.interactiveOwner;
@@ -1461,6 +1476,7 @@ export function Workbench()
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden
     ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
+  const spiceLink = document.selected.length === 1 && document.spiceLink?.id === selected?.id ? document.spiceLink : undefined;
   const catalogueSymbol = selected?.catalogue?.symbol;
   const libraryDrawing = catalogueSymbol && typeof catalogueSymbol === "object" && "Library" in catalogueSymbol
     ? catalogueSymbol.Library.drawing : undefined;
@@ -2304,6 +2320,17 @@ export function Workbench()
                   previous: selected.label, label }); }
               }} />
             <dl><dt>Pins</dt><dd>{selected.pins.length + (libraryDrawing?.supplies?.length ?? 0)}</dd></dl>
+            {spiceLink && <section className="spice-link" aria-label="Linked SPICE model">
+              <strong>{spiceLink.model}</strong>
+              <span>{spiceLink.file}</span>
+              {spiceLink.legacy ? <p>This link lacks saved terminal defaults. Rebuild it in New Macro Wizard.</p> : <>
+                <p>{spiceLink.resolved ? "Simulation uses the saved copy." : "Choose the library to enable simulation."} The entire file is copied into this draft for this component.</p>
+                <button disabled={!propertiesEditable || !tsmEditable || !componentOwner || !!wizardOwner}
+                  onClick={() => { if (componentOwner) { void refreshSpiceLink(componentOwner, selected.id); } }}>
+                  {spiceLink.resolved ? "Refresh SPICE library…" : "Choose SPICE library…"}
+                </button>
+              </>}
+            </section>}
             <PowerPins pins={libraryDrawing?.supplies} />
             {libraryDrawing && <PadBonds pins={libraryDrawing.pins} bonds={libraryDrawing.bonds} />}
             {libraryDrawing?.power && libraryDrawing.pins[0]?.electrical === "power_in" &&

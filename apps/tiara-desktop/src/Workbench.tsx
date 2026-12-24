@@ -21,6 +21,8 @@ import { ComponentReferenceField } from "./component-properties/ComponentReferen
 import type { PulseDraft, SheetNote, StorageStartup } from "./types";
 import { MarkerLabelDialog, canSetMarkerLabel } from "./MarkerLabelDialog";
 import { BlockWizard, type BlockSpec } from "./block-wizard/BlockWizard";
+import { IbisDialog } from "./ibis/IbisDialog";
+import type { IbisDraft, IbisSelection } from "./ibis/types";
 import { MacroWizard } from "./macro-wizard/MacroWizard";
 import { TitleBlockDialog } from "./title-block/TitleBlock";
 import { PicturePropertiesDialog } from "./picture-properties/PicturePropertiesDialog";
@@ -378,6 +380,7 @@ export function Workbench()
     setTool("pastePicture");
     schematic.current?.focus();
   }
+  const [ibisDraft, setIbisDraft] = useState<IbisDraft>();
   const [wizardOwner, setWizardOwner] = useState<string>();
   const [blockDraft, setBlockDraft] = useState<{ token: string; name: string; editing?: { spec: BlockSpec; kind: "macro" | "block" }; preview: (spec: BlockSpec) => Promise<import("./types").ModelPreview> }>();
   const wizardToken = useRef<string | null>(null);
@@ -386,7 +389,7 @@ export function Workbench()
   {
     const token = wizardToken.current;
     wizardToken.current = null;
-    setWizardOwner(undefined); setBlockDraft(undefined); setPendingMacro(undefined);
+    setWizardOwner(undefined); setBlockDraft(undefined); setIbisDraft(undefined); setPendingMacro(undefined);
     if (token) { void bridge.discardMacroWizard(token).catch((reason) => setError(String(reason))); }
   }
   useEffect(() =>
@@ -464,6 +467,39 @@ export function Workbench()
     }
     const preview = await bridge.stageBlock(blockDraft.token, spec);
     await stageMacro(wizardOwner, { token: blockDraft.token, preview, block: true });
+  }
+  async function openIbis()
+  {
+    const owner = document.interactiveOwner;
+    if (!tsmEditable || !owner || wizardOwner) { return; }
+    setError("");
+    try
+    {
+      await rulesOperation(async () =>
+      {
+        const draft = await bridge.beginIbisImport(owner);
+        if (!draft) { return; }
+        if (placementOwner.current !== owner)
+        {
+          await bridge.discardMacroWizard(draft.token);
+          throw new Error("The active sheet changed. Import the IBIS library again.");
+        }
+        if (pendingMacro) { discardWizard(); }
+        setTool("select");
+        wizardToken.current = draft.token;
+        setIbisDraft(draft);
+        setWizardOwner(owner);
+      });
+    }
+    catch (reason) { setError(String(reason)); }
+  }
+  async function placeIbis(spec: IbisSelection)
+  {
+    if (!wizardOwner || spec.token !== wizardToken.current) { throw new Error("Reopen the IBIS library."); }
+    const preview = await bridge.stageIbisReceiver(spec);
+    if (wizardToken.current !== spec.token) { return; }
+    await stageMacro(wizardOwner, { token: spec.token, preview });
+    setIbisDraft(undefined);
   }
   async function insertMacro()
   {
@@ -1837,6 +1873,7 @@ export function Workbench()
     SSACResMnu: semiSymbolicAcAction,
     OptimizationTarget2: { disabled: !editable, checked: tool === "optimizationTarget", run: () => choose("optimizationTarget") },
     OptimizationTarget1: { disabled: !editable, checked: tool === "controlObject", run: () => choose("controlObject") },
+    ImportIbis: { disabled: !tsmEditable || !document.interactiveOwner || !!wizardOwner, run: () => void openIbis() },
     ImportXML: {
       disabled: !available || !document.interactiveOwner,
       run: () =>
@@ -2346,7 +2383,9 @@ export function Workbench()
       onSubmit={acceptMarkerLabel} onCancel={() => setMarkerDialog(null)} onHelp={help} />}
     {wizardOwner && blockDraft && <BlockWizard editing={blockDraft.editing} initialName={blockDraft.name} onPreview={blockDraft.preview}
       onPlace={finishBlock} onCancel={discardWizard} />}
-    {wizardOwner && !blockDraft && <MacroWizard onBrowse={browseMacro} onShapes={bridge.macroShapes}
+    {wizardOwner && ibisDraft && <IbisDialog key={ibisDraft.token} draft={ibisDraft} inspect={bridge.inspectIbisReceiver}
+      place={placeIbis} cancel={discardWizard} />}
+    {wizardOwner && !blockDraft && !ibisDraft && <MacroWizard onBrowse={browseMacro} onShapes={bridge.macroShapes}
       onPreview={bridge.previewMacro} onFinish={finishMacro} onCancel={discardWizard} />}
     {titleDraft && <TitleBlockDialog key={titleDraft.token} block={titleDraft.block} busy={busy} error={titleError}
       onCommit={commitTitle} onClose={cancelTitle} />}

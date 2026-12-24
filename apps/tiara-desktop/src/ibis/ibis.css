@@ -1,0 +1,19 @@
+.workbench-dialog.ibis-dialog { width: min(620px, calc(100vw - 32px)); font-size: 13px; }
+.ibis-dialog .dialog-fields { max-height: calc(100vh - 200px); overflow: auto; }
+.ibis-dialog .dialog-error { overflow-wrap: anywhere; max-height: 76px; overflow: auto; }
+.ibis-file { margin: 0 0 14px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ibis-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.ibis-choices { display: grid; align-content: start; gap: 13px; }
+.ibis-choices label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; font-weight: 500; }
+.ibis-choices select { padding: 6px; border: 1px solid var(--line); background: var(--field, var(--raised)); border-radius: 4px; color: var(--text); font: inherit; width: 100%; }
+.ibis-description, .ibis-hint { color: var(--muted); line-height: 1.45; font-size: 12px; }
+.ibis-description { margin-top: -7px; overflow-wrap: anywhere; }
+.ibis-hint { margin: 14px 0 0; }
+.ibis-info { padding: 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
+.ibis-info h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
+.ibis-info dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 6px; font-size: 12px; }
+.ibis-info dt { color: var(--muted); }
+.ibis-info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ibis-info .ibis-terminals { border-bottom: 1px solid var(--line); margin-bottom: 12px; padding-bottom: 12px; }
+.ibis-terminals dt { font-weight: 600; color: var(--accent-bright); }
+@media (max-width: 540px) { .ibis-columns { grid-template-columns: 1fr; } }

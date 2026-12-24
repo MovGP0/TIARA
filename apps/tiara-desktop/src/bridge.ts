@@ -686,6 +686,19 @@ export function stageBlock(token: string, spec: import("./block-wizard/BlockWiza
 {
   return requireNative("stage_block", { token, spec });
 }
+import type { IbisDetails, IbisDraft, IbisSelection } from "./ibis/types";
+export function beginIbisImport(owner: string): Promise<IbisDraft | null>
+{
+  return requireNative("begin_ibis_import", { owner });
+}
+export function inspectIbisReceiver(spec: IbisSelection): Promise<IbisDetails>
+{
+  return requireNative("inspect_ibis_receiver", { spec });
+}
+export function stageIbisReceiver(spec: IbisSelection): Promise<ModelPreview>
+{
+  return requireNative("stage_ibis_receiver", { spec });
+}
 export function beginInsertMacro(owner: string): Promise<{ token: string; preview: ModelPreview } | null>
 {
   return requireNative("begin_insert_macro", { owner });

@@ -38,6 +38,8 @@ use crate::stock_components::{
     AMMETER, IMPEDANCE_METER, OHMMETER, POWER_METER, VOLTAGE_PIN, VOLTMETER,
 };
 
+#[path = "spice_netlist_macros.rs"]
+mod macros;
 #[path = "spice_netlist_markers.rs"]
 mod markers;
 #[path = "spice_netlist_probes.rs"]
@@ -295,6 +297,18 @@ impl CompileOptions<'_> {
     }
 }
 
+fn bindings_for_case(
+    document: &Document,
+    case: Option<&crate::schematic_file::parameter_steps::Case>,
+) -> Result<crate::global_parameters::Bindings, String> {
+    let mut bindings = crate::global_parameters::Bindings::new(&document.global_parameters().rows)
+        .map_err(|why| why.to_string())?;
+    if let Some(case) = case {
+        bindings.apply_overrides(&case.globals);
+    }
+    Ok(bindings)
+}
+
 fn compile(
     document: &Document,
     title: &str,
@@ -303,21 +317,17 @@ fn compile(
     case: Option<&crate::schematic_file::parameter_steps::Case>,
     options: CompileOptions<'_>,
 ) -> Netlist {
-    let mut bindings =
-        match crate::global_parameters::Bindings::new(&document.global_parameters().rows) {
-            Ok(bindings) => bindings,
-            Err(error) => {
-                return Netlist {
-                    title: title.to_owned(),
-                    lines: Vec::new(),
-                    wanting: vec![error.to_string()],
-                    asking: analysis,
-                };
-            }
-        };
-    if let Some(case) = case {
-        bindings.apply_overrides(&case.globals);
-    }
+    let bindings = match bindings_for_case(document, case) {
+        Ok(values) => values,
+        Err(error) => {
+            return Netlist {
+                title: title.to_owned(),
+                wanting: vec![error],
+                asking: analysis,
+                ..Netlist::default()
+            };
+        }
+    };
     let nets = netlist::nets(document);
     let numbers = number_the_nodes(document, &nets);
 
@@ -333,6 +343,7 @@ fn compile(
         source_directory: options.source_directory,
     };
     let mut names = draft_references(document);
+    let mut instances = Vec::new();
     if !options.editor_supplies_directives && document.has_spice_command_data() {
         wanting.push(crate::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
     }
@@ -345,6 +356,13 @@ fn compile(
         if document.is_jumper(part) || crate::library_symbol::power_marker(part) {
             if let Err(reason) = netlist::validate_jumper(part, &nets) {
                 wanting.push(reason);
+            }
+            continue;
+        }
+        if part.kind == "Macro" || document.macro_body(part.id).is_some() {
+            match macros::expand(document, part, &nets, &numbers, &mut names) {
+                Ok(cards) => instances.extend(cards),
+                Err(why) => wanting.push(format!("{}: {why}", part.label)),
             }
             continue;
         }
@@ -371,12 +389,6 @@ fn compile(
             continue;
         }
         if let Some(class) = document.native_component_class(part.id) {
-            if native_ground(class) {
-                if part.pins.len() != 1 {
-                    wanting.push("Native Ground needs one verified terminal".to_owned());
-                }
-                continue;
-            }
             if let Err(reason) = native::append(
                 class,
                 part,
@@ -399,6 +411,8 @@ fn compile(
         }
         append_draft_part(part, &nets, &numbers, &mut lines, &mut wanting, &bindings);
     }
+    // Keep source current ordinals stable for sheet instruments.
+    lines.extend(instances);
     models.prepend_includes(&mut lines);
 
     Netlist {

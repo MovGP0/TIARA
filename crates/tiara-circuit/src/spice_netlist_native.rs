@@ -77,6 +77,23 @@ const fn element_kind(class: u16) -> Option<char> {
     }
 }
 
+fn validate_terminals(part: &Part, kind: char, name: &str, nets: &[Net]) -> Result<(), String> {
+    if part.pins.len() != 2 {
+        let reason = if matches!(kind, 'I' | 'V') {
+            "it needs two verified native terminals to resolve its polarity"
+        } else {
+            "it needs two verified native terminals"
+        };
+        return Err(format!("{name}: {reason}"));
+    }
+    for (pin, at) in part.pin_places() {
+        if nets.iter().any(|net| net.is_a_bus && net.holds(at)) {
+            return Err(format!("{name}: native terminal {pin} connects to a bus"));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn append(
     class: u16,
     part: &Part,
@@ -86,6 +103,13 @@ pub(super) fn append(
     lines: &mut Vec<String>,
     environment: &Environment<'_>,
 ) -> Result<(), String> {
+    if super::native_ground(class) {
+        return if part.pins.len() == 1 {
+            Ok(())
+        } else {
+            Err("Native Ground needs one verified terminal".to_owned())
+        };
+    }
     if matches!(class, INITIAL_CONDITION_1_TAG | NODESET_1_TAG) {
         return append_startup_voltage(class, part, nets, numbers, lines, environment);
     }
@@ -103,19 +127,7 @@ pub(super) fn append(
         })?
         .as_ref()
         .map_err(|reason| fail(reason))?;
-    if part.pins.len() != 2 {
-        let reason = if matches!(kind, 'I' | 'V') {
-            "it needs two verified native terminals to resolve its polarity"
-        } else {
-            "it needs two verified native terminals"
-        };
-        return Err(fail(reason));
-    }
-    for (pin, at) in part.pin_places() {
-        if nets.iter().any(|net| net.is_a_bus && net.holds(at)) {
-            return Err(format!("{name}: native terminal {pin} connects to a bus"));
-        }
-    }
+    validate_terminals(part, kind, &name, nets)?;
     let (nodes, loose) = nodes_of(part, nets, numbers);
     let [first, second] = nodes.as_slice() else {
         return Err(format!(

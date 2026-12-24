@@ -1157,7 +1157,8 @@ impl Editor {
         let netlist = spice_netlist::of(self.sheet.document(), "TIARA circuit");
         if self.sheet.document().has_spice_command_data()
             || self.sheet.document().parts().iter().any(|part| {
-                part.catalogue.is_some()
+                part.kind == "Macro"
+                    || part.catalogue.is_some()
                     || part.registry.is_some()
                     || self
                         .sheet

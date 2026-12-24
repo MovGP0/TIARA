@@ -12,6 +12,13 @@ use tiara_format_ports::ImportMapper;
 
 pub struct Mapper;
 
+mod combinational;
+#[cfg(test)]
+#[path = "proteus/combinational_tests.rs"]
+mod combinational_tests;
+mod layered;
+pub use combinational::{LogicDrawing, LogicPart, Projection};
+pub use layered::to_logic_drawing;
 mod digital;
 mod logic;
 mod native;

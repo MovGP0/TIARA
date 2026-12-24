@@ -17,7 +17,7 @@ pub struct GatePreview {
     pub table: [bool; 4],
 }
 
-fn logic(part: &Component) -> Option<Logic> {
+pub(super) fn logic(part: &Component) -> Option<Logic> {
     let fields = part.digital_primitive()?;
     if fields.state.is_some() || part.value.text != part.device || part.pins.len() != 3 {
         return None;
@@ -30,11 +30,11 @@ fn logic(part: &Component) -> Option<Logic> {
     }
 }
 
-fn endpoint(part: &Component, output: bool) -> Option<bool> {
-    let (device, primitive, name) = if output {
-        ("LOGICPROBE", "RTDPROBE", "D0")
-    } else {
-        ("LOGICSTATE", "RTDSTATE", "Q0")
+pub(super) fn endpoint(part: &Component, device: &str) -> Option<bool> {
+    let (primitive, name) = match device {
+        "LOGICPROBE" => ("RTDPROBE", "D0"),
+        "LOGICTOGGLE" | "LOGICSTATE" => ("RTDSTATE", "Q0"),
+        _ => return None,
     };
     let [pin] = part.pins.as_slice() else {
         return None;
@@ -85,7 +85,13 @@ pub(super) fn preview(
             if !used.insert(other.0) {
                 return None;
             }
-            Some((row, endpoint(parts.get(&other.0)?, name == "Q")?))
+            let part = parts.get(&other.0)?;
+            let expected = if name == "Q" {
+                "LOGICPROBE"
+            } else {
+                "LOGICSTATE"
+            };
+            Some((row, endpoint(part, expected)?))
         };
         let (a, d0) = read("D0")?;
         let (b, d1) = read("D1")?;

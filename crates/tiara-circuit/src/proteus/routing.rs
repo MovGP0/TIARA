@@ -108,6 +108,10 @@ pub fn to_native(source: &Schematic, symbols: &mut SymbolLibrary) -> Result<Docu
             (!name.is_empty()).then(|| (name.to_owned(), true)),
         );
     }
+    finish(&sheet, &rows)
+}
+
+pub(super) fn finish(sheet: &Sheet, rows: &[Row]) -> Result<Document, String> {
     let actual = nets(sheet.document());
     if actual.len() != rows.len()
         || rows.iter().any(|row| {
@@ -118,6 +122,6 @@ pub fn to_native(source: &Schematic, symbols: &mut SymbolLibrary) -> Result<Docu
     {
         return Err("Proteus terminal membership changed during conversion".into());
     }
-    validate_write(&sheet).map_err(|e| e.to_string())?;
+    validate_write(sheet).map_err(|e| e.to_string())?;
     Ok(sheet.project_document())
 }

@@ -9,7 +9,7 @@ use crate::schematic_file::{
 use crate::symbol_library::SymbolLibrary;
 use std::collections::BTreeSet;
 
-fn model(name: &str) -> Option<GateModel> {
+pub(super) fn model(name: &str) -> Option<GateModel> {
     match name {
         "AND" => Some(GateModel::Sn7408),
         "OR" => Some(GateModel::Sn7432),

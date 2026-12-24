@@ -25,6 +25,7 @@ pub struct Connection<'a> {
 pub struct Inspection<'a> {
     pub devices: Vec<Device<'a>>,
     pub gates: Vec<super::GatePreview>,
+    pub drawing: Option<super::LogicDrawing<'a>>,
     pub nets: Vec<&'a str>,
     pub issues: Vec<&'static str>,
 }
@@ -107,17 +108,12 @@ fn check_size(source: &Schematic) -> io::Result<()> {
     Ok(())
 }
 
-/// Report exact pin membership and all unresolved devices before conversion.
-///
-/// # Errors
-/// Invalid network labels, unsupported terminal types or excessive record counts.
-pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
-    check_size(source)?;
-    let rows = networks(source)?;
-    let connections = membership(&rows);
+fn components<'a>(
+    source: &'a Schematic,
+    connections: &BTreeMap<Contact, usize>,
+) -> Vec<Device<'a>> {
     let mut names = BTreeSet::new();
     let mut devices = vec![];
-    let mut issues = vec![];
     for part in &source.components {
         let reference = part.reference.text.as_str();
         let pins: Vec<_> = part
@@ -151,6 +147,19 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
             model,
         });
     }
+    devices
+}
+
+/// Report exact pin membership and all unresolved devices before conversion.
+///
+/// # Errors
+/// Invalid network labels, unsupported terminal types or excessive record counts.
+pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
+    check_size(source)?;
+    let rows = networks(source)?;
+    let connections = membership(&rows);
+    let mut devices = components(source, &connections);
+    let mut issues = vec![];
     let mut grounded = false;
     for terminal in &source.terminals {
         let reference = terminal_name(terminal)?;
@@ -200,6 +209,10 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
         issues.push("A net has fewer than two contacts");
     }
     let mut report = Inspection {
+        drawing: issues
+            .is_empty()
+            .then(|| super::combinational::project(source, &devices, &rows))
+            .flatten(),
         gates,
         devices,
         nets: rows.iter().map(|r| r.name.unwrap_or_default()).collect(),

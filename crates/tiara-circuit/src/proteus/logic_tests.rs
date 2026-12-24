@@ -1,7 +1,7 @@
 use super::inspect;
 use tiara_format_pdsprj::{Component, Label, Pin, Schematic, Wire};
 
-fn sample(kind: &str) -> Schematic {
+pub(super) fn sample(kind: &str) -> Schematic {
     let label = |text: &str| Label {
         text: text.into(),
         position: [0; 2],

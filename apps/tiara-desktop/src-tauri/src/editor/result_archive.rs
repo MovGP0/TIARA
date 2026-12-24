@@ -22,6 +22,7 @@ use super::fourier::{series_points, series_title};
 use super::{AnalysisRun, AnalysisStatus, Editor};
 
 mod save;
+mod text;
 #[cfg(any(feature = "desktop", test))]
 mod timing;
 pub use save::{
@@ -107,6 +108,8 @@ struct ArchivedPlot {
     axes: ArchivedAxes,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     saved_rows: Vec<ArchivedRow>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    saved_text: Vec<text::SavedText>,
     curves: Vec<ArchivedCurve>,
     #[serde(skip_serializing_if = "Option::is_none")]
     digital: Option<Vec<DigitalLane>>,
@@ -389,6 +392,12 @@ fn project_archive(
         })
         .collect();
     let pages = archive.chart_pages().map_err(invalid)?;
+    let mut labels = BTreeMap::<_, Vec<_>>::new();
+    for label in archive.chart_text().map_err(invalid)? {
+        if let Some(page) = label.page {
+            labels.entry(page).or_default().push(label);
+        }
+    }
     let mut grids = BTreeMap::<_, Vec<_>>::new();
     for object in &archive.objects {
         if let ObjectKind::Grid {
@@ -416,6 +425,9 @@ fn project_archive(
                     diagrams,
                     grids.get(&group.id).map_or(&[], Vec::as_slice),
                 ));
+            }
+            if let Some(items) = labels.remove(&page.id) {
+                text::restore(&mut plots, items)?;
             }
             Ok(AnalysisRun {
                 id: next_result_id(),
@@ -530,6 +542,7 @@ fn project_group(
                     y_label.clone()
                 },
                 saved_rows: Vec::new(),
+                saved_text: Vec::new(),
                 axes: ArchivedAxes {
                     x_label,
                     y_label,

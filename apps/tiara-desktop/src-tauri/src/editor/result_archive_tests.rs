@@ -298,6 +298,7 @@ fn opens_all_pages_together_and_leaves_existing_pages_after_a_refusal() -> TestR
 fn projects_every_repository_result_archive_for_tauri() -> TestResult {
     let mut directories = vec![examples()];
     let mut archives = 0;
+    let mut labels = 0;
     let mut errors = Vec::new();
     while let Some(directory) = directories.pop() {
         for entry in std::fs::read_dir(directory)? {
@@ -309,14 +310,26 @@ fn projects_every_repository_result_archive_for_tauri() -> TestResult {
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("tdr"))
             {
                 let bytes = std::fs::read(&path)?;
-                if let Err(error) = prepare_pages(path.clone(), bytes) {
-                    errors.push(format!("{}: {error}", path.display()));
+                let expected = tdr::decode(&bytes)?.chart_text()?.len();
+                match prepare_pages(path.clone(), bytes) {
+                    Err(error) => errors.push(format!("{}: {error}", path.display())),
+                    Ok(runs) => {
+                        let count = runs
+                            .iter()
+                            .filter_map(|run| run.archive.as_ref())
+                            .flat_map(|archive| &archive.plots)
+                            .map(|p| p.saved_text.len())
+                            .sum::<usize>();
+                        assert_eq!(count, expected, "{}", path.display());
+                        labels += count;
+                    }
                 }
                 archives += 1;
             }
         }
     }
     assert!(archives >= 261);
+    assert!(labels >= 62);
     assert!(
         errors.is_empty(),
         "{} failures:\n{}",
@@ -340,5 +353,68 @@ fn tdr_ports_preserve_native_records_and_reject_an_unrelated_page() -> TestResul
     assert!(Tdr.export(&result, &mut saved).is_err());
     assert_eq!(saved, source);
     assert!(Tdr.import(&source[..source.len() - 1]).is_err());
+    Ok(())
+}
+
+#[test]
+fn restores_native_text_only_on_its_own_page_and_curve() -> TestResult {
+    let source = std::fs::read(
+        examples().join("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr"),
+    )?;
+    let runs = Tdr.import(&source)?;
+    assert_eq!(runs.len(), 2);
+    let first = runs[0].archive.as_ref().ok_or("Missing first page")?;
+    assert!(first.plots.iter().all(|plot| plot.saved_text.is_empty()));
+    let second = runs[1].archive.as_ref().ok_or("Missing second page")?;
+    let plot = second
+        .plots
+        .iter()
+        .find(|plot| !plot.saved_text.is_empty())
+        .ok_or("Missing saved text")?;
+    let json = serde_json::to_value(plot)?;
+    let labels = &json["savedText"];
+    assert_eq!(labels[0]["body"], "Analysis");
+    assert_eq!(labels[1]["body"], "Measurement");
+    assert_eq!(labels[0]["dotted"], true);
+    let anchor = labels[0]["anchor"].as_u64().ok_or("Missing text anchor")?;
+    assert_eq!(plot.curves[usize::try_from(anchor)?].native_curve, 23);
+    let mut bytes = Vec::new();
+    Tdr.export(second, &mut bytes)?;
+    assert_eq!(bytes, source);
+    Ok(())
+}
+
+#[test]
+fn maps_text_style_colorref_and_curve_positions_before_ipc() -> TestResult {
+    let source = std::fs::read(examples().join("IBIS/Impedance matching of TMS320C6748.tdr"))?;
+    let runs = Tdr.import(&source)?;
+    let archive = runs[0].archive.as_ref().ok_or("Missing saved plots")?;
+    // Curves 14 and 18 share axes 5 and 8, distinct from the first plot.
+    let plot = archive
+        .plots
+        .iter()
+        .find(|p| p.axes.y_axis == Some(8))
+        .ok_or("Missing linked axes")?;
+    assert_eq!(plot.axes.x_axis, 5);
+    assert_eq!(plot.saved_text.len(), 2);
+    assert!(
+        archive
+            .plots
+            .iter()
+            .filter(|p| p.axes.y_axis != Some(8))
+            .all(|p| p.saved_text.is_empty())
+    );
+    let json = serde_json::to_value(plot)?;
+    let label = &json["savedText"][0];
+    let index = usize::try_from(label["anchor"].as_u64().ok_or("Missing text anchor")?)?;
+    assert_eq!(plot.curves[index].native_curve, 18);
+    assert_eq!(label["font"]["color"], "#008000");
+    assert_eq!(label["font"]["sizePoints"], 12);
+    assert_eq!(label["body"], "R = 100 Ohm");
+    assert_eq!(label["background"], "#ffffff");
+    assert_eq!(label["border"], true);
+    assert_eq!(label["curvePosition"], true);
+    assert!((label["position"][1].as_f64().ok_or("Missing Y")? - 2. / 3.).abs() < 1e-12);
+    assert!((label["pointTo"][1].as_f64().ok_or("Missing target")? - 82. / 33.).abs() < 1e-12);
     Ok(())
 }

@@ -1118,7 +1118,10 @@ fn save_as_and_save_keep_all_archive_pages_and_source_samples() -> TestResult {
     assert_eq!(saved_pages[1].title, b"Saved transfer");
     assert_eq!(before.header, after.header);
     for (old, new) in before.objects.iter().zip(&after.objects) {
-        if matches!(old.kind, ObjectKind::Provider { .. } | ObjectKind::Opaque) {
+        if matches!(
+            old.kind,
+            ObjectKind::Provider { .. } | ObjectKind::Text { .. } | ObjectKind::Opaque
+        ) {
             assert_eq!(new, old);
         }
     }

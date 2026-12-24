@@ -60,6 +60,18 @@ impl State {
         }
         self
     }
+    pub fn with_carry(
+        model: &Mos1Model,
+        voltage: [f64; 3],
+        carry: [f64; 5],
+    ) -> Result<Self, Error> {
+        if !carry.into_iter().all(f64::is_finite) {
+            return Err(Error::NonFinite);
+        }
+        let mut state = Self::from_bias(model, voltage)?;
+        state.derivative = carry.map(|v| model.sign() * v);
+        Ok(state)
+    }
     fn companion(&self, now: &Storage, i: usize, slope: f64) -> (f64, f64) {
         let c = now.capacitance[i];
         let (delta, cap) = if i < 3 {
@@ -69,6 +81,43 @@ impl State {
             (now.charge[i - 3] - self.previous.charge[i - 3], c)
         };
         (slope.mul_add(delta, -self.derivative[i]), slope * cap)
+    }
+}
+
+impl Mos1Model {
+    /// Physical voltages of active storage branches, in GS, GD, GB, BS, BD
+    /// order, at the supplied intrinsic [VGS, VDS, VBS] point.
+    ///
+    /// # Errors
+    /// Rejects invalid models and nonfinite junction states.
+    pub fn storage_voltages(&self, at: [f64; 3]) -> Result<[Option<f64>; 5], Error> {
+        if !self.valid() {
+            return Err(Error::InvalidValue("MOS1 model".into()));
+        }
+        let state = State::from_bias(self, at)?.previous;
+        let v = voltages(at);
+        Ok(std::array::from_fn(|i| {
+            (state.capacitance[i] > 0.).then_some(v[i])
+        }))
+    }
+
+    /// Signed charge changes in GS, GD, GB, BS, BD order between two
+    /// intrinsic [VGS, VDS, VBS] points. Uses the same endpoint average
+    /// as the transient stamp, including in reverse mode.
+    ///
+    /// # Errors
+    /// Rejects invalid models, nonfinite voltages and unrepresentable charge.
+    pub fn charge_changes(&self, from: [f64; 3], to: [f64; 3]) -> Result<[f64; 5], Error> {
+        if !self.valid() {
+            return Err(Error::InvalidValue("MOS1 model".into()));
+        }
+        let old = State::from_bias(self, from)?;
+        let new = State::from_bias(self, to)?;
+        let delta = std::array::from_fn(|i| self.sign() * old.companion(&new.previous, i, 1.).0);
+        if !delta.into_iter().all(f64::is_finite) {
+            return Err(Error::NonFinite);
+        }
+        Ok(delta)
     }
 }
 

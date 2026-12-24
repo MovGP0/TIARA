@@ -164,7 +164,9 @@ impl Mos1Model {
         });
         kp * self.geometry.multiplier * self.geometry.width / self.length()
     }
-    pub(crate) fn series(&self) -> [f64; 2] {
+    /// Effective drain and source resistance in ohms after multiplicity.
+    #[must_use]
+    pub fn series(&self) -> [f64; 2] {
         let g = self.geometry;
         std::array::from_fn(|i| {
             [self.rd, self.rs][i].unwrap_or(self.rsh * g.squares[i]) / g.multiplier

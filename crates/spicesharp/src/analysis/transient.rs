@@ -8,6 +8,17 @@ pub enum Integration {
     Trapezoidal,
 }
 
+/// One accepted intrinsic bias and its integration history. The caller
+/// supplies physical signs for both NMOS and PMOS.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Mos1Step {
+    /// Intrinsic VGS, VDS, VBS in volts.
+    pub voltage: [f64; 3],
+    /// In GS, GD, GB, BS, BD order, current to subtract from slope times
+    /// charge change. Zero for Euler, previous current for trapezoidal.
+    pub carry: [f64; 5],
+}
+
 /// Transient state. Call [`Self::step`] at each desired time and
 /// waveform breakpoint. The first interval always uses backward Euler.
 #[derive(Clone)]
@@ -38,6 +49,35 @@ impl<'a> Circuit<'a> {
         slope: f64,
         offsets: &[(&str, f64)],
     ) -> Result<Point<'a, f64>, Error> {
+        self.transient_point_with_mos1(slope, offsets, &[])
+    }
+
+    /// Solve a trial step with externally managed MOS1 history. An omitted
+    /// device starts with zero bias. The history is immutable on failure.
+    ///
+    /// # Errors
+    /// Rejects unknown or duplicate history, invalid values and failed solves.
+    pub fn transient_point_with_mos1(
+        &self,
+        slope: f64,
+        offsets: &[(&str, f64)],
+        steps: &[(&str, Mos1Step)],
+    ) -> Result<Point<'a, f64>, Error> {
+        let mut mos1 = BTreeMap::new();
+        for &(name, step) in steps {
+            let model = self
+                .devices
+                .iter()
+                .find_map(|d| match &d.element {
+                    Element::Mos1(_, _, m) if d.name == name => Some(m),
+                    _ => None,
+                })
+                .ok_or_else(|| Error::Unknown(name.into()))?;
+            let state = mos1::State::with_carry(model, step.voltage, step.carry)?;
+            if mos1.insert(name, state).is_some() {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
         if !slope.is_finite() || slope <= 0. {
             return Err(Error::InvalidValue("derivative slope".into()));
         }
@@ -72,7 +112,7 @@ impl<'a> Circuit<'a> {
                     )
                 })
                 .collect(),
-            mos1: BTreeMap::new(),
+            mos1,
             jfet: BTreeMap::new(),
             ac: false,
             sources: BTreeMap::new(),

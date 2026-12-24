@@ -347,3 +347,61 @@ fn weak_inversion_partitions_symmetrically_through_reversal() -> Result<(), Erro
     }
     Ok(())
 }
+
+#[test]
+fn externally_timed_history_matches_native_trapezoidal_steps() -> Result<(), Error> {
+    use spicesharp::Mos1Step;
+    for (channel, sign) in BOTH {
+        let model = Mos1Model {
+            channel,
+            vto: sign,
+            tox: 1e-7,
+            capacitances: Mos1Capacitances {
+                cgso: 1e-8,
+                cgdo: 2e-8,
+                cgbo: 1e-8,
+                cbs: Some(1e-12),
+                cbd: Some(3e-12),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let mut previous = Mos1Step::default();
+        let original = fixture(&model, [0.; 4])?;
+        let mut run = original.transient(Integration::Trapezoidal)?;
+        for (i, bias) in [[2., 3., -0.1], [0.5, 0.2, -0.4], [0.1, 0., 0.]]
+            .into_iter()
+            .enumerate()
+        {
+            let now = bias.map(|v| sign * v);
+            let actual = run.step(
+                [1e-9, 2e-9, 3e-9][i],
+                &[("G", now[0]), ("D", now[1]), ("B", now[2])],
+            )?;
+            let circuit = fixture(&model, [now[1], now[0], 0., now[2]])?;
+            let slope = if i == 0 { 1e9 } else { 2e9 };
+            let external = circuit.transient_point_with_mos1(slope, &[], &[("M", previous)])?;
+            for (value, expected) in external
+                .mos1_currents("M")?
+                .into_iter()
+                .zip(actual.mos1_currents("M")?)
+            {
+                close(value, expected);
+            }
+            let changes = model.charge_changes(previous.voltage, now)?;
+            previous.carry = std::array::from_fn(|j| slope.mul_add(changes[j], -previous.carry[j]));
+            previous.voltage = now;
+        }
+        assert!(
+            original
+                .transient_point_with_mos1(1e9, &[], &[("M", previous); 2])
+                .is_err()
+        );
+        assert!(
+            original
+                .transient_point_with_mos1(1e9, &[], &[("G", previous)])
+                .is_err()
+        );
+    }
+    Ok(())
+}

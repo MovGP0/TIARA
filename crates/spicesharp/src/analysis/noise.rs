@@ -2,8 +2,8 @@
 //! transfer from every independent emitter, including nonreciprocal networks.
 use super::{C, Circuit, Device, Drive, Element, Error, Matrix, TAU, nonlinear};
 use crate::{DiodeModel, SwitchStates};
-mod jfet;
-use jfet::JfetNoise;
+mod fet;
+use fet::FetNoise;
 use std::collections::BTreeMap;
 
 // SI Boltzmann constant and the solver's nominal 27 °C temperature.
@@ -21,6 +21,8 @@ pub enum NoiseKind {
     Channel,
     GateSource,
     GateDrain,
+    BodySource,
+    BodyDrain,
     DrainResistance,
     SourceResistance,
     Junction,
@@ -53,7 +55,8 @@ pub struct NoiseAnalysis<'c, 'a> {
     output: [usize; 2],
     switches: SwitchStates,
     diodes: BTreeMap<&'a str, DiodeNoise>,
-    jfets: BTreeMap<&'a str, JfetNoise<'a, 'c>>,
+    jfets: BTreeMap<&'a str, FetNoise<super::jfet::Bias<'a, 'c>>>,
+    mosfets: BTreeMap<&'a str, FetNoise<super::mos1::Bias<'a, 'c>>>,
 }
 
 impl<'a> Circuit<'a> {
@@ -85,10 +88,12 @@ impl<'a> Circuit<'a> {
         let mut biased = false;
         for d in &self.devices {
             match d.element {
-                Element::Mos1(..) | Element::Bipolar(..) => {
+                Element::Bipolar(..) => {
                     return Err(Error::UnsupportedNoise(d.name.into(), "transistor noise"));
                 }
-                Element::Switch(_) | Element::Diode(_) | Element::Jfet(..) => biased = true,
+                Element::Switch(_) | Element::Diode(_) | Element::Jfet(..) | Element::Mos1(..) => {
+                    biased = true;
+                }
                 _ => (),
             }
         }
@@ -101,6 +106,7 @@ impl<'a> Circuit<'a> {
         let mut switches = SwitchStates::default();
         let mut diodes = BTreeMap::new();
         let mut jfets = BTreeMap::new();
+        let mut mosfets = BTreeMap::new();
         if biased {
             // Keep the intrinsic nodes from the same DC solve as the switch
             // states and junction drops. Reuse this bias for the entire sweep.
@@ -115,7 +121,11 @@ impl<'a> Circuit<'a> {
             }
             for mut bias in super::jfet::devices(self) {
                 bias.initialize(&dc);
-                jfets.insert(bias.name, JfetNoise::new(bias)?);
+                jfets.insert(bias.name, FetNoise::jfet(bias)?);
+            }
+            for mut bias in super::mos1::devices(self) {
+                bias.initialize(&dc);
+                mosfets.insert(bias.name, FetNoise::mos1(bias)?);
             }
             switches = stamps.switches;
         }
@@ -126,6 +136,7 @@ impl<'a> Circuit<'a> {
             switches,
             diodes,
             jfets,
+            mosfets,
         })
     }
 }
@@ -151,6 +162,9 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         for (&name, fet) in &self.jfets {
             stamps.jfet.insert(name, fet.bias.stamp(&drive)?);
         }
+        for (&name, fet) in &self.mosfets {
+            stamps.mos1.insert(name, fet.bias.stamp(&drive)?);
+        }
         for d in &c.devices {
             if let Some(diode) = self.diodes.get(d.name) {
                 matrix.transconductance(d.p, d.n, d.p, d.n, diode.terminal(omega).0);
@@ -169,6 +183,10 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         let mut contributions = Vec::new();
         for d in &c.devices {
             if let Some(fet) = self.jfets.get(d.name) {
+                fet.contribute(d, &z, hz, &mut contributions);
+                continue;
+            }
+            if let Some(fet) = self.mosfets.get(d.name) {
                 fet.contribute(d, &z, hz, &mut contributions);
                 continue;
             }

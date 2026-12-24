@@ -70,9 +70,9 @@ fn bad_sweep_and_unsupported_device_select_the_offending_card() {
             "D3",
         ),
         (
-            "M2 a a 0 0 foo\n.model foo NMOS(level=1)\n",
+            "Q2 a a 0 foo\n.model foo NPN(BF=100)\n",
             ".noise V(a) V1 lin 1 1 1",
-            "M2",
+            "Q2",
         ),
     ] {
         let text = format!("µ sensor\nV1 a 0 0.1\nR1 a 0 1k\n{extra}{control}\n.end");

@@ -1325,3 +1325,35 @@ fn editor_noise_exposes_intrinsic_and_series_sources_from_local_models() {
         assert!(rows[0][column].unwrap() > 0., "{term}");
     }
 }
+
+#[test]
+fn editor_reports_mosfet_body_and_lead_spectra_from_an_unsaved_deck() {
+    let mut state = NetlistEditorState::default();
+    let text = "Source-degenerated MOS1 amplifier\nVdd rail 0 5\nVg g 0 1.91 AC 1\nRload rail out 2k\nCload out 0 10n\nM1 out g 0 0 amp W=20u L=1u\n.model amp NMOS(LEVEL=1 KP=100u VTO=0.7 PHI=0.64 GAMMA=0.4 RS=170 RD=200)\n.op\n.noise V(out) Vg DEC 20 1 1Meg\n.end";
+    let info = open(&mut state, text);
+    let command = Command::Noise {
+        text: info.text.clone(),
+        generation: info.generation,
+    };
+    let run = state
+        .prepare_analysis_command(&info.session, info.revision, command, None)
+        .unwrap()
+        .solve();
+    let report = state.finish_run(run).unwrap().unwrap().compilation.unwrap();
+    let Some(Transfer::NoiseResults { columns, rows, .. }) = report.transfer else {
+        panic!("{}", report.message)
+    };
+    assert_eq!(rows.len(), 121);
+    for term in [
+        "M1 channel",
+        "M1 body-drain",
+        "M1 body-source",
+        "M1 drain resistance",
+        "M1 source resistance",
+    ] {
+        assert!(columns.contains(&format!("{term} [V/√Hz]")));
+    }
+    // A common load pole rolls off output signal and noise together.
+    assert!(rows[120][1].unwrap() < rows[0][1].unwrap() / 100.);
+    assert!((rows[0][2].unwrap() / rows[120][2].unwrap() - 1.).abs() < 1e-9);
+}

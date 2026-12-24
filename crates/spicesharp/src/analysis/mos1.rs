@@ -8,11 +8,12 @@ use crate::{
 
 const BRANCHES: [(usize, usize); 5] = [(1, 2), (1, 0), (1, 3), (3, 2), (3, 0)];
 
+#[derive(Debug)]
 pub(super) struct Bias<'a, 'm> {
     pub name: &'a str,
-    model: &'m Mos1Model,
-    nodes: [usize; 4],
-    voltage: [f64; 3],
+    pub model: &'m Mos1Model,
+    pub nodes: [usize; 4],
+    pub voltage: [f64; 3],
 }
 
 pub(super) fn devices<'a, 'm>(circuit: &'m Circuit<'a>) -> Vec<Bias<'a, 'm>> {

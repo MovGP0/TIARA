@@ -60,7 +60,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
-| [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise at 27 °C. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. No avalanche, bipolar or MOSFET noise. Input referral is undefined at zero gain. |
+| [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise at 27 °C. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction and lead noise. No avalanche or bipolar noise. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. Channel, gate diffusion, flicker and lead resistance noise. No temperature sweep. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
@@ -266,6 +266,18 @@ area. Remaining junctions use IS. RD and RS override sheet resistance.
 The effective length is L − 2 LD. With no KP, specifying TOX selects
 mobility times oxide capacitance per area. Without TOX the default KP is
 20 µA/V² and only explicit overlaps contribute to gate storage.
+
+For `noise`, the Level 1 channel has local conductivity proportional to
+overdrive. With source overdrive U > 0 and `r = max(0, 1 − abs(VDS)/U)`,
+integrating the local sources gives a thermal noise conductance of
+`(2/3) × βeff × U × (1 + r²/(1+r))`. The effective β includes geometry,
+multiplicity and the same length modulation as the DC model. Body bias
+changes U at the conducting end. At zero drain bias the conductance
+equals the DC slope. In saturation it equals two thirds of gm. In cutoff
+the channel is silent. Both diffusion junctions keep their physical areas
+and terminals in reverse mode. Each series resistance contributes its own
+thermal source. This quasistatic model omits MOS flicker noise and induced
+gate noise. Existing small-signal capacitances still filter the spectrum.
 
 `transient` initializes from the intrinsic operating point. For an explicit
 start, call `set_mos1_ic("M", vgs, vds, vbs)` before stepping. Clone the

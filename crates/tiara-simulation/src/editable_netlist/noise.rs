@@ -95,6 +95,8 @@ fn headings(point: &NoisePoint<'_>) -> Vec<String> {
             NoiseKind::Channel => "channel",
             NoiseKind::GateSource => "gate-source",
             NoiseKind::GateDrain => "gate-drain",
+            NoiseKind::BodySource => "body-source",
+            NoiseKind::BodyDrain => "body-drain",
             NoiseKind::DrainResistance => "drain resistance",
             NoiseKind::SourceResistance => "source resistance",
             NoiseKind::Junction => "junction",

@@ -89,7 +89,7 @@ pub struct OperatingPoint {
     /// Gate, drain and body derivatives relative to the conducting source.
     pub gains: [f64; 3],
     pub controls: [f64; 3],
-    overdrive: f64,
+    pub(crate) overdrive: f64,
     body_factor: f64,
 }
 
@@ -154,7 +154,7 @@ impl Mos1Model {
             0.
         }
     }
-    fn beta(&self) -> f64 {
+    pub(crate) fn beta(&self) -> f64 {
         let kp = self.kp.unwrap_or_else(|| {
             if self.tox > 0. {
                 self.mobility * 1e-4 * self.oxide()

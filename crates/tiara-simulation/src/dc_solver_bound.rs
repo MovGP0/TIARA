@@ -107,6 +107,7 @@ pub(super) fn solve(
     for q in &circuit.bipolars {
         q.load(&mut devices);
     }
+    circuit.load_switches(parts, &labels, &mut devices)?;
     let model = spicesharp::Circuit::new(devices)?;
     let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {

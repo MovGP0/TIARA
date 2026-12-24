@@ -12,6 +12,12 @@ impl Symbols {
         let reference = Name::read(head)?;
         let key = head.text.to_ascii_uppercase();
         let kind = key.as_bytes()[0];
+        if !self.references.insert(key) {
+            return Err(Diagnostic::at(head, "Duplicate device."));
+        }
+        if matches!(kind, b'S' | b'W') {
+            return self.switch_device(card, models, reference);
+        }
         let count = match kind {
             b'G' | b'M' => 4,
             b'J' => 3,
@@ -19,25 +25,11 @@ impl Symbols {
             b'R' | b'C' | b'L' | b'V' | b'I' | b'D' => 2,
             _ => return Err(Diagnostic::at(head, "Unsupported device.")),
         };
-        if !self.references.insert(key) {
-            return Err(Diagnostic::at(head, "Duplicate device."));
-        }
         if card.fields.len() <= count {
             return Err(Diagnostic::at(head, "Missing terminal, value or model."));
         }
         let (terminals, args) = card.fields.split_at(count);
-        let mut words = vec![reference.text.clone()];
-        let nodes = terminals
-            .iter()
-            .map(Name::read)
-            .collect::<Result<Vec<_>, _>>()?;
-        for node in &nodes {
-            let spelling = self
-                .nodes
-                .entry(node.text.to_ascii_uppercase())
-                .or_insert_with(|| node.text.clone());
-            words.push(spelling.clone());
-        }
+        let (nodes, mut words) = self.terminals(&reference, terminals)?;
         let mut model = None;
         let mut mosfet = None;
         let mut bipolar = None;
@@ -98,6 +90,7 @@ impl Symbols {
                 model,
                 mosfet,
                 bipolar,
+                switch: None,
                 arguments: args.iter().map(|t| t.bytes.clone()).collect(),
                 bytes: card.bytes(),
             },
@@ -170,4 +163,26 @@ fn source(args: &[Token<'_>]) -> Result<Vec<String>, Diagnostic> {
         }
     }
     Ok(words)
+}
+
+impl Symbols {
+    pub(super) fn terminals(
+        &mut self,
+        reference: &Name,
+        terminals: &[Token<'_>],
+    ) -> Result<(Vec<Name>, Vec<String>), Diagnostic> {
+        let mut words = vec![reference.text.clone()];
+        let nodes = terminals
+            .iter()
+            .map(Name::read)
+            .collect::<Result<Vec<_>, _>>()?;
+        for node in &nodes {
+            let spelling = self
+                .nodes
+                .entry(node.text.to_ascii_uppercase())
+                .or_insert_with(|| node.text.clone());
+            words.push(spelling.clone());
+        }
+        Ok((nodes, words))
+    }
 }

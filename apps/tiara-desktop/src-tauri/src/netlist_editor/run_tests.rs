@@ -1016,3 +1016,99 @@ Q1 Out 0 0 0 Amp
         "DTEMP"
     );
 }
+
+#[test]
+fn switch_draft_preserves_memory_and_selects_missing_sensor() {
+    let mut state = NetlistEditorState::default();
+    let source = r"Voltage switch with memory
+Vdd rail 0 DC 10 AC 1
+Rload rail Out 999
+S1 Out 0 control 0 Gate ON
+Vctrl control 0 DC 2.5
+.model Gate SW(VT=2.5 VH=.5 RON=1 ROFF=1meg)
+.op
+.dc Vctrl 4 1 -0.5
+.ac lin 2 1k 3k
+.end";
+    let info = open(&mut state, source);
+    let task = dispatch(&mut state, &info);
+    let bias = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&bias).unwrap();
+    let out = json["compilation"]["voltages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["node"] == "Out")
+        .unwrap();
+    let on = 10. / (999. + 1.);
+    let off = 10. * 1e6 / (999. + 1e6);
+    assert!((out["volts"].as_f64().unwrap() - on).abs() < 1e-12);
+    let task = transfer(&mut state, &bias, None);
+    let swept = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&swept).unwrap();
+    let table = &json["compilation"]["transfer"];
+    assert_eq!(table["columns"][2], "V(Out)");
+    let rows = table["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 7);
+    for (row, want) in rows.iter().zip([on, on, on, on, on, off, off]) {
+        assert!((row[2].as_f64().unwrap() - want).abs() < 1e-10);
+    }
+    let task = sweep(&mut state, &swept, None);
+    let ac = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&ac).unwrap();
+    let table = &json["compilation"]["transfer"]["voltage"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(Out)")
+        .unwrap();
+    assert!((table["rows"][0][col].as_f64().unwrap() - on / 10.).abs() < 1e-12);
+    let current = r"Current switch with signed sensor
+Vdd rail 0 10
+Rload rail Out 999
+W1 Out 0 Vsense Gate OFF
+Ictrl 0 drive PWL(0 -2m 1u 0 2u 2m 3u 1m 4u 0 5u -2m)
+Vsense drive 0 0
+.model Gate CSW(IT=1m IH=.2m RON=1 ROFF=1meg)
+.tran 1u 5u 0 100n
+.end";
+    let draft = change(
+        &mut state,
+        &ac,
+        Command::Text {
+            text: current.into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = transient(&mut state, &draft, None);
+    let tr = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&tr).unwrap();
+    let t = &json["compilation"]["transfer"];
+    assert_eq!(t["columns"][2], "V(Out)");
+    let rows = t["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 6);
+    for (row, want) in rows.iter().zip([off, off, on, on, off, off]) {
+        assert!((row[2].as_f64().unwrap() - want).abs() < 1e-10);
+    }
+    let bad = change(
+        &mut state,
+        &tr,
+        Command::Text {
+            text: current.replacen("Vsense", "Vmissing", 1),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = dispatch(&mut state, &bad);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "Vmissing"
+    );
+}

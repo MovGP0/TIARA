@@ -133,6 +133,9 @@ impl Circuit {
         for q in &self.bipolars {
             model = q.bind(model)?;
         }
+        if let Some(previous) = &history.switches {
+            model.restore_switches(previous)?;
+        }
         let mut steps = Vec::new();
         let mut holds = Vec::new();
         for (index, q) in self.bipolar_devices() {
@@ -175,11 +178,19 @@ impl Circuit {
             Mode::Step(step) => model
                 .transient_trial(step.elapsed, step.interval.recip(), offsets, mos, &steps)
                 .map_err(|why| match why {
+                    spicesharp::Error::NoConvergence(ref name)
+                        if self.switches.iter().any(|sw| sw.matches(name)) =>
+                    {
+                        Error::Beyond(why.to_string())
+                    }
                     spicesharp::Error::NoConvergence(_) => Error::DoesNotSettle,
                     other => Error::from(other),
                 })?,
             Mode::Bias | Mode::Edge => model.bipolar_bias(&holds)?,
         };
+        if !self.switches.is_empty() {
+            history.switches = Some(trial.point.switches().clone());
+        }
         if !matches!(mode, Mode::Edge) {
             for (index, q) in self.bipolar_devices() {
                 let state = *trial

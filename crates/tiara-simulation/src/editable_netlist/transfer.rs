@@ -75,6 +75,27 @@ impl Program {
         self.transfer_grid(&grid, location).map(DcTransfer::Results)
     }
 
+    fn transfer_order(
+        &self,
+        parts: &[Part],
+        nodes: &std::collections::BTreeMap<String, &str>,
+    ) -> std::collections::BTreeMap<String, usize> {
+        let mut order = dc_solver::nodes_of(parts);
+        // Include terminals on devices that the two-terminal reader skips.
+        for device in &self.elements {
+            if device.reference.text.starts_with(super::DIRECT) {
+                for terminal in &device.nodes {
+                    if let Some(&name) = nodes.get(&terminal.text.to_ascii_uppercase()) {
+                        let next = order.len();
+                        order.entry(name.to_owned()).or_insert(next);
+                    }
+                }
+            }
+        }
+
+        order
+    }
+
     fn transfer_grid(
         &self,
         grid: &SourceGrid,
@@ -86,22 +107,7 @@ impl Program {
         };
         let nodes = Self::checked_nodes(&self.elements, false)?;
         let parts = self.device_parts()?;
-        let mut order = dc_solver::nodes_of(&parts);
-        // Include terminals on devices that the two-terminal reader skips.
-        for device in &self.elements {
-            if device
-                .reference
-                .text
-                .starts_with(['J', 'j', 'M', 'm', 'Q', 'q'])
-            {
-                for terminal in &device.nodes {
-                    if let Some(&name) = nodes.get(&terminal.text.to_ascii_uppercase()) {
-                        let next = order.len();
-                        order.entry(name.to_owned()).or_insert(next);
-                    }
-                }
-            }
-        }
+        let order = self.transfer_order(&parts, &nodes);
         let mut ordered: Vec<_> = order.into_iter().collect();
         ordered.sort_unstable_by_key(|(_, idx)| *idx);
         if ordered.len() != nodes.len() {
@@ -135,24 +141,37 @@ impl Program {
         } else {
             Some(self.bound_circuit(&parts, true)?)
         };
-        let solve = |drives: &[(&str, f64)]| -> Result<Vec<f64>, String> {
-            let Some(circuit) = &circuit else {
-                return self.linear_point(&parts, drives);
-            };
-            let point = circuit.op_with(drives).map_err(|why| why.to_string())?;
-            ordered
-                .iter()
-                .map(|(n, _)| point.voltage(n))
-                .chain(branches.iter().map(|name| point.current(name)))
-                .collect::<Result<Vec<_>, _>>()
-                .map_err(|why| why.to_string())
-        };
         let axis = &grid.main;
         let family = |outer: Option<(&str, f64)>| -> Result<Table, String> {
+            // Every outer value starts a fresh sweep with the instance hints.
+            let mut accepted = None;
+            let mut solve = |drives: &[(&str, f64)]| -> Result<Vec<f64>, String> {
+                let Some(circuit) = &circuit else {
+                    return self.linear_point(&parts, drives);
+                };
+                let point = accepted
+                    .as_ref()
+                    .map_or_else(
+                        || circuit.op_with(drives),
+                        |states| circuit.op_with_switches(drives, states),
+                    )
+                    .map_err(|why| why.to_string())?;
+                accepted = Some(point.switches().clone());
+                ordered
+                    .iter()
+                    .map(|(n, _)| point.voltage(n))
+                    .chain(branches.iter().map(|name| point.current(name)))
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|why| why.to_string())
+            };
             let mut rows = Vec::with_capacity(axis.values.len());
             for &value in &axis.values {
                 let main = (axis.name.as_str(), value);
-                let result = outer.map_or_else(|| solve(&[main]), |other| solve(&[main, other]));
+                let result = if let Some(other) = outer {
+                    solve(&[main, other])
+                } else {
+                    solve(&[main])
+                };
                 let mut row = Vec::with_capacity(width);
                 row.push(value);
                 row.extend(result.map_err(|why| format!("DC sweep {}={value}: {why}", axis.name))?);

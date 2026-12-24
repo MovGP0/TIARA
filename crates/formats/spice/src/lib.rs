@@ -18,6 +18,7 @@ pub mod mosfet;
 mod request;
 mod sections;
 pub mod source;
+pub mod switch;
 
 pub use deck::{Card, Deck, Ending, Line, Statement};
 pub use request::{Analysis, DcRange, Scale, Startup};

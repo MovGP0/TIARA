@@ -11,8 +11,12 @@ mod jfet;
 mod mosfet;
 pub(crate) use diode::selected_diode;
 mod nodal;
+mod switch;
 mod transfer;
 mod transient;
+
+// Cards bound directly by the editor bypass the legacy device reader.
+const DIRECT: [char; 10] = ['J', 'j', 'M', 'm', 'Q', 'q', 'S', 's', 'W', 'w'];
 pub use nodal::NodeVoltage;
 pub use transfer::DcTransfer;
 pub use transient::TransientRun;
@@ -59,6 +63,7 @@ pub struct Element {
     pub reference: Name,
     pub nodes: Vec<Name>,
     pub model: Option<Name>,
+    switch: Option<Box<crate::dc_solver::BoundSwitch>>,
     bipolar: Option<Box<crate::dc_solver::BoundBipolar>>,
     mosfet: Option<Box<mosfet::Instance>>,
     pub arguments: Vec<Range<usize>>,
@@ -79,6 +84,7 @@ fn problem(e: Problem) -> Diagnostic {
 #[derive(Default)]
 struct Symbols {
     references: BTreeSet<String>,
+    voltage_sources: BTreeMap<String, (String, usize)>,
     nodes: BTreeMap<String, String>,
     models: BTreeMap<String, usize>,
 }
@@ -153,6 +159,13 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
     let mut symbols = Symbols::default();
     let mut models = Vec::new();
     for card in &source.records {
+        if card.head.text.starts_with(['v', 'V']) {
+            let index = symbols.voltage_sources.len();
+            symbols.voltage_sources.insert(
+                card.head.text.to_ascii_uppercase(),
+                (card.head.text.to_owned(), index),
+            );
+        }
         if card.head.text.eq_ignore_ascii_case(".MODEL") {
             let model = Model::read(card)?;
             if symbols

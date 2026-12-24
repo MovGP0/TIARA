@@ -101,21 +101,21 @@ impl Program {
             })
     }
 
-    pub(super) fn has_transistor(&self) -> bool {
+    pub(super) fn has_direct_devices(&self) -> bool {
         self.elements
             .iter()
-            .any(|e| e.reference.text.starts_with(['J', 'j', 'M', 'm', 'Q', 'q']))
+            .any(|e| e.reference.text.starts_with(super::DIRECT))
     }
 
     /// The legacy reader handles only two-terminal and controlled devices.
-    /// Keep J, M and Q cards out of it and consume this list in the same filtered order.
+    /// Keep transistors and switches out of it and consume this list in the same filtered order.
     pub(super) fn device_parts(&self) -> Result<Vec<Part>, Diagnostic> {
         let lines = self.device_cards()?;
         let filtered: Vec<_>;
-        let cards = if self.has_transistor() {
+        let cards = if self.has_direct_devices() {
             filtered = lines
                 .iter()
-                .filter(|l| !l.starts_with(['J', 'j', 'M', 'm', 'Q', 'q']))
+                .filter(|l| !l.starts_with(super::DIRECT))
                 .cloned()
                 .collect();
             &filtered[..]
@@ -175,11 +175,15 @@ impl Program {
             };
             let model = models.get(&index);
             let label = name.text.as_str();
+            if let Some(switch) = &device.switch {
+                devices.push(switch.device(None));
+                continue;
+            }
             if let Some(q) = &device.bipolar {
                 q.load(&mut devices);
                 continue;
             }
-            if label.starts_with(['J', 'j', 'M', 'm', 'Q', 'q']) {
+            if label.starts_with(['J', 'j', 'M', 'm']) {
                 // Compiled cards use the first spelling of each node throughout.
                 let mut pins = card.split_whitespace().skip(1);
                 let d = pins.next().ok_or_else(invalid)?;

@@ -26,6 +26,7 @@ impl Circuit {
             || !self.jfets.is_empty()
             || !self.mosfets.is_empty()
             || !self.bipolars.is_empty()
+            || !self.switches.is_empty()
     }
 
     pub(super) fn bound_nodes(&self) -> BTreeMap<String, usize> {
@@ -43,6 +44,7 @@ impl Circuit {
             .iter()
             .flat_map(super::BoundMosfet::pins)
             .chain(self.bipolars.iter().flat_map(super::BoundBipolar::pins))
+            .chain(self.switches.iter().flat_map(super::BoundSwitch::pins))
         {
             if name != "0" {
                 let index = nodes.len();

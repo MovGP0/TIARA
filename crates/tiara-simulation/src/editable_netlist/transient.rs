@@ -50,8 +50,11 @@ impl Program {
         let mut jfets = Vec::new();
         let mut mosfets = Vec::new();
         let mut bipolars = Vec::new();
+        let mut switches = Vec::new();
         for (index, model) in self.local_models()? {
-            if let Some(q) = &self.elements[index].bipolar {
+            if let Some(switch) = &self.elements[index].switch {
+                switches.push(switch.as_ref().clone());
+            } else if let Some(q) = &self.elements[index].bipolar {
                 bipolars.push(q.as_ref().clone());
             } else if let Some(instance) = &self.elements[index].mosfet {
                 mosfets.push(
@@ -70,7 +73,7 @@ impl Program {
             } else {
                 // Model indices follow the remaining two-terminal cards.
                 diodes.insert(
-                    index - jfets.len() - mosfets.len() - bipolars.len(),
+                    index - jfets.len() - mosfets.len() - bipolars.len() - switches.len(),
                     model.diode()?,
                 );
             }
@@ -78,10 +81,17 @@ impl Program {
         self.netlist.lines.truncate(self.elements.len());
         self.netlist
             .lines
-            .retain(|line| !line.starts_with(['J', 'j', 'M', 'm', 'Q', 'q']));
-        let mut table =
-            dc_solver::edited_transient(&self.netlist, &request, diodes, jfets, mosfets, bipolars)
-                .map_err(|why| problem(why.to_string()))?;
+            .retain(|line| !line.starts_with(super::DIRECT));
+        let mut table = dc_solver::edited_transient(
+            &self.netlist,
+            &request,
+            diodes,
+            jfets,
+            mosfets,
+            bipolars,
+            switches,
+        )
+        .map_err(|why| problem(why.to_string()))?;
         let sources = self
             .elements
             .iter()

@@ -45,6 +45,9 @@ mod bound;
 #[path = "dc_solver_jfet.rs"]
 mod jfet;
 pub(crate) use jfet::BoundJfet;
+#[path = "dc_solver_switch.rs"]
+mod switch;
+pub(crate) use switch::BoundSwitch;
 #[path = "dc_solver_bipolar.rs"]
 mod bipolar;
 pub(crate) use bipolar::BoundBipolar;
@@ -308,6 +311,7 @@ struct Circuit {
     jfets: Vec<BoundJfet>,
     mosfets: Vec<BoundMosfet>,
     bipolars: Vec<BoundBipolar>,
+    switches: Vec<BoundSwitch>,
     clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
     drives: Vec<(usize, Waveform)>,
@@ -450,6 +454,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         jfets: Vec::new(),
         mosfets: Vec::new(),
         bipolars: Vec::new(),
+        switches: Vec::new(),
         clamps: Vec::new(),
         parts,
         drives,
@@ -1255,6 +1260,7 @@ pub(crate) fn edited_transient(
     jfets: Vec<BoundJfet>,
     mosfets: Vec<BoundMosfet>,
     bipolars: Vec<BoundBipolar>,
+    switches: Vec<BoundSwitch>,
 ) -> Result<Table, Error> {
     let crate::spice_netlist::Analysis::TransientConfigured {
         step,
@@ -1292,6 +1298,7 @@ pub(crate) fn edited_transient(
     circuit.jfets = jfets;
     circuit.mosfets = mosfets;
     circuit.bipolars = bipolars;
+    circuit.switches = switches;
     timed_run(
         &circuit,
         timing,
@@ -1370,6 +1377,7 @@ struct StoredEnergy {
 #[derive(Debug, Clone)]
 struct TransientHistory {
     bipolar: BTreeMap<usize, spicesharp::BipolarState>,
+    switches: Option<spicesharp::SwitchStates>,
     use_bipolar_ic: bool,
     mos_bias: BTreeMap<usize, [f64; 3]>,
     junction_voltages: BTreeMap<usize, f64>,
@@ -1678,31 +1686,22 @@ fn general_step(
         if cancelled() {
             return Err(Error::Cancelled);
         }
-        let (next, jump) = span.next(circuit, at, to, steps)?;
-        let elapsed = next - at;
-        let integration = history.integration(elapsed);
-        let devices = companion(circuit, integration, history, next);
-        let table = if circuit.has_models() {
-            bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(
-                |why| match why {
-                    Error::DoesNotSettle => why,
-                    _ => Error::Unreadable(format!("At {next:e} s: {why}")),
-                },
-            )?
+        let (bound, discontinuity) = span.next(circuit, at, to, steps)?;
+        let (next, table) = if circuit.switches.is_empty() {
+            (bound, integrate(circuit, history, at, bound)?)
         } else {
-            pwl::transient(circuit, devices, &mut history.segments, next)?
+            switch::advance(circuit, history, at, bound, steps, &cancelled)?
         };
-        remember(&circuit.parts, &table, integration, history)?;
-        if matches!(history.rule, TransientRule::Gear(_)) {
-            history.gear.record_interval(elapsed);
+        if next < bound {
+            span = StepSpan::new(next, max_step);
         }
-        history.has_step = true;
+        let jump = discontinuity && next >= bound;
         if jump {
             // Advance storage using the drive's left limit. At the edge the
             // drive changes immediately, while stored voltages and currents
             // carry over into the new integration history.
             history.restart();
-            if next >= to || !circuit.clamps.is_empty() {
+            if next >= to || !circuit.clamps.is_empty() || !circuit.switches.is_empty() {
                 let edge = solve_at_fixed_storage(circuit, history, next, &[])?;
                 if next >= to {
                     return Ok(edge);
@@ -1716,6 +1715,33 @@ fn general_step(
     }
 }
 
+fn integrate(
+    circuit: &Circuit,
+    history: &mut TransientHistory,
+    at: f64,
+    next: f64,
+) -> Result<Table, Error> {
+    let elapsed = next - at;
+    let integration = history.integration(elapsed);
+    let devices = companion(circuit, integration, history, next);
+    let table = if circuit.has_models() {
+        bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(|why| {
+            match why {
+                Error::DoesNotSettle => why,
+                _ => Error::Unreadable(format!("At {next:e} s: {why}")),
+            }
+        })?
+    } else {
+        pwl::transient(circuit, devices, &mut history.segments, next)?
+    };
+    remember(&circuit.parts, &table, integration, history)?;
+    if matches!(history.rule, TransientRule::Gear(_)) {
+        history.gear.record_interval(elapsed);
+    }
+    history.has_step = true;
+    Ok(table)
+}
+
 fn transient_start(
     circuit: &Circuit,
     initial_state: crate::spice_netlist::TransientInitialState,
@@ -1723,6 +1749,7 @@ fn transient_start(
 ) -> Result<(TransientHistory, Table), Error> {
     let mut history = TransientHistory {
         bipolar: BTreeMap::new(),
+        switches: None,
         use_bipolar_ic: initial_state == crate::spice_netlist::TransientInitialState::Saved,
         mos_bias: BTreeMap::new(),
         junction_voltages: BTreeMap::new(),

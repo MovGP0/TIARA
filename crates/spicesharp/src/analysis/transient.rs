@@ -1,6 +1,6 @@
 //! Companion models for capacitor charge and inductor flux, following
 //! the RLC Time behaviors in `SpiceSharp`.
-use super::{BTreeMap, C, Circuit, Drive, Element, Error, Point, bipolar};
+use super::{BTreeMap, C, Circuit, Drive, Element, Error, Point, bipolar, jfet};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Integration {
@@ -19,6 +19,7 @@ pub struct Transient<'c, 'a> {
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,
     bipolar: BTreeMap<&'a str, bipolar::State>,
+    jfet: BTreeMap<&'a str, jfet::State>,
 }
 
 impl<'a> Circuit<'a> {
@@ -26,7 +27,7 @@ impl<'a> Circuit<'a> {
     /// The derivative is slope times charge (or flux) plus the supplied
     /// history offset in amperes (or volts for an inductor). Omitted offsets
     /// are zero. The caller advances its history only after accepting the point.
-    /// Dynamic BJTs start with zero charge and delay history here. Use
+    /// Dynamic BJTs and JFETs start with zero storage history here. Use
     /// [`Self::transient`] for successive steps with coupled junction history.
     ///
     /// # Errors
@@ -70,6 +71,7 @@ impl<'a> Circuit<'a> {
                     )
                 })
                 .collect(),
+            jfet: BTreeMap::new(),
             ac: false,
             sources: BTreeMap::new(),
             history,
@@ -83,15 +85,21 @@ impl<'a> Circuit<'a> {
     /// Returns any error from [`Self::op`].
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
         let mut bipolar = BTreeMap::new();
+        let mut jfet = BTreeMap::new();
         let drive = Drive {
             bipolar: self
                 .dynamics
                 .keys()
                 .map(|&name| (name, bipolar::History::default()))
                 .collect(),
+            jfet: self
+                .jfet_nodes
+                .keys()
+                .map(|&name| (name, [0.; 2]))
+                .collect(),
             ..Drive::default()
         };
-        let initial = Self::real(self.solve_with_state(&drive, &mut bipolar)?);
+        let initial = Self::real(self.solve_with_state(&drive, &mut bipolar, &mut jfet)?);
         let mut simulation = Transient {
             circuit: self,
             method,
@@ -99,6 +107,7 @@ impl<'a> Circuit<'a> {
             restart: true,
             memory: BTreeMap::new(),
             bipolar,
+            jfet,
         };
         simulation.remember(&initial)?;
         Ok(simulation)
@@ -169,6 +178,7 @@ impl<'a> Circuit<'a> {
             restart: time == 0.0,
             memory,
             bipolar: BTreeMap::new(),
+            jfet: BTreeMap::new(),
         })
     }
 }
@@ -196,6 +206,30 @@ impl<'a> Transient<'_, 'a> {
             next.insert(d.name, state);
         }
         self.memory = next;
+        Ok(())
+    }
+
+    /// Set physical intrinsic gate-source and drain-source voltages in volts.
+    /// The gate-drain junction starts at VGS minus VDS.
+    ///
+    /// # Errors
+    /// Rejects invalid voltages, unknown JFETs and a running simulation.
+    pub fn set_jfet_ic(&mut self, name: &str, vgs: f64, vds: f64) -> Result<(), Error> {
+        let vgd = vgs - vds;
+        if self.time != 0. || ![vgs, vds, vgd].into_iter().all(f64::is_finite) {
+            return Err(Error::InvalidValue(name.into()));
+        }
+        let (key, model) = self
+            .circuit
+            .devices
+            .iter()
+            .find_map(|d| match &d.element {
+                Element::Jfet(_, m) if d.name == name => Some((d.name, m)),
+                _ => None,
+            })
+            .ok_or_else(|| Error::Unknown(name.into()))?;
+        self.jfet
+            .insert(key, jfet::State::from_bias(model, vgs, vgd)?);
         Ok(())
     }
 
@@ -285,20 +319,33 @@ impl<'a> Transient<'_, 'a> {
                 )
             })
             .collect();
+        let jfet = self
+            .circuit
+            .jfet_nodes
+            .keys()
+            .map(|&name| {
+                let state = self.jfet.get(name).copied().unwrap_or_default();
+                (name, state.history(slope, trap))
+            })
+            .collect();
+        let mut gates = BTreeMap::new();
         let mut states = BTreeMap::new();
         let solution = self.circuit.solve_with_state(
             &Drive {
                 s: slope.into(),
                 bipolar,
+                jfet,
                 ac: false,
                 sources,
                 history,
             },
             &mut states,
+            &mut gates,
         )?;
         let point = Circuit::real(solution);
         self.remember(&point)?;
         self.bipolar = states;
+        self.jfet = gates;
         self.time = time;
         self.restart = false;
         Ok(point)

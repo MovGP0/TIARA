@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
 mod bipolar;
+mod jfet;
 mod nonlinear;
 pub mod transient;
 
@@ -15,6 +16,7 @@ struct Drive<'a> {
     s: C,
     ac: bool,
     bipolar: BTreeMap<&'a str, bipolar::History>,
+    jfet: BTreeMap<&'a str, [f64; 2]>,
     history: BTreeMap<&'a str, C>,
     sources: BTreeMap<&'a str, C>,
 }
@@ -73,6 +75,7 @@ impl<'a> Circuit<'a> {
             s: C::ZERO,
             ac: false,
             bipolar: BTreeMap::new(),
+            jfet: BTreeMap::new(),
             history: BTreeMap::new(),
             sources,
         })?;
@@ -81,6 +84,11 @@ impl<'a> Circuit<'a> {
 
     fn real(solution: Point<'a, C>) -> Point<'a, f64> {
         Point {
+            jfet: solution
+                .jfet
+                .into_iter()
+                .map(|(name, values)| (name, values.map(|v| v.re)))
+                .collect(),
             bipolar: solution
                 .bipolar
                 .into_iter()
@@ -144,6 +152,7 @@ impl<'a> Circuit<'a> {
             s: C::new(0.0, omega),
             ac: true,
             bipolar: BTreeMap::new(),
+            jfet: BTreeMap::new(),
             history: BTreeMap::new(),
             sources,
         })
@@ -175,6 +184,7 @@ impl<'a> Circuit<'a> {
             element,
         } = *device;
         match element {
+            Element::Jfet(..) => stamps.jfet[name].load(m, p, n),
             Element::Bipolar(base, _) => {
                 stamps.bipolar[name].load(
                     m,
@@ -232,13 +242,14 @@ impl<'a> Circuit<'a> {
     }
 
     fn solve(&self, drive: &Drive<'_>) -> Result<Point<'a, C>, Error> {
-        self.solve_with_state(drive, &mut BTreeMap::new())
+        self.solve_with_state(drive, &mut BTreeMap::new(), &mut BTreeMap::new())
     }
 
     fn solve_with_state(
         &self,
         drive: &Drive<'_>,
         states: &mut BTreeMap<&'a str, bipolar::State>,
+        gates: &mut BTreeMap<&'a str, jfet::State>,
     ) -> Result<Point<'a, C>, Error> {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
         // Bias and small-signal analyses require a DC path. Explicit
@@ -253,6 +264,7 @@ impl<'a> Circuit<'a> {
         }
         let (x, stamps) = self.iterate(drive)?;
         let mut bipolar = BTreeMap::new();
+        let mut jfet = BTreeMap::new();
         let voltages = self.nodes.iter().map(|(&name, &i)| (name, x[i])).collect();
         let mut currents = BTreeMap::new();
         for &Device {
@@ -263,6 +275,18 @@ impl<'a> Circuit<'a> {
         } in &self.devices
         {
             let current = match element {
+                Element::Jfet(_, model) => {
+                    let stamp = &stamps.jfet[name];
+                    if let Some(&offsets) = drive.jfet.get(name) {
+                        gates.insert(name, stamp.state(&model, &x, drive.s.re, offsets)?);
+                    }
+                    let values = stamp.currents(&x);
+                    if !values.iter().all(|v| v.is_finite()) {
+                        return Err(Error::NonFinite);
+                    }
+                    jfet.insert(name, values);
+                    values[0]
+                }
                 Element::Bipolar(base, _) => {
                     let [c, b, e] = self.bipolar_nodes[name];
                     let stamp = &stamps.bipolar[name];
@@ -298,6 +322,7 @@ impl<'a> Circuit<'a> {
             voltages,
             currents,
             bipolar,
+            jfet,
         })
     }
 }

@@ -6,6 +6,7 @@ use crate::DiodeModel;
 #[derive(Default)]
 pub(super) struct Stamps<'a> {
     pub diodes: BTreeMap<&'a str, Stamp>,
+    pub jfet: BTreeMap<&'a str, super::jfet::Stamp>,
     pub bipolar: BTreeMap<&'a str, super::bipolar::Stamp>,
 }
 pub(super) struct Stamp {
@@ -73,18 +74,11 @@ impl Stamp {
 }
 
 impl<'a> Circuit<'a> {
-    pub(super) fn iterate(&self, drive: &Drive<'_>) -> Result<(Vec<C>, Stamps<'a>), Error> {
-        let junctions: Vec<_> = self
-            .devices
-            .iter()
-            .filter_map(|d| match &d.element {
-                Element::Diode(model) => Some((d, model)),
-                _ => None,
-            })
-            .collect();
-        let mut bias = vec![0.; junctions.len()];
-        let transistors: Vec<_> = self
-            .devices
+    fn bipolar_devices(
+        &self,
+        drive: &Drive<'_>,
+    ) -> Vec<(&'a str, [usize; 5], super::bipolar::Context<'_>)> {
+        self.devices
             .iter()
             .filter_map(|d| match &d.element {
                 Element::Bipolar(base, model) => {
@@ -109,12 +103,29 @@ impl<'a> Circuit<'a> {
                 }
                 _ => None,
             })
+            .collect()
+    }
+
+    pub(super) fn iterate(&self, drive: &Drive<'_>) -> Result<(Vec<C>, Stamps<'a>), Error> {
+        let junctions: Vec<_> = self
+            .devices
+            .iter()
+            .filter_map(|d| match &d.element {
+                Element::Diode(model) => Some((d, model)),
+                _ => None,
+            })
             .collect();
+        let mut bias = vec![0.; junctions.len()];
+        let transistors = self.bipolar_devices(drive);
         let mut biases = vec![[0.; 4]; transistors.len()];
-        let linear = junctions.is_empty() && transistors.is_empty();
+        let mut fets = super::jfet::devices(self);
+        let linear = junctions.is_empty() && transistors.is_empty() && fets.is_empty();
         if drive.ac && !linear {
             // The AC excitation never changes the DC operating point.
             let (dc, stamps) = self.iterate(&Drive::default())?;
+            for fet in &mut fets {
+                fet.initialize(&dc);
+            }
             for ((_, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(&mut biases) {
                 *v = [(b, e), (b, c), (ext, c), (sub, c)]
                     .map(|(i, j)| ctx.model.sign() * (dc[*i] - dc[*j]).re);
@@ -129,6 +140,9 @@ impl<'a> Circuit<'a> {
         for _ in 0..150 {
             let mut matrix = Matrix::new(self.labels.len())?;
             let mut stamps = Stamps::default();
+            for fet in &fets {
+                stamps.jfet.insert(fet.name, fet.stamp(drive)?);
+            }
             for (&(name, _, ctx), &v) in transistors.iter().zip(&biases) {
                 stamps
                     .bipolar
@@ -147,6 +161,12 @@ impl<'a> Circuit<'a> {
                 return Ok((x, stamps));
             }
             let mut converged = true;
+            for fet in &mut fets {
+                if !fet.update(drive, &x, &stamps.jfet)? {
+                    converged = false;
+                    last = fet.name;
+                }
+            }
             for (&(name, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(&mut biases) {
                 let stamp = stamps
                     .bipolar

@@ -23,6 +23,8 @@ pub use sweep::Sweep;
 
 mod analysis;
 mod bipolar;
+mod jfet;
+pub use jfet::{Channel, JfetModel};
 mod diode;
 pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{Integration, Transient};
@@ -47,6 +49,9 @@ pub enum Element<'a> {
     /// BJT with optional series resistances. Supply collector and emitter as the two output
     /// terminals and the base node as the first argument here.
     Bipolar(&'a str, BipolarModel),
+    /// Unit-area junction FET. Use drain and source as the two output
+    /// terminals and supply the gate node here.
+    Jfet(&'a str, JfetModel),
     Capacitor(f64),
     Inductor(f64),
     Voltage(f64),
@@ -90,7 +95,9 @@ impl fmt::Display for Error {
             Self::InvalidSweep => f.write_str("Invalid sweep limits or spacing"),
             Self::TooLarge(n) => write!(f, "{n} unknowns exceed the dense solver limit"),
             Self::Singular(s) => write!(f, "Singular circuit at {s}"),
-            Self::NoConvergence(name) => write!(f, "Diode iteration did not converge at {name}"),
+            Self::NoConvergence(name) => {
+                write!(f, "Nonlinear iteration did not converge at {name}")
+            }
             Self::NonFinite => f.write_str("Non-finite simulation result"),
         }
     }
@@ -112,6 +119,7 @@ pub struct Circuit<'a> {
     devices: Vec<Device<'a>>,
     nodes: BTreeMap<&'a str, usize>,
     branches: BTreeMap<&'a str, usize>,
+    jfet_nodes: BTreeMap<&'a str, [usize; 3]>,
     bipolar_nodes: BTreeMap<&'a str, [usize; 3]>,
     dynamics: BTreeMap<&'a str, bipolar::Binding>,
     labels: Vec<&'a str>,
@@ -154,6 +162,10 @@ impl<'a> Circuit<'a> {
             }
             let valid = match element {
                 Element::Diode(model) => model.valid(),
+                Element::Jfet(gate, model) => {
+                    node(gate)?;
+                    model.valid()
+                }
                 Element::Bipolar(base, model) => {
                     node(base)?;
                     model.valid()
@@ -179,6 +191,16 @@ impl<'a> Circuit<'a> {
         if !nodes.contains_key("0") {
             return Err(Error::MissingGround);
         }
+        Self::bind(devices, nodes, labels)
+    }
+
+    fn bind(
+        devices: Vec<Device<'a>>,
+        nodes: BTreeMap<&'a str, usize>,
+        mut labels: Vec<&'a str>,
+    ) -> Result<Self, Error> {
+        use Element::{Cccs, Ccvs, Inductor, Vcvs, Voltage};
+        let mut jfet_nodes = BTreeMap::new();
         let mut bipolar_nodes = BTreeMap::new();
         let mut branches = BTreeMap::new();
         for device in &devices {
@@ -188,22 +210,27 @@ impl<'a> Circuit<'a> {
             ) {
                 branches.insert(device.name, labels.len());
                 labels.push(device.name);
+            } else if let Element::Jfet(gate, model) = &device.element {
+                jfet_nodes.insert(
+                    device.name,
+                    private_nodes(
+                        &mut labels,
+                        device.name,
+                        [device.p, nodes[gate], device.n],
+                        [model.rd, 0., model.rs],
+                    ),
+                );
             } else if let Element::Bipolar(base, model) = &device.element {
-                // Private junctions consume matrix rows but never enter the
-                // user-visible node or sensing-branch namespaces.
-                let mut internal = [device.p, nodes[base], device.n];
+                let external = [device.p, nodes[base], device.n];
                 let series = [
                     model.collector_resistance,
                     model.base_resistance,
                     model.emitter_resistance,
                 ];
-                for (i, resistance) in internal.iter_mut().zip(series) {
-                    if resistance > 0. {
-                        *i = labels.len();
-                        labels.push(device.name);
-                    }
-                }
-                bipolar_nodes.insert(device.name, internal);
+                bipolar_nodes.insert(
+                    device.name,
+                    private_nodes(&mut labels, device.name, external, series),
+                );
             }
         }
         for device in &devices {
@@ -221,6 +248,7 @@ impl<'a> Circuit<'a> {
             devices,
             nodes,
             branches,
+            jfet_nodes,
             bipolar_nodes,
             dynamics,
             labels,
@@ -230,12 +258,30 @@ impl<'a> Circuit<'a> {
     }
 }
 
+// Series drops require private matrix rows outside both the public node
+// namespace and the current-sensing branch namespace.
+fn private_nodes<'a>(
+    labels: &mut Vec<&'a str>,
+    name: &'a str,
+    mut nodes: [usize; 3],
+    series: [f64; 3],
+) -> [usize; 3] {
+    for (node, r) in nodes.iter_mut().zip(series) {
+        if r > 0. {
+            *node = labels.len();
+            labels.push(name);
+        }
+    }
+    nodes
+}
+
 /// A single solution. Current is positive from the positive terminal to the negative.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Point<'a, T> {
     voltages: BTreeMap<&'a str, T>,
     currents: BTreeMap<&'a str, T>,
     bipolar: BTreeMap<&'a str, [T; 4]>,
+    jfet: BTreeMap<&'a str, [T; 3]>,
 }
 
 impl<T: Copy> Point<'_, T> {
@@ -250,9 +296,20 @@ impl<T: Copy> Point<'_, T> {
 
     /// # Errors
     /// Returns an error when the component is absent.
-    /// For bipolar transistors this returns the collector current.
+    /// Returns the collector current for a BJT and the drain current for a JFET.
     pub fn current(&self, name: &str) -> Result<T, Error> {
         self.currents
+            .get(name)
+            .copied()
+            .ok_or_else(|| Error::Unknown(name.into()))
+    }
+
+    /// Currents entering the drain, gate and source of a JFET, in that order.
+    ///
+    /// # Errors
+    /// Returns an error for an unknown name or a device other than a JFET.
+    pub fn jfet_currents(&self, name: &str) -> Result<[T; 3], Error> {
+        self.jfet
             .get(name)
             .copied()
             .ok_or_else(|| Error::Unknown(name.into()))

@@ -1,0 +1,189 @@
+//! Unit-area junction FET at 300.15 K, following the MIT `SpiceSharp` 3.2.3
+//! Junction FETs biasing and model temperature behaviors.
+use crate::{
+    Error,
+    diode::{GMIN, VT},
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Channel {
+    N,
+    P,
+}
+
+/// Model parameters in SI units. The gate threshold is expressed in
+/// polarity-normalized volts for both N and P channels.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct JfetModel {
+    pub channel: Channel,
+    /// Threshold voltage (VTO).
+    pub vto: f64,
+    /// Transconductance parameter, A/V².
+    pub beta: f64,
+    /// Channel length modulation, 1/V.
+    pub lambda: f64,
+    /// Drain and source resistances, ohms.
+    pub rd: f64,
+    pub rs: f64,
+    /// Junction saturation current, amperes.
+    pub saturation_current: f64,
+    /// Gate potential, volts.
+    pub pb: f64,
+    /// Zero-bias gate-source and gate-drain capacitance in farads.
+    pub cgs: f64,
+    pub cgd: f64,
+    /// Forward-bias depletion fit coefficient.
+    pub fc: f64,
+    /// Doping tail parameter. One gives the square-law model.
+    pub b: f64,
+}
+
+impl Default for JfetModel {
+    fn default() -> Self {
+        Self {
+            channel: Channel::N,
+            vto: -2.,
+            beta: 1e-4,
+            lambda: 0.,
+            rd: 0.,
+            rs: 0.,
+            saturation_current: 1e-14,
+            pb: 1.,
+            cgs: 0.,
+            cgd: 0.,
+            fc: 0.5,
+            b: 1.,
+        }
+    }
+}
+
+pub struct ChannelPoint {
+    pub current: f64,
+    pub gm: f64,
+    pub gds: f64,
+}
+
+impl JfetModel {
+    #[must_use]
+    pub fn valid(&self) -> bool {
+        self.vto.is_finite()
+            && self.pb.is_finite()
+            && self.pb > 0.
+            && self.pb.recip().is_finite()
+            && self.saturation_current.is_finite()
+            && self.saturation_current > 0.
+            && self.fc > 0.
+            && self.fc <= 0.95
+            && [
+                self.b,
+                self.beta,
+                self.lambda,
+                self.rd,
+                self.rs,
+                self.cgs,
+                self.cgd,
+            ]
+            .into_iter()
+            .all(|v| v.is_finite() && v >= 0.)
+            && [self.rd, self.rs]
+                .into_iter()
+                .all(|r| r == 0. || r.recip().is_finite())
+            && self.tail().is_finite()
+    }
+
+    const fn tail(&self) -> f64 {
+        if self.b.to_bits() == 1_f64.to_bits() {
+            0.
+        } else {
+            (1. - self.b) / (self.pb - self.vto)
+        }
+    }
+
+    pub(crate) const fn sign(&self) -> f64 {
+        match self.channel {
+            Channel::N => 1.,
+            Channel::P => -1.,
+        }
+    }
+
+    // Integrated depletion charge and its voltage derivative. Rationalize
+    // 1 - sqrt(1 - v/PB) at small biases. Above the knee continue the
+    // capacitance along its tangent and integrate that same line.
+    pub(crate) fn depletion(&self, v: f64, cap: f64) -> Result<(f64, f64), Error> {
+        if cap == 0. {
+            return Ok((0., 0.));
+        }
+        let knee = self.fc * self.pb;
+        let low = v.min(knee);
+        let root = (1. - low / self.pb).sqrt();
+        let initial = 2. * cap * low / (1. + root);
+        let delta = v - low;
+        let increase = 0.5 * delta / (self.pb - knee);
+        let q = ((cap / root) * delta).mul_add(0.5_f64.mul_add(increase, 1.), initial);
+        let c = cap / root * (1. + increase);
+        if !q.is_finite() || !c.is_finite() {
+            return Err(Error::NonFinite);
+        }
+        Ok((q, c))
+    }
+
+    // The pinned implementation uses the reverse-bias chord conductance
+    // below -5 VT, including for the small-signal gate conductance.
+    pub(crate) fn junction(&self, v: f64) -> Result<(f64, f64), Error> {
+        let is = self.saturation_current;
+        let (current, g) = if v <= -5. * VT {
+            let g = GMIN - is / v;
+            (g * v, g)
+        } else {
+            (
+                is.mul_add((v / VT).exp_m1(), GMIN * v),
+                (is / VT).mul_add((v / VT).exp(), GMIN),
+            )
+        };
+        if !current.is_finite() || !g.is_finite() {
+            return Err(Error::NonFinite);
+        }
+        Ok((current, g))
+    }
+
+    // Orient the channel once. In reverse mode the controlling voltage
+    // is Vgd = Vgs - Vds, so the drain derivative includes the gate slope.
+    pub(crate) fn evaluate(&self, [gs, gd]: [f64; 2]) -> Result<ChannelPoint, Error> {
+        let reverse = gs < gd;
+        let overdrive = gs.max(gd) - self.vto;
+        let drop = (gs - gd).abs();
+        if overdrive <= 0. {
+            return Ok(ChannelPoint {
+                current: 0.,
+                gm: 0.,
+                gds: 0.,
+            });
+        }
+        let tail = self.tail();
+        let beta = self.beta * self.lambda.mul_add(drop, 1.);
+        let (shape, gate, drain) = if drop <= overdrive {
+            let a = (3. * tail).mul_add(overdrive - drop, 2. * self.b);
+            let shape = drop * drop.mul_add(tail.mul_add(drop, -self.b), overdrive * a);
+            (
+                shape,
+                drop * (3. * tail).mul_add(overdrive, a),
+                (overdrive - drop) * a,
+            )
+        } else {
+            (
+                overdrive * overdrive * tail.mul_add(overdrive, self.b),
+                overdrive * (3. * tail).mul_add(overdrive, 2. * self.b),
+                0.,
+            )
+        };
+        let direction = if reverse { -1. } else { 1. };
+        let current = direction * beta * shape;
+        let gm = direction * beta * gate;
+        let gds =
+            beta.mul_add(drain, self.beta * self.lambda * shape) - if reverse { gm } else { 0. };
+        if ![current, gm, gds].into_iter().all(f64::is_finite) {
+            return Err(Error::NonFinite);
+        }
+        Ok(ChannelPoint { current, gm, gds })
+    }
+}

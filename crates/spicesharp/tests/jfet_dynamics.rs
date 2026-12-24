@@ -1,0 +1,193 @@
+//! TIARA-klgf.25.3 and .5. Check signed charge, AC derivatives and startup.
+use spicesharp::{
+    Channel, Circuit, Complex64 as C,
+    Element::{Jfet, Voltage},
+    Error, Integration, JfetModel,
+};
+const BOTH: [(Channel, f64); 2] = [(Channel::N, 1.), (Channel::P, -1.)];
+
+fn fixture(model: JfetModel, d: f64, g: f64, s: f64) -> Result<Circuit<'static>, Error> {
+    Circuit::new([
+        ("D", "d", "0", Voltage(d)),
+        ("G", "g", "0", Voltage(g)),
+        ("S", "s", "0", Voltage(s)),
+        ("J", "d", "s", Jfet("g", model)),
+    ])
+}
+fn close(got: f64, want: f64) {
+    assert!(
+        (got - want).abs() < 2e-9_f64.mul_add(want.abs(), 1e-14),
+        "{got:e} expected {want:e}"
+    );
+}
+
+#[test]
+fn gate_admittance_tracks_physical_junctions_even_in_reverse() -> Result<(), Error> {
+    let hz = 1e6;
+    let omega = std::f64::consts::TAU * hz;
+    for (channel, sign) in BOTH {
+        let m = JfetModel {
+            channel,
+            cgs: 2e-12,
+            cgd: 1e-12,
+            lambda: 0.02,
+            ..JfetModel::default()
+        };
+        for (d, s) in [(5., 0.), (0., 5.)] {
+            let net = fixture(m, d * sign, -sign, s * sign)?;
+            let cgs = m.cgs / (2. + s).sqrt();
+            let cgd = m.cgd / (2. + d).sqrt();
+            let [id, ig, is] = net.ac(hz, &[("G", C::ONE)])?.jfet_currents("J")?;
+            close(ig.im, omega * (cgs + cgd));
+            close(id.im, -omega * cgd);
+            close(is.im, -omega * cgs);
+            let [id, ig, is] = net.ac(hz, &[("D", C::ONE)])?.jfet_currents("J")?;
+            close(ig.im, -omega * cgd);
+            close(id.im, omega * cgd);
+            close(is.im, 0.);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn ac_transconductance_and_drain_slope_follow_dc_perturbations() -> Result<(), Error> {
+    for (channel, sign) in BOTH {
+        for b in [1., 0.6] {
+            let m = JfetModel {
+                channel,
+                b,
+                lambda: 0.02,
+                rd: 75.,
+                rs: 90.,
+                ..JfetModel::default()
+            };
+            for (d, s) in [(5., 0.), (0., 5.), (0.5, 0.), (0., 0.5)] {
+                let net = fixture(m, d * sign, -sign, s * sign)?;
+                for (port, bias) in [("G", -sign), ("D", d * sign)] {
+                    let delta = 1e-5;
+                    let up = net.op_with(&[(port, bias + delta)])?.current("J")?;
+                    let down = net.op_with(&[(port, bias - delta)])?.current("J")?;
+                    let slope = (up - down) / (2. * delta);
+                    let ac = net.ac(1e4, &[(port, C::ONE)])?.current("J")?;
+                    // Reverse junction chord conductance adds a small leakage term.
+                    assert!((slope - ac.re).abs() < 2e-12);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn held_gate_bias_has_no_spurious_startup_charge() -> Result<(), Error> {
+    for (channel, sign) in BOTH {
+        for (cgs, cgd) in [(0., 1e-12), (1e-12, 0.), (2e-12, 1e-12)] {
+            let m = JfetModel {
+                channel,
+                cgs,
+                cgd,
+                ..JfetModel::default()
+            };
+            for (g, d) in [(-1., 2.), (0., 2.), (0.2, 0.1), (0.55, 0.)] {
+                let net = fixture(m, sign * d, sign * g, 0.)?;
+                let dc = net.op()?.jfet_currents("J")?;
+                for dt in [1e-12, 1e-9, 1e-6] {
+                    let mut run = net.transient(Integration::BackwardEuler)?;
+                    let first = run.step(dt, &[])?.jfet_currents("J")?;
+                    for (got, want) in first.into_iter().zip(dc) {
+                        assert!((got - want).abs() < 2e-14, "{got} != {want}");
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn q(v: f64, c: f64) -> f64 {
+    let low = v.min(0.5);
+    let root = (1. - low).sqrt();
+    let extra = v - low;
+    c * extra.mul_add(extra.mul_add(0.5, 1.) / root, 2. * (1. - root))
+}
+
+#[test]
+fn charge_steps_include_both_gates_knee_restart_and_retry() -> Result<(), Error> {
+    for (channel, sign) in BOTH {
+        let m = JfetModel {
+            channel,
+            cgs: 2e-12,
+            cgd: 1e-12,
+            ..JfetModel::default()
+        };
+        let net = fixture(m, 2. * sign, -sign, 0.)?;
+        for method in [Integration::BackwardEuler, Integration::Trapezoidal] {
+            let mut run = net.transient_with_ic(method, &[])?;
+            run.set_jfet_ic("J", -sign, 2. * sign)?;
+            let mut charge = [q(-1., m.cgs), q(-3., m.cgd)];
+            let mut derivative = [0., 0.];
+            let mut previous = 0.;
+            for (time, g, d) in [
+                (1e-9, -1., 4.),
+                (2e-9, 0.55, 0.),
+                (5e-9, 0.2, 1.),
+                (6e-9, 0., 0.),
+            ] {
+                let restart = time > 4e-9 && time < 6e-9;
+                if restart {
+                    run.restart();
+                }
+                let sources = [("D", d * sign), ("G", g * sign)];
+                let dc = net.op_with(&sources)?.jfet_currents("J")?;
+                let mut copy = run.clone();
+                assert!(run.step(time, &[("J", 1.)]).is_err());
+                let point = run.step(time, &sources)?;
+                assert_eq!(point, copy.step(time, &sources)?);
+                assert!(run.set_jfet_ic("J", 0., 0.).is_err());
+                let [id, ig, is] = point.jfet_currents("J")?;
+                let charges = [q(g, m.cgs), q(g - d, m.cgd)];
+                for i in 0..2 {
+                    let avg = (charges[i] - charge[i]) / (time - previous);
+                    derivative[i] =
+                        if previous > 0. && method == Integration::Trapezoidal && !restart {
+                            2_f64.mul_add(avg, -derivative[i])
+                        } else {
+                            avg
+                        };
+                }
+                close(id - dc[0], -sign * derivative[1]);
+                close(ig - dc[1], sign * (derivative[0] + derivative[1]));
+                close(is - dc[2], -sign * derivative[0]);
+                close(id + ig + is, 0.);
+                previous = time;
+                charge = charges;
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn reject_invalid_charge_and_initial_conditions() -> Result<(), Error> {
+    let base = JfetModel::default();
+    for m in [
+        JfetModel {
+            cgs: -1e-12,
+            ..base
+        },
+        JfetModel {
+            cgd: f64::NAN,
+            ..base
+        },
+        JfetModel { fc: 0., ..base },
+        JfetModel { fc: 1., ..base },
+    ] {
+        assert!(fixture(m, 2., 0., 0.).is_err());
+    }
+    let net = fixture(base, 2., 0., 0.)?;
+    let mut run = net.transient_with_ic(Integration::Trapezoidal, &[])?;
+    assert!(run.set_jfet_ic("J", f64::NAN, 0.).is_err());
+    assert!(run.set_jfet_ic("G", 0., 0.).is_err());
+    Ok(())
+}

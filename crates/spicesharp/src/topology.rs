@@ -36,7 +36,7 @@ pub fn problem<'a>(
             Voltage(_) | Vcvs(..) | Ccvs(..) => true,
             Inductor(l) => !dynamic || l == 0.0,
             Resistor(_) | Element::Diode(_) => false,
-            Element::Bipolar(base, _) => {
+            Element::Bipolar(base, _) | Element::Jfet(base, _) => {
                 paths.join(indices[base], d.n);
                 if let Some((s, params)) = storage
                     .and_then(|m| m.get(d.name))

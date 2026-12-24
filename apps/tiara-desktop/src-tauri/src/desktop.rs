@@ -26,6 +26,7 @@ mod picture_export;
 mod printer_setup;
 mod result_clipboard;
 mod schematic_links;
+mod schematic_xml;
 mod tina_import;
 mod title_blocks;
 
@@ -2991,6 +2992,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     title_blocks::commit_title_block,
     title_blocks::discard_title_block,
     altium_export::export_altium_schematic,
+    schematic_xml::export_schematic_xml,
+    schematic_xml::import_schematic_xml,
     picture_export::export_schematic_picture,
     set_optimization_target,
     set_control_object,

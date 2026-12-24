@@ -7092,6 +7092,7 @@ dependencies = [
  "tiara-format-pdb",
  "tiara-format-png",
  "tiara-format-ports",
+ "tiara-format-schematic-xml",
  "tiara-format-spice-library",
  "tiara-format-step",
  "tiara-format-tbt",

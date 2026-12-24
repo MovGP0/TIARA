@@ -12,14 +12,16 @@ pub struct LibraryReload {
     pub message: String,
 }
 
-#[cfg(feature = "desktop")]
-mod altium_export;
 #[cfg(any(feature = "desktop", test))]
 mod clipboard;
 mod close;
 mod packages;
 #[cfg(feature = "desktop")]
 mod picture_export;
+#[cfg(feature = "desktop")]
+mod schematic_export;
+#[cfg(feature = "desktop")]
+mod schematic_xml;
 #[cfg(any(feature = "desktop", test))]
 pub use clipboard::SelectionPlacementPreview;
 mod converters;

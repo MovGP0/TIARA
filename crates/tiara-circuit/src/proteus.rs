@@ -33,8 +33,10 @@ pub use logic::GatePreview;
 #[path = "proteus/logic_tests.rs"]
 mod logic_tests;
 mod routing;
+mod voltmeter;
 pub use native::{Connection, Device, Inspection, inspect};
 pub use routing::to_native;
+pub use voltmeter::Meter;
 
 type Contact = (u32, usize);
 

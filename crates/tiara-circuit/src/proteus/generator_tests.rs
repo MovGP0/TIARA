@@ -153,3 +153,88 @@ fn parallel_battery_prevents_a_second_voltage_drive() {
     assert!(to_native_with_dc(&source, &mut symbols, &[(2, DcDrive::Voltage)]).is_err());
     assert!(to_native_with_dc(&source, &mut symbols, &[(2, DcDrive::Inject)]).is_ok());
 }
+
+fn with_meter() -> Schematic {
+    let mut source = load();
+    let mut probe = source.components[0].clone();
+    probe.offset = 60;
+    probe.index = 2;
+    probe.device = "$IDC VOLTMETER".into();
+    probe.subcircuit.text.clone_from(&probe.device);
+    probe.reference.text.clear();
+    probe.value.text.clear();
+    probe.property_block =
+        Some("{MODDLL=READOUT}\n{MODFILE=DCVMETER}\n{STATE=2}\n{LOAD=100M}\n".into());
+    probe.pins[0].name = Some("+".into());
+    probe.pins[1].name = Some("-".into());
+    source.components.push(probe);
+    source
+}
+
+#[test]
+fn meter_names_avoid_later_references_and_shunts_keep_case()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mut source = with_meter();
+    source.generators[0].name = "vm1".into();
+    source.components[0].reference.text = "rvm1".into();
+    let mut symbols = SymbolLibrary::default();
+    for load in ["100M", "100m", ""] {
+        source.components[1].property_block = Some(format!(
+            "{{MODDLL=READOUT}}\n{{MODFILE=DCVMETER}}\n{{STATE=2}}\n{{LOAD={load}}}\n"
+        ));
+        let doc = to_native_with_dc(&source, &mut symbols, &[(3, DcDrive::Voltage)])?;
+        let vm = doc
+            .parts()
+            .iter()
+            .find(|p| p.label == "VM2")
+            .ok_or("Missing probe")?;
+        assert_eq!(vm.kind, "Voltmeter");
+        let shunt = doc.parts().iter().find(|p| p.label == "RVM2");
+        assert_eq!(
+            shunt.map(|r| r.value.as_str()),
+            (!load.is_empty()).then_some(load)
+        );
+        if let Some(shunt) = shunt {
+            assert_eq!(shunt.kind, "R");
+            for ((_, a), (_, b)) in vm.pin_places().iter().zip(shunt.pin_places()) {
+                assert_eq!(node_at(&doc, *a), node_at(&doc, b));
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn meter_rejects_ambiguous_polarity_invalid_load_and_hidden_extra_device() {
+    for case in 0..5 {
+        let mut source = with_meter();
+        let meter = &mut source.components[1];
+        match case {
+            0 => meter.pins[0].name = Some("-".into()),
+            1 => meter.pins[0].wire = 20,
+            2 => {
+                meter.property_block =
+                    Some("{MODDLL=READOUT}\n{MODFILE=DCVMETER}\n{STATE=2}\n{LOAD=0}\n".into());
+            }
+            3 => meter.reference.text = "R1".into(),
+            _ => {
+                for index in 0..60 {
+                    let mut part = source.components[0].clone();
+                    part.offset = 100 + index;
+                    part.index = 100 + index;
+                    part.reference.text = format!("X{index}");
+                    source.components.push(part);
+                }
+            }
+        }
+        let device = source.components.len() + 1;
+        assert!(
+            to_native_with_dc(
+                &source,
+                &mut SymbolLibrary::default(),
+                &[(device, DcDrive::Voltage)]
+            )
+            .is_err()
+        );
+    }
+}

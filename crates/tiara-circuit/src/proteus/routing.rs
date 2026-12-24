@@ -36,8 +36,9 @@ fn place(
         .model
         .map_err(|why| format!("{}: {why}", device.reference))?;
     let ground = kind == "GND";
+    let meter = kind == "Voltmeter";
     let at = position(index, ground, rows.len())?;
-    let value = if ground {
+    let value = if ground || meter {
         ""
     } else {
         nominal(kind, device.value).ok_or("Missing nominal value")?
@@ -57,10 +58,12 @@ fn place(
     let fail = || format!("{}: incompatible native {kind} terminals", device.reference);
     if pins.len() != device.pins.len()
         || pins.first().is_none_or(|p| p.1 != at)
-        || (!ground && (pins[1].1 != at.moved(5, 0) || pins[0].0 == pins[1].0))
+        || (meter && pins != [("+", at), ("-", at.moved(0, 5))])
+        || (!ground && !meter && (pins[1].1 != at.moved(5, 0) || pins[0].0 == pins[1].0))
     {
         return Err(fail());
     }
+
     let mut leads = Vec::new();
     for contact in &device.pins {
         let &(name, point) = if ground {
@@ -71,13 +74,21 @@ fn place(
         .ok_or_else(fail)?;
         let net = contact.net.ok_or_else(fail)?;
         let row = rows.get_mut(net).ok_or_else(fail)?;
-        let tap = Point::new(point.x, 12 + 3 * i32::try_from(net).map_err(|_| fail())?);
+        // The meter stands upright. Lead the top pin around its body so
+        // that the two vertical drops never coincide.
+        let top = meter && name == "+";
+        let x = point.x + if top { 5 } else { 0 };
+        let tap = Point::new(x, 12 + 3 * i32::try_from(net).map_err(|_| fail())?);
         row.points.push(tap);
         row.pins.insert((id, name.to_owned()));
-        leads.push([point, tap]);
+        leads.push((point, tap, top));
     }
-    for lead in leads {
-        sheet.load_wire(&lead, None);
+    for (point, tap, top) in leads {
+        if top {
+            sheet.load_wire(&[point, point.moved(0, -2), point.moved(5, -2), tap], None);
+        } else {
+            sheet.load_wire(&[point, tap], None);
+        }
     }
     Ok(())
 }
@@ -112,8 +123,27 @@ pub fn to_native_with_dc(
     let mut sheet = Sheet::holding(new_document().map_err(|e| e.to_string())?);
     let mut rows: Vec<_> = inspection.nets.iter().map(|_| Row::default()).collect();
     if inspection.gates.is_empty() {
+        let mut extra = inspection.devices.len();
         for (index, device) in inspection.devices.iter().enumerate() {
-            place(&mut sheet, symbols, &mut rows, index, device)?;
+            let Some(meter) = inspection.meters.get(&index) else {
+                place(&mut sheet, symbols, &mut rows, index, device)?;
+                continue;
+            };
+            let mut probe = Device {
+                reference: &meter.name,
+                ..device.clone()
+            };
+            place(&mut sheet, symbols, &mut rows, index, &probe)?;
+            if let Some((name, load)) = &meter.shunt {
+                probe.reference = name;
+                probe.value = load;
+                probe.model = Ok("R");
+                for pin in &mut probe.pins {
+                    pin.name = if pin.name == "+" { "1" } else { "2" };
+                }
+                place(&mut sheet, symbols, &mut rows, extra, &probe)?;
+                extra += 1;
+            }
         }
     } else {
         super::digital::route(&mut sheet, symbols, &inspection, &mut rows)?;

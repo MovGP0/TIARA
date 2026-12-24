@@ -7,6 +7,7 @@ use tiara_format_pdsprj::{Component, Schematic};
 use tiara_formats::numeric_format::parse_engineering_number;
 
 /// One entry per source component followed by explicit terminals and generators.
+#[derive(Clone)]
 pub struct Device<'a> {
     pub reference: &'a str,
     pub device: &'a str,
@@ -15,6 +16,7 @@ pub struct Device<'a> {
     pub model: Result<&'static str, &'static str>,
 }
 
+#[derive(Clone)]
 pub struct Connection<'a> {
     pub name: &'a str,
     pub number: &'a str,
@@ -26,6 +28,7 @@ pub struct Inspection<'a> {
     pub devices: Vec<Device<'a>>,
     pub gates: Vec<super::GatePreview>,
     pub dc: Vec<super::DcContact<'a>>,
+    pub meters: BTreeMap<usize, super::Meter<'a>>,
     pub drawing: Option<super::LogicDrawing<'a>>,
     pub nets: Vec<&'a str>,
     pub issues: Vec<&'static str>,
@@ -47,6 +50,9 @@ pub(super) fn nominal<'a>(kind: &str, text: &'a str) -> Option<&'a str> {
 }
 
 fn model(part: &Component) -> Result<&'static str, &'static str> {
+    if part.device == "$IDC VOLTMETER" {
+        return super::voltmeter::model(part);
+    }
     let standard = match part.device.as_str() {
         "BATTERY" => Some("VS"),
         "RES" => Some("R"),
@@ -129,13 +135,14 @@ fn components<'a>(
                 net: connections.get(&(part.offset, i)).copied(),
             })
             .collect();
-        let model = if reference.is_empty()
+        let anonymous = reference.is_empty() && part.device == "$IDC VOLTMETER";
+        let model = if (reference.is_empty() && !anonymous)
             || !reference
                 .bytes()
                 .all(|b| b.is_ascii_alphanumeric() || b == b'_')
         {
             Err("Missing or unsupported reference")
-        } else if !names.insert(reference.to_ascii_uppercase()) {
+        } else if !anonymous && !names.insert(reference.to_ascii_uppercase()) {
             Err("Repeated reference")
         } else if matches!(&pins[..],[a,b] if a.net.is_some() && a.net==b.net) {
             Err("Both pins share a net")
@@ -193,7 +200,8 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
     if source.components.is_empty() {
         issues.push("No components to convert");
     }
-    if devices.len() > 64 {
+    let meters = super::voltmeter::plan(source, &devices);
+    if devices.len() + meters.values().filter(|m| m.shunt.is_some()).count() > 64 {
         issues.push("Native conversion supports up to 64 devices including terminals");
     }
     if rows.iter().any(|row| row.contacts.len() < 2) {
@@ -205,6 +213,7 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
             .then(|| super::combinational::project(source, &devices, &rows))
             .flatten(),
         gates,
+        meters,
         dc,
         devices,
         nets: rows.iter().map(|r| r.name.unwrap_or_default()).collect(),

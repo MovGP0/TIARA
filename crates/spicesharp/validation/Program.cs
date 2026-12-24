@@ -10,15 +10,15 @@ if (args.Length != 1 && (args.Length != 2 || args[1] != "--legacy-temperature"))
     throw new ArgumentException("Expected output path and optional --legacy-temperature");
 using var writer = new StreamWriter(args[0], false, new System.Text.UTF8Encoding(false));
 
-// Match only the voltage scale of these fixed-temperature fixtures.
+// Match thermal voltage and MOS oxide capacitance in the comparison run.
 // Leave the package and all Rust tolerances unchanged. Keep a second,
 // unadjusted run for measuring the effect of the historical constants.
-bool matchVoltage = args.Length == 1;
+bool matchConstants = args.Length == 1;
 const double matchedKelvin = 300.15 * (1.380649e-23 / 1.602176634e-19)
     / (1.3806226e-23 / 1.6021918e-19);
 void MatchThermalVoltage(BiasingParameters p)
 {
-    if (matchVoltage)
+    if (matchConstants)
         p.NominalTemperature = p.Temperature = matchedKelvin;
 }
 
@@ -313,7 +313,7 @@ foreach (var (tail, rd, rs) in new[] { (1.0, 0.0, 0.0), (0.65, 70.0, 45.0) })
     // SpiceSharp 3.2.3 leaves both series conductances at zero until calculated.
     // Set the model temperature before defaults capture it. Otherwise
     // the JFET capacitances are rescaled despite the matched bias.
-    if (matchVoltage)
+    if (matchConstants)
         model.SetParameter("tnom", matchedKelvin - 273.15);
     model.Parameters.CalculateDefaults();
     Circuit Network(SpiceSharp.Entities.Entity drain, SpiceSharp.Entities.Entity gate) =>
@@ -384,7 +384,11 @@ foreach (double sign in new[] { 1.0, -1.0 })
                                     (0.0,2.0,0.25), (0.0,2.0,3.0), (1.0,0.8,0.0) })
     {
         var model = Model();
-        model.SetParameter("rd", r).SetParameter("rs", 2*r).SetParameter("tox", 1e-7)
+        // Match Cox = 3.9 epsilon0 / TOX at the respective constants.
+        // Leave the baseline at the physical 100 nm thickness. KP is explicit.
+        const double matchedTox = 1e-7 * (8.854214871e-12 / 8.8541878188e-12);
+        model.SetParameter("rd", r).SetParameter("rs", 2*r)
+            .SetParameter("tox", matchConstants ? matchedTox : 1e-7)
             .SetParameter("cgbo", 3e-9).SetParameter("ld", 1e-6)
             .SetParameter("cbd", 1e-12).SetParameter("cbs", 2e-12);
         var network = new Circuit(

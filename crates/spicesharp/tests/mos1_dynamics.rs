@@ -22,7 +22,48 @@ fn fixture(model: &Mos1Model, [d, g, s, b]: [f64; 4]) -> Result<Circuit<'static>
 }
 
 const BOTH: [(Channel, f64); 2] = [(Channel::N, 1.), (Channel::P, -1.)];
-const OXIDE: f64 = 3.9 * 8.854_214_871e-12 / 1e-7;
+// Calculate epsilon_0 independently from the CODATA 2022 magnetic
+// constant and the exact speed of light, allowing for tabular rounding.
+const LIGHT_SPEED: f64 = 299_792_458.;
+const MU_0: f64 = 1.256_637_061_27e-6;
+const OXIDE: f64 = 3.9 / (MU_0 * LIGHT_SPEED * LIGHT_SPEED * 1e-7);
+
+#[test]
+fn oxide_thickness_controls_charge_but_only_implicit_kp() -> Result<(), Error> {
+    let frequency = 1e8;
+    let omega = std::f64::consts::TAU * frequency;
+    for (channel, sign) in BOTH {
+        for kp in [None, Some(40e-6)] {
+            for factor in [1., 2.] {
+                let model = Mos1Model {
+                    channel,
+                    vto: sign,
+                    kp,
+                    tox: factor * 1e-7,
+                    mobility: 600.,
+                    geometry: Mos1Geometry {
+                        width: 10e-6,
+                        length: 2e-6,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                let biased = fixture(&model, [sign * 2., sign * 2., 0., 0.])?;
+                let off = fixture(&model, [sign * 2., 0., 0., 0.])?;
+                // Remove the unchanged body junction and numerical shunt.
+                let current = biased.op()?.current("M")? - off.op()?.current("M")?;
+                let [id, ig, _, _] = biased.ac(frequency, &[("G", C::ONE)])?.mos1_currents("M")?;
+                // Saturation, 1 V overdrive. W/L is 5, mobility is 0.06 m²/(V s).
+                let cox = OXIDE / factor;
+                let gm = 5. * kp.unwrap_or(0.06 * cox);
+                close(current, sign * 0.5 * gm);
+                close(id.re, gm);
+                close(ig.im, omega * (2. / 3.) * cox * 10e-6 * 2e-6);
+            }
+        }
+    }
+    Ok(())
+}
 
 #[test]
 fn meyer_regions_and_physical_overlaps() -> Result<(), Error> {

@@ -146,7 +146,10 @@ impl Mos1Model {
     }
     const fn oxide(&self) -> f64 {
         if self.tox > 0. {
-            3.9 * 8.854_214_871e-12 / self.tox
+            // CODATA 2022 vacuum permittivity (F/m). The oxide's
+            // relative permittivity of 3.9 is a model assumption.
+            const EPSILON_0: f64 = 8.854_187_818_8e-12;
+            3.9 * EPSILON_0 / self.tox
         } else {
             0.
         }

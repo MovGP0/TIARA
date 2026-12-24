@@ -307,6 +307,12 @@ area. Remaining junctions use IS. RD and RS override sheet resistance.
 The effective length is L − 2 LD. With no KP, specifying TOX selects
 mobility times oxide capacitance per area. Without TOX the default KP is
 20 µA/V² and only explicit overlaps contribute to gate storage.
+The capacitance per area is `3.9 ε₀ / TOX`. The relative permittivity
+3.9 is a model assumption. For ε₀ we use the
+[CODATA 2022 value](https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf#page=45)
+8.8541878188 × 10⁻¹² F/m. Tests derive it independently from μ₀ and
+the speed of light. For an explicit KP, varying TOX changes intrinsic
+gate storage while leaving the channel current unchanged.
 
 For `noise`, the Level 1 channel has local conductivity proportional to
 overdrive. With source overdrive U > 0 and `r = max(0, 1 − abs(VDS)/U)`,
@@ -372,7 +378,10 @@ pwsh -NoProfile -File crates/spicesharp/validation/Compare.ps1
 [Program.cs](validation/Program.cs) runs the pinned SpiceSharp 3.2.3 package
 and writes two tables under `.temp/spicesharp-dotnet`. The `unadjusted`
 table retains the upstream 300.15 K result. The `results` table matches
-the thermal voltage of the Rust solver for the semiconductor comparisons.
+the thermal voltage and MOS oxide capacitance per area. In the 100 nm
+MOS1 comparison, the runner multiplies the upstream thickness by
+`8.854214871 / 8.8541878188` to compensate for the difference in ε₀.
+The original input remains unchanged in the baseline and in Rust.
 The [Rust comparison](tests/reference.rs) checks all five fields of each row,
 including the independent variable where present. It rejects missing and
 extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.

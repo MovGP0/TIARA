@@ -1,4 +1,4 @@
-//! Programmatic linear circuit simulation ported from `SpiceSharp` 3.2.3.
+//! Programmatic circuit simulation ported from `SpiceSharp` 3.2.3.
 //! Names are case-sensitive. Node "0" is ground. All quantities use SI units.
 //!
 //! ```
@@ -22,8 +22,10 @@ use std::fmt;
 pub use sweep::Sweep;
 
 mod analysis;
+mod diode;
 pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{Integration, Transient};
+pub use diode::{DiodeModel, Junction};
 /// Maximum simultaneous equations, excluding the reference node.
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;
 
@@ -38,6 +40,8 @@ pub use waveform::Waveform;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Element<'a> {
     Resistor(f64),
+    /// A unit-area junction with optional series resistance.
+    Diode(DiodeModel),
     Capacitor(f64),
     Inductor(f64),
     Voltage(f64),
@@ -65,6 +69,7 @@ pub enum Error {
     TooLarge(usize),
     Singular(String),
     NonFinite,
+    NoConvergence(String),
 }
 
 impl fmt::Display for Error {
@@ -80,6 +85,7 @@ impl fmt::Display for Error {
             Self::InvalidSweep => f.write_str("Invalid sweep limits or spacing"),
             Self::TooLarge(n) => write!(f, "{n} unknowns exceed the dense solver limit"),
             Self::Singular(s) => write!(f, "Singular circuit at {s}"),
+            Self::NoConvergence(name) => write!(f, "Diode iteration did not converge at {name}"),
             Self::NonFinite => f.write_str("Non-finite simulation result"),
         }
     }
@@ -140,6 +146,7 @@ impl<'a> Circuit<'a> {
                 return Err(Error::Duplicate(name.into()));
             }
             let valid = match element {
+                Element::Diode(model) => model.valid(),
                 Resistor(v) | Capacitor(v) | Inductor(v) => v.is_finite() && v >= 0.0,
                 Voltage(v) | Current(v) | Ccvs(_, v) | Cccs(_, v) => v.is_finite(),
                 Vcvs(a, b, v) | Vccs(a, b, v) => {

@@ -3,6 +3,7 @@ use crate::{Circuit, Complex64 as C, Device, Element, Error, Point, Sweep};
 use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
+mod nonlinear;
 pub mod transient;
 
 /// Lower bound applied by the resistive device model, in ohms.
@@ -131,7 +132,13 @@ impl<'a> Circuit<'a> {
 
     // One row per free node (KCL) and one constraint per voltage-defined
     // branch. Match the sign conventions of each Biasing and Frequency load.
-    fn stamp(&self, m: &mut Matrix, device: &Device<'a>, drive: &Drive<'_>) {
+    fn stamp(
+        &self,
+        m: &mut Matrix,
+        device: &Device<'a>,
+        drive: &Drive<'_>,
+        diodes: &nonlinear::Stamps<'_>,
+    ) {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
         let Device {
             name,
@@ -140,6 +147,12 @@ impl<'a> Circuit<'a> {
             element,
         } = *device;
         match element {
+            Element::Diode(_) => {
+                let d = &diodes[name];
+                m.transconductance(p, n, p, n, d.admittance);
+                m.source(p, -d.offset);
+                m.source(n, d.offset);
+            }
             Resistor(r) => m.transconductance(p, n, p, n, C::from(1.0 / r.max(MIN_RESISTANCE))),
             Capacitor(c) => {
                 m.transconductance(p, n, p, n, drive.s * c);
@@ -195,11 +208,7 @@ impl<'a> Circuit<'a> {
         if let Some(name) = issue {
             return Err(Error::Singular(name.into()));
         }
-        let mut matrix = Matrix::new(self.labels.len())?;
-        for device in &self.devices {
-            self.stamp(&mut matrix, device, drive);
-        }
-        let x = matrix.solve(&self.labels)?;
+        let (x, diodes) = self.iterate(drive)?;
         let voltages = self.nodes.iter().map(|(&name, &i)| (name, x[i])).collect();
         let mut currents = BTreeMap::new();
         for &Device {
@@ -210,6 +219,7 @@ impl<'a> Circuit<'a> {
         } in &self.devices
         {
             let current = match element {
+                Element::Diode(_) => diodes[name].current(x[p] - x[n]),
                 Resistor(r) => (x[p] - x[n]) / r.max(MIN_RESISTANCE),
                 Capacitor(c) => drive.s * c * (x[p] - x[n]) + drive.history(name),
                 Current(dc) => drive.source(name, dc),

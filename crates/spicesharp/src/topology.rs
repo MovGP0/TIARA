@@ -29,7 +29,7 @@ pub fn problem<'a>(devices: &[Device<'a>], nodes: &[&'a str], dynamic: bool) -> 
         let fixed = match d.element {
             Voltage(_) | Vcvs(..) | Ccvs(..) => true,
             Inductor(l) => !dynamic || l == 0.0,
-            Resistor(_) => false,
+            Resistor(_) | Element::Diode(_) => false,
             Capacitor(c) if dynamic && c > 0.0 => false,
             // Sensing the output terminals makes this source a conductance.
             // A remote control voltage does not constrain the output voltage.

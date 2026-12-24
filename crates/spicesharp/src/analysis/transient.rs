@@ -8,7 +8,7 @@ pub enum Integration {
     Trapezoidal,
 }
 
-/// Linear transient state. Call [`Self::step`] at each desired time and
+/// Transient state. Call [`Self::step`] at each desired time and
 /// waveform breakpoint. The first interval always uses backward Euler.
 pub struct Transient<'c, 'a> {
     circuit: &'c Circuit<'a>,
@@ -37,8 +37,8 @@ impl<'a> Circuit<'a> {
         Ok(simulation)
     }
 
-    /// Start without solving DC. Specify capacitor voltages and inductor
-    /// currents by component name. Other storage elements start at zero.
+    /// Start without solving DC. Specify capacitor and diode junction
+    /// voltages and inductor currents by component name. Other storage elements start at zero.
     ///
     /// # Errors
     /// Rejects repeated, unknown, non-storage or nonfinite initial conditions.
@@ -56,7 +56,8 @@ impl<'a> Circuit<'a> {
 
     /// Restore an accepted point at an absolute time in seconds. Entries are
     /// (name, voltage, current) for capacitors or (name, current, voltage)
-    /// for inductors. Unspecified storage starts at zero. At time zero the
+    /// for inductors. Diodes use junction voltage and displacement current.
+    /// Unspecified storage starts at zero. At time zero the
     /// first step always uses backward Euler. Call [`Transient::restart`] if
     /// the circuit changed since the point was accepted.
     ///
@@ -80,6 +81,7 @@ impl<'a> Circuit<'a> {
                 .find(|d| d.name == name)
                 .ok_or_else(|| Error::Unknown(name.into()))?;
             let quantity = match device.element {
+                Element::Diode(model) => model.junction(value)?.charge,
                 Element::Capacitor(c) => c * value,
                 Element::Inductor(l) => l * value,
                 _ => return Err(Error::InvalidValue(name.into())),
@@ -110,6 +112,10 @@ impl<'a> Transient<'_, 'a> {
             };
             let i = point.currents[d.name];
             let state = match d.element {
+                Element::Diode(model) => {
+                    let junction = model.junction((-model.resistance).mul_add(i, voltage()))?;
+                    (junction.charge, i - junction.current)
+                }
                 Element::Capacitor(c) => (c * voltage(), i),
                 Element::Inductor(l) => (l * i, voltage()),
                 _ => continue,

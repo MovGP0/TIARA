@@ -432,7 +432,63 @@ mod tests {
                 .parse::<f64>()?;
             assert!((actual - current).abs() < 1e-8, "{point}");
         }
-        check_ac_pair(&mut fresh)
+        check_ac_pair(&mut fresh)?;
+        check_transient_pair(&mut fresh)
+    }
+
+    fn check_transient_pair(editor: &mut Editor) -> Result<(), Box<dyn std::error::Error>> {
+        use crate::editor::analysis::AnalysisRequest;
+        use tiara_simulation::analysis_request::TransientSettings;
+
+        for (name, peak) in [("V1", "-0.61"), ("V4", "4.0104")] {
+            let id = editor.sheet.part_called(name).ok_or("missing source")?;
+            editor.sheet.set_value(
+                id,
+                format!("PWL(0 1.65 5n 1.65 15n {peak} 30n {peak} 40n 1.65 50n 1.65)"),
+            );
+        }
+        let request = AnalysisRequest::Transient {
+            settings: TransientSettings {
+                end_display: "50n".into(),
+                ..Default::default()
+            },
+        };
+        let run = editor
+            .prepare_analysis(request.clone())?
+            .execute_with_fallback(|_, why| Err(why.to_owned()))?;
+        assert_eq!(run.engine, "Built-in solver");
+        assert_eq!(run.domain, "time");
+        assert_eq!(run.table.rows.len(), 1001);
+        let current = |name: &str| {
+            run.table
+                .columns
+                .iter()
+                .position(|key| key == name)
+                .ok_or("missing branch")
+        };
+        let lo = current("I(V1)")?;
+        let hi = current("I(V4)")?;
+        let mid = &run.table.rows[500];
+        assert!((mid[0] - 25e-9).abs() < 1e-18);
+        // Both package inductors have settled. The local die currents are
+        // 80 mS * (-0.75 V) + 30 mA and 64 mS * 0.7 V - 24 mA.
+        for (i, expected) in [(lo, 0.030), (hi, -0.0208)] {
+            assert!(run.table.rows[0][i].abs() < 1e-10);
+            assert!((mid[i] - expected).abs() < 1e-9);
+        }
+        assert!(run.table.rows[200][lo] > 0. && run.table.rows[200][hi] < 0.);
+        assert!(run.table.rows[700][lo] < 0. && run.table.rows[700][hi] > 0.);
+        let invalid = editor.sheet.part_called("V1").ok_or("no signal")?;
+        editor.sheet.set_value(invalid, "PWL(0 1.65 20n -50)");
+        let failure = editor
+            .prepare_analysis(request)?
+            .execute_with_fallback(|_, _| panic!("outside clamp data must not fall through"))
+            .unwrap_err();
+        assert!(
+            failure.contains("outside measured") && failure.contains("t="),
+            "{failure}"
+        );
+        Ok(())
     }
 
     fn check_ac_pair(editor: &mut Editor) -> Result<(), Box<dyn std::error::Error>> {

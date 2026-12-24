@@ -958,7 +958,9 @@ fn voltage_probe(
 }
 
 fn measurement_code(document: &Document, part: &crate::schematic_document::Part) -> Option<u16> {
-    use crate::stock_components::{CURRENT_ARROW, VOLTAGE_TAP, code_for_name, code_for_native_tag};
+    use crate::stock_components::{
+        CURRENT_ARROW, VOLTAGE_TAP, code_for_draft, code_for_native_tag,
+    };
 
     if part.catalogue.is_some() {
         return None;
@@ -988,12 +990,8 @@ fn measurement_code(document: &Document, part: &crate::schematic_document::Part)
             return None;
         }
         Some(code)
-    } else if part.kind.eq_ignore_ascii_case("ImpedanceMeter") {
-        // Native classes share this display name. Bare drafts have no class
-        // or registry ID, so use the explicit Ohmmeter spelling for DC.
-        Some(IMPEDANCE_METER)
     } else {
-        code_for_name(&part.kind)
+        code_for_draft(&part.kind)
     }?;
     // The open tap never loads its two nodes. The current arrow is a
     // series branch from terminal 1 to terminal 2. Require the actual

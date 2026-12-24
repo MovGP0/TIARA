@@ -5,10 +5,14 @@
 //! position need a binding to the corresponding note on the source sheet.
 //!
 //! The template retains graphical and parameter data. Only replacement
-//! of the original text payloads can be written back.
+//! of the original text payloads can be written back to that template.
+//! For newly generated flat palette sheets use [`Draft`].
+#[path = "schematic_xml_draft.rs"]
+mod draft;
 use crate::equation_text::TextFormat;
 use crate::schematic_document::{Document, NoteKind, Pin, Point, Rotation, Sheet};
 use crate::schematic_file::NATIVE_UNITS_PER_GRID_SQUARE;
+pub use draft::Draft;
 use std::collections::BTreeMap;
 use std::io;
 use tiara_format_ports::{ExportMapper, ImportMapper};
@@ -42,6 +46,18 @@ fn grid(p: Native) -> io::Result<Point> {
 impl<F: Fn(&Component) -> io::Result<Symbol>> ImportMapper<Schematic, Document> for Mapper<F> {
     type Error = io::Error;
     fn to_model(&self, file: &Schematic) -> io::Result<Document> {
+        self.project(file, |sheet, id, pins| {
+            sheet.load_grid_pins(id, pins, false);
+        })
+    }
+}
+
+impl<F: Fn(&Component) -> io::Result<Symbol>> Mapper<F> {
+    fn project(
+        &self,
+        file: &Schematic,
+        attach: fn(&mut Sheet, crate::schematic_document::Id, Vec<Pin>),
+    ) -> io::Result<Document> {
         let mut sheet = Sheet::default();
         for item in file.items() {
             match item {
@@ -104,7 +120,7 @@ impl<F: Fn(&Component) -> io::Result<Symbol>> ImportMapper<Schematic, Document> 
                         symbol.label,
                         symbol.value,
                     );
-                    sheet.load_grid_pins(id, symbol.pins, false);
+                    attach(&mut sheet, id, symbol.pins);
                 }
                 Item::Other(_) => {
                     return Err(invalid("Unsupported schematic element in flat sheet"));

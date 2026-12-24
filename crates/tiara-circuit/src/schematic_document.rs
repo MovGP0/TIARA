@@ -2096,6 +2096,14 @@ impl Sheet {
         id
     }
 
+    /// Palette pins only join wire ends. Loading a draft must not turn
+    /// coincident, unwired terminals into a native direct connection.
+    pub(crate) fn load_draft_pins(&mut self, id: Id, pins: Vec<Pin>) {
+        if let Some(part) = self.document.parts.iter_mut().rev().find(|p| p.id == id) {
+            part.pins = pins;
+        }
+    }
+
     /// Imported pins with exact grid coordinates can make direct contacts.
     pub(crate) fn load_grid_pins(&mut self, id: Id, pins: Vec<Pin>, hidden: bool) {
         if let Some(part) = self.document.parts.iter_mut().rev().find(|p| p.id == id) {
@@ -2896,6 +2904,14 @@ impl Sheet {
             saved,
             ..Self::default()
         }
+    }
+
+    /// Open a converted document with no native save checkpoint or undo history.
+    #[must_use]
+    pub fn imported(mut document: Document) -> Self {
+        document.modified = true;
+        document.selection.clear();
+        Self::holding(document)
     }
 
     /// Calls a part something else.

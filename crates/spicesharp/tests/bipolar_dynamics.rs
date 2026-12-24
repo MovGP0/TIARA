@@ -24,16 +24,16 @@ struct Junction {
 }
 
 impl Junction {
-    /// Closed-form charge below FC*VJ; the diode current carries GMIN as the model's does.
+    /// Closed-form charge below FC*VJ; only carrier current stores charge.
     /// With m = 0 the depletion term reduces to cj * v, so one formula covers both cases.
     fn charge(self, v: f64) -> f64 {
-        let diode = IS.mul_add((v / vt()).exp_m1(), GMIN * v);
+        let diode = IS * (v / vt()).exp_m1();
         let depletion =
             self.vj * self.cj * (1.0 - (1.0 - v / self.vj).powf(1.0 - self.m)) / (1.0 - self.m);
         self.tau.mul_add(diode, depletion)
     }
     fn zero_bias_capacitance(self) -> f64 {
-        self.tau.mul_add(IS / vt() + GMIN, self.cj)
+        self.tau.mul_add(IS / vt(), self.cj)
     }
 }
 
@@ -355,9 +355,9 @@ fn external_phase_uses_elapsed_time_even_with_trapezoidal_slope() -> TestResult 
     };
     let trial = c.transient_trial(1e-9, 2e9, &[], &[], &[("Q", step)])?;
     // At dt equal to the delay the second-order transport weight is 3/(1+3+3).
-    let forward = IS.mul_add((0.6 / vt()).exp_m1(), GMIN * 0.6);
-    let reverse = IS.mul_add((-0.4 / vt()).exp_m1(), -GMIN * 0.4);
-    let want = (3_f64 / 7.).mul_add(forward, -2. * reverse);
+    let forward = IS * (0.6 / vt()).exp_m1();
+    let reverse = IS * (-0.4 / vt()).exp_m1();
+    let want = (3_f64 / 7.).mul_add(forward, GMIN.mul_add(0.4, -2. * reverse));
     assert!((trial.point.current("Q")? - want).abs() < 1e-15);
     Ok(())
 }

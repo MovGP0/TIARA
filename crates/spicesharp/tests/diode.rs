@@ -34,7 +34,8 @@ fn constructed_forward_bias_and_ac_use_the_same_internal_junction() -> Result<()
         close(point.current("LED")?, current);
         close(point.current("Drive")?, -current);
         close(point.voltage("out")?, model.resistance.mul_add(current, vj));
-        let g = (injection + model.saturation_current) / scale + GMIN;
+        let slope = (injection + model.saturation_current) / scale;
+        let g = slope + GMIN;
         let cj = if vj < 0.5 {
             model.capacitance / (1. - vj).sqrt()
         } else {
@@ -44,7 +45,7 @@ fn constructed_forward_bias_and_ac_use_the_same_internal_junction() -> Result<()
             let ac = circuit.ac(hz, &[("Drive", C::ONE)])?;
             let y = C::new(
                 g,
-                std::f64::consts::TAU * hz * model.transit_time.mul_add(g, cj),
+                std::f64::consts::TAU * hz * model.transit_time.mul_add(slope, cj),
             );
             let z = model.resistance + C::ONE / y;
             let expected = z / (1000. + z);

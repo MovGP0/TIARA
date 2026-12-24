@@ -19,12 +19,18 @@ fn common_emitter_and_saturated_device_match_complex_nodal_solution() -> Result<
     let base = VT * f.ln();
     for collector in [2., 0.] {
         let r = f * (-collector / VT).exp();
-        let forward = 1e-14_f64.mul_add(f - 1., 1e-12 * base);
-        let reverse = 1e-14_f64.mul_add(r - 1., 1e-12 * (base - collector));
-        let input = 1e3_f64.mul_add(forward / 100. + reverse / 2., base);
-        let supply = 2e3_f64.mul_add(1.5_f64.mul_add(-reverse, forward), collector);
-        let gf = 1e-14_f64.mul_add(f / VT, 1e-12);
-        let gr = 1e-14_f64.mul_add(r / VT, 1e-12);
+        let forward = 1e-14 * (f - 1.);
+        let reverse = 1e-14 * (r - 1.);
+        let input = 1e3_f64.mul_add(
+            1e-12_f64.mul_add(base + base - collector, forward / 100. + reverse / 2.),
+            base,
+        );
+        let supply = 2e3_f64.mul_add(
+            1.5_f64.mul_add(-reverse, 1e-12_f64.mul_add(collector - base, forward)),
+            collector,
+        );
+        let gf = 1e-14 * f / VT;
+        let gr = 1e-14 * r / VT;
         for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
             let deck = format!(
                 "Amplifier\nVin in 0 {} AC 1\nVcc rail 0 {}\nRin in b 1k\nRload rail c 2k\nQ1 c b 0 amp\n.model amp {family}(IS=10f BF=100 BR=2 CJE=1n CJC=500p MJE=0 MJC=0)\n.op\n.noise V(c) Vin DEC 10 1 10Meg\n.end",
@@ -51,8 +57,8 @@ fn common_emitter_and_saturated_device_match_complex_nodal_solution() -> Result<
                 let w = std::f64::consts::TAU * row[0].unwrap();
                 // Invert the B,C admittance matrix. The BC source has
                 // opposite signs on the two RHS entries at every frequency.
-                let ybc = C::new(gr / 2., w * 5e-10);
-                let bb = C::new(1e-3 + gf / 100., w * 1e-9) + ybc;
+                let ybc = C::new(gr / 2. + 1e-12, w * 5e-10);
+                let bb = C::new(1e-3 + gf / 100. + 1e-12, w * 1e-9) + ybc;
                 let cb = (gf - gr) - ybc;
                 let cc = (5e-4 + gr) + ybc;
                 let det = bb * cc + ybc * cb;

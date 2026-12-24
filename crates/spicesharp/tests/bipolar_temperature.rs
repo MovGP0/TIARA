@@ -42,14 +42,13 @@ fn expected(t: f64, be: f64, bc: f64) -> [f64; 3] {
     let ratio = t / 310.;
     let factor = ratio.powf(2.5) * (1.08 * Q / K * (1. / 310. - 1. / t)).exp();
     let gain = ratio.powf(-0.75);
-    let diffusion =
-        |v: f64, emission: f64| (2e-15 * factor).mul_add((v / (emission * vt)).exp_m1(), v * 1e-12);
+    let diffusion = |v: f64, emission: f64| 2e-15 * factor * (v / (emission * vt)).exp_m1();
     let leakage =
         |v: f64, emission: f64| factor.powf(1. / emission) * (v / (emission * vt)).exp_m1() / gain;
     let forward = diffusion(be, 1.04);
     let reverse = diffusion(bc, 1.11);
-    let base_e = 3e-12_f64.mul_add(leakage(be, 1.5), forward / (80. * gain));
-    let base_c = 7e-12_f64.mul_add(leakage(bc, 2.), reverse / (4. * gain));
+    let base_e = 3e-12_f64.mul_add(leakage(be, 1.5), be.mul_add(1e-12, forward / (80. * gain)));
+    let base_c = 7e-12_f64.mul_add(leakage(bc, 2.), bc.mul_add(1e-12, reverse / (4. * gain)));
     [
         forward - reverse - base_c,
         base_e + base_c,

@@ -314,21 +314,27 @@ fn check_transistor_bias(readings: &Value, series: bool) -> Result<(), Box<dyn s
     let ic = (rail - collector) / 1000. - 1e-12_f64.mul_add(collector, 1e-8);
     let ib = (rail - base) / 220_000.;
     let (c, b, e) = if series {
-        let ratio = ib / 20e-6;
-        let z = (14.590_25_f64.mul_add(ratio, 1.).sqrt() - 1.) / (2.4317 * ratio.sqrt());
-        let rb = 270_f64.mul_add((z.tan() - z) / (z * z.tan().powi(2)), 10.);
-        (
-            (-12_f64).mul_add(ic, collector),
-            (-rb).mul_add(ib, base),
-            1.5 * (ic + ib),
-        )
+        let c = (-12_f64).mul_add(ic, collector);
+        let e = 1.5 * (ic + ib);
+        // RB carries the entire terminal current. Only carrier current sets
+        // its value, so refine the intrinsic base voltage after each drop.
+        let mut b = base;
+        for _ in 0..3 {
+            let ratio = (-1e-12_f64).mul_add(b - e + b - c, ib) / 20e-6;
+            let z = (14.590_25_f64.mul_add(ratio, 1.).sqrt() - 1.) / (2.4317 * ratio.sqrt());
+            let rb = 270_f64.mul_add((z.tan() - z) / (z * z.tan().powi(2)), 10.);
+            b = (-rb).mul_add(ib, base);
+        }
+        (c, b, e)
     } else {
         (collector, base, 0.)
     };
     let thermal = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
-    let forward = 1e-12_f64.mul_add(b - e, 2e-15 * ((b - e) / thermal).exp_m1());
-    let reverse = 1e-12_f64.mul_add(b - c, -2e-15);
-    assert!((ib - forward / 125. - reverse / 3.).abs() < 1e-13);
-    assert!((ic - forward + reverse + reverse / 3.).abs() < 1e-12);
+    let forward = 2e-15 * ((b - e) / thermal).exp_m1();
+    let reverse = 2e-15 * ((b - c) / thermal).exp_m1();
+    let base_carriers = (-1e-12_f64).mul_add(b - e + b - c, ib);
+    let collector_carriers = 1e-12_f64.mul_add(b - c, ic);
+    assert!((base_carriers - forward / 125. - reverse / 3.).abs() < 1e-13);
+    assert!((collector_carriers - forward + reverse + reverse / 3.).abs() < 1e-12);
     Ok(())
 }

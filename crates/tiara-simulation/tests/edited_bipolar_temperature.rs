@@ -22,8 +22,8 @@ fn near(actual: f64, expected: f64) {
 fn at(t: f64, exponent: f64) -> [f64; 2] {
     let ratio = t / 300.15;
     let is = 2e-12 * ratio.powi(2) * ((1. / 300.15 - 1. / t) * 0.9 / KQ).exp();
-    let ic = is.mul_add((0.45 / (KQ * t)).exp_m1(), 0.45e-12);
-    [ic, ic / (100. * ratio.powf(exponent))]
+    let ic = is * (0.45 / (KQ * t)).exp_m1();
+    [ic, ic / (100. * ratio.powf(exponent)) + 0.45e-12]
 }
 
 #[test]
@@ -76,8 +76,8 @@ fn temperature_dependent_lead_drops_use_combined_area_and_multiplicity() -> Resu
     // Construct external voltages from known intrinsic VBE and VBC.
     let vt = KQ * 350.15;
     let vbe = 0.55;
-    let ic = 6e-12_f64.mul_add((vbe / vt).exp_m1(), vbe * 1e-12);
-    let ib = ic / 100.;
+    let ic = 6e-12_f64 * (vbe / vt).exp_m1();
+    let ib = vbe.mul_add(1e-12, ic / 100.);
     let ie = -(ic + ib);
     for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
         let deck = format!(
@@ -121,11 +121,11 @@ Q1 out out 0 amp
     let is = 2e-12 * ratio.powi(2) * ((1. / 300.15 - 1. / t) * 0.9 / KQ).exp();
     let gain = 1. + 1. / (100. * ratio);
     let v = compile(deck)?.dc_nodal_voltages()?[0].volts;
-    near(gain * is.mul_add((v / vt).exp_m1(), v * 1e-12), 1e-3);
+    near((gain * is).mul_add((v / vt).exp_m1(), v * 1e-12), 1e-3);
     let ac = compile(deck)?.ac_nodal_voltages(1e3)?;
     near(
         ac[0].magnitude,
-        1. / (gain * (is / vt).mul_add((v / vt).exp(), 1e-12)),
+        1. / ((gain * is / vt).mul_add((v / vt).exp(), 1e-12)),
     );
     let TransientRun::Results(tr) = compile(deck)?.transient(None)? else {
         panic!()

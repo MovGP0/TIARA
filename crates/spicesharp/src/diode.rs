@@ -155,8 +155,9 @@ impl DiodeModel {
         let (transport, slope) = self.transport(v);
         let (current, conductance) = (GMIN.mul_add(v, transport), slope + GMIN);
         let (q, c) = self.depletion(v);
-        let charge = self.transit_time.mul_add(current, q);
-        let capacitance = self.transit_time.mul_add(conductance, c);
+        // The parallel Newton shunt conducts but stores no carriers.
+        let charge = self.transit_time.mul_add(transport, q);
+        let capacitance = self.transit_time.mul_add(slope, c);
         if ![v, current, conductance, charge, capacitance]
             .into_iter()
             .all(f64::is_finite)

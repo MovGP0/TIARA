@@ -292,6 +292,15 @@ fn diode_samples() -> Result<Vec<[f64; 5]>, Error> {
     Ok(samples)
 }
 
+// Match the Gmin=0 experiment in Program.cs. The default 1 pS
+// terminal conductance is independently tested in junction_shunts.rs.
+fn unshunted() -> spicesharp::BipolarModel {
+    spicesharp::BipolarModel {
+        junction_shunt: 0.,
+        ..Default::default()
+    }
+}
+
 type BipolarSample = ([f64; 5], Option<f64>);
 fn bipolar_samples() -> Result<Vec<BipolarSample>, Error> {
     use spicesharp::{BipolarModel, Polarity};
@@ -313,7 +322,7 @@ fn bipolar_samples() -> Result<Vec<BipolarSample>, Error> {
                 collector_leakage: 5e-14,
                 emitter_leak_emission: 1.55,
                 collector_leak_emission: 1.8,
-                ..BipolarModel::default()
+                ..unshunted()
             };
             if variant > 0 {
                 model.collector_resistance = 12.;
@@ -406,7 +415,7 @@ fn dynamic_samples() -> Result<Vec<[f64; 5]>, Error> {
             base_resistance: 90.,
             collector_resistance: 4.,
             emitter_resistance: 0.8,
-            ..BipolarModel::default()
+            ..unshunted()
         };
         let params = BipolarDynamics {
             tf: 4e-9,
@@ -454,7 +463,7 @@ fn dynamic_samples() -> Result<Vec<[f64; 5]>, Error> {
 }
 
 fn restart_samples() -> Result<Vec<[f64; 5]>, Error> {
-    use spicesharp::{BipolarDynamics, BipolarModel, Integration};
+    use spicesharp::{BipolarDynamics, Integration};
     let params = BipolarDynamics {
         cje: 10e-12,
         cjc: 3e-12,
@@ -463,7 +472,7 @@ fn restart_samples() -> Result<Vec<[f64; 5]>, Error> {
     let circuit = Circuit::new([
         ("VC", "c", "0", Voltage(1.)),
         ("VB", "b", "0", Voltage(0.)),
-        ("Q", "c", "0", Bipolar("b", BipolarModel::default())),
+        ("Q", "c", "0", Bipolar("b", unshunted())),
     ])?
     .with_bipolar_dynamics("Q", params)?;
     let mut run = circuit.transient_with_ic(Integration::Trapezoidal, &[])?;
@@ -490,7 +499,7 @@ fn substrate_samples() -> Result<Vec<[f64; 5]>, Error> {
             base_resistance: 60.,
             collector_resistance: 15.,
             emitter_resistance: 0.6,
-            ..BipolarModel::default()
+            ..unshunted()
         };
         let junctions = BipolarDynamics {
             cje: 10e-12,

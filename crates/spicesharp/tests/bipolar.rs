@@ -13,9 +13,9 @@ use spicesharp::{
     Error, Polarity,
 };
 const VT: f64 = K * T / Q;
-/// Junction current with GMIN in parallel, before any beta division.
+/// Junction transport alone, before adding the independent parallel shunt.
 fn junction(v: f64) -> f64 {
-    IS.mul_add((v / VT).exp_m1(), GMIN * v)
+    IS * (v / VT).exp_m1()
 }
 
 /// (ic, ib, ie) into the terminals for node voltages vb, vc, ve.
@@ -27,7 +27,11 @@ fn oracle(p: Polarity, vb: f64, vc: f64, ve: f64) -> (f64, f64, f64) {
     let (i_f, i_r) = (junction(s * (vb - ve)), junction(s * (vb - vc)));
     let ic = i_f - i_r - i_r / BR;
     let ib = i_f / BF + i_r / BR;
-    (s * ic, s * ib, -s * (ic + ib))
+    (
+        GMIN.mul_add(vc - vb, s * ic),
+        GMIN.mul_add(vb - ve + vb - vc, s * ib),
+        GMIN.mul_add(ve - vb, -s * (ic + ib)),
+    )
 }
 
 fn close(a: f64, b: f64) {
@@ -362,7 +366,7 @@ fn reverse_leakage_and_ac_slope_use_their_own_emission_factor() -> Result<(), Er
         let current = |bias| c.op_with(&[("VC", bias)])?.current("Q");
         let want = leak.mul_add(
             -(-v / (emission * VT)).exp_m1(),
-            -(1. + 1. / BR) * junction(-v),
+            GMIN.mul_add(v, -(1. + 1. / BR) * junction(-v)),
         );
         close(current(s * v)?, s * want);
         let slope = c
@@ -377,8 +381,8 @@ fn reverse_leakage_and_ac_slope_use_their_own_emission_factor() -> Result<(), Er
         close(
             slope,
             (1. + 1. / BR).mul_add(
-                IS * (-v / VT).exp() / VT + GMIN,
-                leak * (-v / (emission * VT)).exp() / (emission * VT),
+                IS * (-v / VT).exp() / VT,
+                leak * (-v / (emission * VT)).exp() / (emission * VT) + GMIN,
             ),
         );
     }

@@ -119,6 +119,15 @@ foreach (double rail in new[] { -7.0, -1.0, 0.3, 5.0 })
     }
 }
 
+// Compare carrier transport without a numerical shunt. The two
+// implementations route that artificial current through different paths.
+void MatchBipolar(BiasingParameters p)
+{
+    MatchThermalVoltage(p);
+    if (matchConstants)
+        p.Gmin = 0;
+}
+
 // The ideal supplies measure all three terminal currents independently.
 // Bias the emitter above ground to catch accidental substrate connections.
 foreach (double sign in new[] { 1.0, -1.0 })
@@ -154,10 +163,10 @@ foreach ((double be, double bc) in new[] { (-1.0, -3.0), (0.65, -2.0), (-1.0, 0.
         parameters.AbsoluteTolerance = 1e-16;
         parameters.VoltageTolerance = 1e-13;
     }
-    MatchThermalVoltage(bias.BiasingParameters);
+    MatchBipolar(bias.BiasingParameters);
     foreach (int _ in bias.Run(circuit))
         writer.WriteLine($"{basis:R} {collector:R} {-bias.GetCurrent("VC"):R} {-bias.GetCurrent("VB"):R} {-bias.GetCurrent("VE"):R}");
-    MatchThermalVoltage(response.BiasingParameters);
+    MatchBipolar(response.BiasingParameters);
     foreach (int _ in response.Run(circuit, AC.ExportSmallSignal))
     {
         var c = -response.GetComplexCurrent("VC");
@@ -188,7 +197,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         freq.BiasingParameters.RelativeTolerance = 1e-11;
         freq.BiasingParameters.AbsoluteTolerance = 1e-16;
         freq.BiasingParameters.VoltageTolerance = 1e-13;
-        MatchThermalVoltage(freq.BiasingParameters);
+        MatchBipolar(freq.BiasingParameters);
         foreach (int _ in freq.Run(network, AC.ExportSmallSignal))
         {
             var c = -freq.GetComplexCurrent("VC");
@@ -210,7 +219,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         run.BiasingParameters.RelativeTolerance = 1e-11;
         run.BiasingParameters.AbsoluteTolerance = 1e-16;
         run.BiasingParameters.VoltageTolerance = 1e-13;
-        MatchThermalVoltage(run.BiasingParameters);
+        MatchBipolar(run.BiasingParameters);
         foreach (int _ in run.Run(network, Transient.ExportTransient))
         {
             if (run.Time <= 0.0) continue;
@@ -234,7 +243,7 @@ foreach (double basis in new[] { 0.45, 0.6, 0.38, 0.2 })
         new BipolarJunctionTransistor("Q","c","b","0","0","Cap")
             .SetParameter("icvbe", previousBase).SetParameter("icvce", 1.0),
         new BipolarJunctionTransistorModel("Cap").SetParameter("cje", 10e-12).SetParameter("cjc", 3e-12));
-    MatchThermalVoltage(run.BiasingParameters);
+    MatchBipolar(run.BiasingParameters);
     foreach (int _ in run.Run(network, Transient.ExportTransient))
     {
         if (run.Time <= 0.0) continue;
@@ -267,7 +276,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         acSub.BiasingParameters.RelativeTolerance = 1e-11;
         acSub.BiasingParameters.AbsoluteTolerance = 1e-16;
         acSub.BiasingParameters.VoltageTolerance = 1e-13;
-        MatchThermalVoltage(acSub.BiasingParameters);
+        MatchBipolar(acSub.BiasingParameters);
         foreach (int _ in acSub.Run(network, AC.ExportSmallSignal))
         {
             var c = -acSub.GetComplexCurrent("VC");
@@ -289,7 +298,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         run.BiasingParameters.RelativeTolerance = 1e-11;
         run.BiasingParameters.AbsoluteTolerance = 1e-16;
         run.BiasingParameters.VoltageTolerance = 1e-13;
-        MatchThermalVoltage(run.BiasingParameters);
+        MatchBipolar(run.BiasingParameters);
         foreach (int _ in run.Run(network, Transient.ExportTransient))
         {
             if (run.Time <= 0.0) continue;

@@ -23,6 +23,9 @@ pub enum Polarity {
 pub struct BipolarModel {
     /// Absolute temperature at which the model parameters apply.
     pub kelvin: f64,
+    /// Parallel numerical conductance per intrinsic base junction in siemens.
+    /// Defaults to 1 pS. Set to zero for a shunt-free device measurement.
+    pub junction_shunt: f64,
     pub polarity: Polarity,
     /// IS in amperes.
     pub saturation_current: f64,
@@ -61,6 +64,7 @@ impl Default for BipolarModel {
     fn default() -> Self {
         Self {
             kelvin: 300.15,
+            junction_shunt: GMIN,
             polarity: Polarity::Npn,
             saturation_current: 1e-16,
             flicker_coefficient: 0.,
@@ -109,12 +113,11 @@ struct Junction {
     slope: f64,
     base: f64,
     base_slope: f64,
-    physical_base: f64,
 }
 
 impl Evaluation {
     pub(super) fn physical_base_current(&self) -> f64 {
-        self.f.physical_base + self.r.physical_base
+        self.f.base + self.r.base
     }
 }
 
@@ -149,6 +152,7 @@ impl BipolarModel {
             && self.flicker_exponent.is_finite()
             && self.flicker_exponent > 0.
             && [
+                self.junction_shunt,
                 self.flicker_coefficient,
                 self.emitter_leakage,
                 self.collector_leakage,
@@ -195,16 +199,13 @@ impl BipolarModel {
         };
         let (i, g) = pair(self.saturation_current, thermal);
         let (extra, extra_slope) = pair(leak, leak_emission * vt);
-        let transport = GMIN.mul_add(v, i);
-        let slope = g + GMIN;
+        // Only carrier currents enter high injection, diffusion storage,
+        // spreading resistance and noise. Attach the shunts at the terminals.
         Junction {
-            transport,
-            slope,
-            base: transport / beta + extra,
-            // Form this before adding GMIN. Subtracting a much larger
-            // shunt current from a terminal measurement loses precision.
-            physical_base: i / beta + extra,
-            base_slope: slope / beta + extra_slope,
+            transport: i,
+            slope: g,
+            base: i / beta + extra,
+            base_slope: g / beta + extra_slope,
         }
     }
 
@@ -245,7 +246,10 @@ impl BipolarModel {
         if self.half_resistance_current == 0. {
             return point.dq.map(|d| -gain * d / point.charge.powi(2));
         }
-        let x = ib / self.half_resistance_current;
+        // The full terminal current crosses RB, but only its physical
+        // part controls the resistance and its derivatives.
+        let physical = point.physical_base_current();
+        let x = physical / self.half_resistance_current;
         if x <= 1e-9 {
             return [0.; 2];
         }
@@ -260,8 +264,8 @@ impl BipolarModel {
             let rate = 2_f64.mul_add(tangent + tangent.recip(), angle.recip());
             (-factor).mul_add(rate, 3. / angle)
         };
-        let derivative = gain * slope * angle / (2. * root * ib);
-        [base.be, base.bc].map(|d| derivative * d)
+        let derivative = gain * slope * angle / (2. * root * physical);
+        [point.f.base_slope, point.r.base_slope].map(|d| derivative * d)
     }
 
     // Work in polarity-normalized voltages. The chain rule cancels the
@@ -297,15 +301,16 @@ impl BipolarModel {
             vb.mul_add(charge, ikf * f.slope / root) / early,
             va.mul_add(charge, ikr * r.slope / root) / early,
         ];
+        let shunt = self.junction_shunt;
         let collector = Terminal {
-            current: self.sign() * (transport - r.base),
+            current: self.sign() * (-shunt).mul_add(bc, transport - r.base),
             be: (-transport).mul_add(dq[0], scale * f.slope) / charge,
-            bc: (-transport).mul_add(dq[1], -r.slope) / charge - r.base_slope,
+            bc: (-transport).mul_add(dq[1], -r.slope) / charge - r.base_slope - shunt,
         };
         let base = Terminal {
-            current: self.sign() * (f.base + r.base),
-            be: f.base_slope,
-            bc: r.base_slope,
+            current: self.sign() * shunt.mul_add(be + bc, f.base + r.base),
+            be: f.base_slope + shunt,
+            bc: r.base_slope + shunt,
         };
         let result = [collector, base];
         if !result

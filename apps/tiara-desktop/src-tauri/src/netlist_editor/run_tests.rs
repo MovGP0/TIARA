@@ -420,11 +420,9 @@ Q2 c b e amp TEMP=27 DTEMP=100
             let ib = -row[start + 1].as_f64().unwrap();
             let ie = -row[start + 2].as_f64().unwrap();
             assert!(ic > 0. && ib > 0. && (ic + ib + ie).abs() < 1e-12);
-            let fixed = 2e-12_f64.mul_add(
-                (0.45 * 1.602_176_634e-19 / (1.380_649e-23 * 300.15_f64)).exp_m1(),
-                0.45e-12,
-            );
-            let beta = (ic - fixed) / (ib - fixed / 100.);
+            let fixed = 2e-12 * (0.45 * 1.602_176_634e-19 / (1.380_649e-23 * 300.15_f64)).exp_m1();
+            // The two parallel BE shunts draw base current independently of beta.
+            let beta = (ic - fixed) / (ib - fixed / 100. - 0.9e-12);
             assert!((beta / 100. - (t / 300.15).powi(exp)).abs() < 1e-8);
         }
     }

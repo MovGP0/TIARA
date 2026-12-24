@@ -87,6 +87,8 @@ The reverse branch is `−IBV × exp(−(V + BV)/(N VT))`. It joins
 without a consistent intersection between −BV and zero is rejected.
 IBV refers to transport at the junction. Terminal current includes
 the 1 pS shunt and terminal voltage includes the series drop.
+Diffusion charge uses TT times carrier current. Its voltage derivative
+uses the carrier slope, excluding the parallel numerical conductance.
 
 ## Lossless transmission lines
 
@@ -485,7 +487,17 @@ material properties at other temperatures or upstream noise calculations.
 | MOS1 transient currents with GS and GD overlaps, both polarities and integration methods | 128 |
 | **Total** | **2,837** |
 
-The bipolar comparison separates two physical checks from upstream behavior.
+The matched bipolar fixtures use zero Gmin in both engines to isolate
+transport and charge. The unadjusted table keeps the package default.
+TIARA normally places 1 pS across each intrinsic base junction. These
+currents return through the two connected terminals. They do not enter
+gain division, high injection, diffusion storage, delay or noise sources.
+The full base current crosses RB, but carrier current controls its value.
+Set `BipolarModel::junction_shunt` in siemens to vary this in Rust.
+[Shunt tests](tests/junction_shunts.rs) check both polarities at −1 V
+normalized BC bias and compare the same high-injection device with and
+without a conductance, including its complex admittance.
+
 For bias-dependent RB, the comparison fixes RB at the measured DC operating
 value to reproduce the upstream AC experiment. The solver itself includes
 the resistance derivative. [Terminal tests](tests/bipolar.rs) compare it to

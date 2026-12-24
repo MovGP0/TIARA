@@ -171,8 +171,7 @@ fn signed_current_changes_cancel_leakage_at_fixed_terminal_voltages() -> Outcome
         }
 
         // Doubling forward gain halves the forward base current. The
-        // collector junction cancels. Remove the emitter GMIN current
-        // explicitly because the bias equations divide it by gain too.
+        // collector junction and both fixed shunt currents cancel.
         let deck = format!(
             "Gain\nVc c 0 {}\nVb b 0 {}\nQ1 c b 0 gain\n.model gain {bipolar}(BF=100 IS=1f)\n.dc {bipolar} gain(BF) LIST 50 100 200\n.end",
             5. * sign,
@@ -184,9 +183,8 @@ fn signed_current_changes_cancel_leakage_at_fixed_terminal_voltages() -> Outcome
         let thermal = BOLTZMANN * 300.15 / CHARGE;
         let intrinsic = 1e-15 * (0.65 / thermal).exp_m1();
         for pair in rows.windows(2) {
-            let shunt = sign * 0.65 * GMIN / (2. * pair[0][0]);
             close(
-                pair[1][4] - pair[0][4] - shunt,
+                pair[1][4] - pair[0][4],
                 sign * intrinsic / (2. * pair[0][0]),
                 1e-9,
             );

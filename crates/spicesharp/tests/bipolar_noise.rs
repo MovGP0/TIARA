@@ -137,9 +137,9 @@ fn forward_reverse_and_balanced_transport_use_the_sum_of_fluxes() -> Result<(), 
                 let be = VT * f.ln();
                 let bc = VT * r.ln();
                 let modulation = if early { 1. - bc / 25. - be / 50. } else { 1. };
-                let forward = 1e-12_f64.mul_add(be, is * (f - 1.));
-                let reverse = 1e-12_f64.mul_add(bc, is * (r - 1.));
-                let base_collector = (2e-15_f64).mul_add(r - 1., reverse / 2.);
+                let forward = is * (f - 1.);
+                let reverse = is * (r - 1.);
+                let base_collector = (2e-15_f64).mul_add(r - 1., bc.mul_add(1e-12, reverse / 2.));
                 let ic = modulation.mul_add(forward - reverse, -base_collector);
                 let current = ic + (be - bc) / 100.;
                 let c = Circuit::new([

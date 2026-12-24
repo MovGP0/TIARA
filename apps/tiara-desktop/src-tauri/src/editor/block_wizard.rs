@@ -139,3 +139,7 @@ impl Editor {
 #[cfg(test)]
 #[path = "block_wizard_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "block_simulation_tests.rs"]
+mod simulation_tests;

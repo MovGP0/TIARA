@@ -67,8 +67,8 @@ fn invalid_thermal_samples_refuse_the_whole_run() {
         (AMBIENT.replace("-43 57 50", "-300 57 50"), "absolute zero"),
         (AMBIENT.replace(".end", "C1 out 0 1p TC1=-40m\n.end"), "C1"),
         (
-            AMBIENT.replace(".end", "Dlimit out 0 clamp\n.model clamp D\n.end"),
-            "Dlimit",
+            AMBIENT.replace(".end", "Jlimit out 0 0 clamp\n.model clamp NJF\n.end"),
+            "Jlimit",
         ),
     ] {
         let e = compile(&text)

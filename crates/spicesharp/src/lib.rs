@@ -49,7 +49,7 @@ pub use analysis::transient::{
 };
 pub use analysis::{DcOverride, MIN_RESISTANCE};
 pub use bipolar::{BipolarDynamics, BipolarModel, BipolarSubstrate, Polarity};
-pub use diode::{DiodeModel, Junction};
+pub use diode::{DiodeModel, DiodeTemperature, Junction};
 /// Maximum simultaneous equations, excluding the reference node.
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;
 

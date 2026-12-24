@@ -57,7 +57,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
 | DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | `Circuit::dc` sweeps one independent source. [Mixed DC points](tests/bias.rs) use `Circuit::op_at` with `DcOverride::Source` and `DcOverride::Resistance`. Pass effective ohms (at least 1 pΩ) and reuse the last accepted switch states within a sweep. Start each outer curve with `None`. AC uses complex peak phasors around the DC bias. |
 | Controlled switches | [Switch tests](tests/switch.rs) cover signed sensors, forward references, memory, feedback, rejected steps and charge balance. | Hard thresholds, finite resistances, nonnegative hysteresis and independent voltage-source sensors. |
-| Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
+| Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area with a numerical shunt of 1 pS. [Temperature tests](tests/diode_temperature.rs) cover IS, N, RS, CJO, VJ, BV and IBV. TT is constant. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
 | [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise defaults to 27 °C. [Per-sweep resistor temperature tests](tests/resistor_temperature.rs) check local Johnson noise at fixed gain. `NoiseAnalysis::set_resistor_temperature` takes kelvin and expects the resistance to be evaluated at that temperature. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction, lead and [flicker noise](tests/mos1_flicker.rs). The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier, lead and [base flicker](tests/bipolar_flicker.rs) sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
@@ -70,6 +70,23 @@ When the two runtimes disagree, investigate the device equations first.
 Other upstream families outside this implementation include higher MOS levels,
 lossy or coupled transmission lines, subcircuits, custom behaviors, parallel groups
 and sampler events.
+
+## Diode temperature and reverse breakdown
+
+Set `DiodeTemperature::nominal` to the model measured at its `kelvin`
+temperature (default 300.15 K). Call `at(kelvin)` on the original law
+for each sample and pass its result to `Element::Diode`. For a ratio
+`r = T / TNOM` and `VT = kT/q`, the multiplier on IS is
+`r^(XTI/N) × exp((r−1) EG / (N VT))`. The defaults are XTI = 3 and
+EG = 1.11 eV. The temperature law adjusts RS, BV, CJO and VJ using
+the [default SPICE conventions](https://github.com/ngspice/ngspice/blob/master/src/spicelib/devices/dio/diotemp.c).
+Thermal noise uses the same absolute temperature as the junction.
+
+The reverse branch is `−IBV × exp(−(V + BV)/(N VT))`. It joins
+`IS × expm1(V/(N VT))` at the more negative intersection. A model
+without a consistent intersection between −BV and zero is rejected.
+IBV refers to transport at the junction. Terminal current includes
+the 1 pS shunt and terminal voltage includes the series drop.
 
 ## Lossless transmission lines
 
@@ -262,7 +279,7 @@ and `flicker_exponent` (AF, default 1). The one-sided intrinsic current
 power density is `KF × abs(I)^AF / f`. KF must be nonnegative and AF
 positive. I is the physical diode transport or intrinsic channel current.
 The numerical shunt produces no noise. With KF zero, the solver omits
-that contribution. This is a low-frequency model at nominal temperature.
+that contribution. This is a low-frequency model. The diode uses its local temperature.
 
 `transient` initializes both charges at the solved internal node voltages.
 For `transient_with_ic`, call `run.set_jfet_ic("J1", vgs, vds)?` before
@@ -403,6 +420,16 @@ The original input remains unchanged in the baseline and in Rust.
 The [Rust comparison](tests/reference.rs) checks all five fields of each row,
 including the independent variable where present. It rejects missing and
 extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
+
+For the four diode rows at a −7 V supply, the comparison first verifies
+the unmodified Rust bias and complex response against the inverse avalanche
+law and series impedance. At −BV the Rust transport current is exactly
+−IBV. SpiceSharp 3.2.3 fits its knee with an additional leakage term that
+is absent from the avalanche current. This makes its effective IBV in
+this fixture 0.999999655436 mA and shifts the terminal voltage by about
+−8.73 nV. The comparison applies the independently calculated difference
+to the four rows before checking the upstream output at the same tolerance.
+The solver always uses the specified IBV.
 
 The Rust device equations and noise model use `VT = kT/q` with the
 [SI definitions of k and q](https://www.nist.gov/si-redefinition/definitions-si-base-units).

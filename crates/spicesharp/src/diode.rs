@@ -1,12 +1,17 @@
-//! Unit-area diode at nominal temperature. Based on the MIT `SpiceSharp` 3.2.3
-//! Diodes/Temperature, Biasing and Dynamic behaviors. Voltages here are
-//! measured across the junction, excluding the ohmic series drop.
-use crate::{Error, thermal::VT};
+//! Unit-area diode. Voltages exclude the ohmic series drop.
+use crate::{
+    Error,
+    thermal::{BOLTZMANN, Q},
+};
+mod temperature;
+pub use temperature::DiodeTemperature;
 
 pub const GMIN: f64 = 1e-12;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DiodeModel {
+    /// Temperature at which these parameters apply, in kelvin.
+    pub kelvin: f64,
     /// IS, amperes.
     pub saturation_current: f64,
     /// N, dimensionless.
@@ -34,6 +39,7 @@ pub struct DiodeModel {
 impl Default for DiodeModel {
     fn default() -> Self {
         Self {
+            kelvin: 300.15,
             saturation_current: 1e-14,
             emission: 1.,
             resistance: 0.,
@@ -59,13 +65,17 @@ pub struct Junction {
 }
 
 impl DiodeModel {
+    pub(crate) fn thermal_voltage(&self) -> f64 {
+        BOLTZMANN * self.kelvin / Q
+    }
+
     #[must_use]
     pub fn valid(&self) -> bool {
         let positive = |x: f64| x.is_finite() && x > 0.;
         [
             self.saturation_current,
             self.emission,
-            self.emission * VT,
+            self.emission * self.thermal_voltage(),
             self.potential,
             self.breakdown_current,
             self.flicker_exponent,
@@ -81,35 +91,33 @@ impl DiodeModel {
             .into_iter()
             .all(|v| v >= 0. && v.is_finite())
             && (0.0..1.0).contains(&self.grading)
-            && self.breakdown.is_none_or(positive)
+            && self
+                .breakdown
+                .is_none_or(|bv| positive(bv) && self.knee().is_some())
     }
 
-    // SpiceSharp uses VT here and N*VT in the current law.
+    // Match -IBV exactly at -BV, excluding the numerical shunt. At the
+    // crossover, z = exp(-knee / scale) satisfies
+    // z(1-z) = IBV/IS * exp(-BV / scale). Take the high-voltage root.
+    // Refuse inconsistent BV/IBV pairs instead of silently changing IBV.
     pub(super) fn knee(&self) -> Option<f64> {
         let bv = self.breakdown?;
-        let ratio = self.breakdown_current / self.saturation_current;
-        if ratio < bv / VT {
-            return Some(bv);
-        }
-        let mut knee = VT.mul_add(-ratio.ln_1p(), bv);
-        for _ in 0..25 {
-            let next = VT.mul_add(-(ratio + 1. - knee / VT).ln(), bv);
-            if (next - knee).abs() < 1e-14 {
-                return Some(next);
-            }
-            knee = next;
-        }
-        Some(knee)
+        let scale = self.emission * self.thermal_voltage();
+        let log_ratio = self.breakdown_current.ln() - self.saturation_current.ln();
+        let product = (log_ratio - bv / scale).exp();
+        let leakage = f64::midpoint(1., (-4_f64).mul_add(product, 1.).sqrt());
+        let knee = scale.mul_add(leakage.ln() - log_ratio, bv);
+        (knee > 0. && knee <= bv).then_some(knee)
     }
 
     pub(super) fn transport(&self, v: f64) -> (f64, f64) {
-        let scale = self.emission * VT;
+        let scale = self.emission * self.thermal_voltage();
         let saturation = self.saturation_current;
-        if v < -3. * scale
-            && let Some(knee) = self.knee()
-            && v < -knee
+        if let Some(bv) = self.breakdown
+            && v < 0.
+            && self.knee().is_some_and(|knee| v <= -knee)
         {
-            let reverse = saturation * (-(v + knee) / scale).exp();
+            let reverse = self.breakdown_current * (-(v + bv) / scale).exp();
             (-reverse, reverse / scale)
         } else {
             // The diffusion current approaches -IS without a polynomial
@@ -169,7 +177,7 @@ impl DiodeModel {
     /// Limit a Newton trial in the forward or reverse exponential region.
     #[must_use]
     pub fn limit(&self, previous: f64, trial: f64) -> f64 {
-        let scale = VT * self.emission;
+        let scale = self.thermal_voltage() * self.emission;
         let critical = scale
             * (scale / (std::f64::consts::SQRT_2 * self.saturation_current))
                 .ln()

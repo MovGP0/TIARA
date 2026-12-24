@@ -127,7 +127,7 @@ impl Program {
                 );
             } else {
                 // Model indices follow the remaining two-terminal cards.
-                diodes.insert(ordinal, model.diode()?);
+                diodes.insert(ordinal, e.diode_at(model, 27.)?);
             }
         }
         Ok(dc_solver::EditedModels {

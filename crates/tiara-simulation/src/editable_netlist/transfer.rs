@@ -33,7 +33,7 @@ impl Program {
         &'s self,
         inputs: [Option<(&'s str, f64)>; 2],
         changes: &mut Vec<DcOverride<'s>>,
-    ) -> Result<(), String> {
+    ) -> Result<Option<f64>, String> {
         changes.clear();
         let inputs = inputs.into_iter().flatten();
         let ambient = inputs
@@ -69,7 +69,7 @@ impl Program {
                 }
             }
         }
-        Ok(())
+        Ok(ambient)
     }
 
     /// Run a local DC command or configure a sweep for a draft without one.
@@ -91,11 +91,10 @@ impl Program {
             message,
         };
         let mut sources = self.sweep_targets();
-        let semiconductor = self.elements.iter().find(|e| {
-            e.reference
-                .text
-                .starts_with(['D', 'd', 'J', 'j', 'Q', 'q', 'M', 'm'])
-        });
+        let semiconductor = self
+            .elements
+            .iter()
+            .find(|e| e.reference.text.starts_with(['J', 'j', 'Q', 'q', 'M', 'm']));
         if !sources.is_empty() && (semiconductor.is_none() || self.analyses.requests.dc.is_some()) {
             sources.push(SWEPT.into());
         }
@@ -161,6 +160,15 @@ impl Program {
         order
     }
 
+    fn sweeps_diode_temperature(&self, grid: &SourceGrid) -> bool {
+        self.elements
+            .iter()
+            .any(|e| e.reference.text.starts_with(['D', 'd']))
+            && std::iter::once(&grid.main)
+                .chain(&grid.nested)
+                .any(|axis| axis.name == SWEPT)
+    }
+
     fn transfer_grid(
         &self,
         grid: &SourceGrid,
@@ -199,8 +207,9 @@ impl Program {
         let cards = self.axes.cards()?;
         // Keep the existing linear solver's behavior for sub-picoohm resistors.
         // Never send a bound model through the generic device path.
-        let circuit = if cards.is_none() {
-            self.sweep_circuit(&parts)?
+        let thermal = self.sweeps_diode_temperature(grid);
+        let circuit = if cards.is_none() && !thermal {
+            self.sweep_circuit(&parts, 27.)?
         } else {
             None
         };
@@ -209,21 +218,28 @@ impl Program {
             // Every outer value starts a fresh sweep with the instance hints.
             let mut changes = Vec::with_capacity(2);
             let mut accepted = None;
-            let mut solve = |value| -> Result<Vec<f64>, String> {
+            let solve = |value| -> Result<Vec<f64>, String> {
                 let mut inputs = [Some((axis.name.as_str(), value)), outer];
                 let (trial, bound, devices);
                 let mut local = Vec::new();
-                let (program, parts, circuit, changes) = if let Some(cards) = &cards {
+                let (program, parts, changes, ambient) = if let Some(cards) = &cards {
                     trial = self.axes.trial(cards, &mut inputs)?;
                     devices = trial.device_parts().map_err(|why| why.message)?;
-                    bound = trial.sweep_circuit(&devices).map_err(|why| why.message)?;
-                    trial.changes(inputs, &mut local)?;
-                    (&trial, &devices, &bound, &local)
+                    let ambient = trial.changes(inputs, &mut local)?;
+                    (&trial, &devices, &local, ambient)
                 } else {
-                    self.changes(inputs, &mut changes)?;
-                    (self, &parts, &circuit, &changes)
+                    let ambient = self.changes(inputs, &mut changes)?;
+                    (self, &parts, &changes, ambient)
                 };
-
+                let ambient = ambient.unwrap_or(27.);
+                let circuit = if cards.is_some() || thermal {
+                    bound = program
+                        .sweep_circuit(parts, ambient)
+                        .map_err(|why| why.message)?;
+                    &bound
+                } else {
+                    &circuit
+                };
                 let Some(point) =
                     program.bias_trial(circuit.as_ref(), changes, accepted.as_ref())?
                 else {
@@ -237,21 +253,7 @@ impl Program {
                     .collect::<Result<Vec<_>, _>>()
                     .map_err(|why| why.to_string())
             };
-            let mut rows = Vec::with_capacity(axis.values.len());
-            for &value in &axis.values {
-                let result = solve(value);
-                let mut row = Vec::with_capacity(width);
-                row.push(value);
-                row.extend(result.map_err(|why| format!("DC sweep {}={value}: {why}", axis.name))?);
-                if row.len() != width || row.iter().any(|v| !v.is_finite()) {
-                    return Err(format!("Incomplete DC result at {}={value}.", axis.name));
-                }
-                rows.push(row);
-            }
-            Ok(Table {
-                columns: columns.clone(),
-                rows,
-            })
+            rows(&columns, &axis.values, solve)
         };
         grid.nested
             .as_ref()
@@ -290,6 +292,7 @@ impl Program {
     fn sweep_circuit<'s>(
         &'s self,
         parts: &'s [Part],
+        ambient: f64,
     ) -> Result<Option<spicesharp::Circuit<'s>>, Diagnostic> {
         let tiny = parts
             .iter()
@@ -297,7 +300,7 @@ impl Program {
         if tiny && !self.requires_binding() {
             Ok(None)
         } else {
-            self.bound_circuit(parts, true).map(Some)
+            self.bound_circuit_at(parts, true, ambient).map(Some)
         }
     }
 
@@ -327,4 +330,28 @@ impl Program {
             .pop()
             .ok_or_else(|| "No DC operating point.".into())
     }
+}
+
+fn rows(
+    columns: &[String],
+    values: &[f64],
+    mut solve: impl FnMut(f64) -> Result<Vec<f64>, String>,
+) -> Result<Table, String> {
+    let width = columns.len();
+    let name = &columns[0];
+    let mut rows = Vec::with_capacity(values.len());
+    for &value in values {
+        let result = solve(value);
+        let mut row = Vec::with_capacity(width);
+        row.push(value);
+        row.extend(result.map_err(|why| format!("DC sweep {name}={value}: {why}"))?);
+        if row.len() != width || row.iter().any(|v| !v.is_finite()) {
+            return Err(format!("Incomplete DC result at {name}={value}."));
+        }
+        rows.push(row);
+    }
+    Ok(Table {
+        columns: columns.to_vec(),
+        rows,
+    })
 }

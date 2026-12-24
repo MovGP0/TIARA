@@ -35,12 +35,13 @@ impl Symbols {
         let (nodes, mut words) = self.terminals(&reference, terminals)?;
         let mut model = None;
         let mut mosfet = None;
+        let mut diode = super::diode::Instance::default();
         let mut bipolar = None;
         if matches!(kind, b'V' | b'I') {
             words.extend(source(args)?);
         } else {
             if let Some(extra) = args.get(1)
-                && !matches!(kind, b'R' | b'C' | b'L' | b'M' | b'Q')
+                && !matches!(kind, b'R' | b'C' | b'L' | b'D' | b'M' | b'Q')
             {
                 return Err(Diagnostic::at(extra, "Unexpected device field."));
             }
@@ -61,6 +62,9 @@ impl Symbols {
                     return Err(Diagnostic::at(arg, format!("Expected a {family} model.")));
                 }
                 words.push(binding.name.text.clone());
+                if kind == b'D' {
+                    diode = super::diode::Instance::read(&args[1..])?;
+                }
                 if kind == b'M' {
                     mosfet = Some(Box::new(super::mosfet::Instance::read(
                         head,
@@ -94,6 +98,7 @@ impl Symbols {
                 nodes,
                 model,
                 mosfet,
+                diode,
                 bipolar,
                 switch: None,
                 line: None,

@@ -4,7 +4,7 @@ use crate::{
     dc_solver::{self, Part},
     linear,
 };
-use spicesharp::{Circuit, DiodeModel, Element, Error};
+use spicesharp::{Circuit, DiodeModel, DiodeTemperature, Element, Error};
 use std::collections::BTreeMap;
 
 /// Parse one isolated declaration with the same rules as a local deck.
@@ -12,23 +12,90 @@ pub fn selected_diode(
     record: &tiara_format_spice::source::Record<'_>,
 ) -> Result<DiodeModel, String> {
     Model::read(record)
-        .and_then(|model| model.diode())
+        .and_then(|model| {
+            model.diode_law().and_then(|law| {
+                law.at(300.15).map_err(|why| Diagnostic {
+                    bytes: model.name.bytes.clone(),
+                    message: why.to_string(),
+                })
+            })
+        })
         .map_err(|e| e.message)
 }
 
+pub(super) fn canonical(key: &str) -> String {
+    match key.to_ascii_uppercase().as_str() {
+        "TRS" => "TRS1",
+        "TBV1" => "TCV",
+        name => name,
+    }
+    .into()
+}
+
+#[derive(Default, Debug)]
+pub(super) struct Instance {
+    local: Option<f64>,
+    offset: f64,
+}
+
+impl Instance {
+    pub(super) fn read(fields: &[super::Token<'_>]) -> Result<Self, Diagnostic> {
+        let options = tiara_format_spice::diode::options(fields).map_err(super::problem)?;
+        let local = options.temp.as_ref().map(super::number).transpose()?;
+        if let Some(t) = options.temp
+            && local.is_some_and(|v| v <= -273.15)
+        {
+            return Err(Diagnostic::at(
+                &t,
+                "Diode TEMP must be above absolute zero.",
+            ));
+        }
+        let offset = options
+            .dtemp
+            .as_ref()
+            .map(super::number)
+            .transpose()?
+            .unwrap_or_default();
+        Ok(Self { local, offset })
+    }
+}
+
+impl super::Element {
+    pub(super) fn diode_at(&self, model: &Model, ambient: f64) -> Result<DiodeModel, Diagnostic> {
+        let celsius = self.diode.local.unwrap_or(ambient + self.diode.offset);
+        model
+            .diode_law()?
+            .at(celsius + 273.15)
+            .map_err(|why| Diagnostic {
+                bytes: self.reference.bytes.clone(),
+                message: format!("{} at {celsius} °C: {why}.", self.reference.text),
+            })
+    }
+}
+
 impl Model {
-    pub(super) fn diode(&self) -> Result<DiodeModel, Diagnostic> {
+    fn diode_law(&self) -> Result<DiodeTemperature, Diagnostic> {
         if self.device_kind() != b'D' {
             return Err(Diagnostic {
                 bytes: self.family.bytes.clone(),
                 message: "Expected a diode model.".into(),
             });
         }
-        let mut model = DiodeModel::default();
-        let mut ibv = None;
+        let mut law = DiodeTemperature::default();
+        let model = &mut law.nominal;
+        let mut requires_bv = None;
         for param in &self.parameters {
             let value = param.value;
-            match param.name.text.to_ascii_uppercase().as_str() {
+            match canonical(&param.name.text).as_str() {
+                "TNOM" => model.kelvin = value + 273.15,
+                "EG" => law.activation_energy = value,
+                "XTI" => law.exponent = value,
+                "TRS1" => law.resistance_coefficients[0] = value,
+                "TRS2" => law.resistance_coefficients[1] = value,
+                "TCV" => {
+                    law.breakdown_coefficient = value;
+                    requires_bv = Some(&param.name);
+                }
                 "IS" => model.saturation_current = value,
                 "N" => model.emission = value,
                 "RS" => model.resistance = value,
@@ -41,7 +108,7 @@ impl Model {
                 "BV" => model.breakdown = Some(value),
                 "IBV" => {
                     model.breakdown_current = value;
-                    ibv = Some(&param.name);
+                    requires_bv = Some(&param.name);
                 }
                 _ => {
                     return Err(Diagnostic {
@@ -51,12 +118,12 @@ impl Model {
                 }
             }
         }
-        if let Some(key) = ibv
+        if let Some(key) = requires_bv
             && model.breakdown.is_none()
         {
             return Err(Diagnostic {
                 bytes: key.bytes.clone(),
-                message: format!("Model {} requires BV to use IBV.", self.name.text),
+                message: format!("Model {} requires BV to use {}.", self.name.text, key.text),
             });
         }
         if !model.valid() {
@@ -65,7 +132,7 @@ impl Model {
                 message: "Diode parameters exceed the solver's numeric range.".into(),
             });
         }
-        Ok(model)
+        Ok(law)
     }
 }
 
@@ -165,6 +232,15 @@ impl Program {
         parts: &'a [Part],
         bias: bool,
     ) -> Result<Circuit<'a>, Diagnostic> {
+        self.bound_circuit_at(parts, bias, 27.)
+    }
+
+    pub(super) fn bound_circuit_at<'a>(
+        &'a self,
+        parts: &'a [Part],
+        bias: bool,
+        ambient: f64,
+    ) -> Result<Circuit<'a>, Diagnostic> {
         let models = self.local_models()?;
         let mut devices = Vec::with_capacity(self.elements.len());
         let mut basic = parts.iter();
@@ -208,7 +284,7 @@ impl Program {
             }
             let part = basic.next().ok_or_else(invalid)?;
             let element = match (part, model) {
-                (Part::Diode { .. }, Some(m)) => Element::Diode(m.diode()?),
+                (Part::Diode { .. }, Some(m)) => Element::Diode(device.diode_at(m, ambient)?),
                 (_, None) => {
                     linear::element(part, bias && self.couplings.is_empty()).ok_or_else(invalid)?
                 }

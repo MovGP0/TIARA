@@ -93,6 +93,7 @@ pub struct Element {
     line: Option<Box<crate::dc_solver::BoundLine>>,
     bipolar: Option<Box<crate::dc_solver::BoundBipolar>>,
     mosfet: Option<Box<mosfet::Instance>>,
+    diode: diode::Instance,
     pub arguments: Vec<Range<usize>>,
     pub bytes: Range<usize>,
 }

@@ -31,6 +31,7 @@ fn field(kind: &str, param: &str) -> String {
         ("D", "CJ0" | "CJ") => "CJO",
         ("D", "PB") => "VJ",
         ("D", "MJ") => "M",
+        ("D", name) => return super::diode::canonical(name),
         (_, name) => name,
     }
     .to_owned()

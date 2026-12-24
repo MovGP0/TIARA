@@ -156,7 +156,7 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for row in waveform_samples()? {
         compare(row)?;
     }
-    for row in diode_samples()? {
+    for row in matched_diode_samples()? {
         compare(row)?;
     }
     for (row, reverse) in bipolar_samples()? {
@@ -196,6 +196,68 @@ fn waveform_samples() -> Result<Vec<[f64; 5]>, Error> {
             Ok([sine.at(t)?, pulse.at(t)?, line.at(t)?, am.at(t)?, fm.at(t)?])
         })
         .collect()
+}
+
+// Normalize only the difference in breakdown conventions for this fixture.
+// Check the Rust solution independently before comparing the shifted values.
+// SpiceSharp 3.2.3 matches a current containing a linear leakage term,
+// but omits that term in its actual avalanche branch. Its first knee
+// estimate thus shifts the current at -BV by IS * (1 - knee / VT).
+fn matched_diode_samples() -> Result<Vec<[f64; 5]>, Error> {
+    let mut samples = diode_samples()?;
+    let initial_knee = DIODE_VT.mul_add(-(1e-3_f64 / 2e-12).ln_1p(), 5.);
+    let effective = 2e-12_f64.mul_add(1. - initial_knee / DIODE_VT, 1e-3);
+    for ((measured, specified), upstream) in samples
+        .iter_mut()
+        .zip(breakdown_solution(1e-3))
+        .zip(breakdown_solution(effective))
+    {
+        for ((value, target), reference) in measured.iter_mut().zip(specified).zip(upstream) {
+            close(*value, target);
+            *value += reference - target;
+        }
+    }
+    Ok(samples)
+}
+
+const DIODE_VT: f64 = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
+
+// Invert the avalanche current law for a -7 V supply, 1 kΩ load
+// and 8 Ω series resistance. Reconstruct the small-signal impedance
+// directly, without calling the diode solver or its derivatives.
+fn breakdown_solution(ibv: f64) -> [[f64; 5]; 4] {
+    let mut junction = -5_f64;
+    for _ in 0..12 {
+        let load = (7. + junction) / 1008.;
+        let avalanche = junction.mul_add(1e-12, load);
+        junction = (-DIODE_VT).mul_add((avalanche / ibv).ln(), -5.);
+    }
+    let current = (7. + junction) / 1008.;
+    let slope = junction.mul_add(1e-12, current) / DIODE_VT + 1e-12;
+    let cap = 2e-9_f64.mul_add(slope, 30e-12 / (1. - junction / 0.8).powf(0.4));
+    let ac = |hz: f64| {
+        let admittance = C::new(slope, std::f64::consts::TAU * hz * cap);
+        let impedance = 8. + C::ONE / admittance;
+        let drive = -C::ONE / (1000. + impedance);
+        let out = -drive * impedance;
+        [hz, out.re, out.im, drive.re, drive.im]
+    };
+    [
+        [-7., current.mul_add(1000., -7.), current, 0., 0.],
+        ac(1.),
+        ac(1e5),
+        ac(1e8),
+    ]
+}
+
+#[test]
+fn avalanche_bias_and_ac_follow_the_declared_breakdown_current() -> Result<(), Error> {
+    for (sample, expected) in diode_samples()?.iter().zip(breakdown_solution(1e-3)) {
+        for (&value, target) in sample.iter().zip(expected) {
+            close(value, target);
+        }
+    }
+    Ok(())
 }
 
 fn diode_samples() -> Result<Vec<[f64; 5]>, Error> {

@@ -312,6 +312,7 @@ struct DiodeNoise {
     conductance: f64,
     capacitance: f64,
     series: f64,
+    series_noise: f64,
     shot: f64,
     flicker_at_one_hz: Option<f64>,
 }
@@ -321,8 +322,10 @@ impl DiodeNoise {
         // The equilibrium slope determines Nyquist noise even for N != 1.
         // Away from equilibrium require a single-charge diffusion model.
         let transport = model.transport(v).0;
-        let power = if v.abs() <= f64::EPSILON * VT {
-            THERMAL * (model.saturation_current / (model.emission * VT))
+        let vt = model.thermal_voltage();
+        let thermal = 4. * crate::thermal::BOLTZMANN * model.kelvin;
+        let power = if v.abs() <= f64::EPSILON * vt {
+            thermal * (model.saturation_current / (model.emission * vt))
         } else {
             if model.emission.to_bits() != 1_f64.to_bits() {
                 return Err(Error::UnsupportedNoise(
@@ -342,6 +345,7 @@ impl DiodeNoise {
             conductance: state.conductance,
             capacitance: state.capacitance,
             series: model.resistance,
+            series_noise: (thermal * model.resistance).sqrt(),
             shot: power.sqrt(),
             flicker_at_one_hz: flicker_at_one_hz(
                 model.flicker_coefficient,
@@ -380,7 +384,7 @@ impl DiodeNoise {
             result.push(NoiseContribution {
                 name,
                 kind: NoiseKind::SeriesResistance,
-                density: sensitivity * admittance.norm() * (THERMAL * self.series).sqrt(),
+                density: sensitivity * admittance.norm() * self.series_noise,
             });
         }
     }

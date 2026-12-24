@@ -44,10 +44,13 @@ impl Model {
         };
         let mut parameters: Vec<Parameter> = Vec::new();
         for (key, token) in declaration.assignments {
-            if parameters
-                .iter()
-                .any(|p| p.name.text.eq_ignore_ascii_case(key.text))
-            {
+            if parameters.iter().any(|p| {
+                if family == "diode" {
+                    super::diode::canonical(&p.name.text) == super::diode::canonical(key.text)
+                } else {
+                    p.name.text.eq_ignore_ascii_case(key.text)
+                }
+            }) {
                 return Err(Diagnostic::at(
                     &key,
                     format!("Duplicate {family} parameter."),
@@ -64,7 +67,9 @@ impl Model {
             if family == "diode" {
                 let valid = match key.text.to_ascii_uppercase().as_str() {
                     "IS" | "N" | "VJ" | "BV" | "IBV" | "AF" => value > 0.,
-                    "RS" | "CJO" | "TT" | "KF" => value >= 0.,
+                    "RS" | "CJO" | "TT" | "KF" | "EG" => value >= 0.,
+                    "TNOM" => value > -273.15,
+                    "XTI" | "TRS" | "TRS1" | "TRS2" | "TCV" | "TBV1" => value.is_finite(),
                     "M" => (0.0..1.0).contains(&value),
                     _ => return Err(Diagnostic::at(&key, "Unsupported diode parameter.")),
                 };

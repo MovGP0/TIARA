@@ -64,6 +64,7 @@ impl Symbols {
                 line: Some(Box::new(line)),
                 bipolar: None,
                 mosfet: None,
+                diode: super::diode::Instance::default(),
                 arguments: record.fields[4..].iter().map(|t| t.bytes.clone()).collect(),
                 bytes: record.bytes(),
             },

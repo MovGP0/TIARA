@@ -395,6 +395,38 @@ fn authored_transfer_runs_the_dirty_draft_and_rejects_late_replies() {
 }
 
 #[test]
+fn diode_bias_uses_each_ambient_and_preserves_local_overrides() {
+    let mut state = NetlistEditorState::default();
+    let text = "Matched diodes
+I1 0 out 1m
+D1 out 0 pair
+I2 0 fixed 1m
+D2 fixed 0 pair TEMP=27
+.model pair D(IS=1p N=2 XTI=0 EG=0)
+.dc TEMP 27 127 50
+.end";
+    let info = open(&mut state, text);
+    let command = transfer(&mut state, &info, None);
+    let reply = state.finish_run(command).unwrap().unwrap();
+    assert_eq!(reply.text, text);
+    let data = &serde_json::to_value(&reply).unwrap()["compilation"]["transfer"];
+    assert_eq!(
+        data["columns"],
+        serde_json::json!(["TEMP", "V(out)", "V(fixed)"])
+    );
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (row, t) in rows.iter().zip([300.15, 350.15, 400.15]) {
+        for (i, kelvin) in [(1, t), (2, 300.15)] {
+            let v = row[i].as_f64().unwrap();
+            let scale = 2. * 1.380_649e-23 * kelvin / 1.602_176_634e-19;
+            let current = 1e-12 * (v + (v / scale).exp_m1());
+            assert!((current - 1e-3).abs() < 1e-12);
+        }
+    }
+}
+
+#[test]
 fn shared_model_axes_preserve_the_draft_and_reject_invalid_trials() {
     let mut state = NetlistEditorState::default();
     let text = "Film parameters

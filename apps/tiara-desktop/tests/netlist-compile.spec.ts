@@ -94,6 +94,12 @@ test.beforeEach(async ({ page }) =>
         }
         if (command.type === "dcTransfer")
         {
+          if (info.text.includes("pair(EG)"))
+          {
+            const columns = ["D pair(EG)", "V(out) [D pair(TCV)=0.002]"];
+            const rows = [[0.8, 0.6], [0.9, 0.6]];
+            return { ...info, compilation: { success: true, transfer: { type: "results", columns, rows } } };
+          }
           if (info.text.includes("sheet(RSH)"))
           {
             const primary = info.text.includes(".dc R sheet");
@@ -307,6 +313,12 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
     await result.getByRole("button", { name: "Table", exact: true }).click();
     await expect(values.getByRole("columnheader", { name: primary ? "TEMP (°C)" : "V(Out) [TEMP = -43 °C]" })).toBeVisible();
   }
+  await result.getByRole("button", { name: "Close", exact: true }).click();
+  await source.fill("Diode\nI1 0 out 1m\nD1 out 0 pair\n.model pair D(EG=.8 BV=5 TCV=2m)\n.dc D pair(EG) .8 .9 .1 D pair(TCV) LIST 2m\n.end");
+  await run();
+  await result.getByRole("button", { name: "Table", exact: true }).click();
+  await expect(values.getByRole("columnheader", { name: "D pair(EG) (eV)" })).toBeVisible();
+  await expect(values.getByRole("columnheader", { name: "V(out) [D pair(TCV) = 2 mV/K]" })).toBeVisible();
   for (const directive of [".dc R sheet(RSH) 50 100 50 TEMP LIST 17", ".dc I1 0 1m 1m R sheet(RSH) LIST 1k"])
   {
     await result.getByRole("button", { name: "Close", exact: true }).click();

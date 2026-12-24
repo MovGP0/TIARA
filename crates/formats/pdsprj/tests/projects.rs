@@ -70,3 +70,30 @@ fn preserve_unknown_members_and_decline_unreadable_schematic() -> io::Result<()>
     assert!(Proteus.import(b"PK").is_err());
     Ok(())
 }
+
+#[test]
+fn external_full_adder_cache() -> io::Result<()> {
+    let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") else {
+        return Ok(());
+    };
+    let project = Proteus.import(&fs::read(path)?)?;
+    assert_eq!(project.manifest()?.file_version, 847);
+    let doc = project.schematic()?;
+    assert_eq!(doc.components.len(), 10);
+    for (i, part) in doc.components.iter().enumerate() {
+        assert_eq!(part.index as usize, 4 + i);
+        let expected: &[&str] = match part.device.as_str() {
+            "AND" | "XOR" | "OR" => &["D0", "D1", "Q"],
+            "LED-RED" => &["A", "K"],
+            "LOGICTOGGLE" => &["Q0"],
+            _ => return Err(io::Error::other("Unexpected full-adder device")),
+        };
+        let names = part
+            .pins
+            .iter()
+            .map(|pin| pin.name.as_deref())
+            .collect::<Option<Vec<_>>>();
+        assert_eq!(names.as_deref(), Some(expected));
+    }
+    Ok(())
+}

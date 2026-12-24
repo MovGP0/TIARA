@@ -126,3 +126,93 @@ fn generator_wire_slots_follow_the_property_storage() -> io::Result<()> {
     }
     Ok(())
 }
+
+fn cached_part(index: u32, reference: &str) -> Component {
+    let empty = Label {
+        text: String::new(),
+        position: [0; 2],
+        visible: false,
+        font: String::new(),
+        kind: String::new(),
+    };
+    Component {
+        index,
+        offset: index * 100,
+        reference: Label {
+            text: reference.into(),
+            ..empty.clone()
+        },
+        value: empty.clone(),
+        subcircuit: empty.clone(),
+        properties: empty,
+        property_block: None,
+        device: String::new(),
+        position: [0; 2],
+        angle_tenths: 0,
+        pins: vec![Pin {
+            wire: 0,
+            name: None,
+            number: None,
+        }],
+    }
+}
+
+fn indexed_cache(entries: &[(u32, u32, &str, &str)]) -> io::Result<Vec<u8>> {
+    let mut data = vec![];
+    let words = |data: &mut Vec<u8>, values: &[u32]| {
+        for v in values {
+            data.extend(v.to_le_bytes());
+        }
+    };
+    words(&mut data, &[7, 1, 1, 0]);
+    data.extend(b"\x04ROOT");
+    data.extend([0; 5]);
+    words(&mut data, &[1, 1, 2, 2, 1, 1]);
+    data.push(0);
+    words(&mut data, &[10, 0, 3, 2, 0]);
+    data.extend(b"\x03top");
+    words(
+        &mut data,
+        &[
+            10,
+            0,
+            u32::try_from(entries.len()).map_err(io::Error::other)?,
+        ],
+    );
+    for &(ordinal, id, reference, name) in entries {
+        words(&mut data, &[ordinal, 2, 0, id]);
+        data.push(u8::try_from(reference.len()).map_err(io::Error::other)?);
+        data.extend(reference.as_bytes());
+        words(&mut data, &[1]);
+        data.push(u8::try_from(name.len()).map_err(io::Error::other)?);
+        data.extend(name.as_bytes());
+        data.push(0);
+        words(&mut data, &[0, 0, u32::MAX]);
+    }
+    Ok(data)
+}
+
+#[test]
+fn second_sheet_cache_uses_target_ids_for_unnamed_parts() -> io::Result<()> {
+    let objects = BTreeMap::from([(8, 0), (4, 1)]);
+    let parts = || [cached_part(8, ""), cached_part(4, "")];
+    let mut loaded = parts();
+    let data = indexed_cache(&[(1, 4, "", "D0"), (2, 8, "", "Q0")])?;
+    pin_cache(&data, &objects, &mut loaded)?;
+    assert_eq!(loaded[0].pins[0].name.as_deref(), Some("Q0"));
+    assert_eq!(loaded[1].pins[0].name.as_deref(), Some("D0"));
+    for entry in [
+        (1, 8, "", "Q0"),
+        (2, 4, "", "Q0"),
+        (2, 9, "", "Q0"),
+        (2, 8, "U1", "Q0"),
+    ] {
+        let wrong = indexed_cache(&[(1, 4, "", "D0"), entry])?;
+        assert!(pin_cache(&wrong, &objects, &mut parts()).is_err());
+    }
+    let mut bad = parts();
+    bad[0].pins.clear();
+    assert!(pin_cache(&data, &objects, &mut bad).is_err());
+    assert!(pin_cache(&data[..data.len() - 1], &objects, &mut parts()).is_err());
+    Ok(())
+}

@@ -370,7 +370,69 @@ pub fn parse(data: &[u8], cache: &[u8]) -> io::Result<Schematic> {
     Ok(result)
 }
 
-// Only accept complete cache keys: the object index repeated around the
+// In the version 7 full-adder cache, the two directory entries precede
+// a counted table. Its type-2 rows use independent sequence numbers and
+// carry the DSN object index in the fourth field.
+fn second_sheet_directory(mut input: Reader<'_>) -> Option<Reader<'_>> {
+    input.expect(&[0; 5]).ok()?;
+    for expected in [1, 1, 2] {
+        if input.word().ok()? != expected {
+            return None;
+        }
+    }
+    for header in [[2, 1, 1], [3, 2, 0]] {
+        for expected in header {
+            if input.word().ok()? != expected {
+                return None;
+            }
+        }
+        input.counted().ok()?;
+        if input.word().ok()? != 10 || input.word().ok()? != 0 {
+            return None;
+        }
+    }
+    Some(input)
+}
+
+fn second_sheet_pins(
+    mut rows: Reader<'_>,
+    objects: &BTreeMap<u32, usize>,
+    components: &mut [Component],
+) -> io::Result<()> {
+    let count = rows.word()?;
+    if count as usize != components.len() {
+        return Err(invalid("Inconsistent Proteus cache row count"));
+    }
+    let mut seen = BTreeSet::new();
+    for ordinal in 1..=count {
+        if rows.word()? != ordinal || rows.word()? != 2 || rows.word()? != 0 {
+            return Err(invalid("Invalid Proteus cache row"));
+        }
+        let id = rows.word()?;
+        let index = objects
+            .get(&id)
+            .ok_or_else(|| invalid("Unknown Proteus object index"))?;
+        let part = &mut components[*index];
+        if !seen.insert(id)
+            || rows.counted()? != part.reference.text
+            || rows.word()? as usize != part.pins.len()
+        {
+            return Err(invalid("Inconsistent Proteus cache object"));
+        }
+        for pin in &mut part.pins {
+            pin.name = Some(rows.counted()?);
+            pin.number = Some(rows.counted()?);
+        }
+        let flags = rows.word()?;
+        rows.word()?; // Preserve the opaque source field in the original archive.
+        if flags != 0 || rows.word()? != u32::MAX {
+            return Err(invalid("Unsupported Proteus cache trailer"));
+        }
+    }
+    Ok(())
+}
+
+// For unrecognized directories require the object index repeated around the
 // record kind, the matching reference and the exact pin count. Some virtual
 // devices have a zero-count cache entry despite a physical DSN pin.
 fn pin_cache(
@@ -379,13 +441,19 @@ fn pin_cache(
     components: &mut [Component],
 ) -> io::Result<()> {
     let mut cache = Reader(data);
-    if !matches!(cache.word()?, 5 | 7)
+    let version = cache.word()?;
+    if !matches!(version, 5 | 7)
         || cache.word()? != 1
         || cache.word()? != 1
         || cache.word()? != 0
         || cache.counted()? != "ROOT"
     {
         return Err(invalid("Unsupported Proteus cache"));
+    }
+    if version == 7
+        && let Some(rows) = second_sheet_directory(Reader(cache.0))
+    {
+        return second_sheet_pins(rows, objects, components);
     }
     let mut seen = BTreeSet::new();
     for (pos, frame) in cache.0.windows(16).enumerate() {

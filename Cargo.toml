@@ -114,6 +114,8 @@ tiara-format-tfc = { path = "crates/formats/tfc" }
 tiara-format-tlr = { path = "crates/formats/tlr" }
 tiara-format-tld = { path = "crates/formats/tld" }
 tiara-format-tcr = { path = "crates/formats/tcr" }
+tiara-format-pdsprj = { path = "crates/formats/pdsprj" }
+tiara-format-msjs = { path = "crates/formats/msjs" }
 tiara-format-ms14 = { path = "crates/formats/ms14" }
 tiara-format-qsc = { path = "crates/formats/qsc" }
 tiara-format-edif = { path = "crates/formats/edif" }

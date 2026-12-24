@@ -6776,6 +6776,8 @@ dependencies = [
  "tiara-format-ddb",
  "tiara-format-edif",
  "tiara-format-ms14",
+ "tiara-format-msjs",
+ "tiara-format-pdsprj",
  "tiara-format-ports",
  "tiara-format-pwl",
  "tiara-format-qsc",
@@ -7023,6 +7025,9 @@ name = "tiara-format-fpl"
 version = "0.1.0"
 dependencies = [
  "tiara-format-ports",
+ "tiara-formats",
+ "tiara-obss",
+ "tiara-parts",
 ]
 
 [[package]]
@@ -7154,6 +7159,8 @@ dependencies = [
 name = "tiara-format-msjs"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "tiara-format-ports",
 ]
 
@@ -7176,7 +7183,9 @@ dependencies = [
 name = "tiara-format-pdsprj"
 version = "0.1.0"
 dependencies = [
+ "roxmltree",
  "tiara-format-ports",
+ "tiara-zip",
 ]
 
 [[package]]

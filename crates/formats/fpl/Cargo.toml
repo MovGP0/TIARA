@@ -13,3 +13,6 @@ workspace = true
 
 [dependencies]
 tiara-format-ports.workspace = true
+tiara-obss.workspace = true
+tiara-parts.workspace = true
+tiara-formats.workspace = true

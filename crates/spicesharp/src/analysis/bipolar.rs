@@ -108,6 +108,7 @@ struct Row {
 pub(super) struct Stamp {
     rows: [Row; 2],
     series: [f64; 3],
+    spreading: [f64; 2],
     bias: [f64; 4],
     extra: [[C; 2]; 2],
     pub state: State,
@@ -182,6 +183,11 @@ impl Stamp {
             bias,
             extra,
             state,
+            spreading: if ac {
+                model.spreading_feedback(&point)
+            } else {
+                [0.; 2]
+            },
             series: [
                 model.collector_resistance,
                 point.rb,
@@ -197,6 +203,11 @@ impl Stamp {
             }
         }
         let [c, b, e] = internal;
+        if external[1] != b {
+            for (to, g) in [e, c].into_iter().zip(self.spreading) {
+                matrix.transconductance(external[1], b, b, to, g.into());
+            }
+        }
         for (p, row) in [c, b].into_iter().zip(&self.rows) {
             matrix.transconductance(p, e, b, e, row.be);
             matrix.transconductance(p, e, b, c, row.bc);

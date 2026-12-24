@@ -89,19 +89,32 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     let file = std::fs::read_to_string(path)?;
     let mut lines = file.lines();
     let mut checked = 0;
-    let mut compare = |values: [f64; 5]| -> Result<(), Box<dyn std::error::Error>> {
-        let line = lines.next().ok_or("short reference file")?;
-        let fields = line
-            .split_whitespace()
-            .map(str::parse::<f64>)
-            .collect::<Result<Vec<_>, _>>()?;
-        assert_eq!(fields.len(), values.len());
-        for (got, want) in values.into_iter().zip(fields) {
-            close(got, want);
-        }
-        checked += 1;
-        Ok(())
-    };
+    let mut check =
+        |values: [f64; 5], reverse: Option<f64>| -> Result<(), Box<dyn std::error::Error>> {
+            let line = lines.next().ok_or("short reference file")?;
+            let fields = line
+                .split_whitespace()
+                .map(str::parse::<f64>)
+                .collect::<Result<Vec<_>, _>>()?;
+            assert_eq!(fields.len(), values.len());
+            for (i, (got, want)) in values.into_iter().zip(fields).enumerate() {
+                if let Some(bound) = reverse
+                    && i == 3
+                {
+                    // Upstream uses a reverse secant for base admittance. The
+                    // physical derivative is checked against DC in bipolar_samples.
+                    assert!(
+                        (0.0..=bound).contains(&(want - got)),
+                        "reverse base slope {got:e}, upstream {want:e}"
+                    );
+                    continue;
+                }
+                close(got, want);
+            }
+            checked += 1;
+            Ok(())
+        };
+    let mut compare = |row| check(row, None);
     let dc = amplifier()?;
     compare(bias_values(9.0, &dc.op()?)?)?;
     for sample in dc.dc("V1", Sweep::linear(-5.0, 5.0, 0.01)?)? {
@@ -146,9 +159,10 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for row in diode_samples()? {
         compare(row)?;
     }
-    for row in bipolar_samples()? {
-        compare(row)?;
+    for (row, reverse) in bipolar_samples()? {
+        check(row, reverse)?;
     }
+    let mut compare = |row| check(row, None);
     for row in dynamic_samples()? {
         compare(row)?;
     }
@@ -215,7 +229,8 @@ fn diode_samples() -> Result<Vec<[f64; 5]>, Error> {
     Ok(samples)
 }
 
-fn bipolar_samples() -> Result<Vec<[f64; 5]>, Error> {
+type BipolarSample = ([f64; 5], Option<f64>);
+fn bipolar_samples() -> Result<Vec<BipolarSample>, Error> {
     use spicesharp::{BipolarModel, Polarity};
     let mut rows = Vec::new();
     for (polarity, sign) in [(Polarity::Npn, 1.), (Polarity::Pnp, -1.)] {
@@ -258,18 +273,59 @@ fn bipolar_samples() -> Result<Vec<[f64; 5]>, Error> {
                 let emitter = 1.25;
                 let base = f64::mul_add(sign, be, emitter);
                 let collector = (-sign).mul_add(bc, base);
-                let circuit = Circuit::new([
-                    ("VC", "c", "0", Voltage(collector)),
-                    ("VB", "b", "0", Voltage(base)),
-                    ("VE", "e", "0", Voltage(emitter)),
-                    ("Q", "c", "e", Bipolar("b", model)),
-                ])?;
+                let build = |model| {
+                    Circuit::new([
+                        ("VC", "c", "0", Voltage(collector)),
+                        ("VB", "b", "0", Voltage(base)),
+                        ("VE", "e", "0", Voltage(emitter)),
+                        ("Q", "c", "e", Bipolar("b", model)),
+                    ])
+                };
+                let circuit = build(model)?;
                 let [ic, ib, ie] = circuit.op()?.bipolar_currents("Q")?;
-                rows.push([base, collector, ic, ib, ie]);
-                let [ic, ib, _] = circuit
+                rows.push(([base, collector, ic, ib, ie], None));
+                let response = circuit
                     .ac(1000., &[("VB", C::ONE)])?
                     .bipolar_currents("Q")?;
-                rows.push([1000., ic.re, ic.im, ib.re, ib.im]);
+                let [ic, ib, _] = if variant > 1 {
+                    // The pinned comparison freezes RB in AC. Reconstruct that
+                    // specific experiment with a constant resistor at operating
+                    // bias, independently of the physical derivative checked below.
+                    let intrinsic = build(model)?
+                        .with_bipolar_dynamics("Q", spicesharp::BipolarDynamics::default())?
+                        .bipolar_bias(&[])?
+                        .bipolar["Q"]
+                        .voltages()[0];
+                    let drop = ie.mul_add(model.emitter_resistance, base - emitter) - intrinsic;
+                    let fixed = BipolarModel {
+                        base_resistance: drop / ib,
+                        minimum_base_resistance: None,
+                        ..model
+                    };
+                    build(fixed)?
+                        .ac(1000., &[("VB", C::ONE)])?
+                        .bipolar_currents("Q")?
+                } else {
+                    response
+                };
+                let reverse = if be < 0. {
+                    check_base_slope(&circuit, base, response[1].re)?;
+                    // Upper bound from the two reverse leakage secants at
+                    // the imposed voltages. Series drops reduce their effect.
+                    let emitter_tail = (model.emitter_leakage
+                        + model.saturation_current / model.forward_beta)
+                        / be.abs();
+                    let collector_tail = if bc < 0. {
+                        (model.collector_leakage + model.saturation_current / model.reverse_beta)
+                            / bc.abs()
+                    } else {
+                        0.
+                    };
+                    Some((emitter_tail + collector_tail) * 1.001)
+                } else {
+                    None
+                };
+                rows.push(([1000., ic.re, ic.im, ib.re, ib.im], reverse));
             }
         }
     }
@@ -562,4 +618,19 @@ fn mos1_samples() -> Result<Vec<[f64; 5]>, Error> {
         }
     }
     Ok(rows)
+}
+
+fn check_base_slope(circuit: &Circuit<'_>, base: f64, actual: f64) -> Result<(), Error> {
+    // Four series-resistance variants for both polarities at
+    // two reverse BE operating points. Check the derivative directly.
+    let h = 2e-6;
+    let current = |v| {
+        circuit
+            .op_with(&[("VB", v)])?
+            .bipolar_currents("Q")
+            .map(|i| i[1])
+    };
+    let slope = (current(base + h)? - current(base - h)?) / (2. * h);
+    assert!((actual - slope).abs() <= 2e-8_f64.mul_add(slope.abs(), 1e-19));
+    Ok(())
 }

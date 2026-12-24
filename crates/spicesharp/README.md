@@ -90,7 +90,8 @@ The Gummel-Poon model includes IS, BF, BR, NF, NR, VAF, VAR,
 IKF, IKR, ISE, ISC, NE and NC. Positive RC, RB and RE add private collector,
 base and emitter nodes. RBM defaults to RB. For RBM below RB, the effective
 base resistance varies with base charge, or with base current if IRB is
-positive. AC uses the resistance at the DC operating point.
+positive. AC includes the change in resistance caused by the signal. Reverse
+junctions use the exponential law and its derivative for each emission factor.
 
 The two junctions participate in the same nonlinear solve as diodes.
 Attach storage and excess phase with `circuit.with_bipolar_dynamics("Q1", params)?`.
@@ -115,6 +116,13 @@ Clone an accepted `Transient` to checkpoint all junction and delay states.
 `restart()` keeps these states and uses backward Euler for one interval.
 The scalar `resume_transient` and `transient_point` APIs start BJT history
 at zero. A rejected step leaves the last accepted state intact.
+
+For caller-managed time steps, `bipolar_bias` captures the operating point.
+`bipolar_initial` seeds signed intrinsic voltages instead. Use `transient_trial`
+with the actual elapsed time for excess phase and the integration slope for
+charge. Keep its returned states only after accepting the step. At a source
+jump, `bipolar_bias` can hold independent BE, BC, external base-to-collector
+and substrate-to-collector voltages behind series resistances.
 
 ## Junction field-effect transistors
 
@@ -250,6 +258,15 @@ extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
 | MOS1 AC terminal currents at three frequencies, separate real and imaginary rows | 144 |
 | MOS1 transient currents with GS and GD overlaps, both polarities and integration methods | 128 |
 | **Total** | **2,837** |
+
+The bipolar comparison separates two physical checks from upstream behavior.
+For bias-dependent RB, the comparison fixes RB at the measured DC operating
+value to reproduce the upstream AC experiment. The solver itself includes
+the resistance derivative. [Terminal tests](tests/bipolar.rs) compare it to
+central differences of DC solutions for both polarities. For 16 reverse-bias
+base admittances, the test verifies the DC derivative and bounds the upstream
+difference by the reverse junction secants. The 2,837 rows count comparisons,
+including these different predictions.
 
 The second JFET configuration uses internal RD and RS in both runtimes.
 After setting them, the reference runner calls `model.Parameters.CalculateDefaults()`

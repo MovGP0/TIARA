@@ -160,12 +160,11 @@ impl BipolarModel {
         leak_emission: f64,
     ) -> Junction {
         let thermal = VT * emission;
-        // SpiceSharp uses a secant conductance in the reverse tail.
+        // Each current has its own emission factor. Differentiate the same
+        // exponential used for DC, including beyond the reverse-bias knee.
         let pair = |saturation: f64, scale: f64| {
             if saturation == 0. {
                 (0., 0.)
-            } else if v <= -5. * thermal {
-                (-saturation, -saturation / v)
             } else {
                 let z = v / scale;
                 (saturation * z.exp_m1(), saturation * z.exp() / scale)
@@ -183,8 +182,7 @@ impl BipolarModel {
         }
     }
 
-    // SpiceSharp freezes the spreading resistance at the current bias for
-    // each Newton step and for small-signal analysis.
+    // The nonlinear solve updates the spreading resistance at each iterate.
     fn spreading_resistance(&self, charge: f64, ib: f64) -> Result<f64, Error> {
         let minimum = self.minimum_base_resistance.unwrap_or(self.base_resistance);
         let span = self.base_resistance - minimum;
@@ -205,6 +203,39 @@ impl BipolarModel {
         } else {
             Err(Error::NonFinite)
         }
+    }
+
+    /// Small-signal contribution of the operating current through a
+    /// variable spreading resistance: -(Ib / Rb) dRb. Both polarity signs cancel.
+    pub(super) fn spreading_feedback(&self, point: &Evaluation) -> [f64; 2] {
+        let span =
+            self.base_resistance - self.minimum_base_resistance.unwrap_or(self.base_resistance);
+        if span == 0. {
+            return [0.; 2];
+        }
+        let base = point.rows[1];
+        let ib = self.sign() * base.current;
+        let gain = -ib * span / point.rb;
+        if self.half_resistance_current == 0. {
+            return point.dq.map(|d| -gain * d / point.charge.powi(2));
+        }
+        let x = ib / self.half_resistance_current;
+        if x <= 1e-9 {
+            return [0.; 2];
+        }
+        let root = 14.590_25_f64.mul_add(x, 1.).sqrt();
+        let angle = (root - 1.) / 2.4317 / x.sqrt();
+        let tangent = angle.tan();
+        let slope = if angle < 1e-3 {
+            // F(angle) = 1 - 4 angle² / 15 + O(angle⁴).
+            -8. * angle / 15.
+        } else {
+            let factor = (point.rb - self.minimum_base_resistance.unwrap_or_default()) / span;
+            let rate = 2_f64.mul_add(tangent + tangent.recip(), angle.recip());
+            (-factor).mul_add(rate, 3. / angle)
+        };
+        let derivative = gain * slope * angle / (2. * root * ib);
+        [base.be, base.bc].map(|d| derivative * d)
     }
 
     // Work in polarity-normalized voltages. The chain rule cancels the

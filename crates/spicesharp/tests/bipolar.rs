@@ -343,3 +343,83 @@ fn current_crowding_reduces_the_base_voltage_drop() -> Result<(), Error> {
     }
     Ok(())
 }
+
+#[test]
+fn reverse_leakage_and_ac_slope_use_their_own_emission_factor() -> Result<(), Error> {
+    let leak = 1e-8;
+    let emission = 3.;
+    for (p, s) in [(Polarity::Npn, 1.), (Polarity::Pnp, -1.)] {
+        let part = BipolarModel {
+            collector_leakage: leak,
+            collector_leak_emission: emission,
+            ..model(p)
+        };
+        let v = 6. * VT;
+        let c = Circuit::new([
+            ("VC", "c", "0", Voltage(s * v)),
+            ("Q", "c", "0", Bipolar("0", part)),
+        ])?;
+        let current = |bias| c.op_with(&[("VC", bias)])?.current("Q");
+        let want = leak.mul_add(
+            -(-v / (emission * VT)).exp_m1(),
+            -(1. + 1. / BR) * junction(-v),
+        );
+        close(current(s * v)?, s * want);
+        let slope = c
+            .ac(1., &[("VC", spicesharp::Complex64::ONE)])?
+            .current("Q")?
+            .re;
+        let h = 1e-6;
+        close(
+            slope,
+            (current(s.mul_add(v, h))? - current(s.mul_add(v, -h))?) / (2. * h),
+        );
+        close(
+            slope,
+            (1. + 1. / BR).mul_add(
+                IS * (-v / VT).exp() / VT + GMIN,
+                leak * (-v / (emission * VT)).exp() / (emission * VT),
+            ),
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn dynamic_base_resistance_ac_matches_terminal_dc_derivatives() -> Result<(), Error> {
+    for (polarity, sign) in [(Polarity::Npn, 1.), (Polarity::Pnp, -1.)] {
+        for half in [0., 20e-6] {
+            let part = BipolarModel {
+                base_resistance: 200.,
+                minimum_base_resistance: Some(20.),
+                half_resistance_current: half,
+                forward_early: Some(40.),
+                forward_knee: Some(0.002),
+                ..model(polarity)
+            };
+            for (vb, vc) in [(0.7, 3.), (-1., -1.64)] {
+                let c = Circuit::new([
+                    ("VC", "c", "0", Voltage(vc * sign)),
+                    ("VB", "b", "0", Voltage(vb * sign)),
+                    ("Q", "c", "0", Bipolar("b", part)),
+                ])?;
+                for (source, v) in [("VB", vb * sign), ("VC", vc * sign)] {
+                    let h = 2e-6;
+                    let plus = c.op_with(&[(source, v + h)])?.bipolar_currents("Q")?;
+                    let minus = c.op_with(&[(source, v - h)])?.bipolar_currents("Q")?;
+                    let ac = c
+                        .ac(1., &[(source, spicesharp::Complex64::ONE)])?
+                        .bipolar_currents("Q")?;
+                    for ((a, b), g) in plus.into_iter().zip(minus).zip(ac) {
+                        let slope = (a - b) / (2. * h);
+                        assert!(
+                            (g.re - slope).abs() < 2e-7_f64.mul_add(slope.abs(), 1e-11),
+                            "{source} {half} {g} vs {slope}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}

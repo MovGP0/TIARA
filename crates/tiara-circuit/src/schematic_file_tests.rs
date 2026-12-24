@@ -1841,3 +1841,52 @@ fn tsc_ports_preserve_the_source_and_reject_lossy_edits_before_writing() -> Resu
     }
     Ok(())
 }
+
+#[test]
+fn stock_voltmeter_matches_native_display_and_reopens_with_both_pins()
+-> Result<(), Box<dyn std::error::Error>> {
+    use crate::symbol_library::SymbolLibrary;
+    fn body(data: &[u8]) -> Result<Vec<u8>, Error> {
+        let container = decode_container(data)?;
+        let meter = container
+            .records
+            .iter()
+            .find(|r| r.tag == 0x206)
+            .ok_or(Error::NativeWriteUnsupported)?;
+        assert_eq!(meter.version, 0x47);
+        let (_, start) = super::component_label(meter.version, &meter.data)
+            .ok_or(Error::NativeWriteUnsupported)?;
+        let mut at = start + 6;
+        let identity = super::read_obss_string(&meter.data, &mut at)?;
+        assert!(identity.starts_with("T_"));
+        Ok([&meter.data[start..start + 6], &meter.data[at..]].concat())
+    }
+    let mut symbols = SymbolLibrary::at(None);
+    let mut sheet = Sheet::holding(super::new_document()?);
+    let at = Point::new(4, 4);
+    assert!(super::place_stock(&mut sheet, &mut symbols, "Voltmeter", at, "2V").is_err());
+    assert!(sheet.document().parts().is_empty());
+    let id = super::place_stock(&mut sheet, &mut symbols, "Voltmeter", at, "")?;
+    sheet.rename(id, "VM1");
+    let bytes = checked::encode(sheet.document())?.0;
+    let path = Path::new(env!("TIARA_EXAMPLES")).join("Noise Filtering in Diagram Wndow.TSC");
+    if path.is_file() {
+        assert_eq!(body(&bytes)?, body(&std::fs::read(path)?)?);
+    }
+    assert!(body(&bytes)?.ends_with(&[1, 1, 0, 0, 0, 0]));
+    let reopened = super::decode_with_symbols(&bytes, Some(&mut symbols))?;
+    let probe = &reopened.parts()[0];
+    assert_eq!(probe.label, "VM1");
+    assert_eq!(probe.pin_places(), [("+", at), ("-", at.moved(0, 5))]);
+    assert!(probe.value.is_empty());
+    sheet.select(id, false);
+    sheet.rotate_selection(true);
+    let rotated = checked::encode(sheet.document())?.0;
+    let again = super::decode_with_symbols(&rotated, Some(&mut symbols))?;
+    assert_eq!(
+        again.parts()[0].pin_places(),
+        sheet.document().parts()[0].pin_places()
+    );
+    assert_ne!(again.parts()[0].pin_places(), probe.pin_places());
+    Ok(())
+}

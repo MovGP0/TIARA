@@ -1,6 +1,7 @@
 //! Native records for newly placed stock components.
 
 use super::{Error, encode_obss_string, properties, read_obss_string, sources};
+use crate::stock_components::VOLTMETER_TAG;
 use crate::stock_components::{CHARGED_CAPACITOR_TAG, ENERGY_STORING_INDUCTOR_TAG, NODESET_1_TAG};
 
 pub(super) const VERSION: u16 = 0x47;
@@ -10,6 +11,7 @@ pub(super) const NOMINAL_TEXT_LIMIT: usize = 16;
 
 pub(super) const fn footprint(tag: u16) -> Option<&'static str> {
     match tag {
+        VOLTMETER_TAG => Some("Vmet (VM)"),
         0x020a => Some("TIARA_RESISTOR_R"),
         0x020b | CHARGED_CAPACITOR_TAG => Some("TIARA_CAPACITOR_DEFAULTC"),
         0x020c | ENERGY_STORING_INDUCTOR_TAG => Some("TIARA_INDUCTOR_L"),
@@ -125,6 +127,15 @@ pub(super) fn body(
         0
     };
     append_component_metadata(&mut bytes, model_index);
+    if tag == VOLTMETER_TAG {
+        // Class 0x206, revision 0x47, as in Noise Filtering in Diagram Wndow.TSC.
+        // The probe has a display trailer and no editable nominal property.
+        if !value.is_empty() {
+            return Err(Error::NativeWriteUnsupported);
+        }
+        bytes.extend([1, 1, 0, 0, 0, 0]);
+        return Ok(bytes);
+    }
     bytes.push(1); // Nominal property state.
     if value.is_empty() {
         // Preserve an intentionally unvalued draft using an explicit empty expression.

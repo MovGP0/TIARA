@@ -14,6 +14,7 @@ pub(crate) const JUMPER: u16 = 3;
 pub(crate) const JUMPER_TAG: u16 = 0x201 + JUMPER;
 pub(crate) const VOLTAGE_PIN: u16 = 4;
 pub(crate) const VOLTMETER: u16 = 5;
+pub(crate) const VOLTMETER_TAG: u16 = 0x201 + VOLTMETER;
 pub(crate) const AMMETER: u16 = 6;
 pub(crate) const POWER_METER: u16 = 7;
 pub(crate) const OHMMETER: u16 = 8;

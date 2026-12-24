@@ -463,7 +463,15 @@ pub fn place_stock(
         .filter(|drawing| !drawing.pins.is_empty())
         .ok_or_else(|| Error::NativeSymbolUnavailable(kind.to_owned()))?;
     let value = stock::initial_value(tag, value);
-    let properties = if tag == GROUND_RECORD_TAG {
+    let package = if tag == crate::stock_components::VOLTMETER_TAG {
+        let body = stock::body(tag, "", 0, false, value, |_| Ok(0.0), None)?;
+        Some(properties::package(stock::VERSION, &body).ok_or(Error::NativeWriteUnsupported)?)
+    } else {
+        None
+    };
+    let properties = if package.is_some() {
+        None
+    } else if tag == GROUND_RECORD_TAG {
         if !value.is_empty() {
             return Err(Error::NativeGroundEditUnsupported);
         }
@@ -490,7 +498,11 @@ pub fn place_stock(
         sheet.place_pinned_with_designator(kind, at, drawing.pins.clone(), value, designator)
     };
     sheet.load_native_identity(id, tag, drawing.pins, true);
-    sheet.load_stock_footprint(id, tag);
+    if let Some(package) = package {
+        sheet.load_native_package(id, package);
+    } else {
+        sheet.load_stock_footprint(id, tag);
+    }
     if let Some((model, fields)) = properties {
         sheet.load_native_properties(id, Ok(model), fields);
     }
@@ -817,7 +829,8 @@ fn has_component_body_pose(tag: u16, version: u16, body: &[u8]) -> bool {
     // classes use the direction and mirror in the common property header.
     if matches!(
         tag,
-        crate::stock_components::VOLTAGE_TAP_TAG
+        crate::stock_components::VOLTMETER_TAG
+            | crate::stock_components::VOLTAGE_TAP_TAG
             | crate::stock_components::CURRENT_ARROW_TAG
             | crate::stock_components::OP_AMP_TAG
             | crate::symbol_library::LATCH_TAG

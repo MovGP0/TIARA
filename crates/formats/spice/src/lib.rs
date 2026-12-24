@@ -17,6 +17,7 @@ mod deck;
 pub mod line;
 pub mod model;
 pub mod mosfet;
+pub mod passive;
 mod request;
 mod sections;
 pub mod source;

@@ -15,6 +15,7 @@ impl Program {
 
 pub(super) fn bind(
     records: &[Record<'_>],
+    windings: &[super::passive::Winding],
     lines: &mut Vec<String>,
 ) -> Result<Couplings, Diagnostic> {
     let mut cards = records
@@ -24,16 +25,11 @@ pub(super) fn bind(
     let Some(first) = cards.peek().copied() else {
         return Ok(Couplings::default());
     };
-    let mut names = BTreeMap::new();
-    let mut coils = Vec::new();
-    for r in records
+    let names = windings
         .iter()
-        .filter(|r| r.head.text.starts_with(['l', 'L']))
-    {
-        let name = r.head.text;
-        names.insert(name.to_ascii_uppercase(), name);
-        coils.push((name, number(&r.fields[2])?));
-    }
+        .map(|w| (w.name.to_ascii_uppercase(), w))
+        .collect::<BTreeMap<_, _>>();
+    let coils = windings.iter().map(|w| (w.name.as_str(), w.henries));
     let mut pairs = Vec::new();
     let mut seen = BTreeSet::new();
     let mut locations = BTreeMap::new();
@@ -50,9 +46,16 @@ pub(super) fn bind(
         }
         let mut group = Vec::new();
         for token in card.windings {
-            let &coil = names
+            let &winding = names
                 .get(&token.text.to_ascii_uppercase())
                 .ok_or_else(|| Diagnostic::at(&token, "Expected an existing inductor winding."))?;
+            if winding.multiplier.to_bits() != 1_f64.to_bits() {
+                return Err(Diagnostic::at(
+                    &token,
+                    "Coupling a multiplied winding requires an explicit mutual inductance convention.",
+                ));
+            }
+            let coil = winding.name.as_str();
             if group.contains(&coil) {
                 return Err(Diagnostic::at(&token, "Repeated winding on K card."));
             }

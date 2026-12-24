@@ -14,6 +14,7 @@ mod mosfet;
 pub(crate) use diode::selected_diode;
 mod nodal;
 mod noise;
+mod passive;
 pub use noise::NoiseRun;
 mod switch;
 mod transfer;
@@ -89,6 +90,7 @@ fn problem(e: Problem) -> Diagnostic {
 
 #[derive(Default)]
 struct Symbols {
+    windings: Vec<passive::Winding>,
     references: BTreeSet<String>,
     voltage_sources: BTreeMap<String, (String, usize)>,
     nodes: BTreeMap<String, String>,
@@ -209,7 +211,7 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
             elements.push(element);
         }
     }
-    let couplings = coupling::bind(&source.records, &mut netlist.lines)?;
+    let couplings = coupling::bind(&source.records, &symbols.windings, &mut netlist.lines)?;
     if elements.is_empty() {
         return Err(Diagnostic::at(&source.title, "No devices in the circuit."));
     }

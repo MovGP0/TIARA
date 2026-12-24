@@ -40,7 +40,7 @@ impl Symbols {
             words.extend(source(args)?);
         } else {
             if let Some(extra) = args.get(1)
-                && !matches!(kind, b'C' | b'L' | b'M' | b'Q')
+                && !matches!(kind, b'R' | b'C' | b'L' | b'M' | b'Q')
             {
                 return Err(Diagnostic::at(extra, "Unexpected device field."));
             }
@@ -78,8 +78,10 @@ impl Symbols {
                     )?));
                 }
                 model = Some(Name::read(arg)?);
+            } else if kind == b'G' {
+                words.push(format!("{:e}", number(arg)?));
             } else {
-                passive(kind, args, &mut words)?;
+                self.passive(&reference, kind, args, &mut words)?;
             }
         }
         let line = words.join(" ");
@@ -101,29 +103,6 @@ impl Symbols {
             line,
         ))
     }
-}
-
-fn passive(kind: u8, args: &[Token<'_>], words: &mut Vec<String>) -> Result<(), Diagnostic> {
-    let arg = &args[0];
-    let value = number(arg)?;
-    if kind != b'G' && value <= 0. {
-        return Err(Diagnostic::at(arg, "Expected a positive component value."));
-    }
-    words.push(format!("{value:e}"));
-    if let Some(extra) = args.get(1) {
-        let fields = args[1..].iter().flat_map(parts).collect::<Vec<_>>();
-        let [key, equals, preset] = fields.as_slice() else {
-            return Err(Diagnostic::at(
-                fields.get(3).unwrap_or(extra),
-                "Expected one IC=value assignment.",
-            ));
-        };
-        if !key.text.eq_ignore_ascii_case("IC") || equals.text != "=" {
-            return Err(Diagnostic::at(key, "Expected IC=value."));
-        }
-        words.push(format!("IC={:e}", number(preset)?));
-    }
-    Ok(())
 }
 
 fn source(args: &[Token<'_>]) -> Result<Vec<String>, Diagnostic> {

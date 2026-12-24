@@ -1114,6 +1114,55 @@ Vsense drive 0 0
 }
 
 #[test]
+fn parallel_passives_report_total_current_and_select_invalid_multiplier() {
+    let mut state = NetlistEditorState::default();
+    let source = r"Parallel passive components
+Iprobe 0 rc DC 1m AC 1
+Rbank rc 0 1k M=4
+Cbank rc 0 1u IC=1
++ M = 4
+Icoil 0 out DC 0 AC 1
+Rload out 0 1
+Vsense out coil 0
+Lbank coil 0 1m m=4 IC=1
+.op
+.dc Iprobe 0 2m 1m
+.ac lin 2 159.154943091895 318.30988618379
+.noise V(rc) Iprobe DEC 10 1 1Meg
+.tran 1u 2.5m 0 1u UIC
+.end";
+    let info = open(&mut state, source);
+    let task = transient(&mut state, &info, None);
+    let result = state.finish_run(task).unwrap().unwrap();
+    let report = result.compilation.as_ref().unwrap();
+    let Some(Transfer::TransientResults { columns, rows }) = &report.transfer else {
+        panic!("{}", report.message)
+    };
+    let sense = columns.iter().position(|v| v == "I(Vsense)").unwrap();
+    assert_eq!(rows.len(), 2501);
+    assert!((rows[0][sense] - 1.).abs() < 1e-12);
+    assert!((rows[250][sense] - (-1.0_f64).exp()).abs() < 8e-4);
+    let bad = change(
+        &mut state,
+        &result,
+        Command::Text {
+            text: source.replace("+ M = 4", "+ M = -4"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = transient(&mut state, &bad, None);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "-4"
+    );
+}
+
+#[test]
 fn coupling_draft_solves_sweeps_and_current_ramps_and_selects_missing_winding() {
     let source = r"Mutual inductance
 Ip 0 primary DC 0 AC 1 PWL(0 0 10m 10)

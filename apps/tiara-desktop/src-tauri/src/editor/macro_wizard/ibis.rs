@@ -1,0 +1,385 @@
+//! The workbench receives catalogue names and an opaque wizard token.
+//! Only the native editor resolves the selected model and builds the deck.
+use super::{
+    Capture, Document, Editor, Interface, ModelPreview, NEXT, Ordering, Origin, PinBinding, STALE,
+    Session, Source, Stage,
+};
+use serde::{Deserialize, Serialize};
+use std::fmt;
+use std::hash::{DefaultHasher, Hash, Hasher};
+use std::path::Path;
+use tiara_format_ports::Import;
+use tiara_format_spice_library::Subcircuits;
+use tiara_formats::ibis::{Corner, DeviceLibrary, Receiver};
+use tiara_simulation::ibis::receiver_deck;
+
+pub struct Loaded {
+    source: Capture,
+    devices: DeviceLibrary,
+}
+
+impl fmt::Debug for Loaded {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("IBIS")
+            .field("path", &self.source.path)
+            .finish_non_exhaustive()
+    }
+}
+
+#[derive(Serialize)]
+pub struct Draft {
+    token: String,
+    file: String,
+    components: Vec<Component>,
+    selectors: Vec<Selector>,
+    models: Vec<(String, String)>,
+}
+
+#[derive(Serialize)]
+struct Component {
+    name: String,
+    pins: Vec<Pin>,
+}
+
+#[derive(Serialize)]
+struct Pin {
+    number: String,
+    signal: String,
+    model: String,
+}
+
+#[derive(Serialize)]
+struct Selector {
+    name: String,
+    choices: Vec<(String, String)>,
+}
+
+#[derive(Deserialize, Clone, Copy)]
+#[serde(rename_all = "lowercase")]
+enum Process {
+    Typical,
+    Minimum,
+    Maximum,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Selection {
+    token: String,
+    component: String,
+    pin: String,
+    model: String,
+    corner: Process,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Details {
+    ground: f64,
+    power: Option<f64>,
+    input_low: Option<f64>,
+    input_high: Option<f64>,
+    resistance: f64,
+    inductance: f64,
+    capacitance: f64,
+    die_capacitance: f64,
+}
+
+impl Loaded {
+    pub(crate) fn read(path: &Path) -> Result<Self, String> {
+        if !super::super::has_extension(path, "ibs") {
+            return Err("Choose an IBIS library (.ibs).".into());
+        }
+        let source = Capture::read(path, 8 * 1024 * 1024)?;
+        if source
+            .bytes
+            .split_inclusive(|&b| b == b'\n')
+            .nth(200_000)
+            .is_some()
+        {
+            return Err("This IBIS library exceeds 200,000 lines.".into());
+        }
+        let devices = DeviceLibrary::read(&source.bytes).map_err(|why| why.to_string())?;
+        let lib = devices.library();
+        let pins: usize = lib.components.iter().map(|c| c.pins.len()).sum();
+        let choices: usize = lib.selectors.iter().map(|s| s.choices.len()).sum();
+        if pins == 0 || lib.models.is_empty() {
+            return Err("The IBIS file needs at least one component pin and model.".into());
+        }
+        if lib.components.len() > 1024
+            || pins > 32_768
+            || lib.models.len() > 8192
+            || lib.selectors.len() > 8192
+            || choices > 32_768
+        {
+            return Err("Too many components, pins or model choices for the IBIS dialog.".into());
+        }
+        Ok(Self { source, devices })
+    }
+
+    fn draft(&self, token: String) -> Draft {
+        let lib = self.devices.library();
+        Draft {
+            token,
+            file: self
+                .source
+                .path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned(),
+            components: lib
+                .components
+                .iter()
+                .filter(|c| !c.pins.is_empty())
+                .map(|c| Component {
+                    name: c.name.clone(),
+                    pins: c
+                        .pins
+                        .iter()
+                        .map(|p| Pin {
+                            number: p.name.clone(),
+                            signal: p.signal.clone(),
+                            model: p.model.clone(),
+                        })
+                        .collect(),
+                })
+                .collect(),
+            selectors: lib
+                .selectors
+                .iter()
+                .map(|s| Selector {
+                    name: s.name.clone(),
+                    choices: s.choices.clone(),
+                })
+                .collect(),
+            models: lib
+                .models
+                .iter()
+                .map(|m| (m.name.clone(), m.model_type.clone()))
+                .collect(),
+        }
+    }
+
+    fn receiver(&self, spec: &Selection) -> Result<Receiver<'_>, String> {
+        let corner = match spec.corner {
+            Process::Typical => Corner::Typical,
+            Process::Minimum => Corner::Minimum,
+            Process::Maximum => Corner::Maximum,
+        };
+        self.devices
+            .receiver(&spec.component, &spec.pin, Some(&spec.model), corner)
+            .map_err(|why| why.to_string())
+    }
+
+    fn body(&self, spec: &Selection) -> Result<Document, String> {
+        self.source.verify()?;
+        let rx = self.receiver(spec)?;
+        let name = display_name(&rx);
+        // Keep different pin loads and corners distinct even for equal model names.
+        let mut hash = DefaultHasher::new();
+        name.hash(&mut hash);
+        self.source.bytes.hash(&mut hash);
+        spec.component.hash(&mut hash);
+        spec.pin.hash(&mut hash);
+        spec.model.hash(&mut hash);
+        let model = format!("IBIS_{:016X}", hash.finish());
+        let deck = receiver_deck(&rx, &model)
+            .map_err(|e| e.to_string())?
+            .render();
+        let mut signatures = Subcircuits
+            .import(deck.as_bytes())
+            .map_err(|e| e.to_string())?;
+        let sig = signatures
+            .pop()
+            .filter(|s| s.name == model && signatures.is_empty())
+            .ok_or("Invalid IBIS receiver interface.")?;
+        let pins = sig
+            .terminals
+            .iter()
+            .enumerate()
+            .map(|(terminal, pin)| PinBinding {
+                name: pin.clone(),
+                terminal,
+            })
+            .collect();
+        let interface = Interface {
+            name,
+            source: Source::Spice {
+                library: self.source.path.clone(),
+                model,
+                defaults: String::new(),
+                embedded: Some(deck.into()),
+            },
+            terminals: sig.terminals,
+            pins,
+            device: None,
+            layout: None,
+        };
+        Document::default()
+            .with_macro_interface(interface)
+            .map_err(str::to_owned)
+    }
+}
+
+fn display_name(rx: &Receiver<'_>) -> String {
+    let identity = &rx.selected;
+    let clean = |name: &str| {
+        name.chars()
+            .take(32)
+            .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+            .collect::<String>()
+    };
+    format!(
+        "{}_P{}_{}_{:?}",
+        clean(&identity.component.name),
+        clean(&identity.pin.name),
+        clean(&identity.model.name),
+        identity.corner
+    )
+}
+
+impl Editor {
+    pub(crate) fn start_ibis(
+        &mut self,
+        Origin(context): Origin,
+        file: Loaded,
+    ) -> Result<Draft, String> {
+        if !context.is_current(self) {
+            return Err(STALE.into());
+        }
+        let token = format!("ibis-{}", NEXT.fetch_add(1, Ordering::Relaxed));
+        let draft = file.draft(token.clone());
+        self.wizard = Some(Session {
+            token,
+            context,
+            stage: Stage::Ibis(Box::new(file)),
+        });
+        Ok(draft)
+    }
+
+    fn ibis_source(&self, spec: &Selection) -> Result<&Loaded, String> {
+        let Stage::Ibis(file) = &self.wizard_for(&spec.token)?.stage else {
+            return Err(STALE.into());
+        };
+        Ok(file)
+    }
+
+    pub(crate) fn inspect_ibis(&self, spec: &Selection) -> Result<Details, String> {
+        let rx = self.ibis_source(spec)?.receiver(spec)?;
+        let pkg = rx.parasitics();
+        Ok(Details {
+            ground: rx.ground_reference,
+            power: (!rx.power().is_empty()).then_some(rx.power_reference),
+            input_low: rx.input_low,
+            input_high: rx.input_high,
+            resistance: pkg.resistance,
+            inductance: pkg.inductance,
+            capacitance: pkg.capacitance,
+            die_capacitance: rx.die_capacitance,
+        })
+    }
+
+    pub(crate) fn stage_ibis(&mut self, spec: &Selection) -> Result<ModelPreview, String> {
+        let body = self.ibis_source(spec)?.body(spec)?;
+        let preview = self.preview_macro_body(body.clone())?;
+        self.wizard.as_mut().ok_or(STALE)?.stage = Stage::Placement { body, check: None };
+        Ok(preview)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use tiara_circuit::schematic_document::Point;
+
+    fn start(editor: &mut Editor, path: &Path) -> Result<Selection, String> {
+        let ctx = editor.wizard_context(&editor.interactive_owner())?;
+        let draft = editor.start_ibis(ctx, Loaded::read(path)?)?;
+        Ok(Selection {
+            token: draft.token,
+            component: "ADS1259".into(),
+            pin: "3".into(),
+            model: "DIN_3".into(),
+            corner: Process::Minimum,
+        })
+    }
+
+    #[test]
+    fn embedded_input_survives_reload_without_the_library() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let dir = std::env::temp_dir();
+        let file = dir.join(format!("tiara-load-{}.ibs", std::process::id()));
+        let dest = file.with_extension("tsm");
+        let source = Path::new(env!("TIARA_EXAMPLES")).join("IBIS/ads1259.ibs");
+        fs::copy(source, &file)?;
+        let mut editor = Editor::default();
+        let spec = start(&mut editor, &file)?;
+        let detail = editor.inspect_ibis(&spec)?;
+        assert_eq!(detail.power, Some(2.7));
+        assert!((detail.die_capacitance - 4.637_101e-12).abs() < 1e-24);
+        let preview = editor.stage_ibis(&spec)?;
+        assert_eq!(preview.part.pins.len(), 3);
+        assert!(editor.sheet.document().parts().is_empty());
+        fs::remove_file(&file)?;
+        let at = Point::new(-8, 7);
+        let placed = editor.place_wizard(&spec.token, at)?;
+        let id = placed.parts[0].id;
+        assert_eq!(placed.parts[0].at, at);
+        let body = editor
+            .sheet
+            .document()
+            .macro_body(id)
+            .ok_or("missing receiver")?
+            .clone();
+        let interface = body.macro_interface().ok_or("missing interface")?;
+        assert_eq!(interface.terminals, ["SIG", "LO", "HI"]);
+        assert!(interface.name.contains("DIN_3_Minimum"));
+        assert!(
+            matches!(&interface.source,Source::Spice{embedded:Some(text),..} if text.contains("Bpwr") && text.contains("Bgnd"))
+        );
+        editor.save(&dest)?;
+        editor.sheet.undo();
+        assert!(editor.sheet.document().parts().is_empty());
+        let mut fresh = Editor::default();
+        fresh.open(&dest)?;
+        assert_eq!(fresh.sheet.document().macro_body(id), Some(&body));
+        fs::remove_file(dest)?;
+        Ok(())
+    }
+
+    #[test]
+    fn stale_selections_and_unsupported_devices_cannot_stage()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let file =
+            std::env::temp_dir().join(format!("tiara-ibis-stale-{}.ibs", std::process::id()));
+        let source = Path::new(env!("TIARA_EXAMPLES")).join("IBIS/ads1259.ibs");
+        fs::copy(source, &file)?;
+        let mut editor = Editor::default();
+        let first = start(&mut editor, &file)?;
+        let mut spec = start(&mut editor, &file)?;
+        assert!(editor.stage_ibis(&first).is_err());
+        editor.discard_wizard(&first.token);
+        assert!(Editor::default().inspect_ibis(&spec).is_err());
+        spec.model = "DIN_PD_3".into();
+        assert!(editor.stage_ibis(&spec).is_err());
+        spec.model = "DIN_5".into();
+        assert_eq!(editor.inspect_ibis(&spec)?.power, Some(4.75));
+        editor.discard_wizard(&spec.token);
+        assert!(editor.stage_ibis(&spec).is_err());
+        let spec = start(&mut editor, &file)?;
+        editor.sheet.place("R", Point::default());
+        assert!(editor.stage_ibis(&spec).is_err());
+        let spec = start(&mut editor, &file)?;
+        fs::write(&file, b"changed")?;
+        assert!(
+            editor
+                .stage_ibis(&spec)
+                .is_err_and(|e| e.contains("changed"))
+        );
+        assert_eq!(editor.sheet.document().parts().len(), 1);
+        fs::remove_file(file)?;
+        Ok(())
+    }
+}

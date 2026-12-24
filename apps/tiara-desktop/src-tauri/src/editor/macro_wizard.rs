@@ -17,6 +17,7 @@ use tiara_format_spice_library::{self as library, mapper::Signatures};
 
 #[path = "block_wizard.rs"]
 pub mod block;
+pub mod ibis;
 
 const STALE: &str = "The schematic or macro selection changed. Choose the macro again.";
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -72,6 +73,7 @@ enum Stage {
     Block,
     SymbolEdit(tiara_circuit::schematic_document::Id),
     Wizard(Loaded),
+    Ibis(Box<ibis::Loaded>),
     Placement {
         body: Document,
         // A linked wizard source or the .tsm selected for insertion.
@@ -83,7 +85,9 @@ impl Session {
     fn source(&self) -> Result<&Loaded, String> {
         match &self.stage {
             Stage::Wizard(source) => Ok(source),
-            Stage::Block | Stage::SymbolEdit(_) | Stage::Placement { .. } => Err(STALE.into()),
+            Stage::Ibis(_) | Stage::Block | Stage::SymbolEdit(_) | Stage::Placement { .. } => {
+                Err(STALE.into())
+            }
         }
     }
 }

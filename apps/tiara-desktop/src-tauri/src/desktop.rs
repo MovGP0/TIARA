@@ -14,6 +14,7 @@ mod altium_export;
 mod analysis_mode;
 mod gerber;
 mod graphics;
+mod ibis;
 pub mod instruments;
 mod interactive;
 mod library_files;
@@ -2982,6 +2983,9 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     macro_wizard::preview_block,
     macro_wizard::stage_block,
     macro_wizard::begin_insert_macro,
+    ibis::begin_ibis_import,
+    ibis::inspect_ibis_receiver,
+    ibis::stage_ibis_receiver,
     macro_wizard::browse_macro_source,
     macro_wizard::macro_shapes,
     macro_wizard::preview_macro,

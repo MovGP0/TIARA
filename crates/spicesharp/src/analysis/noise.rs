@@ -1,13 +1,16 @@
 //! One-sided small-signal spectra. One transposed matrix solve yields the
 //! transfer from every independent emitter, including nonreciprocal networks.
 use super::{C, Circuit, Device, Drive, Element, Error, Matrix, TAU, nonlinear};
-use crate::{DiodeModel, SwitchStates};
+use crate::{
+    DiodeModel, SwitchStates,
+    thermal::{KT, Q, VT},
+};
 mod fet;
 use fet::FetNoise;
 use std::collections::BTreeMap;
 
 // SI Boltzmann constant and the solver's nominal 27 °C temperature.
-const THERMAL: f64 = 4. * 1.380_649e-23 * 300.15;
+const THERMAL: f64 = 4. * KT;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NoiseReference {
@@ -243,9 +246,11 @@ fn flicker_at_one_hz(coefficient: f64, exponent: f64, current: f64) -> Option<f6
     (coefficient > 0.).then(|| coefficient.sqrt() * current.abs().powf(0.5 * exponent))
 }
 
-fn diffusion_power(v: f64, transport: f64) -> f64 {
-    const Q: f64 = 1.602_176_634e-19;
-    2. * Q * transport / (2. * Q * v / THERMAL).tanh()
+// Single-charge diffusion has independent forward and reverse streams.
+// The net current is I+ - IS. Their shot powers add as 2q (I+ + IS).
+// Scale before summing, with no division by the near-zero net bias.
+fn diffusion_power(saturation: f64, transport: f64) -> f64 {
+    (2. * Q).mul_add(transport, 4. * Q * saturation)
 }
 
 // The artificial shunt belongs in the AC transfer, never in the noise sources.
@@ -260,12 +265,11 @@ struct DiodeNoise {
 impl DiodeNoise {
     fn new(d: &Device<'_>, model: DiodeModel, v: f64) -> Result<Self, Error> {
         let state = model.junction(v)?;
-        // At equilibrium use Nyquist for the actual model slope. Elsewhere
-        // detailed balance gives I+ + I- = (I+ - I-) coth(qV / 2kT).
-        // This is a low-frequency, single-charge diffusion model.
+        // The equilibrium slope determines Nyquist noise even for N != 1.
+        // Away from equilibrium require a single-charge diffusion model.
         let transport = model.transport(v).0;
-        let power = if v.abs() <= f64::EPSILON * crate::diode::VT {
-            THERMAL * (model.saturation_current / (model.emission * crate::diode::VT))
+        let power = if v.abs() <= f64::EPSILON * VT {
+            THERMAL * (model.saturation_current / (model.emission * VT))
         } else {
             if model.emission.to_bits() != 1_f64.to_bits() {
                 return Err(Error::UnsupportedNoise(
@@ -276,7 +280,7 @@ impl DiodeNoise {
             if model.knee().is_some_and(|knee| v <= -knee) {
                 return Err(Error::UnsupportedNoise(d.name.into(), "avalanche"));
             }
-            diffusion_power(v, transport)
+            diffusion_power(model.saturation_current, transport)
         };
         if !power.is_finite() || power < 0. {
             return Err(Error::NonFinite);

@@ -1,10 +1,8 @@
 //! Unit-area diode at nominal temperature. Based on the MIT `SpiceSharp` 3.2.3
 //! Diodes/Temperature, Biasing and Dynamic behaviors. Voltages here are
 //! measured across the junction, excluding the ohmic series drop.
-use crate::Error;
+use crate::{Error, thermal::VT};
 
-// Use the upstream physical constants and default biasing parameters.
-pub const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
 pub const GMIN: f64 = 1e-12;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -107,17 +105,18 @@ impl DiodeModel {
     pub(super) fn transport(&self, v: f64) -> (f64, f64) {
         let scale = self.emission * VT;
         let saturation = self.saturation_current;
-        if v >= -3. * scale {
-            let x = v / scale;
-            (saturation * x.exp_m1(), saturation * x.exp() / scale)
-        } else if let Some(knee) = self.knee()
+        if v < -3. * scale
+            && let Some(knee) = self.knee()
             && v < -knee
         {
             let reverse = saturation * (-(v + knee) / scale).exp();
             (-reverse, reverse / scale)
         } else {
-            let tail = (3. * scale / (v * std::f64::consts::E)).powi(3);
-            (-saturation * (1. + tail), 3. * saturation * tail / v)
+            // The diffusion current approaches -IS without a polynomial
+            // continuation. Evaluate the slope directly even if exp_m1
+            // already rounds to -1 under strong reverse bias.
+            let x = v / scale;
+            (saturation * x.exp_m1(), saturation * x.exp() / scale)
         }
     }
 

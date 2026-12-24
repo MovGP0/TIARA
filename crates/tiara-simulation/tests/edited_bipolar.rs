@@ -102,7 +102,7 @@ fn early_effect_and_parallel_area_preserve_mixed_branch_order() {
         };
         let i = t.columns.iter().position(|v| v == "I(VC)").unwrap();
         for row in &t.rows {
-            let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+            let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
             let current = 4e-16 * (row[0] / vt).exp_m1() * (1. + (5. - row[0]) / 50.);
             close(row[i], -current, 5e-11);
         }

@@ -325,7 +325,7 @@ fn check_transistor_bias(readings: &Value, series: bool) -> Result<(), Box<dyn s
     } else {
         (collector, base, 0.)
     };
-    let thermal = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let thermal = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     let forward = 1e-12_f64.mul_add(b - e, 2e-15 * ((b - e) / thermal).exp_m1());
     let reverse = 1e-12_f64.mul_add(b - c, -2e-15);
     assert!((ib - forward / 125. - reverse / 3.).abs() < 1e-13);

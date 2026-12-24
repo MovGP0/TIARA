@@ -11,7 +11,7 @@ const IS: f64 = 1e-16;
 const GMIN: f64 = 1e-12;
 
 fn vt() -> f64 {
-    1.380_622_6e-23 * 300.15 / 1.602_191_8e-19
+    1.380_649e-23 * 300.15 / 1.602_176_634e-19
 }
 
 /// One junction: depletion `cj, vj, m` and transit time `tau` (TF for BE, TR for BC).

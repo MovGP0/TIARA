@@ -3,8 +3,8 @@ const BF: f64 = 125.0;
 const BR: f64 = 3.0;
 const IS: f64 = 2e-15;
 const GMIN: f64 = 1e-12;
-const K: f64 = 1.380_622_6e-23;
-const Q: f64 = 1.602_191_8e-19;
+const K: f64 = 1.380_649e-23;
+const Q: f64 = 1.602_176_634e-19;
 const T: f64 = 300.15;
 
 use spicesharp::{

@@ -213,7 +213,7 @@ fn signed_gate_charges_follow_the_integral_on_each_intrinsic_pin() -> Result<(),
 
 #[test]
 fn reverse_gate_slope_is_the_derivative_even_across_five_thermal_voltages() -> Result<(), Error> {
-    const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    const VT: f64 = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     let delta = 1e-6;
     for (channel, sign) in BOTH {
         let model = JfetModel {

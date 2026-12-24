@@ -121,7 +121,7 @@ fn bulk_diodes_resolve_density_and_area_per_terminal() -> Result<(), Error> {
             ..Default::default()
         };
         let p = fixture(&m, [0., -1., 0., 0.4])?.op()?;
-        let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+        let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
         let scale = (0.4_f64 / vt).exp_m1();
         let [drain, _, src, bulk] = p.mos1_currents("M")?;
         let currents = if source == 0. {

@@ -15,10 +15,16 @@ $env:NUGET_HTTP_CACHE_PATH = Join-Path $work 'http'
 $env:NUGET_PLUGINS_CACHE_PATH = Join-Path $work 'plugins'
 $env:NUGET_SCRATCH = Join-Path $work 'scratch'
 $env:SPICESHARP_REFERENCE = Join-Path $work "results-$PID.txt"
-$env:CARGO_TARGET_DIR = Join-Path $root 'target'
+if (-not $env:CARGO_TARGET_DIR) {
+    $env:CARGO_TARGET_DIR = Join-Path $root 'target'
+}
 $project = Join-Path $PSScriptRoot 'Reference.csproj'
 $output = Join-Path $work 'out'
 dotnet restore $project --artifacts-path $output --source https://api.nuget.org/v3/index.json
 dotnet build $project --no-restore --artifacts-path $output -p:UseSharedCompilation=false
-dotnet (Join-Path $output 'bin/Reference/debug/Reference.dll') $env:SPICESHARP_REFERENCE
+$runner = Join-Path $output 'bin/Reference/debug/Reference.dll'
+$baseline = Join-Path $work "unadjusted-$PID.txt"
+dotnet $runner $baseline --legacy-temperature
+dotnet $runner $env:SPICESHARP_REFERENCE
+Write-Output "Unadjusted 300.15 K reference saved to $baseline"
 cargo test --manifest-path (Join-Path $root 'Cargo.toml') --locked -p spicesharp --test reference -- --include-ignored

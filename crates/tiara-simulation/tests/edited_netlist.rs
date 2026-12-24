@@ -194,7 +194,7 @@ fn dc_unknown_limit_applies_before_both_dense_solver_paths() {
     }
 }
 
-const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+const VT: f64 = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
 
 #[test]
 fn each_diode_uses_its_own_model_including_shared_and_forward_references() {

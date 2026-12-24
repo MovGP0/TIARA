@@ -329,10 +329,22 @@ pwsh -NoProfile -File crates/spicesharp/validation/Compare.ps1
 ```
 
 [Program.cs](validation/Program.cs) runs the pinned SpiceSharp 3.2.3 package
-and writes fresh output under `.temp/spicesharp-dotnet`. The
-[Rust comparison](tests/reference.rs) checks all five fields of each row,
+and writes two tables under `.temp/spicesharp-dotnet`. The `unadjusted`
+table retains the upstream 300.15 K result. The `results` table matches
+the thermal voltage of the Rust solver for the semiconductor comparisons.
+The [Rust comparison](tests/reference.rs) checks all five fields of each row,
 including the independent variable where present. It rejects missing and
 extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
+
+The Rust device equations and noise model use `VT = kT/q` with the
+[SI definitions of k and q](https://www.nist.gov/si-redefinition/definitions-si-base-units).
+At 300.15 K this gives 25.864925786 mV. SpiceSharp 3.2.3 gives
+25.864186385 mV at the same temperature. To isolate the equation checks,
+the reference runner sets its nominal and operating temperatures to
+`300.15 × (k/q)SI / (k/q)legacy`, about 300.15858 K. The JFET model also
+needs explicit TNOM before calculating defaults. The adjustment applies
+only to the comparison fixtures. It does not validate temperature sweeps,
+material properties at other temperatures or upstream noise calculations.
 
 | Circuit or signal | Rows |
 | --- | ---: |

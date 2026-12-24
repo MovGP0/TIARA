@@ -1,6 +1,6 @@
 use spicesharp::{Circuit, Complex64 as C, DiodeModel, Element::*, Error, Sweep};
 
-const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+const VT: f64 = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
 const GMIN: f64 = 1e-12;
 
 fn close(actual: f64, expected: f64) {
@@ -228,6 +228,32 @@ fn trial_integrator_offsets_apply_to_junction_charge_without_mutating_bias() -> 
     }
     for k in [0., -1., f64::INFINITY] {
         assert!(c.transient_point(k, &[]).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn reverse_diffusion_slope_and_current_follow_the_same_exponential() -> Result<(), Error> {
+    for emission in [1., 1.7] {
+        let model = DiodeModel {
+            saturation_current: 1e-7,
+            emission,
+            ..DiodeModel::default()
+        };
+        let scale = emission * VT;
+        for multiple in [-2.999_999, -3., -3.000_001, -4., -8., -12.] {
+            let v = scale * multiple;
+            let state = model.junction(v)?;
+            let forward = model.saturation_current * multiple.exp();
+            let physical = (-GMIN).mul_add(v, state.current);
+            assert!(((physical + model.saturation_current) / forward - 1.).abs() < 1e-10);
+            let slope = state.conductance - GMIN;
+            assert!((slope * scale / forward - 1.).abs() < 1e-12);
+            let h = scale * 1e-4;
+            let plus = model.junction(v + h)?.current;
+            let minus = model.junction(v - h)?.current;
+            assert!(((plus - minus) / (2. * h * state.conductance) - 1.).abs() < 5e-7);
+        }
     }
     Ok(())
 }

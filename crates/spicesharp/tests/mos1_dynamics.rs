@@ -309,7 +309,7 @@ fn reverse_junction_is_continuous_across_three_thermal_voltages() -> Result<(), 
         saturation_current: 1e-9,
         ..Default::default()
     };
-    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     let at = |v: f64| fixture(&model, [0., -1., 0., v]);
     let center = -3. * vt;
     let h = vt * 1e-4;

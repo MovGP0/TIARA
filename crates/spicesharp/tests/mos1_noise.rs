@@ -141,7 +141,7 @@ fn body_sources_keep_their_areas_when_the_channel_reverses() -> Result<(), Error
 
 #[test]
 fn tied_diffusions_give_two_independent_junctions_with_capacitive_loading() -> Result<(), Error> {
-    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     let model = Mos1Model {
         saturation_current: 1e-8,
         capacitances: Mos1Capacitances {

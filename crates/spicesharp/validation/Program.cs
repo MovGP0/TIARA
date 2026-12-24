@@ -6,7 +6,21 @@ using SpiceSharp.Simulations;
 using SpiceSharp.Simulations.IntegrationMethods;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-using var writer = new StreamWriter(args.Single(), false, new System.Text.UTF8Encoding(false));
+if (args.Length != 1 && (args.Length != 2 || args[1] != "--legacy-temperature"))
+    throw new ArgumentException("Expected output path and optional --legacy-temperature");
+using var writer = new StreamWriter(args[0], false, new System.Text.UTF8Encoding(false));
+
+// Match only the voltage scale of these fixed-temperature fixtures.
+// Leave the package and all Rust tolerances unchanged. Keep a second,
+// unadjusted run for measuring the effect of the historical constants.
+bool matchVoltage = args.Length == 1;
+const double matchedKelvin = 300.15 * (1.380649e-23 / 1.602176634e-19)
+    / (1.3806226e-23 / 1.6021918e-19);
+void MatchThermalVoltage(BiasingParameters p)
+{
+    if (matchVoltage)
+        p.NominalTemperature = p.Temperature = matchedKelvin;
+}
 
 var amplifier = new Circuit(
     new VoltageSource("V1", "in", "0", 9.0),
@@ -93,8 +107,10 @@ foreach (double rail in new[] { -7.0, -1.0, 0.3, 5.0 })
         parameters.AbsoluteTolerance = 1e-16;
         parameters.VoltageTolerance = 1e-13;
     }
+    MatchThermalVoltage(bias.BiasingParameters);
     foreach (int _ in bias.Run(network))
         writer.WriteLine($"{rail:R} {bias.GetVoltage("out"):R} {bias.GetCurrent("Vin"):R} 0 0");
+    MatchThermalVoltage(response.BiasingParameters);
     foreach (int _ in response.Run(network, AC.ExportSmallSignal))
     {
         var v = response.GetComplexVoltage("out");
@@ -138,8 +154,10 @@ foreach ((double be, double bc) in new[] { (-1.0, -3.0), (0.65, -2.0), (-1.0, 0.
         parameters.AbsoluteTolerance = 1e-16;
         parameters.VoltageTolerance = 1e-13;
     }
+    MatchThermalVoltage(bias.BiasingParameters);
     foreach (int _ in bias.Run(circuit))
         writer.WriteLine($"{basis:R} {collector:R} {-bias.GetCurrent("VC"):R} {-bias.GetCurrent("VB"):R} {-bias.GetCurrent("VE"):R}");
+    MatchThermalVoltage(response.BiasingParameters);
     foreach (int _ in response.Run(circuit, AC.ExportSmallSignal))
     {
         var c = -response.GetComplexCurrent("VC");
@@ -170,6 +188,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         freq.BiasingParameters.RelativeTolerance = 1e-11;
         freq.BiasingParameters.AbsoluteTolerance = 1e-16;
         freq.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(freq.BiasingParameters);
         foreach (int _ in freq.Run(network, AC.ExportSmallSignal))
         {
             var c = -freq.GetComplexCurrent("VC");
@@ -191,6 +210,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         run.BiasingParameters.RelativeTolerance = 1e-11;
         run.BiasingParameters.AbsoluteTolerance = 1e-16;
         run.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(run.BiasingParameters);
         foreach (int _ in run.Run(network, Transient.ExportTransient))
         {
             if (run.Time <= 0.0) continue;
@@ -214,6 +234,7 @@ foreach (double basis in new[] { 0.45, 0.6, 0.38, 0.2 })
         new BipolarJunctionTransistor("Q","c","b","0","0","Cap")
             .SetParameter("icvbe", previousBase).SetParameter("icvce", 1.0),
         new BipolarJunctionTransistorModel("Cap").SetParameter("cje", 10e-12).SetParameter("cjc", 3e-12));
+    MatchThermalVoltage(run.BiasingParameters);
     foreach (int _ in run.Run(network, Transient.ExportTransient))
     {
         if (run.Time <= 0.0) continue;
@@ -246,6 +267,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         acSub.BiasingParameters.RelativeTolerance = 1e-11;
         acSub.BiasingParameters.AbsoluteTolerance = 1e-16;
         acSub.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(acSub.BiasingParameters);
         foreach (int _ in acSub.Run(network, AC.ExportSmallSignal))
         {
             var c = -acSub.GetComplexCurrent("VC");
@@ -267,6 +289,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         run.BiasingParameters.RelativeTolerance = 1e-11;
         run.BiasingParameters.AbsoluteTolerance = 1e-16;
         run.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(run.BiasingParameters);
         foreach (int _ in run.Run(network, Transient.ExportTransient))
         {
             if (run.Time <= 0.0) continue;
@@ -288,6 +311,10 @@ foreach (var (tail, rd, rs) in new[] { (1.0, 0.0, 0.0), (0.65, 70.0, 45.0) })
         .SetParameter("rd", rd).SetParameter("rs", rs)
         .SetParameter("lambda", 0.02).SetParameter("cgs", 2e-12).SetParameter("cgd", 1e-12);
     // SpiceSharp 3.2.3 leaves both series conductances at zero until calculated.
+    // Set the model temperature before defaults capture it. Otherwise
+    // the JFET capacitances are rescaled despite the matched bias.
+    if (matchVoltage)
+        model.SetParameter("tnom", matchedKelvin - 273.15);
     model.Parameters.CalculateDefaults();
     Circuit Network(SpiceSharp.Entities.Entity drain, SpiceSharp.Entities.Entity gate) =>
         new Circuit(drain, gate, new VoltageSource("VS","s","0",0.0),
@@ -304,12 +331,14 @@ foreach (var (tail, rd, rs) in new[] { (1.0, 0.0, 0.0), (0.65, 70.0, 45.0) })
         bias.BiasingParameters.RelativeTolerance = 1e-11;
         bias.BiasingParameters.AbsoluteTolerance = 1e-16;
         bias.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(bias.BiasingParameters);
         foreach (int _ in bias.Run(network))
             WriteCurrents(bias, vd, vg);
         var small = new AC("jf-ac", new[] { 1e3, 1e6, 1e8 });
         small.BiasingParameters.RelativeTolerance = 1e-11;
         small.BiasingParameters.AbsoluteTolerance = 1e-16;
         small.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(small.BiasingParameters);
         foreach (int _ in small.Run(network, AC.ExportSmallSignal))
         {
             var id = -small.GetComplexCurrent("VD");
@@ -331,6 +360,7 @@ foreach (var (tail, rd, rs) in new[] { (1.0, 0.0, 0.0), (0.65, 70.0, 45.0) })
         run.BiasingParameters.RelativeTolerance = 1e-11;
         run.BiasingParameters.AbsoluteTolerance = 1e-16;
         run.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(run.BiasingParameters);
         foreach (int _ in run.Run(network, Transient.ExportTransient))
             if (run.Time > 0.0) WriteCurrents(run, run.Time, run.GetVoltage("g"));
     }
@@ -368,12 +398,14 @@ foreach (double sign in new[] { 1.0, -1.0 })
         bias.BiasingParameters.RelativeTolerance = 1e-11;
         bias.BiasingParameters.AbsoluteTolerance = 1e-16;
         bias.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(bias.BiasingParameters);
         foreach (int _ in bias.Run(network))
             WriteMos(bias, sign*g);
         var small = new AC("mos-ac", new[] { 1e3, 1e6, 1e8 });
         small.BiasingParameters.RelativeTolerance = 1e-11;
         small.BiasingParameters.AbsoluteTolerance = 1e-16;
         small.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(small.BiasingParameters);
         foreach (int _ in small.Run(network, AC.ExportSmallSignal))
         {
             var id = -small.GetComplexCurrent("VD");
@@ -400,6 +432,7 @@ foreach (double sign in new[] { 1.0, -1.0 })
         run.BiasingParameters.RelativeTolerance = 1e-11;
         run.BiasingParameters.AbsoluteTolerance = 1e-16;
         run.BiasingParameters.VoltageTolerance = 1e-13;
+        MatchThermalVoltage(run.BiasingParameters);
         foreach (int _ in run.Run(network, Transient.ExportTransient))
             if (run.Time > 0.0) WriteMos(run, run.Time);
     }

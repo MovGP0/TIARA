@@ -107,7 +107,7 @@ fn rc_pole_and_integral_give_half_the_equilibrium_variance_at_cutoff() -> Result
 }
 
 const Q: f64 = 1.602_176_634e-19;
-const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+const VT: f64 = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
 
 #[test]
 fn equilibrium_diode_has_separate_junction_and_series_nyquist_sources() -> Result<(), Error> {
@@ -145,7 +145,15 @@ fn equilibrium_diode_has_separate_junction_and_series_nyquist_sources() -> Resul
 #[test]
 fn diffusion_shot_noise_counts_both_directions_and_excludes_the_numerical_shunt()
 -> Result<(), Error> {
-    for (bias, saturation) in [(0.01, 1e-9), (0.4, 1e-9), (-0.02, 1e-9), (-10., 1e-30)] {
+    for (bias, saturation) in [
+        (0.01, 1e-9),
+        (0.4, 1e-9),
+        (-0.02, 1e-9),
+        (-4. * VT, 1e-9),
+        (-10., 1e-30),
+        (1e-18, 1e-9),
+        (-1e-18, 1e-9),
+    ] {
         let model = DiodeModel {
             saturation_current: saturation,
             ..DiodeModel::default()
@@ -164,12 +172,11 @@ fn diffusion_shot_noise_counts_both_directions_and_excludes_the_numerical_shunt(
             // At strong reverse bias the only physical current is leakage.
             2. * Q * saturation
         } else {
-            // Forward and reverse streams are independent. The solver's
-            // nominal VT uses historical constants, allow their rounding.
+            // Forward and reverse streams are independent.
             2. * Q * saturation * ((v / VT).exp() + 1.)
         };
         assert!(
-            (shot.powi(2) / power - 1.).abs() < 4e-5,
+            (shot.powi(2) / power - 1.).abs() < 1e-12,
             "bias {bias} shot {shot} expected {}",
             power.sqrt()
         );

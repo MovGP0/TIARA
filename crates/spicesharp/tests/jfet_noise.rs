@@ -107,7 +107,7 @@ fn cubic_channel_saturation_cutoff_and_negative_local_conductivity() -> Result<(
 fn tied_channel_ends_give_two_independent_gate_sources_filtered_by_both_capacitances()
 -> Result<(), Error> {
     let saturation = 1e-9;
-    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     for (channel, sign) in BOTH {
         let model = JfetModel {
             channel,

@@ -3,7 +3,7 @@
 use super::{C, Device, Error, NoiseContribution, NoiseKind, THERMAL, diffusion_power};
 use crate::{
     analysis::{jfet, mos1},
-    diode::VT,
+    thermal::VT,
 };
 
 #[derive(Debug)]
@@ -18,12 +18,7 @@ pub(super) struct FetNoise<B> {
 }
 
 fn junction(v: f64, saturation: f64) -> f64 {
-    let power = if v.abs() <= f64::EPSILON * VT {
-        THERMAL * (saturation / VT)
-    } else {
-        diffusion_power(v, saturation * (v / VT).exp_m1())
-    };
-    power.sqrt()
+    diffusion_power(saturation, saturation * (v / VT).exp_m1()).sqrt()
 }
 
 impl<'a, 'm> FetNoise<jfet::Bias<'a, 'm>> {

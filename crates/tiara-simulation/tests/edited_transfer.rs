@@ -81,7 +81,7 @@ fn named_diode_uses_the_entered_junction_law_at_every_list_value() {
     );
     assert_eq!(table.columns, ["Ibias", "V(k)"]);
     assert_eq!(table.rows.len(), 4);
-    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     for (row, i) in table.rows.iter().zip([1e-3_f64, 2e-3, 2e-3, 3e-3]) {
         assert!((row[0] - i).abs() < 1e-14);
         let vj = i.mul_add(-10., row[1]);

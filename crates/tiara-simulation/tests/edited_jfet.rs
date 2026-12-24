@@ -111,7 +111,7 @@ fn mixed_diode_and_jfet_cards_keep_each_models_parameters() {
     let p = compile(text).unwrap().dc_nodal_voltages().unwrap();
     let d = p.iter().find(|r| r.node == "d").unwrap().volts;
     assert!(d > 1. && d < 2.);
-    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     let diode = 1e-12_f64.mul_add(d, 3e-12 * (d / (3. * vt)).exp_m1());
     close(
         (5. - d) / 1e4,
@@ -124,7 +124,7 @@ fn response(hz: f64) -> [spicesharp::Complex64; 2] {
     use spicesharp::Complex64 as C;
     let omega = std::f64::consts::TAU * hz;
     let reverse = 1. + output(-1., 5.);
-    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     let slope = |bias: f64| (1e-14_f64 / vt).mul_add((-bias / vt).exp(), 1e-12);
     let gd = C::new(slope(reverse), omega * 1e-12 / (1. + reverse).sqrt());
     let gs = C::new(slope(1.), omega * 2e-12 / 2_f64.sqrt());

@@ -8,8 +8,8 @@ use tiara_format_spice_library::selection::select;
 const LIBRARY: &str = "* original synthetic diode library\n\
 .model DZX D(IS=1p N=1 VENDOR_UNKNOWN=1)\n\
 .model 1N4001 D(IS=10n N=1.5 RS=3)\n";
-const K: f64 = 1.380_622_6e-23;
-const Q: f64 = 1.602_191_8e-19;
+const K: f64 = 1.380_649e-23;
+const Q: f64 = 1.602_176_634e-19;
 const T: f64 = 300.15;
 const VT: f64 = K * T / Q;
 const IS: f64 = 10e-9;

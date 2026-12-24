@@ -151,7 +151,7 @@ fn forward_transit_time_and_parallel_capacitor_obey_kcl_at_each_backward_euler_s
         None,
     );
     let mut previous = 0.;
-    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
     for r in &t.rows {
         let v = r[2];
         let diode = v.mul_add(1e-12, 1e-12 * (v / vt).exp_m1());

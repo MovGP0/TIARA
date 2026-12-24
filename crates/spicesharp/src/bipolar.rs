@@ -1,10 +1,7 @@
 //! Gummel-Poon DC equations at 300.15 K, following the MIT
 //! `SpiceSharp` 3.2.3 Bipolars/Biasing and `ModelParameters` behaviors.
 mod dynamics;
-use crate::{
-    Error,
-    diode::{GMIN, VT},
-};
+use crate::{Error, diode::GMIN, thermal::VT};
 pub use dynamics::Binding;
 pub use dynamics::{BipolarDynamics, BipolarSubstrate};
 

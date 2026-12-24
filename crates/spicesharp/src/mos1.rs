@@ -1,9 +1,6 @@
 //! Shichman-Hodges MOSFET at 300.15 K. Derived from the MIT `SpiceSharp`
 //! 3.2.3 Mosfets Level1 biasing and common temperature behaviors.
-use crate::{
-    Channel,
-    diode::{GMIN, VT},
-};
+use crate::{Channel, diode::GMIN, thermal::VT};
 mod dynamics;
 pub use dynamics::Mos1Capacitances;
 pub use dynamics::Storage;

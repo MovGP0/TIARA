@@ -20,7 +20,7 @@ fn intrinsic_flicker_is_filtered_by_junction_and_not_by_unloaded_lead() -> Resul
         let spectrum = c.noise("I", "out", "0")?;
         let voltage = current.mul_add(-model.resistance, c.op()?.voltage("out")?);
         let transport = voltage.mul_add(-1e-12, current);
-        let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+        let vt = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
         let conductance = (transport + model.saturation_current) / vt + 1e-12;
         for hz in [1., 100., 1e8] {
             let p = spectrum.at(hz)?;

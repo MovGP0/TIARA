@@ -1,9 +1,6 @@
 //! Unit-area junction FET at 300.15 K, following the MIT `SpiceSharp` 3.2.3
 //! Junction FETs biasing and model temperature behaviors.
-use crate::{
-    Error,
-    diode::{GMIN, VT},
-};
+use crate::{Error, diode::GMIN, thermal::VT};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Channel {

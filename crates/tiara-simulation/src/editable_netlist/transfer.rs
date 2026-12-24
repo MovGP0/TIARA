@@ -31,12 +31,11 @@ impl Program {
 
     fn changes<'s>(
         &'s self,
-        main: (&'s str, f64),
-        outer: Option<(&'s str, f64)>,
+        inputs: [Option<(&'s str, f64)>; 2],
         changes: &mut Vec<DcOverride<'s>>,
     ) -> Result<(), String> {
         changes.clear();
-        let inputs = std::iter::once(main).chain(outer);
+        let inputs = inputs.into_iter().flatten();
         let ambient = inputs
             .clone()
             .find_map(|(name, value)| (name == SWEPT).then_some(value));
@@ -129,6 +128,9 @@ impl Program {
                     part.reference.text
                 )));
             }
+            if self.axes.active(&axis.name) {
+                continue;
+            }
             let name = sources
                 .iter()
                 .find(|s| s.eq_ignore_ascii_case(&axis.name))
@@ -194,16 +196,13 @@ impl Program {
             .chain(ordered.iter().map(|(n, _)| format!("V({n})")))
             .chain(branches.iter().map(|n| format!("I({n})")))
             .collect::<Vec<_>>();
+        let cards = self.axes.cards()?;
         // Keep the existing linear solver's behavior for sub-picoohm resistors.
         // Never send a bound model through the generic device path.
-        let tiny = parts.iter().any(
-            |p| matches!(p, Part::Resistor { ohms, .. } if *ohms < spicesharp::MIN_RESISTANCE),
-        );
-        let allow_linear = !self.requires_binding();
-        let circuit = if tiny && allow_linear {
-            None
+        let circuit = if cards.is_none() {
+            self.sweep_circuit(&parts)?
         } else {
-            Some(self.bound_circuit(&parts, true)?)
+            None
         };
         let axis = &grid.main;
         let family = |outer: Option<(&str, f64)>| -> Result<Table, String> {
@@ -211,14 +210,25 @@ impl Program {
             let mut changes = Vec::with_capacity(2);
             let mut accepted = None;
             let mut solve = |value| -> Result<Vec<f64>, String> {
-                self.changes((&axis.name, value), outer, &mut changes)?;
-                let tiny = changes.iter().any(|change| matches!(change, DcOverride::Resistance(_, r) if *r < spicesharp::MIN_RESISTANCE));
-                let Some(circuit) = circuit.as_ref().filter(|_| !(allow_linear && tiny)) else {
-                    return self.linear_point(&parts, changes.iter().copied());
+                let mut inputs = [Some((axis.name.as_str(), value)), outer];
+                let (trial, bound, devices);
+                let mut local = Vec::new();
+                let (program, parts, circuit, changes) = if let Some(cards) = &cards {
+                    trial = self.axes.trial(cards, &mut inputs)?;
+                    devices = trial.device_parts().map_err(|why| why.message)?;
+                    bound = trial.sweep_circuit(&devices).map_err(|why| why.message)?;
+                    trial.changes(inputs, &mut local)?;
+                    (&trial, &devices, &bound, &local)
+                } else {
+                    self.changes(inputs, &mut changes)?;
+                    (self, &parts, &circuit, &changes)
                 };
-                let point = circuit
-                    .op_at(changes.iter().copied(), accepted.as_ref())
-                    .map_err(|why| why.to_string())?;
+
+                let Some(point) =
+                    program.bias_trial(circuit.as_ref(), changes, accepted.as_ref())?
+                else {
+                    return program.linear_point(parts, changes.iter().copied());
+                };
                 accepted = Some(point.switches().clone());
                 ordered
                     .iter()
@@ -258,6 +268,37 @@ impl Program {
                 },
             )
             .map_err(problem)
+    }
+
+    // None selects the exact linear fallback for tiny resistances.
+    fn bias_trial<'s>(
+        &self,
+        circuit: Option<&spicesharp::Circuit<'s>>,
+        changes: &[DcOverride<'_>],
+        accepted: Option<&spicesharp::SwitchStates>,
+    ) -> Result<Option<spicesharp::Point<'s, f64>>, String> {
+        let tiny = changes.iter().any(|change| matches!(change, DcOverride::Resistance(_, r) if *r < spicesharp::MIN_RESISTANCE));
+        circuit
+            .filter(|_| !tiny || self.requires_binding())
+            .map(|c| {
+                c.op_at(changes.iter().copied(), accepted)
+                    .map_err(|why| why.to_string())
+            })
+            .transpose()
+    }
+
+    fn sweep_circuit<'s>(
+        &'s self,
+        parts: &'s [Part],
+    ) -> Result<Option<spicesharp::Circuit<'s>>, Diagnostic> {
+        let tiny = parts
+            .iter()
+            .any(|p| matches!(p,Part::Resistor{ohms,..} if *ohms < spicesharp::MIN_RESISTANCE));
+        if tiny && !self.requires_binding() {
+            Ok(None)
+        } else {
+            self.bound_circuit(parts, true).map(Some)
+        }
     }
 
     fn linear_point<'a>(

@@ -19,6 +19,13 @@ pub struct Model {
 
 impl Model {
     pub(super) fn read(record: &Record<'_>) -> Result<Self, Diagnostic> {
+        Self::read_case(record, &[])
+    }
+
+    pub(super) fn read_case(
+        record: &Record<'_>,
+        changes: &[(usize, f64)],
+    ) -> Result<Self, Diagnostic> {
         let declaration = model::parse(record).map_err(problem)?;
         let name = Name::read(&declaration.name)?;
         let family = match declaration.family.text.to_ascii_uppercase().as_str() {
@@ -46,7 +53,14 @@ impl Model {
                     format!("Duplicate {family} parameter."),
                 ));
             }
-            let value = number(&token)?;
+            let value = if let Some((_, value)) = changes
+                .iter()
+                .find(|(offset, _)| *offset == token.bytes.start)
+            {
+                *value
+            } else {
+                number(&token)?
+            };
             if family == "diode" {
                 let valid = match key.text.to_ascii_uppercase().as_str() {
                     "IS" | "N" | "VJ" | "BV" | "IBV" | "AF" => value > 0.,

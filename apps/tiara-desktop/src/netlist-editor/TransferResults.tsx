@@ -1,20 +1,12 @@
 import { useId, useMemo, useState } from "react";
 import type { AnalysisRun } from "../analysis";
-import { engineeringReading } from "../analysis-results/axes";
+import { axisLabel, curveLabel } from "./sweepLabels";
 import { RunResults } from "../analysis-results/RunResults";
 import { trapFocus, useModal } from "../shared/modal";
 import type { TransferReply } from "./types";
 
 type Data = Extract<TransferReply, { type: "results" }>;
 const PAGE = 8;
-
-function unit(name: string) { return name === "TEMP" ? "°C" : /^i/i.test(name) ? "A" : /^r/i.test(name) ? "Ω" : "V"; }
-
-function curveLabel(name: string, exact = false)
-{
-  return name.replace(/\[([^=\]]+)=([^ \]]+)/, (_, source: string, value: string) =>
-    "[" + source + " = " + (exact || source === "TEMP" ? value + " " + unit(source) : engineeringReading(Number(value), unit(source))));
-}
 
 function outputs(columns: string[])
 {
@@ -44,7 +36,7 @@ export function TransferResults({ data, close }: { data: Data; close: () => void
   {
     const keys = [0, ...family.slice(start, start + PAGE)];
     const columns = keys.map(i => data.columns[i]);
-    if (/^r/i.test(columns[0]) || columns[0] === "TEMP") { columns[0] += " (" + unit(columns[0]) + ")"; }
+    if (/^r/i.test(columns[0]) || columns[0] === "TEMP" || columns[0].includes(" ")) { columns[0] = axisLabel(columns[0]); }
     const labels = columns.map(name => curveLabel(name));
     // Keep distinct setpoints distinguishable when six digits round alike.
     return { title: "DC Transfer Characteristic", engine: "TIARA", domain: "sweep", summary: output,
@@ -67,9 +59,9 @@ export function TransferResults({ data, close }: { data: Data; close: () => void
         aria-pressed={mode === item} onClick={() => setMode(item)}>{item}</button>)}
     </div>
     <RunResults key={output + ":" + start} run={run} mode={mode}
-      axisLabels={{ xLabel: data.columns[0] + " (" + unit(data.columns[0]) + ")", yLabel: output + " (" + unit(output) + ")" }} />
+      axisLabels={{ xLabel: axisLabel(data.columns[0]), yLabel: axisLabel(output) }} />
     <footer>
-      <span>{data.columns[0]} ({unit(data.columns[0])}) · {output} ({unit(output)})</span>
+      <span>{axisLabel(data.columns[0])} · {axisLabel(output)}</span>
       <span className="toolbar-spacer" />
       {family.length > PAGE && <>
         <button type="button" disabled={start === 0} onClick={() => setStart(start - PAGE)}>Previous curves</button>

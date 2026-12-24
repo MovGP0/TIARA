@@ -395,6 +395,48 @@ fn authored_transfer_runs_the_dirty_draft_and_rejects_late_replies() {
 }
 
 #[test]
+fn shared_model_axes_preserve_the_draft_and_reject_invalid_trials() {
+    let mut state = NetlistEditorState::default();
+    let text = "Film parameters
+I1 0 out 1m
+R1 out 0 sheet NRS=10 M=2 SCALE=1.5
+.model sheet R(RSH=100 TC1=2m TNOM=17)
+.dc R sheet(RSH) 50 150 50 TEMP LIST -33 17 67
+.end";
+    let info = open(&mut state, text);
+    let command = transfer(&mut state, &info, None);
+    let reply = state.finish_run(command).unwrap().unwrap();
+    assert_eq!(reply.text, text);
+    let data = &serde_json::to_value(&reply).unwrap()["compilation"]["transfer"];
+    assert_eq!(data["columns"][0], "R sheet(RSH)");
+    assert_eq!(data["columns"][3], "V(out) [TEMP=67]");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (row, r) in rows.iter().zip([50., 100., 150.]) {
+        assert!((row[0].as_f64().unwrap() - r).abs() < 1e-10);
+        for (i, f) in [0.9, 1., 1.1].into_iter().enumerate() {
+            let v = row[1 + i].as_f64().unwrap();
+            assert!(f64::mul_add(0.0075 * r, f, -v).abs() < 1e-10);
+        }
+    }
+    let draft = change(
+        &mut state,
+        &reply,
+        Command::Text {
+            text: text.replace("50 150 50", "100 0 -50"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let command = transfer(&mut state, &draft, None);
+    let error = state.finish_run(command).unwrap().unwrap();
+    let report = error.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert!(draft.text[error.selection.start..error.selection.end].starts_with(".dc"));
+}
+
+#[test]
 fn ambient_sweeps_update_effective_sheet_resistance_at_every_sample() {
     let mut state = NetlistEditorState::default();
     let text = "Ambient resistance

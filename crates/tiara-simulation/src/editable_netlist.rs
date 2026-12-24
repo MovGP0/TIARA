@@ -26,6 +26,7 @@ pub use nodal::NodeVoltage;
 pub use transfer::DcTransfer;
 pub use transient::TransientRun;
 mod model;
+mod model_axes;
 pub use crate::spice_commands::strict::Diagnostic;
 use crate::spice_commands::{
     dc::Target,
@@ -44,6 +45,7 @@ pub struct Program {
     pub elements: Vec<Element>,
     pub models: Vec<Model>,
     pub analyses: Analyses,
+    axes: model_axes::Axes,
     couplings: spicesharp::Couplings,
     passive_values: BTreeMap<String, passive::Passive>,
     resistor_temperatures: BTreeMap<String, f64>,
@@ -157,11 +159,12 @@ impl Symbols {
                         self.validate_input(card, name, true)?;
                         name.as_str()
                     }
+                    Target::ModelParameter { .. } => continue,
                     Target::Temperature => crate::temperature::SWEPT,
-                    _ => {
+                    Target::GlobalParameter(_) => {
                         return Err(Diagnostic::at(
                             &card.head,
-                            "Choose an independent source, resistor or TEMP for the DC sweep.",
+                            "Global parameter sweeps require a captured schematic.",
                         ));
                     }
                 };
@@ -202,6 +205,16 @@ impl Symbols {
 pub fn compile(text: &str) -> Result<Program, Diagnostic> {
     let source = source::scan(text).map_err(problem)?;
     let analyses = strict::parse(&source)?;
+    let mut program = bind_cards(&source, analyses, &[])?;
+    program.axes = model_axes::Axes::bind(text, &program)?;
+    Ok(program)
+}
+
+fn bind_cards(
+    source: &source::Source<'_>,
+    analyses: Analyses,
+    changes: &[(usize, f64)],
+) -> Result<Program, Diagnostic> {
     let mut symbols = Symbols::default();
     let mut models = Vec::new();
     for card in &source.records {
@@ -213,7 +226,7 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
             );
         }
         if card.head.text.eq_ignore_ascii_case(".MODEL") {
-            let model = Model::read(card)?;
+            let model = Model::read_case(card, changes)?;
             if symbols
                 .models
                 .insert(model.name.text.to_ascii_uppercase(), models.len())
@@ -266,6 +279,7 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
     // must decline the deck instead of solving a default diode.
     netlist.lines.extend(models.iter().map(Model::card));
     Ok(Program {
+        axes: model_axes::Axes::default(),
         netlist,
         elements,
         models,

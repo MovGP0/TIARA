@@ -94,6 +94,13 @@ test.beforeEach(async ({ page }) =>
         }
         if (command.type === "dcTransfer")
         {
+          if (info.text.includes("sheet(RSH)"))
+          {
+            const primary = info.text.includes(".dc R sheet");
+            const columns = primary ? ["R sheet(RSH)", "V(out) [TEMP=17]"] : ["I1", "V(out) [R sheet(RSH)=1000]"];
+            const rows = primary ? [[50, 0.375], [100, 0.75]] : [[0, 0], [0.001, 7.5]];
+            return { ...info, compilation: { success: true, transfer: { type: "results", columns, rows } } };
+          }
           if (info.text.includes(".dc TEMP -43 57 50") || info.text.includes(".dc Vref 0 3 3 TEMP LIST -43 57"))
           {
             const gain = (t: number) => 1 / (2 + 0.001 * (t - 27));
@@ -299,6 +306,16 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
     if (primary) { await expect(result.getByText("TEMP (°C)", { exact: true })).toBeVisible(); }
     await result.getByRole("button", { name: "Table", exact: true }).click();
     await expect(values.getByRole("columnheader", { name: primary ? "TEMP (°C)" : "V(Out) [TEMP = -43 °C]" })).toBeVisible();
+  }
+  for (const directive of [".dc R sheet(RSH) 50 100 50 TEMP LIST 17", ".dc I1 0 1m 1m R sheet(RSH) LIST 1k"])
+  {
+    await result.getByRole("button", { name: "Close", exact: true }).click();
+    await source.fill("Film\nI1 0 out 1m\nR1 out 0 sheet NRS=10 M=2 SCALE=1.5\n.model sheet R(RSH=100)\n" + directive + "\n.end");
+    await run();
+    const primary = directive.startsWith(".dc R");
+    if (primary) { await expect(result.getByText("R sheet(RSH) (Ω/□)", { exact: true })).toBeVisible(); }
+    await result.getByRole("button", { name: "Table", exact: true }).click();
+    await expect(values.getByRole("columnheader", { name: primary ? "R sheet(RSH) (Ω/□)" : "V(out) [R sheet(RSH) = 1 kΩ/□]" })).toBeVisible();
   }
 });
 

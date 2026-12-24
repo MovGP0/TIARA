@@ -149,7 +149,13 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for row in bipolar_samples()? {
         compare(row)?;
     }
-    assert_eq!(checked, 1809);
+    for row in dynamic_samples()? {
+        compare(row)?;
+    }
+    for row in restart_samples()? {
+        compare(row)?;
+    }
+    assert_eq!(checked, 1957);
     assert_eq!(lines.next(), None);
     Ok(())
 }
@@ -257,6 +263,92 @@ fn bipolar_samples() -> Result<Vec<[f64; 5]>, Error> {
                 rows.push([1000., ic.re, ic.im, ib.re, ib.im]);
             }
         }
+    }
+    Ok(rows)
+}
+
+fn dynamic_samples() -> Result<Vec<[f64; 5]>, Error> {
+    use spicesharp::{BipolarDynamics, BipolarModel, Integration, Polarity};
+    let mut rows = Vec::new();
+    for (polarity, sign) in [(Polarity::Npn, 1.), (Polarity::Pnp, -1.)] {
+        let model = BipolarModel {
+            polarity,
+            forward_early: Some(75.),
+            forward_knee: Some(0.003),
+            base_resistance: 90.,
+            collector_resistance: 4.,
+            emitter_resistance: 0.8,
+            ..BipolarModel::default()
+        };
+        let params = BipolarDynamics {
+            tf: 4e-9,
+            tr: 20e-9,
+            ptf: 35.,
+            xtf: 1.2,
+            vtf: 1.5,
+            itf: 100e-6,
+            cje: 12e-12,
+            cjc: 8e-12,
+            xcjc: 0.6,
+            fc: 0.45,
+            mje: 0.4,
+            mjc: 0.35,
+            vje: 0.8,
+            vjc: 0.72,
+        };
+        let network = |vc, vb| {
+            Circuit::new([
+                ("VC", "c", "0", Voltage(sign * vc)),
+                ("VB", "b", "0", Voltage(sign * vb)),
+                ("Q", "c", "0", Bipolar("b", model)),
+            ])?
+            .with_bipolar_dynamics("Q", params)
+        };
+        for vc in [2., 0.12] {
+            let circuit = network(vc, 0.76)?;
+            for hz in [1e4, 1e6, 1e8, 1e9] {
+                let [ic, ib, _] = circuit.ac(hz, &[("VB", C::ONE)])?.bipolar_currents("Q")?;
+                rows.push([hz, ic.re, ic.im, ib.re, ib.im]);
+            }
+        }
+        let circuit = network(0., 0.)?;
+        for method in [Integration::BackwardEuler, Integration::Trapezoidal] {
+            let mut run = circuit.transient(method)?;
+            for n in 1..=32 {
+                let time = f64::from(n) / 1_073_741_824.;
+                let vb = sign * 0.74 * (std::f64::consts::TAU * 33_554_432. * time).sin();
+                let [ic, ib, ie] = run.step(time, &[("VB", vb)])?.bipolar_currents("Q")?;
+                rows.push([time, vb, ic, ib, ie]);
+            }
+        }
+    }
+    Ok(rows)
+}
+
+fn restart_samples() -> Result<Vec<[f64; 5]>, Error> {
+    use spicesharp::{BipolarDynamics, BipolarModel, Integration};
+    let params = BipolarDynamics {
+        cje: 10e-12,
+        cjc: 3e-12,
+        ..BipolarDynamics::default()
+    };
+    let circuit = Circuit::new([
+        ("VC", "c", "0", Voltage(1.)),
+        ("VB", "b", "0", Voltage(0.)),
+        ("Q", "c", "0", Bipolar("b", BipolarModel::default())),
+    ])?
+    .with_bipolar_dynamics("Q", params)?;
+    let mut run = circuit.transient_with_ic(Integration::Trapezoidal, &[])?;
+    let mut previous = 0.3;
+    run.set_bipolar_ic("Q", previous, 1.)?;
+    let mut rows = Vec::new();
+    for (i, vb) in (1..).zip([0.45, 0.6, 0.38, 0.2]) {
+        run.restart();
+        let [ic, ib, ie] = run
+            .step(f64::from(i) / 1_073_741_824., &[("VB", vb)])?
+            .bipolar_currents("Q")?;
+        rows.push([previous, vb, ic, ib, ie]);
+        previous = vb;
     }
     Ok(rows)
 }

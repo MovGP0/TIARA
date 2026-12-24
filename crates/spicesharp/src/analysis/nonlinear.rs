@@ -87,17 +87,33 @@ impl<'a> Circuit<'a> {
             .devices
             .iter()
             .filter_map(|d| match &d.element {
-                Element::Bipolar(_, model) => Some((d, self.bipolar_nodes[d.name], model)),
+                Element::Bipolar(base, model) => {
+                    let [c, b, e] = self.bipolar_nodes[d.name];
+                    let ctx = super::bipolar::Context {
+                        model,
+                        // DC operating points do not depend on stored charge.
+                        dynamics: if drive.ac || drive.bipolar.contains_key(d.name) {
+                            self.dynamics.get(d.name)
+                        } else {
+                            None
+                        },
+                        s: drive.s,
+                        ac: drive.ac,
+                        history: drive.bipolar.get(d.name).copied().unwrap_or_default(),
+                    };
+                    Some((d.name, [c, b, e, self.nodes[base]], ctx))
+                }
                 _ => None,
             })
             .collect();
-        let mut biases = vec![[0.; 2]; transistors.len()];
+        let mut biases = vec![[0.; 3]; transistors.len()];
         let linear = junctions.is_empty() && transistors.is_empty();
         if drive.ac && !linear {
             // The AC excitation never changes the DC operating point.
             let (dc, stamps) = self.iterate(&Drive::default())?;
-            for ((_, [c, b, e], model), v) in transistors.iter().zip(&mut biases) {
-                *v = [*e, *c].map(|i| model.sign() * (dc[*b] - dc[i]).re);
+            for ((_, [c, b, e, ext], ctx), v) in transistors.iter().zip(&mut biases) {
+                *v = [(b, e), (b, c), (ext, c)]
+                    .map(|(i, j)| ctx.model.sign() * (dc[*i] - dc[*j]).re);
             }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
                 let terminal = dc[d.p] - dc[d.n];
@@ -109,10 +125,10 @@ impl<'a> Circuit<'a> {
         for _ in 0..150 {
             let mut matrix = Matrix::new(self.labels.len())?;
             let mut stamps = Stamps::default();
-            for ((d, _, model), &v) in transistors.iter().zip(&biases) {
+            for (&(name, _, ctx), &v) in transistors.iter().zip(&biases) {
                 stamps
                     .bipolar
-                    .insert(d.name, super::bipolar::Stamp::new(model, v, drive.ac)?);
+                    .insert(name, super::bipolar::Stamp::new(ctx, v)?);
             }
             for ((d, model), &v) in junctions.iter().zip(&bias) {
                 stamps
@@ -127,13 +143,16 @@ impl<'a> Circuit<'a> {
                 return Ok((x, stamps));
             }
             let mut converged = true;
-            for ((d, [c, b, e], model), v) in transistors.iter().zip(&mut biases) {
-                let (next, done) =
-                    stamps.bipolar[d.name].update(model, [x[*b] - x[*e], x[*b] - x[*c]])?;
+            for (&(name, [c, b, e, ext], ctx), v) in transistors.iter().zip(&mut biases) {
+                let stamp = stamps
+                    .bipolar
+                    .get_mut(name)
+                    .ok_or_else(|| Error::Unknown(name.into()))?;
+                let (next, done) = stamp.update(ctx, [x[b] - x[e], x[b] - x[c], x[ext] - x[c]])?;
                 *v = next;
                 if !done {
                     converged = false;
-                    last = d.name;
+                    last = name;
                 }
             }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {

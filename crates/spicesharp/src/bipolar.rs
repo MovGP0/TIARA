@@ -1,9 +1,11 @@
 //! Gummel-Poon DC equations at 300.15 K, following the MIT
 //! `SpiceSharp` 3.2.3 Bipolars/Biasing and `ModelParameters` behaviors.
+mod dynamics;
 use crate::{
     Error,
     diode::{GMIN, VT},
 };
+pub use dynamics::BipolarDynamics;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Polarity {
@@ -12,7 +14,10 @@ pub enum Polarity {
 }
 
 /// Unit-area, three-terminal transistor. Optional Early voltages
-/// and roll-off currents are disabled when absent. No charge storage, excess phase or substrate branch.
+/// and roll-off currents are disabled when absent.
+///
+/// Optional charge and delay parameters are supplied via
+/// [`crate::Circuit::with_bipolar_dynamics`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BipolarModel {
     pub polarity: Polarity,
@@ -77,6 +82,16 @@ pub struct Terminal {
     pub current: f64,
     pub be: f64,
     pub bc: f64,
+}
+
+pub struct Evaluation {
+    pub rows: [Terminal; 2],
+    pub rb: f64,
+    pub forward: f64,
+    f: Junction,
+    r: Junction,
+    charge: f64,
+    dq: [f64; 2],
 }
 
 struct Junction {
@@ -192,7 +207,7 @@ impl BipolarModel {
 
     // Work in polarity-normalized voltages. The chain rule cancels the
     // polarity sign for both voltage derivatives of the physical currents.
-    pub(super) fn evaluate(&self, [be, bc]: [f64; 2]) -> Result<([Terminal; 2], f64), Error> {
+    pub(super) fn evaluate(&self, [be, bc]: [f64; 2], scale: f64) -> Result<Evaluation, Error> {
         let f = self.junction(
             be,
             self.forward_emission,
@@ -218,15 +233,15 @@ impl BipolarModel {
         }
         let root = if arg > 0. { arg.sqrt() } else { 1. };
         let charge = 1_f64.midpoint(root) / early;
-        let transport = (f.transport - r.transport) / charge;
-        let derivative = |slope: f64, conductance: f64, knee: f64, modulation: f64| {
-            let dq = modulation.mul_add(charge, knee * conductance / root) / early;
-            (-transport).mul_add(dq, slope) / charge
-        };
+        let transport = scale.mul_add(f.transport, -r.transport) / charge;
+        let dq = [
+            vb.mul_add(charge, ikf * f.slope / root) / early,
+            va.mul_add(charge, ikr * r.slope / root) / early,
+        ];
         let collector = Terminal {
             current: self.sign() * (transport - r.base),
-            be: derivative(f.slope, f.slope, ikf, vb),
-            bc: derivative(-r.slope, r.slope, ikr, va) - r.base_slope,
+            be: (-transport).mul_add(dq[0], scale * f.slope) / charge,
+            bc: (-transport).mul_add(dq[1], -r.slope) / charge - r.base_slope,
         };
         let base = Terminal {
             current: self.sign() * (f.base + r.base),
@@ -240,6 +255,14 @@ impl BipolarModel {
         {
             return Err(Error::NonFinite);
         }
-        Ok((result, self.spreading_resistance(charge, f.base + r.base)?))
+        Ok(Evaluation {
+            rows: result,
+            rb: self.spreading_resistance(charge, f.base + r.base)?,
+            forward: f.transport / charge,
+            f,
+            r,
+            charge,
+            dq,
+        })
     }
 }

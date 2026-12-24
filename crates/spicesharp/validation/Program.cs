@@ -147,3 +147,79 @@ foreach ((double be, double bc) in new[] { (-1.0, -3.0), (0.65, -2.0), (-1.0, 0.
         writer.WriteLine($"{response.Frequency:R} {c.Real:R} {c.Imaginary:R} {b.Real:R} {b.Imaginary:R}");
     }
 }
+
+// Three-terminal dynamic model with split collector depletion charge.
+// Measure supply currents, independently of internal property names.
+foreach (double sign in new[] { 1.0, -1.0 })
+{
+    var model = new BipolarJunctionTransistorModel("Dynamic").SetParameter("pnp", sign < 0)
+        .SetParameter("vaf", 75.0).SetParameter("ikf", 0.003)
+        .SetParameter("rb", 90.0).SetParameter("rc", 4.0).SetParameter("re", 0.8)
+        .SetParameter("tf", 4e-9).SetParameter("tr", 20e-9).SetParameter("ptf", 35.0)
+        .SetParameter("xtf", 1.2).SetParameter("vtf", 1.5).SetParameter("itf", 100e-6)
+        .SetParameter("cje", 12e-12).SetParameter("cjc", 8e-12).SetParameter("xcjc", 0.6)
+        .SetParameter("fc", 0.45).SetParameter("mje", 0.4).SetParameter("mjc", 0.35)
+        .SetParameter("vje", 0.8).SetParameter("vjc", 0.72);
+    foreach (double vc in new[] { 2.0, 0.12 })
+    {
+        var network = new Circuit(
+            new VoltageSource("VC","c","0", sign * vc),
+            new VoltageSource("VB","b","0", sign * 0.76).SetParameter("acmag",1.0),
+            new BipolarJunctionTransistor("Q","c","b","0","0","Dynamic"),model);
+        var freq = new AC("bjt-cap", new[] { 1e4, 1e6, 1e8, 1e9 });
+        freq.BiasingParameters.RelativeTolerance = 1e-11;
+        freq.BiasingParameters.AbsoluteTolerance = 1e-16;
+        freq.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in freq.Run(network, AC.ExportSmallSignal))
+        {
+            var c = -freq.GetComplexCurrent("VC");
+            var b = -freq.GetComplexCurrent("VB");
+            writer.WriteLine($"{freq.Frequency:R} {c.Real:R} {c.Imaginary:R} {b.Real:R} {b.Imaginary:R}");
+        }
+    }
+
+    const double dt = 1.0 / 1073741824;
+    foreach (var run in new[] {
+        new Transient("euler-bjt", new FixedEuler { Step = dt, StopTime = 32 * dt }),
+        new Transient("trap-bjt", new FixedTrapezoidal { Step = dt, StopTime = 32 * dt })
+    })
+    {
+        var network = new Circuit(
+            new VoltageSource("VC","c","0", 0.0),
+            new VoltageSource("VB","b","0", new Sine(0, sign * 0.74, 33554432.0)),
+            new BipolarJunctionTransistor("Q","c","b","0","0","Dynamic"),model);
+        run.BiasingParameters.RelativeTolerance = 1e-11;
+        run.BiasingParameters.AbsoluteTolerance = 1e-16;
+        run.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in run.Run(network, Transient.ExportTransient))
+        {
+            if (run.Time <= 0.0) continue;
+            var c = -run.GetCurrent("VC");
+            var b = -run.GetCurrent("VB");
+            writer.WriteLine($"{run.Time:R} {run.GetVoltage("b"):R} {c:R} {b:R} {-b-c:R}");
+        }
+    }
+}
+
+// Restart at each breakpoint with the preceding accepted junction voltages.
+double previousBase = 0.3;
+foreach (double basis in new[] { 0.45, 0.6, 0.38, 0.2 })
+{
+    const double dt = 1.0 / 1073741824;
+    var run = new Transient("junction-ic", new FixedEuler { Step = dt, StopTime = dt });
+    run.TimeParameters.UseIc = true;
+    var network = new Circuit(
+        new VoltageSource("VC","c","0", 1.0),
+        new VoltageSource("VB","b","0", basis),
+        new BipolarJunctionTransistor("Q","c","b","0","0","Cap")
+            .SetParameter("icvbe", previousBase).SetParameter("icvce", 1.0),
+        new BipolarJunctionTransistorModel("Cap").SetParameter("cje", 10e-12).SetParameter("cjc", 3e-12));
+    foreach (int _ in run.Run(network, Transient.ExportTransient))
+    {
+        if (run.Time <= 0.0) continue;
+        var c = -run.GetCurrent("VC");
+        var b = -run.GetCurrent("VB");
+        writer.WriteLine($"{previousBase:R} {basis:R} {c:R} {b:R} {-b-c:R}");
+    }
+    previousBase = basis;
+}

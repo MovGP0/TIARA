@@ -1,6 +1,6 @@
 //! Companion models for capacitor charge and inductor flux, following
 //! the RLC Time behaviors in `SpiceSharp`.
-use super::{BTreeMap, C, Circuit, Drive, Element, Error, Point};
+use super::{BTreeMap, C, Circuit, Drive, Element, Error, Point, bipolar};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Integration {
@@ -10,6 +10,7 @@ pub enum Integration {
 
 /// Transient state. Call [`Self::step`] at each desired time and
 /// waveform breakpoint. The first interval always uses backward Euler.
+#[derive(Clone)]
 pub struct Transient<'c, 'a> {
     circuit: &'c Circuit<'a>,
     method: Integration,
@@ -17,6 +18,7 @@ pub struct Transient<'c, 'a> {
     restart: bool,
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,
+    bipolar: BTreeMap<&'a str, bipolar::State>,
 }
 
 impl<'a> Circuit<'a> {
@@ -24,6 +26,8 @@ impl<'a> Circuit<'a> {
     /// The derivative is slope times charge (or flux) plus the supplied
     /// history offset in amperes (or volts for an inductor). Omitted offsets
     /// are zero. The caller advances its history only after accepting the point.
+    /// Dynamic BJTs start with zero charge and delay history here. Use
+    /// [`Self::transient`] for successive steps with coupled junction history.
     ///
     /// # Errors
     /// Rejects invalid slopes and offsets, non-storage names and failed solves.
@@ -56,6 +60,16 @@ impl<'a> Circuit<'a> {
         }
         self.solve(&Drive {
             s: slope.into(),
+            bipolar: self
+                .dynamics
+                .iter()
+                .map(|(&name, p)| {
+                    (
+                        name,
+                        bipolar::State::default().history(p.delay(), slope.recip(), slope, false),
+                    )
+                })
+                .collect(),
             ac: false,
             sources: BTreeMap::new(),
             history,
@@ -68,13 +82,23 @@ impl<'a> Circuit<'a> {
     /// # Errors
     /// Returns any error from [`Self::op`].
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
-        let initial = self.op()?;
+        let mut bipolar = BTreeMap::new();
+        let drive = Drive {
+            bipolar: self
+                .dynamics
+                .keys()
+                .map(|&name| (name, bipolar::History::default()))
+                .collect(),
+            ..Drive::default()
+        };
+        let initial = Self::real(self.solve_with_state(&drive, &mut bipolar)?);
         let mut simulation = Transient {
             circuit: self,
             method,
             time: 0.0,
             restart: true,
             memory: BTreeMap::new(),
+            bipolar,
         };
         simulation.remember(&initial)?;
         Ok(simulation)
@@ -100,7 +124,9 @@ impl<'a> Circuit<'a> {
     /// Restore an accepted point at an absolute time in seconds. Entries are
     /// (name, voltage, current) for capacitors or (name, current, voltage)
     /// for inductors. Diodes use junction voltage and displacement current.
-    /// Unspecified storage starts at zero. At time zero the
+    /// Unspecified storage, including BJT history, starts at zero. Clone
+    /// the transient to retain coupled BJT history across a checkpoint.
+    /// At time zero the
     /// first step always uses backward Euler. Call [`Transient::restart`] if
     /// the circuit changed since the point was accepted.
     ///
@@ -142,6 +168,7 @@ impl<'a> Circuit<'a> {
             time,
             restart: time == 0.0,
             memory,
+            bipolar: BTreeMap::new(),
         })
     }
 }
@@ -169,6 +196,43 @@ impl<'a> Transient<'_, 'a> {
             next.insert(d.name, state);
         }
         self.memory = next;
+        Ok(())
+    }
+
+    /// Set intrinsic BE and CE voltages before the first step, in volts.
+    /// The external base starts at the intrinsic base potential. For an
+    /// exact in-memory checkpoint, clone the accepted transient instead.
+    ///
+    /// # Errors
+    /// Rejects unknown dynamic devices, invalid voltages or a running simulation.
+    pub fn set_bipolar_ic(&mut self, name: &str, vbe: f64, vce: f64) -> Result<(), Error> {
+        if self.time != 0. || !vbe.is_finite() || !vce.is_finite() {
+            return Err(Error::InvalidValue(name.into()));
+        }
+        let (&key, params) = self
+            .circuit
+            .dynamics
+            .get_key_value(name)
+            .ok_or_else(|| Error::Unknown(name.into()))?;
+        let model = self
+            .circuit
+            .devices
+            .iter()
+            .find_map(|d| match &d.element {
+                Element::Bipolar(_, m) if d.name == key => Some(m),
+                _ => None,
+            })
+            .ok_or_else(|| Error::Unknown(name.into()))?;
+        let ctx = bipolar::Context {
+            model,
+            dynamics: Some(params),
+            s: C::ZERO,
+            ac: false,
+            history: bipolar::History::default(),
+        };
+        let bias = [vbe, vbe - vce, vbe - vce].map(|v| model.sign() * v);
+        self.bipolar
+            .insert(key, bipolar::Stamp::new(ctx, bias)?.state);
         Ok(())
     }
 
@@ -208,14 +272,32 @@ impl<'a> Transient<'_, 'a> {
                 (name, C::from(-slope.mul_add(q, previous)))
             })
             .collect();
-        let solution = self.circuit.solve(&Drive {
-            s: slope.into(),
-            ac: false,
-            sources,
-            history,
-        })?;
+        let bipolar = self
+            .circuit
+            .dynamics
+            .iter()
+            .map(|(&name, params)| {
+                let state = self.bipolar.get(name).copied().unwrap_or_default();
+                (
+                    name,
+                    state.history(params.delay(), time - self.time, slope, trap),
+                )
+            })
+            .collect();
+        let mut states = BTreeMap::new();
+        let solution = self.circuit.solve_with_state(
+            &Drive {
+                s: slope.into(),
+                bipolar,
+                ac: false,
+                sources,
+                history,
+            },
+            &mut states,
+        )?;
         let point = Circuit::real(solution);
         self.remember(&point)?;
+        self.bipolar = states;
         self.time = time;
         self.restart = false;
         Ok(point)

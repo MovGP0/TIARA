@@ -14,6 +14,7 @@ pub const MIN_RESISTANCE: f64 = 1e-12;
 struct Drive<'a> {
     s: C,
     ac: bool,
+    bipolar: BTreeMap<&'a str, bipolar::History>,
     history: BTreeMap<&'a str, C>,
     sources: BTreeMap<&'a str, C>,
 }
@@ -71,6 +72,7 @@ impl<'a> Circuit<'a> {
         let solution = self.solve(&Drive {
             s: C::ZERO,
             ac: false,
+            bipolar: BTreeMap::new(),
             history: BTreeMap::new(),
             sources,
         })?;
@@ -141,6 +143,7 @@ impl<'a> Circuit<'a> {
         self.solve(&Drive {
             s: C::new(0.0, omega),
             ac: true,
+            bipolar: BTreeMap::new(),
             history: BTreeMap::new(),
             sources,
         })
@@ -225,6 +228,14 @@ impl<'a> Circuit<'a> {
     }
 
     fn solve(&self, drive: &Drive<'_>) -> Result<Point<'a, C>, Error> {
+        self.solve_with_state(drive, &mut BTreeMap::new())
+    }
+
+    fn solve_with_state(
+        &self,
+        drive: &Drive<'_>,
+        states: &mut BTreeMap<&'a str, bipolar::State>,
+    ) -> Result<Point<'a, C>, Error> {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
         // Bias and small-signal analyses require a DC path. Explicit
         // transient initialization can charge a DC-isolated capacitor.
@@ -248,9 +259,14 @@ impl<'a> Circuit<'a> {
         } in &self.devices
         {
             let current = match element {
-                Element::Bipolar(..) => {
+                Element::Bipolar(base, _) => {
                     let [c, b, e] = self.bipolar_nodes[name];
-                    let values = stamps.bipolar[name].currents([x[b] - x[e], x[b] - x[c]]);
+                    let stamp = &stamps.bipolar[name];
+                    if drive.bipolar.contains_key(name) {
+                        states.insert(name, stamp.state);
+                    }
+                    let values =
+                        stamp.currents([x[b] - x[e], x[b] - x[c], x[self.nodes[base]] - x[c]]);
                     if !values.iter().all(|v| v.is_finite()) {
                         return Err(Error::NonFinite);
                     }

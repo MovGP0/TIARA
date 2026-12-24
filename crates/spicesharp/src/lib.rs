@@ -26,7 +26,7 @@ mod bipolar;
 mod diode;
 pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{Integration, Transient};
-pub use bipolar::{BipolarModel, Polarity};
+pub use bipolar::{BipolarDynamics, BipolarModel, Polarity};
 pub use diode::{DiodeModel, Junction};
 /// Maximum simultaneous equations, excluding the reference node.
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;
@@ -113,6 +113,7 @@ pub struct Circuit<'a> {
     nodes: BTreeMap<&'a str, usize>,
     branches: BTreeMap<&'a str, usize>,
     bipolar_nodes: BTreeMap<&'a str, [usize; 3]>,
+    dynamics: BTreeMap<&'a str, BipolarDynamics>,
     labels: Vec<&'a str>,
     dc_issue: Option<&'a str>,
     dynamic_issue: Option<&'a str>,
@@ -219,6 +220,7 @@ impl<'a> Circuit<'a> {
             nodes,
             branches,
             bipolar_nodes,
+            dynamics: BTreeMap::new(),
             labels,
             dc_issue,
             dynamic_issue,

@@ -335,3 +335,72 @@ foreach (var (tail, rd, rs) in new[] { (1.0, 0.0, 0.0), (0.65, 70.0, 45.0) })
             if (run.Time > 0.0) WriteCurrents(run, run.Time, run.GetVoltage("g"));
     }
 }
+
+// MOS1. Measure all four terminals using independent ideal voltage sources.
+foreach (double sign in new[] { 1.0, -1.0 })
+{
+    void WriteMos(ISimulation sim, double x) =>
+        writer.WriteLine($"{x:R} {-sim.GetCurrent("VD"):R} {-sim.GetCurrent("VG"):R} {-sim.GetCurrent("VS"):R} {-sim.GetCurrent("VB"):R}");
+    Mosfet1Model Model() {
+        var model = new Mosfet1Model("Channel");
+        model.SetParameter("pmos", sign < 0).SetParameter("vto", sign)
+            .SetParameter("kp", 5e-5).SetParameter("lambda", 0.02)
+            .SetParameter("gamma", 0.35).SetParameter("phi", 0.6)
+            .SetParameter("cgso", 1e-8).SetParameter("cgdo", 2e-8);
+        return model;
+    }
+    foreach (double r in new[] { 0.0, 20.0 })
+    foreach (var (d,g,s) in new[] { (2.0,-0.5,0.0), (0.25,2.0,0.0), (3.0,2.0,0.0),
+                                    (0.0,2.0,0.25), (0.0,2.0,3.0), (1.0,0.8,0.0) })
+    {
+        var model = Model();
+        model.SetParameter("rd", r).SetParameter("rs", 2*r).SetParameter("tox", 1e-7)
+            .SetParameter("cgbo", 3e-9).SetParameter("ld", 1e-6)
+            .SetParameter("cbd", 1e-12).SetParameter("cbs", 2e-12);
+        var network = new Circuit(
+            new VoltageSource("VD","d","0",sign*d),
+            new VoltageSource("VG","g","0",sign*g).SetParameter("acmag",1.0),
+            new VoltageSource("VS","s","0",sign*s),
+            new VoltageSource("VB","b","0",-0.25*sign),
+            new Mosfet1("M","d","g","s","b","Channel")
+                .SetParameter("w",20e-6).SetParameter("l",7e-6).SetParameter("m",2.0), model);
+        var bias = new OP("mos-op");
+        bias.BiasingParameters.RelativeTolerance = 1e-11;
+        bias.BiasingParameters.AbsoluteTolerance = 1e-16;
+        bias.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in bias.Run(network))
+            WriteMos(bias, sign*g);
+        var small = new AC("mos-ac", new[] { 1e3, 1e6, 1e8 });
+        small.BiasingParameters.RelativeTolerance = 1e-11;
+        small.BiasingParameters.AbsoluteTolerance = 1e-16;
+        small.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in small.Run(network, AC.ExportSmallSignal))
+        {
+            var id = -small.GetComplexCurrent("VD");
+            var ig = -small.GetComplexCurrent("VG");
+            var source = -small.GetComplexCurrent("VS");
+            var bulk = -small.GetComplexCurrent("VB");
+            writer.WriteLine($"{small.Frequency:R} {id.Real:R} {ig.Real:R} {source.Real:R} {bulk.Real:R}");
+            writer.WriteLine($"{small.Frequency:R} {id.Imaginary:R} {ig.Imaginary:R} {source.Imaginary:R} {bulk.Imaginary:R}");
+        }
+    }
+    // Constant GS/GD overlaps. CGBO and nonlinear charge have analytic tests.
+    const double dt = 1.0 / 1073741824;
+    foreach (var run in new[] {
+        new Transient("euler-mos", new FixedEuler { Step = dt, StopTime = 32 * dt }),
+        new Transient("trap-mos", new FixedTrapezoidal { Step = dt, StopTime = 32 * dt })
+    })
+    {
+        var network = new Circuit(
+            new VoltageSource("VD","d","0",sign*2.0),
+            new VoltageSource("VG","g","0",new Sine(0.0,sign*2.0,16777216.0)),
+            new VoltageSource("VS","s","0",0.0),
+            new VoltageSource("VB","b","0",0.0),
+            new Mosfet1("M","d","g","s","b","Channel"), Model());
+        run.BiasingParameters.RelativeTolerance = 1e-11;
+        run.BiasingParameters.AbsoluteTolerance = 1e-16;
+        run.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in run.Run(network, Transient.ExportTransient))
+            if (run.Time > 0.0) WriteMos(run, run.Time);
+    }
+}

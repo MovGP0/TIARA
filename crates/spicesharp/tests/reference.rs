@@ -161,7 +161,10 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for row in jfet_samples()? {
         compare(row)?;
     }
-    assert_eq!(checked, 2541);
+    for row in mos1_samples()? {
+        compare(row)?;
+    }
+    assert_eq!(checked, 2837);
     assert_eq!(lines.next(), None);
     Ok(())
 }
@@ -475,6 +478,86 @@ fn jfet_samples() -> Result<Vec<[f64; 5]>, Error> {
                         .jfet_currents("J")?;
                     rows.push([time, vg, id, ig, is]);
                 }
+            }
+        }
+    }
+    Ok(rows)
+}
+
+fn mos1_samples() -> Result<Vec<[f64; 5]>, Error> {
+    use spicesharp::{Channel, Integration, Mos1Capacitances, Mos1Geometry, Mos1Model};
+    let mut rows = Vec::new();
+    for (channel, sign) in [(Channel::N, 1.), (Channel::P, -1.)] {
+        let base = Mos1Model {
+            channel,
+            vto: sign,
+            kp: Some(5e-5),
+            lambda: 0.02,
+            gamma: 0.35,
+            phi: 0.6,
+            capacitances: Mos1Capacitances {
+                cgso: 1e-8,
+                cgdo: 2e-8,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let network = |model: &Mos1Model, dc: [f64; 4]| {
+            let [drain, gate, source, body] = dc.map(|v| sign * v);
+            Circuit::new([
+                ("VD", "d", "0", Voltage(drain)),
+                ("VG", "g", "0", Voltage(gate)),
+                ("VS", "s", "0", Voltage(source)),
+                ("VB", "b", "0", Voltage(body)),
+                ("M", "d", "s", Mos1("g", "b", *model)),
+            ])
+        };
+        for r in [0., 20.] {
+            let model = Mos1Model {
+                rd: Some(r),
+                rs: Some(2. * r),
+                tox: 1e-7,
+                ld: 1e-6,
+                geometry: Mos1Geometry {
+                    width: 20e-6,
+                    length: 7e-6,
+                    multiplier: 2.,
+                    ..Default::default()
+                },
+                capacitances: Mos1Capacitances {
+                    cgbo: 3e-9,
+                    cbd: Some(1e-12),
+                    cbs: Some(2e-12),
+                    ..base.capacitances
+                },
+                ..base
+            };
+            for (drain, gate, source) in [
+                (2., -0.5, 0.),
+                (0.25, 2., 0.),
+                (3., 2., 0.),
+                (0., 2., 0.25),
+                (0., 2., 3.),
+                (1., 0.8, 0.),
+            ] {
+                let net = network(&model, [drain, gate, source, -0.25])?;
+                let [id, ig, is, ib] = net.op()?.mos1_currents("M")?;
+                rows.push([sign * gate, id, ig, is, ib]);
+                for hz in [1e3, 1e6, 1e8] {
+                    let [id, ig, is, ib] = net.ac(hz, &[("VG", C::ONE)])?.mos1_currents("M")?;
+                    rows.push([hz, id.re, ig.re, is.re, ib.re]);
+                    rows.push([hz, id.im, ig.im, is.im, ib.im]);
+                }
+            }
+        }
+        let net = network(&base, [2., 0., 0., 0.])?;
+        for method in [Integration::BackwardEuler, Integration::Trapezoidal] {
+            let mut run = net.transient(method)?;
+            for n in 1..=32 {
+                let t = f64::from(n) / 1_073_741_824.;
+                let gate = sign * 2. * (std::f64::consts::TAU * 16_777_216. * t).sin();
+                let [id, ig, is, ib] = run.step(t, &[("VG", gate)])?.mos1_currents("M")?;
+                rows.push([t, id, ig, is, ib]);
             }
         }
     }

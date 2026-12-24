@@ -1,6 +1,6 @@
 # SpiceSharp in Rust
 
-This crate ports linear circuit analyses, diodes, bipolar transistors and JFETs from
+This crate ports linear circuit analyses, diodes, bipolar transistors, JFETs and Level 1 MOSFETs from
 [SpiceSharp v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/34484fa6c66d636f6983626a0a770f75c0484553)
 to Rust. It has no dependency on TIARA or a .NET runtime. The upstream MIT
 copyright and permission notice is included in [LICENSE](LICENSE).
@@ -43,9 +43,11 @@ the series voltage drop from the terminal voltage to get the junction voltage.
 
 ## Compatibility and test coverage
 
-The baseline is [SpiceSharpTest at v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/v3.2.3/SpiceSharpTest).
-The Rust tests use original circuits and expected values derived from circuit
-equations. The comparison runner also evaluates selected circuits in C#.
+The Rust tests use circuit equations, terminal current balance, numerical
+derivatives and independent circuits to determine expected behavior.
+[SpiceSharpTest at v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/v3.2.3/SpiceSharpTest)
+informs coverage. The C# runner checks compatibility on selected cases.
+When the two runtimes disagree, investigate the device equations first.
 
 | Upstream behavior | Rust checks | Current boundary |
 | --- | --- | --- |
@@ -56,11 +58,12 @@ equations. The comparison runner also evaluates selected circuits in C#.
 | DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | One independent source per DC sweep. AC uses complex peak phasors around the DC bias. |
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
+| Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. No temperature sweep or noise model. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
 
-Other upstream families outside this implementation include MOSFETs, switches, coupled inductors,
+Other upstream families outside this implementation include higher MOS levels, switches, coupled inductors,
 transmission lines, noise, subcircuits, custom behaviors, parallel groups
 and sampler events.
 
@@ -132,6 +135,61 @@ stepping to supply signed intrinsic voltages. Unspecified charge starts at zero.
 Clone the transient to retain charge and current history across a checkpoint.
 `restart()` preserves charge and uses backward Euler on the next step.
 
+## Level 1 MOSFETs
+
+Use the drain and source as the two circuit terminals. Supply gate and bulk
+in `Mos1`. Threshold and initial voltages are signed, including for PMOS.
+
+```rust
+use spicesharp::{Circuit, Element::*, Mos1Geometry, Mos1Model};
+let model = Mos1Model {
+    vto: 1.0,
+    kp: Some(50e-6),
+    geometry: Mos1Geometry {
+        width: 20e-6,
+        length: 5e-6,
+        ..Default::default()
+    },
+    ..Default::default()
+};
+let circuit = Circuit::new([
+    ("VDD", "rail", "0", Voltage(5.)),
+    ("VGG", "g", "0", Voltage(2.)),
+    ("R", "rail", "d", Resistor(1000.)),
+    ("M", "d", "0", Mos1("g", "0", model)),
+])?;
+let point = circuit.op()?;
+let [drain, gate, source, bulk] = point.mos1_currents("M")?;
+assert!((drain + gate + source + bulk).abs() < 1e-14);
+assert!((point.voltage("d")? - 4.9).abs() < 1e-7);
+# Ok::<(), spicesharp::Error>(())
+```
+
+`current("M")` gives drain current. All terminal currents are positive
+entering the device. Area, perimeter and diffusion squares are ordered drain
+then source. Each junction with positive area and JS uses JS times its own
+area. Remaining junctions use IS. RD and RS override sheet resistance.
+The effective length is L − 2 LD. With no KP, specifying TOX selects
+mobility times oxide capacitance per area. Without TOX the default KP is
+20 µA/V² and only explicit overlaps contribute to gate storage.
+
+`transient` initializes from the intrinsic operating point. For an explicit
+start, call `set_mos1_ic("M", vgs, vds, vbs)` before stepping. Clone the
+transient to preserve the full history. A restart keeps the previous bias
+and takes a backward Euler step. Meyer charge increments use average
+endpoint capacitances and depend on the voltage path. This approximation
+has no unique absolute gate charge for arbitrary multi-terminal paths.
+
+The [ngspice Meyer partition](https://raw.githubusercontent.com/ngspice/ngspice/master/src/spicelib/devices/devsup.c)
+uses a 25 mV lower bound on the voltage scale for dividing gate capacitance
+between source and drain. TIARA uses that bound to preserve symmetry during
+weak-inversion reversal. It leaves the DC channel equation unchanged.
+The AC body gain differentiates the linear threshold extension under forward
+bias. Body diodes use the exponential through reverse bias to keep the
+current continuous. Gate-to-bulk transient charge follows the change in
+VGB, including constant overlap. The pinned .NET runtime gives zero current
+for an isolated CGBO step. Rust checks this case against C times ΔV / Δt.
+
 ## TIARA integration
 
 The [simulation adapter](../tiara-simulation/src/linear.rs) binds parsed
@@ -188,7 +246,10 @@ extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
 | JFET bias at six points for two polarities and two model configurations | 24 |
 | JFET small-signal currents at three frequencies per bias, separate real and imaginary rows | 144 |
 | JFET terminal currents from a zero-bias start, both integration methods | 256 |
-| **Total** | **2,541** |
+| MOS1 terminal currents at six bias points, two polarities and two series resistance configurations | 24 |
+| MOS1 AC terminal currents at three frequencies, separate real and imaginary rows | 144 |
+| MOS1 transient currents with GS and GD overlaps, both polarities and integration methods | 128 |
+| **Total** | **2,837** |
 
 The second JFET configuration uses internal RD and RS in both runtimes.
 After setting them, the reference runner calls `model.Parameters.CalculateDefaults()`

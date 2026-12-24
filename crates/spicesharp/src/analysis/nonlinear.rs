@@ -6,6 +6,7 @@ use crate::DiodeModel;
 #[derive(Default)]
 pub(super) struct Stamps<'a> {
     pub diodes: BTreeMap<&'a str, Stamp>,
+    pub mos1: BTreeMap<&'a str, super::mos1::Stamp>,
     pub jfet: BTreeMap<&'a str, super::jfet::Stamp>,
     pub bipolar: BTreeMap<&'a str, super::bipolar::Stamp>,
 }
@@ -106,23 +107,31 @@ impl<'a> Circuit<'a> {
             .collect()
     }
 
-    pub(super) fn iterate(&self, drive: &Drive<'_>) -> Result<(Vec<C>, Stamps<'a>), Error> {
-        let junctions: Vec<_> = self
-            .devices
+    fn diode_devices(&self) -> Vec<(&crate::Device<'a>, &DiodeModel)> {
+        self.devices
             .iter()
             .filter_map(|d| match &d.element {
                 Element::Diode(model) => Some((d, model)),
                 _ => None,
             })
-            .collect();
+            .collect()
+    }
+
+    pub(super) fn iterate(&self, drive: &Drive<'_>) -> Result<(Vec<C>, Stamps<'a>), Error> {
+        let junctions = self.diode_devices();
         let mut bias = vec![0.; junctions.len()];
         let transistors = self.bipolar_devices(drive);
         let mut biases = vec![[0.; 4]; transistors.len()];
+        let mut mos = super::mos1::devices(self);
         let mut fets = super::jfet::devices(self);
-        let linear = junctions.is_empty() && transistors.is_empty() && fets.is_empty();
+        let linear =
+            junctions.is_empty() && transistors.is_empty() && fets.is_empty() && mos.is_empty();
         if drive.ac && !linear {
             // The AC excitation never changes the DC operating point.
             let (dc, stamps) = self.iterate(&Drive::default())?;
+            for m in &mut mos {
+                m.initialize(&dc);
+            }
             for fet in &mut fets {
                 fet.initialize(&dc);
             }
@@ -140,6 +149,9 @@ impl<'a> Circuit<'a> {
         for _ in 0..150 {
             let mut matrix = Matrix::new(self.labels.len())?;
             let mut stamps = Stamps::default();
+            for m in &mos {
+                stamps.mos1.insert(m.name, m.stamp(drive)?);
+            }
             for fet in &fets {
                 stamps.jfet.insert(fet.name, fet.stamp(drive)?);
             }
@@ -161,6 +173,12 @@ impl<'a> Circuit<'a> {
                 return Ok((x, stamps));
             }
             let mut converged = true;
+            for m in &mut mos {
+                if !m.update(drive, &x, &stamps.mos1)? {
+                    converged = false;
+                    last = m.name;
+                }
+            }
             for fet in &mut fets {
                 if !fet.update(drive, &x, &stamps.jfet)? {
                     converged = false;

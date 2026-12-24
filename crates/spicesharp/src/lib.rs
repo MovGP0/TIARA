@@ -24,7 +24,9 @@ pub use sweep::Sweep;
 mod analysis;
 mod bipolar;
 mod jfet;
+mod mos1;
 pub use jfet::{Channel, JfetModel};
+pub use mos1::{Mos1Capacitances, Mos1Geometry, Mos1Model};
 mod diode;
 pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{Integration, Transient};
@@ -52,6 +54,9 @@ pub enum Element<'a> {
     /// Unit-area junction FET. Use drain and source as the two output
     /// terminals and supply the gate node here.
     Jfet(&'a str, JfetModel),
+    /// Level 1 MOSFET. External terminals are drain and source.
+    /// The variant takes gate, bulk and the instance model.
+    Mos1(&'a str, &'a str, Mos1Model),
     Capacitor(f64),
     Inductor(f64),
     Voltage(f64),
@@ -119,6 +124,7 @@ pub struct Circuit<'a> {
     devices: Vec<Device<'a>>,
     nodes: BTreeMap<&'a str, usize>,
     branches: BTreeMap<&'a str, usize>,
+    mos1_nodes: BTreeMap<&'a str, [usize; 4]>,
     jfet_nodes: BTreeMap<&'a str, [usize; 3]>,
     bipolar_nodes: BTreeMap<&'a str, [usize; 3]>,
     dynamics: BTreeMap<&'a str, bipolar::Binding>,
@@ -162,6 +168,11 @@ impl<'a> Circuit<'a> {
             }
             let valid = match element {
                 Element::Diode(model) => model.valid(),
+                Element::Mos1(gate, bulk, model) => {
+                    node(gate)?;
+                    node(bulk)?;
+                    model.valid()
+                }
                 Element::Jfet(gate, model) => {
                     node(gate)?;
                     model.valid()
@@ -200,6 +211,7 @@ impl<'a> Circuit<'a> {
         mut labels: Vec<&'a str>,
     ) -> Result<Self, Error> {
         use Element::{Cccs, Ccvs, Inductor, Vcvs, Voltage};
+        let mut mos1_nodes = BTreeMap::new();
         let mut jfet_nodes = BTreeMap::new();
         let mut bipolar_nodes = BTreeMap::new();
         let mut branches = BTreeMap::new();
@@ -210,6 +222,17 @@ impl<'a> Circuit<'a> {
             ) {
                 branches.insert(device.name, labels.len());
                 labels.push(device.name);
+            } else if let Element::Mos1(gate, bulk, model) = &device.element {
+                let [rd, rs] = model.series();
+                mos1_nodes.insert(
+                    device.name,
+                    private_nodes(
+                        &mut labels,
+                        device.name,
+                        [device.p, nodes[gate], device.n, nodes[bulk]],
+                        [rd, 0., rs, 0.],
+                    ),
+                );
             } else if let Element::Jfet(gate, model) = &device.element {
                 jfet_nodes.insert(
                     device.name,
@@ -248,6 +271,7 @@ impl<'a> Circuit<'a> {
             devices,
             nodes,
             branches,
+            mos1_nodes,
             jfet_nodes,
             bipolar_nodes,
             dynamics,
@@ -260,12 +284,12 @@ impl<'a> Circuit<'a> {
 
 // Series drops require private matrix rows outside both the public node
 // namespace and the current-sensing branch namespace.
-fn private_nodes<'a>(
+fn private_nodes<'a, const N: usize>(
     labels: &mut Vec<&'a str>,
     name: &'a str,
-    mut nodes: [usize; 3],
-    series: [f64; 3],
-) -> [usize; 3] {
+    mut nodes: [usize; N],
+    series: [f64; N],
+) -> [usize; N] {
     for (node, r) in nodes.iter_mut().zip(series) {
         if r > 0. {
             *node = labels.len();
@@ -281,10 +305,23 @@ pub struct Point<'a, T> {
     voltages: BTreeMap<&'a str, T>,
     currents: BTreeMap<&'a str, T>,
     bipolar: BTreeMap<&'a str, [T; 4]>,
+    mos1: BTreeMap<&'a str, [T; 4]>,
     jfet: BTreeMap<&'a str, [T; 3]>,
 }
 
 impl<T: Copy> Point<'_, T> {
+    /// Currents entering drain, gate, source and bulk in that order.
+    /// `current` returns just the drain value.
+    ///
+    /// # Errors
+    /// Returns an error for an unknown name or a non-MOS1 device.
+    pub fn mos1_currents(&self, name: &str) -> Result<[T; 4], Error> {
+        self.mos1
+            .get(name)
+            .copied()
+            .ok_or_else(|| Error::Unknown(name.into()))
+    }
+
     /// # Errors
     /// Returns an error when the node is absent.
     pub fn voltage(&self, name: &str) -> Result<T, Error> {

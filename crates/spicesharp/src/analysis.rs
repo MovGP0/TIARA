@@ -5,6 +5,7 @@ use std::f64::consts::TAU;
 
 mod bipolar;
 mod jfet;
+mod mos1;
 mod nonlinear;
 pub mod transient;
 
@@ -16,6 +17,7 @@ struct Drive<'a> {
     s: C,
     ac: bool,
     bipolar: BTreeMap<&'a str, bipolar::History>,
+    mos1: BTreeMap<&'a str, mos1::State>,
     jfet: BTreeMap<&'a str, [f64; 2]>,
     history: BTreeMap<&'a str, C>,
     sources: BTreeMap<&'a str, C>,
@@ -75,6 +77,7 @@ impl<'a> Circuit<'a> {
             s: C::ZERO,
             ac: false,
             bipolar: BTreeMap::new(),
+            mos1: BTreeMap::new(),
             jfet: BTreeMap::new(),
             history: BTreeMap::new(),
             sources,
@@ -84,6 +87,11 @@ impl<'a> Circuit<'a> {
 
     fn real(solution: Point<'a, C>) -> Point<'a, f64> {
         Point {
+            mos1: solution
+                .mos1
+                .into_iter()
+                .map(|(name, values)| (name, values.map(|v| v.re)))
+                .collect(),
             jfet: solution
                 .jfet
                 .into_iter()
@@ -152,6 +160,7 @@ impl<'a> Circuit<'a> {
             s: C::new(0.0, omega),
             ac: true,
             bipolar: BTreeMap::new(),
+            mos1: BTreeMap::new(),
             jfet: BTreeMap::new(),
             history: BTreeMap::new(),
             sources,
@@ -184,6 +193,7 @@ impl<'a> Circuit<'a> {
             element,
         } = *device;
         match element {
+            Element::Mos1(..) => stamps.mos1[name].load(m, p, n),
             Element::Jfet(..) => stamps.jfet[name].load(m, p, n),
             Element::Bipolar(base, _) => {
                 stamps.bipolar[name].load(
@@ -242,13 +252,19 @@ impl<'a> Circuit<'a> {
     }
 
     fn solve(&self, drive: &Drive<'_>) -> Result<Point<'a, C>, Error> {
-        self.solve_with_state(drive, &mut BTreeMap::new(), &mut BTreeMap::new())
+        self.solve_with_state(
+            drive,
+            &mut BTreeMap::new(),
+            &mut BTreeMap::new(),
+            &mut BTreeMap::new(),
+        )
     }
 
     fn solve_with_state(
         &self,
         drive: &Drive<'_>,
         states: &mut BTreeMap<&'a str, bipolar::State>,
+        storage: &mut BTreeMap<&'a str, mos1::State>,
         gates: &mut BTreeMap<&'a str, jfet::State>,
     ) -> Result<Point<'a, C>, Error> {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
@@ -264,6 +280,7 @@ impl<'a> Circuit<'a> {
         }
         let (x, stamps) = self.iterate(drive)?;
         let mut bipolar = BTreeMap::new();
+        let mut mos1 = BTreeMap::new();
         let mut jfet = BTreeMap::new();
         let voltages = self.nodes.iter().map(|(&name, &i)| (name, x[i])).collect();
         let mut currents = BTreeMap::new();
@@ -275,6 +292,21 @@ impl<'a> Circuit<'a> {
         } in &self.devices
         {
             let current = match element {
+                Element::Mos1(_, _, ref model) => {
+                    let stamp = &stamps.mos1[name];
+                    if !drive.ac && (drive.s.re > 0. || drive.mos1.contains_key(name)) {
+                        storage.insert(
+                            name,
+                            stamp.state(model, &x, drive.s.re, drive.mos1.get(name))?,
+                        );
+                    }
+                    let values = stamp.currents(&x);
+                    if !values.into_iter().all(C::is_finite) {
+                        return Err(Error::NonFinite);
+                    }
+                    mos1.insert(name, values);
+                    values[0]
+                }
                 Element::Jfet(_, model) => {
                     let stamp = &stamps.jfet[name];
                     if let Some(&offsets) = drive.jfet.get(name) {
@@ -322,6 +354,7 @@ impl<'a> Circuit<'a> {
             voltages,
             currents,
             bipolar,
+            mos1,
             jfet,
         })
     }

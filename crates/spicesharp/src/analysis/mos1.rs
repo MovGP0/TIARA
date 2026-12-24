@@ -1,0 +1,372 @@
+//! Four-terminal Level 1 companion. Use the same oriented branch list
+//! for matrix assembly, displacement history and terminal currents.
+use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
+use crate::{
+    DiodeModel, Mos1Model,
+    mos1::{Storage, junction},
+};
+
+const BRANCHES: [(usize, usize); 5] = [(1, 2), (1, 0), (1, 3), (3, 2), (3, 0)];
+
+pub(super) struct Bias<'a, 'm> {
+    pub name: &'a str,
+    model: &'m Mos1Model,
+    nodes: [usize; 4],
+    voltage: [f64; 3],
+}
+
+pub(super) fn devices<'a, 'm>(circuit: &'m Circuit<'a>) -> Vec<Bias<'a, 'm>> {
+    circuit
+        .devices
+        .iter()
+        .filter_map(|d| {
+            let Element::Mos1(_, _, model) = &d.element else {
+                return None;
+            };
+            Some(Bias {
+                name: d.name,
+                model,
+                nodes: circuit.mos1_nodes[d.name],
+                voltage: [0.; 3],
+            })
+        })
+        .collect()
+}
+
+fn bias([drain, gate, source, body]: [usize; 4], x: &[C], sign: f64) -> [f64; 3] {
+    [gate, drain, body].map(|i| sign * (x[i].re - x[source].re))
+}
+const fn voltages([gate, drain, body]: [f64; 3]) -> [f64; 5] {
+    [gate, gate - drain, gate - body, body, body - drain]
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct State {
+    previous: Storage,
+    derivative: [f64; 5],
+}
+
+impl State {
+    pub fn from_bias(model: &Mos1Model, physical: [f64; 3]) -> Result<Self, Error> {
+        let v = physical.map(|x| model.sign() * x);
+        Ok(Self {
+            previous: model.storage(voltages(v), &model.evaluate(v))?,
+            derivative: [0.; 5],
+        })
+    }
+    pub const fn history(mut self, trap: bool) -> Self {
+        if !trap {
+            self.derivative = [0.; 5];
+        }
+        self
+    }
+    fn companion(&self, now: &Storage, i: usize, slope: f64) -> (f64, f64) {
+        let c = now.capacitance[i];
+        let (delta, cap) = if i < 3 {
+            let avg = c.midpoint(self.previous.capacitance[i]);
+            (avg * (now.voltage[i] - self.previous.voltage[i]), avg)
+        } else {
+            (now.charge[i - 3] - self.previous.charge[i - 3], c)
+        };
+        (slope.mul_add(delta, -self.derivative[i]), slope * cap)
+    }
+}
+
+impl Bias<'_, '_> {
+    pub fn initialize(&mut self, dc: &[C]) {
+        self.voltage = bias(self.nodes, dc, self.model.sign());
+    }
+    pub fn stamp(&self, drive: &Drive<'_>) -> Result<Stamp, Error> {
+        let sign = self.model.sign();
+        let point = self.model.evaluate(self.voltage);
+        let (hi, lo) = if point.reverse { (2, 0) } else { (0, 2) };
+        let offset = if drive.ac {
+            0.
+        } else {
+            sign * point
+                .gains
+                .into_iter()
+                .zip(point.controls)
+                .fold(point.current, |acc, (gain, v)| (-gain).mul_add(v, acc))
+        };
+        let v = voltages(self.voltage);
+        let storage = if drive.ac || drive.s.re > 0. {
+            self.model.storage(v, &point)?
+        } else {
+            Storage::default()
+        };
+        let history = if drive.s.re > 0. {
+            Some(match drive.mos1.get(self.name) {
+                Some(state) => *state,
+                None => State::from_bias(self.model, [0.; 3])?,
+            })
+        } else {
+            None
+        };
+        // d(average C * delta V) includes the dependence of the
+        // new endpoint capacitance on all three channel controls.
+        let mut coupling = [[0.; 3]; 3];
+        if let Some(old) = &history {
+            coupling = self.model.gate_gradients(&point);
+            for (i, row) in coupling.iter_mut().enumerate() {
+                let scale = 0.5 * drive.s.re * (v[i] - old.previous.voltage[i]);
+                *row = row.map(|gain| gain * scale);
+            }
+        }
+        let saturation = self.model.saturation();
+        let mut branches = [[C::ZERO; 2]; 5];
+        for (i, row) in branches.iter_mut().enumerate() {
+            let (current, g) = if i >= 3 {
+                junction(v[i], saturation[4 - i])
+            } else {
+                (0., 0.)
+            };
+            let (displacement, extra) =
+                history.map_or((0., 0.), |h| h.companion(&storage, i, drive.s.re));
+            let y = if drive.ac {
+                drive.s * storage.capacitance[i] + g
+            } else {
+                C::from(g + extra)
+            };
+            let intercept = if drive.ac {
+                0.
+            } else {
+                let mut residual = (-y.re).mul_add(v[i], current + displacement);
+                if let Some(gains) = coupling.get(i) {
+                    for (&gain, control) in gains.iter().zip(point.controls) {
+                        residual = (-gain).mul_add(control, residual);
+                    }
+                }
+                sign * residual
+            };
+            if !y.is_finite() || !intercept.is_finite() {
+                return Err(Error::NonFinite);
+            }
+            *row = [y, intercept.into()];
+        }
+        if !offset.is_finite() || !point.gains.into_iter().all(f64::is_finite) {
+            return Err(Error::NonFinite);
+        }
+        Ok(Stamp {
+            nodes: self.nodes,
+            series: self.model.series(),
+            hi,
+            lo,
+            gains: point.gains,
+            offset: offset.into(),
+            branches,
+            coupling,
+        })
+    }
+
+    pub fn update(
+        &mut self,
+        drive: &Drive<'_>,
+        x: &[C],
+        stamps: &BTreeMap<&str, Stamp>,
+    ) -> Result<bool, Error> {
+        let raw = bias(self.nodes, x, self.model.sign());
+        if !raw.into_iter().all(f64::is_finite) {
+            return Err(Error::NonFinite);
+        }
+        let mut next = raw;
+        let old = voltages(self.voltage);
+        let trial = voltages(raw);
+        let mut converged = true;
+        for (i, saturation_current) in self.model.saturation().into_iter().enumerate() {
+            let limiter = DiodeModel {
+                saturation_current,
+                ..DiodeModel::default()
+            };
+            let j = 4 - i;
+            let bounded = limiter.limit(old[j], trial[j]);
+            if bounded.to_bits() != trial[j].to_bits() {
+                converged = false;
+                // Limit the bulk node only. Both junctions see this shift
+                // while VDS and the direction of the channel stay fixed.
+                next[2] = next[2].min(if i == 0 { bounded + raw[1] } else { bounded });
+            }
+        }
+        for (previous, v) in self.voltage.into_iter().zip(next) {
+            converged &= (previous - v).abs() <= 1e-10_f64.mul_add(v.abs(), 1e-12);
+        }
+        self.voltage = next;
+        if converged {
+            let actual = self.stamp(drive)?.currents(x);
+            for (value, approx) in actual.into_iter().zip(stamps[self.name].currents(x)) {
+                let tolerance = 1e-9_f64.mul_add(value.re.abs().max(approx.re.abs()), 1e-13);
+                converged &= (value.re - approx.re).abs() <= tolerance;
+            }
+        }
+        Ok(converged)
+    }
+}
+
+pub(super) struct Stamp {
+    nodes: [usize; 4],
+    series: [f64; 2],
+    hi: usize,
+    lo: usize,
+    gains: [f64; 3],
+    offset: C,
+    branches: [[C; 2]; 5],
+    coupling: [[f64; 3]; 3],
+}
+impl Stamp {
+    pub fn state(
+        &self,
+        model: &Mos1Model,
+        x: &[C],
+        slope: f64,
+        previous: Option<&State>,
+    ) -> Result<State, Error> {
+        let mut state = State::from_bias(model, bias(self.nodes, x, 1.))?;
+        if slope > 0. {
+            let old = match previous {
+                Some(h) => *h,
+                None => State::from_bias(model, [0.; 3])?,
+            };
+            state.derivative = std::array::from_fn(|i| old.companion(&state.previous, i, slope).0);
+            if !state.derivative.into_iter().all(f64::is_finite) {
+                return Err(Error::NonFinite);
+            }
+        }
+        Ok(state)
+    }
+    pub fn load(&self, matrix: &mut Matrix, drain: usize, source: usize) {
+        let [inner_drain, gate, inner_source, body] = self.nodes;
+        for ((p, n), resistance) in [(drain, inner_drain), (source, inner_source)]
+            .into_iter()
+            .zip(self.series)
+        {
+            if p != n {
+                matrix.transconductance(p, n, p, n, resistance.recip().into());
+            }
+        }
+        let hi = self.nodes[self.hi];
+        let lo = self.nodes[self.lo];
+        for (control, gain) in [gate, hi, body].into_iter().zip(self.gains) {
+            matrix.transconductance(hi, lo, control, lo, gain.into());
+        }
+        for ((_, end), gains) in BRANCHES.into_iter().zip(self.coupling) {
+            for (control, gain) in [gate, hi, body].into_iter().zip(gains) {
+                matrix.transconductance(gate, self.nodes[end], control, lo, gain.into());
+            }
+        }
+        matrix.source(hi, -self.offset);
+        matrix.source(lo, self.offset);
+        for ((a, z), [admittance, offset]) in BRANCHES.into_iter().zip(self.branches) {
+            let (p, n) = (self.nodes[a], self.nodes[z]);
+            matrix.transconductance(p, n, p, n, admittance);
+            matrix.source(p, -offset);
+            matrix.source(n, offset);
+        }
+    }
+    pub fn currents(&self, x: &[C]) -> [C; 4] {
+        let v = self.nodes.map(|i| x[i]);
+        let mut result = [C::ZERO; 4];
+        let channel = [1, self.hi, 3]
+            .into_iter()
+            .zip(self.gains)
+            .fold(self.offset, |sum, (i, g)| sum + (v[i] - v[self.lo]) * g);
+        for ((_, end), gains) in BRANCHES.into_iter().zip(self.coupling) {
+            for (i, gain) in [1, self.hi, 3].into_iter().zip(gains) {
+                let additional = (v[i] - v[self.lo]) * gain;
+                result[1] += additional;
+                result[end] -= additional;
+            }
+        }
+        result[self.hi] += channel;
+        result[self.lo] -= channel;
+        for ((a, z), [y, offset]) in BRANCHES.into_iter().zip(self.branches) {
+            let current = y * (v[a] - v[z]) + offset;
+            result[a] += current;
+            result[z] -= current;
+        }
+        result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Channel;
+
+    #[test]
+    fn transient_linearization_matches_terminal_perturbations() -> Result<(), Error> {
+        for channel in [Channel::N, Channel::P] {
+            let model = Mos1Model {
+                channel,
+                vto: if channel == Channel::N { 1. } else { -1. },
+                tox: 1e-7,
+                gamma: 0.3,
+                ..Default::default()
+            };
+            let mut drive = Drive {
+                s: C::from(1e9),
+                ..Default::default()
+            };
+            drive
+                .mos1
+                .insert("M", State::from_bias(&model, [0.25, 0.2, -0.1])?);
+            let mut device = Bias {
+                name: "M",
+                model: &model,
+                nodes: [0, 1, 2, 3],
+                voltage: [0.; 3],
+            };
+            let exact = |device: &mut Bias<'_, '_>, x: &[C]| -> Result<[C; 4], Error> {
+                device.initialize(x);
+                Ok(device.stamp(&drive)?.currents(x))
+            };
+            for dc in [
+                [0.35, 2., 0., -0.1],
+                [0., 2., 0.35, -0.1],
+                [0.01, 0.9, 0., -0.1],
+                [0., 0.9, 0.01, -0.1],
+            ] {
+                let x = dc.map(|v| C::from(model.sign() * v));
+                device.initialize(&x);
+                let tangent = device.stamp(&drive)?;
+                for terminal in 0..4 {
+                    let mut above = x;
+                    let mut below = x;
+                    let h = 1e-7;
+                    above[terminal].re += h;
+                    below[terminal].re -= h;
+                    let plus = exact(&mut device, &above)?;
+                    let minus = exact(&mut device, &below)?;
+                    let upper = tangent.currents(&above);
+                    let lower = tangent.currents(&below);
+                    for i in 0..4 {
+                        let numerical = (plus[i] - minus[i]).re / (2. * h);
+                        let slope = (upper[i] - lower[i]).re / (2. * h);
+                        assert!(
+                            (numerical - slope).abs() < 2e-9,
+                            "{dc:?} {terminal}->{i} {numerical} vs {slope}"
+                        );
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn body_limiting_keeps_channel_orientation() -> Result<(), Error> {
+        let model = Mos1Model::default();
+        for drain in [1., -1.] {
+            let mut device = Bias {
+                name: "M",
+                model: &model,
+                nodes: [0, 1, 2, 3],
+                voltage: [0.; 3],
+            };
+            let trial = [drain, 2., 0., 1.5].map(C::from);
+            assert!(!device.update(&Drive::default(), &trial, &BTreeMap::new())?);
+            assert!((device.voltage[1] - drain).abs() < f64::EPSILON);
+            assert!(device.voltage[2] < 1.5);
+        }
+        Ok(())
+    }
+}

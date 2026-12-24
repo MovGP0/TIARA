@@ -36,6 +36,13 @@ pub fn problem<'a>(
             Voltage(_) | Vcvs(..) | Ccvs(..) => true,
             Inductor(l) => !dynamic || l == 0.0,
             Resistor(_) | Element::Diode(_) => false,
+            Element::Mos1(gate, bulk, ref model) => {
+                paths.join(indices[bulk], d.n);
+                if dynamic && model.gate_storage() {
+                    paths.join(indices[gate], d.n);
+                }
+                false
+            }
             Element::Bipolar(base, _) | Element::Jfet(base, _) => {
                 paths.join(indices[base], d.n);
                 if let Some((s, params)) = storage

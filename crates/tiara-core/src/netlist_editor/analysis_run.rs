@@ -113,10 +113,29 @@ impl AnalysisRun {
         {
             return Err(Diagnostic {
                 bytes: 0..0,
-                message: "Expected a AC transfer request.".into(),
+                message: "Expected an AC transfer request.".into(),
             });
         }
         self.compile()?.ac_transfer(settings)
+    }
+
+    /// Integrate the captured draft or ask for missing timing settings.
+    ///
+    /// # Errors
+    /// Reject mismatched commands, invalid settings and incomplete runs.
+    pub fn transient(
+        &self,
+        settings: Option<&crate::analysis_request::TransientSettings>,
+    ) -> Result<editable_netlist::TransientRun, Diagnostic> {
+        if self.request.command != AnalysisCommand::Transient
+            || self.request.result_route != super::AnalysisResultRoute::Transient
+        {
+            return Err(Diagnostic {
+                bytes: 0..0,
+                message: "Expected a transient request.".into(),
+            });
+        }
+        self.compile()?.transient(settings)
     }
 
     /// Compile inside the worker using only the captured editor input.

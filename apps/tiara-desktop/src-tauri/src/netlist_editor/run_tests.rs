@@ -516,3 +516,95 @@ fn ac_sweep_dialog_retries_and_diagnostics_are_bound_to_the_source() {
     assert!(!report.success && report.transfer.is_none());
     assert!(bad.text[failure.selection.start..failure.selection.end].starts_with(".ac"));
 }
+
+fn transient(
+    state: &mut NetlistEditorState,
+    info: &NetlistEditorInfo,
+    settings: Option<&TransientSettings>,
+) -> CompletedRun {
+    let command = serde_json::from_value(serde_json::json!({
+        "type":"transient","text":info.text,"generation":info.generation,"settings":settings
+    }))
+    .unwrap();
+    state
+        .prepare_analysis_command(&info.session, info.revision, command)
+        .unwrap()
+        .solve()
+}
+
+#[test]
+fn transient_binds_an_unsaved_initial_condition_and_rejects_replaced_runs() {
+    let mut state = NetlistEditorState::default();
+    let original = open(&mut state, SOURCE);
+    let text = "Edited\nVrail In 0 5\nR1 In Out 1k\nC1 Out 0 1u IC=2\n.tran 10u 100u UIC\n.end";
+    let draft = change(
+        &mut state,
+        &original,
+        Command::Text {
+            text: text.into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let old = transient(&mut state, &draft, None);
+    let new = transient(&mut state, &draft, None);
+    assert!(state.finish_run(old).is_err());
+    let done = state.finish_run(new).unwrap().unwrap();
+    assert!(done.can_undo && done.modified);
+    assert_eq!(done.text, text);
+    let json = serde_json::to_value(&done).unwrap();
+    let data = &json["compilation"]["transfer"];
+    assert_eq!(data["type"], "transientResults");
+    assert_eq!(
+        data["columns"],
+        serde_json::json!(["time", "V(In)", "V(Out)", "I(Vrail)"])
+    );
+    assert_eq!(data["rows"].as_array().unwrap().len(), 11);
+    assert!((data["rows"][0][2].as_f64().unwrap() - 2.).abs() < 1e-12);
+    let late = transient(&mut state, &done, None);
+    change(&mut state, &done, Command::Undo).unwrap();
+    assert!(state.finish_run(late).is_err());
+}
+
+#[test]
+fn transient_settings_retry_and_old_diagnostics_cannot_cross_sessions() {
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, SOURCE);
+    let ask = transient(&mut state, &info, None);
+    let setup = state.finish_run(ask).unwrap().unwrap();
+    assert_eq!(
+        serde_json::to_value(&setup).unwrap()["compilation"]["transfer"]["type"],
+        "transientSettings"
+    );
+    let mut fields = TransientSettings {
+        end_display: "0".into(),
+        ..Default::default()
+    };
+    let failed = transient(&mut state, &setup, Some(&fields));
+    let retry = state.finish_run(failed).unwrap().unwrap();
+    assert!(!retry.compilation.as_ref().unwrap().success);
+    fields.end_display = "10u".into();
+    let done = transient(&mut state, &retry, Some(&fields));
+    let reply = state.finish_run(done).unwrap().unwrap();
+    assert_eq!(
+        serde_json::to_value(&reply).unwrap()["compilation"]["transfer"]["rows"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1001
+    );
+    let late = transient(&mut state, &reply, Some(&fields));
+    let bad = open(&mut state, "Bad\nVx a 0 1\n.tran 1p 5\n.end");
+    assert!(state.finish_run(late).is_err());
+    let done = transient(&mut state, &bad, None);
+    let failure = state.finish_run(done).unwrap().unwrap();
+    let report = failure.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert!(bad.text[failure.selection.start..failure.selection.end].starts_with(".tran"));
+    let old = transient(&mut state, &failure, None);
+    let other = open(&mut state, SOURCE);
+    assert!(state.finish_run(old).is_err());
+    assert_eq!(state.info().unwrap().revision, other.revision);
+    assert_eq!(state.document.editor.selection, 0..0);
+}

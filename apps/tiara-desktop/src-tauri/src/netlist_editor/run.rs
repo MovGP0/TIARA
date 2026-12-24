@@ -5,8 +5,10 @@ use super::{
     NetlistEditorState, Ordering,
     compilation::{Frequency, Transfer, Voltage},
 };
-use tiara_core::analysis_request::{AcTransferSettings, DcTransferSettings, ac_nodal_frequency};
-use tiara_core::editable_netlist::{AcTransfer, DcTransfer, Diagnostic};
+use tiara_core::analysis_request::{
+    AcTransferSettings, DcTransferSettings, TransientSettings, ac_nodal_frequency,
+};
+use tiara_core::editable_netlist::{AcTransfer, DcTransfer, Diagnostic, TransientRun};
 use tiara_core::netlist_editor::{AnalysisCommand, AnalysisRun};
 
 #[derive(Debug)]
@@ -15,6 +17,7 @@ enum RunKind {
     Ac(Frequency),
     Transfer(Option<Box<DcTransferSettings>>),
     Sweep(Option<Box<AcTransferSettings>>),
+    Transient(Option<Box<TransientSettings>>),
 }
 
 #[derive(Debug)]
@@ -66,6 +69,10 @@ impl RunTicket {
                     ac: Some(f.clone()),
                     transfer: None,
                 }),
+            RunKind::Transient(settings) => self
+                .run
+                .transient(settings.as_deref())
+                .map(transient_report),
             RunKind::Sweep(settings) => self.run.ac_transfer(settings.as_deref()).map(ac_report),
             RunKind::Transfer(settings) => self
                 .run
@@ -76,6 +83,29 @@ impl RunTicket {
             ticket: self,
             result,
         }
+    }
+}
+
+fn transient_report(response: TransientRun) -> NetlistCompilation {
+    let (message, transfer) = match response {
+        TransientRun::Settings => (
+            "Choose the transient timing and starting point.".into(),
+            Transfer::TransientSettings,
+        ),
+        TransientRun::Results(table) => (
+            format!("Transient analysis with {} samples.", table.rows.len()),
+            Transfer::TransientResults {
+                columns: table.columns,
+                rows: table.rows,
+            },
+        ),
+    };
+    NetlistCompilation {
+        success: true,
+        message,
+        voltages: None,
+        ac: None,
+        transfer: Some(transfer),
     }
 }
 
@@ -133,6 +163,11 @@ impl NetlistEditorState {
         command: NetlistEditorCommand,
     ) -> Result<RunTicket, String> {
         let (text, generation, kind) = match command {
+            NetlistEditorCommand::Transient {
+                text,
+                generation,
+                settings,
+            } => (text, generation, RunKind::Transient(settings)),
             NetlistEditorCommand::AcTransfer {
                 text,
                 generation,
@@ -202,6 +237,7 @@ impl NetlistEditorState {
             RunKind::Ac(_) => AnalysisCommand::AcNodalVoltages,
             RunKind::Transfer(_) => AnalysisCommand::DcTransferCharacteristic,
             RunKind::Sweep(_) => AnalysisCommand::AcTransferCharacteristic,
+            RunKind::Transient(_) => AnalysisCommand::Transient,
         };
         let run = AnalysisRun::capture(&self.document, command, generation, text)?;
         let id = NEXT_OPERATION.fetch_add(1, Ordering::Relaxed);

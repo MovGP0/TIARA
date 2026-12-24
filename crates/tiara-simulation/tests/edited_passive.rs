@@ -124,7 +124,7 @@ fn invalid_options_select_the_original_field() {
         ("L1 x 0 1e-300 M=1e99", "1e99"),
         ("C1 x 0 1m M=abc", "abc"),
         ("R1 x 0 2 M=2 IC=1", "IC=1"),
-        ("L1 x 0 1m M=2\nL2 y 0 1m\nK1 l1 L2 .5", "l1"),
+        ("L1 x 0 1m M=2\nL2 y 0 1m\nK1 l1 L2 .8", ".8"),
     ] {
         let deck = format!("µ source\r\n{card}\r\n.end");
         let err = compile(&deck).unwrap_err();

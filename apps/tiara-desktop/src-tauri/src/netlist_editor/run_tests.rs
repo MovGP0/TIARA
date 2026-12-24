@@ -1163,6 +1163,51 @@ Lbank coil 0 1m m=4 IC=1
 }
 
 #[test]
+fn scaled_windings_check_energy_before_publishing_a_sweep() {
+    let source = r"Parallel windings with a resistive load
+Ip 0 primary DC 0 AC 1 PWL(0 0 10m 10)
+Lp primary 0 1m M=4
+Ls secondary 0 4m M=2
+K1 Lp Ls 0.125
+Rload secondary 0 2
+.ac lin 2 159.154943091895 318.30988618379
+.tran 10u 5m 0 1u
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = sweep(&mut state, &info, None);
+    let ac = state.finish_run(task).unwrap().unwrap();
+    let report = ac.compilation.as_ref().unwrap();
+    let Some(Transfer::AcResults { voltage, .. }) = &report.transfer else {
+        panic!("{}", report.message)
+    };
+    let col = voltage
+        .columns
+        .iter()
+        .position(|v| v == "V(secondary)")
+        .unwrap();
+    assert!((0.125_f64.mul_add(-2_f64.sqrt(), voltage.rows[0][col])).abs() < 1e-10);
+    let bad = change(
+        &mut state,
+        &ac,
+        Command::Text {
+            text: source.replace("0.125", "0.4"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = sweep(&mut state, &bad, None);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "0.4"
+    );
+}
+
+#[test]
 fn coupling_draft_solves_sweeps_and_current_ramps_and_selects_missing_winding() {
     let source = r"Mutual inductance
 Ip 0 primary DC 0 AC 1 PWL(0 0 10m 10)

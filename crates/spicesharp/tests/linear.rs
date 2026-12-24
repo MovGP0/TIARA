@@ -174,3 +174,26 @@ fn sweep_limits_directions_and_partial_intervals() -> Result<(), Error> {
     assert!(Sweep::decade(1.0, 10.0, 0).is_err());
     Ok(())
 }
+
+#[test]
+fn simultaneous_dc_overrides_are_validated_and_do_not_leak() -> Result<(), Error> {
+    let circuit = Circuit::new([
+        ("Vrail", "in", "0", Voltage(3.)),
+        ("R", "in", "out", Resistor(1000.)),
+        ("Iload", "out", "0", Current(1e-3)),
+    ])?;
+    let point = circuit.op_with(&[("Iload", -1e-3), ("Vrail", 5.)])?;
+    close(point.voltage("out")?, 6.);
+    close(point.current("Vrail")?, 1e-3);
+    close(circuit.op_with(&[("Vrail", 0.)])?.voltage("out")?, -1.);
+    for invalid in [
+        vec![("R", 1.)],
+        vec![("absent", 1.)],
+        vec![("Iload", f64::NAN)],
+        vec![("Vrail", 2.), ("Vrail", 3.)],
+    ] {
+        assert!(circuit.op_with(&invalid).is_err());
+    }
+    close(circuit.op()?.voltage("out")?, 2.);
+    Ok(())
+}

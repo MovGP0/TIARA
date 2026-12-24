@@ -38,6 +38,33 @@ impl<'a> Circuit<'a> {
         self.bias(BTreeMap::new())
     }
 
+    /// Evaluate a DC point with simultaneous overrides of independent sources.
+    /// Omitted sources keep their nominal bias values. No override persists.
+    ///
+    /// # Errors
+    /// Reports duplicate, unknown or invalid drives and any bias solve error.
+    pub fn op_with(&self, drives: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
+        self.bias(self.excitations(drives)?)
+    }
+
+    fn excitations<'s, T: Copy + Into<C>>(
+        &self,
+        drives: &[(&'s str, T)],
+    ) -> Result<BTreeMap<&'s str, C>, Error> {
+        let mut sources = BTreeMap::new();
+        for &(name, value) in drives {
+            self.check_source(name)?;
+            let value = value.into();
+            if !value.is_finite() {
+                return Err(Error::InvalidValue(name.into()));
+            }
+            if sources.insert(name, value).is_some() {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
+        Ok(sources)
+    }
+
     fn bias(&self, sources: BTreeMap<&str, C>) -> Result<Point<'a, f64>, Error> {
         let solution = self.solve(&Drive {
             s: C::ZERO,
@@ -103,16 +130,7 @@ impl<'a> Circuit<'a> {
         if !omega.is_finite() || hz < 0.0 {
             return Err(Error::InvalidValue("frequency".into()));
         }
-        let mut sources = BTreeMap::new();
-        for &(name, value) in drives {
-            self.check_source(name)?;
-            if !value.is_finite() {
-                return Err(Error::InvalidValue(name.into()));
-            }
-            if sources.insert(name, value).is_some() {
-                return Err(Error::Duplicate(name.into()));
-            }
-        }
+        let sources = self.excitations(drives)?;
         self.solve(&Drive {
             s: C::new(0.0, omega),
             ac: true,

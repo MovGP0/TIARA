@@ -63,11 +63,33 @@ When the two runtimes disagree, investigate the device equations first.
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. No temperature sweep or noise model. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
+| Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
 
 Other upstream families outside this implementation include higher MOS levels,
-transmission lines, noise, subcircuits, custom behaviors, parallel groups
+lossy or coupled transmission lines, noise, subcircuits, custom behaviors, parallel groups
 and sampler events.
+
+## Lossless transmission lines
+
+`Element::Line(TransmissionLine { far: ["out", "return"], impedance: 50., delay: 2e-9 })`
+takes its near terminals from the ordinary device tuple. `Point::line_currents`
+returns both currents positive into the line. Measure voltages relative to
+the negative terminal at each port. Each side needs a common-mode reference.
+
+The branch equations use `V₁ − Z₀I₁ = exp(−jω TD) (V₂ + Z₀I₂)` and its
+reverse. They reduce to equal port voltages and opposite currents at DC.
+The time-domain right-hand side is the wave sent from the other end one
+delay earlier. `Circuit::transient` initializes both waves from DC and
+`transient_with_ic` starts with zero waves. Clone a transient to preserve
+its history. Supply continuous samples to `Transient::step` at source
+corners, with steps no larger than the shortest delay.
+
+For externally scheduled jumps, keep a `LineHistory` per line. Record both
+sides at the same time and use `next_event` to split later steps. Bind
+`incoming` waves with `Circuit::with_line_inputs` for each trial, then commit
+`Point::outgoing_waves` only on acceptance. The TIARA editor supplies this
+scheduler. It handles hidden wavefronts between displayed samples.
 
 ## Magnetic coupling
 

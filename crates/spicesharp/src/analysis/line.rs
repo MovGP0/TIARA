@@ -1,0 +1,96 @@
+//! Independent port currents, positive into the line. The two wave
+//! equations remain finite at DC and integer half wavelengths.
+use super::{C, Circuit, Device, Drive, Matrix};
+use crate::TransmissionLine;
+
+fn propagation(angle: f64) -> C {
+    // Preserve exact half-wave resonances. A rounded sin(π) must not
+    // manufacture a unique solution to a singular open-ended line.
+    let half = angle / std::f64::consts::PI;
+    let nearest = half.round();
+    if nearest.abs() < 1e12 && (half - nearest).abs() <= 2. * f64::EPSILON * half.abs() {
+        return if nearest % 2. == 0. { C::ONE } else { -C::ONE };
+    }
+    C::from_polar(1., -angle)
+}
+
+impl Circuit<'_> {
+    pub(super) fn stamp_line(
+        &self,
+        m: &mut Matrix,
+        d: &Device<'_>,
+        line: TransmissionLine<'_>,
+        drive: &Drive<'_>,
+    ) {
+        let first = self.branches[d.name];
+        let ports = [[d.p, d.n], line.far.map(|n| self.nodes[n])];
+        let transfer = propagation(drive.s.im * line.delay);
+        for (i, [p, n]) in ports.into_iter().enumerate() {
+            let row = first + i;
+            m.branch(p, n, row);
+            m.add(row, row, (-line.impedance).into());
+            if let Some(incoming) = drive
+                .waves
+                .get(d.name)
+                .or_else(|| self.line_inputs.get(d.name))
+            {
+                m.source(row, incoming[i].into());
+                continue;
+            }
+            // V_i - Z I_i = exp(-jω TD) (V_j + Z I_j).
+            let [a, b] = ports[1 - i];
+            m.add(row, a, -transfer);
+            m.add(row, b, transfer);
+            m.add(row, first + 1 - i, -transfer * line.impedance);
+        }
+    }
+}
+
+use super::{BTreeMap, Element, Error, Point};
+use crate::LineHistory;
+
+impl<'a> Circuit<'a> {
+    fn line_devices(&self) -> impl Iterator<Item = (&'a str, [&'a str; 2], TransmissionLine<'a>)> {
+        self.devices.iter().filter_map(|d| match d.element {
+            Element::Line(line) => Some((d.name, [self.labels[d.p], self.labels[d.n]], line)),
+            _ => None,
+        })
+    }
+
+    pub(super) fn line_history(
+        &self,
+        bias: Option<&Point<'_, f64>>,
+        time: f64,
+    ) -> Result<BTreeMap<&'a str, LineHistory>, Error> {
+        self.line_devices()
+            .map(|(name, near, line)| {
+                if time > 0. {
+                    return Err(Error::InvalidValue(format!(
+                        "{name} needs a line history checkpoint"
+                    )));
+                }
+                let initial = if let Some(point) = bias {
+                    point.outgoing_waves(name, near, line)?
+                } else {
+                    [0.; 2]
+                };
+                Ok((name, LineHistory::new(line.delay, initial)?))
+            })
+            .collect()
+    }
+
+    pub(super) fn launches(
+        &self,
+        point: &Point<'_, f64>,
+        time: f64,
+    ) -> Result<Vec<(&'a str, [f64; 2])>, Error> {
+        self.line_devices()
+            .map(|(name, near, line)| {
+                if !(time + line.delay).is_finite() || time + line.delay <= time {
+                    return Err(Error::InvalidValue(name.into()));
+                }
+                Ok((name, point.outgoing_waves(name, near, line)?))
+            })
+            .collect()
+    }
+}

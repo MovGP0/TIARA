@@ -27,6 +27,8 @@ mod jfet;
 mod mos1;
 pub use jfet::{Channel, JfetModel};
 pub use mos1::{Mos1Capacitances, Mos1Geometry, Mos1Model};
+mod line;
+pub use line::{LineHistory, TransmissionLine};
 mod coupling;
 pub use coupling::Couplings;
 mod diode;
@@ -66,6 +68,8 @@ pub enum Element<'a> {
     Mos1(&'a str, &'a str, Mos1Model),
     Capacitor(f64),
     Inductor(f64),
+    /// A lossless differential line. The first terminal pair forms port one.
+    Line(TransmissionLine<'a>),
     Voltage(f64),
     Current(f64),
     /// Voltage-controlled voltage source (positive control, negative control, gain).
@@ -133,6 +137,7 @@ struct Device<'a> {
 #[derive(Debug)]
 pub struct Circuit<'a> {
     devices: Vec<Device<'a>>,
+    line_inputs: BTreeMap<&'a str, [f64; 2]>,
     mutual: Vec<coupling::Pair<'a>>,
     initial_switches: SwitchStates,
     nodes: BTreeMap<&'a str, usize>,
@@ -180,6 +185,11 @@ impl<'a> Circuit<'a> {
                 return Err(Error::Duplicate(name.into()));
             }
             let valid = match element {
+                Element::Line(line) => {
+                    node(line.far[0])?;
+                    node(line.far[1])?;
+                    line.valid()
+                }
                 Element::Switch(part) => {
                     if let SwitchControl::Voltage(p, n) = part.control {
                         node(p)?;
@@ -238,10 +248,13 @@ impl<'a> Circuit<'a> {
         for device in &devices {
             if matches!(
                 device.element,
-                Voltage(_) | Inductor(_) | Vcvs(..) | Ccvs(..)
+                Voltage(_) | Inductor(_) | Vcvs(..) | Ccvs(..) | Element::Line(_)
             ) {
                 branches.insert(device.name, labels.len());
                 labels.push(device.name);
+                if matches!(device.element, Element::Line(_)) {
+                    labels.push(device.name);
+                }
             } else if let Element::Mos1(gate, bulk, model) = &device.element {
                 let [rd, rs] = model.series();
                 mos1_nodes.insert(
@@ -290,6 +303,7 @@ impl<'a> Circuit<'a> {
             topology::problem(&devices, &nodes, &labels[..nodes.len()], Some(&dynamics));
         Ok(Self {
             devices,
+            line_inputs: BTreeMap::new(),
             mutual: Vec::new(),
             initial_switches,
             nodes,
@@ -328,12 +342,24 @@ pub struct Point<'a, T> {
     switches: SwitchStates,
     voltages: BTreeMap<&'a str, T>,
     currents: BTreeMap<&'a str, T>,
+    lines: BTreeMap<&'a str, [T; 2]>,
     bipolar: BTreeMap<&'a str, [T; 4]>,
     mos1: BTreeMap<&'a str, [T; 4]>,
     jfet: BTreeMap<&'a str, [T; 3]>,
 }
 
 impl<T: Copy> Point<'_, T> {
+    /// Currents entering the positive terminals of both ports, in card order.
+    /// `current` on a transmission line returns the first of these.
+    ///
+    /// # Errors
+    /// Returns an error if `name` does not identify a line.
+    pub fn line_currents(&self, name: &str) -> Result<[T; 2], Error> {
+        self.lines
+            .get(name)
+            .copied()
+            .ok_or_else(|| Error::Unknown(name.into()))
+    }
     /// Switch states at this DC or transient point, or at the bias used for AC.
     #[must_use]
     pub const fn switches(&self) -> &SwitchStates {

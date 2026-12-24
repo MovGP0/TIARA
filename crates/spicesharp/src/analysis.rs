@@ -5,6 +5,7 @@ use std::f64::consts::TAU;
 
 mod bipolar;
 mod jfet;
+mod line;
 mod mos1;
 mod nonlinear;
 mod switch;
@@ -16,6 +17,7 @@ pub const MIN_RESISTANCE: f64 = 1e-12;
 #[derive(Default)]
 struct Drive<'a> {
     switches: Option<&'a crate::SwitchStates>,
+    waves: BTreeMap<&'a str, [f64; 2]>,
     s: C,
     ac: bool,
     bipolar: BTreeMap<&'a str, bipolar::History>,
@@ -95,6 +97,7 @@ impl<'a> Circuit<'a> {
     ) -> Result<Point<'a, f64>, Error> {
         let solution = self.solve(&Drive {
             switches,
+            waves: BTreeMap::new(),
             s: C::ZERO,
             ac: false,
             bipolar: BTreeMap::new(),
@@ -109,6 +112,11 @@ impl<'a> Circuit<'a> {
     fn real(solution: Point<'a, C>) -> Point<'a, f64> {
         Point {
             switches: solution.switches,
+            lines: solution
+                .lines
+                .into_iter()
+                .map(|(name, v)| (name, v.map(|i| i.re)))
+                .collect(),
             mos1: solution
                 .mos1
                 .into_iter()
@@ -182,6 +190,7 @@ impl<'a> Circuit<'a> {
         let sources = self.excitations(drives)?;
         self.solve(&Drive {
             switches: None,
+            waves: BTreeMap::new(),
             s: C::new(0.0, omega),
             ac: true,
             bipolar: BTreeMap::new(),
@@ -219,6 +228,7 @@ impl<'a> Circuit<'a> {
             element,
         } = *device;
         match element {
+            Element::Line(line) => self.stamp_line(m, device, line, drive),
             Element::Mos1(..) => stamps.mos1[name].load(m, p, n),
             Element::Jfet(..) => stamps.jfet[name].load(m, p, n),
             Element::Bipolar(base, _) => {
@@ -294,6 +304,18 @@ impl<'a> Circuit<'a> {
     }
 
     fn check_topology(&self, drive: &Drive<'_>) -> Result<(), Error> {
+        if drive.s.re > 0.
+            && self.line_inputs.is_empty()
+            && drive.waves.is_empty()
+            && self
+                .devices
+                .iter()
+                .any(|d| matches!(d.element, Element::Line(_)))
+        {
+            return Err(Error::InvalidValue(
+                "missing transmission line history".into(),
+            ));
+        }
         // A zero-bias linear circuit has an all-zero steady solution even
         // when it is not unique (e.g. AC voltage drive across a winding).
         // Keep the DC check for biased sources: a capacitor carrying DC
@@ -337,6 +359,7 @@ impl<'a> Circuit<'a> {
         let mut mos1 = BTreeMap::new();
         let mut jfet = BTreeMap::new();
         let voltages = self.nodes.iter().map(|(&name, &i)| (name, x[i])).collect();
+        let mut lines = BTreeMap::new();
         let mut currents = BTreeMap::new();
         for &Device {
             name,
@@ -346,6 +369,11 @@ impl<'a> Circuit<'a> {
         } in &self.devices
         {
             let current = match element {
+                Element::Line(_) => {
+                    let i = self.branches[name];
+                    lines.insert(name, [x[i], x[i + 1]]);
+                    x[i]
+                }
                 Element::Mos1(_, _, ref model) => {
                     let stamp = &stamps.mos1[name];
                     if !drive.ac && (drive.s.re > 0. || drive.mos1.contains_key(name)) {
@@ -407,6 +435,7 @@ impl<'a> Circuit<'a> {
         }
         Ok(Point {
             switches: stamps.switches,
+            lines,
             voltages,
             currents,
             bipolar,

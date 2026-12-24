@@ -46,6 +46,7 @@ pub struct Transient<'c, 'a> {
     time: f64,
     restart: bool,
     switches: crate::SwitchStates,
+    lines: BTreeMap<&'a str, crate::LineHistory>,
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,
     bipolar: BTreeMap<&'a str, bipolar::State>,
@@ -283,6 +284,7 @@ impl<'a> Circuit<'a> {
             time: 0.0,
             restart: true,
             switches: initial.switches.clone(),
+            lines: self.line_history(Some(&initial), 0.)?,
             memory: BTreeMap::new(),
             bipolar,
             mos1,
@@ -314,6 +316,7 @@ impl<'a> Circuit<'a> {
     /// for inductors. Diodes use junction voltage and displacement current.
     /// Unspecified storage, including BJT history, starts at zero. Clone
     /// the transient to retain coupled BJT history across a checkpoint.
+    /// Line history at positive time also requires cloning the transient.
     /// At time zero the
     /// first step always uses backward Euler. Call [`Transient::restart`] if
     /// the circuit changed since the point was accepted.
@@ -361,6 +364,7 @@ impl<'a> Circuit<'a> {
             time,
             restart: time == 0.0,
             switches: self.initial_switches.clone(),
+            lines: self.line_history(None, time)?,
             memory,
             bipolar: BTreeMap::new(),
             mos1: BTreeMap::new(),
@@ -493,6 +497,8 @@ impl<'a> Transient<'_, 'a> {
 
     /// Advance to an absolute time in seconds. Overrides are instantaneous
     /// independent source values. Omitted sources use their DC values.
+    /// For lines, supply each source corner and limit steps to the shortest
+    /// propagation delay. Waves interpolate linearly between accepted samples.
     ///
     /// # Errors
     /// Rejects nonincreasing or nonfinite times, invalid source overrides
@@ -557,6 +563,11 @@ impl<'a> Transient<'_, 'a> {
         let solution = self.circuit.solve_with_state(
             &Drive {
                 switches: Some(&self.switches),
+                waves: self
+                    .lines
+                    .iter()
+                    .map(|(&name, line)| Ok((name, line.incoming(time, true)?)))
+                    .collect::<Result<_, Error>>()?,
                 s: slope.into(),
                 bipolar,
                 mos1: self
@@ -581,7 +592,14 @@ impl<'a> Transient<'_, 'a> {
         if trap && changed {
             return self.advance(time, overrides, false);
         }
+        let launches = self.circuit.launches(&point, time)?;
         self.remember(&point)?;
+        for (name, waves) in launches {
+            self.lines
+                .get_mut(name)
+                .ok_or_else(|| Error::Unknown(name.into()))?
+                .record(time, waves, false)?;
+        }
         self.switches.clone_from(point.switches());
         self.bipolar = states;
         self.mos1 = storage;

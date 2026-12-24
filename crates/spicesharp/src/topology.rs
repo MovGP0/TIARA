@@ -35,6 +35,12 @@ pub fn problem<'a>(
         let fixed = match d.element {
             Voltage(_) | Vcvs(..) | Ccvs(..) => true,
             Inductor(l) => !dynamic || l == 0.0,
+            Element::Line(line) => {
+                // Both ports constrain differential voltage. Neither provides
+                // the other port with a common-mode reference.
+                paths.join(indices[line.far[0]], indices[line.far[1]]);
+                false
+            }
             Resistor(_) | Element::Diode(_) | Element::Switch(_) => false,
             Element::Mos1(gate, bulk, ref model) => {
                 paths.join(indices[bulk], d.n);

@@ -74,7 +74,8 @@ function AcPlot({ plot, state, onVisible, annotations, indexes }: { plot: Analys
     {
       onVisible(index, event.target.checked);
     }} />{style(index).title}</label>)}</div>
-    {plot.title === "Bode amplitude" && <p>Bode amplitude uses 1 V as its reference (dBV).</p>}
+    {plot.title === "Bode amplitude" && plot.yLabel === "Amplitude [dBV]" && <p>Bode amplitude uses 1 V as its reference (dBV).</p>}
+    {plot.title === "Bode amplitude" && plot.yLabel === "Amplitude [dB re 1 A]" && <p>Bode amplitude uses 1 A as its reference.</p>}
     {plot.title === "Group Delay" && <p>Delay is estimated from sampled phase. Use a finer sweep near sharp phase changes.</p>}
     {plot.curves.some((curve) => curve.points.includes(null)) && <p>Undefined values leave gaps. Phase and delay are undefined at zero magnitude.</p>}
     {!plot.harmonicStems && plot.curves.some((curve) => curve.points.length > 2000) && <p>Curves show up to 2,000 points. The table contains all source values.</p>}

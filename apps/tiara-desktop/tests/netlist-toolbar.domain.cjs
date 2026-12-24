@@ -322,3 +322,50 @@ test("a stale sweep dialog cannot apply settings to a different source", async (
   assert.match(await controller.dcTransfer({ main: { input: "Va" } }), /expired/);
   assert.equal(controller.getSnapshot().transfer, null);
 });
+
+test("AC transfer rejects mismatched grids, data types, labels and superseded responses", async () =>
+{
+  const voltage = { columns: ["frequency", "V(out)", "P(out)"], rows: [[1, 0.1, -70], [2, 0.05, -80]], plots: [] };
+  const current = { ...voltage, columns: ["frequency", "I(V1)", "P(V1)"] };
+  const result = { type: "acResults", voltage, current };
+  for (const change of [null, { session: "other" }, { generation: 2 }, { text: "earlier" }, { revision: 1 },
+    { compilation: null }, ...[{ type: "settings", sources: ["V1"] }, { ...result, voltage: current },
+      { ...result, voltage: { ...voltage, rows: [[2, 1, 0], [1, 1, 0]] } },
+      { ...result, voltage: { ...voltage, rows: [[1, 0, NaN]] } },
+      { ...result, current: { ...current, rows: [[1, 0, 0], [3, 0, 0]] } },
+      { ...result, voltage: { ...voltage, columns: ["frequency", "V(a)", "P(b)"] } },
+      { ...result, voltage: { ...voltage, plots: [{ title: "Phase", xLabel: "Hz", yLabel: "°", curves: [] }] } }]
+      .map(transfer => ({ compilation: { success: true, transfer } }))])
+  {
+    let info = initial();
+    const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+    {
+      info = { ...info, revision: revision + 1, text: command.text };
+      if (command.type === "text") { return info; }
+      assert.equal(command.type, "acTransfer");
+      assert.equal(command.text, "Different circuit");
+      assert.equal(revision, 2);
+      return { ...info, compilation: { success: true, transfer: result }, ...change };
+    });
+    controller.edit("Different circuit");
+    const error = await controller.acTransfer();
+    assert.equal(!!error, !!change);
+    assert.deepEqual(controller.getSnapshot().transfer, change ? null : result);
+    controller.edit("Later");
+    assert.equal(controller.getSnapshot().transfer, null);
+  }
+});
+
+test("AC sweep settings are specific to their draft and cannot submit a DC dialog", async () =>
+{
+  const info = initial();
+  const controller = new NetlistEditorController(info, async ({ command, revision }) => ({
+    ...info, revision: revision + 1, text: command.text,
+    compilation: { success: true, transfer: { type: "acSettings" } }
+  }));
+  await controller.acTransfer();
+  assert.equal(controller.getSnapshot().transfer.type, "acSettings");
+  assert.match(await controller.dcTransfer({}), /expired/);
+  controller.edit("Replacement");
+  assert.match(await controller.acTransfer({}), /expired/);
+});

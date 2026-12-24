@@ -1,5 +1,5 @@
 import type { AxisKey, AxisPair } from "./axes";
-import { axisTicks, fontStyle, transientAxis } from "./axes";
+import { axisTicks, engineeringReading, fontStyle, inverse, transientAxis } from "./axes";
 import type { AnalysisPlot } from "../analysis";
 import type { Range } from "./resultPlot";
 
@@ -17,7 +17,18 @@ export function PlotAxes({ axes: source, plot, visible, range, box, grid = false
       if (names.every(name => /^V\(/i.test(name))) { axes.y = transientAxis(source.y, [range[2], range[3]], "Voltage", "V"); }
     }
   }
-  const x = axisTicks(range[0], range[1], axes.x, wholeX);
+  let x = axisTicks(range[0], range[1], axes.x, wholeX);
+  if (plot.frequencyTicks && axes.x.numberFormat === "general" && axes.x.divideByFactor === 1)
+  {
+    const span = range[1] - range[0];
+    const decades = Math.round(span);
+    if (axes.x.scale === "logarithmic" && decades >= 2 && decades <= 8 && Math.abs(span - decades) < 1e-8)
+    {
+      x = axisTicks(range[0], range[1], { ...axes.x, divisions: decades });
+    }
+    const ticks = x.map(({ fraction }) => ({ fraction, label: engineeringReading(inverse(range[0] + span * fraction, axes.x), "Hz") }));
+    if (new Set(ticks.map(t => t.label)).size === ticks.length) { x = ticks; }
+  }
   const y = axisTicks(range[2], range[3], axes.y);
   const tick = (label: string, key: AxisKey) => axes[key] !== source[key] && Number.isFinite(Number(label)) ? String(Number(label)) : label;
   return <>

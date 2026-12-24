@@ -17,17 +17,43 @@ test.beforeEach(async ({ page }) =>
         if (method === "analysis_status") { return { sources: [], canRepeat: false, result: null }; }
         if (method === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (method !== "netlist_editor_dialog") { return snapshot; }
-        const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string; settings?: { main: { input: string; points: string }; nested: { input: string } } } };
+        const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string; settings?: { points?: string; diagrams?: string[]; main: { input: string; points: string }; nested: { input: string } } } };
         if (action.type !== "change") { return { ...info }; }
         if (action.session !== info.session || action.revision !== info.revision) { throw new Error("Stale session"); }
         const command = action.command;
         if (command.type === "acNodalVoltages" && command.frequency === "0") { throw new Error("Frequency must be greater than zero"); }
         info.revision++;
         if (command.type === "text") { info.text = command.text; info.modified = true; return { ...info }; }
-        if (!["compile", "dcNodalVoltages", "acNodalVoltages", "dcTransfer"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
+        if (!["compile", "dcNodalVoltages", "acNodalVoltages", "dcTransfer", "acTransfer"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
         if (info.text.includes("+ 3e"))
         {
           return { ...info, selection: { start: 57, end: 59 }, compilation: { success: false, message: "Line 6 invalid number" } };
+        }
+        if (command.type === "acTransfer")
+        {
+          if (!info.text.includes(".ac"))
+          {
+            if (!command.settings) { return { ...info, compilation: { success: true, transfer: { type: "acSettings" } } }; }
+            if (command.settings.points !== "121") { return { ...info, compilation: { success: false, message: "Invalid point count" } }; }
+          }
+          else if (command.settings || !info.text.includes(".ac DEC 120 10 100k")) { throw new Error("Wrong directive"); }
+          function response(current: boolean)
+          {
+            const name = current ? "I(V1)" : "V(Out)";
+            const rows = Array.from({ length: 121 }, (_, n) =>
+            {
+              const hz = 10 * 10 ** (n / 30);
+              const x = 2 * Math.PI * hz * 0.001;
+              const gain = 1 / Math.hypot(1, x);
+              return [hz, current ? x * gain / 1000 : gain, -Math.atan(x) * 180 / Math.PI - (current ? 90 : 0)];
+            });
+            const plots = command.settings?.diagrams?.length === 0 ? [] : ["Bode amplitude", "Phase"].map((title, i) => ({
+              title, logarithmic: true, xLabel: "Frequency [Hz]", yLabel: i ? "Phase [deg]" : current ? "Amplitude [dB re 1 A]" : "Amplitude [dBV]",
+              curves: [{ name, points: rows.map(([hz, magnitude, phase]) => [hz, i ? phase : 20 * Math.log10(magnitude)]) }]
+            }));
+            return { columns: ["frequency", name, current ? "P(V1)" : "P(Out)"], rows, plots };
+          }
+          return { ...info, compilation: { success: true, transfer: { type: "acResults", voltage: response(false), current: response(true) } } };
         }
         if (command.type === "dcTransfer")
         {
@@ -204,4 +230,49 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
   await page.keyboard.press("Escape");
   await expect(result).toHaveCount(0);
   await expect(source).toHaveValue(divider + ".end");
+});
+
+test("AC transfer plots a draft, pages signed current phasors and retries dialog settings", async ({ page }) =>
+{
+  const source = page.getByLabel("Netlist source", { exact: true });
+  const result = page.getByRole("dialog", { name: "AC Transfer Characteristic", exact: true });
+  async function run()
+  {
+    await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
+    await page.locator('[data-command-id="MIACAnalysis"]').hover();
+    await page.locator('[data-command-id="MIACTransferCharacteristic"]').click();
+  }
+  await run();
+  await expect(page.getByText("Line 6 invalid number")).toBeVisible();
+  const rc = "Low pass\nV1 In 0 AC 1\nR1 In Out 1k\nC1 Out 0 1u\n";
+  await source.fill(rc + ".ac DEC 120 10 100k\n.end");
+  await run();
+  await expect(result.getByRole("img", { name: "Bode amplitude" })).toBeVisible();
+  await expect(result.getByRole("img", { name: "Phase" })).toBeVisible();
+  await expect(result.getByText("Amplitude [dBV]", { exact: true })).toBeVisible();
+  await expect(result.getByRole("img", { name: "Bode amplitude" }).getByText("1 kHz", { exact: true })).toBeVisible();
+  await result.getByRole("combobox").selectOption("current");
+  await expect(result.getByText("Amplitude [dB re 1 A]", { exact: true })).toBeVisible();
+  await expect(result.getByText("Bode amplitude uses 1 A as its reference.")).toBeVisible();
+  await expect(result.getByText(/uses 1 V/)).toHaveCount(0);
+  await result.getByRole("button", { name: "Table", exact: true }).click();
+  const values = result.getByRole("table", { name: "Analysis values" });
+  await expect(values.getByRole("columnheader", { name: "Phase I(V1) [°]" })).toBeVisible();
+  await result.getByLabel("Next analysis rows").click();
+  await expect(values.locator("tbody tr")).toHaveCount(21);
+  await expect(values.locator("tbody tr").last().locator("td").first()).toHaveAttribute("title", "100000");
+  await page.keyboard.press("Escape");
+  await source.fill(rc + ".end");
+  await run();
+  await result.getByLabel("Number of points").fill("0");
+  await result.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(result.getByRole("alert")).toHaveText("Invalid point count");
+  await result.getByLabel("Number of points").fill("121");
+  await result.getByLabel("End frequency").fill("100k");
+  await result.getByLabel("Ampl & Phase (Bode)").uncheck();
+  await result.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(result.getByRole("button", { name: "Curves" })).toBeDisabled();
+  await expect(values.getByRole("columnheader", { name: "V(Out) [V]" })).toBeVisible();
+  await result.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(source).toHaveValue(rc + ".end");
 });

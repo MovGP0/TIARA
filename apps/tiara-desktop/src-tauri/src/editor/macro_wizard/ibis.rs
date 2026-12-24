@@ -478,6 +478,7 @@ mod tests {
         }
         assert!(run.table.rows[200][lo] > 0. && run.table.rows[200][hi] < 0.);
         assert!(run.table.rows[700][lo] < 0. && run.table.rows[700][hi] > 0.);
+        check_capped_pair(editor)?;
         let invalid = editor.sheet.part_called("V1").ok_or("no signal")?;
         editor.sheet.set_value(invalid, "PWL(0 1.65 20n -50)");
         let failure = editor
@@ -488,6 +489,64 @@ mod tests {
             failure.contains("outside measured") && failure.contains("t="),
             "{failure}"
         );
+        Ok(())
+    }
+
+    fn check_capped_pair(editor: &mut Editor) -> Result<(), Box<dyn std::error::Error>> {
+        use crate::editor::analysis::AnalysisRequest;
+        use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+        use tiara_circuit::spice_netlist::{self, TransientInitialState};
+        use tiara_simulation::analysis_request::TransientSettings;
+
+        let integration = Some(TransientIntegration {
+            method: TransientIntegrationMethod::Trapezoidal,
+            order: 2,
+        });
+        let request = AnalysisRequest::Transient {
+            settings: TransientSettings {
+                end_display: "50n".into(),
+                max_step: Some("5p".into()),
+                integration,
+                ..Default::default()
+            },
+        };
+        let run = editor
+            .prepare_analysis(request)?
+            .execute_with_fallback(|_, why| Err(why.to_owned()))?;
+        assert_eq!(run.table.rows.len(), 1001);
+
+        // A 50 ps display grid should sample every tenth point of a full
+        // 5 ps solve, including the ramps and clamp transitions.
+        let deck = spice_netlist::of(editor.sheet.document(), "Fine receiver grid");
+        let fine = tiara_simulation::dc_solver::transient_with_integration(
+            &deck,
+            5e-12,
+            50e-9,
+            TransientInitialState::OperatingPoint,
+            integration,
+        )?;
+        assert_eq!(fine.rows.len(), 10_001);
+        for name in ["I(V1)", "I(V4)"] {
+            let displayed = run
+                .table
+                .columns
+                .iter()
+                .position(|key| key == name)
+                .ok_or("missing displayed branch")?;
+            let reference = fine
+                .columns
+                .iter()
+                .position(|key| key == name)
+                .ok_or("missing reference branch")?;
+            for (row, expected) in run.table.rows.iter().zip(fine.rows.iter().step_by(10)) {
+                assert!((row[0] - expected[0]).abs() < 1e-18);
+                assert!(
+                    (row[displayed] - expected[reference]).abs() < 1e-9,
+                    "{name} at {} s",
+                    row[0]
+                );
+            }
+        }
         Ok(())
     }
 

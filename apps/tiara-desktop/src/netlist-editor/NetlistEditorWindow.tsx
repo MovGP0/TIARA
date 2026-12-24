@@ -4,7 +4,9 @@ import { NodalVoltages } from "./NodalVoltages";
 import { DcTransferDialog } from "../dc-transfer-analysis/DcTransferDialog";
 import { AcTransferDialog } from "../ac-transfer-analysis/AcTransferDialog";
 import { AcTransferResults } from "./AcTransferResults";
-import { defaultAc, defaultDc } from "../analysis";
+import { TransientDialog } from "../transient-analysis/TransientDialog";
+import { TransientResults } from "./TransientResults";
+import { defaultAc, defaultDc, defaultTransient } from "../analysis";
 import { TransferResults } from "./TransferResults";
 import { AcNodalDialog } from "../ac-nodal-analysis/AcNodalDialog";
 import { MenuBar } from "../MenuBar";
@@ -30,6 +32,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
   const pendingEditSelection = useRef<NetlistSelection | null>(null);
   const titleId = useId();
   const closed = useRef(false);
+  const [timing, setTiming] = useState(defaultTransient);
   const [acSweep, setAcSweep] = useState(defaultAc);
   const [dc, setDc] = useState({ settings: defaultDc, tab: 0 });
   const [acOpen, setAcOpen] = useState(false);
@@ -266,6 +269,17 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
       {hasNetlistModal(state.info) && !state.busy && <button type="button" onClick={() => controller.finishModal()}>Return to Netlist Editor</button>}
       {(state.info.search.open || state.info.search.replaceOpen) && <NetlistFindWindow controller={controller} focusRequest={findFocus} onOpen={openSearch} />}
     </section>
+    {!question && state.transfer?.type === "transientSettings" && <TransientDialog
+      settings={timing} busy={state.busy} helpAvailable={controller.canHelp} onHelp={() => controller.help()}
+      onSubmit={async settings =>
+      {
+        const error = await controller.transient(settings);
+        if (!error) { setTiming(settings); }
+        return error;
+      }}
+      onCancel={() => controller.dismissTransfer()} />}
+    {!question && state.transfer?.type === "transientResults" && <TransientResults
+      data={state.transfer} close={() => controller.dismissTransfer()} />}
     {!question && state.transfer?.type === "acSettings" && <AcTransferDialog
       settings={acSweep} busy={state.busy} helpAvailable={controller.canHelp} onHelp={() => controller.help()}
       onSubmit={async settings =>

@@ -31,7 +31,7 @@ function setup(fields = {})
   return { controller, bindings, calls, info };
 }
 const active = {
-  MIACTransferCharacteristic: ["acTransfer"], MIDCTransferCharacteristic: ["dcTransfer"], MIACCalculateNodalVoltages: ["ac-dialog"], MIDCCalculateNodalVoltages: ["dcNodalVoltages"], MICompile: ["compile"],
+  MITransient: ["transient"], MIACTransferCharacteristic: ["acTransfer"], MIDCTransferCharacteristic: ["dcTransfer"], MIACCalculateNodalVoltages: ["ac-dialog"], MIDCCalculateNodalVoltages: ["dcNodalVoltages"], MICompile: ["compile"],
   MINew: ["new"], MIOpen: ["openFile"], MISave: ["save"], MISaveAs: ["saveAs"], MIExit: ["requestClose"], MIUndo: ["undo"],
   MICut: ["cut"], MICopy: ["copy"], MIPaste: ["paste"], MIDelete: ["delete"], MISelectAll: ["selectAll"],
   MIFind: ["find"], MIReplace: ["replace"], MISearchAgain: ["searchAgain"], MIMode: ["mode", "mode-dialog"],
@@ -89,7 +89,7 @@ test("unimplemented commands have explicit unavailable reasons and cannot dispat
   const { bindings, calls } = setup(); const leaves = nodes(netlistMenus(bindings)).filter((entry) => !entry.items && !entry.children && !entry.separator);
   assert.equal(leaves.length, 45);
   assert.deepEqual(leaves.filter((entry) => entry.run).map((entry) => entry.id).sort(), Object.keys(active).sort());
-  const pending = leaves.filter((entry) => !entry.run); assert.equal(pending.length, 20);
+  const pending = leaves.filter((entry) => !entry.run); assert.equal(pending.length, 19);
   for (const entry of pending)
   {
     assert.equal(entry.disabled, true); assert.ok(entry.reason.length > 15, entry.id); assert.equal(entry.run, undefined);

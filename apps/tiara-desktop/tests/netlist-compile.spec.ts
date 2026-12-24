@@ -17,17 +17,38 @@ test.beforeEach(async ({ page }) =>
         if (method === "analysis_status") { return { sources: [], canRepeat: false, result: null }; }
         if (method === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (method !== "netlist_editor_dialog") { return snapshot; }
-        const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string; settings?: { points?: string; diagrams?: string[]; main: { input: string; points: string }; nested: { input: string } } } };
+        const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string; settings?: { endDisplay?: string; maxStep?: string; startingPoint?: string; drawExcitation?: boolean; integration?: { method: string; order: number }; points?: string; diagrams?: string[]; main: { input: string; points: string }; nested: { input: string } } } };
         if (action.type !== "change") { return { ...info }; }
         if (action.session !== info.session || action.revision !== info.revision) { throw new Error("Stale session"); }
         const command = action.command;
         if (command.type === "acNodalVoltages" && command.frequency === "0") { throw new Error("Frequency must be greater than zero"); }
         info.revision++;
         if (command.type === "text") { info.text = command.text; info.modified = true; return { ...info }; }
-        if (!["compile", "dcNodalVoltages", "acNodalVoltages", "dcTransfer", "acTransfer"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
+        if (!["compile", "dcNodalVoltages", "acNodalVoltages", "dcTransfer", "acTransfer", "transient"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
         if (info.text.includes("+ 3e"))
         {
           return { ...info, selection: { start: 57, end: 59 }, compilation: { success: false, message: "Line 6 invalid number" } };
+        }
+        if (command.type === "transient")
+        {
+          if (!info.text.includes(".tran"))
+          {
+            const settings = command.settings;
+            if (!settings) { return { ...info, compilation: { success: true, transfer: { type: "transientSettings" } } }; }
+            if (settings.endDisplay !== "1m") { return { ...info, compilation: { success: false, message: "Invalid end time" } }; }
+            if (settings.drawExcitation || settings.startingPoint !== "useInitialConditions" || settings.maxStep !== "1u"
+              || settings.integration?.method !== "gear" || settings.integration.order !== 3) { throw new Error("Missing transient settings"); }
+          }
+          else if (command.settings || !info.text.includes(".tran 1u 1m UIC")) { throw new Error("Wrong directive"); }
+          const draw = !command.settings;
+          const columns = ["time", "V(In)", "V(Out)", "I(Vdrive)", ...(draw ? ["Excitation V(Vdrive)"] : [])];
+          const rows = Array.from({ length: 1001 }, (_, n) =>
+          {
+            const time = n / 1e6;
+            const v = 5 - 3 * Math.exp(-time / 0.001);
+            return [time, 5, v, (v - 5) / 1000, ...(draw ? [5] : [])];
+          });
+          return { ...info, compilation: { success: true, transfer: { type: "transientResults", columns, rows } } };
         }
         if (command.type === "acTransfer")
         {
@@ -273,6 +294,52 @@ test("AC transfer plots a draft, pages signed current phasors and retries dialog
   await result.getByRole("button", { name: "OK", exact: true }).click();
   await expect(result.getByRole("button", { name: "Curves" })).toBeDisabled();
   await expect(values.getByRole("columnheader", { name: "V(Out) [V]" })).toBeVisible();
+  await result.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(source).toHaveValue(rc + ".end");
+});
+
+test("Transient integrates the edited deck, switches units and keeps settings across a rejected run", async ({ page }) =>
+{
+  const source = page.getByLabel("Netlist source", { exact: true });
+  const result = page.getByRole("dialog", { name: "Transient Analysis", exact: true });
+  async function run()
+  {
+    await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
+    await page.locator('[data-command-id="MITransient"]').click();
+  }
+  await run();
+  await expect(page.getByText("Line 6 invalid number")).toBeVisible();
+  const rc = "Charge\nVdrive In 0 PWL(0 5 1m 5)\nR1 In Out 1k\nC1 Out 0 1u IC=2\n";
+  await source.fill(rc + ".tran 1u 1m UIC\n.end");
+  await run();
+  await expect(result.getByRole("img", { name: "Analysis curves" })).toBeVisible();
+  await expect(result.getByText("Time [ms]", { exact: true })).toBeVisible();
+  await expect(result.getByText("Voltage [V]", { exact: true })).toBeVisible();
+  await expect(result.getByRole("checkbox", { name: "V(Vdrive) · excitation", exact: true })).toBeVisible();
+  await result.getByRole("combobox").selectOption("Currents");
+  await expect(result.getByText("Current [mA]", { exact: true })).toBeVisible();
+  await result.getByRole("button", { name: "Table", exact: true }).click();
+  const values = result.getByRole("table", { name: "Analysis values" });
+  await expect(result.getByText("Table units · Time [s] · Currents [A]")).toBeVisible();
+  await expect(values.getByRole("columnheader", { name: "I(Vdrive)" })).toBeVisible();
+  await expect(values.locator("tbody tr").first().locator("td").last()).toHaveAttribute("title", "-0.003");
+  await result.getByLabel("Next analysis rows").click();
+  await expect(result.getByText("Rows 101–200 of 1001")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await source.fill(rc + ".end");
+  await run();
+  await result.getByLabel("End display").fill("0");
+  await result.getByLabel("Maximum time step").fill("1u");
+  await result.getByLabel("Use initial conditions").check();
+  await result.getByLabel("Draw excitation").uncheck();
+  await result.getByLabel("Integration method").selectOption("gear");
+  await result.getByLabel("Integration order").selectOption("3");
+  await result.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(result.getByRole("alert")).toHaveText("Invalid end time");
+  await result.getByLabel("End display").fill("1m");
+  await result.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(result.getByRole("img", { name: "Analysis curves" })).toBeVisible();
+  await expect(result.getByText("V(Vdrive) · excitation", { exact: true })).toHaveCount(0);
   await result.getByRole("button", { name: "Close", exact: true }).click();
   await expect(source).toHaveValue(rc + ".end");
 });

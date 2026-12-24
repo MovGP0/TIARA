@@ -1,5 +1,5 @@
 import { hasNetlistModal, netlistModal } from "./modal.ts";
-import type { AcTransferSettings, DcTransferSettings } from "../analysis";
+import type { AcTransferSettings, DcTransferSettings, TransientSettings } from "../analysis";
 import type { FrequencyResponse, TransferReply, AcFrequency, NetlistModalKind, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
 import type { NetlistEditorAction, NetlistEditorCommand, NetlistEditorInfo, NetlistFindOptions, NetlistReplaceOptions, NetlistSelection, NetlistSelectionSource, NetlistVoltage } from "./types.ts";
 
@@ -72,6 +72,14 @@ export class NetlistEditorController
   get canSelectAll(): boolean
   {
     return !this.state.busy && !this.state.closed && !this.state.info.pendingAction && !this.state.info.openReady && !this.modalPending;
+  }
+  async transient(settings?: TransientSettings): Promise<string | null>
+  {
+    if (!this.canSelectAll || (settings && this.state.transfer?.type !== "transientSettings"))
+    { return "The transient setup has expired. Open Transient Analysis again."; }
+    this.command({ type: "transient", text: this.state.body, generation: this.state.info.generation, ...(settings ? { settings } : {}) });
+    await this.tail;
+    return this.state.error || null;
   }
   async acTransfer(settings?: AcTransferSettings): Promise<string | null>
   {
@@ -373,7 +381,7 @@ export class NetlistEditorController
     if (command.type === "toggleWarnings" && !this.canSelectAll) { return; }
     if (command.type === "undo" && (this.state.info.pendingAction || this.state.info.openReady
       || (!this.state.info.canUndo && this.state.pendingEdits === 0 && this.state.body === this.state.info.text))) { return; }
-    if ((command.type === "selectAll" || command.type === "compile" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
+    if ((command.type === "selectAll" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
     if ((command.type === "openFind" || command.type === "openReplace" || command.type === "closeFind" || command.type === "find" || command.type === "findReplacement") && !this.canSelectAll) { return; }
     if (command.type === "find" && !this.state.info.search.open) { return; }
     if (command.type === "findReplacement" && !this.state.info.search.replaceOpen) { return; }
@@ -381,9 +389,10 @@ export class NetlistEditorController
     if (command.type === "searchAgain" && !this.canSearchAgain) { return; }
     if ((command.type === "cut" || command.type === "copy" || command.type === "paste" || command.type === "delete") && (this.state.info.pendingAction || this.state.info.openReady || (command.type !== "copy" && this.state.info.readOnly)
       || (command.type !== "paste" && command.source.selection.start === command.source.selection.end))) { return; }
+    const configured = command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     this.publish({ busy: true, error: "", restoredSelection: null,
-      ...(command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || command.type === "dcTransfer" || command.type === "acTransfer"
-        ? { voltages: null, ac: null, transfer: (command.type === "dcTransfer" || command.type === "acTransfer") && command.settings ? this.state.transfer : null } : {}) });
+      ...(command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || configured
+        ? { voltages: null, ac: null, transfer: configured && command.settings ? this.state.transfer : null } : {}) });
     this.enqueue(command, true);
   }
   requestExit()
@@ -404,7 +413,7 @@ export class NetlistEditorController
     const sequence = ++this.sequence;
     const analysis = command.type === "dcNodalVoltages" || command.type === "acNodalVoltages";
     const mode = command.type === "acNodalVoltages" ? "AC" : "DC";
-    const sweep = command.type === "dcTransfer" || command.type === "acTransfer";
+    const sweep = command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     const validatesSource = analysis || sweep || command.type === "compile";
     const keepsSelection = validatesSource || command.type === "help" || command.type === "toggleWarnings";
     const preservedSource = keepsSelection ? this.state.selected : null;
@@ -434,6 +443,18 @@ export class NetlistEditorController
         const voltages = reply.compilation?.voltages;
         const ac = reply.compilation?.ac;
         const transfer = reply.compilation?.transfer;
+        if (command.type === "transient" && !failed)
+        {
+          if (!transfer || voltages || ac || (transfer.type === "transientSettings" ? command.settings
+            : transfer.type !== "transientResults" || transfer.columns[0] !== "time" || transfer.columns.length < 2
+              || transfer.columns.slice(1).some(name => !/^(?:Excitation )?[VI]\(.+\)$/.test(name))
+              || new Set(transfer.columns).size !== transfer.columns.length || !transfer.rows.length
+              || transfer.rows.some((row, i) => row.length !== transfer.columns.length || row.some(value => !Number.isFinite(value))
+                || row[0] < 0 || (i > 0 && row[0] <= transfer.rows[i - 1][0]))))
+          {
+            throw new Error("The transient result is incomplete.");
+          }
+        }
         if (command.type === "acTransfer" && !failed)
         {
           if (!transfer || voltages || ac || (transfer.type === "acSettings" ? command.settings

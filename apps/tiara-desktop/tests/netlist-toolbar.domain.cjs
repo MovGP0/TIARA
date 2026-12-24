@@ -369,3 +369,46 @@ test("AC sweep settings are specific to their draft and cannot submit a DC dialo
   controller.edit("Replacement");
   assert.match(await controller.acTransfer({}), /expired/);
 });
+
+test("transient output must be a complete time series for the exact unsaved draft", async () =>
+{
+  const result = { type: "transientResults", columns: ["time", "V(out)", "I(V1)", "Excitation I(Iin)"], rows: [[0, 0, 0, 0], [1e-6, -2, 0.1, 0.1]] };
+  for (const change of [null, { session: "elsewhere" }, { generation: 2 }, { text: "earlier" }, { revision: 1 },
+    { compilation: null }, ...[{ type: "acSettings" }, { ...result, columns: ["frequency", "V(out)", "I(V1)", "Excitation I(Iin)"] },
+      { ...result, rows: [] }, { ...result, rows: [[0, 0]] }, { ...result, rows: [[-1, 1, 0, 0]] },
+      { ...result, rows: [[0, NaN, 0, 1]] }, { ...result, rows: [result.rows[1], result.rows[0]] },
+      { ...result, columns: ["time", "P(out)", "I(V1)", "Excitation I(Iin)"] }]
+      .map(transfer => ({ compilation: { success: true, transfer } }))])
+  {
+    let info = initial();
+    const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+    {
+      info = { ...info, revision: revision + 1, text: command.text };
+      if (command.type === "text") { return info; }
+      assert.equal(command.type, "transient");
+      assert.equal(command.text, "New pulse draft");
+      assert.equal(revision, 2);
+      return { ...info, compilation: { success: true, transfer: result }, ...change };
+    });
+    controller.edit("New pulse draft");
+    const error = await controller.transient();
+    assert.equal(!!error, !!change);
+    assert.deepEqual(controller.getSnapshot().transfer, change ? null : result);
+    controller.edit("Replacement");
+    assert.equal(controller.getSnapshot().transfer, null);
+  }
+});
+
+test("transient dialog cannot submit after an edit or as another analysis", async () =>
+{
+  const info = initial();
+  const controller = new NetlistEditorController(info, async ({ command, revision }) => ({
+    ...info, revision: revision + 1, text: command.text,
+    compilation: { success: true, transfer: { type: "transientSettings" } }
+  }));
+  await controller.transient();
+  assert.equal(controller.getSnapshot().transfer.type, "transientSettings");
+  assert.match(await controller.acTransfer({}), /expired/);
+  controller.edit("Replacement");
+  assert.match(await controller.transient({}), /expired/);
+});

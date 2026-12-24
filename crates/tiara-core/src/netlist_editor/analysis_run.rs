@@ -81,6 +81,25 @@ impl AnalysisRun {
         self.compile()?.ac_nodal_voltages(hertz)
     }
 
+    /// Execute an authored DC sweep or request settings for this exact input.
+    ///
+    /// # Errors
+    /// Reject mismatched commands, invalid settings and incomplete sweep families.
+    pub fn dc_transfer(
+        &self,
+        settings: Option<&crate::analysis_request::DcTransferSettings>,
+    ) -> Result<editable_netlist::DcTransfer, Diagnostic> {
+        if self.request.command != AnalysisCommand::DcTransferCharacteristic
+            || self.request.result_route != super::AnalysisResultRoute::DcTransfer
+        {
+            return Err(Diagnostic {
+                bytes: 0..0,
+                message: "Expected a DC transfer request.".into(),
+            });
+        }
+        self.compile()?.dc_transfer(settings)
+    }
+
     /// Compile inside the worker using only the captured editor input.
     ///
     /// # Errors

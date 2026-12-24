@@ -28,7 +28,8 @@ pub async fn netlist_editor_dialog(
         session,
         revision,
         command:
-            command @ (NetlistEditorCommand::DcNodalVoltages { .. }
+            command @ (NetlistEditorCommand::DcTransfer { .. }
+            | NetlistEditorCommand::DcNodalVoltages { .. }
             | NetlistEditorCommand::AcNodalVoltages { .. }),
     } = action
     {
@@ -39,7 +40,7 @@ pub async fn netlist_editor_dialog(
             if exiting.0.load(Ordering::Acquire) {
                 return Err("Complete the application close question first.".into());
             }
-            editor.prepare_nodal_command(&session, revision, command)?
+            editor.prepare_analysis_command(&session, revision, command)?
         };
         // Never hold the editor or schematic lock during compilation or MNA.
         let completed = tauri::async_runtime::spawn_blocking(move || ticket.solve())

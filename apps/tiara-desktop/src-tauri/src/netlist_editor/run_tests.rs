@@ -9,7 +9,7 @@ fn prepare(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> Result<R
     state.prepare_run(
         &info.session,
         info.revision,
-        None,
+        RunKind::Dc,
         info.generation,
         info.text.clone(),
     )
@@ -21,7 +21,13 @@ fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
     let info = open(&mut state, SOURCE);
     assert!(
         state
-            .prepare_run("wrong", info.revision, None, info.generation, SOURCE.into())
+            .prepare_run(
+                "wrong",
+                info.revision,
+                RunKind::Dc,
+                info.generation,
+                SOURCE.into()
+            )
             .is_err()
     );
     assert!(
@@ -29,7 +35,7 @@ fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
             .prepare_run(
                 &info.session,
                 info.revision + 1,
-                None,
+                RunKind::Dc,
                 info.generation,
                 SOURCE.into()
             )
@@ -40,7 +46,7 @@ fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
             .prepare_run(
                 &info.session,
                 info.revision,
-                None,
+                RunKind::Dc,
                 info.generation + 1,
                 SOURCE.into()
             )
@@ -51,7 +57,7 @@ fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
             .prepare_run(
                 &info.session,
                 info.revision,
-                None,
+                RunKind::Dc,
                 info.generation,
                 "stale".into()
             )
@@ -173,7 +179,7 @@ fn dispatch(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> Complet
     )
     .unwrap();
     state
-        .prepare_nodal_command(&info.session, info.revision, command)
+        .prepare_analysis_command(&info.session, info.revision, command)
         .unwrap()
         .solve()
 }
@@ -281,7 +287,7 @@ fn prepare_ac(
     frequency: &str,
 ) -> Result<RunTicket, String> {
     let command=serde_json::from_value(serde_json::json!({"type":"acNodalVoltages","text":info.text,"generation":info.generation,"frequency":frequency})).unwrap();
-    state.prepare_nodal_command(&info.session, info.revision, command)
+    state.prepare_analysis_command(&info.session, info.revision, command)
 }
 
 #[test]
@@ -340,4 +346,84 @@ fn stale_ac_success_and_failure_cannot_overwrite_dc_or_another_session() {
     assert!(state.finish_run(late).is_err());
     assert_eq!(state.info().unwrap().revision, next.revision);
     assert_eq!(state.document.editor.selection, 0..0);
+}
+
+fn transfer(
+    state: &mut NetlistEditorState,
+    info: &NetlistEditorInfo,
+    settings: Option<&DcTransferSettings>,
+) -> CompletedRun {
+    let command=serde_json::from_value(serde_json::json!({"type":"dcTransfer","text":info.text,"generation":info.generation,"settings":settings})).unwrap();
+    state
+        .prepare_analysis_command(&info.session, info.revision, command)
+        .unwrap()
+        .solve()
+}
+
+#[test]
+fn authored_transfer_runs_the_dirty_draft_and_rejects_late_replies() {
+    let mut state = NetlistEditorState::default();
+    let original = open(&mut state, SOURCE);
+    let text = "Edited\nVrail In 0 42\nR1 In Out 1k\nR2 Out 0 3k\n.dc VRAIL -1 1 1\n.end";
+    let draft = change(
+        &mut state,
+        &original,
+        Command::Text {
+            text: text.into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let old = transfer(&mut state, &draft, None);
+    let current = transfer(&mut state, &draft, None);
+    assert!(state.finish_run(old).is_err());
+    let reply = state.finish_run(current).unwrap().unwrap();
+    assert!(reply.modified && reply.can_undo);
+    assert_eq!(reply.text, text);
+    let json = serde_json::to_value(&reply).unwrap();
+    let data = &json["compilation"]["transfer"];
+    assert_eq!(data["type"], "results");
+    assert_eq!(
+        data["columns"],
+        serde_json::json!(["Vrail", "V(In)", "V(Out)", "I(Vrail)"])
+    );
+    assert!((data["rows"][2][2].as_f64().unwrap() - 0.75).abs() < 1e-12);
+    let late = transfer(&mut state, &reply, None);
+    change(&mut state, &reply, Command::Undo).unwrap();
+    assert!(state.finish_run(late).is_err());
+}
+
+#[test]
+fn transfer_settings_use_only_draft_sources_and_never_publish_partial_results() {
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, SOURCE);
+    let first = transfer(&mut state, &info, None);
+    let setup = state.finish_run(first).unwrap().unwrap();
+    let json = serde_json::to_value(&setup).unwrap();
+    assert_eq!(
+        json["compilation"]["transfer"],
+        serde_json::json!({"type":"settings","sources":["Vref"]})
+    );
+    let mut settings = DcTransferSettings::default();
+    settings.main.input = "Vref".into();
+    settings.main.points = "5".into();
+    let done = transfer(&mut state, &setup, Some(&settings));
+    let reply = state.finish_run(done).unwrap().unwrap();
+    let json = serde_json::to_value(&reply).unwrap();
+    assert_eq!(
+        json["compilation"]["transfer"]["rows"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
+    );
+    let late = transfer(&mut state, &reply, Some(&settings));
+    let bad = open(&mut state, "Bad\nVx a 0 1\n.dc Vx 0 1 2\n.end");
+    assert!(state.finish_run(late).is_err());
+    let done = transfer(&mut state, &bad, None);
+    let failure = state.finish_run(done).unwrap().unwrap();
+    let report = failure.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert!(bad.text[failure.selection.start..failure.selection.end].starts_with(".dc"));
 }

@@ -12,6 +12,20 @@ pub struct NetlistCompilation {
     pub voltages: Option<Vec<Voltage>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ac: Option<Frequency>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transfer: Option<Transfer>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum Transfer {
+    Settings {
+        sources: Vec<String>,
+    },
+    Results {
+        columns: Vec<String>,
+        rows: Vec<Vec<f64>>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -48,6 +62,7 @@ impl NetlistEditorState {
                 success: true,
                 voltages: None,
                 ac: None,
+                transfer: None,
                 message: format!(
                     "Compiled {}, {} and {}.",
                     count(program.elements.len(), "device"),
@@ -81,6 +96,7 @@ impl NetlistEditorState {
             message,
             voltages: None,
             ac: None,
+            transfer: None,
         }
     }
 }

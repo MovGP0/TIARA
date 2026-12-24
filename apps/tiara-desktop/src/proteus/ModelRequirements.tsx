@@ -40,11 +40,10 @@ export function ModelRequirements({ report, net, trace, selections, onSelect }: 
 {
   const groups = report.requirements;
   if (!groups?.length) { return null; }
-  const count = groups.reduce((sum, group) => sum + group.units.length, 0);
+  const confirmed = groups.filter((_, i) => selections[i]).length;
   return <section className="proteus-logic proteus-models" aria-label="External models">
     <strong>External models · {groups.length}</strong>
-    <p>{count === 1 ? "One device needs" : count + " devices need"} a model before conversion. Expand a model to trace its pins.
-      Selections last until you close this dialog. Simulation of these models is unavailable.</p>
+    <p>{confirmed} of {groups.length} confirmed. Expand a model to trace pins or choose a library. Selections last until you close this dialog.</p>
     {groups.map((group, i) => <details key={i}>
       <summary>
         <span>{group.name}</span>

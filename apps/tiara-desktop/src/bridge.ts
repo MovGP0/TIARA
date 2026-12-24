@@ -616,6 +616,12 @@ export function setProteusModel(session: string, group: number, token: string, a
   return requireNative("set_proteus_model", { session, group, token, action });
 }
 
+export function proteusOperatingPoint(session: string, models: string[], dcSources: import("./proteus/Proteus").DcAssignment[],
+  wipers: import("./proteus/Potentiometers").WiperAssignment[]): Promise<number[]>
+{
+  return requireNative("proteus_operating_point", { session, models, dcSources, wipers });
+}
+
 export function convertProteus(session: string, logicOnly = false, dcSources: import("./proteus/Proteus").DcAssignment[] = [],
   wipers: import("./proteus/Potentiometers").WiperAssignment[] = []): Promise<Snapshot>
 {

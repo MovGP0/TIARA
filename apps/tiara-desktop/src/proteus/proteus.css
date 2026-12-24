@@ -76,3 +76,12 @@
 .proteus-candidate li { padding: 5px 8px; background: var(--raised); border-radius: 4px; }
 .proteus-candidate li::marker { color: var(--muted); }
 .proteus-candidate .proteus-drive button:first-child { color: var(--accent-bright); border-color: var(--accent); }
+
+.proteus-bias > .proteus-drive:first-child { margin: 0; padding: 0; border: 0; gap: 12px; }
+.proteus-bias > .proteus-drive:first-child button { padding: 7px 12px; border-color: var(--accent); color: var(--accent-bright); }
+.proteus-bias button:disabled { opacity: .6; cursor: default; }
+.proteus-bias .proteus-drive > span { color: var(--muted); }
+.proteus-voltages button { display: grid; gap: 4px; background: var(--sheet); padding: 8px 12px; flex: 1 1 140px; text-align: left; }
+.proteus-import .proteus-voltages button { white-space: normal; }
+.proteus-voltages span { color: var(--muted); }
+.proteus-voltages strong { font-size: 16px; font-variant-numeric: tabular-nums; }

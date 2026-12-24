@@ -88,6 +88,7 @@ async function openReport(page: Page, report: Report)
     const calls: unknown[] = [];
     let conversions = 0;
     let choices = 0;
+    let solves = 0;
     Object.assign(window, { isTauri: true, proteusCalls: calls, __TAURI_INTERNALS__: {
       invoke: async (command: string, args: Record<string, unknown> = {}) =>
       {
@@ -96,8 +97,23 @@ async function openReport(page: Page, report: Report)
         if (command === "interactive_status") { return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc", running: false, busy: false, analysis }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command.endsWith("_proteus") || command.endsWith("_proteus_model")) { calls.push({ command, args }); }
+        if (command === "proteus_operating_point")
+        {
+          calls.push({ command, args });
+          if (report.dc && ++solves === 1)
+          {
+            return new Promise(resolve => Object.assign(window, { finishBias: () => resolve([9, 3, 0]) }));
+          }
+          if ((args.models as string[])[0] === "diode-2") { throw new Error("Unsupported diode parameter."); }
+          return [9, 0.554770220701, 0];
+        }
         if (command === "preview_proteus_model")
         {
+          if (report.requirements?.[0]?.name === "1N4001")
+          {
+            return { token: "diode-" + ++choices, file: "Diodes.lib", line: 3, name: "1N4001", family: "D",
+              positional: false, differentLibrary: false, terminals: [["A", "A"], ["K", "K"]] };
+          }
           if (args.group !== 1) { throw new Error("No public declaration named 2N2222."); }
           if (++choices === 2) { return null; }
           return { token: "choice-" + choices, file: "Local.lib", line: 7, name: "LM358/NS", family: "SUBCKT",
@@ -448,4 +464,108 @@ test("show a missing library model on the affected group", async ({ page }) =>
   await panel.getByRole("button", { name: "Choose SPICE library…" }).click();
   await expect(panel.getByRole("alert")).toContainText("No public declaration named 2N2222");
   await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+});
+
+function diodeReport(): Report
+{
+  return {
+    session: "bias", sheet: "Main", name: "Diode.pdsprj", version: 830, gates: [], issues: [], nets: ["Supply", "Output", "GND"],
+    devices: [
+      { reference: "BAT1", device: "BATTERY", value: "9V", model: "VS", issue: null,
+        pins: [{ name: "-", number: "2", net: 2 }, { name: "+", number: "1", net: 0 }] },
+      { reference: "R1", device: "RES", value: "1k", model: "R", issue: null,
+        pins: [{ name: "1", number: "1", net: 0 }, { name: "2", number: "2", net: 1 }] },
+      { reference: "D1", device: "1N4001", value: "1N4001", issue: "External model required", model: null,
+        pins: [{ name: "K", number: "K", net: 2 }, { name: "A", number: "A", net: 1 }] },
+      { reference: "GND", device: "$TERGROUND", value: "", model: "GND", issue: null,
+        pins: [{ name: "port", number: "", net: 2 }] },
+    ],
+    requirements: [{ source: "spice", library: "Diodes", name: "1N4001", units: [
+      { device: 2, package: "DO41", declaredOrder: false, primitive: "ANALOG,DIODE",
+        pins: [{ role: "K", contact: 0, shared: false }, { role: "A", contact: 1, shared: false }] },
+    ] }],
+  };
+}
+
+async function diodeControls(page: Page, report: Report)
+{
+  const dialog = await openReport(page, report);
+  const panel = dialog.getByRole("region", { name: "External models" });
+  await panel.getByText("1N4001", { exact: true }).click();
+  const choose = panel.getByRole("button", { name: "Choose SPICE library…" });
+  const confirm = panel.getByRole("button", { name: "Confirm model and pin order" });
+  const bias = dialog.getByRole("region", { name: "DC operating point" });
+  const run = bias.getByRole("button", { name: "Run DC operating point" });
+  await choose.click();
+  await expect(run).toBeDisabled();
+  await confirm.click();
+  return { dialog, panel, choose, confirm, bias, run };
+}
+
+test("trace DC voltages with only confirmed diode tokens and clear results on replacement", async ({ page }) =>
+{
+  const { dialog, choose, confirm, bias, run, panel } = await diodeControls(page, diodeReport());
+  await choose.click();
+  await run.click();
+  await expect(panel.getByText(/1 of 1 confirmed/)).toBeVisible();
+  await expect(dialog.getByLabel("Missing TSC model (1)")).toBeVisible();
+  const output = bias.getByRole("button", { name: /Output.*554.77 mV/ });
+  await expect(output).toBeVisible();
+  await expect(bias.getByText("0 V")).toBeVisible();
+  expect((await calls(page)).at(-1)).toEqual({ command: "proteus_operating_point",
+    args: { session: "bias", models: ["diode-1"], dcSources: [], wipers: [] } });
+  await output.click();
+  await expect(dialog.getByLabel("Trace net")).toHaveValue("1");
+  await expect(dialog.getByRole("row")).toHaveCount(3);
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+  await confirm.click();
+  await expect(output).toHaveCount(0);
+  await run.click();
+  await expect(bias.getByRole("alert")).toContainText("Unsupported diode parameter");
+  await choose.click();
+  await confirm.click();
+  await expect(bias.getByRole("alert")).toHaveCount(0);
+  await run.click();
+  await expect(output).toBeVisible();
+  await panel.getByRole("button", { name: "Remove selection" }).click();
+  await expect(output).toHaveCount(0);
+  await expect(run).toBeDisabled();
+});
+
+test("late DC replies cannot overwrite revised source or wiper settings", async ({ page }) =>
+{
+  const report = diodeReport();
+  report.dc = [{ device: 0, output: 0, ground: 2, label: "", inline: false }];
+  report.devices[0] = { reference: "GEN", device: "$DCGEN", value: "9", model: null, issue: "Choose DC type",
+    pins: [{ name: "port", net: 0, number: "" }] };
+  report.devices[1] = { ...report.devices[1], reference: "RV1", model: null, issue: "Confirm wiper" };
+  report.wipers = [{ device: 1, state: "5", ohms: 10000, nets: [0, 1, 2], arms: ["RA", "RB"] }];
+  const { dialog, bias, run } = await diodeControls(page, report);
+  const source = dialog.getByLabel("DC source for GEN");
+  await source.selectOption("voltage");
+  await expect(run).toBeDisabled();
+  const wiper = dialog.getByLabel("Wiper percentage for RV1");
+  await wiper.fill("25");
+  await run.click();
+  await expect(bias.getByText("Solving…")).toBeVisible();
+  await wiper.fill("37.5");
+  await run.click();
+  await expect(bias.getByText("554.77 mV")).toBeVisible();
+  expect((await calls(page)).at(-1)).toEqual({ command: "proteus_operating_point", args: {
+    session: "bias", models: ["diode-1"], dcSources: [{ device: 0, drive: "voltage" }], wipers: [{ device: 1, basisPoints: 3750 }],
+  } });
+  await page.evaluate(() => (window as unknown as { finishBias: () => void }).finishBias());
+  await expect(bias.getByText("554.77 mV")).toBeVisible();
+  await source.selectOption("sink");
+  await expect(bias.getByText("554.77 mV")).toHaveCount(0);
+});
+
+test("a confirmed diode cannot enable a partial DC circuit", async ({ page }) =>
+{
+  const report = diodeReport();
+  report.devices[1].model = null;
+  report.devices[1].issue = "No verified native model";
+  const { run, bias } = await diodeControls(page, report);
+  await expect(run).toBeDisabled();
+  await expect(bias.getByText(/Resolve the remaining/)).toBeVisible();
 });

@@ -85,3 +85,125 @@ fn malformed_fields_do_not_borrow_following_records_or_resolve_axes_as_curves() 
     assert_eq!(archive.chart_text()?[0].extension, &[1, 2, 3]);
     Ok(())
 }
+
+#[test]
+fn moving_linked_text_only_changes_its_data_coordinates() -> TestResult {
+    let bytes = fixture(IBIS)?;
+    let archive = decode(&bytes)?;
+    let (saved, ids) = encode_text(
+        &archive,
+        3,
+        &[TextEdit::Update {
+            id: 24,
+            patch: TextPatch {
+                position: Some([-2., 17.]),
+                ..Default::default()
+            },
+        }],
+    )?;
+    assert!(ids.is_empty());
+    let payload = archive
+        .objects
+        .iter()
+        .find(|obj| obj.kind == ObjectKind::Text { id: 24 })
+        .ok_or("Missing text")?
+        .records[0]
+        .payload;
+    let offset = bytes
+        .windows(payload.len())
+        .position(|slice| slice == payload)
+        .ok_or("Missing payload")?;
+    let mut expected = bytes.clone();
+    expected[offset + 7..offset + 15].copy_from_slice(&(-2f64).to_le_bytes());
+    expected[offset + 15..offset + 23].copy_from_slice(&17f64.to_le_bytes());
+    assert_eq!(saved, expected);
+    Ok(())
+}
+
+#[test]
+fn changing_lines_retains_metadata_extensions_and_other_labels() -> TestResult {
+    let bytes = fixture(IBIS)?;
+    let mut archive = decode(&bytes)?;
+    let label = archive
+        .objects
+        .iter_mut()
+        .find(|obj| obj.kind == ObjectKind::Text { id: 24 })
+        .ok_or("Missing text")?;
+    let mut payload = label.records[0].payload.to_vec();
+    let data = 70 + 2 * "R = 100 Ohm".len();
+    payload[data..data + 4].copy_from_slice(&123_456u32.to_le_bytes());
+    payload.extend([99, 98, 97]);
+    label.records[0].payload = &payload;
+    let (saved, _) = encode_text(
+        &archive,
+        3,
+        &[TextEdit::Update {
+            id: 24,
+            patch: TextPatch {
+                body: Some("R = 1 Ω\n\n😀"),
+                ..Default::default()
+            },
+        }],
+    )?;
+    let reopened = decode(&saved)?;
+    let labels = reopened.chart_text()?;
+    assert_eq!(labels[0].extension, &[99, 98, 97]);
+    assert_eq!(labels[0].lines[0].data, 123_456);
+    assert_eq!(labels[0].lines[0].text, "R = 1 Ω");
+    assert_eq!(labels[0].lines[1].text, "");
+    assert_eq!(labels[0].lines[2].text, "😀");
+    assert_eq!(labels[0].curve, Some(18));
+    assert_eq!(labels[1], archive.chart_text()?[1]);
+    Ok(())
+}
+
+#[test]
+fn insert_and_remove_restore_original_bytes_and_reject_bad_edits() -> TestResult {
+    let bytes = fixture(IBIS)?;
+    let archive = decode(&bytes)?;
+    let new = |body, position| {
+        TextEdit::Insert(NewChartText {
+            body,
+            position,
+            font: ChartFont {
+                family: b"Arial",
+                color: 123,
+                size_points: 14,
+                style_flags: 5,
+            },
+            border: 2,
+            background: Some(42),
+        })
+    };
+    let (saved, ids) = encode_text(
+        &archive,
+        3,
+        &[new("abc\nΔ", [0.1, 0.5]), new("def", [0., 0.])],
+    )?;
+    assert_eq!(ids.len(), 2);
+    assert_ne!(ids[0], ids[1]);
+    let reopened = decode(&saved)?;
+    let labels = reopened.chart_text()?;
+    let label = &labels[2];
+    assert_eq!(label.id, ids[0]);
+    assert_eq!(label.page, Some(3));
+    assert_eq!(label.curve, None);
+    assert_eq!(label.lines[1].text, "Δ");
+    assert_eq!(label.absolute, [88, 200]);
+    assert_eq!(
+        (label.border, label.background_mode, label.background_color),
+        (2, 1, 42)
+    );
+    assert_eq!(label.font.style_flags, 5);
+    let remove = || TextEdit::Delete { id: ids[0] };
+    assert_eq!(
+        encode_text(&reopened, 3, &[remove(), TextEdit::Delete { id: ids[1] }])?.0,
+        bytes
+    );
+    assert!(encode_text(&reopened, 3, &[remove(), remove()]).is_err());
+    assert!(encode_text(&archive, 3, &[remove()]).is_err());
+    assert!(encode_text(&archive, 18, &[TextEdit::Delete { id: 24 }]).is_err());
+    assert!(encode_text(&archive, 3, &[new("abc\0", [0., 0.])]).is_err());
+    assert!(encode_text(&archive, 3, &[new("abc", [f64::NAN, 0.])]).is_err());
+    Ok(())
+}

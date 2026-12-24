@@ -34,7 +34,9 @@ mod noise;
 mod presentation;
 mod presentation_edit;
 mod text;
+mod text_writer;
 pub use text::{ChartText, ChartTextLine};
+pub use text_writer::{NewChartText, TextEdit, TextPatch, encode_text};
 
 pub use analog::{
     AnalogSamples, AnalogSignalName, AnalogTrace, FrequencySample, SavedSpeakerAudio,

@@ -147,28 +147,76 @@ impl Bytes {
     }
 }
 
-/// ROOT.DSN and ROOT.CDB for the divider.
-fn schematic() -> io::Result<(Vec<u8>, Vec<u8>)> {
+const GENERATOR_LABEL: &str = "24V";
+const GENERATOR_NAME: &str = "M00000004";
+const GENERATOR_ID: u16 = 4;
+
+impl Bytes {
+    /// A `$DCGEN` record. It has one lead, plus a second lead when `wires[1]`
+    /// is not zero. The trailer is 4 bytes for one wire and 13 for two.
+    fn generator(
+        &mut self,
+        position: Point,
+        properties: &str,
+        inline: bool,
+        wires: [u32; 2],
+    ) -> io::Result<()> {
+        let [x, y] = position;
+        self.0.push(56);
+        self.point(position);
+        self.int(0);
+        self.short(GENERATOR_ID);
+        self.counted(GENERATOR_NAME)?;
+        self.counted("$DCGEN")?;
+        self.label(GENERATOR_LABEL, [x, y + 100], "GENERATOR LABEL")?;
+        let block = latin1(properties)?;
+        let len = u32::try_from(block.len()).map_err(io::Error::other)?;
+        if inline {
+            // The length equals the label's character count, so no block follows.
+            self.label(properties, position, "PROPERTIES")?;
+            self.word(len);
+        } else {
+            self.label("", position, "PROPERTIES")?;
+            self.word(len);
+            self.0.extend(block);
+        }
+        self.0.push(0);
+        self.0.push(u8::from(wires[1] != 0));
+        self.word(wires[0]);
+        self.word(wires[1]);
+        self.0.push(0);
+        // The trailer begins with its own size. The other trailer bytes are opaque, so write zeros.
+        if wires[1] == 0 {
+            self.word(4);
+        } else {
+            self.word(13);
+            self.0.extend([0; 9]);
+        }
+        Ok(())
+    }
+}
+
+fn schematic(source: Option<(&str, bool)>) -> io::Result<(Vec<u8>, Vec<u8>)> {
     let mut dsn = Bytes(b"ISIS SCHEMATIC FILE\x1a".to_vec());
     let pointer = dsn.0.len();
     dsn.word(0);
     let first = dsn.offset()?;
     dsn.0.extend(HEADER);
+    let inline = source.is_some_and(|(_, inline)| inline);
+    // Wire order: supply first, middle second, ground third.
     let supply = dsn.wire(100, [-300, -100])?;
     let middle = dsn.wire(100, [100, 300])?;
-    let ground = dsn.wire(-100, [-300, 300])?;
+    let ground = dsn.wire(-100, [if inline { -600 } else { -300 }, 300])?;
+    // The inline variant has a second supply wire. It also ends at the generator position [-300, 100].
+    let split = if inline {
+        dsn.wire(100, [-600, -300])?
+    } else {
+        0
+    };
     let branch = dsn.wire(-200, [0, 200])?;
     dsn.junction([0, -100], [ground, branch, 0, 0]);
     dsn.ground([200, -200], branch)?;
-    let parts = [
-        Part {
-            reference: "BAT1",
-            value: "9V",
-            device: "BATTERY",
-            position: [-400, 0],
-            index: 0x101,
-            pins: [(ground, "-", "2"), (supply, "+", "1")],
-        },
+    let mut parts = vec![
         Part {
             reference: "R1",
             value: "1k",
@@ -186,6 +234,34 @@ fn schematic() -> io::Result<(Vec<u8>, Vec<u8>)> {
             pins: [(middle, "1", "1"), (ground, "2", "2")],
         },
     ];
+    if inline {
+        // R3 loads the second generator lead so its net shows a visible attachment.
+        parts.push(Part {
+            reference: "R3",
+            value: "3k",
+            device: "RES",
+            position: [-700, 0],
+            index: 0x104,
+            pins: [(split, "1", "1"), (ground, "2", "2")],
+        });
+    }
+    if let Some((value, _)) = source {
+        let properties =
+            format!("{{VALUE={value}}}\n{{MANUALEDITS=FALSE}}\n{{HIDDENPROPS=TRUE}}\n");
+        dsn.generator([-300, 100], &properties, inline, [supply, split])?;
+    } else {
+        parts.insert(
+            0,
+            Part {
+                reference: "BAT1",
+                value: "9V",
+                device: "BATTERY",
+                position: [-400, 0],
+                index: 0x101,
+                pins: [(ground, "-", "2"), (supply, "+", "1")],
+            },
+        );
+    }
     for part in &parts {
         dsn.component(part)?;
     }
@@ -224,9 +300,22 @@ fn file(path: &str, contents: Vec<u8>) -> File {
 /// Fails when a string is not Latin-1, a length overflows its field or the
 /// package cannot be packed.
 pub(super) fn divider() -> io::Result<Vec<u8>> {
-    let (dsn, cache) = schematic()?;
+    pack(None)
+}
+
+pub(super) fn generated_divider(value: &str, inline: bool) -> io::Result<Vec<u8>> {
+    pack(Some((value, inline)))
+}
+
+fn pack(source: Option<(&str, bool)>) -> io::Result<Vec<u8>> {
+    let (dsn, cache) = schematic(source)?;
+    let project = if source.is_some() {
+        PROJECT.replace("814", "830")
+    } else {
+        PROJECT.to_owned()
+    };
     let files = [
-        file("PROJECT.XML", latin1(PROJECT)?),
+        file("PROJECT.XML", latin1(&project)?),
         file("ROOT.DSN", dsn),
         file("ROOT.CDB", cache),
         file("TIARA.INERT", b"inert unknown member".to_vec()),

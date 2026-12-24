@@ -95,6 +95,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     invoke("close_proteus", &token)?;
     assert!(invoke("convert_proteus", &token).is_err());
     assert_eq!(std::fs::read(path)?, original);
+    super::dc_tests::verify_sources(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     if let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") {
         app.state::<Picker>()
             .0
@@ -248,6 +249,22 @@ fn external_project_review() -> Result<(), Box<dyn std::error::Error>> {
         }
         if !source.generators.is_empty() {
             assert!(!session.ready);
+        }
+        if ["TIARA_PROTEUS_CLAP", "TIARA_PROTEUS_LDR"]
+            .into_iter()
+            .filter_map(std::env::var_os)
+            .any(|p| path == Path::new(&p))
+        {
+            let [dc] = report.dc.as_slice() else {
+                return Err("Missing DC review".into());
+            };
+            assert_ne!(dc.output, dc.ground);
+            assert_eq!(report.nets[dc.ground], "GND");
+            assert_eq!(
+                report.devices[dc.device].value,
+                if dc.inline { "9" } else { "3.3" }
+            );
+            assert!(!session.dc_available);
         }
         eprintln!(
             "{}: {} devices, {} nets, {} unresolved",

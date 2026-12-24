@@ -1,7 +1,19 @@
 import { useState } from "react";
+import { engineeringReading } from "../analysis-results/axes";
 import { Dialog } from "../shared/Dialog";
 import { GateTables, type GatePreview } from "./GateTables";
 import "./proteus.css";
+
+type DcDrive = "voltage" | "inject" | "sink";
+export interface DcAssignment { device: number; drive: DcDrive }
+interface DcContact { device: number; label: string; output: number; ground: number; inline: boolean }
+
+function dcReading(value: string, unit: "V" | "A")
+{
+  // Preserve all source digits if a six-digit reading would round the setpoint.
+  const level = Number(value);
+  return Number(level.toPrecision(6)) === level ? engineeringReading(level, unit) : value + " " + unit;
+}
 
 interface Device
 {
@@ -33,13 +45,14 @@ export interface Report
   nets: string[];
   gates: GatePreview[];
   drawing?: LogicPart[] | null;
+  dc?: DcContact[];
 }
 
 interface Props
 {
   report: Report;
   onClose: () => void;
-  onConvert: (logicOnly: boolean) => Promise<void>;
+  onConvert: (logicOnly: boolean, dcSources: DcAssignment[]) => Promise<void>;
 }
 
 export function Proteus({ report, onClose, onConvert }: Props)
@@ -50,17 +63,31 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [logicOnly, setLogicOnly] = useState(false);
+  const [choices, setChoices] = useState<Record<number, DcDrive | "">>({});
+  const dc = report.dc ?? [];
+  const assignments = dc.flatMap(({ device }) =>
+  {
+    const drive = choices[device];
+    return drive ? [{ device, drive }] : [];
+  });
   const plan = report.issues.length === 0 && report.drawing?.length ? report.drawing : null;
   const models = new Map(plan?.map(part => [part.device, part]));
   const devices = report.devices.map((item, index) =>
   {
+    const drive = choices[index];
+    if (drive)
+    {
+      const voltage = drive === "voltage";
+      return { ...item, value: dcReading(item.value, voltage ? "V" : "A"), model: voltage ? "VS" : "IS", issue: null };
+    }
     if (!plan) { return item; }
     const part = models.get(index);
     const model = part ? part.model + (part.high === null ? "" : part.high ? " · High" : " · Low") : "Ground return omitted";
     return { ...item, reference: part?.name ?? item.reference, model, issue: null };
   });
   const missing = devices.filter(item => item.issue).length;
-  const blocked = missing > 0 || report.issues.length > 0 || (!!plan && !logicOnly);
+  const pending = assignments.length < dc.length;
+  const blocked = pending || missing > 0 || report.issues.length > 0 || (!!plan && !logicOnly);
   const netName = (index: number) => "#" + (index + 1) + " · " + (report.nets[index] || "Unnamed");
   const matches = devices.filter(item =>
     (!unresolved || item.issue) && (net === null || item.pins.some(pin => pin.net === net)) &&
@@ -76,7 +103,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
   async function convert()
   {
     setError(""); setBusy(true);
-    try { await onConvert(!!plan && logicOnly); }
+    try { await onConvert(!!plan && logicOnly, assignments); }
     catch (reason) { setError(String(reason)); setBusy(false); }
   }
 
@@ -98,6 +125,32 @@ export function Proteus({ report, onClose, onConvert }: Props)
         <summary>LED parameters excluded from simulation</summary>
         {plan.filter(part => part.omitted).map(part => <p key={part.device}><strong>{part.name}</strong> · {part.omitted}</p>)}
       </details>
+    </section>}
+    {dc.length > 0 && <section className="proteus-logic proteus-dc" aria-label="DC generators">
+      <strong>DC generators</strong>
+      <p>Check the source type in Proteus. The stored value has no unit. Choose how each source drives the output relative to GND.</p>
+      {dc.map(({ device, output, ground, inline, label }) =>
+      {
+        const part = report.devices[device];
+        return <div key={device} className="proteus-drive">
+          <div><strong>{part.reference}</strong>{label && <span>Label “{label}”</span>}<span>Value {part.value}</span></div>
+          <div>
+            <button type="button" aria-pressed={net === output} onClick={() => trace(output)}>Output #{output + 1}</button>
+            <button type="button" aria-pressed={net === ground} onClick={() => trace(ground)}>GND #{ground + 1}</button>
+          </div>
+          <select aria-label={"DC source for " + part.reference} value={choices[device] ?? ""} onChange={event =>
+          {
+            setChoices({ ...choices, [device]: event.target.value as DcDrive | "" });
+            setUnresolved(false);
+          }}>
+            <option value="">Choose source…</option>
+            <option value="voltage">Voltage · {dcReading(part.value, "V")} at output</option>
+            <option value="inject">Current · {dcReading(part.value, "A")} from GND to output</option>
+            <option value="sink">Current · {dcReading(part.value, "A")} from output to GND</option>
+          </select>
+          {inline && <p>Both wire segments will be driven together. Leave this unassigned if <strong>Isolate Before</strong> is enabled in Proteus.</p>}
+        </div>;
+      })}
     </section>}
     <div className="proteus-filters">
       <input type="search" aria-label="Find device" placeholder="Reference, device or value" value={query} onChange={event => setQuery(event.target.value)} />
@@ -123,7 +176,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
     {report.gates.length > 0 && !blocked && <p>Opens a new TSC with 5 V high/low switches, TTL gates and logic indicators.
       Edit a switch in Properties to save its level. Digital Step-by-Step changes are temporary. Timing uses the TIARA gate models.</p>}
     {plan && <p>The table shows the original connections. Use Properties in the new circuit to change saved switch levels.</p>}
-    {!plan && report.gates.length === 0 && <p>{blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
+    {!plan && report.gates.length === 0 && <p>{pending ? "Choose a source for every DC generator to continue." : blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
       "Opens a new, editable circuit using stock symbols and automatic wiring. The original layout, artwork and firmware stay in the Proteus file."}</p>}
   </Dialog>;
 }

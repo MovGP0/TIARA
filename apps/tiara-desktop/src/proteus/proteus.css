@@ -4,7 +4,7 @@
 .proteus-file strong { font-size: 16px; }
 .proteus-file span, .proteus-import p, .proteus-table small { color: var(--muted); line-height: 1.5; }
 .proteus-filters { margin: 14px 0 10px; }
-.proteus-filters input[type=search], .proteus-filters select, .proteus-table button {
+.proteus-filters input[type=search], .proteus-filters select, .proteus-table button, .proteus-drive button, .proteus-drive select {
   border-radius: 5px; background: var(--raised); border: 1px solid var(--line); padding: 6px 9px;
   color: var(--text); font: inherit; max-width: 100%; min-width: 0; box-sizing: border-box;
 }
@@ -16,8 +16,8 @@
 .proteus-table thead th { position: sticky; top: 0; background: var(--raised); color: var(--muted); }
 .proteus-table td div { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; }
 .proteus-table td div span { min-width: 32px; }
-.proteus-table button { padding: 3px 7px; cursor: pointer; }
-.proteus-table button:hover, .proteus-table button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-bright); }
+.proteus-table button, .proteus-drive button { padding: 3px 7px; cursor: pointer; }
+.proteus-table button:hover, .proteus-table button[aria-pressed=true], .proteus-drive button:hover, .proteus-drive button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-bright); }
 .proteus-table td:last-child { max-width: 200px; }
 .proteus-table p { text-align: center; }
 .proteus-gap { display: block; padding: 5px 8px; border-left: 3px solid #d59a4a; background: var(--raised); }
@@ -33,3 +33,10 @@
 .proteus-logic p { margin: 6px 0 0; }
 .proteus-logic details { margin-top: 6px; }
 .proteus-logic summary { padding: 3px 0; color: var(--accent-bright); }
+
+.proteus-drive, .proteus-drive > div { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.proteus-drive { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); }
+.proteus-drive > div:first-child { flex: 1 1 240px; }
+.proteus-drive > div span { color: var(--muted); }
+.proteus-drive p { flex: 1 0 100%; margin: 0; }
+.proteus-drive select { flex: 0 1 290px; }

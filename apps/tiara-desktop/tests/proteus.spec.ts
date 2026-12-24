@@ -4,7 +4,7 @@ import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
 import type { Report } from "../src/proteus/Proteus";
 
-async function start(page: Page, missing = false, gates: Report["gates"] = [], logic = false)
+async function start(page: Page, missing = false, gates: Report["gates"] = [], logic = false, dc = false)
 {
   const report: Report = {
     gates, session: "p1", name: "Divider.pdsprj", sheet: "CCT000", version: 814, issues: [], nets: ["", "", "GND"],
@@ -47,6 +47,14 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [], l
       { device: 0, name: "SW11", model: "High/low switch", high: false, omitted: null },
     ];
   }
+  if (dc)
+  {
+    report.version = 830;
+    report.devices.shift();
+    report.devices.push({ reference: "M00000004", device: "$DCGEN", value: "0.003", model: null,
+      issue: "Choose a DC source type and confirm its connections", pins: [{ name: "port", number: "", net: 0 }] });
+    report.dc = [{ device: 3, label: "24V", output: 0, ground: 2, inline: true }];
+  }
   await mockTauri(page, ({ report, snapshot, analysis }) =>
   {
     const calls: unknown[] = [];
@@ -62,7 +70,7 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [], l
         if (command === "open_proteus") { return report; }
         if (command === "convert_proteus")
         {
-          if (!report.drawing && ++conversions === 1) { throw new Error("Missing VS symbol"); }
+          if (!report.dc && !report.drawing && ++conversions === 1) { throw new Error("Missing VS symbol"); }
           return { ...snapshot, name: "Noname2.tsc", documentId: "2" };
         }
         return null;
@@ -168,4 +176,47 @@ test("logic-only copy requires explicit selection and explains LED substitutions
     { command: "open_proteus", args: { owner: "active" } },
     { command: "convert_proteus", args: { session: "p1", logicOnly: true } },
   ]);
+});
+
+test("DC assignment keeps the stored level separate from the display label and traces both nets", async ({ page }) =>
+{
+  const dialog = await start(page, false, [], false, true);
+  const review = dialog.getByRole("region", { name: "DC generators" });
+  await expect(review.getByText("Label “24V”")).toBeVisible();
+  await expect(review.getByText("Value 0.003")).toBeVisible();
+  await expect(review.getByText(/Both wire segments/)).toBeVisible();
+  const open = dialog.getByRole("button", { name: "Open as TSC" });
+  const choice = review.getByRole("combobox", { name: "DC source for M00000004" });
+  await expect(choice).toHaveValue("");
+  await expect(open).toBeDisabled();
+  await review.getByRole("button", { name: "GND #3" }).click();
+  await expect(dialog.getByText("R2", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("R1", { exact: true })).toHaveCount(0);
+  await review.getByRole("button", { name: "Output #1" }).click();
+  await expect(dialog.getByText("R1", { exact: true })).toBeVisible();
+  await choice.selectOption("voltage");
+  const source = dialog.getByRole("row").filter({ hasText: "$DCGEN" });
+  await expect(source.getByText("3 mV")).toBeVisible();
+  await expect(source.getByText("VS", { exact: true })).toBeVisible();
+  await choice.selectOption("");
+  await expect(open).toBeDisabled();
+  await choice.selectOption("inject");
+  await expect(source.getByText("3 mA")).toBeVisible();
+  await expect(source.getByText("IS", { exact: true })).toBeVisible();
+  await open.click();
+  await expect(dialog).toHaveCount(0);
+  expect(await calls(page)).toEqual([
+    { command: "open_proteus", args: { owner: "active" } },
+    { command: "convert_proteus", args: { session: "p1", dcSources: [{ device: 3, drive: "inject" }] } },
+  ]);
+});
+
+test("assigning a DC source never clears an unrelated model error", async ({ page }) =>
+{
+  const dialog = await start(page, true, [], false, true);
+  await dialog.getByLabel("Unresolved (2)").check();
+  await dialog.getByLabel("DC source for M00000004").selectOption("sink");
+  await expect(dialog.getByLabel("Unresolved (1)")).not.toBeChecked();
+  await expect(dialog.getByText("No verified native model")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
 });

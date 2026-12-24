@@ -24,6 +24,45 @@ pub struct Report {
     nets: Vec<String>,
     gates: Vec<GateReport>,
     drawing: Option<Vec<LogicPart>>,
+    dc: Vec<DcReport>,
+}
+
+#[derive(Serialize)]
+struct DcReport {
+    device: usize,
+    label: String,
+    output: usize,
+    ground: usize,
+    inline: bool,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DcAssignment {
+    device: usize,
+    drive: Drive,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum Drive {
+    Voltage,
+    Inject,
+    Sink,
+}
+
+impl DcAssignment {
+    const fn binding(self) -> (usize, tiara_circuit::proteus::DcDrive) {
+        use tiara_circuit::proteus::DcDrive;
+        (
+            self.device,
+            match self.drive {
+                Drive::Voltage => DcDrive::Voltage,
+                Drive::Inject => DcDrive::Inject,
+                Drive::Sink => DcDrive::Sink,
+            },
+        )
+    }
 }
 
 #[derive(Serialize)]
@@ -89,6 +128,7 @@ struct Opened {
     source: Schematic,
     ready: bool,
     logic_available: bool,
+    dc_available: bool,
 }
 #[derive(Default)]
 pub struct Store(Mutex<Option<Arc<Opened>>>);
@@ -121,6 +161,17 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .into_owned(),
         sheet: source.sheet.clone(),
         version: manifest.file_version,
+        dc: inspected
+            .dc
+            .into_iter()
+            .map(|g| DcReport {
+                device: g.device,
+                label: g.label.to_owned(),
+                output: g.output,
+                ground: g.ground,
+                inline: g.inline,
+            })
+            .collect(),
         drawing: inspected
             .drawing
             .filter(|_| issues.is_empty())
@@ -161,6 +212,9 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
     };
     let ready = report.issues.is_empty() && report.devices.iter().all(|d| d.issue.is_none());
     let logic_available = report.drawing.is_some();
+    let dc_available = report.issues.is_empty()
+        && !report.dc.is_empty()
+        && report.devices.iter().filter(|d| d.issue.is_some()).count() == report.dc.len();
     Ok((
         report,
         Opened {
@@ -169,6 +223,7 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             source,
             ready,
             logic_available,
+            dc_available,
         },
     ))
 }
@@ -226,6 +281,7 @@ pub async fn convert_proteus(
     library: LibraryState<'_>,
     session: String,
     logic_only: Option<bool>,
+    dc_sources: Option<Vec<DcAssignment>>,
 ) -> Result<crate::Snapshot, String> {
     let opened = store
         .0
@@ -235,18 +291,31 @@ pub async fn convert_proteus(
         .filter(|o| o.token == session)
         .cloned()
         .ok_or(STALE)?;
-    let convert = if logic_only == Some(true) && opened.logic_available {
-        tiara_circuit::proteus::to_logic_drawing
-    } else if logic_only != Some(true) && opened.ready {
-        tiara_circuit::proteus::to_native
-    } else {
-        return Err("This project does not support the requested conversion.".into());
+    let logic = logic_only.unwrap_or_default();
+    let drives: Vec<_> = dc_sources
+        .unwrap_or_default()
+        .into_iter()
+        .map(DcAssignment::binding)
+        .collect();
+    let allowed = match (logic, drives.is_empty()) {
+        (true, true) => opened.logic_available,
+        (false, true) => opened.ready,
+        (false, false) => opened.dc_available,
+        (true, false) => false,
     };
+    if !allowed {
+        return Err("This project does not support the requested conversion.".into());
+    }
     let installation = with_library(&library, |l| Ok(l.root()))?;
     let (document, symbols, owner) = tauri::async_runtime::spawn_blocking(move || {
         let mut symbols =
             tiara_circuit::symbol_library::SymbolLibrary::with_migrated_catalogue(installation);
-        convert(&opened.source, &mut symbols).map(|doc| (doc, symbols, opened.owner.clone()))
+        let doc = if logic {
+            tiara_circuit::proteus::to_logic_drawing(&opened.source, &mut symbols)
+        } else {
+            tiara_circuit::proteus::to_native_with_dc(&opened.source, &mut symbols, &drives)
+        };
+        doc.map(|doc| (doc, symbols, opened.owner.clone()))
     })
     .await
     .map_err(|e| e.to_string())??;
@@ -272,6 +341,8 @@ pub fn close_proteus(store: tauri::State<'_, Store>, session: String) -> Result<
     Ok(())
 }
 
+#[cfg(all(test, feature = "ipc-tests"))]
+mod dc_tests;
 #[cfg(all(test, feature = "ipc-tests"))]
 mod divider;
 #[cfg(all(test, feature = "ipc-tests"))]

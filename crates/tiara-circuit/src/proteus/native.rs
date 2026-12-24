@@ -26,6 +26,7 @@ pub struct Connection<'a> {
 /// Net indices refer to first wire appearances in the DSN stream.
 pub struct Inspection<'a> {
     pub devices: Vec<Device<'a>>,
+    pub requirements: Vec<super::ModelGroup<'a>>,
     pub gates: Vec<super::GatePreview>,
     pub dc: Vec<super::DcContact<'a>>,
     pub meters: BTreeMap<usize, super::Meter<'a>>,
@@ -173,6 +174,7 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
     let rows = networks(source)?;
     let connections = membership(&rows);
     let mut devices = components(source, &connections);
+    let requirements = super::requirements::review(source, &mut devices);
     let mut issues = vec![];
     let mut grounded = false;
     for terminal in &source.terminals {
@@ -218,6 +220,7 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
         issues.push("A net has fewer than two contacts");
     }
     let mut report = Inspection {
+        requirements,
         drawing: issues
             .is_empty()
             .then(|| super::combinational::project(source, &devices, &rows))

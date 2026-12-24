@@ -13,6 +13,8 @@ use std::io::{self, Write};
 use tiara_format_ports::{Export, Import};
 pub use tiara_zip::{File, Package};
 
+mod dc_meter;
+pub use dc_meter::DcMeter;
 mod dsn;
 mod generator;
 mod led;

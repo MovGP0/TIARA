@@ -178,3 +178,33 @@ fn external_dc_generator_properties() -> io::Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn external_dc_meter() -> io::Result<()> {
+    let Some(path) = std::env::var_os("TIARA_PROTEUS_CLAP") else {
+        return Ok(());
+    };
+    let sheet = Proteus.import(&fs::read(path)?)?.schematic()?;
+    let meters: Vec<_> = sheet
+        .components
+        .iter()
+        .filter(|c| c.dc_meter().is_some())
+        .collect();
+    let [component] = meters.as_slice() else {
+        return Err(io::Error::other("Expected one DC voltmeter"));
+    };
+    let meter = component
+        .dc_meter()
+        .ok_or_else(|| io::Error::other("meter"))?;
+    assert_eq!((meter.load, meter.state), ("100M", "2"));
+    assert!(component.reference.text.is_empty());
+    assert_eq!(
+        component
+            .pins
+            .iter()
+            .filter_map(|p| p.name.as_deref())
+            .collect::<Vec<_>>(),
+        ["-", "+"]
+    );
+    Ok(())
+}

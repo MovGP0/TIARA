@@ -98,21 +98,38 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     super::dc_tests::verify_sources(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     super::meter_tests::verify(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     super::pot_tests::verify(&state, &app.state::<Picker>(), dir.path(), invoke)?;
-    if let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") {
-        app.state::<Picker>()
+    external_imports(&state, &app.state::<Picker>(), dir.path(), invoke)
+}
+
+fn external_imports(
+    state: &Mutex<Workspace>,
+    picker: &Picker,
+    dir: &Path,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String> + Copy,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if let Some(path) = std::env::var_os("TIARA_PROTEUS_CLAP") {
+        picker
             .0
             .lock()
             .map_err(|_| "picker")?
             .push(Some(path.into()));
-        import_adder(&state, &dir.path().join("adder.tsc"), invoke)?;
+        verify_clap_models(state, invoke)?;
+    }
+    if let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") {
+        picker
+            .0
+            .lock()
+            .map_err(|_| "picker")?
+            .push(Some(path.into()));
+        import_adder(state, &dir.join("adder.tsc"), invoke)?;
     }
     if let Some(logic) = std::env::var_os("TIARA_PROTEUS_LOGIC") {
-        app.state::<Picker>()
+        picker
             .0
             .lock()
             .map_err(|_| "picker")?
             .push(Some(logic.into()));
-        edit_saved_switch(&state, &dir.path().join("gates.tsc"), invoke)?;
+        edit_saved_switch(state, &dir.join("gates.tsc"), invoke)?;
     }
     Ok(())
 }
@@ -585,5 +602,95 @@ fn import_adder(
     let nodes = page["nodes"].as_array().ok_or("nodes")?;
     assert_eq!(nodes.len(), 8);
     assert_eq!(nodes.iter().filter(|n| n["input"] == true).count(), 3);
+    Ok(())
+}
+
+fn verify_clap_models(
+    state: &Mutex<Workspace>,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let owner = state
+        .lock()
+        .map_err(|_| "lock")?
+        .active_mut()
+        .interactive_owner();
+    let report = invoke("open_proteus", &json!({"owner":owner}))?;
+    let groups = report["requirements"].as_array().ok_or("requirements")?;
+    assert_eq!(groups.len(), 3);
+    let units =
+        |name: &str, origin: &str, key: &str, count: usize| -> Result<&Vec<Value>, String> {
+            let group = groups.iter().find(|g| g["name"] == name).ok_or("model")?;
+            assert_eq!(
+                group["source"],
+                if origin == "kind" { "proteus" } else { "spice" }
+            );
+            assert_eq!(group[origin], key);
+            let units = group["units"].as_array().ok_or("units")?;
+            assert_eq!(units.len(), count);
+            for unit in units {
+                let device = unit["device"].as_u64().ok_or("device")?;
+                assert_eq!(
+                    report["devices"][usize::try_from(device).map_err(|e| e.to_string())?]["issue"],
+                    "External model required"
+                );
+            }
+            Ok(units)
+        };
+    for unit in units("LX_NPN_SSHF", "kind", "BIPOLAR", 6)? {
+        assert_eq!(unit["declaredOrder"], false);
+        assert_eq!(unit["primitive"], "ANALOGUE,NPN");
+        assert_eq!(unit["package"], "TO18");
+        assert_eq!(unit["pins"][0]["role"], "B");
+    }
+    for unit in units("1N4001", "library", "DIODESINC", 2)? {
+        assert_eq!(unit["pins"][1]["role"], "K");
+        assert_eq!(unit["package"], "DO41");
+    }
+    let mut connections = std::collections::BTreeMap::new();
+    for unit in units("LM358/NS", "library", "NATOA", 2)? {
+        let d = &report["devices"][usize::try_from(unit["device"].as_u64().ok_or("device")?)?];
+        let reference = d["reference"].as_str().ok_or("reference")?;
+        let numbers = match reference {
+            "U2:A" => ["3", "2", "8", "4", "1"],
+            "U2:B" => ["5", "6", "8", "4", "7"],
+            _ => return Err("unexpected LM358 unit".into()),
+        };
+        assert_eq!(unit["declaredOrder"], true);
+        for (i, (role, n)) in ["+IP", "-IP", "V+", "V-", "OP"]
+            .into_iter()
+            .zip(numbers)
+            .enumerate()
+        {
+            let pin = &unit["pins"][i];
+            assert_eq!(pin["role"], role);
+            assert_eq!(pin["shared"], matches!(role, "V+" | "V-"));
+            let contact = &d["pins"][usize::try_from(pin["contact"].as_u64().ok_or("pin")?)?];
+            assert_eq!(contact["number"], n);
+            assert_eq!(contact["name"], role);
+            assert!(contact["net"].is_number());
+            connections.insert((reference, role), &contact["net"]);
+        }
+        assert_eq!(connections[&(reference, "V+")], &report["dc"][0]["output"]);
+        assert_eq!(connections[&(reference, "V-")], &report["dc"][0]["ground"]);
+    }
+    assert_eq!(connections[&("U2:A", "OP")], connections[&("U2:B", "+IP")]);
+    let wipers = report["wipers"]
+        .as_array()
+        .ok_or("wipers")?
+        .iter()
+        .map(|w| json!({"device":w["device"],"basisPoints":5000}))
+        .collect::<Vec<_>>();
+    let token = &report["session"];
+    let args = json!({"session":token,"dcSources":[{"device":report["dc"][0]["device"],"drive":"voltage"}],"wipers":wipers});
+    assert!(invoke("convert_proteus", &args).is_err());
+    invoke("close_proteus", &json!({"session":token}))?;
+    assert_eq!(
+        state
+            .lock()
+            .map_err(|_| "lock")?
+            .active_mut()
+            .interactive_owner(),
+        owner
+    );
     Ok(())
 }

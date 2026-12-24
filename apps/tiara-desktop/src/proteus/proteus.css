@@ -48,3 +48,22 @@
 .proteus-pot input[aria-invalid=true] { border-color: #d59a4a; }
 .proteus-pot .proteus-arms { flex: 1 0 100%; gap: 20px; font-variant-numeric: tabular-nums; }
 .proteus-arms strong { color: var(--text); }
+
+.proteus-models details { border-top: 1px solid var(--line); }
+.proteus-models summary { padding: 8px 0 3px; }
+.proteus-models summary span { display: inline-block; vertical-align: top; max-width: 100%; }
+.proteus-models summary span:first-child { width: 21%; }
+.proteus-models summary span:nth-child(2) { width: 37%; }
+.proteus-models summary span:not(:first-child) { color: var(--text); font-weight: normal; }
+.proteus-models summary span:last-child { width: 38%; color: var(--muted); }
+.proteus-model-unit { background: var(--sheet); padding: 10px 12px; margin: 8px 0; border-radius: 5px; }
+.proteus-model-unit > div:first-child { display: flex; flex-wrap: wrap; gap: 5px; color: var(--muted); }
+.proteus-model-unit strong { color: var(--text); }
+.proteus-model-unit > div:first-child span { margin-left: auto; }
+.proteus-model-unit .proteus-drive { padding-top: 0; border: 0; }
+.proteus-model-unit button small { display: block; font-size: 11px; }
+.proteus-model-unit button { min-height: 41px; }
+.proteus-import .proteus-model-unit button { white-space: normal; }
+@media (max-width: 680px) {
+  .proteus-models summary span:nth-child(n) { width: auto; margin-right: 10px; }
+}

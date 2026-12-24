@@ -78,6 +78,11 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [], l
     report.wipers = [{ device, state: "5", ohms: 10000, nets, arms }];
     if (report.dc) { report.dc[0].device = report.devices.length - 1; }
   }
+  return openReport(page, report);
+}
+
+async function openReport(page: Page, report: Report)
+{
   await mockTauri(page, ({ report, snapshot, analysis }) =>
   {
     const calls: unknown[] = [];
@@ -311,4 +316,81 @@ test("DC and potentiometer choices must both be explicit", async ({ page }) =>
   await open.click();
   expect((await calls(page)).at(-1)).toEqual({ command: "convert_proteus",
     args: { session: "p1", wipers: [{ device: 0, basisPoints: 1 }], dcSources: [{ device: 3, drive: "voltage" }] } });
+});
+
+function externalModels(): Report
+{
+  const pins = ["+IP", "-IP", "OP", "V+", "V-"];
+  const issue = "External model required";
+  const amps = [
+    { reference: "U2:A", numbers: ["3", "2", "1", "8", "4"], nets: [0, 1, 2, 3, 4] },
+    { reference: "U2:B", numbers: ["5", "6", "7", "8", "4"], nets: [2, 5, 6, 3, 4] },
+  ];
+  return {
+    session: "p1", name: "Dual amplifier.pdsprj", sheet: "Main", version: 830,
+    gates: [], issues: [], nets: ["In", "", "Stage 1", "VCC", "GND", "", "Out"],
+    devices: [
+      ...amps.map(({ reference, numbers, nets }) => ({
+        reference, device: "LM358", value: "LM358", issue, model: null,
+        pins: pins.map((name, i) => ({ name, number: numbers[i], net: nets[i] })),
+      })),
+      { reference: "Q1", device: "2N2222", value: "2N2222", issue, model: null,
+        pins: ["B", "C", "E"].map((name, i) => ({ name, number: ["2", "3", "1"][i], net: [6, 3, 4][i] })) },
+    ],
+    requirements: [
+      { source: "proteus", name: "LX_NPN_SSHF", kind: "BIPOLAR", units: [
+        { device: 2, primitive: "ANALOGUE,NPN", package: "TO18", declaredOrder: false,
+          pins: ["B", "C", "E"].map((role, contact) => ({ role, contact, shared: false })) },
+      ] },
+      { source: "spice", name: "LM358/NS", library: "NATOA",
+        units: amps.map((_, device) => ({
+          device, package: "DIL08", primitive: "ANALOG,SUBCKT", declaredOrder: true,
+          pins: [0, 1, 3, 4, 2].map(contact => ({ role: pins[contact], contact, shared: contact >= 3 })),
+        })) },
+    ],
+  };
+}
+
+test("trace shared supply pins and find unbound devices by library, model or package", async ({ page }) =>
+{
+  const dialog = await openReport(page, externalModels());
+  const panel = dialog.getByRole("region", { name: "External models" });
+  await expect(panel.getByText("LM358/NS")).toHaveCount(1);
+  await panel.getByText("LM358/NS").click();
+  await expect(panel.getByText("SPICE pin order")).toHaveCount(2);
+  await expect(panel.getByText("Shared", { exact: true })).toHaveCount(4);
+  const buttons = panel.getByRole("button");
+  await expect(buttons.nth(2)).toHaveAccessibleName("U2:A V+ (8) on #4 VCC shared");
+  await expect(buttons.nth(4)).toHaveAccessibleName("U2:A OP (1) on #3 Stage 1");
+  await buttons.nth(4).click();
+  await expect(dialog.getByLabel("Trace net")).toHaveValue("2");
+  await expect(buttons.nth(5)).toHaveAttribute("aria-pressed", "true");
+  const table = dialog.getByRole("table");
+  await expect(table.getByRole("row")).toHaveCount(3);
+  await expect(table.getByText("Q1")).toHaveCount(0);
+  await panel.getByText("LX_NPN_SSHF").click();
+  await expect(panel.getByText("Symbol pins · model order unknown")).toBeVisible();
+  await dialog.getByLabel("Trace net").selectOption("");
+  for (const [term, count] of [["natoa", 2], ["DIL08", 2], ["V+", 2], ["LX_NPN", 1], ["BIPOLAR", 1]] as const)
+  {
+    await dialog.getByRole("searchbox").fill(term);
+    await expect(table.getByRole("row")).toHaveCount(count + 1);
+  }
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+});
+
+test("show unmatched and open model contacts without fabricating a net", async ({ page }) =>
+{
+  const report = externalModels();
+  report.requirements![1].units[0].pins[4].contact = null;
+  report.devices[0].pins[0].net = null;
+  report.devices[0].issue = "Missing or ambiguous model terminals";
+  const dialog = await openReport(page, report);
+  const panel = dialog.getByRole("region", { name: "External models" });
+  await panel.getByText("LM358/NS").click();
+  await expect(panel.getByText("OP · Unresolved")).toBeVisible();
+  await expect(panel.getByText("+IP (3) · Unconnected")).toBeVisible();
+  await expect(panel.getByRole("button")).toHaveCount(8);
+  await expect(dialog.getByText("Missing or ambiguous model terminals")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
 });

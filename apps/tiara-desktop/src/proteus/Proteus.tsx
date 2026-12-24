@@ -3,6 +3,7 @@ import { engineeringReading } from "../analysis-results/axes";
 import { Dialog } from "../shared/Dialog";
 import { GateTables, type GatePreview } from "./GateTables";
 import { Potentiometers, assignments as wiperAssignments, type Wiper, type WiperAssignment } from "./Potentiometers";
+import { ModelRequirements, modelFields, type ModelGroup } from "./ModelRequirements";
 import "./proteus.css";
 
 type DcDrive = "voltage" | "inject" | "sink";
@@ -59,6 +60,7 @@ export interface Report
   drawing?: LogicPart[] | null;
   dc?: DcContact[];
   wipers?: Wiper[];
+  requirements?: ModelGroup[];
 }
 
 interface Props
@@ -109,9 +111,11 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const incomplete = settings.length < wipers.length;
   const blocked = incomplete || pending || missing > 0 || report.issues.length > 0 || (!!plan && !logicOnly);
   const netName = (index: number) => "#" + (index + 1) + " · " + (report.nets[index] || "Unnamed");
+  const fields = modelFields(report.requirements ?? []);
   const matches = devices.filter((item, index) =>
     (!unresolved || item.issue) && (net === null || item.pins.some(pin => pin.net === net)) &&
-    [item.reference, item.device, item.value, fixed.get(index) ?? "", item.meter?.name ?? "", ...(item.meter?.shunt ?? [])].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
+    [item.reference, item.device, item.value, fixed.get(index) ?? "", item.meter?.name ?? "", ...(item.meter?.shunt ?? []),
+      ...(fields.get(index) ?? [])].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
 
   function trace(index: number | null)
   {
@@ -174,8 +178,9 @@ export function Proteus({ report, onClose, onConvert }: Props)
     </section>}
     {wipers.length > 0 && <Potentiometers report={report} entries={positions} net={net} trace={trace}
       update={next => { setPositions(next); setUnresolved(false); }} />}
+    <ModelRequirements report={report} net={net} trace={trace} />
     <div className="proteus-filters">
-      <input type="search" aria-label="Find device" placeholder="Reference, device or value" value={query} onChange={event => setQuery(event.target.value)} />
+      <input type="search" aria-label="Find device" placeholder={fields.size ? "Device, model, library or pin" : "Reference, device or value"} value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Trace net" value={net ?? ""} onChange={event => setNet(event.target.value === "" ? null : Number(event.target.value))}>
         <option value="">All nets</option>
         {report.nets.map((_, i) => <option key={i} value={i}>{netName(i)}</option>)}

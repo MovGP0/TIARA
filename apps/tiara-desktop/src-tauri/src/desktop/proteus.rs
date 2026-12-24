@@ -2,6 +2,7 @@
 //! converted. Never run project scripts or follow paths from a project.
 use super::{EditorState, LibraryState, library_files, with_editor, with_library, with_workspace};
 use serde::Serialize;
+mod models;
 use std::{
     path::{Path, PathBuf},
     sync::{
@@ -26,6 +27,7 @@ pub struct Report {
     drawing: Option<Vec<LogicPart>>,
     dc: Vec<DcReport>,
     wipers: Vec<WiperReport>,
+    requirements: Vec<models::Group>,
 }
 
 #[derive(Serialize)]
@@ -214,6 +216,11 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .into_owned(),
         sheet: source.sheet.clone(),
         version: manifest.file_version,
+        requirements: inspected
+            .requirements
+            .into_iter()
+            .map(models::Group::from)
+            .collect(),
         wipers: inspected
             .wipers
             .into_iter()

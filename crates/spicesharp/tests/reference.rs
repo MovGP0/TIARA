@@ -158,7 +158,10 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for row in substrate_samples()? {
         compare(row)?;
     }
-    assert_eq!(checked, 2117);
+    for row in jfet_samples()? {
+        compare(row)?;
+    }
+    assert_eq!(checked, 2541);
     assert_eq!(lines.next(), None);
     Ok(())
 }
@@ -411,6 +414,67 @@ fn substrate_samples() -> Result<Vec<[f64; 5]>, Error> {
                     .step(time, &[("VS", voltage)])?
                     .bipolar_terminal_currents("Q")?;
                 rows.push([time, ic, ib, ie, is]);
+            }
+        }
+    }
+    Ok(rows)
+}
+
+fn jfet_samples() -> Result<Vec<[f64; 5]>, Error> {
+    use spicesharp::{Channel, Integration, JfetModel};
+    let mut rows = Vec::new();
+    for (channel, sign) in [(Channel::N, 1.), (Channel::P, -1.)] {
+        for (b, rd, rs) in [(1., 0., 0.), (0.65, 70., 45.)] {
+            let model = JfetModel {
+                channel,
+                b,
+                rd,
+                rs,
+                lambda: 0.02,
+                cgs: 2e-12,
+                cgd: 1e-12,
+                ..JfetModel::default()
+            };
+            let network = |drain, gate| {
+                Circuit::new([
+                    ("VD", "d", "0", Voltage(drain)),
+                    ("VG", "g", "0", Voltage(gate)),
+                    ("VS", "s", "0", Voltage(0.)),
+                    ("J", "d", "s", Jfet("g", model)),
+                ])
+            };
+            for (d, g) in [
+                (2., -3.),
+                (0.3, -1.),
+                (3., -1.),
+                (-0.3, -1.),
+                (-3., -4.),
+                (1., 0.55),
+            ] {
+                let vd = sign * d;
+                let vg = sign * g;
+                let circuit = network(vd, vg)?;
+                let [id, ig, is] = circuit.op()?.jfet_currents("J")?;
+                rows.push([vd, vg, id, ig, is]);
+                for hz in [1e3, 1e6, 1e8] {
+                    let [id, ig, is] = circuit.ac(hz, &[("VG", C::ONE)])?.jfet_currents("J")?;
+                    rows.push([hz, vd, id.re, ig.re, is.re]);
+                    rows.push([hz, vg, id.im, ig.im, is.im]);
+                }
+            }
+            let circuit = network(0., 0.)?;
+            for method in [Integration::BackwardEuler, Integration::Trapezoidal] {
+                let mut run = circuit.transient(method)?;
+                for n in 1..=32 {
+                    let time = f64::from(n) / 1_073_741_824.;
+                    let phase = std::f64::consts::TAU * 16_777_216. * time;
+                    let vd = sign * 0.25 * (2. * phase).sin();
+                    let vg = -sign * 0.3 * phase.sin();
+                    let [id, ig, is] = run
+                        .step(time, &[("VD", vd), ("VG", vg)])?
+                        .jfet_currents("J")?;
+                    rows.push([time, vg, id, ig, is]);
+                }
             }
         }
     }

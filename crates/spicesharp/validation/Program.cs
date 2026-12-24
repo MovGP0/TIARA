@@ -278,3 +278,60 @@ foreach (double sign in new[] { 1.0, -1.0 })
         }
     }
 }
+
+// JFET currents are measured independently at all three external terminals.
+foreach (double sign in new[] { 1.0, -1.0 })
+foreach (var (tail, rd, rs) in new[] { (1.0, 0.0, 0.0), (0.65, 70.0, 45.0) })
+{
+    var model = new JFETModel("Gate");
+    model.SetParameter("pjf", sign < 0).SetParameter("b", tail)
+        .SetParameter("rd", rd).SetParameter("rs", rs)
+        .SetParameter("lambda", 0.02).SetParameter("cgs", 2e-12).SetParameter("cgd", 1e-12);
+    // SpiceSharp 3.2.3 leaves both series conductances at zero until calculated.
+    model.Parameters.CalculateDefaults();
+    Circuit Network(SpiceSharp.Entities.Entity drain, SpiceSharp.Entities.Entity gate) =>
+        new Circuit(drain, gate, new VoltageSource("VS","s","0",0.0),
+                    new JFET("J","d","g","s","Gate"), model);
+    void WriteCurrents(ISimulation sim, double x, double y) =>
+        writer.WriteLine($"{x:R} {y:R} {-sim.GetCurrent("VD"):R} {-sim.GetCurrent("VG"):R} {-sim.GetCurrent("VS"):R}");
+    foreach (var (d,g) in new[] { (2.0,-3.0), (0.3,-1.0), (3.0,-1.0),
+                                  (-0.3,-1.0), (-3.0,-4.0), (1.0,0.55) })
+    {
+        double vd = sign*d, vg = sign*g;
+        var network = Network(new VoltageSource("VD","d","0",vd),
+                              new VoltageSource("VG","g","0",vg).SetParameter("acmag",1.0));
+        var bias = new OP("jf-op");
+        bias.BiasingParameters.RelativeTolerance = 1e-11;
+        bias.BiasingParameters.AbsoluteTolerance = 1e-16;
+        bias.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in bias.Run(network))
+            WriteCurrents(bias, vd, vg);
+        var small = new AC("jf-ac", new[] { 1e3, 1e6, 1e8 });
+        small.BiasingParameters.RelativeTolerance = 1e-11;
+        small.BiasingParameters.AbsoluteTolerance = 1e-16;
+        small.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in small.Run(network, AC.ExportSmallSignal))
+        {
+            var id = -small.GetComplexCurrent("VD");
+            var ig = -small.GetComplexCurrent("VG");
+            var source = -small.GetComplexCurrent("VS");
+            writer.WriteLine($"{small.Frequency:R} {vd:R} {id.Real:R} {ig.Real:R} {source.Real:R}");
+            writer.WriteLine($"{small.Frequency:R} {vg:R} {id.Imaginary:R} {ig.Imaginary:R} {source.Imaginary:R}");
+        }
+    }
+    // Start at zero bias. The held-bias startup discrepancy has a separate Rust regression.
+    const double dt = 1.0 / 1073741824;
+    foreach (var run in new[] {
+        new Transient("euler-jf", new FixedEuler { Step = dt, StopTime = 32 * dt }),
+        new Transient("trap-jf", new FixedTrapezoidal { Step = dt, StopTime = 32 * dt })
+    })
+    {
+        var network = Network(new VoltageSource("VD","d","0",new Sine(0.0,sign*0.25,33554432.0)),
+                              new VoltageSource("VG","g","0",new Sine(0.0,-sign*0.3,16777216.0)));
+        run.BiasingParameters.RelativeTolerance = 1e-11;
+        run.BiasingParameters.AbsoluteTolerance = 1e-16;
+        run.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in run.Run(network, Transient.ExportTransient))
+            if (run.Time > 0.0) WriteCurrents(run, run.Time, run.GetVoltage("g"));
+    }
+}

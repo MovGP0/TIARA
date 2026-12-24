@@ -1,6 +1,6 @@
 # SpiceSharp in Rust
 
-This crate ports linear circuit analyses, diodes and bipolar transistors from
+This crate ports linear circuit analyses, diodes, bipolar transistors and JFETs from
 [SpiceSharp v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/34484fa6c66d636f6983626a0a770f75c0484553)
 to Rust. It has no dependency on TIARA or a .NET runtime. The upstream MIT
 copyright and permission notice is included in [LICENSE](LICENSE).
@@ -56,11 +56,11 @@ equations. The comparison runner also evaluates selected circuits in C#.
 | DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | One independent source per DC sweep. AC uses complex peak phasors around the DC bias. |
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
+| Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. No temperature sweep or noise model. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
 
-Other upstream families outside this implementation include JFETs
-and MOSFETs, switches, coupled inductors,
+Other upstream families outside this implementation include MOSFETs, switches, coupled inductors,
 transmission lines, noise, subcircuits, custom behaviors, parallel groups
 and sampler events.
 
@@ -112,6 +112,25 @@ Clone an accepted `Transient` to checkpoint all junction and delay states.
 `restart()` keeps these states and uses backward Euler for one interval.
 The scalar `resume_transient` and `transient_point` APIs start BJT history
 at zero. A rejected step leaves the last accepted state intact.
+
+## Junction field-effect transistors
+
+Use `("J1", "drain", "source", Jfet("gate", model))` in `Circuit::new`.
+`JfetModel::default()` selects `Channel::N`. Set `channel` to `Channel::P`
+for a P-channel device. Both use a polarity-normalized threshold voltage
+(default −2 V). `point.jfet_currents("J1")` returns currents **entering**
+the drain, gate and source in that order. `point.current("J1")` gives drain current.
+
+VTO, BETA, LAMBDA and B set the channel law. RD and RS add series resistances.
+IS controls gate junction current. CGS, CGD, PB and FC determine differential
+capacitances for AC and integrated junction charges for transient runs.
+The gate junctions stay attached to their physical terminals in reverse mode.
+
+`transient` initializes both charges at the solved internal node voltages.
+For `transient_with_ic`, call `run.set_jfet_ic("J1", vgs, vds)?` before
+stepping to supply signed intrinsic voltages. Unspecified charge starts at zero.
+Clone the transient to retain charge and current history across a checkpoint.
+`restart()` preserves charge and uses backward Euler on the next step.
 
 ## TIARA integration
 
@@ -166,4 +185,15 @@ extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
 | Initial junction voltages and restarts across the depletion knee | 4 |
 | Four-terminal substrate excitation with separate real and imaginary rows at 16 AC points | 32 |
 | Four independently sensed currents across the substrate knee, both polarities and methods | 128 |
-| **Total** | **2,117** |
+| JFET bias at six points for two polarities and two model configurations | 24 |
+| JFET small-signal currents at three frequencies per bias, separate real and imaginary rows | 144 |
+| JFET terminal currents from a zero-bias start, both integration methods | 256 |
+| **Total** | **2,541** |
+
+The second JFET configuration uses internal RD and RS in both runtimes.
+After setting them, the reference runner calls `model.Parameters.CalculateDefaults()`
+to initialize the corresponding conductances in SpiceSharp 3.2.3.
+A separate Rust test compares the internal nodes with explicit resistors.
+A separate held-bias regression checks that constant sources introduce no
+first-step charging current. The pinned .NET version produces a spurious
+gate current at nonzero VGS with gate-drain capacitance.

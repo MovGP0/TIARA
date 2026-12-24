@@ -42,19 +42,32 @@ pub(super) fn nominal<'a>(kind: &str, text: &'a str) -> Option<&'a str> {
 }
 
 fn model(part: &Component) -> Result<&'static str, &'static str> {
-    let kind = match part.device.as_str() {
-        "BATTERY" => "VS",
-        "RES" => "R",
-        "CAP" => "C",
-        "INDUCTOR" => "L",
-        _ => return Err("No verified native model"),
+    let standard = match part.device.as_str() {
+        "BATTERY" => Some("VS"),
+        "RES" => Some("R"),
+        "CAP" => Some("C"),
+        "INDUCTOR" => Some("L"),
+        _ => None,
     };
-    if !part.subcircuit.text.is_empty()
-        || !part.properties.text.is_empty()
-        || part.property_block.as_ref().is_some_and(|s| !s.is_empty())
-    {
-        return Err("Custom properties or subcircuit require review");
-    }
+    let kind = if let Some(fields) = part.primitive() {
+        let passive = match (fields.primitive, fields.prim_type) {
+            ("ANALOG", Some("RESISTOR")) => "R",
+            ("ANALOGUE,CAPACITOR", None) => "C",
+            _ => return Err("Unsupported primitive declaration"),
+        };
+        if standard.is_some_and(|kind| kind != passive) {
+            return Err("Device conflicts with primitive declaration");
+        }
+        passive
+    } else {
+        if !part.subcircuit.text.is_empty()
+            || !part.properties.text.is_empty()
+            || part.property_block.as_ref().is_some_and(|s| !s.is_empty())
+        {
+            return Err("Custom properties or subcircuit require review");
+        }
+        standard.ok_or("No verified native model")?
+    };
     let [a, b] = part.pins.as_slice() else {
         return Err("Expected two pins");
     };
@@ -195,33 +208,76 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
 mod tests {
     use super::*;
     use tiara_format_pdsprj::{Label, Pin};
-    #[test]
-    fn models_need_evidence_for_both_pins_and_the_value() {
-        let label = |text: &str| Label {
+    fn label(text: &str) -> Label {
+        Label {
             text: text.into(),
             position: [0, 0],
             visible: true,
             font: String::new(),
             kind: String::new(),
-        };
-        let pin = |name: &str, wire| Pin {
+        }
+    }
+    fn pin(name: &str, wire: u32) -> Pin {
+        Pin {
             name: Some(name.into()),
-            number: None,
+            number: Some(name.into()),
             wire,
-        };
-        let mut part = Component {
+        }
+    }
+    fn part(device: &str, value: &str, block: &str, [a, b]: [&str; 2]) -> Component {
+        Component {
             offset: 1,
             index: 0,
-            reference: label("BAT1"),
-            value: label("9V"),
-            device: "BATTERY".into(),
-            property_block: None,
+            reference: label("X1"),
+            value: label(value),
+            device: device.into(),
+            property_block: Some(block.into()),
             properties: label(""),
-            subcircuit: label(""),
+            subcircuit: label(device),
             position: [0, 0],
             angle_tenths: 0,
-            pins: vec![pin("-", 10), pin("+", 20)],
-        };
+            pins: vec![pin(a, 10), pin(b, 20)],
+        }
+    }
+
+    #[test]
+    fn library_parts_map_only_from_an_exact_primitive_block() {
+        const RES: &str = "{PRIMITIVE=ANALOG}\n{PRIMTYPE=RESISTOR}\n\n{PACKAGE=RES40}\n";
+        let res = || part("MINRES10K", "10k", RES, ["1", "2"]);
+        assert_eq!(model(&res()), Ok("R"));
+        assert_eq!(res().primitive().map(|p| p.package), Some("RES40"));
+        let cap = "{PRIMITIVE=ANALOGUE,CAPACITOR}\n{PACKAGE=0402_CAP}\n";
+        assert_eq!(
+            model(&part("AVX0402X7R10N", "10nF", cap, ["2", "1"])),
+            Ok("C")
+        );
+        for extra in [
+            "{PACKAGE\n",
+            "PACKAGE=RES40\n",
+            "{PACKAGE=RES40}\n",
+            "{MODEL=R1}\n",
+            "{MODFILE=r.mdf}\n",
+            "{PRIMTYPE=CAPACITOR}\n",
+            "{PRIMITIVE=ANALOGUE,CAPACITOR}\n",
+        ] {
+            let mut p = res();
+            p.property_block = Some(format!("{RES}{extra}"));
+            assert!(model(&p).is_err(), "{extra:?}");
+        }
+        let mut p = res();
+        p.properties = label("{PACKAGE=RES40}");
+        assert!(model(&p).is_err());
+        let mut p = res();
+        p.subcircuit = label("MINRES1K");
+        assert!(model(&p).is_err());
+        assert!(model(&part("CAP", "10k", RES, ["1", "2"])).is_err());
+    }
+
+    #[test]
+    fn models_need_evidence_for_both_pins_and_the_value() {
+        let mut part = part("BATTERY", "9V", "", ["-", "+"]);
+        part.subcircuit = label("");
+        part.property_block = None;
         assert_eq!(model(&part), Ok("VS"));
         part.pins[1].name = None;
         assert!(model(&part).is_err());

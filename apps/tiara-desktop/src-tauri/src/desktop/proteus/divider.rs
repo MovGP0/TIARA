@@ -103,9 +103,18 @@ impl Bytes {
         self.0.push(0);
         self.label(part.reference, [x, y + 100], "COMPONENT ID")?;
         self.label(part.value, [x, y - 100], "COMPONENT VALUE")?;
-        self.label("", part.position, "SUBCKT NAME")?;
+        let (subcircuit, properties) = if part.device == "R_2K" {
+            (
+                part.device,
+                b"{PRIMITIVE=ANALOG}\n{PRIMTYPE=RESISTOR}\n\n{PACKAGE=RES40}\n".as_slice(),
+            )
+        } else {
+            ("", &[][..])
+        };
+        self.label(subcircuit, part.position, "SUBCKT NAME")?;
         self.label("", part.position, "PROPERTIES")?;
-        self.word(0);
+        self.word(u32::try_from(properties.len()).map_err(io::Error::other)?);
+        self.0.extend(properties);
         self.short(u16::try_from(part.pins.len()).map_err(io::Error::other)?);
         self.counted(part.device)?;
         self.point(part.position);
@@ -171,7 +180,7 @@ fn schematic() -> io::Result<(Vec<u8>, Vec<u8>)> {
         Part {
             reference: "R2",
             value: "2k",
-            device: "RES",
+            device: "R_2K",
             position: [400, 0],
             index: 0x103,
             pins: [(middle, "1", "1"), (ground, "2", "2")],

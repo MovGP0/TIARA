@@ -91,3 +91,55 @@ pub struct Generator {
     pub wires: [u32; 2],
     pub tail: Vec<u8>,
 }
+
+/// The exact, source-owned fields of a packaged ISIS primitive. Unknown or
+/// repeated fields preclude this projection. The original block stays intact.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Primitive<'a> {
+    pub primitive: &'a str,
+    pub prim_type: Option<&'a str>,
+    pub package: &'a str,
+}
+
+impl Component {
+    /// Only a complete, unambiguous single property block can define a
+    /// primitive. Package names are metadata and never paths to read.
+    #[must_use]
+    pub fn primitive(&self) -> Option<Primitive<'_>> {
+        if !self.properties.text.is_empty()
+            || self.device.is_empty()
+            || self.subcircuit.text != self.device
+        {
+            return None;
+        }
+        let (mut primitive, mut prim_type, mut package) = (None, None, None);
+        for line in self
+            .property_block
+            .as_deref()?
+            .lines()
+            .filter(|s| !s.is_empty())
+        {
+            let (key, value) = line.strip_prefix('{')?.strip_suffix('}')?.split_once('=')?;
+            if value.is_empty()
+                || value.contains(['{', '}', '='])
+                || value.chars().any(char::is_control)
+            {
+                return None;
+            }
+            let slot = match key {
+                "PRIMITIVE" => &mut primitive,
+                "PRIMTYPE" => &mut prim_type,
+                "PACKAGE" => &mut package,
+                _ => return None,
+            };
+            if slot.replace(value).is_some() {
+                return None;
+            }
+        }
+        Some(Primitive {
+            primitive: primitive?,
+            prim_type,
+            package: package?,
+        })
+    }
+}

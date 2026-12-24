@@ -75,6 +75,8 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     assert_eq!(battery["model"], "VS");
     assert_eq!(battery["pins"][0], json!({"name":"-","number":"2","net":2}));
     assert_eq!(battery["pins"][1], json!({"name":"+","number":"1","net":0}));
+    assert_eq!(report["devices"][2]["model"], "R");
+    assert_eq!(report["devices"][2]["device"], "R_2K");
     assert_eq!(report["devices"][3]["pins"][0]["net"], 2);
     let token = json!({"session":report["session"]});
     let state = app.state::<Mutex<Workspace>>();

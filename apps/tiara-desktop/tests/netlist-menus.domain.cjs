@@ -26,12 +26,12 @@ function setup(fields = {})
   controller.openMode = (open) => { calls.push("mode"); void open(); };
   controller.openPrinterSetup = (open) => { calls.push("printerSetup"); void open({}); };
   controller.openPrint = (open) => { calls.push("print"); void open({}); };
-  const bindings = { controller, cut: () => controller.cut(), copy: () => controller.copy(), paste: () => controller.paste(),
+  const bindings = { controller, acNodal: () => calls.push("ac-dialog"), cut: () => controller.cut(), copy: () => controller.copy(), paste: () => controller.paste(),
     search: (mode) => calls.push(mode), options: async () => { calls.push("options-dialog"); }, mode: async () => { calls.push("mode-dialog"); }, printerSetup: async () => { calls.push("printer-dialog"); }, print: async () => { calls.push("print-dialog"); } };
   return { controller, bindings, calls, info };
 }
 const active = {
-  MIDCCalculateNodalVoltages: ["dcNodalVoltages"], MICompile: ["compile"],
+  MIACCalculateNodalVoltages: ["ac-dialog"], MIDCCalculateNodalVoltages: ["dcNodalVoltages"], MICompile: ["compile"],
   MINew: ["new"], MIOpen: ["openFile"], MISave: ["save"], MISaveAs: ["saveAs"], MIExit: ["requestClose"], MIUndo: ["undo"],
   MICut: ["cut"], MICopy: ["copy"], MIPaste: ["paste"], MIDelete: ["delete"], MISelectAll: ["selectAll"],
   MIFind: ["find"], MIReplace: ["replace"], MISearchAgain: ["searchAgain"], MIMode: ["mode", "mode-dialog"],
@@ -89,7 +89,7 @@ test("unimplemented commands have explicit unavailable reasons and cannot dispat
   const { bindings, calls } = setup(); const leaves = nodes(netlistMenus(bindings)).filter((entry) => !entry.items && !entry.children && !entry.separator);
   assert.equal(leaves.length, 45);
   assert.deepEqual(leaves.filter((entry) => entry.run).map((entry) => entry.id).sort(), Object.keys(active).sort());
-  const pending = leaves.filter((entry) => !entry.run); assert.equal(pending.length, 23);
+  const pending = leaves.filter((entry) => !entry.run); assert.equal(pending.length, 22);
   for (const entry of pending)
   {
     assert.equal(entry.disabled, true); assert.ok(entry.reason.length > 15, entry.id); assert.equal(entry.run, undefined);

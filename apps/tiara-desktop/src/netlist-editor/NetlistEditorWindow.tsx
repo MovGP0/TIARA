@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent } from "react";
-import { DcVoltages } from "./DcVoltages";
+import { NodalVoltages } from "./NodalVoltages";
+import { AcNodalDialog } from "../ac-nodal-analysis/AcNodalDialog";
 import { MenuBar } from "../MenuBar";
 import { Dialog } from "../shared/Dialog";
 import { Icon } from "../Icon";
@@ -24,6 +25,8 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
   const pendingEditSelection = useRef<NetlistSelection | null>(null);
   const titleId = useId();
   const closed = useRef(false);
+  const [acOpen, setAcOpen] = useState(false);
+  const [frequency, setFrequency] = useState("1k");
   const [findFocus, setFindFocus] = useState(0);
   const [position, setPosition] = useState({ x: 60, y: 90 });
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -35,17 +38,17 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
     window.addEventListener("focus", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
   }, [controller]);
-  useEffect(() => { if (!state.busy && !hasNetlistModal(state.info) && !state.info.pendingAction && !state.info.search.open && !state.info.search.replaceOpen) { textarea.current?.focus(); } },
-    [controller, state.busy, state.info.modalRequest, state.info.optionsRequest, state.info.pendingAction, state.info.generation, state.info.search.open, state.info.search.replaceOpen]);
+  useEffect(() => { if (!acOpen && !state.busy && !hasNetlistModal(state.info) && !state.info.pendingAction && !state.info.search.open && !state.info.search.replaceOpen) { textarea.current?.focus(); } },
+    [controller, acOpen, state.busy, state.info.modalRequest, state.info.optionsRequest, state.info.pendingAction, state.info.generation, state.info.search.open, state.info.search.replaceOpen]);
   useEffect(() => { if (state.closed && !closed.current) { closed.current = true; onClose(); } }, [state.closed, onClose]);
   useEffect(() => { beforeEditSelection.current = { start: 0, end: 0 }; pendingEditSelection.current = null; }, [state.info.generation]);
   useLayoutEffect(() =>
   {
-    if (state.busy || hasNetlistModal(state.info) || state.info.pendingAction || state.info.openReady || !state.restoredSelection || state.body !== state.info.text) { return; }
+    if (acOpen || state.busy || hasNetlistModal(state.info) || state.info.pendingAction || state.info.openReady || !state.restoredSelection || state.body !== state.info.text) { return; }
     const selection = textareaSelection(state.info.text, state.restoredSelection);
     textarea.current?.focus();
     textarea.current?.setSelectionRange(selection.start, selection.end);
-  }, [state.busy, state.info.modalRequest, state.info.optionsRequest, state.info.pendingAction, state.info.openReady, state.restoredSelection, state.body, state.info.text]);
+  }, [acOpen, state.busy, state.info.modalRequest, state.info.optionsRequest, state.info.pendingAction, state.info.openReady, state.restoredSelection, state.body, state.info.text]);
   function rememberSelection(element: HTMLTextAreaElement)
   {
     beforeEditSelection.current = sourceSelection(controller.getSnapshot().body, { start: element.selectionStart, end: element.selectionEnd });
@@ -98,7 +101,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
   }
   const question = state.info.pendingAction;
   const blocked = state.busy || question !== null || state.info.openReady || hasNetlistModal(state.info);
-  const menus = netlistMenus({ controller, copy: copyInEditor,
+  const menus = netlistMenus({ controller, acNodal: () => setAcOpen(true), copy: copyInEditor,
     cut: () =>
     {
       if (textarea.current)
@@ -238,7 +241,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
             pendingEditSelection.current = null;
             controller.edit(event.currentTarget.value, selection);
           }} />
-        {state.voltages && <DcVoltages rows={state.voltages} close={() => controller.dismissVoltages()} />}
+        {state.voltages && <NodalVoltages ac={state.ac} rows={state.voltages} close={() => controller.dismissVoltages()} />}
       </div>
       <section className="netlist-editor-messages" aria-label="Netlist messages" hidden={!state.info.warningsVisible}>
         <h3>Messages</h3>
@@ -256,6 +259,15 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
       {hasNetlistModal(state.info) && !state.busy && <button type="button" onClick={() => controller.finishModal()}>Return to Netlist Editor</button>}
       {(state.info.search.open || state.info.search.replaceOpen) && <NetlistFindWindow controller={controller} focusRequest={findFocus} onOpen={openSearch} />}
     </section>
+    {acOpen && !question && <AcNodalDialog frequency={frequency} busy={state.busy}
+      helpAvailable={controller.canHelp} onHelp={() => controller.help()}
+      onSubmit={async (input) =>
+      {
+        const error = await controller.calculateAcVoltages(input);
+        if (!error) { setFrequency(input); setAcOpen(false); }
+        return error;
+      }}
+      onCancel={() => setAcOpen(false)} />}
     {question && <Dialog title={question === "new" ? "New netlist" : question === "open" ? "Open netlist" : "Close Netlist Editor"} busy={state.busy} error={state.error} helpAvailable={false} showHelp={false}
       submitLabel="Save" onSubmit={() => controller.command({ type: "save" })}
       onCancel={() => controller.command({ type: "cancelQuestion" })}

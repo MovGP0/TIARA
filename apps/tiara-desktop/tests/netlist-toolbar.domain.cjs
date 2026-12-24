@@ -243,3 +243,40 @@ test("DC readings use engineering units and round across SI boundaries", () =>
     assert.equal(engineeringReading(volts, "V"), text);
   }
 });
+
+test("AC readings keep their frequency through selection and reject mismatched or incomplete replies", async () =>
+{
+  const ac = { input: "2k", hertz: 2000 };
+  const rows = [{ node: "a", volts: 0.5, phaseDegrees: -45 }];
+  for (const fields of [null, { ac: undefined }, { ac: { ...ac, input: "1k" } }, { ac: { ...ac, hertz: -1 } },
+    { voltages: [{ node: "a", volts: 1 }] }, { voltages: [{ node: "a", volts: -1, phaseDegrees: 0 }] },
+    { voltages: [{ node: "a", volts: 1, phaseDegrees: Infinity }] }])
+  {
+    let info = initial();
+    const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+    {
+      info = { ...info, revision: revision + 1, text: command.text ?? info.text };
+      if (command.type !== "acNodalVoltages") { return info; }
+      assert.equal(command.frequency, "2k");
+      assert.equal(command.text, "New draft");
+      return { ...info, compilation: { success: true, ac, voltages: rows, message: "Complete", ...fields } };
+    });
+    controller.edit("New draft");
+    const error = await controller.calculateAcVoltages("2k");
+    if (fields)
+    {
+      assert.match(error, /incomplete/);
+      assert.equal(controller.getSnapshot().voltages, null);
+      assert.equal(controller.getSnapshot().ac, null);
+      continue;
+    }
+    assert.equal(error, null);
+    controller.selectAll();
+    await tick();
+    assert.deepEqual(controller.getSnapshot().voltages, rows);
+    assert.deepEqual(controller.getSnapshot().ac, ac);
+    controller.edit("Further edit");
+    assert.equal(controller.getSnapshot().voltages, null);
+    assert.equal(controller.getSnapshot().ac, null);
+  }
+});

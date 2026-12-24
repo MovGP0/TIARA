@@ -226,5 +226,92 @@ fn check_receiver_deck(rx: &Receiver<'_>, library: &str) -> io::Result<()> {
     } else {
         assert_eq!(pins, &["SIG", "LO", "HI"]);
     }
+    check_placed(rx, &deck.render(), pins)
+}
+
+// Verify the public draft and generic SPICE export paths at both clamps
+// and at mid-supply against the independent single-receiver knot solver.
+fn check_placed(rx: &Receiver<'_>, source: &str, terminals: &[String]) -> io::Result<()> {
+    use tiara_circuit::macro_interface::{Interface, PinBinding, Source};
+    use tiara_circuit::schematic_document::{Document, Pin, Point, Sheet, WireKind};
+    use tiara_circuit::spice_netlist::{Spice, of};
+    use tiara_format_ports::{Export, Import};
+
+    let interface = Interface {
+        name: "Test".into(),
+        source: Source::Spice {
+            library: "input.ibs".into(),
+            model: "Receiver".into(),
+            defaults: String::new(),
+            embedded: Some(source.into()),
+        },
+        terminals: terminals.to_vec(),
+        pins: terminals
+            .iter()
+            .enumerate()
+            .map(|(terminal, name)| PinBinding {
+                name: name.clone(),
+                terminal,
+            })
+            .collect(),
+        layout: None,
+        device: None,
+    };
+    let body = Document::default()
+        .with_macro_interface(interface)
+        .map_err(io::Error::other)?;
+    let mut sheet = Sheet::default();
+    let ground = Point::new(0, 0);
+    sheet.draw_wire(ground, ground.moved(4, 0), WireKind::Wire);
+    sheet.place_pinned("GND", ground, vec![Pin::new("0", ground)]);
+    let low = rx.ground_reference;
+    let high = rx.power_reference;
+    let mut signal = None;
+    let mut pins = Vec::new();
+    for ((name, y), value) in terminals.iter().zip([10, 20, 30]).zip([0., low, high]) {
+        let at = Point::new(0, y);
+        sheet.draw_wire(at, at.moved(4, 0), WireKind::Wire);
+        pins.push(Pin::new(name, at));
+        let id = sheet.place_pinned_with_value(
+            "V",
+            ground,
+            vec![Pin::new("+", at), Pin::new("-", ground)],
+            format!("{value:e}"),
+        );
+        if name == "SIG" {
+            signal = Some(id);
+        }
+    }
+    sheet
+        .place_macro(body, pins, ground)
+        .map_err(io::Error::other)?;
+    let signal = signal.ok_or_else(|| invalid("No signal terminal"))?;
+    for voltage in [low - 0.5, low, f64::midpoint(low, high), high, high + 0.5] {
+        sheet.set_value(signal, format!("{voltage:e}"));
+        let netlist = of(sheet.document(), "Receiver");
+        let mut bytes = Vec::new();
+        Spice.export(&netlist, &mut bytes)?;
+        let reopened = Spice.import(&bytes)?;
+        let result = crate::dc_solver::operating_point(&reopened);
+        let reference = at_pin_voltage(rx, voltage);
+        match (reference, result) {
+            (Ok(want), Ok(table)) => {
+                let got = -table
+                    .column("I(V1)")
+                    .ok_or_else(|| invalid("No signal source"))?[0];
+                assert!(
+                    (got - want.pin_current()).abs() < 1e-10,
+                    "{} {voltage}: {got} vs {}",
+                    rx.selected.model.name,
+                    want.pin_current()
+                );
+            }
+            (Err(_), Err(why)) if why.to_string().contains("outside measured") => {}
+            (expected, actual) => panic!(
+                "{} {voltage}: {expected:?} vs {actual:?}",
+                rx.selected.model.name
+            ),
+        }
+    }
     Ok(())
 }

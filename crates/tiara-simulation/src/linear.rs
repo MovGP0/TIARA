@@ -92,8 +92,16 @@ impl<'a> Linear<'a> {
 }
 
 pub fn bias(parts: &[Part]) -> Option<Result<Table, Error>> {
+    bias_model(parts, true)
+}
+
+pub fn bias_with_ideal_coils(parts: &[Part]) -> Option<Result<Table, Error>> {
+    bias_model(parts, false)
+}
+
+fn bias_model(parts: &[Part], regularize_coils: bool) -> Option<Result<Table, Error>> {
     let names = labels(parts);
-    let model = match Linear::new(parts, &names, true) {
+    let model = match Linear::new(parts, &names, regularize_coils) {
         Ok(model) => model?,
         Err(why) => return Some(Err(why)),
     };

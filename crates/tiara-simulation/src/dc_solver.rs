@@ -44,6 +44,8 @@ use crate::transient_timing::{MAX_TRANSIENT_STEPS, TransientOutput, TransientTim
 mod fixed_grid;
 #[path = "dc_solver_initial_voltage.rs"]
 pub(crate) mod initial_voltage;
+#[path = "dc_solver_pwl.rs"]
+mod pwl;
 #[path = "dc_solver_transient_adaptive.rs"]
 mod transient_adaptive;
 use initial_voltage::{VoltageForest, VoltagePreset};
@@ -254,6 +256,9 @@ pub(crate) fn operating_point_with(
     netlist: &crate::spice_netlist::Netlist,
     instruments: Vec<Part>,
 ) -> Result<Table, Error> {
+    if netlist.lines.iter().any(|line| pwl::behavioral(line)) {
+        return pwl::operating_point(netlist, instruments);
+    }
     let mut circuit = Circuit::read(netlist)?;
     circuit.parts.extend(instruments);
     solve_with_nodesets(&circuit.parts, &circuit.nodesets, false)

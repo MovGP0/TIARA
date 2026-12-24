@@ -25,7 +25,6 @@ tiara-formats.workspace = true
 tiara-format-csv.workspace = true
 tiara-format-ports.workspace = true
 
-[dev-dependencies]
 tiara-format-spice-library.workspace = true
 
 [lints]

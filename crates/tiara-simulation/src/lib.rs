@@ -16,6 +16,7 @@ pub mod dc_sweep;
 pub mod digital_solver;
 pub mod fourier;
 pub mod generator_preview;
+pub mod ibis;
 mod independent_source;
 pub mod instrument;
 pub mod interactive;

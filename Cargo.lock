@@ -7980,6 +7980,7 @@ dependencies = [
  "tiara-format-spice",
  "tiara-format-tina-spice",
  "tiara-format-xyce",
+ "tiara-formats",
  "tiara-signals",
 ]
 

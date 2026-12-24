@@ -21,6 +21,7 @@ spicesharp.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tiara-circuit.workspace = true
+tiara-formats.workspace = true
 tiara-format-csv.workspace = true
 tiara-format-ports.workspace = true
 

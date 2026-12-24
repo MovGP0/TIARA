@@ -1,0 +1,167 @@
+use super::*;
+use Corner::{Maximum, Minimum, Typical};
+use tiara_formats::ibis::{Corner, DeviceLibrary};
+
+const INPUT: &str = "[IBIS Ver] 4.0
+[Component] Demo
+[Package]
+R_pkg 0.5 0.75 0.25
+L_pkg 4n 3n 5n
+C_pkg 2p 1p 3p
+[Pin] signal_name model_name R_pin L_pin C_pin
+1 RX M 2 NA NA
+2 RX M
+3 RX M 0 0 0
+[Model] M
+Model_type Input
+C_comp 4p 3p 5p
+[Voltage Range] 3 2 4
+[GND Clamp Reference] 0.2 0.2 0.2
+[POWER Clamp Reference] 3.3 3.3 3.3
+[GND Clamp]
+-1 -50m -40m -60m
+-0.5 -10m -8m -12m
+0 0 0 0
+5 0 0 0
+[POWER Clamp]
+-1 40m 32m 48m
+-0.5 8m 6.4m 9.6m
+0 0 0 0
+5 0 0 0
+[End]
+";
+
+fn close(got: f64, want: f64) {
+    assert!((got - want).abs() < 1e-12, "got {got}, expected {want}");
+}
+
+#[test]
+fn pin_drop_and_rail_signs_hold_across_corners() -> io::Result<()> {
+    let source = DeviceLibrary::read(INPUT.as_bytes())?;
+    for (corner, factor) in [(Typical, 1.), (Minimum, 0.8), (Maximum, 1.2)] {
+        let rx = source.receiver("Demo", "1", None, corner)?;
+        for (die, ground, power) in [
+            (-0.8, -0.05, 0.0),
+            (-0.55, -0.030, 0.0),
+            (-0.3, -0.01, 0.0),
+            (0.2, 0.0, 0.0),
+            (1.2, 0.0, 0.0),
+            (3.3, 0.0, 0.0),
+            (3.8, 0.0, 0.008),
+            (4.0, 0.0, 0.0208),
+            (4.3, 0.0, 0.04),
+        ] {
+            let at_die = at_die_voltage(&rx, die)?;
+            close(at_die.ground_current, ground * factor);
+            close(at_die.power_current, power * factor);
+            let external = f64::mul_add(2.0 * (ground + power), factor, die);
+            close(at_die.pin_voltage, external);
+            let solved = at_pin_voltage(&rx, external)?;
+            close(solved.die_voltage, die);
+            close(solved.pin_current(), (ground + power) * factor);
+        }
+    }
+    let package = source.receiver("Demo", "2", None, Typical)?;
+    close(at_pin_voltage(&package, -0.565)?.die_voltage, -0.55);
+    close(at_pin_voltage(&package, 4.0104)?.die_voltage, 4.0);
+    let ideal = source.receiver("Demo", "3", None, Typical)?;
+    close(at_pin_voltage(&ideal, -0.55)?.pin_current(), -0.03);
+    for v in [-1.0, 4.5, f64::NAN, f64::INFINITY] {
+        assert!(at_die_voltage(&package, v).is_err());
+        assert!(at_pin_voltage(&package, v).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn both_currents_contribute_with_independent_breakpoints() -> io::Result<()> {
+    let text = INPUT
+        .replace(
+            "0 0 0 0\n5 0 0 0\n[POWER Clamp]",
+            "0 0 0 0\n5 5m 5m 5m\n[POWER Clamp]",
+        )
+        .replace("5 0 0 0\n[End]", "5 -10m -10m -10m\n[End]");
+    let source = DeviceLibrary::read(text.as_bytes())?;
+    let rx = source.receiver("Demo", "1", None, Typical)?;
+    let bias = at_pin_voltage(&rx, 2.0f64.mul_add(0.001 - 0.0042, 1.2))?;
+    close(bias.die_voltage, 1.2);
+    close(bias.ground_current, 0.001);
+    close(bias.power_current, -0.0042);
+    Ok(())
+}
+
+#[test]
+fn multiple_roots_and_flat_intervals_are_ambiguous() -> io::Result<()> {
+    for peak in ["1", "0.25"] {
+        let text = INPUT.replace("-10m -8m -12m", &format!("{peak} 0 0"));
+        let source = DeviceLibrary::read(text.as_bytes())?;
+        let rx = source.receiver("Demo", "1", None, Typical)?;
+        assert!(at_pin_voltage(&rx, 0.2).is_err_and(|e| e.to_string().contains("Multiple")));
+    }
+    Ok(())
+}
+
+#[test]
+fn repository_receivers_solve_within_the_measured_domain() -> io::Result<()> {
+    let mut count = 0;
+    for name in ["sn74ls240", "ads1259", "c6748_zce"] {
+        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+            .join("IBIS")
+            .join(format!("{name}.ibs"));
+        let lib = DeviceLibrary::read(&std::fs::read(path)?)?;
+        for c in &lib.library().components {
+            for pin in &c.pins {
+                for m in &lib.library().models {
+                    let choice = Some(m.name.as_str());
+                    if m.model_type != "Input"
+                        || lib
+                            .library()
+                            .select_pin(&c.name, &pin.name, choice, Typical)
+                            .is_err()
+                    {
+                        continue;
+                    }
+                    for corner in [Typical, Minimum, Maximum] {
+                        let rx = lib.receiver(&c.name, &pin.name, choice, corner)?;
+                        let volts = f64::midpoint(rx.ground_reference, rx.power_reference);
+                        let bias = at_pin_voltage(&rx, volts)?;
+                        close(
+                            bias.pin_current()
+                                .mul_add(rx.parasitics().resistance, bias.die_voltage),
+                            volts,
+                        );
+                        count += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(count, 222);
+    Ok(())
+}
+
+#[test]
+fn roundoff_near_measured_boundaries_does_not_duplicate_a_root() -> io::Result<()> {
+    let source = DeviceLibrary::read(INPUT.as_bytes())?;
+    let rx = source.receiver("Demo", "1", None, Minimum)?;
+    close(
+        at_pin_voltage(&rx, -0.880_000_000_000_000_1)?.die_voltage,
+        -0.8,
+    );
+    assert!(at_pin_voltage(&rx, -0.880_000_000_1).is_err());
+    let text = INPUT.replace(
+        "0 0 0 0\n5 0 0 0\n[End]",
+        "0 0 0 0\n3.1 0 0 0\n5 0 0 0\n[End]",
+    );
+    let source = DeviceLibrary::read(text.as_bytes())?;
+    let rx = source.receiver("Demo", "1", None, Typical)?;
+    close(at_pin_voltage(&rx, 0.2)?.die_voltage, 0.2);
+    let disjoint = INPUT.replace("3.3 3.3 3.3", "30 30 30");
+    let source = DeviceLibrary::read(disjoint.as_bytes())?;
+    assert!(
+        source
+            .receiver("Demo", "1", None, Typical)
+            .is_err_and(|e| e.to_string().contains("common voltage"))
+    );
+    Ok(())
+}

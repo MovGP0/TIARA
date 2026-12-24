@@ -208,7 +208,7 @@ pub async fn set_proteus_model(
 
 fn confirmed(opened: &Opened, models: &Selections, tokens: &[String]) -> Result<(), String> {
     if !opened.dc_allowed {
-        return Err("This project cannot run a diode operating point.".into());
+        return Err("This project cannot run a DC operating point.".into());
     }
     if opened.groups != tokens.len()
         || tokens.iter().enumerate().any(|(i, token)| {

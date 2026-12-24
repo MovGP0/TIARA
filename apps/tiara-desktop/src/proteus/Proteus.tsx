@@ -96,8 +96,9 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const plan = report.issues.length === 0 && report.drawing?.length ? report.drawing : null;
   const models = new Map(plan?.map(part => [part.device, part]));
   const groups = report.requirements ?? [];
-  const diodeProject = groups.length > 0 && !report.gates.length && groups.every(group =>
-    group.source === "spice" && group.units.every(unit => unit.primitive.endsWith(",DIODE")));
+  const dcProject = groups.length > 0 && !report.gates.length && groups.every(group =>
+    group.source === "spice" ? group.units.every(unit => unit.primitive.endsWith(",DIODE")) :
+      group.kind === "BIPOLAR" && group.units.every(unit => unit.primitive.endsWith(",NPN")));
   const tokens = groups.flatMap((_, i) => selections[i]?.token ?? []);
   const selectedModels = new Map<number, string>();
   report.requirements?.forEach((group, i) =>
@@ -108,7 +109,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const devices = report.devices.map((item, index) =>
   {
     const selected = selectedModels.get(index);
-    if (selected) { return { ...item, issue: selected + (diodeProject ? " selected · DC only" : " selected · simulation unavailable") }; }
+    if (selected) { return { ...item, issue: selected + (dcProject ? " selected · DC only" : " selected · simulation unavailable") }; }
     if (confirmed.has(index)) { return { ...item, model: fixed.get(index)!, issue: null }; }
     const drive = choices[index];
     if (drive)
@@ -195,7 +196,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
       update={next => { setPositions(next); setUnresolved(false); }} />}
     <ModelRequirements report={report} net={net} trace={trace} selections={selections}
       onSelect={(index, candidate) => setSelections(current => ({ ...current, [index]: candidate }))} />
-    {diodeProject && <OperatingPoint key={JSON.stringify([report.session, tokens, assignments, settings])}
+    {dcProject && <OperatingPoint key={JSON.stringify([report.session, tokens, assignments, settings])}
       report={report} models={tokens} drives={assignments} wipers={settings} net={net} trace={trace} netName={netName}
       blocked={!!report.issues.length || devices.some((d, i) => d.issue && !selectedModels.has(i) &&
         !dc.some(source => source.device === i) && !fixed.has(i))} />}
@@ -205,7 +206,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
         <option value="">All nets</option>
         {report.nets.map((_, i) => <option key={i} value={i}>{netName(i)}</option>)}
       </select>
-      {!plan && <label><input type="checkbox" checked={unresolved} disabled={!missing} onChange={e => setUnresolved(e.target.checked)} /> {diodeProject ? "Missing TSC model" : "Unresolved"} ({missing})</label>}
+      {!plan && <label><input type="checkbox" checked={unresolved} disabled={!missing} onChange={e => setUnresolved(e.target.checked)} /> {dcProject ? "Missing TSC model" : "Unresolved"} ({missing})</label>}
     </div>
     <div className="proteus-table"><table aria-label="Proteus connections">
       <thead><tr><th>{plan ? "TSC label" : "Reference"}</th><th>Device</th><th>Value</th><th>Pin → net</th><th>{plan ? "Logic copy" : "Native model"}</th></tr></thead>
@@ -224,8 +225,8 @@ export function Proteus({ report, onClose, onConvert }: Props)
       Edit a switch in Properties to save its level. Digital Step-by-Step changes are temporary. Timing uses the TIARA gate models.</p>}
     {plan && <p>The table shows the original connections. Use Properties in the new circuit to change saved switch levels.</p>}
     {!plan && report.gates.length === 0 && <p>{pending ? "Choose a source for every DC generator to continue." : incomplete ?
-      "Enter a fixed position for every potentiometer to continue." : diodeProject ?
-      "DC results stay in this dialog. TIARA cannot save external diode models in a TSC." : selectedModels.size ? "The model selections are for review. Conversion requires native simulation support." : blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
+      "Enter a fixed position for every potentiometer to continue." : dcProject ?
+      "DC results stay in this dialog. TIARA cannot save external models in a TSC." : selectedModels.size ? "The model selections are for review. Conversion requires native simulation support." : blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
       "Opens a new, editable circuit using stock symbols and automatic wiring. The original layout, artwork and firmware stay in the Proteus file."}</p>}
   </Dialog>;
 }

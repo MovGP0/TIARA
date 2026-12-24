@@ -648,7 +648,7 @@ fn verify_clap_models(
         assert_eq!(unit["package"], "TO18");
         assert_eq!(unit["pins"][0]["role"], "B");
     }
-    bind_clap_diodes(&report, picker, dir, &invoke)?;
+    bind_clap_devices(&report, picker, dir, &invoke)?;
     for unit in units("1N4001", "library", "DIODESINC", 2)? {
         assert_eq!(unit["pins"][1]["role"], "K");
         assert_eq!(unit["package"], "DO41");
@@ -702,9 +702,9 @@ fn verify_clap_models(
     Ok(())
 }
 
-/// Verify the real package contacts against a synthetic public card. The
-/// other devices still need models, so a partial bias must not be returned.
-fn bind_clap_diodes(
+/// Verify real contacts with synthetic cards. Missing amplifier and other
+/// components must still block a partial solve.
+fn bind_clap_devices(
     report: &Value,
     picker: &Picker,
     dir: &Path,
@@ -712,28 +712,43 @@ fn bind_clap_diodes(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let session = &report["session"];
     let groups = report["requirements"].as_array().ok_or("groups")?;
-    let group = groups
-        .iter()
-        .position(|g| g["name"] == "1N4001")
-        .ok_or("diode group")?;
-    let file = dir.join("DIODESINC.lib");
-    std::fs::write(&file, ".model 1N4001 D(IS=10n N=1.5 RS=3)")?;
-    picker.0.lock().map_err(|_| "picker")?.push(Some(file));
-    let preview = invoke(
-        "preview_proteus_model",
-        &json!({"session":session,"group":group}),
-    )?;
-    assert_eq!(preview["terminals"], json!([["A", "A"], ["K", "K"]]));
-    assert_eq!(preview["differentLibrary"], false);
-    let token = &preview["token"];
-    invoke(
-        "set_proteus_model",
-        &json!({"session":session,"group":group,"token":token,"action":"confirm"}),
-    )?;
+    let mut tokens = Vec::new();
+    for (name, card, order) in [
+        (
+            "LX_NPN_SSHF",
+            ".model 2N2222 NPN(IS=2f BF=125 BR=3)",
+            json!([["C", "C"], ["B", "B"], ["E", "E"]]),
+        ),
+        (
+            "1N4001",
+            ".model 1N4001 D(IS=10n N=1.5 RS=3)",
+            json!([["A", "A"], ["K", "K"]]),
+        ),
+    ] {
+        let group = groups
+            .iter()
+            .position(|g| g["name"] == name)
+            .ok_or("model group")?;
+        let file = dir.join("DIODESINC.lib");
+        std::fs::write(&file, card)?;
+        picker.0.lock().map_err(|_| "picker")?.push(Some(file));
+        let preview = invoke(
+            "preview_proteus_model",
+            &json!({"session":session,"group":group}),
+        )?;
+        assert_eq!(preview["terminals"], order);
+        assert_eq!(preview["differentLibrary"], false);
+        let token = &preview["token"];
+        invoke(
+            "set_proteus_model",
+            &json!({"session":session,"group":group,"token":token,"action":"confirm"}),
+        )?;
+        tokens.push(token.clone());
+    }
     assert!(
         invoke(
             "proteus_operating_point",
-            &json!({"session":session,"models":[token],"dcSources":[],"wipers":[]})
+            &json!({"session":session,"models":tokens,"dcSources":[],"wipers":[]})
         )
         .is_err()
     );

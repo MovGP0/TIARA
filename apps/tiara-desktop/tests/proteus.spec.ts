@@ -100,6 +100,7 @@ async function openReport(page: Page, report: Report)
         if (command === "proteus_operating_point")
         {
           calls.push({ command, args });
+          if (report.session === "mixed") { return [9, 4.304947422967453, 0, 0.7367253421937914]; }
           if (report.dc && ++solves === 1)
           {
             return new Promise(resolve => Object.assign(window, { finishBias: () => resolve([9, 3, 0]) }));
@@ -109,7 +110,12 @@ async function openReport(page: Page, report: Report)
         }
         if (command === "preview_proteus_model")
         {
-          if (report.requirements?.[0]?.name === "1N4001")
+          if (report.session === "mixed" && args.group === 0)
+          {
+            return { token: "npn", file: "Local.lib", line: 7, name: "2N2222", family: "NPN",
+              positional: false, differentLibrary: false, terminals: [["C", "C"], ["B", "B"], ["E", "E"]] };
+          }
+          if (report.session === "mixed" || report.requirements?.[0]?.name === "1N4001")
           {
             return { token: "diode-" + ++choices, file: "Diodes.lib", line: 3, name: "1N4001", family: "D",
               positional: false, differentLibrary: false, terminals: [["A", "A"], ["K", "K"]] };
@@ -568,4 +574,48 @@ test("a confirmed diode cannot enable a partial DC circuit", async ({ page }) =>
   const { run, bias } = await diodeControls(page, report);
   await expect(run).toBeDisabled();
   await expect(bias.getByText(/Resolve the remaining/)).toBeVisible();
+});
+
+function mixedReport(): Report
+{
+  const report = diodeReport();
+  report.session = "mixed";
+  report.name = "Transistor.pdsprj";
+  report.nets = ["Supply", "Collector", "GND", "Base"];
+  report.devices[2].pins = [{ name: "A", number: "A", net: 2 }, { name: "K", number: "K", net: 1 }];
+  report.requirements![0].units[0].pins = [{ role: "A", contact: 0, shared: false }, { role: "K", contact: 1, shared: false }];
+  report.devices.push({ reference: "Q1", device: "2N2222", value: "2N2222", issue: "External model required", model: null,
+    pins: [{ name: "B", number: "2", net: 3 }, { name: "E", number: "1", net: 2 }, { name: "C", number: "3", net: 1 }] },
+  { reference: "RB", device: "RES", value: "220k", issue: null, model: "R",
+    pins: [{ name: "1", number: "1", net: 0 }, { name: "2", number: "2", net: 3 }] });
+  report.requirements!.unshift({ name: "LX_NPN_SSHF", source: "proteus", kind: "BIPOLAR",
+    units: [{ device: 4, primitive: "ANALOGUE,NPN", package: "TO18", declaredOrder: false,
+      pins: ["B", "E", "C"].map((role, contact) => ({ role, contact, shared: false })) }] });
+  return report;
+}
+
+test("mixed NPN and diode bias uses inspection order even when confirmed in reverse", async ({ page }) =>
+{
+  const dialog = await openReport(page, mixedReport());
+  const panel = dialog.getByRole("region", { name: "External models" });
+  const bias = dialog.getByRole("region", { name: "DC operating point" });
+  const run = bias.getByRole("button", { name: "Run DC operating point" });
+  for (const name of ["1N4001", "LX_NPN_SSHF"])
+  {
+    const group = panel.getByText(name, { exact: true });
+    await group.click();
+    await panel.getByRole("button", { name: "Choose SPICE library…" }).click();
+    await expect(run).toBeDisabled();
+    await expect(panel.getByRole("listitem")).toHaveText(name === "1N4001" ? ["A", "K"] : ["C", "B", "E"]);
+    await panel.getByRole("button", { name: "Confirm model and pin order" }).click();
+    await group.click();
+  }
+  await run.click();
+  await expect(bias.getByText("736.725 mV")).toBeVisible();
+  expect((await calls(page)).at(-1)).toEqual({ command: "proteus_operating_point",
+    args: { session: "mixed", models: ["npn", "diode-1"], dcSources: [], wipers: [] } });
+  await bias.getByRole("button", { name: /Collector.*4.30495 V/ }).click();
+  await expect(dialog.getByRole("row")).toHaveCount(4);
+  await expect(dialog.getByLabel("Trace net")).toHaveValue("1");
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
 });

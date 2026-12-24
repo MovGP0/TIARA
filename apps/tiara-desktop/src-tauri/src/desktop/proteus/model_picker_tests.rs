@@ -10,6 +10,7 @@ pub(super) fn verify(
     invoke: impl Fn(&str, &Value) -> Result<Value, String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     verify_bias(state, picker, dir, &invoke)?;
+    verify_transistor(state, picker, dir, &invoke)?;
     let path = dir.join("diode.pdsprj");
     let bytes = divider::diode(false)?;
     fs::write(&path, &bytes)?;
@@ -169,5 +170,86 @@ fn verify_bias(
         assert!(solve(&good).is_err());
         assert_eq!(fs::read(&path)?, bytes);
     }
+    Ok(())
+}
+
+fn verify_transistor(
+    state: &Mutex<Workspace>,
+    picker: &Picker,
+    dir: &Path,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let owner = state
+        .lock()
+        .map_err(|_| "lock")?
+        .active_mut()
+        .interactive_owner();
+    let path = dir.join("transistor.pdsprj");
+    let bytes = divider::transistor()?;
+    fs::write(&path, &bytes)?;
+    let pick = |p: &Path| -> Result<(), String> {
+        picker
+            .0
+            .lock()
+            .map_err(|_| "picker")?
+            .push(Some(p.to_owned()));
+        Ok(())
+    };
+    pick(&path)?;
+    let report = invoke("open_proteus", &json!({"owner":owner}))?;
+    let session = &report["session"];
+    let file = dir.join("Mixed.lib");
+    fs::write(
+        &file,
+        ".model 2n2222 NPN(IS=2f BF=125 BR=3)\n.model 1N4001 D(IS=10n)",
+    )?;
+    let mut tokens = Vec::new();
+    for group in 0..2 {
+        pick(&file)?;
+        let preview = invoke(
+            "preview_proteus_model",
+            &json!({"session":session,"group":group}),
+        )?;
+        if group == 0 {
+            assert_eq!(
+                preview["terminals"],
+                json!([["C", "C"], ["B", "B"], ["E", "E"]])
+            );
+        } else {
+            assert_eq!(preview["family"], "D");
+        }
+        let token = &preview["token"];
+        invoke(
+            "set_proteus_model",
+            &json!({"session":session,"group":group,"token":token,"action":"confirm"}),
+        )?;
+        tokens.push(token.clone());
+    }
+    let solve = |models: &[Value]| {
+        invoke(
+            "proteus_operating_point",
+            &json!({"session":session,"models":models,"dcSources":[],"wipers":[]}),
+        )
+    };
+    assert!(solve(&tokens[..1]).is_err());
+    let readings = solve(&tokens)?;
+    tokens.reverse();
+    assert!(solve(&tokens).is_err());
+    let voltage = |i: usize| readings[i].as_f64().ok_or("Missing voltage");
+    let (rail, collector, ground, base) = (voltage(0)?, voltage(1)?, voltage(2)?, voltage(3)?);
+    assert!((rail - 9.).abs() < 1e-10 && ground.abs() < 1e-12);
+    assert!(base > 0.6 && base < 0.8 && collector > base);
+    // KCL with both junctions reverse biased at the collector. The collector
+    // load supplies transistor current plus the reverse leakage of D1.
+    let thermal = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let forward = 1e-12_f64.mul_add(base, 2e-15 * (base / thermal).exp_m1());
+    let reverse = 1e-12_f64.mul_add(base - collector, -2e-15);
+    let load = (rail - collector) / 1000.;
+    let transistor = forward - reverse - reverse / 3.;
+    assert!(((rail - base) / 220_000. - forward / 125. - reverse / 3.).abs() < 1e-13);
+    assert!((load - transistor - 1e-12_f64.mul_add(collector, 1e-8)).abs() < 1e-12);
+    assert!(invoke("convert_proteus", &json!({"session":session})).is_err());
+    invoke("close_proteus", &json!({"session":session}))?;
+    assert_eq!(fs::read(path)?, bytes);
     Ok(())
 }

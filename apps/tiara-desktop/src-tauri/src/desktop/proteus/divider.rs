@@ -118,6 +118,11 @@ impl Bytes {
                 "{PRIMITIVE=ANALOG}\n{PRIMTYPE=RESISTOR}\n\n{PACKAGE=RES40}\n",
                 false,
             ),
+            ("2N2222", _) => (
+                "2N2222",
+                "{PRIMITIVE=ANALOGUE,NPN}\n{MODEL=LX_NPN_SSHF,BIPOLAR}\n{PACKAGE=TO18}\n",
+                false,
+            ),
             ("1N4001", _) => (
                 "1N4001",
                 "{PRIMITIVE=ANALOG,DIODE}\n{SPICELIB=DIODESINC}\n{PACKAGE=DO41}\n{SPICEMODEL=1N4001}\n",
@@ -266,6 +271,7 @@ enum Layout {
     Divider,
     Pot,
     Diode(bool),
+    Transistor,
 }
 
 /// `meter` adds the voltmeter with its load and direction to the battery divider.
@@ -307,6 +313,10 @@ fn schematic(
     } else {
         resistors(supply, middle, ground, meter.is_some())
     };
+    if layout == Layout::Transistor {
+        let base = dsn.wire(300, [-300, 300])?;
+        add_transistor(&mut parts, supply, middle, ground, base);
+    }
     if let Layout::Diode(reverse) = layout {
         parts[1] = Part {
             reference: "D1",
@@ -368,15 +378,19 @@ fn schematic(
     dsn.directory_entry(3, "CCT000", first)?;
     dsn.directory_entry(2, "__DEFAULT__", second)?;
 
+    Ok((dsn.0, component_cache(&parts)?))
+}
+
+fn component_cache(parts: &[Part<'_>]) -> io::Result<Vec<u8>> {
     let mut cache = Bytes(Vec::new());
     for word in [5, 1, 1, 0] {
         cache.word(word);
     }
     cache.counted("ROOT")?;
-    for part in &parts {
+    for part in parts {
         cache.cache_entry(part)?;
     }
-    Ok((dsn.0, cache.0))
+    Ok(cache.0)
 }
 
 fn file(path: &str, contents: Vec<u8>) -> File {
@@ -422,6 +436,42 @@ pub(super) fn potentiometer(load: &str) -> io::Result<Vec<u8>> {
     pack(None, Some((load, false)), Layout::Pot)
 }
 
+// R1 drives the collector, RB drives the base. D1 is reverse biased from
+// ground to the collector. Deliberately cache B, E, C instead of SPICE order.
+fn add_transistor(parts: &mut Vec<Part<'_>>, supply: u32, collector: u32, ground: u32, base: u32) {
+    parts[1] = Part {
+        reference: "Q1",
+        device: "2N2222",
+        value: "2N2222",
+        position: [400, 0],
+        index: 0x103,
+        load: None,
+        pins: vec![(base, "B", "2"), (ground, "E", "1"), (collector, "C", "3")],
+    };
+    parts.push(Part {
+        reference: "RB",
+        device: "RES",
+        value: "220k",
+        position: [0, 300],
+        index: 0x104,
+        load: None,
+        pins: vec![(supply, "1", "1"), (base, "2", "2")],
+    });
+    parts.push(Part {
+        reference: "D1",
+        device: "1N4001",
+        value: "1N4001",
+        position: [600, 0],
+        index: 0x105,
+        load: None,
+        pins: vec![(ground, "A", "A"), (collector, "K", "K")],
+    });
+}
+
+pub(super) fn transistor() -> io::Result<Vec<u8>> {
+    pack(None, None, Layout::Transistor)
+}
+
 pub(super) fn diode(reverse: bool) -> io::Result<Vec<u8>> {
     pack(None, None, Layout::Diode(reverse))
 }
@@ -432,7 +482,10 @@ fn pack(
     layout: Layout,
 ) -> io::Result<Vec<u8>> {
     let (dsn, cache) = schematic(source, meter, layout)?;
-    let project = if source.is_some() || meter.is_some() || matches!(layout, Layout::Diode(_)) {
+    let project = if source.is_some()
+        || meter.is_some()
+        || matches!(layout, Layout::Diode(_) | Layout::Transistor)
+    {
         PROJECT.replace("814", "830")
     } else {
         PROJECT.to_owned()

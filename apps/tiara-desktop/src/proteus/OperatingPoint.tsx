@@ -24,7 +24,7 @@ export function OperatingPoint({ report, models, drives, wipers, blocked, net, t
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const reason = blocked ? "Resolve the remaining project issues before running DC." :
-    models.length !== report.requirements?.length ? "Confirm a diode model for each group." :
+    models.length !== report.requirements?.length ? "Confirm a model for each group." :
     drives.length !== (report.dc?.length ?? 0) || wipers.length !== (report.wipers?.length ?? 0) ?
       "Complete the source and wiper settings." : "";
 

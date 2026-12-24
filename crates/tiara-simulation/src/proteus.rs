@@ -53,6 +53,11 @@ fn selected(card: &str) -> Result<Selected, String> {
             "ISC" => model.collector_leakage = value,
             "NE" => model.emitter_leak_emission = value,
             "NC" => model.collector_leak_emission = value,
+            "RC" => model.collector_resistance = value,
+            "RE" => model.emitter_resistance = value,
+            "RB" => model.base_resistance = value,
+            "RBM" => model.minimum_base_resistance = Some(value),
+            "IRB" => model.half_resistance_current = value,
             _ => return Err("Unsupported NPN parameter.".into()),
         }
     }

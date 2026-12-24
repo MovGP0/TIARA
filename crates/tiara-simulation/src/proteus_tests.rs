@@ -178,13 +178,18 @@ fn incomplete_topology_never_returns_partial_voltages() -> Result<(), String> {
 
 #[test]
 fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
-    let card = ".model 2n2222 NpN(IS=2f BF=125 BR=3 NF=1.02 NR=1.05 VA=80 VB=30 IK=3M IKR=1m ISE=2e-13 ISC=5e-14 NE=1.55 NC=1.8)";
+    let card = ".model 2n2222 NpN(IS=2f BF=125 BR=3 NF=1.02 NR=1.05 VA=80 VB=30 IK=3M IKR=1m ISE=2e-13 ISC=5e-14 NE=1.55 NC=1.8 rc=12 RE=1.5 RB=0.1k rbm=10 IRB=20u)";
     let super::Selected::Npn(model) = super::selected(card)? else {
         return Err("NPN expected".into());
     };
     assert_eq!(model.forward_knee, Some(0.003));
     assert_eq!(model.forward_early, Some(80.));
     assert_eq!(model.reverse_early, Some(30.));
+    assert_eq!(model.minimum_base_resistance, Some(10.));
+    assert!((model.collector_resistance - 12.).abs() < 1e-14);
+    assert!((model.emitter_resistance - 1.5).abs() < 1e-14);
+    assert!((model.base_resistance - 100.).abs() < 1e-14);
+    assert!((model.half_resistance_current - 20e-6).abs() < 1e-18);
     for args in [
         "VA=10 VAF=20",
         "IK=1m IKF=1m",
@@ -193,7 +198,13 @@ fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
         "IS=-1p",
         "NR=NaN",
         "IS=1p CJE=1p",
-        "RB=5",
+        "RB=-5",
+        "RB=10 RBM=15",
+        "RB=10 RBM=-5",
+        "irb=10u IRB=10u",
+        "IRB=-5m",
+        "RC=-1",
+        "RE=-1",
         "TF=1n",
         "IKR=-1",
         "ISC=-1p",

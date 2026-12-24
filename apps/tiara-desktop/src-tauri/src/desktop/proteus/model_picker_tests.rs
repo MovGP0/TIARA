@@ -235,21 +235,56 @@ fn verify_transistor(
     let readings = solve(&tokens)?;
     tokens.reverse();
     assert!(solve(&tokens).is_err());
+    check_transistor_bias(&readings, false)?;
+    let series = dir.join("Series.lib");
+    fs::write(
+        &series,
+        ".model 2n2222 NPN(IS=2f BF=125 BR=3 RC=12 RE=1.5 RB=100 RBM=10 IRB=20u)",
+    )?;
+    pick(&series)?;
+    let preview = invoke(
+        "preview_proteus_model",
+        &json!({"session":session,"group":0}),
+    )?;
+    let token = &preview["token"];
+    invoke(
+        "set_proteus_model",
+        &json!({"session":session,"group":0,"token":token,"action":"confirm"}),
+    )?;
+    tokens.reverse();
+    assert!(solve(&tokens).is_err());
+    tokens[0] = token.clone();
+    check_transistor_bias(&solve(&tokens)?, true)?;
+    assert!(invoke("convert_proteus", &json!({"session":session})).is_err());
+    invoke("close_proteus", &json!({"session":session}))?;
+    assert_eq!(fs::read(path)?, bytes);
+    Ok(())
+}
+
+fn check_transistor_bias(readings: &Value, series: bool) -> Result<(), Box<dyn std::error::Error>> {
     let voltage = |i: usize| readings[i].as_f64().ok_or("Missing voltage");
     let (rail, collector, ground, base) = (voltage(0)?, voltage(1)?, voltage(2)?, voltage(3)?);
     assert!((rail - 9.).abs() < 1e-10 && ground.abs() < 1e-12);
     assert!(base > 0.6 && base < 0.8 && collector > base);
-    // KCL with both junctions reverse biased at the collector. The collector
-    // load supplies transistor current plus the reverse leakage of D1.
+    // Recover terminal currents from the two load resistors and D1's reverse leakage.
+    let ic = (rail - collector) / 1000. - 1e-12_f64.mul_add(collector, 1e-8);
+    let ib = (rail - base) / 220_000.;
+    let (c, b, e) = if series {
+        let ratio = ib / 20e-6;
+        let z = (14.590_25_f64.mul_add(ratio, 1.).sqrt() - 1.) / (2.4317 * ratio.sqrt());
+        let rb = 270_f64.mul_add((z.tan() - z) / (z * z.tan().powi(2)), 10.);
+        (
+            (-12_f64).mul_add(ic, collector),
+            (-rb).mul_add(ib, base),
+            1.5 * (ic + ib),
+        )
+    } else {
+        (collector, base, 0.)
+    };
     let thermal = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
-    let forward = 1e-12_f64.mul_add(base, 2e-15 * (base / thermal).exp_m1());
-    let reverse = 1e-12_f64.mul_add(base - collector, -2e-15);
-    let load = (rail - collector) / 1000.;
-    let transistor = forward - reverse - reverse / 3.;
-    assert!(((rail - base) / 220_000. - forward / 125. - reverse / 3.).abs() < 1e-13);
-    assert!((load - transistor - 1e-12_f64.mul_add(collector, 1e-8)).abs() < 1e-12);
-    assert!(invoke("convert_proteus", &json!({"session":session})).is_err());
-    invoke("close_proteus", &json!({"session":session}))?;
-    assert_eq!(fs::read(path)?, bytes);
+    let forward = 1e-12_f64.mul_add(b - e, 2e-15 * ((b - e) / thermal).exp_m1());
+    let reverse = 1e-12_f64.mul_add(b - c, -2e-15);
+    assert!((ib - forward / 125. - reverse / 3.).abs() < 1e-13);
+    assert!((ic - forward + reverse + reverse / 3.).abs() < 1e-12);
     Ok(())
 }

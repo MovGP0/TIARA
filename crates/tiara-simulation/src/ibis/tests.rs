@@ -276,7 +276,7 @@ fn check_placed(rx: &Receiver<'_>, source: &str, terminals: &[String]) -> io::Re
             "V",
             ground,
             vec![Pin::new("+", at), Pin::new("-", ground)],
-            format!("{value:e}"),
+            format!("DC {value:e} AC 0"),
         );
         if name == "SIG" {
             signal = Some(id);
@@ -312,6 +312,52 @@ fn check_placed(rx: &Receiver<'_>, source: &str, terminals: &[String]) -> io::Re
                 rx.selected.model.name
             ),
         }
+    }
+    // A non-symmetric rail fraction avoids table knees at half-supply.
+    let pin = (high - low).mul_add(0.461_351_9, low);
+    sheet.set_value(signal, format!("DC {pin:e} AC 1"));
+    let mut bytes = Vec::new();
+    Spice.export(&of(sheet.document(), "AC input load"), &mut bytes)?;
+    check_ac(rx, &Spice.import(&bytes)?, pin)
+}
+
+// Resolve the derivative independently in absolute die-voltage coordinates.
+// The PWL solver sees only exported, rail-relative circuit elements.
+fn differential(table: &[Sample], die: f64) -> io::Result<f64> {
+    if table.is_empty() {
+        return Ok(0.);
+    }
+    let segment = table
+        .windows(2)
+        .find(|p| p[0].die_voltage < die && die < p[1].die_voltage)
+        .ok_or_else(|| invalid("AC reference must be strictly inside a measured segment"))?;
+    Ok((segment[1].current - segment[0].current)
+        / (segment[1].die_voltage - segment[0].die_voltage))
+}
+
+fn check_ac(rx: &Receiver<'_>, deck: &crate::spice_netlist::Netlist, pin: f64) -> io::Result<()> {
+    use spicesharp::Complex64 as C;
+    let die = at_pin_voltage(rx, pin)?.die_voltage;
+    let g = differential(rx.ground(), die)? + differential(rx.power(), die)?;
+    let package = rx.parasitics();
+    for frequency in [1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10] {
+        let s = C::new(0., std::f64::consts::TAU * frequency);
+        let y = C::new(g, 0.) + s * rx.die_capacitance;
+        let z = C::new(package.resistance, 0.) + s * package.inductance;
+        let expected = s * package.capacitance + y / (C::ONE + z * y);
+        let table = crate::ac_solver::ac_nodal(deck, frequency).map_err(io::Error::other)?;
+        let current = |name| {
+            table
+                .column(name)
+                .map(|values| values[0])
+                .ok_or_else(|| invalid("Missing AC source current"))
+        };
+        let actual = -C::new(current("Re(I(V1))")?, current("Im(I(V1))")?);
+        assert!(
+            (actual - expected).norm() < expected.norm().mul_add(1e-8, 1e-11),
+            "{} at {frequency} Hz: {actual} instead of {expected}",
+            rx.selected.model.name
+        );
     }
     Ok(())
 }

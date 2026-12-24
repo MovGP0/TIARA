@@ -25,7 +25,7 @@ pub struct OptionalPin {
 // Some libraries use a parenthesized suffix as part of the model name.
 // Require a single balanced group and verify the full spelling on .ENDS
 // so a parenthesized terminal list cannot silently become the model name.
-fn model_name(name: &str) -> bool {
+pub(super) fn model_name(name: &str) -> bool {
     if is_plain(name) {
         return true;
     }
@@ -103,6 +103,24 @@ pub fn parse(source: &str) -> io::Result<Vec<Subcircuit>> {
     parser.finish()
 }
 
+/// Also expose private declarations when compiling an embedded library.
+/// The picker continues to use only the public records returned by parse.
+pub(super) fn visit_scoped(
+    source: &str,
+    mut emit: impl FnMut(Card, Option<&Subcircuit>) -> io::Result<()>,
+) -> io::Result<()> {
+    let mut parser = Parser {
+        keep_nested: true,
+        ..Parser::default()
+    };
+    visit(source, |card| {
+        let next = parser.records.len();
+        parser.card(&card)?;
+        emit(card, parser.records.get(next))
+    })?;
+    parser.finish().map(drop)
+}
+
 pub(super) fn visit(source: &str, mut emit: impl FnMut(Card) -> io::Result<()>) -> io::Result<()> {
     if let Some(index) = source.lines().position(|line| line.contains('\0')) {
         return Err(invalid(
@@ -174,6 +192,7 @@ struct Scope {
 
 #[derive(Default)]
 struct Parser {
+    keep_nested: bool,
     records: Vec<Subcircuit>,
     scopes: Vec<Scope>,
 }
@@ -219,7 +238,7 @@ impl Parser {
         }
         let mut optional = Vec::new();
         let (nodes, parameters) = header(rest, line, &mut optional)?;
-        let record = if self.scopes.is_empty() {
+        let record = if self.keep_nested || self.scopes.is_empty() {
             self.records.push(Subcircuit {
                 name: name.to_owned(),
                 nodes,
@@ -359,7 +378,7 @@ fn header(
 }
 
 /// The text after a `PARAMS:` or `PARAM:` prefix of a word.
-fn parameter_keyword(word: &str) -> Option<&str> {
+pub(super) fn parameter_keyword(word: &str) -> Option<&str> {
     PARAMETER_KEYWORDS
         .iter()
         .find_map(|keyword| strip_prefix_ignore_case(word, keyword))

@@ -57,7 +57,7 @@ pub(super) fn expand(
         .or_else(|| link.as_ref()?.snapshot.as_deref())
         .ok_or("Linked SPICE model is unresolved. Select its library in Properties or rebuild older links with the macro wizard.")?;
     let selected = select(text, model).map_err(|why| why.to_string())?;
-    if !interface.matches_spice(&selected.signature) {
+    if !interface.matches_spice(&selected.root().signature) {
         return Err(format!(
             ".SUBCKT {model} differs from its saved declaration."
         ));
@@ -87,7 +87,7 @@ pub(super) fn expand(
 /// # Errors
 /// Returns the first invalid binding, element or parameter.
 pub fn validate_linked_model(body: &tiara_format_spice_library::body::Body) -> Result<(), String> {
-    let nodes = (1..=body.signature.terminals.len()).map(|n| n.to_string());
+    let nodes = (1..=body.root().signature.terminals.len()).map(|n| n.to_string());
     compile(body, 0, nodes, &mut BTreeSet::new()).map(drop)
 }
 
@@ -97,7 +97,7 @@ fn compile(
     ordered: impl Iterator<Item = String>,
     names: &mut BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
-    let signature = &selected.signature;
+    let signature = &selected.root().signature;
     let model = &signature.name;
     let mut scope = Scope {
         prefix: format!("XM{instance}_"),
@@ -116,7 +116,7 @@ fn compile(
         scope.bind(pin, node)?;
     }
     let mut lines = Vec::new();
-    for card in &selected.cards {
+    for card in &selected.root().cards {
         let line = scope
             .element(card, names)
             .map_err(|why| format!("{model} line {}: {why}", card.line))?;

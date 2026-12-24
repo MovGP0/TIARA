@@ -1,13 +1,28 @@
 //! Select one self-contained declaration for circuit compilation. The wizard
 //! may still index opaque vendor libraries that cannot be simulated.
 use crate::{codec, mapper::Signatures};
+use std::collections::BTreeMap;
 use std::io;
 use tiara_format_ports::{ImportMapper, SubcircuitSignature};
 
+mod call;
+pub use call::Call;
+
 #[derive(Debug)]
 pub struct Body {
+    definitions: Vec<Definition>,
+    globals: BTreeMap<String, usize>,
+    root: usize,
+}
+
+#[derive(Debug)]
+pub struct Definition {
     pub signature: SubcircuitSignature,
+    pub header_bytes: usize,
+    pub line: usize,
     pub cards: Vec<Statement>,
+    parent: Option<usize>,
+    children: BTreeMap<String, usize>,
 }
 
 #[derive(Debug)]
@@ -16,56 +31,106 @@ pub struct Statement {
     pub text: String,
 }
 
-/// # Errors
-/// Refuse unknown models, global directives, nesting in the selected model
-/// and invalid declarations. No card here causes filesystem access.
-pub fn select(source: &str, model: &str) -> io::Result<Body> {
-    let records = crate::decode(source.as_bytes())?;
-    let signatures = Signatures.to_model(&records)?;
-    let (record, signature) = records
-        .iter()
-        .zip(signatures)
-        .find(|(_, s)| s.name.eq_ignore_ascii_case(model))
-        .ok_or_else(|| io::Error::other(format!("Missing .SUBCKT {model}.")))?;
-    let mut cards = Vec::new();
-    let mut depth = 0usize;
-    let mut ended = false;
-    codec::visit(source.trim_start_matches('\u{feff}'), |card| {
-        let key = card.text.split_whitespace().next().unwrap_or_default();
-        let problem = |why: &str| {
-            io::Error::other(format!("SPICE library line {} ({key}): {why}", card.line))
-        };
-        if ended {
-            return Err(problem("Unexpected card after .END."));
-        }
-        let inside = (record.line..=record.end_line).contains(&card.line);
-        if key.eq_ignore_ascii_case(".subckt") {
-            if inside && depth != 0 {
-                return Err(problem("Nested subcircuit definitions are unsupported."));
+impl Body {
+    #[must_use]
+    pub fn root(&self) -> &Definition {
+        &self.definitions[self.root]
+    }
+
+    /// Resolve by declaration scope, independent of which instance called it.
+    #[must_use]
+    pub fn resolve(&self, from: &Definition, model: &str) -> Option<&Definition> {
+        let key = model.to_ascii_uppercase();
+        let mut current = Some(from);
+        while let Some(scope) = current {
+            if let Some(index) = scope.children.get(&key) {
+                return self.definitions.get(*index);
             }
-            depth += 1;
-        } else if key.eq_ignore_ascii_case(".ends") {
-            depth -= 1; // Matching declarations were checked by decode.
-        } else if depth == 0 {
-            if !card.text.eq_ignore_ascii_case(".end") {
+            current = scope.parent.and_then(|id| self.definitions.get(id));
+        }
+        self.globals
+            .get(&key)
+            .and_then(|id| self.definitions.get(*id))
+    }
+}
+
+/// # Errors
+/// Refuse unknown models, global directives, duplicate names in the same
+/// scope and invalid declarations. No card here causes filesystem access.
+pub fn select(source: &str, model: &str) -> io::Result<Body> {
+    if source.len() > crate::MAX_BYTES {
+        return Err(io::Error::other("SPICE library exceeds 8 MiB."));
+    }
+    let mut definitions: Vec<Definition> = Vec::new();
+    let mut globals = BTreeMap::new();
+    let mut parent: Option<usize> = None;
+    let mut count = 0;
+    let mut ended = false;
+    codec::visit_scoped(
+        source.trim_start_matches('\u{feff}'),
+        |card, declaration| {
+            let key = card.text.split_whitespace().next().unwrap_or_default();
+            let problem = |why: &str| {
+                io::Error::other(format!("SPICE library line {} ({key}): {why}", card.line))
+            };
+            if ended {
+                return Err(problem("Unexpected card after .END."));
+            }
+            if let Some(record) = declaration {
+                let signature = Signatures
+                    .to_model(std::slice::from_ref(record))?
+                    .pop()
+                    .ok_or_else(|| problem("Missing signature."))?;
+                let index = definitions.len();
+                let names = parent.map_or(&mut globals, |id| &mut definitions[id].children);
+                if names
+                    .insert(signature.name.to_ascii_uppercase(), index)
+                    .is_some()
+                {
+                    return Err(problem(&format!(
+                        "Ambiguous subcircuit name {}.",
+                        signature.name
+                    )));
+                }
+                definitions.push(Definition {
+                    header_bytes: card.text.len(),
+                    signature,
+                    line: card.line,
+                    cards: Vec::new(),
+                    parent,
+                    children: BTreeMap::new(),
+                });
+                parent = Some(index);
+            } else if key.eq_ignore_ascii_case(".ends") {
+                parent = parent.and_then(|id| definitions[id].parent);
+            } else if let Some(id) = parent {
+                count += 1;
+                if count > 65_536 {
+                    return Err(problem("More than 65,536 body cards."));
+                }
+                definitions[id].cards.push(Statement {
+                    line: card.line,
+                    text: card.text,
+                });
+            } else if card.text.eq_ignore_ascii_case(".end") {
+                ended = true;
+            } else {
                 return Err(problem("Unsupported global library card."));
             }
-            ended = true;
-        } else if inside {
-            if cards.len() >= 65_536 {
-                return Err(problem("More than 65,536 body cards."));
-            }
-            cards.push(Statement {
-                line: card.line,
-                text: card.text,
-            });
-        }
-        Ok(())
-    })?;
-    if cards.is_empty() {
+            Ok(())
+        },
+    )?;
+    let root = *globals
+        .get(&model.to_ascii_uppercase())
+        .ok_or_else(|| io::Error::other(format!("Missing .SUBCKT {model}.")))?;
+    if definitions[root].cards.is_empty() {
         return Err(io::Error::other(format!("Empty .SUBCKT {model}.")));
     }
-    Ok(Body { signature, cards })
+    Ok(Body {
+        definitions,
+        globals,
+        root,
+    })
 }
 
 /// Two-terminal behavioral current source, controlled by its own voltage.
@@ -155,11 +220,14 @@ mod tests {
     fn only_selected_body_with_physical_line_numbers() -> io::Result<()> {
         let text = "\u{feff}.subckt ignored a\nX1 a XX\n.ends\n.subckt Test a\n+ b params: r=1k\nR1 a b\n* note\n+ {r} ; trailing\n.ends Test\n.end";
         let body = select(text, "TEST")?;
-        assert_eq!(body.signature.terminals, ["a", "b"]);
-        assert_eq!(body.cards.len(), 1);
-        assert_eq!(body.cards[0].line, 6);
+        assert_eq!(body.root().signature.terminals, ["a", "b"]);
+        assert_eq!(body.root().cards.len(), 1);
+        assert_eq!(body.root().cards[0].line, 6);
         assert_eq!(
-            body.cards[0].text.split_whitespace().collect::<Vec<_>>(),
+            body.root().cards[0]
+                .text
+                .split_whitespace()
+                .collect::<Vec<_>>(),
             ["R1", "a", "b", "{r}"]
         );
         Ok(())

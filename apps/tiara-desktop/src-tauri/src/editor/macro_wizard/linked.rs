@@ -113,7 +113,7 @@ impl Target {
             return Err(STALE.into());
         };
         let selected = library::body::select(source, model).map_err(|why| why.to_string())?;
-        if !interface.matches_spice(&selected.signature) {
+        if !interface.matches_spice(&selected.root().signature) {
             return Err(format!(
                 ".SUBCKT {model} differs from its saved declaration. Check terminal order, optional nodes and parameter defaults."
             ));

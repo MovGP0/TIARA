@@ -218,7 +218,7 @@ impl Interface {
         if let Some(source) = &link.snapshot {
             let selected = tiara_format_spice_library::body::select(source, model)
                 .map_err(|_| "Invalid linked SPICE snapshot.")?;
-            if !self.matches_spice(&selected.signature) {
+            if !self.matches_spice(&selected.root().signature) {
                 return Err("Linked SPICE declaration differs from the saved interface.");
             }
         }

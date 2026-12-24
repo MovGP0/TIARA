@@ -37,6 +37,48 @@ fn project_named_connections_and_edit_in_place() -> io::Result<()> {
 }
 
 #[test]
+fn populated_nets_do_not_establish_a_connector_binding() -> io::Result<()> {
+    for name in ["ground", "VCC", "named"] {
+        let json = EXAMPLE.replace(r#""parts":["#, &format!(
+            r#""connectors":[{{"guid":"x","component":"{name}","matrix":{{"e":2,"f":2}}}}],"parts":["#
+        ));
+        let file = Session::from_json(&json)?;
+        let electrical = file.circuit()?;
+        assert_eq!(electrical.connectors[0].component, name);
+        assert_eq!(electrical.nets[0].objects.len(), 2);
+        let err = Mapper
+            .to_model(&file)
+            .err()
+            .ok_or_else(|| invalid("dropped connector"))?;
+        assert_eq!(err.kind(), io::ErrorKind::Unsupported);
+        assert!(err.to_string().contains(&format!("x ({name})")));
+        let edited = file.renumber(&BTreeMap::from([("h".into(), "C7".into())]))?;
+        assert_eq!(edited.json(), json.replace("\"number\":2", "\"number\":7"));
+    }
+    Ok(())
+}
+
+#[test]
+fn nominal_slots_are_specific_to_the_instance_and_the_passive() -> io::Result<()> {
+    for (kind, key, value) in [
+        ("Resistor", "R", "123k"),
+        ("Capacitor", "C", "1u"),
+        ("Inductor", "L", "0.1m"),
+    ] {
+        let json = EXAMPLE.replace("Capacitor",kind).replace(r#""guid":"h","refdes""#,
+            &format!(r#""guid":"h","modeldefinitiondata":{{"values":{{"{key}":{{"stringvalue":"{value}"}},"other":{{"number":2}}}}}},"refdes""#));
+        let file = Session::from_json(&json)?;
+        let doc = Mapper.to_model(&file)?;
+        assert_eq!(doc.parts()[0].value, "");
+        assert_eq!(doc.parts()[1].value, value);
+        assert_eq!(Template(&file).to_record(&doc)?, file);
+        let unknown = Session::from_json(&json.replace(kind, "Custom"))?;
+        assert!(Mapper.to_model(&unknown)?.parts()[1].value.is_empty());
+    }
+    Ok(())
+}
+
+#[test]
 fn optional_external_sessions() -> io::Result<()> {
     let Some(dir) = std::env::var_os("TIARA_MSJS_EXAMPLES") else {
         return Ok(());
@@ -52,9 +94,19 @@ fn optional_external_sessions() -> io::Result<()> {
         }
         let original = std::fs::read(path)?;
         let file = Msjs.import(&original)?;
-        let doc = Mapper.to_model(&file)?;
+        let restored = if file.circuit()?.connectors.is_empty() {
+            let doc = Mapper.to_model(&file)?;
+            Template(&file).to_record(&doc)?
+        } else {
+            assert!(
+                Mapper
+                    .to_model(&file)
+                    .is_err_and(|e| e.kind() == io::ErrorKind::Unsupported)
+            );
+            file.renumber(&BTreeMap::new())?
+        };
         let mut bytes = vec![];
-        Msjs.export(&Template(&file).to_record(&doc)?, &mut bytes)?;
+        Msjs.export(&restored, &mut bytes)?;
         assert_eq!(bytes, original);
         count += 1;
     }

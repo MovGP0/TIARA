@@ -240,3 +240,94 @@ fn temperature_sweep_normalizes_numeric_expressions_before_netlist_output() {
     };
     assert_eq!(settings.request().unwrap().directive(), ".DC TEMP 0 100 10");
 }
+
+#[test]
+fn explicit_transient_ceiling_preserves_the_output_grid_and_startup() {
+    let mut settings = TransientSettings {
+        start_display: "1n".into(),
+        end_display: "51n".into(),
+        starting_point: StartingPoint::ZeroInitialValues,
+        ..TransientSettings::default()
+    };
+    let original = settings.request().unwrap();
+    let json = serde_json::to_value(&settings).unwrap();
+    assert!(json.get("maxStep").is_none());
+    assert_eq!(
+        serde_json::from_value::<TransientSettings>(json).unwrap(),
+        settings
+    );
+    settings.max_step = Some("  ".into());
+    assert_eq!(settings.request().unwrap(), original);
+    settings.max_step = Some("5p".into());
+    assert_eq!(serde_json::to_value(&settings).unwrap()["maxStep"], "5p");
+    let requested = settings.request().unwrap();
+    let Analysis::TransientConfigured {
+        ref step,
+        ref start,
+        ref stop,
+        max_step: Some(ref ceiling),
+        initial_state,
+        ..
+    } = requested
+    else {
+        panic!("missing explicit ceiling")
+    };
+    assert_eq!(initial_state, TransientInitialState::Zero);
+    let step = step.parse::<f64>().unwrap();
+    let limit = ceiling.parse::<f64>().unwrap();
+    assert!((step - 50e-12).abs() < 1e-23 && (limit - 5e-12).abs() < 1e-24);
+    let deck = crate::spice_netlist::Netlist {
+        lines: ["V1 in 0 1", "R1 in out 1k", "C1 out 0 1p"]
+            .map(str::to_owned)
+            .to_vec(),
+        ..Default::default()
+    };
+    let table = crate::dc_solver::transient_with_ceiling(
+        &deck,
+        step,
+        number("start", start).unwrap(),
+        number("stop", stop).unwrap(),
+        limit,
+        initial_state,
+        None,
+    )
+    .unwrap();
+    let time = table.column("time").unwrap();
+    let voltage = table.column("V(out)").unwrap();
+    assert_eq!(time.len(), 1001);
+    // h=5 ps, RC=1 ns. Ten backward Euler updates per displayed
+    // interval and 200 updates before the first sample.
+    for (index, t) in time.iter().enumerate() {
+        let n = i32::try_from(index).unwrap();
+        assert!((*t - 50e-12_f64.mul_add(f64::from(n), 1e-9)).abs() < 1e-20);
+        let expected = 1. - (1. + limit / 1e-9).powi(-(200 + 10 * n));
+        assert!((voltage[index] - expected).abs() < 1e-10);
+    }
+}
+
+#[test]
+fn transient_ceiling_validates_hidden_steps_and_allows_exactly_a_million() {
+    let mut settings = TransientSettings {
+        end_display: "5u".into(),
+        ..TransientSettings::default()
+    };
+    for bad in ["0", "-1p", "NaN", "inf", "1e400", "4.999p", "1e-320"] {
+        settings.max_step = Some(bad.into());
+        assert!(
+            settings
+                .request()
+                .unwrap_err()
+                .contains("Maximum time step"),
+            "{bad}"
+        );
+    }
+    settings.max_step = Some("5p".into());
+    assert!(settings.request().is_ok());
+    settings.start_display = "1p".into();
+    // Even though stop / ceiling still fits, rounding each reporting
+    // interval up to an integer step now costs one extra startup step.
+    assert!(settings.request().unwrap_err().contains("one million"));
+    settings.start_display = "4.999u".into();
+    settings.max_step = Some("1u".into());
+    assert!(settings.request().unwrap_err().contains("one million"));
+}

@@ -3,6 +3,29 @@ use crate::simulator::Table;
 
 pub const MAX_TRANSIENT_STEPS: u32 = 1_000_000;
 
+/// Count the hidden steps before the first display point and between the
+/// 1,001 samples. Each reporting boundary can split a nonintegral step.
+pub fn validate_display_steps(start: f64, interval: f64, ceiling: f64) -> Result<(), String> {
+    let increment = interval.min(ceiling);
+    let count = |duration: f64| {
+        let ratio = duration / increment;
+        if !ratio.is_finite() {
+            return f64::INFINITY;
+        }
+        // Avoid counting one extra step for an integral ratio rounded up by an ulp.
+        (ratio - time_tolerance(ratio)).ceil()
+    };
+    if count(interval).mul_add(1000., count(start)) > f64::from(MAX_TRANSIENT_STEPS) {
+        return Err("Maximum time step would require more than one million integration steps, including the time before Start display.".into());
+    }
+    Ok(())
+}
+
+pub fn exceeds_step_limit(duration: f64, step: f64) -> bool {
+    let limit = f64::from(MAX_TRANSIENT_STEPS);
+    duration / step > limit + time_tolerance(limit)
+}
+
 pub struct TransientTiming {
     pub output: TransientOutput,
     pub max_step: f64,
@@ -25,7 +48,7 @@ impl TransientTiming {
             return Err("Transient output interval must be finite and non-negative.".into());
         }
         let duration = stop - start;
-        if stop / max_step > f64::from(MAX_TRANSIENT_STEPS)
+        if exceeds_step_limit(stop, max_step)
             || (interval > 0.0 && duration / interval > f64::from(MAX_TRANSIENT_STEPS))
         {
             return Err(

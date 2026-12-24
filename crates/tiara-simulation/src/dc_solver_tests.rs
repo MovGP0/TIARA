@@ -2458,3 +2458,25 @@ fn registry_current_arrow_and_voltage_tap_read_ohm_law_values_in_both_orientatio
         assert_eq!(voltage_outputs(document).unwrap(), [probe]);
     }
 }
+
+#[test]
+fn a_million_integration_steps_finish_without_extra_roundoff_steps() {
+    let circuit = super::Circuit::read(&a_netlist(&["V1 in 0 1", "R1 in 0 1k"])).unwrap();
+    let mut steps = 0;
+    let mut at = 0.;
+    let stop = 5e-6;
+    for report in 1..=1000 {
+        let to = f64::from(report) * (stop / 1000.);
+        let mut span = super::StepSpan::new(at, Some(5e-12));
+        for _ in 0..1000 {
+            let (next, jump) = span.next(&circuit, at, to, &mut steps).unwrap();
+            assert!(!jump);
+            assert!((next - at - 5e-12).abs() < 1e-20);
+            at = next;
+        }
+        assert_eq!(at.to_bits(), to.to_bits());
+        assert_eq!(steps, report * 1000);
+    }
+    let mut extra = super::StepSpan::new(at, Some(5e-12));
+    assert!(extra.next(&circuit, at, stop * 2., &mut steps).is_err());
+}

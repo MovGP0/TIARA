@@ -264,6 +264,9 @@ impl StartingPoint {
 pub struct TransientSettings {
     pub start_display: String,
     pub end_display: String,
+    /// Optional per-run integration ceiling in seconds. Omission defers to the circuit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_step: Option<String>,
     pub starting_point: StartingPoint,
     pub draw_excitation: bool,
     pub use_switch_model: bool,
@@ -276,6 +279,7 @@ impl Default for TransientSettings {
         Self {
             start_display: "0".into(),
             end_display: "1u".into(),
+            max_step: None,
             starting_point: StartingPoint::default(),
             draw_excitation: true,
             use_switch_model: false,
@@ -285,10 +289,10 @@ impl Default for TransientSettings {
 }
 
 impl TransientSettings {
-    /// A transient with the reference's thousand intervals across the display window.
+    /// Return the display interval and optional integration ceiling in seconds.
     /// # Errors
-    /// Names invalid times, integration settings, and unsupported switch options.
-    pub fn request(&self) -> Result<Analysis, String> {
+    /// Refuses invalid display times, ceilings and excessive step counts.
+    pub fn timing(&self) -> Result<(f64, Option<f64>), String> {
         let start = number("Start display", &self.start_display)?;
         let stop = number("End display", &self.end_display)?;
         if start < 0.0 {
@@ -300,6 +304,31 @@ impl TransientSettings {
         if stop <= start {
             return Err("End display must be greater than Start display".into());
         }
+        let interval = (stop - start) / 1000.0;
+        if interval <= 0. || start + interval <= start || stop - interval >= stop {
+            return Err("The transient display intervals are too small to distinguish.".into());
+        }
+        let max_step = self
+            .max_step
+            .as_deref()
+            .filter(|text| !text.trim().is_empty())
+            .map(|text| {
+                let ceiling = number("Maximum time step", text)?;
+                if ceiling <= 0. {
+                    return Err("Maximum time step must be positive.".to_owned());
+                }
+                crate::transient_timing::validate_display_steps(start, interval, ceiling)?;
+                Ok(ceiling)
+            })
+            .transpose()?;
+        Ok((interval, max_step))
+    }
+
+    /// A transient with the reference's thousand intervals across the display window.
+    /// # Errors
+    /// Names invalid times, integration settings, and unsupported switch options.
+    pub fn request(&self) -> Result<Analysis, String> {
+        let (interval, max_step) = self.timing()?;
         if self.use_switch_model {
             return Err("Use switch model is not supported by the simulation adapter".into());
         }
@@ -307,9 +336,9 @@ impl TransientSettings {
             integration.validate()?;
         }
         Ok(Analysis::TransientConfigured {
-            max_step: None,
+            max_step: max_step.map(|value| value.to_string()),
             integration: self.integration,
-            step: ((stop - start) / 1000.0).to_string(),
+            step: interval.to_string(),
             stop: self.end_display.clone(),
             start: self.start_display.clone(),
             initial_state: self.starting_point.transient_initial_state(),

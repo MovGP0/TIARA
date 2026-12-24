@@ -1,8 +1,8 @@
 //! Fixed reporting times shared by the linear backend and TIARA's general solver.
 
 use super::{
-    Circuit, Error, Part, StoredEnergy, Table, TransientHistory, TransientRule, general_step,
-    next_step, solve_at_fixed_storage, transient_columns, transient_row, transient_start,
+    Circuit, Error, Part, StepSpan, StoredEnergy, Table, TransientHistory, TransientRule,
+    general_step, solve_at_fixed_storage, transient_columns, transient_row, transient_start,
 };
 use crate::linear::{Linear, labels};
 use crate::spice_netlist::TransientInitialState;
@@ -138,11 +138,12 @@ impl Stepper<'_, '_> {
         grid: &mut Grid<'_>,
         columns: &[String],
     ) -> Result<Vec<f64>, Error> {
+        let mut span = StepSpan::new(at, grid.max_step);
         loop {
             if (grid.cancelled)() {
                 return Err(Error::Cancelled);
             }
-            let (next, jump) = next_step(self.circuit, at, to, grid.max_step, grid.steps)?;
+            let (next, jump) = span.next(self.circuit, at, to, grid.steps)?;
             let overrides: Vec<_> = self
                 .circuit
                 .drives

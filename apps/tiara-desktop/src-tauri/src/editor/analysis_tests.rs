@@ -3178,6 +3178,7 @@ fn accepted_native_transient_setup_is_undoable_and_restored_after_save() -> Resu
             method: TransientIntegrationMethod::Trapezoidal,
             order: 1,
         }),
+        max_step: None,
         ..original
     };
     let request = AnalysisRequest::Transient {
@@ -3252,7 +3253,7 @@ fn native_saved_timestep_caps_transient_repeat_and_fourier_sourcing() -> Result<
         let default = run(&mut editor, request.clone())?;
         editor.open(&path)?;
         assert!(!editor.analysis_status().can_repeat);
-        let capped = run(&mut editor, request)?;
+        let capped = run(&mut editor, request.clone())?;
         let node = spice_netlist::node_at(editor.sheet.document(), Point::new(28, 20))
             .ok_or("Missing EULER output node")?;
         let column = capped
@@ -3277,6 +3278,19 @@ fn native_saved_timestep_caps_transient_repeat_and_fourier_sourcing() -> Result<
             capped.table.rows
         );
 
+        let AnalysisRequest::Transient { mut settings } = request else {
+            unreachable!()
+        };
+        settings.max_step = Some("2n".into());
+        let finer = run(&mut editor, AnalysisRequest::Transient { settings })?;
+        let expected = 1.0 - 1.002_f64.powi(-10);
+        assert!((finer.table.rows[1][column] - expected).abs() < 1e-11);
+        assert_eq!(
+            run(&mut editor, AnalysisRequest::Repeat)?.table.rows,
+            finer.table.rows
+        );
+
+        // A per-run override must leave the saved 5 ns circuit parameter intact.
         let fourier_source = editor
             .prepare_fourier_transient(Analysis::TransientConfigured {
                 step: "20n".into(),

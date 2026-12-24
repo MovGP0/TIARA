@@ -1235,7 +1235,7 @@ pub fn transient_with_ceiling(
         TransientOutput::FixedGrid(samples) => samples,
     };
     let integration_step = timing.max_step.min(interval);
-    if stop / integration_step > f64::from(MAX_TRANSIENT_STEPS) {
+    if crate::transient_timing::exceeds_step_limit(stop, integration_step) {
         return Err(transient_step_limit());
     }
     let circuit = pwl::read(netlist)?;
@@ -1501,34 +1501,54 @@ fn transient_boundary(circuit: &Circuit, at: f64, bound: f64, tolerance: f64) ->
     (next_corner.min(next_jump), next_jump <= next_corner)
 }
 
-fn next_step(
-    circuit: &Circuit,
-    at: f64,
-    to: f64,
-    max_step: Option<f64>,
-    steps: &mut u32,
-) -> Result<(f64, bool), Error> {
-    if *steps >= MAX_TRANSIENT_STEPS {
-        return Err(transient_step_limit());
+/// Measure each step from the most recent report or waveform event.
+/// Adding the limit to a rounded time repeatedly can create an extra
+/// tiny step at every report, even when the ratio is an integer.
+struct StepSpan {
+    origin: f64,
+    index: u32,
+    limit: Option<f64>,
+}
+
+impl StepSpan {
+    const fn new(origin: f64, limit: Option<f64>) -> Self {
+        Self {
+            origin,
+            index: 0,
+            limit,
+        }
     }
-    *steps += 1;
-    // Split integration at interior corners without changing the report
-    // times. Suppress slivers when a corner and a report time round to
-    // nearly the same floating-point value.
-    // Repeated additions of the step ceiling can leave a rounding-sized
-    // tail. Its huge companion coefficients would lose branch-current
-    // precision. Snap only the ceiling, never a waveform discontinuity.
-    let bound = match max_step {
-        Some(limit) if to - at > limit * (1.0 + 1e-9) => at + limit,
-        _ => to,
-    };
-    let tolerance = 4.0 * f64::EPSILON * bound;
-    let (next, jump) = transient_boundary(circuit, at, bound, tolerance);
-    let elapsed = next - at;
-    if elapsed <= 0.0 {
-        return Err(Error::DoesNotSettle);
+
+    fn next(
+        &mut self,
+        circuit: &Circuit,
+        at: f64,
+        to: f64,
+        steps: &mut u32,
+    ) -> Result<(f64, bool), Error> {
+        if *steps >= MAX_TRANSIENT_STEPS {
+            return Err(transient_step_limit());
+        }
+        *steps += 1;
+        self.index += 1;
+        let bound = self.limit.map_or(to, |limit| {
+            let candidate = f64::from(self.index).mul_add(limit, self.origin);
+            if to - candidate <= 8.0 * f64::EPSILON * to {
+                to
+            } else {
+                candidate
+            }
+        });
+        // Only snap the integration ceiling. Always respect discontinuities.
+        let (next, jump) = transient_boundary(circuit, at, bound, 4.0 * f64::EPSILON * bound);
+        if next <= at {
+            return Err(Error::DoesNotSettle);
+        }
+        if next < bound {
+            *self = Self::new(next, self.limit);
+        }
+        Ok((next, jump))
     }
-    Ok((next, jump))
 }
 
 fn transient_step(
@@ -1558,11 +1578,12 @@ fn general_step(
     steps: &mut u32,
     cancelled: impl Fn() -> bool,
 ) -> Result<Table, Error> {
+    let mut span = StepSpan::new(at, max_step);
     loop {
         if cancelled() {
             return Err(Error::Cancelled);
         }
-        let (next, jump) = next_step(circuit, at, to, max_step, steps)?;
+        let (next, jump) = span.next(circuit, at, to, steps)?;
         let elapsed = next - at;
         let integration = history.integration(elapsed);
         let table = pwl::transient(

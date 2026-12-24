@@ -10,12 +10,22 @@ pub struct NetlistCompilation {
     pub message: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub voltages: Option<Vec<Voltage>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ac: Option<Frequency>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Frequency {
+    pub input: String,
+    pub hertz: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Voltage {
     pub node: String,
     pub volts: f64,
+    #[serde(rename = "phaseDegrees", skip_serializing_if = "Option::is_none")]
+    pub phase_degrees: Option<f64>,
 }
 
 fn count(n: usize, noun: &str) -> String {
@@ -37,6 +47,7 @@ impl NetlistEditorState {
             Ok(program) => NetlistCompilation {
                 success: true,
                 voltages: None,
+                ac: None,
                 message: format!(
                     "Compiled {}, {} and {}.",
                     count(program.elements.len(), "device"),
@@ -69,6 +80,7 @@ impl NetlistEditorState {
             success: false,
             message,
             voltages: None,
+            ac: None,
         }
     }
 }

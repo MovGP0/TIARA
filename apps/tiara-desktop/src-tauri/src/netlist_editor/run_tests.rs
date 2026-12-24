@@ -4,12 +4,12 @@ use super::super::{
 };
 use super::*;
 const SOURCE: &str = "Divider\nVref a 0 2\nR7 a 0 1k\n.END";
-const DC: AnalysisCommand = AnalysisCommand::DcNodalVoltages;
+
 fn prepare(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> Result<RunTicket, String> {
     state.prepare_run(
         &info.session,
         info.revision,
-        DC,
+        None,
         info.generation,
         info.text.clone(),
     )
@@ -21,7 +21,7 @@ fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
     let info = open(&mut state, SOURCE);
     assert!(
         state
-            .prepare_run("wrong", info.revision, DC, info.generation, SOURCE.into())
+            .prepare_run("wrong", info.revision, None, info.generation, SOURCE.into())
             .is_err()
     );
     assert!(
@@ -29,7 +29,7 @@ fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
             .prepare_run(
                 &info.session,
                 info.revision + 1,
-                DC,
+                None,
                 info.generation,
                 SOURCE.into()
             )
@@ -40,7 +40,7 @@ fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
             .prepare_run(
                 &info.session,
                 info.revision,
-                DC,
+                None,
                 info.generation + 1,
                 SOURCE.into()
             )
@@ -51,7 +51,7 @@ fn editor_requests_bind_exact_inputs_and_only_the_latest_can_publish_once() {
             .prepare_run(
                 &info.session,
                 info.revision,
-                DC,
+                None,
                 info.generation,
                 "stale".into()
             )
@@ -173,7 +173,7 @@ fn dispatch(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> Complet
     )
     .unwrap();
     state
-        .prepare_dc_command(&info.session, info.revision, command)
+        .prepare_nodal_command(&info.session, info.revision, command)
         .unwrap()
         .solve()
 }
@@ -273,4 +273,71 @@ fn dc_failures_and_late_diagnostics_cannot_replace_the_current_document_or_its_s
     .unwrap();
     assert!(state.finish_run(done).is_err());
     assert!(state.info().unwrap().compilation.is_none());
+}
+
+fn prepare_ac(
+    state: &mut NetlistEditorState,
+    info: &NetlistEditorInfo,
+    frequency: &str,
+) -> Result<RunTicket, String> {
+    let command=serde_json::from_value(serde_json::json!({"type":"acNodalVoltages","text":info.text,"generation":info.generation,"frequency":frequency})).unwrap();
+    state.prepare_nodal_command(&info.session, info.revision, command)
+}
+
+#[test]
+fn ac_frequency_and_phasors_belong_to_the_exact_edited_draft() {
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, SOURCE);
+    let text = "Edited\nV1 a 0 AC 1 90\nR1 a Out 1k\nC1 out 0 159.15494309189535n\n.end";
+    let draft = change(
+        &mut state,
+        &info,
+        Command::Text {
+            text: text.into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    for invalid in ["", "0", "-2", "notHz", "1e999"] {
+        assert!(prepare_ac(&mut state, &draft, invalid).is_err());
+    }
+    let old = prepare_ac(&mut state, &draft, "200").unwrap().solve();
+    let current = prepare_ac(&mut state, &draft, "1k").unwrap().solve();
+    assert!(state.finish_run(old).is_err());
+    let reply = state.finish_run(current).unwrap().unwrap();
+    assert!(reply.modified && reply.can_undo);
+    assert_eq!(reply.text, text);
+    let report = serde_json::to_value(reply.compilation.unwrap()).unwrap();
+    assert_eq!(report["ac"]["input"], "1k");
+    assert_eq!(report["ac"]["hertz"], 1000.);
+    let rows = report["voltages"].as_array().unwrap();
+    let out = rows.iter().find(|r| r["node"] == "Out").unwrap();
+    assert!((out["volts"].as_f64().unwrap() - 0.5_f64.sqrt()).abs() < 1e-12);
+    assert!((out["phaseDegrees"].as_f64().unwrap() - 45.).abs() < 1e-10);
+}
+
+#[test]
+fn stale_ac_success_and_failure_cannot_overwrite_dc_or_another_session() {
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, SOURCE);
+    let old = prepare_ac(&mut state, &info, "1k").unwrap().solve();
+    let dc = dispatch(&mut state, &info);
+    assert!(state.finish_run(old).is_err());
+    let reply = state.finish_run(dc).unwrap().unwrap();
+    assert!(reply.compilation.unwrap().ac.is_none());
+    let bad = open(&mut state, "Broken\nD1 a 0 absent\n.end");
+    let done = prepare_ac(&mut state, &bad, "1k").unwrap().solve();
+    let reply = state.finish_run(done).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.ac.is_none() && report.voltages.is_none());
+    assert_eq!(
+        &bad.text[reply.selection.start..reply.selection.end],
+        "absent"
+    );
+    let late = prepare_ac(&mut state, &reply, "1k").unwrap().solve();
+    let next = open(&mut state, SOURCE);
+    assert!(state.finish_run(late).is_err());
+    assert_eq!(state.info().unwrap().revision, next.revision);
+    assert_eq!(state.document.editor.selection, 0..0);
 }

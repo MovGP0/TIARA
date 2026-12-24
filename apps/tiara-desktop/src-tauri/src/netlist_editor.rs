@@ -121,6 +121,11 @@ pub enum NetlistEditorCommand {
     Delete {
         source: NetlistSelectionSource,
     },
+    AcNodalVoltages {
+        text: String,
+        generation: u64,
+        frequency: String,
+    },
     DcNodalVoltages {
         text: String,
         generation: u64,
@@ -402,7 +407,8 @@ impl NetlistEditorState {
                 NetlistEditorCommand::CancelQuestion | NetlistEditorCommand::DiscardQuestion => {
                     return Err("There is no unsaved netlist question to resolve.".into());
                 }
-                NetlistEditorCommand::DcNodalVoltages { .. }
+                NetlistEditorCommand::AcNodalVoltages { .. }
+                | NetlistEditorCommand::DcNodalVoltages { .. }
                 | NetlistEditorCommand::SaveAs
                 | NetlistEditorCommand::Save
                 | NetlistEditorCommand::ReadOpen

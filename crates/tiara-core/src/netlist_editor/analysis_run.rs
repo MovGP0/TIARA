@@ -62,6 +62,25 @@ impl AnalysisRun {
         self.compile()?.dc_nodal_voltages()
     }
 
+    /// Compute small-signal phasors for the captured draft at one frequency.
+    ///
+    /// # Errors
+    /// Reject mismatched commands, invalid frequencies and unsolvable decks.
+    pub fn ac_nodal_voltages(
+        &self,
+        hertz: f64,
+    ) -> Result<Vec<editable_netlist::AcNodeVoltage>, Diagnostic> {
+        if self.request.command != AnalysisCommand::AcNodalVoltages
+            || self.request.result_route != super::AnalysisResultRoute::ShowResultForm
+        {
+            return Err(Diagnostic {
+                bytes: 0..0,
+                message: "Expected an AC nodal voltage request.".into(),
+            });
+        }
+        self.compile()?.ac_nodal_voltages(hertz)
+    }
+
     /// Compile inside the worker using only the captured editor input.
     ///
     /// # Errors
@@ -84,6 +103,21 @@ mod tests {
         doc.load("a.cir".into(), SOURCE.into());
         let run = AnalysisRun::capture(&doc, DC, doc.reset_generation, SOURCE.into()).unwrap();
         (doc, run)
+    }
+
+    #[test]
+    fn ac_and_dc_requests_cannot_be_interchanged() {
+        let (doc, dc) = setup();
+        let ac = AnalysisRun::capture(
+            &doc,
+            AnalysisCommand::AcNodalVoltages,
+            doc.reset_generation,
+            SOURCE.into(),
+        )
+        .unwrap();
+        assert!(ac.dc_nodal_voltages().is_err());
+        assert!(dc.ac_nodal_voltages(1e3).is_err());
+        assert!((ac.ac_nodal_voltages(1e3).unwrap()[0].magnitude - 2.).abs() < 1e-12);
     }
 
     #[test]

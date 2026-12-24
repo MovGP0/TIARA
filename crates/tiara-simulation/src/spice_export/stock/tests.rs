@@ -591,3 +591,88 @@ fn real_converter_never_writes_on_validation_or_generation_failure() {
     assert_eq!(writer.writes.len(), 1);
     assert_eq!(progress.events.len(), 4);
 }
+
+#[test]
+fn content_expands_permuted_macro_pins_and_preserves_target_storage_rules() {
+    use crate::schematic_document::Document;
+    use tiara_circuit::macro_interface::{Interface, PinBinding, Source};
+    let mut sheet = Sheet::default();
+    sheet.place_pinned_with_value("V", Point::new(0, 3), pins("V"), "10");
+    sheet.place_pinned("GND", Point::new(0, 6), pins("GND"));
+    let body = Document::default()
+        .with_macro_interface(Interface {
+            name: "Filter".into(),
+            source: Source::Spice {
+                library: "never-open.lib".into(),
+                model: "Filter".into(),
+                defaults: String::new(),
+                link: None,
+                embedded: Some(
+                    ".subckt Filter a b\nR1 a m 1k\nR2 m b 1k\nC3 m b 10n\n.ends".into(),
+                ),
+            },
+            terminals: vec!["a".into(), "b".into()],
+            pins: vec![
+                PinBinding {
+                    name: "RET".into(),
+                    terminal: 1,
+                },
+                PinBinding {
+                    name: "IN".into(),
+                    terminal: 0,
+                },
+            ],
+            layout: None,
+            device: None,
+        })
+        .unwrap();
+    let mut instances = Vec::new();
+    for x in [10, 20] {
+        let pins = vec![
+            Pin::new("RET", Point::new(0, 6)),
+            Pin::new("IN", Point::new(0, 0)),
+        ];
+        instances.push(
+            sheet
+                .place_macro(body.clone(), pins, Point::new(x, 0))
+                .unwrap(),
+        );
+        for y in [0, 6] {
+            sheet.draw_wire(Point::new(0, y), Point::new(x, y), WireKind::Wire);
+        }
+    }
+    assert!(
+        convert(&sheet, &StockExportAnalyses::default())
+            .unwrap_err()
+            .contains("Content")
+    );
+    for target in SpiceTarget::ALL {
+        let net = StockCircuitExporter
+            .generate(
+                target,
+                MacroMode::Content,
+                sheet.document(),
+                &StockExportAnalyses::default(),
+                &"Filter".into(),
+            )
+            .unwrap();
+        assert_eq!(net.statements.len(), 7);
+        assert!(net.libraries.is_empty());
+        for (id, cards) in instances.iter().zip(net.statements[1..].as_chunks::<3>().0) {
+            let prefix = format!("XM{}_", id.number());
+            let high: Vec<_> = cards[0].split_whitespace().collect();
+            let low: Vec<_> = cards[1].split_whitespace().collect();
+            assert_eq!(high[0], format!("R{prefix}R1"));
+            assert_eq!(high[1], "1");
+            assert!(high[2].starts_with(&prefix));
+            assert_eq!(high[2], low[1]);
+            assert_eq!(low[2], "0");
+            if target == SpiceTarget::Simetrix {
+                assert!(cards[2].ends_with(tiara_format_simetrix::IDEAL_CAPACITOR));
+            }
+            if target == SpiceTarget::Simplis {
+                assert!(cards[2].contains("IC=5"), "{}", cards[2]);
+            }
+        }
+    }
+}

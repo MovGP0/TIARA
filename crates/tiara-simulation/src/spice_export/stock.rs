@@ -21,10 +21,8 @@ pub struct StockExportAnalyses {
     pub ac_transfer: Option<Analysis>,
 }
 
-/// Verified target converters for owned R/L/C/V/GND symbols.
-///
-/// Other dialects and installed/native/model/macro identities need their own
-/// mappings. They are refused rather than sent through a generic SPICE alias.
+/// Verified converters for stock devices and flattened SPICE components.
+/// Native, installed and hierarchical schematic models require separate mappings.
 #[derive(Debug, Default)]
 pub struct StockCircuitExporter;
 
@@ -50,13 +48,13 @@ impl NetlistBackend for StockCircuitExporter {
     type ExportObject = String;
 
     fn validate(&mut self, graph: &Document) -> Result<(), String> {
-        statements(graph, SpiceTarget::Tina).map(|_| ())
+        statements(graph, SpiceTarget::Tina, MacroMode::Content).map(|_| ())
     }
 
     fn generate(
         &mut self,
         target: SpiceTarget,
-        _macro_mode: MacroMode,
+        macro_mode: MacroMode,
         graph: &Document,
         requests: &StockExportAnalyses,
         title: &String,
@@ -105,12 +103,12 @@ impl NetlistBackend for StockCircuitExporter {
         if title.is_empty() || title.len() > 256 || title.chars().any(char::is_control) {
             return Err("The export title must be one non-empty line of at most 256 bytes.".into());
         }
-        let mut lines = statements(graph, target)?;
+        let mut lines = statements(graph, target, macro_mode)?;
         if target == SpiceTarget::Simplis {
             return simplis::generate(&lines, requests, title);
         }
         let mut directives = analysis_directives(graph, requests, target)?;
-        decorate_statements(graph, requests, target, &mut lines)?;
+        decorate_statements(requests, target, &mut lines)?;
         if target == SpiceTarget::Xyce {
             xyce::add_prints(&mut directives, &lines)?;
         }
@@ -124,7 +122,6 @@ impl NetlistBackend for StockCircuitExporter {
 }
 
 fn decorate_statements(
-    graph: &Document,
     requests: &StockExportAnalyses,
     target: SpiceTarget,
     lines: &mut [String],
@@ -139,27 +136,31 @@ fn decorate_statements(
             ..
         })
     );
-    for (part, line) in graph
-        .parts()
-        .iter()
-        .filter(|part| !part.hidden && part.kind != "GND")
-        .zip(lines)
-    {
+    // A placed model may produce several cards. Apply target settings to
+    // the emitted card itself, including storage inside the macro.
+    for line in lines {
+        let kind = line.as_bytes()[0].to_ascii_uppercase();
         // LTspice's default series resistance would change an ideal inductor.
-        if target == SpiceTarget::LtSpice && part.kind == "L" {
+        if target == SpiceTarget::LtSpice && kind == b'L' {
             line.push_str(tiara_format_ltspice::IDEAL_INDUCTOR);
         }
-        if target == SpiceTarget::Simetrix && part.kind == "C" {
+        if target == SpiceTarget::Simetrix && kind == b'C' {
             line.push_str(tiara_format_simetrix::IDEAL_CAPACITOR);
         }
         // SKIPBP/UIC take the initial values from the C/L cards.
-        if zero_storage && matches!(part.kind.as_str(), "C" | "L") {
+        if zero_storage && matches!(kind, b'C' | b'L') {
             line.push_str(" IC=0");
         }
         // Match the owned draft solver: a scalar V source also supplies
         // its AC magnitude. Ordinary SPICE would otherwise assume zero.
-        if requests.ac_transfer.is_some() && part.kind == "V" {
-            let value = scalar(&part.label, &part.value)?;
+        if requests.ac_transfer.is_some() && matches!(kind, b'V' | b'I') {
+            let mut fields = line.split_whitespace();
+            let label = fields.next().ok_or("Missing source name.")?;
+            let value = fields
+                .next_back()
+                .ok_or("Missing source value.")?
+                .parse::<f64>()
+                .map_err(|_| format!("{label} needs a numeric AC value."))?;
             if target == SpiceTarget::LtSpice {
                 // The documented AC scalar field retains a signed excitation
                 // without reversing the source pins or its current direction.
@@ -171,8 +172,7 @@ fn decorate_statements(
                 let _ = write!(line, " AC {} {phase}", number(target, value.abs()));
             } else if value < 0.0 {
                 return Err(format!(
-                    "{}: negative AC excitation conversion is not implemented yet.",
-                    part.label
+                    "{label}: negative AC excitation conversion is not implemented yet."
                 ));
             } else {
                 let _ = write!(line, " AC {}", number(target, value));
@@ -235,17 +235,36 @@ fn definition(graph: &Document, part: &Part) -> Result<&'static draft_symbols::D
         .ok_or_else(|| format!("{} has no verified stock terminal mapping.", part.label))
 }
 
-fn statements(graph: &Document, target: SpiceTarget) -> Result<Vec<String>, String> {
+fn statements(
+    graph: &Document,
+    target: SpiceTarget,
+    macro_mode: MacroMode,
+) -> Result<Vec<String>, String> {
     if graph.has_spice_command_data() {
         return Err(crate::spice_commands::PROCESSING_UNSUPPORTED.to_owned());
     }
     if netlist::nets(graph).iter().any(|net| net.is_a_bus) {
         return Err("Bus conversion is not implemented for SPICE export yet.".into());
     }
+    let mut macros = false;
     let mut ground = false;
     let mut names = BTreeSet::new();
     let mut lines = Vec::new();
     for part in graph.parts().iter().filter(|part| !part.hidden) {
+        if part.kind == "Macro"
+            && part.registry.is_none()
+            && part.catalogue.is_none()
+            && graph.native_component_class(part.id).is_none()
+        {
+            if macro_mode != MacroMode::Content {
+                return Err(format!(
+                    "{}: choose Content to export a SPICE macro without library paths.",
+                    part.label
+                ));
+            }
+            macros = true;
+            continue;
+        }
         let definition = definition(graph, part)?;
         let pins = part.pin_places();
         let nodes = definition
@@ -290,6 +309,18 @@ fn statements(graph: &Document, target: SpiceTarget) -> Result<Vec<String>, Stri
             nodes.join(" "),
             number(target, value)
         ));
+    }
+    if macros {
+        for card in spice_netlist::placed_macro_cards(graph)? {
+            let kind = card.as_bytes()[0];
+            if kind == b'B' || (target == SpiceTarget::Simplis && matches!(kind, b'G' | b'I')) {
+                return Err(format!(
+                    "{} macro cards have no verified {target} conversion.",
+                    char::from(kind)
+                ));
+            }
+            lines.push(card);
+        }
     }
     if lines.is_empty() {
         return Err("Add a supported electrical component before exporting a netlist.".into());

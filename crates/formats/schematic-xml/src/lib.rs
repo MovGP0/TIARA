@@ -15,7 +15,9 @@ use std::io::{self, Write};
 use std::ops::Range;
 use tiara_format_ports::{Export, Import};
 
-const MAX_BYTES: usize = 32 * 1024 * 1024;
+mod flat;
+
+pub const MAX_BYTES: usize = 32 * 1024 * 1024;
 
 fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
@@ -81,6 +83,7 @@ pub enum Item {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Schematic {
     xml: String,
+    projection_error: Option<String>,
     language: Option<String>,
     items: Vec<Item>,
 }
@@ -329,6 +332,7 @@ impl Import<Schematic> for Xml {
         }
         Ok(Schematic {
             xml: xml.to_owned(),
+            projection_error: flat::unsupported(root),
             language: attr(root, "language"),
             items,
         })

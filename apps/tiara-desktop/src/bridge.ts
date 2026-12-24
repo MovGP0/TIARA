@@ -606,9 +606,9 @@ export function openProteus(owner: string): Promise<import("./proteus/Proteus").
 {
   return requireNative("open_proteus", { owner });
 }
-export function convertProteus(session: string): Promise<Snapshot>
+export function convertProteus(session: string, logicOnly = false): Promise<Snapshot>
 {
-  return requireNative("convert_proteus", { session });
+  return requireNative("convert_proteus", logicOnly ? { session, logicOnly } : { session });
 }
 export function closeProteus(session: string): Promise<void>
 {

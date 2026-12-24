@@ -4,7 +4,7 @@ import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
 import type { Report } from "../src/proteus/Proteus";
 
-async function start(page: Page, missing = false, gates: Report["gates"] = [])
+async function start(page: Page, missing = false, gates: Report["gates"] = [], logic = false)
 {
   const report: Report = {
     gates, session: "p1", name: "Divider.pdsprj", sheet: "CCT000", version: 814, issues: [], nets: ["", "", "GND"],
@@ -31,6 +31,22 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [])
         pins: [{ name: net === 2 ? "D0" : "Q0", number: "", net }] })),
     ];
   }
+  if (logic)
+  {
+    report.name = "Indicator.pdsprj";
+    report.version = 847;
+    report.nets = ["", "GND"];
+    const custom = { model: null, issue: "Custom properties or subcircuit require review" };
+    report.devices = [
+      { ...custom, reference: "", device: "LOGICTOGGLE", value: "", pins: [{ name: "Q0", number: "", net: 0 }] },
+      { ...custom, reference: "D1", device: "LED-RED", value: "LED-RED", pins: [{ name: "A", number: "", net: 0 }, { name: "K", number: "", net: 1 }] },
+      { reference: "GND", device: "$TERGROUND", value: "", issue: null, model: "GND", pins: [{ name: "port", number: "", net: 1 }] },
+    ];
+    report.drawing = [
+      { device: 1, name: "D1", model: "Logic indicator", high: null, omitted: "VF=2.2V · IMAX=10mA · BV=4V · RS=3 · ROFF=100k · TLITMIN=0.1ms" },
+      { device: 0, name: "SW11", model: "High/low switch", high: false, omitted: null },
+    ];
+  }
   await mockTauri(page, ({ report, snapshot, analysis }) =>
   {
     const calls: unknown[] = [];
@@ -46,7 +62,7 @@ async function start(page: Page, missing = false, gates: Report["gates"] = [])
         if (command === "open_proteus") { return report; }
         if (command === "convert_proteus")
         {
-          if (++conversions === 1) { throw new Error("Missing VS symbol"); }
+          if (!report.drawing && ++conversions === 1) { throw new Error("Missing VS symbol"); }
           return { ...snapshot, name: "Noname2.tsc", documentId: "2" };
         }
         return null;
@@ -124,4 +140,32 @@ test("trace computed Q and distinguish a saved probe mismatch", async ({ page })
   await table.getByRole("button", { name: "Trace U1 D0 net 1" }).click();
   await expect(connections.getByText("LOGICSTATE")).toBeVisible();
   await expect(connections.getByText("LOGICPROBE")).toHaveCount(0);
+});
+
+test("logic-only copy requires explicit selection and explains LED substitutions", async ({ page }) =>
+{
+  const dialog = await start(page, false, [], true);
+  const open = dialog.getByRole("button", { name: "Open logic copy" });
+  await expect(open).toBeDisabled();
+  await expect(dialog.getByText("High/low switch · Low")).toBeVisible();
+  await expect(dialog.getByText(/Momentary toggles become switches/)).toBeVisible();
+  await expect(dialog.getByText("Ground return omitted")).toBeVisible();
+  await dialog.getByText("LED parameters excluded from simulation").click();
+  await expect(dialog.getByText(/VF=2.2V · IMAX=10mA/)).toBeVisible();
+  await dialog.getByRole("searchbox").fill("SW11");
+  await expect(dialog.getByText("LOGICTOGGLE")).toBeVisible();
+  await dialog.getByRole("button", { name: "#1 · Unnamed" }).click();
+  await expect(dialog.getByText("Logic indicator", { exact: true })).toBeVisible();
+  const consent = dialog.getByLabel("Create an editable logic-only TSC");
+  await consent.check();
+  await expect(open).toBeEnabled();
+  await consent.uncheck();
+  await expect(open).toBeDisabled();
+  await consent.check();
+  await open.click();
+  await expect(dialog).toHaveCount(0);
+  expect(await calls(page)).toEqual([
+    { command: "open_proteus", args: { owner: "active" } },
+    { command: "convert_proteus", args: { session: "p1", logicOnly: true } },
+  ]);
 });

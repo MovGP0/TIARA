@@ -27,3 +27,9 @@
 .proteus-import caption { padding: 0 12px 8px; text-align: left; color: var(--muted); }
 .proteus-import td[aria-current] { color: var(--accent-bright); background: var(--accent-soft); }
 .proteus-import details button { white-space: nowrap; }
+
+.proteus-logic { margin-top: 12px; padding: 12px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
+.proteus-logic label { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.proteus-logic p { margin: 6px 0 0; }
+.proteus-logic details { margin-top: 6px; }
+.proteus-logic summary { padding: 3px 0; color: var(--accent-bright); }

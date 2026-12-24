@@ -55,16 +55,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     assert!(invoke("open_proteus", &args)?.is_null());
     assert!(invoke("open_proteus", &args).is_err());
     let report = invoke("open_proteus", &args)?;
-    assert_eq!(report["version"], 814);
-    assert_eq!(report["issues"], json!([]));
-    assert_eq!(report["nets"], json!(["", "", "GND"]));
-    let battery = &report["devices"][0];
-    assert_eq!(battery["model"], "VS");
-    assert_eq!(battery["pins"][0], json!({"name":"-","number":"2","net":2}));
-    assert_eq!(battery["pins"][1], json!({"name":"+","number":"1","net":0}));
-    assert_eq!(report["devices"][2]["model"], "R");
-    assert_eq!(report["devices"][2]["device"], "R_2K");
-    assert_eq!(report["devices"][3]["pins"][0]["net"], 2);
+    check_divider_report(&report);
     let token = json!({"session":report["session"]});
     let state = app.state::<Mutex<Workspace>>();
     assert_eq!(
@@ -72,6 +63,13 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
         initial.document_id
     );
     assert!(invoke("convert_proteus", &json!({"session":"stale"})).is_err());
+    assert!(
+        invoke(
+            "convert_proteus",
+            &json!({"session":report["session"],"logicOnly":true})
+        )
+        .is_err()
+    );
     {
         let imported = invoke("convert_proteus", &token)?;
         assert_eq!(imported["modified"], true);
@@ -97,6 +95,14 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     invoke("close_proteus", &token)?;
     assert!(invoke("convert_proteus", &token).is_err());
     assert_eq!(std::fs::read(path)?, original);
+    if let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") {
+        app.state::<Picker>()
+            .0
+            .lock()
+            .map_err(|_| "picker")?
+            .push(Some(path.into()));
+        import_adder(&state, &dir.path().join("adder.tsc"), invoke)?;
+    }
     if let Some(logic) = std::env::var_os("TIARA_PROTEUS_LOGIC") {
         app.state::<Picker>()
             .0
@@ -106,6 +112,19 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
         edit_saved_switch(&state, &dir.path().join("gates.tsc"), invoke)?;
     }
     Ok(())
+}
+
+fn check_divider_report(report: &Value) {
+    assert_eq!(report["version"], 814);
+    assert_eq!(report["issues"], json!([]));
+    assert_eq!(report["nets"], json!(["", "", "GND"]));
+    let battery = &report["devices"][0];
+    assert_eq!(battery["model"], "VS");
+    assert_eq!(battery["pins"][0], json!({"name":"-","number":"2","net":2}));
+    assert_eq!(battery["pins"][1], json!({"name":"+","number":"1","net":0}));
+    assert_eq!(report["devices"][2]["model"], "R");
+    assert_eq!(report["devices"][2]["device"], "R_2K");
+    assert_eq!(report["devices"][3]["pins"][0]["net"], 2);
 }
 
 fn check_divider(
@@ -423,4 +442,120 @@ fn invoke_command(
     .map_err(|why| why.to_string())?
     .deserialize::<Value>()
     .map_err(|why| why.to_string())
+}
+
+#[test]
+fn external_adder_native_arithmetic() -> Result<(), Box<dyn std::error::Error>> {
+    use tiara_circuit::{schematic_document::Sheet, schematic_file, symbol_library::SymbolLibrary};
+    use tiara_simulation::digital_solver::timing;
+    let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") else {
+        return Ok(());
+    };
+    let (_, session) = read(Path::new(&path), "owner".into())?;
+    assert!(!session.ready);
+    let mut symbols = SymbolLibrary::default();
+    let mut sheet = Sheet::holding(tiara_circuit::proteus::to_logic_drawing(
+        &session.source,
+        &mut symbols,
+    )?);
+    let dir = tempfile::tempdir()?;
+    let output = dir.path().join("adder.tsc");
+    for bits in (0u8..8).rev() {
+        for (i, name) in ["SW11", "SW12", "SW13"].into_iter().enumerate() {
+            let part = sheet
+                .document()
+                .parts()
+                .iter()
+                .find(|p| p.label == name)
+                .ok_or("Missing switch")?;
+            if bits == 7 {
+                assert_eq!(part.native_switch_high(), Some(true));
+            }
+            sheet.set_switch_state(part.id, name.into(), bits & (1 << i) != 0)?;
+        }
+        schematic_file::write(&output, &mut sheet)?;
+        let doc = schematic_file::read_with_symbols(&output, &mut symbols)?;
+        assert_eq!(tiara_circuit::netlist::nets(&doc).len(), 8);
+        let run = timing::analyze(&doc, &|_| None, 1e-6, false)?;
+        assert_eq!(run.inputs.len(), 3);
+        assert_eq!(run.lanes.len(), 2);
+        // Sum and carry are the two binary digits of the count of asserted inputs.
+        let sum = bits.count_ones();
+        for (name, mask) in [("D1", 1), ("D2", 2)] {
+            let lane = run
+                .lanes
+                .iter()
+                .find(|l| l.name == name)
+                .ok_or("Missing indicator")?;
+            let level = run
+                .nets
+                .get(&lane.net)
+                .and_then(|edges| edges.last())
+                .ok_or("No logic level")?
+                .level;
+            assert_eq!(
+                level,
+                timing::PulseLevel::from(sum & mask != 0),
+                "{name} with {bits:03b}"
+            );
+        }
+        sheet = Sheet::holding(doc);
+    }
+    Ok(())
+}
+
+fn import_adder(
+    state: &Mutex<Workspace>,
+    path: &Path,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let owner = state
+        .lock()
+        .map_err(|_| "lock")?
+        .active_mut()
+        .interactive_owner();
+    let report = invoke("open_proteus", &json!({"owner":owner}))?;
+    assert_eq!(report["issues"], json!([]));
+    let plan = report["drawing"]
+        .as_array()
+        .ok_or("Missing logic projection")?;
+    assert_eq!(plan.len(), 10);
+    for name in ["SW11", "SW12", "SW13"] {
+        let switch = plan.iter().find(|p| p["name"] == name).ok_or("switch")?;
+        assert_eq!(switch["high"], true);
+    }
+    for name in ["D1", "D2"] {
+        let led = plan.iter().find(|p| p["name"] == name).ok_or("indicator")?;
+        assert_eq!(
+            led["omitted"],
+            "VF=2.2V · IMAX=10mA · BV=4V · RS=3 · ROFF=100k · TLITMIN=0.1ms"
+        );
+    }
+    let token = &report["session"];
+    assert!(invoke("convert_proteus", &json!({"session":token})).is_err());
+    assert!(
+        invoke(
+            "convert_proteus",
+            &json!({"session":token,"logicOnly":false})
+        )
+        .is_err()
+    );
+    let args = json!({"session":token,"logicOnly":true});
+    let native = invoke("convert_proteus", &args)?;
+    assert_eq!(native["parts"].as_array().ok_or("parts")?.len(), 10);
+    assert!(invoke("convert_proteus", &args).is_err());
+    let active = {
+        let mut guard = state.lock().map_err(|_| "lock")?;
+        let editor = guard.active_mut();
+        editor.save(path)?;
+        editor.open(path)?;
+        let active = editor.interactive_owner();
+        drop(guard);
+        active
+    };
+    let page = invoke("digital_steps", &json!({"owner":active,"changes":{}}))?;
+    let nodes = page["nodes"].as_array().ok_or("nodes")?;
+    assert_eq!(nodes.len(), 8);
+    assert_eq!(nodes.iter().filter(|n| n["input"] == true).count(), 3);
+    Ok(())
 }

@@ -23,6 +23,39 @@ pub struct Report {
     devices: Vec<PartReport>,
     nets: Vec<String>,
     gates: Vec<GateReport>,
+    drawing: Option<Vec<LogicPart>>,
+}
+
+#[derive(Serialize)]
+struct LogicPart {
+    device: usize,
+    name: String,
+    model: &'static str,
+    high: Option<bool>,
+    omitted: Option<String>,
+}
+
+fn logic_part(part: tiara_circuit::proteus::LogicPart<'_>) -> LogicPart {
+    use tiara_circuit::proteus::Projection;
+    let (model, high, omitted) = match part.projection {
+        Projection::Switch { high, .. } => ("High/low switch", Some(high), None),
+        Projection::Gate { .. } => ("TTL gate", None, None),
+        Projection::Indicator { omitted: p, .. } => (
+            "Logic indicator",
+            None,
+            Some(format!(
+                "VF={} · IMAX={} · BV={} · RS={} · ROFF={} · TLITMIN={}",
+                p.vf, p.imax, p.bv, p.rs, p.roff, p.tlitmin
+            )),
+        ),
+    };
+    LogicPart {
+        device: part.device,
+        name: part.name,
+        model,
+        high,
+        omitted,
+    }
 }
 
 #[derive(Serialize)]
@@ -55,6 +88,7 @@ struct Opened {
     owner: String,
     source: Schematic,
     ready: bool,
+    logic_available: bool,
 }
 #[derive(Default)]
 pub struct Store(Mutex<Option<Arc<Opened>>>);
@@ -87,6 +121,10 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .into_owned(),
         sheet: source.sheet.clone(),
         version: manifest.file_version,
+        drawing: inspected
+            .drawing
+            .filter(|_| issues.is_empty())
+            .map(|d| d.parts.into_iter().map(logic_part).collect()),
         issues,
         gates: inspected
             .gates
@@ -122,6 +160,7 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .collect(),
     };
     let ready = report.issues.is_empty() && report.devices.iter().all(|d| d.issue.is_none());
+    let logic_available = report.drawing.is_some();
     Ok((
         report,
         Opened {
@@ -129,6 +168,7 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             owner,
             source,
             ready,
+            logic_available,
         },
     ))
 }
@@ -185,6 +225,7 @@ pub async fn convert_proteus(
     store: tauri::State<'_, Store>,
     library: LibraryState<'_>,
     session: String,
+    logic_only: Option<bool>,
 ) -> Result<crate::Snapshot, String> {
     let opened = store
         .0
@@ -194,15 +235,18 @@ pub async fn convert_proteus(
         .filter(|o| o.token == session)
         .cloned()
         .ok_or(STALE)?;
-    if !opened.ready {
-        return Err("Resolve the project and model issues before converting.".into());
-    }
+    let convert = if logic_only == Some(true) && opened.logic_available {
+        tiara_circuit::proteus::to_logic_drawing
+    } else if logic_only != Some(true) && opened.ready {
+        tiara_circuit::proteus::to_native
+    } else {
+        return Err("This project does not support the requested conversion.".into());
+    };
     let installation = with_library(&library, |l| Ok(l.root()))?;
     let (document, symbols, owner) = tauri::async_runtime::spawn_blocking(move || {
         let mut symbols =
             tiara_circuit::symbol_library::SymbolLibrary::with_migrated_catalogue(installation);
-        tiara_circuit::proteus::to_native(&opened.source, &mut symbols)
-            .map(|doc| (doc, symbols, opened.owner.clone()))
+        convert(&opened.source, &mut symbols).map(|doc| (doc, symbols, opened.owner.clone()))
     })
     .await
     .map_err(|e| e.to_string())??;

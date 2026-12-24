@@ -2526,9 +2526,9 @@ export function Workbench()
     {
       void bridge.closeProteus(proteus.session).catch(reason => setError(String(reason)));
       setProteus(null); schematic.current?.focus();
-    }} onConvert={() => rulesOperation(async () =>
+    }} onConvert={logicOnly => rulesOperation(async () =>
     {
-      const converted = await bridge.convertProteus(proteus.session);
+      const converted = await bridge.convertProteus(proteus.session, logicOnly);
       setProteus(null);
       setDocument(await fileAction(async () => converted));
     })} />}

@@ -13,6 +13,15 @@ interface Device
   pins: { name: string; number: string; net: number | null }[];
 }
 
+interface LogicPart
+{
+  device: number;
+  name: string;
+  model: string;
+  high: boolean | null;
+  omitted: string | null;
+}
+
 export interface Report
 {
   session: string;
@@ -23,13 +32,14 @@ export interface Report
   devices: Device[];
   nets: string[];
   gates: GatePreview[];
+  drawing?: LogicPart[] | null;
 }
 
 interface Props
 {
   report: Report;
   onClose: () => void;
-  onConvert: () => Promise<void>;
+  onConvert: (logicOnly: boolean) => Promise<void>;
 }
 
 export function Proteus({ report, onClose, onConvert }: Props)
@@ -39,10 +49,20 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const [unresolved, setUnresolved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const missing = report.devices.filter(item => item.issue).length;
-  const blocked = missing > 0 || report.issues.length > 0;
+  const [logicOnly, setLogicOnly] = useState(false);
+  const plan = report.issues.length === 0 && report.drawing?.length ? report.drawing : null;
+  const models = new Map(plan?.map(part => [part.device, part]));
+  const devices = report.devices.map((item, index) =>
+  {
+    if (!plan) { return item; }
+    const part = models.get(index);
+    const model = part ? part.model + (part.high === null ? "" : part.high ? " · High" : " · Low") : "Ground return omitted";
+    return { ...item, reference: part?.name ?? item.reference, model, issue: null };
+  });
+  const missing = devices.filter(item => item.issue).length;
+  const blocked = missing > 0 || report.issues.length > 0 || (!!plan && !logicOnly);
   const netName = (index: number) => "#" + (index + 1) + " · " + (report.nets[index] || "Unnamed");
-  const matches = report.devices.filter(item =>
+  const matches = devices.filter(item =>
     (!unresolved || item.issue) && (net === null || item.pins.some(pin => pin.net === net)) &&
     [item.reference, item.device, item.value].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
 
@@ -56,27 +76,39 @@ export function Proteus({ report, onClose, onConvert }: Props)
   async function convert()
   {
     setError(""); setBusy(true);
-    try { await onConvert(); }
+    try { await onConvert(!!plan && logicOnly); }
     catch (reason) { setError(String(reason)); setBusy(false); }
   }
 
   return <Dialog title="Import Proteus project" className="proteus-import" busy={busy} error={error}
-    showHelp={false} helpAvailable={false} submitLabel="Open as TSC" submitDisabled={blocked}
+    showHelp={false} helpAvailable={false} submitLabel={plan ? "Open logic copy" : "Open as TSC"} submitDisabled={blocked}
     onCancel={onClose} onSubmit={() => void convert()} initialFocus='input[type="search"]'
     onKeyDown={event => { if (event.key === "Enter" && event.target instanceof HTMLInputElement) { event.preventDefault(); } }}>
     <div className="proteus-file"><strong>{report.name}</strong>
       <span>{report.sheet} · File version {report.version} · {report.nets.length} {report.nets.length === 1 ? "net" : "nets"}</span></div>
     {report.gates.length > 0 && <GateTables gates={report.gates} devices={report.devices} trace={trace} />}
+    {plan && <section className="proteus-logic" aria-label="Logic conversion">
+      <label><input type="checkbox" checked={logicOnly} onChange={event => setLogicOnly(event.target.checked)} />
+        Create an editable logic-only TSC</label>
+      <p>Each LED becomes a logic indicator on its anode. The copy omits the LED load and ground return.
+        Switches start at the saved levels (0 V or 5 V). Gate delays follow TIARA’s TTL models.</p>
+      {devices.some(item => item.device === "LOGICTOGGLE") &&
+        <p>Momentary toggles become switches that hold their level until you change it.</p>}
+      <details>
+        <summary>LED parameters excluded from simulation</summary>
+        {plan.filter(part => part.omitted).map(part => <p key={part.device}><strong>{part.name}</strong> · {part.omitted}</p>)}
+      </details>
+    </section>}
     <div className="proteus-filters">
       <input type="search" aria-label="Find device" placeholder="Reference, device or value" value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Trace net" value={net ?? ""} onChange={event => setNet(event.target.value === "" ? null : Number(event.target.value))}>
         <option value="">All nets</option>
         {report.nets.map((_, i) => <option key={i} value={i}>{netName(i)}</option>)}
       </select>
-      <label><input type="checkbox" checked={unresolved} disabled={!missing} onChange={e => setUnresolved(e.target.checked)} /> Unresolved ({missing})</label>
+      {!plan && <label><input type="checkbox" checked={unresolved} disabled={!missing} onChange={e => setUnresolved(e.target.checked)} /> Unresolved ({missing})</label>}
     </div>
     <div className="proteus-table"><table aria-label="Proteus connections">
-      <thead><tr><th>Reference</th><th>Device</th><th>Value</th><th>Pin → net</th><th>Native model</th></tr></thead>
+      <thead><tr><th>{plan ? "TSC label" : "Reference"}</th><th>Device</th><th>Value</th><th>Pin → net</th><th>{plan ? "Logic copy" : "Native model"}</th></tr></thead>
       <tbody>{matches.map((item, index) => <tr key={index}>
         <th scope="row">{item.reference || "—"}</th><td>{item.device}</td><td>{item.value || "—"}</td>
         <td>{item.pins.map((pin, i) => <div key={i}>
@@ -90,7 +122,8 @@ export function Proteus({ report, onClose, onConvert }: Props)
     {report.issues.map(issue => <div className="proteus-gap" key={issue}>{issue}</div>)}
     {report.gates.length > 0 && !blocked && <p>Opens a new TSC with 5 V high/low switches, TTL gates and logic indicators.
       Edit a switch in Properties to save its level. Digital Step-by-Step changes are temporary. Timing uses the TIARA gate models.</p>}
-    {report.gates.length === 0 && <p>{blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
+    {plan && <p>The table shows the original connections. Use Properties in the new circuit to change saved switch levels.</p>}
+    {!plan && report.gates.length === 0 && <p>{blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
       "Opens a new, editable circuit using stock symbols and automatic wiring. The original layout, artwork and firmware stay in the Proteus file."}</p>}
   </Dialog>;
 }

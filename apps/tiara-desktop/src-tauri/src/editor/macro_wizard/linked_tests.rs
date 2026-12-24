@@ -1,5 +1,6 @@
 use super::*;
 use std::fs;
+use tiara_circuit::schematic_document::{Pin, Sheet, WireKind};
 
 const DIVIDER: &str = ".SUBCKT Divider TOP TAP RET OPTIONAL: VSS=0 VMID=VSS PARAMS: high=3k low=1k
 R1 TOP TAP {high}
@@ -106,8 +107,16 @@ fn rejected_changes_leave_the_link_and_prior_snapshot_untouched()
 
 type Checked<T> = Result<T, Box<dyn std::error::Error>>;
 
+fn stock(kind: &str) -> Vec<Pin> {
+    tiara_circuit::draft_symbols::definition(kind)
+        .unwrap()
+        .pins
+        .iter()
+        .map(|pin| Pin::new(&pin.name, Point::new(pin.x, pin.y)))
+        .collect()
+}
+
 fn wired_pair(file: &Path) -> Checked<(Editor, [Point; 2])> {
-    use tiara_circuit::schematic_document::{Pin, WireKind};
     let mut editor = Editor::default();
     place(&mut editor, file)?;
     let first = editor.sheet.document().parts()[0].id;
@@ -118,14 +127,6 @@ fn wired_pair(file: &Path) -> Checked<(Editor, [Point; 2])> {
         .ok_or("missing link")?
         .clone();
     editor.place_macro_body(body, Point::new(44, 8))?;
-    let stock = |kind: &str| {
-        tiara_circuit::draft_symbols::definition(kind)
-            .unwrap()
-            .pins
-            .iter()
-            .map(|pin| Pin::new(&pin.name, Point::new(pin.x, pin.y)))
-            .collect()
-    };
     editor
         .sheet
         .place_pinned_with_value("V", Point::new(0, 3), stock("V"), "12");
@@ -171,13 +172,6 @@ fn check_pair(editor: &Editor, taps: [Point; 2], resistances: [f64; 2]) -> Check
 
 #[test]
 fn refresh_one_instance_then_solve_and_export_after_removing_the_library() -> Checked<()> {
-    use crate::editor::SpiceExportOptions;
-    use tiara_simulation::spice_export::{MacroMode, ProgressReporter};
-    struct Silent;
-    impl ProgressReporter for Silent {
-        fn show(&mut self, _: &str) {}
-        fn close(&mut self) {}
-    }
     let file = path("divider.lib");
     let (mut editor, taps) = wired_pair(&file)?;
     let ids = [
@@ -243,5 +237,138 @@ fn refresh_one_instance_then_solve_and_export_after_removing_the_library() -> Ch
             .parse::<f64>()?;
         assert!((value - r).abs() < 1e-10);
     }
+    Ok(())
+}
+
+use crate::editor::SpiceExportOptions;
+use tiara_simulation::spice_export::{MacroMode, ProgressReporter};
+struct Silent;
+impl ProgressReporter for Silent {
+    fn show(&mut self, _: &str) {}
+    fn close(&mut self) {}
+}
+
+fn wire_cascade(sheet: &mut Sheet) -> Checked<Point> {
+    let placed = sheet.document().parts()[0].clone();
+    let pin = |name: &str| {
+        placed
+            .pin_places()
+            .into_iter()
+            .find(|(n, _)| *n == name)
+            .map(|(_, p)| p)
+            .ok_or("missing pin")
+    };
+    let input = pin("A")?;
+    let output = pin("B")?;
+    let hot = input.moved(-10, 0);
+    let ground = hot.moved(0, 10);
+    let load = output.moved(6, 0);
+    let ret = load.moved(6, 0);
+    sheet.place_pinned_with_value("V", hot.moved(0, 3), stock("V"), "10");
+    sheet.place_pinned_with_value("R", load.moved(3, 0), stock("R"), "1k");
+    sheet.place_pinned("GND", ground, stock("GND"));
+    let corner = Point::new(ret.x, ground.y);
+    for (a, b) in [
+        (hot, input),
+        (hot.moved(0, 6), ground),
+        (output, load),
+        (ret, corner),
+        (corner, ground),
+    ] {
+        sheet.draw_wire(a, b, WireKind::Wire);
+    }
+    Ok(output)
+}
+
+const NESTED: &str = ".SUBCKT TOP A B PARAMS: RL=1k
+X1 A M DIV PARAMS: RT={RL} RB=3k
+X2 M B DIV RT=2k
+.SUBCKT DIV IN OUT PARAMS: RT=1k RB=1k
+RT IN OUT {RT}
+RB OUT 0 {RB}
+.ENDS DIV
+.ENDS TOP";
+
+#[test]
+fn nested_library_survives_refresh_reopen_and_content_export() -> Checked<()> {
+    use tiara_circuit::spice_netlist::{node_at, of};
+    let mut editor = Editor::default();
+    let file = path("nested.lib");
+    fs::write(&file, NESTED)?;
+    let owner = editor.wizard_context(&editor.interactive_owner())?;
+    let draft = editor.start_wizard(owner, Loaded::read(&file)?)?;
+    let spec = Spec {
+        token: draft.token,
+        choice: 0,
+        name: "Cascade".into(),
+        embed: false,
+        device: None,
+        pins: [("A", 0), ("B", 1)]
+            .map(|(name, terminal)| PinBinding {
+                name: name.into(),
+                terminal,
+            })
+            .to_vec(),
+    };
+    let saved = file.with_extension("tsm");
+    editor.save_wizard(&spec, &saved)?;
+    let id = editor.place_wizard(&spec.token, Point::new(23, 5))?.parts[0].id;
+    fs::remove_file(saved)?;
+    let output = wire_cascade(&mut editor.sheet)?;
+    editor.sheet.select(id, false);
+    let owner = editor.interactive_owner();
+    let target = editor.spice_target(&owner, id.number())?;
+    editor.apply_spice_refresh(target.read(&file)?)?;
+    let before = editor.sheet.document().clone();
+    fs::write(&file, NESTED.replace("RT IN OUT {RT}", "Xloop IN OUT TOP"))?;
+    let target = editor.spice_target(&owner, id.number())?;
+    assert!(target.read(&file).is_err_and(|e| e.contains("Recursive")));
+    assert_eq!(&before, editor.sheet.document());
+    let saved = path("cascade.tsm");
+    editor.save(&saved)?;
+    fs::remove_file(file)?;
+    let mut fresh = Editor::default();
+    fresh.open(&saved)?;
+    fs::remove_file(saved)?;
+    let graph = fresh.sheet.document();
+    let deck = of(graph, "Nested divider");
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    let point = tiara_simulation::dc_solver::operating_point(&deck)?;
+    let mid = deck
+        .lines
+        .iter()
+        .find(|line| line.contains("_X1_RT "))
+        .and_then(|line| line.split_whitespace().nth(2))
+        .ok_or("missing internal tap")?;
+    let out = node_at(graph, output).ok_or("missing output")?;
+    // The second shunt and load are in parallel. This loads the first stage.
+    let load = 1000.0 * 1000.0 / (1000.0 + 1000.0);
+    let branch = 2000.0 + load;
+    let shunt = 3000.0 * branch / (3000.0 + branch);
+    let tap = 10.0 * shunt / (1000.0 + shunt);
+    for (node, want) in [(mid, tap), (&out, tap * load / branch)] {
+        let v = point
+            .column(&format!("V({node})"))
+            .ok_or("missing voltage")?[0];
+        assert!((v - want).abs() < 1e-10, "{node}: {v} vs {want}");
+    }
+    let info = fresh.open_spice_export()?;
+    let options = SpiceExportOptions {
+        transient: false,
+        macro_mode: MacroMode::Content,
+        ..Default::default()
+    };
+    let prepared = fresh.prepare_spice_export(&info.session, options, Path::new(""))?;
+    let cir = path("nested.cir");
+    fresh.export_spice(&prepared, Some(&cir), &mut Silent)?;
+    let text = fs::read_to_string(&cir)?;
+    fs::remove_file(cir)?;
+    let mut count = 0;
+    for line in deck.lines.iter().filter(|line| line.starts_with("RXM")) {
+        assert!(text.lines().any(|actual| actual == line), "{text}");
+        count += 1;
+    }
+    assert_eq!(count, 4);
+    assert!(!text.contains(".lib") && !text.contains(".include"));
     Ok(())
 }

@@ -433,31 +433,39 @@ pub struct Evaluator;
 
 struct ParameterResolver<'a> {
     context: &'a [ExpressionRecord],
+    scope_ends: &'a [usize],
     known: expression::Names,
     evaluating: BTreeSet<String>,
 }
 
 impl ParameterResolver<'_> {
     fn resolve(&mut self, name: &str) -> Result<Option<f64>, expression::Error> {
-        if let Some(value) = self.known.get(name) {
-            return Ok(Some(*value));
-        }
-        let Some(record) = self
-            .context
+        let visible = self.context;
+        let Some((index, record)) = visible
             .iter()
-            .find(|record| record.name.eq_ignore_ascii_case(name))
+            .enumerate()
+            .find(|(_, record)| record.name.eq_ignore_ascii_case(name))
         else {
             return Ok(None);
         };
+        if let Some(value) = self.known.get(name) {
+            return Ok(Some(*value));
+        }
         if let Some(value) = record.result {
             return Ok(Some(value));
         }
         if !self.evaluating.insert(name.to_owned()) {
             return Err(expression::Error::Circular(record.name.clone()));
         }
+        // An inherited expression sees only names defined in its own
+        // sheet and ancestors, even if a child value is already cached.
+        if let Some(&end) = self.scope_ends.iter().find(|&&end| index < end) {
+            self.context = &visible[..end];
+        }
         let result = expression::evaluate_resolving(&record.expression, true, &mut |name| {
             self.resolve(name)
         });
+        self.context = visible;
         self.evaluating.remove(name);
         let value = result?;
         self.known.insert(name.to_owned(), value);
@@ -467,36 +475,76 @@ impl ParameterResolver<'_> {
 
 impl ExpressionEvaluator for Evaluator {
     fn evaluate(&self, expression: &str, context: &[ExpressionRecord]) -> Result<f64, String> {
-        let mut resolver = ParameterResolver {
-            context,
-            known: expression::Names::new(),
-            evaluating: BTreeSet::new(),
-        };
-        expression::evaluate_resolving(expression, true, &mut |name| resolver.resolve(name))
-            .map_err(|error| error.to_string())
+        evaluate_scoped(expression, context, &[])
     }
+}
+
+fn evaluate_scoped(
+    expression: &str,
+    context: &[ExpressionRecord],
+    scope_ends: &[usize],
+) -> Result<f64, String> {
+    let mut resolver = ParameterResolver {
+        context,
+        scope_ends,
+        known: expression::Names::new(),
+        evaluating: BTreeSet::new(),
+    };
+    expression::evaluate_resolving(expression, true, &mut |name| resolver.resolve(name))
+        .map_err(|error| error.to_string())
 }
 
 /// A circuit's own definitions, evaluated only when a property refers to them.
 #[derive(Default)]
-pub(crate) struct Bindings(Vec<ExpressionRecord>);
+pub(crate) struct Bindings {
+    records: Vec<ExpressionRecord>,
+    scope_ends: Vec<usize>,
+}
 
 impl Bindings {
     pub(crate) fn new(rows: &[GlobalParameterRow]) -> Result<Self, GlobalParameterValidationError> {
         validate_global_parameter_rows(rows, &[])?;
-        Ok(Self(
-            rows.iter()
+        Ok(Self {
+            scope_ends: vec![rows.len()],
+            records: rows
+                .iter()
                 .map(|row| ExpressionRecord {
                     name: trim_parameter_text(&row.name).to_owned(),
                     expression: trim_parameter_text(&row.value).to_owned(),
                     result: None,
                 })
                 .collect(),
-        ))
+        })
+    }
+
+    /// Keep a child's definitions private. An ambiguous name must not
+    /// change how an expression inherited from the parent is evaluated.
+    pub(crate) fn with_locals(&self, rows: &[GlobalParameterRow]) -> Result<Self, String> {
+        let local = Self::new(rows).map_err(|why| why.to_string())?;
+        for entry in &self.records {
+            if local
+                .records
+                .iter()
+                .any(|row| row.name.eq_ignore_ascii_case(&entry.name))
+            {
+                return Err(format!(
+                    "Block parameter {} conflicts with a parent parameter.",
+                    entry.name
+                ));
+            }
+        }
+        let mut records = self.records.clone();
+        records.extend(local.records);
+        let mut scope_ends = self.scope_ends.clone();
+        scope_ends.push(records.len());
+        Ok(Self {
+            records,
+            scope_ends,
+        })
     }
 
     pub(crate) fn apply_overrides(&mut self, values: &std::collections::BTreeMap<String, f64>) {
-        for record in &mut self.0 {
+        for record in &mut self.records {
             if let Some(value) = values.get(&record.name.to_ascii_lowercase()) {
                 record.result = Some(*value);
             }
@@ -504,7 +552,7 @@ impl Bindings {
     }
 
     pub(crate) fn evaluate(&self, expression: &str) -> Result<f64, String> {
-        let value = Evaluator.evaluate(expression, &self.0)?;
+        let value = evaluate_scoped(expression, &self.records, &self.scope_ends)?;
         if value.is_finite() {
             Ok(value)
         } else {

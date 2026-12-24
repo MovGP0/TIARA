@@ -361,7 +361,7 @@ fn compile(
             continue;
         }
         if part.kind == "Macro" || document.macro_body(part.id).is_some() {
-            match macros::expand(document, part, &nets, &numbers, &mut names) {
+            match macros::expand(document, part, &nets, &numbers, &bindings, &mut names) {
                 Ok(cards) => instances.extend(cards),
                 Err(why) => wanting.push(format!("{}: {why}", part.label)),
             }

@@ -1,11 +1,14 @@
-//! Flatten one validated local SPICE definition per placement. The result
+//! Flatten SPICE definitions and editable blocks per placement. The result
 //! is shared by the draft netlist view, SPICE text export and solver inputs.
 //! No path stored in an imported draft grants access to a model library.
 use super::{BTreeMap, BTreeSet, Document, Net, Part, nodes_of};
+use crate::global_parameters::Bindings;
 use crate::macro_interface::Source;
+#[path = "spice_netlist_blocks.rs"]
+mod blocks;
 use tiara_format_spice_library::body::{Body, Call, CurrentTable, Definition, Statement, select};
 
-/// Flatten the visible SPICE instances with the solver's node numbers and
+/// Flatten the visible macro instances with the solver's node numbers and
 /// reference namespace. The caller handles the remaining stock components.
 ///
 /// # Errors
@@ -14,6 +17,7 @@ pub fn placed_macro_cards(document: &Document) -> Result<Vec<String>, String> {
     let nets = super::netlist::nets(document);
     let numbers = super::number_the_nodes(document, &nets);
     let mut names = super::draft_references(document);
+    let bindings = super::bindings_for_case(document, None)?;
     let mut cards = Vec::new();
     for part in document
         .parts()
@@ -21,7 +25,7 @@ pub fn placed_macro_cards(document: &Document) -> Result<Vec<String>, String> {
         .filter(|p| !p.hidden && p.kind == "Macro")
     {
         cards.extend(
-            expand(document, part, &nets, &numbers, &mut names)
+            expand(document, part, &nets, &numbers, &bindings, &mut names)
                 .map_err(|why| format!("{}: {why}", part.label))?,
         );
     }
@@ -33,52 +37,71 @@ pub(super) fn expand(
     part: &Part,
     nets: &[Net],
     numbers: &BTreeMap<u32, String>,
+    bindings: &Bindings,
     names: &mut BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
-    let body = document.macro_body(part.id).ok_or("Missing macro body.")?;
-    let interface = body
-        .macro_interface()
-        .ok_or("Missing macro terminal mapping.")?;
-    interface.validate(body)?;
-    if !interface.matches_pins(&part.pins) {
-        return Err("The macro symbol no longer matches its saved pins.".into());
-    }
-    let Source::Spice {
-        model,
-        link,
-        embedded,
-        ..
-    } = &interface.source
-    else {
-        return Err("Hierarchical schematic macro simulation is unsupported.".into());
-    };
-    let text = embedded
+    let mut expansion = Expansion::new(part.id.number());
+    expansion.placement(document, part, nets, numbers, bindings)?;
+    expansion.finish(names)
+}
+
+impl Expansion {
+    fn placement(
+        &mut self,
+        document: &Document,
+        part: &Part,
+        nets: &[Net],
+        numbers: &BTreeMap<u32, String>,
+        bindings: &Bindings,
+    ) -> Result<(), String> {
+        let body = document.macro_body(part.id).ok_or("Missing macro body.")?;
+        let interface = body
+            .macro_interface()
+            .ok_or("Missing macro terminal mapping.")?;
+        interface.validate(body)?;
+        if !interface.matches_pins(&part.pins) {
+            return Err("The macro symbol no longer matches its saved pins.".into());
+        }
+        if nets
+            .iter()
+            .any(|net| net.is_a_bus && net.parts.contains(&part.id))
+        {
+            return Err("A macro terminal connects to a bus.".into());
+        }
+        let (visual, loose) = nodes_of(part, nets, numbers);
+        if !loose.is_empty() {
+            return Err(format!("Unconnected macro pins: {}.", loose.join(", ")));
+        }
+        let ordered = interface.in_terminal_order(&visual)?;
+        if let Source::Block { ports, .. } = &interface.source {
+            return self.block(body, ports, &ordered, bindings);
+        }
+        let Source::Spice {
+            model,
+            link,
+            embedded,
+            ..
+        } = &interface.source
+        else {
+            return Err("Hierarchical schematic macro simulation is unsupported.".into());
+        };
+        let text = embedded
         .as_deref()
         .or_else(|| link.as_ref()?.snapshot.as_deref())
         .ok_or("Linked SPICE model is unresolved. Select its library in Properties or rebuild older links with the macro wizard.")?;
-    let selected = select(text, model).map_err(|why| why.to_string())?;
-    if !interface.matches_spice(&selected.root().signature) {
-        return Err(format!(
-            ".SUBCKT {model} differs from its saved declaration."
-        ));
+        let selected = select(text, model).map_err(|why| why.to_string())?;
+        if !interface.matches_spice(&selected.root().signature) {
+            return Err(format!(
+                ".SUBCKT {model} differs from its saved declaration."
+            ));
+        }
+        self.instantiate(
+            &selected,
+            selected.root(),
+            ordered.into_iter().cloned().collect(),
+            BTreeMap::new(),
+        )
     }
-    if nets
-        .iter()
-        .any(|net| net.is_a_bus && net.parts.contains(&part.id))
-    {
-        return Err("A macro terminal connects to a bus.".into());
-    }
-    let (visual, loose) = nodes_of(part, nets, numbers);
-    if !loose.is_empty() {
-        return Err(format!("Unconnected macro pins: {}.", loose.join(", ")));
-    }
-    let ordered = interface.in_terminal_order(&visual)?;
-    compile(
-        &selected,
-        part.id.number(),
-        ordered.into_iter().cloned(),
-        names,
-    )
 }
 
 /// Validate a replacement before editing the document, even when the
@@ -97,29 +120,22 @@ fn compile(
     ordered: impl Iterator<Item = String>,
     names: &mut BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
-    let mut expansion = Expansion {
-        library: selected,
-        prefix: format!("XM{instance}_"),
-        path: Vec::new(),
-        instances: 0,
-        bytes: 16 * 1024 * 1024,
-        names: BTreeSet::new(),
-        lines: Vec::new(),
-    };
-    expansion.instantiate(selected.root(), ordered.collect(), BTreeMap::new())?;
-    if let Some(id) = names.intersection(&expansion.names).next() {
-        return Err(format!("Duplicate element {id}."));
-    }
-    names.append(&mut expansion.names);
-    Ok(expansion.lines)
+    let mut expansion = Expansion::new(instance);
+    expansion.instantiate(
+        selected,
+        selected.root(),
+        ordered.collect(),
+        BTreeMap::new(),
+    )?;
+    expansion.finish(names)
 }
 
 // Limits apply across the entire call tree of one placement, including
 // repeated visits to the same small definition in a high-fanout library.
-struct Expansion<'a> {
-    library: &'a Body,
+struct Expansion {
     prefix: String,
-    path: Vec<usize>,
+    // A schematic block has no SPICE declaration line.
+    path: Vec<Option<usize>>,
     instances: usize,
     bytes: usize,
     names: BTreeSet<String>,
@@ -130,7 +146,49 @@ fn brief(text: &str) -> &str {
     &text[..text.floor_char_boundary(128)]
 }
 
-impl<'a> Expansion<'a> {
+impl Expansion {
+    fn new(instance: u32) -> Self {
+        Self {
+            prefix: format!("XM{instance}_"),
+            path: Vec::new(),
+            instances: 0,
+            bytes: 16 * 1024 * 1024,
+            names: BTreeSet::new(),
+            lines: Vec::new(),
+        }
+    }
+
+    fn finish(mut self, names: &mut BTreeSet<String>) -> Result<Vec<String>, String> {
+        if let Some(id) = names.intersection(&self.names).next() {
+            return Err(format!("Duplicate element {id}."));
+        }
+        names.append(&mut self.names);
+        Ok(self.lines)
+    }
+
+    fn enter(&mut self, line: Option<usize>) -> Result<String, String> {
+        if self.path.len() >= 32 || self.instances >= 8192 {
+            return Err("SPICE expansion exceeds 32 levels or 8192 instances.".into());
+        }
+        let prefix = if self.path.is_empty() {
+            self.prefix.clone()
+        } else {
+            format!("{}X{}_", self.prefix, self.instances)
+        };
+        self.instances += 1;
+        self.path.push(line);
+        Ok(prefix)
+    }
+
+    fn emit(&mut self, line: String) -> Result<(), String> {
+        if self.lines.len() >= 65_536 {
+            return Err("More than 65,536 expanded cards.".into());
+        }
+        self.charge(line.len())?;
+        self.lines.push(line);
+        Ok(())
+    }
+
     fn charge(&mut self, bytes: usize) -> Result<(), String> {
         self.bytes = self
             .bytes
@@ -141,39 +199,30 @@ impl<'a> Expansion<'a> {
 
     fn instantiate(
         &mut self,
-        definition: &'a Definition,
+        library: &Body,
+        definition: &Definition,
         nodes: Vec<String>,
         overrides: BTreeMap<String, f64>,
     ) -> Result<(), String> {
         let model = brief(&definition.signature.name);
-        if self.path.contains(&definition.line) {
+        if self.path.contains(&Some(definition.line)) {
             return Err(format!(
                 "Recursive call to {model} at line {}.",
                 definition.line
             ));
         }
-        if self.path.len() >= 32 || self.instances >= 8192 {
-            return Err("SPICE expansion exceeds 32 levels or 8192 instances.".into());
-        }
         if definition.cards.is_empty() {
             return Err(format!("Empty .SUBCKT {model}."));
         }
         self.charge(definition.header_bytes)?;
-        // An ordinal keeps identifiers short and avoids path separator collisions.
-        let prefix = if self.path.is_empty() {
-            self.prefix.clone()
-        } else {
-            format!("{}X{}_", self.prefix, self.instances)
-        };
-        self.instances += 1;
-        self.path.push(definition.line);
+        let prefix = self.enter(Some(definition.line))?;
         let mut scope = Scope::new(definition, prefix, nodes, overrides)
             .map_err(|why| format!("{model} line {}: {}", definition.line, brief(&why)))?;
         let mut calls = BTreeSet::new();
         for card in &definition.cards {
             self.charge(card.text.len())?;
             if card.text.starts_with(['X', 'x']) {
-                self.child(definition, &mut scope, &mut calls, &card.text)
+                self.child(library, definition, &mut scope, &mut calls, &card.text)
                     .map_err(|why| {
                         format!(
                             "{model} line {} {}: {why}",
@@ -182,14 +231,10 @@ impl<'a> Expansion<'a> {
                         )
                     })?;
             } else {
-                if self.lines.len() >= 65_536 {
-                    return Err("More than 65,536 expanded cards.".into());
-                }
                 let line = scope
                     .element(card, &mut self.names)
                     .map_err(|why| format!("{model} line {}: {}", card.line, brief(&why)))?;
-                self.charge(line.len())?;
-                self.lines.push(line);
+                self.emit(line)?;
             }
         }
         self.path.pop();
@@ -198,6 +243,7 @@ impl<'a> Expansion<'a> {
 
     fn child(
         &mut self,
+        library: &Body,
         parent: &Definition,
         scope: &mut Scope,
         calls: &mut BTreeSet<String>,
@@ -207,8 +253,7 @@ impl<'a> Expansion<'a> {
         if !token(call.instance) || !calls.insert(call.instance.to_ascii_uppercase()) {
             return Err("Invalid or duplicate instance.".into());
         }
-        let target = self
-            .library
+        let target = library
             .resolve(parent, call.model)
             .ok_or_else(|| format!("Unknown subcircuit {}.", brief(call.model)))?;
         let nodes = call
@@ -224,7 +269,7 @@ impl<'a> Expansion<'a> {
                 scope.value(value).map_err(|why| brief(&why).to_owned())?,
             );
         }
-        self.instantiate(target, nodes, overrides)
+        self.instantiate(library, target, nodes, overrides)
     }
 }
 

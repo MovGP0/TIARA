@@ -270,3 +270,17 @@ fn a_result_already_worked_out_is_used_rather_than_worked_out_again() {
 
     assert_eq!(Evaluator.evaluate("Vcc*2", &context), Ok(18.0));
 }
+
+#[test]
+fn parent_formulas_cannot_capture_names_from_a_nested_block() -> Result<(), String> {
+    let row = |name, value| super::GlobalParameterRow::new(name, value, true);
+    let top = super::Bindings::new(&[row("gain", "ratio*2"), row("supply", "12")])
+        .map_err(|why| why.to_string())?;
+    let child = top.with_locals(&[row("ratio", "3")])?;
+    let leaf = child.with_locals(&[row("tap", "supply/ratio")])?;
+    assert!((leaf.evaluate("tap")? - 4.).abs() < 1e-10);
+    assert!(leaf.evaluate("ratio + gain").is_err());
+    assert!(child.evaluate("tap").is_err());
+    assert!(top.evaluate("ratio").is_err());
+    Ok(())
+}

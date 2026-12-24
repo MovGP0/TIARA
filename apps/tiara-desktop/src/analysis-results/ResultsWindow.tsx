@@ -22,6 +22,8 @@ import type { AxisKey, AxisPresentation } from "./axes";
 import { ResultPageDialog, ResultPageTabs } from "./ResultPages";
 import { AboutDialog } from "../about-box/AboutDialog";
 import { labelStyle, vectorLabels } from "./phasorGeometry";
+import { localEdit } from "./curveDrawing";
+import type { DrawingEdit } from "./curveDrawing";
 import type { DrawingTool } from "./PhasorDrawings";
 import { ResultTextDialog } from "./ResultTextDialog";
 import { archiveTextDraft, initialResultText } from "./resultText";
@@ -78,6 +80,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const [pointerId, setPointerId] = useState<number>();
   const [autoLabel, setAutoLabel] = useState(false);
   const [drawing, setDrawing] = useState<DrawingTool>();
+  const [drawingRow, setDrawingRow] = useState<number>();
   const [textDefault, setTextDefault] = useState(initialResultText);
   const [textDialog, setTextDialog] = useState<{ draft: ResultTextDraft; id?: number }>();
   const textOwner = useRef(textDialog);
@@ -110,6 +113,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   async function arrangeRows(choice: CurveLayout)
   {
     if (!run || !canArrange) { return; }
+    stopDrawing();
     try
     {
       const prepared = session.prepareArrangement(run, plots, choice);
@@ -189,6 +193,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   }
   async function showTrace(curve: number, visible: boolean)
   {
+    stopDrawing();
     if (!state || pageBusy) { return; }
     try
     {
@@ -221,7 +226,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   {
     if (active) { updateView({ axes: active.axes, range: next }); }
   }
-  function normal() { if (active) { updateView(resetRanges(active)); setTool("select"); } }
+  function normal() { stopDrawing(); if (active) { updateView(resetRanges(active)); setTool("select"); } }
   async function pageAction(action: ResultPageAction)
   {
     await onPageAction(action); setPageDialog(null);
@@ -311,7 +316,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       }
       else { session.update(index, next); }
     }
-    setError(""); setAxisDialog(false); setTool("select");
+    stopDrawing(); setError(""); setAxisDialog(false); setTool("select");
   }
   async function acceptPresentation(presentation: CurvePresentation)
   {
@@ -336,12 +341,27 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     update({ styles, visible: shown, a: !visible && state!.a && state!.selected.has(state!.a.curve) ? null : state!.a, b: !visible && state!.b && state!.selected.has(state!.b.curve) ? null : state!.b });
     setPropertyDialog(null);
   }
-  function stopDrawing() { drawingRequest.current++; setDrawing(undefined); }
+  function stopDrawing() { drawingRequest.current++; setDrawing(undefined); setDrawingRow(undefined); }
+  async function commitDrawing(action: DrawingEdit)
+  {
+    if (!run || !state || pageBusy || comparing) { return; }
+    setError("");
+    if (!run.archive)
+    {
+      update({ drawings: localEdit(state.drawings ?? [], action) });
+      return;
+    }
+    if (!run.id) { setError("Missing diagram page."); return; }
+    setPageBusy(true);
+    try { onResult(await bridge.stageResultArchiveFigure(run.id, plotIndex, run.archive.figureRevision ?? 0, action)); }
+    catch (reason) { setError(String(reason)); }
+    finally { setPageBusy(false); }
+  }
   function select() { setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); update({ selected: new Set() }); }
   function armDrawing(kind: DrawingKind)
   {
     const request = ++drawingRequest.current;
-    setDrawing(undefined);
+    setDrawing(undefined); setDrawingRow(undefined);
     if (drawing?.kind === kind) { return; }
     setTool("select"); setAutoLabel(false); setPendingText(undefined); setError("");
     void bridge.readResultDrawingPen(kind)
@@ -409,15 +429,15 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   } : undefined;
   const diagramText = { annotations, tools: textTools };
   function all() { if (plot) { update({ selected: new Set(traces.map((_, index) => index)) }); } }
-  function out() { if (data && range) { zoom(zoomOut(range, data)); } }
+  function out() { stopDrawing(); if (data && range) { zoom(zoomOut(range, data)); } }
   function cursor(kind: "a" | "b")
   {
-    setPendingText(undefined);
+    stopDrawing(); setPendingText(undefined);
     setCursors(true);
     if (state?.[kind] || tool === kind) { update({ [kind]: null }); setTool("select"); }
     else { setTool(kind); }
   }
-  function zoomIn() { setPendingText(undefined); setTool("zoom"); }
+  function zoomIn() { stopDrawing(); setPendingText(undefined); setTool("zoom"); }
   const pending = (label: string, reason = "This results workflow is not available yet."): MenuItem => ({ label, disabled: true, reason });
   const menus: Menu[] = [
     { id: "results-file", label: "File", accelerator: 0, items: [
@@ -474,8 +494,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     ...(phasor ? [
       { name: "Legend", disabled: mode !== "Curves" || !defaults, run: legend },
       { name: "Auto label", disabled: mode !== "Curves" || !defaults, run: () => { stopDrawing(); setPendingText(undefined); setAutoLabel(!autoLabel); }, pressed: autoLabel },
-      { name: "Line", disabled: mode !== "Curves", run: () => armDrawing("line"), pressed: drawing?.kind === "line" },
-      { name: "Circle", disabled: mode !== "Curves", run: () => armDrawing("circle"), pressed: drawing?.kind === "circle" },
+    ] : []),
+    ...(phasor || (plot && !digital) ? [
+      { name: "Line", disabled: mode !== "Curves" || pageBusy || (!phasor && (!graph || comparing)), run: () => armDrawing("line"), pressed: drawing?.kind === "line" },
+      { name: "Circle", disabled: mode !== "Curves" || pageBusy || (!phasor && (!graph || comparing)), run: () => armDrawing("circle"), pressed: drawing?.kind === "circle" },
     ] : []),
     { name: "Curve", run: () => setList(!list), pressed: list, disabled: !plot },
     { name: "Cursor", run: () => setCursors(!cursors), pressed: cursors, disabled: !plot },
@@ -557,11 +579,11 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     </div>
     <div className="results-window-controls">
       <div role="tablist" aria-label="Analysis result views">{(["Curves", "Table"] as const).map((name) => <button key={name} role="tab" disabled={name === "Curves" && !curvesAvailable} aria-selected={mode === name} onClick={() => { setMode(name); setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined); }}>{name}</button>)}</div>
-      {!!plots.length && <label>Diagram<select aria-label="Result diagram" value={plotIndex} onChange={(event) => { setPlotIndex(Number(event.target.value)); setTool("select"); setPendingText(undefined); }}>{plots.map((item, index) => <option key={index} value={index}>{item.title}</option>)}</select></label>}
-      {groups && <label>Row<select aria-label="Result row" value={rowIndex} onChange={event => setRowIndex(Number(event.target.value))}>
+      {!!plots.length && <label>Diagram<select aria-label="Result diagram" value={plotIndex} onChange={(event) => { stopDrawing(); setPlotIndex(Number(event.target.value)); setTool("select"); setPendingText(undefined); }}>{plots.map((item, index) => <option key={index} value={index}>{item.title}</option>)}</select></label>}
+      {groups && <label>Row<select aria-label="Result row" value={rowIndex} onChange={event => { stopDrawing(); setRowIndex(Number(event.target.value)); }}>
         {groups.map((_, i) => <option key={i} value={i}>{i + 1}</option>)}</select></label>}
       {plot && <><label>Axis<select aria-label="Result axis" value={activeAxis} onChange={(event) => setAxisKey(event.target.value as AxisKey)}><option value="x">X</option>{!digital && <option value="y">Y</option>}</select></label>
-        <button onClick={() => setAxisDialog(true)}>Axis properties...</button><button onClick={() => { if (active) { updateView(resetAxis(plot, active, activeAxis)); } }}>Automatic axis range</button></>}
+        <button onClick={() => setAxisDialog(true)}>Axis properties...</button><button onClick={() => { if (active) { stopDrawing(); updateView(resetAxis(plot, active, activeAxis)); } }}>Automatic axis range</button></>}
     </div>
     <div className="result-print-summary">
       <strong>{pageName}</strong>
@@ -592,6 +614,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
         : run.archive && !plot ? <p className="result-no-data">No saved curves on this page.</p>
         : mode === "Table" ? run.archive ? <ArchiveTable key={`${run.id}-${plotIndex}`} plot={plot} /> : <RunResults run={run} mode="Table" />
         : plot && state && <ResultCanvas key={`${run.id}-${plotIndex}`} plot={plot} state={state} tool={tool} axes={axes} grid={grid} text={diagramText} playbackTime={playback.position}
+        drawings={tool === "select" && !pendingText && !comparing && !pageBusy ? {
+          tool: drawing, helpAvailable, firstPlot: plotIndex === 0, activeRow: drawingRow, start: setDrawingRow,
+          host: () => ref.current, commit: action => void commitDrawing(action), cancel: stopDrawing, error: setError,
+        } : undefined}
         groups={groups} onRow={setRowIndex} onAxisProperties={(key) => { setAxisKey(key); setAxisDialog(true); }}
         onProperties={properties}
         onCancelZoom={() => setTool("select")}
@@ -610,7 +636,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     </div>
     {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">{readout("a")}{readout("b")}{a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong><dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{(b[1] - a[1]).toPrecision(10)}</dd></dl></section>}</div>}
     {error && <p role="alert" className="dialog-error">{error}</p>}
-    <footer>{tool === "pointer" ? (pointerId === undefined ? "Click a text label, or press Escape to cancel."
+    <footer>{drawing && !phasor ? drawing.kind === "line"
+      ? "Click vertices. Right-click or double-click to finish. Escape cancels. Links to the first selected visible curve."
+      : "Drag between opposite corners. Escape cancels. Links to the first selected visible curve." : tool === "pointer" ? (pointerId === undefined ? "Click a text label, or press Escape to cancel."
       : "Click a visible curve in the same row, or press Escape to cancel.") : pendingText ? "Click the diagram to place text, or press Escape to cancel." : tool === "zoom" ? "Drag a rectangle to zoom. Escape cancels." : tool === "a" || tool === "b" ? `Select a point for Cursor ${tool.toUpperCase()}.` : `${run?.summary ?? "No result pages"} · Select`}{defaults && <span className="result-default-summary">New curves: {widthChoices[defaults.curveWidth]} · New vector labels: {vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1] ?? "unset"}</span>}{comparing && <span>Comparison · Remove pasted curves to restore the saved view.</span>}{clipboard.message && <span role="status">{clipboard.message}</span>}</footer>
     {textDialog && <ResultTextDialog key={textDialog.id ?? "new"} initial={textDialog.draft} linked={annotations.some(label => label.id === textDialog.id && label.curvePosition)} editing={textDialog.id !== undefined}
       helpAvailable={helpAvailable} onCancel={() => setTextDialog(undefined)} onAccept={async (value) =>

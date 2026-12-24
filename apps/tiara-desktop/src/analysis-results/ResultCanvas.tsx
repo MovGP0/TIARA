@@ -10,6 +10,8 @@ import { segments } from "./AcPlots";
 import { curveStyle, dashes } from "./presentation";
 import { HarmonicStems, stemBaseline } from "./HarmonicStems";
 import { ResultPointer } from "./ResultPointer";
+import { CurveDrawings } from "./CurveDrawings";
+import type { CurveDrawingTools } from "./CurveDrawings";
 import { SavedFigures } from "./SavedFigures";
 import { ResultTextLayer } from "./ResultTextLayer";
 import type { DiagramText } from "./resultText";
@@ -19,6 +21,7 @@ interface Props
   plot: AnalysisPlot; state: PlotState; tool: ResultTool; axes: boolean; grid: boolean;
   onPick: (cursor: Cursor | null) => void; onZoom: (range: Range) => void; onCancelZoom: () => void; onProperties: () => void;
   onAxisProperties: (key: AxisKey) => void;
+  drawings?: CurveDrawingTools;
   text?: DiagramText;
   playbackTime?: number;
   row?: number;
@@ -49,7 +52,7 @@ function PlaybackMarker({ x }: { x: number })
   return <rect className="result-playback-position" data-result-playback-position x={x - 0.75} y="30" width="1.5" height="310" />;
 }
 
-function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoom, onProperties, onAxisProperties, text, playbackTime, row = 0 }: Props)
+function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoom, onProperties, onAxisProperties, text, drawings, playbackTime, row = 0 }: Props)
 {
   const clip = useId().replaceAll(":", "");
   const ref = useRef<SVGSVGElement>(null);
@@ -57,11 +60,14 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
   const [rectangle, setRectangle] = useState<[[number, number], [number, number]] | null>(null);
   useEffect(() => { start.current = null; setRectangle(null); }, [tool]);
   const range = plotRange(plot, state);
+  const figures = state.drawings ?? plot.savedFigures;
   if (!range)
   {
-    const freeFigures = row === 0 && plot.savedFigures?.some(figure => figure.anchor === undefined);
+    const freeFigures = row === 0 && figures?.some(figure => figure.anchor === undefined);
     return text?.annotations.length || freeFigures ? <svg className="result-canvas" data-result-canvas tabIndex={0} viewBox="0 0 880 400" role="img" aria-label={`${plot.title} interactive plot`}>
-      <SavedFigures figures={plot.savedFigures} row={row} />
+      <SavedFigures figures={figures} row={row} />
+      {drawings && <CurveDrawings tools={drawings} figures={figures} row={row} visible={new Set()}
+        x={v => v} y={v => v} dataAt={(x, y) => [x, y]} />}
       {text && <ResultTextLayer {...text} width={880} height={400} />}
     </svg> : <p className="result-no-data">No visible values are available in the supported plot range. Use the table.</p>;
   }
@@ -154,7 +160,9 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
       })}
       {playbackTime !== undefined && <PlaybackMarker x={x(playbackTime)} />}
     </g>
-    <SavedFigures figures={plot.savedFigures} row={row} projection={{ x, y, visible: state.visible }} />
+    <SavedFigures figures={figures} row={row} projection={{ x, y, visible: state.visible }} />
+    {drawings && <CurveDrawings tools={drawings} figures={figures} row={row} anchor={anchor} visible={state.visible}
+      x={x} y={y} dataAt={dataAt} />}
     {rectangle && <rect className="result-zoom-box" x={Math.min(rectangle[0][0], rectangle[1][0])} y={Math.min(rectangle[0][1], rectangle[1][1])} width={Math.abs(rectangle[1][0] - rectangle[0][0])} height={Math.abs(rectangle[1][1] - rectangle[0][1])} />}
     {text && <ResultTextLayer {...text} width={880} height={400} projection={{ x, y, dataAt }}
       tools={tools && { ...tools, place: point => tools.place(

@@ -443,6 +443,10 @@ export async function saveResultArchive(pageId: string, saveAs: boolean, plots?:
 {
   return requireNative("save_result_archive", plots ? { pageId, saveAs, plots, sampleRevision } : { pageId, saveAs });
 }
+export async function stageResultArchiveFigure(pageId: string, plot: number, revision: number, action: import("./analysis-results/curveDrawing").DrawingEdit): Promise<AnalysisStatus>
+{
+  return requireNative("stage_result_archive_figure", { pageId, plot, revision, action });
+}
 export async function stageResultArchiveLayout(pageId: string, layouts: import("./analysis-results/resultPlot").ArchiveLayout[]): Promise<AnalysisStatus>
 {
   return requireNative("stage_result_archive_layout", { pageId, layouts });

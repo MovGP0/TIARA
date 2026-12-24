@@ -96,6 +96,17 @@ function reconcilePlot(previous: AnalysisPlot, next: AnalysisPlot, state: PlotSt
   const inverse = new Map([...mapping].map(([from, to]) => [to, from]));
   return {
     ...state, a, b, groups: undefined, rows: undefined,
+    drawings: state.drawings?.map(drawing =>
+    {
+      if (drawing.anchor === undefined) { return drawing; }
+      const anchor = mapping.get(drawing.anchor);
+      if (anchor !== undefined) { return { ...drawing, anchor }; }
+      // A disappearing trace must never transfer its drawing to a neighbour.
+      // Keep the last screen geometry as a free drawing.
+      const points = drawing.pixels.map(([x, y]) => [x / 880, y / 400] as const);
+      return drawing.kind === "line" ? { ...drawing, anchor, points }
+        : { ...drawing, anchor, first: points[0], second: points[1] };
+    }),
     selected: new Set([...state.selected].flatMap((index) => mapping.has(index) ? [mapping.get(index)!] : [])),
     visible: new Set(next.curves.flatMap((_, index) => !inverse.has(index) || state.visible.has(inverse.get(index)!) ? [index] : [])),
     styles: Object.fromEntries([...mapping].filter(([from]) => state.styles[from]).map(([from, to]) => [to, state.styles[from]])),

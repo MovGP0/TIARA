@@ -137,3 +137,16 @@ test("pointer samples track untouched default plots and retain displaced text fo
   assert.equal(displaced[0][0].needsAnchor, true);
   assert.equal(displaced[0][0].curvePosition, false);
 });
+
+test("live drawings follow a unique trace and detach at their last pixel positions when it disappears", () =>
+{
+  const a = curve("A", [[1, 5]]); const b = curve("B", [[1, 8]]);
+  const line = { kind: "line", anchor: 0, points: [[1, 5], [2, 6]], pixels: [[220, 100], [440, 300]] };
+  const circle = { kind: "circle", first: [0, 0], second: [1, 1] };
+  const initial = { 0: state({ drawings: [line, circle] }) };
+  const reordered = reconcileLiveStates([plot([a, b])], [plot([b, a])], initial);
+  assert.deepEqual(reordered[0].drawings, [{ ...line, anchor: 1 }, circle]);
+  const removed = reconcileLiveStates([plot([b, a])], [plot([b])], reordered);
+  assert.deepEqual(removed[0].drawings, [{ ...line, anchor: undefined, points: [[0.25, 0.25], [0.5, 0.75]] }, circle]);
+  assert.equal(line.anchor, 0);
+});

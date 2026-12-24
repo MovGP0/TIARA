@@ -172,7 +172,7 @@ function prepare(item: ClipboardPlot, palette: (index: number) => string): { dia
     return { diagram: { title: plot.title, legend: [], blocks }, drawings };
   }
 
-  const base: PlotState = { ...state, visible: new Set(chosen), selected: new Set(), a: null, b: null };
+  const base: PlotState = { ...state, drawings: undefined, visible: new Set(chosen), selected: new Set(), a: null, b: null };
   const styleOf = (index: number) => state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
   const legend = chosen.map((index) => { const style = styleOf(index); return { style, color: style.color ?? palette(index) }; });
   const canvas = (view: PlotState, text: readonly ResultTextAnnotation[], row = 0) => <ResultCanvas plot={plot} row={row} state={view} tool="select"

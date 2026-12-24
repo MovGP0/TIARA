@@ -4,6 +4,8 @@ import { curveStyle } from "./presentation";
 import { defaultAxes, digitalDomain, forward, inverse, roundLimits, validPoint } from "./axes";
 import type { AxisKey, AxisPair, AxisPresentation } from "./axes";
 import { independentSamples, reconcileLiveStates, reconcileLiveText } from "./livePresentation";
+import { archiveDrawing } from "./curveDrawing";
+import type { LocalDrawing, DrawingDraft } from "./curveDrawing";
 import { initialPhasor } from "./phasorGeometry";
 import type { PhasorPresentation } from "./phasorGeometry";
 import type { ArchiveLabel, ResultTextAnnotation, ResultTextContent, ResultTextPoint } from "./resultText";
@@ -16,6 +18,7 @@ export interface PlotState extends DiagramView
 {
   visible: Set<number>; selected: Set<number>; range: Range | null;
   a: Cursor | null; b: Cursor | null;
+  drawings?: LocalDrawing[];
   birthWidth: number; styles: Record<number, CurveStyle>;
   axes: AxisPair;
   /** An explicit page layout overrides automatic separation, even when collected. */
@@ -37,6 +40,7 @@ export interface ArchiveLayout
 }
 export interface ComputedArchivePlot extends ArchiveAxes
 {
+  drawings?: DrawingDraft[];
   view: DiagramView;
   text?: ArchiveLabel[];
   rows?: (ArchiveAxes & { indexes: number[] })[];
@@ -63,6 +67,7 @@ export function archivePlot(plot: AnalysisPlot, state: PlotState, automatic?: nu
   const groups = state.groups ?? automatic;
   return {
     ...archiveAxes(plot, state),
+    drawings: state.drawings?.map(archiveDrawing),
     view: { showAxes: state.showAxes, showGrid: state.showGrid, adjust: state.adjust },
     rows: groups && groups.length > 1 ? groups.map((indexes, row) => ({
       indexes, ...archiveAxes(plot, curveRow(state, indexes, row), indexes),
@@ -266,7 +271,7 @@ export class ResultSession
     }
     const previous = this._states[index];
     this._states = { ...this._states, [index]: state };
-    if (!previous || previous.styles !== state.styles || previous.visible !== state.visible || previous.range !== state.range || previous.birthWidth !== state.birthWidth || previous.axes !== state.axes || previous.rows !== state.rows || previous.showAxes !== state.showAxes || previous.showGrid !== state.showGrid || previous.adjust !== state.adjust)
+    if (!previous || previous.drawings !== state.drawings || previous.styles !== state.styles || previous.visible !== state.visible || previous.range !== state.range || previous.birthWidth !== state.birthWidth || previous.axes !== state.axes || previous.rows !== state.rows || previous.showAxes !== state.showAxes || previous.showGrid !== state.showGrid || previous.adjust !== state.adjust)
     {
       this._presentation = { ...this._presentation, [index]: state };
     }

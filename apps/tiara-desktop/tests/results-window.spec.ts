@@ -3,6 +3,7 @@ import { mockTauri } from "./fixtures/tauri";
 import type { Locator, Page } from "@playwright/test";
 import { emptySnapshot } from "../src/types";
 import type { AnalysisRun } from "../src/analysis";
+import type { DrawingEdit } from "../src/analysis-results/curveDrawing";
 import type { ArchiveLayout } from "../src/analysis-results/resultPlot";
 
 test.beforeEach(async ({ page }) =>
@@ -177,6 +178,31 @@ test.beforeEach(async ({ page }) =>
         if (Reflect.get(window, "__rejectView")) { throw new Error("Cannot change this diagram."); }
         if (args.pageId !== active) { throw new Error("Missing archive owner."); }
         return;
+      }
+      if (command === "result_drawing_pen") { return { color: "#123456", lineStyle: "dash", lineWidth: 2 }; }
+      if (command === "change_result_drawing_pen") { return args.pen; }
+      if (command === "stage_result_archive_figure")
+      {
+        const archive = status().result!.archive!;
+        if (Reflect.get(window, "__rejectFigure") || args.pageId !== active || args.revision !== (archive.figureRevision ?? 0))
+        {
+          throw new Error("Cannot change drawing.");
+        }
+        const figures = archive.plots[Number(args.plot)].savedFigures ??= [];
+        const action = args.action as DrawingEdit;
+        if (action.type === "delete") { figures.splice(action.index, 1); }
+        else if (action.type === "pen") { figures[action.index].pen = action.pen; }
+        else
+        {
+          const index = action.type === "move" ? action.index : figures.length;
+          const { kind, pen, anchor } = action.type === "move" ? figures[index] : action.drawing;
+          const points = action.type === "move" ? action.points : action.drawing.points;
+          const objectIndex = figures[index]?.objectIndex ?? 100 + figures.length;
+          figures[index] = kind === "circle" ? { kind, first: points[0], second: points[1], pen, anchor, objectIndex }
+            : { kind, points, pen, anchor, objectIndex };
+        }
+        archive.figureRevision = (archive.figureRevision ?? 0) + 1;
+        return structuredClone(status());
       }
       if (command === "stage_result_archive_layout")
       {
@@ -1257,7 +1283,7 @@ test("results surface preserves reference controls, scopes menu focus and separa
   const dialog = await open(page);
   const menu = dialog.getByRole("menubar", { name: "Results menu" });
   expect(await menu.getByRole("menuitem").allTextContents()).toEqual(["File", "Edit", "View", "Process", "Help"]);
-  expect(await dialog.getByRole("toolbar").getByRole("button").allTextContents()).toEqual(["Open", "Save", "Copy", "Select", "Zoom in", "Zoom out", "100%", "Grid", "Text", "Pointer", "Curve", "Cursor", "Play sound"]);
+  expect(await dialog.getByRole("toolbar").getByRole("button").allTextContents()).toEqual(["Open", "Save", "Copy", "Select", "Zoom in", "Zoom out", "100%", "Grid", "Text", "Pointer", "Line", "Circle", "Curve", "Cursor", "Play sound"]);
   await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Pointer", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Play sound", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("title", "Grid axis rebinding is not connected yet.");
@@ -2320,4 +2346,171 @@ test("saved figures follow the correct stacked trace while free figures appear o
   await dialog.getByLabel("Show V(1)", { exact: true }).uncheck();
   await expect(dialog.locator("[data-result-figure='41']")).toHaveCount(0);
   await expect(dialog.locator("[data-result-figure='42']")).toHaveCount(1);
+});
+
+function drawingTools(page: Page, dialog: Locator, row = 0)
+{
+  const canvas = dialog.locator("[data-result-canvas]").nth(row);
+  return {
+    canvas,
+    async arm(kind: "Line" | "Circle")
+    {
+      await dialog.getByRole("toolbar", { name: "Results tools" }).getByRole("button", { name: kind, exact: true }).click();
+      await expect(canvas.locator("[data-curve-drawing-tool=" + kind.toLowerCase() + "]")).toBeVisible();
+    },
+    async click(x: number, y: number, button: "left" | "right" = "left")
+    {
+      const at = await screenPoint(canvas, x, y);
+      await page.mouse.click(at.x, at.y, { button });
+    },
+    async drag(x: number, y: number, endX: number, endY: number)
+    {
+      const a = await screenPoint(canvas, x, y); const b = await screenPoint(canvas, endX, endY);
+      await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 3 }); await page.mouse.up();
+    },
+    async save()
+    {
+      await dialog.press("Control+s");
+      const calls = () => page.evaluate(() => (window as unknown as { __calls: { command: string; args: { plots: { drawings?: unknown[] }[] } }[] })
+        .__calls.filter(call => call.command === "save_result_archive"));
+      await expect.poll(async () => (await calls()).length).toBe(1);
+      return (await calls())[0].args.plots;
+    },
+  };
+}
+
+test("curve drawing cancels an unfinished line and saves edited free vertices and pen", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const { canvas, click, arm, drag, save } = drawingTools(page, dialog);
+  await arm("Line");
+  await click(150, 100); await click(260, 100);
+  await expect(canvas.locator(".phasor-drawing-preview")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(canvas.locator(".phasor-drawing-preview, [data-result-figure]")).toHaveCount(0);
+  await arm("Line");
+  await click(150, 100); await click(260, 100); await click(350, 220); await click(350, 220, "right");
+  const line = canvas.locator("[data-result-figure] polyline");
+  await expect(line).toHaveAttribute("stroke-width", "2");
+  const hit = canvas.locator("[data-edit-figure='0']");
+  await hit.press("Enter");
+  const properties = page.getByRole("dialog", { name: "Line properties" });
+  await properties.getByLabel("Line width", { exact: true }).selectOption("4");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(line).toHaveAttribute("stroke-width", "4");
+  await click(190, 100);
+  await expect(hit).toBeFocused();
+  await expect(hit.locator("[data-vertex='1']")).toBeVisible();
+  await drag(260, 100, 280, 150);
+  await drag(190, 115, 210, 135);
+  await hit.press("ArrowRight");
+  const [plot] = await save();
+  const near = (x: number, y: number) => [expect.closeTo(x, -1), expect.closeTo(y, -1)];
+  expect(plot.drawings).toEqual([expect.objectContaining({ kind: "line", pen: expect.objectContaining({ lineWidth: 4 }),
+    pixels: [near(171, 120), near(301, 170), near(371, 240)] })]);
+  await hit.press("Delete");
+  await expect(line).toHaveCount(0);
+});
+
+test("curve drawing on a second logarithmic diagram follows its selected channel and persists on that plot", async ({ page }) =>
+{
+  const dialog = await open(page, "diagrams");
+  const { canvas, arm, click, drag, save } = drawingTools(page, dialog);
+  const diagram = dialog.getByLabel("Result diagram");
+  await arm("Line"); await click(250, 100);
+  await diagram.selectOption("1");
+  await expect(canvas.locator("[data-curve-drawing-tool]")).toHaveCount(0);
+  await arm("Circle"); await drag(150, 80, 450, 180);
+  await expect(dialog.getByRole("alert")).toContainText("Select a visible curve");
+  await dialog.getByLabel("Select B", { exact: true }).check();
+  await drag(263, 108, 633, 263);
+  const ellipse = canvas.locator("[data-result-figure] ellipse");
+  await expect(ellipse).toBeVisible();
+  await dialog.getByLabel("Show B", { exact: true }).uncheck();
+  await expect(ellipse).toHaveCount(0);
+  await dialog.getByLabel("Show B", { exact: true }).check();
+  await expect(ellipse).toBeVisible();
+  await diagram.selectOption("0"); await expect(ellipse).toHaveCount(0);
+  await diagram.selectOption("1"); await expect(ellipse).toBeVisible();
+  const [first, second] = await save();
+  expect(first.drawings ?? []).toHaveLength(0);
+  expect(second.drawings).toEqual([expect.objectContaining({ kind: "circle", anchor: 1,
+    points: [[expect.closeTo(10 ** 1.25, 0), expect.closeTo(1.5, 1)], [expect.closeTo(10 ** 1.75, 0), expect.closeTo(0.5, 1)]] })]);
+});
+
+test("curve drawing on an imported page preserves rejected edits and stages successive revisions", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "labels", __rejectFigure: true }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const { canvas, arm, drag } = drawingTools(page, dialog);
+  const line = canvas.locator("[data-result-figure='37'] polyline");
+  const hit = canvas.locator("[data-edit-figure='0']");
+  await hit.press("Delete");
+  await expect(dialog.getByRole("alert")).toContainText("Cannot change drawing");
+  await expect(line).toBeVisible();
+  await page.evaluate(() => Reflect.set(window, "__rejectFigure", false));
+  await hit.press("ArrowRight");
+  await expect.poll(async () => (await line.getAttribute("points"))?.split(/[ ,]/).map(Number))
+    .toEqual([111, 50, expect.closeTo(221, 8), 200, 661, 300]);
+  await hit.press("Shift+F10");
+  await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
+  await expect(line).toHaveCount(0);
+  await arm("Circle");
+  await drag(230, 250, 350, 330);
+  await expect(canvas.locator("[data-result-figure] ellipse")).toHaveCount(2);
+  const edits = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: { revision: number } }[] })
+    .__calls.filter(call => call.command === "stage_result_archive_figure").map(call => call.args.revision));
+  expect(edits).toEqual([0, 0, 1, 2]);
+});
+
+test("curve drawing uses the selected trace in its row and resizes one corner before collection", async ({ page }) =>
+{
+  const dialog = await open(page, "indexed");
+  await dialog.getByLabel("Select Low::1 [I1=1]", { exact: true }).check();
+  await dialog.getByLabel("Select High::2 [I1=2]", { exact: true }).check();
+  const { canvas, click, arm, drag, save } = drawingTools(page, dialog, 1);
+  await arm("Circle");
+  await drag(240, 100, 560, 260);
+  const ellipse = canvas.locator("[data-result-figure] ellipse");
+  await expect(ellipse).toBeVisible();
+  await expect(dialog.locator("[data-curve-row='0'] [data-result-figure]")).toHaveCount(0);
+  await click(400, 100);
+  await expect(canvas.locator("[data-vertex='1']")).toBeVisible();
+  await drag(560, 260, 600, 300);
+  await expect.poll(async () => Number(await ellipse.getAttribute("rx"))).toBeCloseTo(180, -1);
+  await expect.poll(async () => Number(await ellipse.getAttribute("ry"))).toBeCloseTo(100, -1);
+  await viewCommand(dialog, "Collect curves");
+  await expect(dialog.locator("[data-result-figure] ellipse")).toHaveCount(1);
+  const [plot] = await save();
+  expect(plot.drawings).toEqual([expect.objectContaining({ kind: "circle", anchor: 2,
+    pixels: [[expect.closeTo(240, -1), expect.closeTo(100, -1)], [expect.closeTo(600, -1), expect.closeTo(300, -1)]] })]);
+});
+
+test("curve drawing switches pages without carrying a draft and zooms a linked line in log coordinates", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const tabs = dialog.getByRole("tablist", { name: "Result pages" });
+  const tools = dialog.getByRole("toolbar", { name: "Results tools" });
+  const { canvas, click, arm, drag } = drawingTools(page, dialog);
+  await arm("Circle"); await drag(240, 100, 560, 260);
+  await expect(canvas.locator("[data-result-figure] ellipse")).toHaveCount(1);
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "labels"));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  await dialog.getByLabel("Select V(load)", { exact: true }).check();
+  await arm("Line"); await click(355, 185); await click(540, 220); await click(540, 220, "right");
+  const line = canvas.locator("[data-result-figure='102'] polyline");
+  await expect(line).toBeVisible();
+  const width = () => line.evaluate(element => (element as SVGGraphicsElement).getBBox().width);
+  expect(await width()).toBeCloseTo(185, -1);
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await drag(263, 108, 633, 263);
+  await expect.poll(width).toBeCloseTo(370, -1);
+  await arm("Line"); await click(250, 220);
+  await tabs.getByRole("tab", { name: "DC Transfer Characteristic", exact: true }).click();
+  await expect(canvas.locator("[data-result-figure] ellipse")).toHaveCount(1);
+  await expect(canvas.locator(".phasor-drawing-preview, [data-curve-drawing-tool], [data-result-figure] polyline")).toHaveCount(0);
+  await tabs.getByRole("tab", { name: "Saved labels", exact: true }).click();
+  await expect(line).toBeVisible();
+  await expect(canvas.locator("[data-result-figure]")).toHaveCount(3);
 });

@@ -264,6 +264,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .phasor-arc { pointer-events: none; }
 .phasor-arc path { fill: none; stroke: currentColor; }
 .object-menu { width: min(168px, calc(100vw - 16px)); }
+@media print { .curve-drawing-interactions { display: none; } }
 .phasor-drawing-target { fill: transparent; cursor: crosshair; }
 .phasor-drawing { outline: none; cursor: grab; }
 .phasor-drawing:active { cursor: grabbing; }

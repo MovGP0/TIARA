@@ -6,7 +6,7 @@ import type { AxisKey, AxisPair, AxisPresentation } from "./axes";
 import { independentSamples, reconcileLiveStates } from "./livePresentation";
 import { initialPhasor } from "./phasorGeometry";
 import type { PhasorPresentation } from "./phasorGeometry";
-import type { ResultTextAnnotation, ResultTextContent, ResultTextPoint } from "./resultText";
+import type { ArchiveLabel, ResultTextAnnotation, ResultTextContent, ResultTextPoint } from "./resultText";
 
 export type Range = [number, number, number, number];
 export interface Cursor { curve: number; sample: number }
@@ -38,6 +38,7 @@ export interface ArchiveLayout
 }
 export interface ComputedArchivePlot extends ArchiveAxes
 {
+  text?: ArchiveLabel[];
   rows?: (ArchiveAxes & { indexes: number[] })[];
   curves: (CurveStyle & { visible: boolean })[];
 }
@@ -85,13 +86,6 @@ export class ResultSession
   private _phasor = initialPhasor;
   private _text: Partial<Record<number, readonly ResultTextAnnotation[]>> = {};
   private _nextText = 1;
-  private readonly _savedTextIds = new Set<number>();
-  private _changedSavedText = false;
-  get hasTextEdits()
-  {
-    return this._changedSavedText || Object.values(this._text).some(items =>
-      items?.some(item => !this._savedTextIds.has(item.id)));
-  }
   constructor(source: AnalysisRun | null = null)
   {
     this._source = source;
@@ -101,7 +95,6 @@ export class ResultSession
       this._text[index] = plot.savedText;
       for (const item of plot.savedText)
       {
-        this._savedTextIds.add(item.id);
         this._nextText = Math.max(this._nextText, item.id + 1);
       }
     });
@@ -182,6 +175,7 @@ export class ResultSession
       {
         text[index] = text[index].map(item =>
         {
+          if (run.archive && !item.curvePosition) { return item; }
           const anchor = item.anchor ?? previous?.[item.row ?? 0]?.[0] ?? 0;
           return { ...item, anchor, row: destinations.get(anchor) ?? 0 };
         });
@@ -206,21 +200,19 @@ export class ResultSession
   }
   getPhasor = () => this._phasor;
   getText = () => this._text;
-  addText(index: number, draft: ResultTextContent, position: ResultTextPoint, row = 0)
+  addText(index: number, draft: ResultTextContent, position: ResultTextPoint, row = 0, id = this._nextText++)
   {
-    this.setText(index, [...(this._text[index] ?? []), { ...draft, id: this._nextText++, position, row }]);
+    this.setText(index, [...(this._text[index] ?? []), { ...draft, id, position, row }]);
   }
   changeText(index: number, id: number, update: Partial<ResultTextContent & { position: ResultTextPoint }>)
   {
     if (this._text[index]?.some((item) => item.id === id))
     {
-      if (this._savedTextIds.has(id)) { this._changedSavedText = true; }
       this.setText(index, this._text[index].map((item) => item.id === id ? { ...item, ...update } : item));
     }
   }
   removeText(index: number, id: number)
   {
-    if (this._savedTextIds.has(id)) { this._changedSavedText = true; }
     if (this._text[index]) { this.setText(index, this._text[index].filter((item) => item.id !== id)); }
   }
   private setText(index: number, items: readonly ResultTextAnnotation[])

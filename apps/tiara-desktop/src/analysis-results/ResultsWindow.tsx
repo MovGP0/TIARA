@@ -24,8 +24,8 @@ import { AboutDialog } from "../about-box/AboutDialog";
 import { labelStyle, vectorLabels } from "./phasorGeometry";
 import type { DrawingTool } from "./PhasorDrawings";
 import { ResultTextDialog } from "./ResultTextDialog";
-import { initialResultText } from "./resultText";
-import type { ResultTextContent, ResultTextDraft, ResultTextTools } from "./resultText";
+import { archiveTextDraft, initialResultText } from "./resultText";
+import type { ArchiveTextAction, ResultTextContent, ResultTextDraft, ResultTextTools } from "./resultText";
 import { ObjectMenu as ResultObjectMenu } from "../shared/ObjectMenu";
 import type { ObjectMenuPosition } from "../shared/ObjectMenu";
 import { useResultClipboard } from "./useResultClipboard";
@@ -143,13 +143,15 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const playable = !comparing && graph && !drawing && !pendingText && !autoLabel && !pageBusy
     ? playbackSelection(run, plotIndex, state, range) : null;
   const annotations = textPages[plotIndex] ?? [];
-  const pageHasText = session.hasTextEdits;
   const canAnnotate = mode === "Curves" && !!(phasor || digital || range || annotations.length);
   const analogSave = !!run && run.engine !== "Built-in logic solver" && (
     run.domain === "point" || run.domain === "sweep" || run.domain === "time"
     || (run.domain === "frequency" && (run.fourierSeries || run.noiseAnalysis || run.table.columns[0]?.toLowerCase() === "frequency"))
   );
-  const saveReason = hasComparisons ? "Remove pasted comparison curves before saving the original page." : pageHasText ? "Native archive saving for diagram text is pending." : undefined;
+  const misplaced = !run?.archive && Object.entries(textPages).some(([index, labels]) =>
+    labels?.some(label => Number(index) !== 0 || (label.row ?? 0) !== 0));
+  const saveReason = hasComparisons ? "Remove pasted comparison curves before saving the original page."
+    : misplaced ? "Free TDR text belongs to the page. Place it on the first diagram and first row." : undefined;
   const canSave = !saveReason && !!run?.id && (!!run.archive || (analogSave && plots.some((diagram) => diagram.curves.length > 0)));
   const canPrint = !!run?.id && !pageBusy && (!!phasor || !!plot || (mode === "Table" && run.table.rows.length > 0));
   const printResult = useResultPrint(ref, run, pageName, plotIndex, mode, !canPrint, setError);
@@ -208,7 +210,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   {
     if (saveReason) { setError(saveReason); return; }
     if (!canSave || !run?.id || pageBusy || pageDialog) { return; }
-    const presentation = run.archive ? undefined : plots.map((diagram, index) => archivePlot(diagram, states[index] ?? initialPlot(diagram, run.curveWidth ?? 0), run.curveGroups));
+    const presentation = run.archive ? undefined : plots.map((diagram, index) => ({
+      ...archivePlot(diagram, states[index] ?? initialPlot(diagram, run.curveWidth ?? 0), run.curveGroups),
+      text: textPages[index]?.map(label => ({ draft: archiveTextDraft(label), position: label.position, row: label.row ?? 0 })),
+    }));
     setPageBusy(true); setError("");
     void bridge.saveResultArchive(run.id, saveAs, presentation, run.sampleRevision).then((status) =>
     {
@@ -316,17 +321,32 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     setTool("select"); setAutoLabel(false); stopDrawing(); setPendingText(undefined);
     setTextDialog({ draft: textDefault });
   }
-  const textTools: ResultTextTools | undefined = canAnnotate && tool === "select" && !drawing && !autoLabel ? {
+  async function stageText(action: ArchiveTextAction)
+  {
+    if (!run?.archive) { return undefined; }
+    if (!run.id || pageBusy) { throw new Error("The current diagram is unavailable."); }
+    setPageBusy(true); setError("");
+    try { return await bridge.stageResultArchiveText(run.id, plotIndex, action); }
+    finally { setPageBusy(false); }
+  }
+  const textTools: ResultTextTools | undefined = canAnnotate && !pageBusy && tool === "select" && !drawing && !autoLabel ? {
     pending: pendingText,
     open: openText,
     place: (point, row) =>
     {
-      if (pendingText) { session.addText(plotIndex, pendingText, point, row); }
-      setPendingText(undefined);
+      if (!pendingText) { return; }
+      const label = { draft: archiveTextDraft(pendingText), position: point, row: row ?? 0 };
+      void stageText({ type: "insert", label }).then(id =>
+      {
+        session.addText(plotIndex, pendingText, point, row, id);
+        setPendingText(undefined);
+      }).catch(reason => setError(String(reason)));
     },
     edit: (annotation) => setTextDialog({ draft: annotation, id: annotation.id }),
-    move: (id, position) => session.changeText(plotIndex, id, { position }),
-    remove: (id) => session.removeText(plotIndex, id),
+    move: (id, position) => { void stageText({ type: "move", id, position })
+      .then(() => session.changeText(plotIndex, id, { position })).catch(reason => setError(String(reason))); },
+    remove: id => { void stageText({ type: "delete", id })
+      .then(() => session.removeText(plotIndex, id)).catch(reason => setError(String(reason))); },
   } : undefined;
   const diagramText = { annotations, tools: textTools };
   function all() { if (plot) { update({ selected: new Set(traces.map((_, index) => index)) }); } }
@@ -529,12 +549,16 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     {error && <p role="alert" className="dialog-error">{error}</p>}
     <footer>{pendingText ? "Click the diagram to place text, or press Escape to cancel." : tool === "zoom" ? "Drag a rectangle to zoom. Escape cancels." : tool === "a" || tool === "b" ? `Select a point for Cursor ${tool.toUpperCase()}.` : `${run?.summary ?? "No result pages"} · Select`}{defaults && <span className="result-default-summary">New curves: {widthChoices[defaults.curveWidth]} · New vector labels: {vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1] ?? "unset"}</span>}{comparing && <span>Comparison · Remove pasted curves to restore the saved view.</span>}{clipboard.message && <span role="status">{clipboard.message}</span>}</footer>
     {textDialog && <ResultTextDialog key={textDialog.id ?? "new"} initial={textDialog.draft} editing={textDialog.id !== undefined}
-      helpAvailable={helpAvailable} onCancel={() => setTextDialog(undefined)} onAccept={(value) =>
+      helpAvailable={helpAvailable} onCancel={() => setTextDialog(undefined)} onAccept={async (value) =>
       {
         if (textOwner.current !== textDialog) { return; }
-        setTextDefault({ ...initialResultText, font: value.font, background: value.background, border: value.border });
         if (textDialog.id === undefined) { setPendingText(value); }
-        else { session.changeText(plotIndex, textDialog.id, value); }
+        else
+        {
+          await stageText({ type: "edit", id: textDialog.id, draft: archiveTextDraft(value) });
+          session.changeText(plotIndex, textDialog.id, { ...value, dotted: value.border && textDialog.draft.dotted });
+        }
+        setTextDefault({ ...initialResultText, font: value.font, background: value.background, border: value.border });
         setTextDialog(undefined);
       }} />}
     {canvasMenu && <ResultObjectMenu position={canvasMenu} label="Diagram text tools" onClose={() => setCanvasMenu(null)}

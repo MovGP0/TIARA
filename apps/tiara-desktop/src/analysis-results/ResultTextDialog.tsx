@@ -15,7 +15,7 @@ export function ResultTextDialog({ initial, editing, helpAvailable, onAccept, on
   initial: ResultTextDraft;
   editing: boolean;
   helpAvailable: boolean;
-  onAccept: (value: ResultTextContent) => void;
+  onAccept: (value: ResultTextContent) => Promise<void>;
   onCancel: () => void;
 })
 {
@@ -61,7 +61,7 @@ export function ResultTextDialog({ initial, editing, helpAvailable, onAccept, on
     try
     {
       const content = await bridge.prepareResultText(draft);
-      if (accept) { onAccept({ ...draft, content }); }
+      if (accept) { await onAccept({ ...draft, content }); }
       else { setPreview(content); }
     }
     catch (reason) { setError(String(reason)); }

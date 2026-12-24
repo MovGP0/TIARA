@@ -25,6 +25,24 @@ export interface ResultTextAnnotation extends ResultTextContent
   pointTo?: ResultTextPoint;
 }
 
+export interface ArchiveLabel
+{
+  draft: ResultTextDraft;
+  position: ResultTextPoint;
+  row: number;
+}
+
+export type ArchiveTextAction =
+  | { type: "insert"; label: ArchiveLabel }
+  | { type: "edit"; id: number; draft: ResultTextDraft }
+  | { type: "move"; id: number; position: ResultTextPoint }
+  | { type: "delete"; id: number };
+
+export function archiveTextDraft({ body, format, font, background, border }: ResultTextDraft): ResultTextDraft
+{
+  return { body, format, font, background, border };
+}
+
 export const initialResultText: ResultTextDraft = {
   body: "", format: "Plain", background: null, border: false,
   font: { family: "Arial", sizePoints: 10, bold: false, italic: false, underline: false, strikeout: false, color: null },

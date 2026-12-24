@@ -172,6 +172,12 @@ test.beforeEach(async ({ page }) =>
         }
         return structuredClone(status());
       }
+      if (command === "stage_result_archive_text")
+      {
+        if (Reflect.get(window, "__rejectText")) { throw new Error("Cannot change this label."); }
+        if (args.pageId !== active) { throw new Error("Missing archive owner."); }
+        return (args.action as { id?: number }).id ?? 42;
+      }
       if (command === "stage_result_archive_axis" || command === "stage_result_archive_pens") { return; }
       if (command === "save_result_archive")
       {
@@ -701,10 +707,15 @@ test("diagram text previews equations, stages placement, and keeps edits scoped 
   await expect(figures.getByText("n", { exact: true })).toHaveCSS("font-family", "Consolas");
   await expect(figures.getByText("n", { exact: true })).toHaveCSS("font-weight", "700");
   const save = toolbar.getByRole("button", { name: "Save", exact: true });
-  await expect(save).toBeDisabled();
+  await expect(save).toBeEnabled();
   await results.press("Control+s");
-  await expect(results.getByRole("alert")).toContainText("Native archive saving for diagram text is pending");
-  expect(await page.evaluate(() => (window as unknown as { __calls: { command: string }[] }).__calls.filter((call) => call.command === "save_result_archive"))).toEqual([]);
+  const saves = () => page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.filter(call => call.command === "save_result_archive").map(call => call.args));
+  await expect.poll(saves).toMatchObject([{ saveAs: false, plots: [
+    { text: [{ draft: { body: "\\f(n,d)", format: "Tina", font: { family: "Consolas", bold: true, sizePoints: 16 },
+      background: "#123456", border: true }, position: [expect.closeTo(0.25, 2), expect.closeTo(0.25, 2)], row: 0 }] },
+    expect.anything(),
+  ] }]);
 
   await figures.press("Enter");
   const properties = page.getByRole("dialog", { name: "Text properties", exact: true });
@@ -750,6 +761,19 @@ test("diagram text previews equations, stages placement, and keeps edits scoped 
   await expect(save).toBeEnabled();
   await tabs.getByRole("tab", { name: "Saved digital", exact: true }).click();
   await expect(figures.locator("[data-equation-text]").getByText("Clock edges", { exact: true })).toBeVisible();
+  await figures.press("Enter");
+  await body.fill("Clock edges revised");
+  await properties.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(figures.locator("[data-equation-text]").getByText("Clock edges revised")).toBeVisible();
+  await results.press("Control+Shift+s");
+  await expect.poll(saves).toHaveLength(2);
+  expect((await saves())[1]).toMatchObject({ saveAs: true });
+  const actions = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.filter(call => call.command === "stage_result_archive_text").map(call => call.args));
+  expect(actions).toMatchObject([
+    { plot: 0, action: { type: "insert", label: { draft: { body: "Clock edges" }, row: 0 } } },
+    { plot: 0, action: { type: "edit", id: 42, draft: { body: "Clock edges revised" } } },
+  ]);
 });
 
 test("archive Save commands use the edited page and keep edits after a cancelled or refused write", async ({ page }) =>
@@ -2025,10 +2049,28 @@ test("saved TDR labels follow page and log-axis coordinates across zoom, print a
   await tools.getByRole("button", { name: "100%", exact: true }).click();
   expect(await position()).toEqual([expect.closeTo(448, 5), expect.closeTo(154, 5)]);
   await linked.press("ArrowRight");
-  expect((await position())[0]).toBeGreaterThan(448);
-  await expect(save).toBeDisabled();
+  await expect.poll(async () => (await position())[0]).toBeGreaterThan(448);
+  await expect(save).toBeEnabled();
+  const movedX = (await position())[0];
+  const nativeX = 10 ** ((movedX - 78) * 2 / 740);
+  await page.evaluate(() => Object.assign(window, { __rejectText: true }));
   await linked.press("Delete");
+  await expect(dialog.getByRole("alert")).toContainText("Cannot change this label");
+  await expect(labels).toHaveCount(2);
+  await page.evaluate(() => Object.assign(window, { __rejectText: false }));
+  await linked.press("Delete");
+  await expect(labels).toHaveCount(1);
   await free.press("Delete");
   await expect(labels).toHaveCount(0);
-  await expect(save).toBeDisabled();
+  await expect(save).toBeEnabled();
+  await save.click();
+  const calls = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.filter(call => ["stage_result_archive_text", "save_result_archive"].includes(call.command)));
+  expect(calls.map(call => call.args)).toMatchObject([
+    { plot: 0, action: { type: "move", id: 9, position: [expect.closeTo(nativeX, 4), expect.closeTo(6, 5)] } },
+    { plot: 0, action: { type: "delete", id: 9 } },
+    { plot: 0, action: { type: "delete", id: 9 } },
+    { plot: 0, action: { type: "delete", id: 8 } },
+    { saveAs: false },
+  ]);
 });

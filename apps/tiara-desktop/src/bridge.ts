@@ -273,7 +273,7 @@ import type { NodalProbeTarget, NodalVoltageReading } from "./nodal-probe";
 import { emptyAnalysis } from "./analysis";
 import type { CurvePresentation, DefaultChange, DrawingKind, PlotPen, ResultDefaults } from "./analysis-results/presentation";
 import type { AxisFont, AxisPresentation } from "./analysis-results/axes";
-import type { ResultTextDraft } from "./analysis-results/resultText";
+import type { ArchiveTextAction, ResultTextDraft } from "./analysis-results/resultText";
 import type { SeriesCalculation, SeriesDialogInfo, SeriesSettings, SeriesSource } from "./fourier-series/types";
 import type { SpectrumDialogInfo, SpectrumSettings } from "./fourier-spectrum/FrequencySpectrumDialog";
 import type { RulesOptions, RulesReport } from "./electrical-rules-check/types";
@@ -450,6 +450,10 @@ export async function stageResultArchiveLayout(pageId: string, layouts: import("
 export async function stageResultArchiveAxis(pageId: string, plot: number, axis: "x" | "y" | { rowX: number } | { rowY: number }, previous: AxisPresentation, presentation: AxisPresentation): Promise<void>
 {
   return requireNative("stage_result_archive_axis", { pageId, plot, axis, previous, presentation });
+}
+export async function stageResultArchiveText(pageId: string, plot: number, action: ArchiveTextAction): Promise<number>
+{
+  return requireNative("stage_result_archive_text", { pageId, plot, action });
 }
 export async function stageResultArchivePens(pageId: string, plot: number, curves: number[], previous: CurvePresentation, presentation: CurvePresentation): Promise<void>
 {

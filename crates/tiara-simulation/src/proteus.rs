@@ -5,7 +5,7 @@ use tiara_circuit::proteus::operating_point::{Kind, Network};
 
 enum Selected {
     Diode(spicesharp::DiodeModel),
-    Npn(spicesharp::BipolarModel),
+    Npn(spicesharp::BipolarModel, Box<spicesharp::BipolarDynamics>),
 }
 
 // Each input is an isolated logical card. Reserve the first physical line
@@ -25,6 +25,7 @@ fn selected(card: &str) -> Result<Selected, String> {
         return Err("Expected a diode or NPN model.".into());
     }
     let mut model = spicesharp::BipolarModel::default();
+    let mut storage = spicesharp::BipolarDynamics::default();
     let mut seen = std::collections::BTreeSet::new();
     for (key, token) in declaration.assignments {
         let name = key.text.to_ascii_uppercase();
@@ -32,6 +33,10 @@ fn selected(card: &str) -> Result<Selected, String> {
             "VA" => "VAF",
             "VB" => "VAR",
             "IK" => "IKF",
+            "PE" => "VJE",
+            "PC" => "VJC",
+            "ME" => "MJE",
+            "MC" => "MJC",
             name => name,
         };
         if !seen.insert(name.to_owned()) {
@@ -58,13 +63,27 @@ fn selected(card: &str) -> Result<Selected, String> {
             "RB" => model.base_resistance = value,
             "RBM" => model.minimum_base_resistance = Some(value),
             "IRB" => model.half_resistance_current = value,
+            "CJE" => storage.cje = value,
+            "CJC" => storage.cjc = value,
+            "VJE" => storage.vje = value,
+            "VJC" => storage.vjc = value,
+            "MJE" => storage.mje = value,
+            "MJC" => storage.mjc = value,
+            "XCJC" => storage.xcjc = value,
+            "FC" => storage.fc = value,
+            "TF" => storage.tf = value,
+            "TR" => storage.tr = value,
+            "PTF" => storage.ptf = value,
+            "XTF" => storage.xtf = value,
+            "VTF" => storage.vtf = value,
+            "ITF" => storage.itf = value,
             _ => return Err("Unsupported NPN parameter.".into()),
         }
     }
-    if !model.valid() {
+    if !model.valid() || !storage.valid() {
         return Err("NPN parameter outside the supported range.".into());
     }
-    Ok(Selected::Npn(model))
+    Ok(Selected::Npn(model, Box::new(storage)))
 }
 
 /// Return one potential per inspected net, including ground.
@@ -94,6 +113,7 @@ pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
         .map(|i| format!("B{i}"))
         .collect();
     let mut parts = Vec::new();
+    let mut dynamics = Vec::new();
     for (name, branch) in names.iter().zip(&network.branches) {
         let [a, b] = branch.ends;
         if a == b {
@@ -115,17 +135,22 @@ pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
                 Element::Diode(*diode)
             }
             Kind::Npn { group, base } => {
-                let Some(Selected::Npn(model)) = models.get(group) else {
+                let Some(Selected::Npn(model, storage)) = models.get(group) else {
                     return Err("Missing NPN model.".into());
                 };
+                dynamics.push((name.as_str(), **storage));
                 Element::Bipolar(node(base)?, *model)
             }
         };
         parts.push((name.as_str(), node(a)?, node(b)?, element));
     }
-    let point = Circuit::new(parts)
-        .and_then(|c| c.op())
-        .map_err(|e| e.to_string())?;
+    let mut circuit = Circuit::new(parts).map_err(|e| e.to_string())?;
+    for (name, storage) in dynamics {
+        circuit = circuit
+            .with_bipolar_dynamics(name, storage)
+            .map_err(|e| e.to_string())?;
+    }
+    let point = circuit.op().map_err(|e| e.to_string())?;
     nodes
         .iter()
         .map(|name| {

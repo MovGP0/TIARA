@@ -239,7 +239,7 @@ fn verify_transistor(
     let series = dir.join("Series.lib");
     fs::write(
         &series,
-        ".model 2n2222 NPN(IS=2f BF=125 BR=3 RC=12 RE=1.5 RB=100 RBM=10 IRB=20u)",
+        ".model 2n2222 NPN(IS=2f BF=125 BR=3 RC=12 RE=1.5 RB=100 RBM=10 IRB=20u CJE=12p CJC=8p XCJC=0.6 VJE=0.8 VJC=0.72 MJE=0.4 MJC=0.35 FC=0.45 TF=4n TR=20n PTF=35 XTF=1.2 VTF=1.5 ITF=100u)",
     )?;
     pick(&series)?;
     let preview = invoke(

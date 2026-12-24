@@ -179,7 +179,7 @@ fn incomplete_topology_never_returns_partial_voltages() -> Result<(), String> {
 #[test]
 fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
     let card = ".model 2n2222 NpN(IS=2f BF=125 BR=3 NF=1.02 NR=1.05 VA=80 VB=30 IK=3M IKR=1m ISE=2e-13 ISC=5e-14 NE=1.55 NC=1.8 rc=12 RE=1.5 RB=0.1k rbm=10 IRB=20u)";
-    let super::Selected::Npn(model) = super::selected(card)? else {
+    let super::Selected::Npn(model, _) = super::selected(card)? else {
         return Err("NPN expected".into());
     };
     assert_eq!(model.forward_knee, Some(0.003));
@@ -197,7 +197,7 @@ fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
         "BF=0",
         "IS=-1p",
         "NR=NaN",
-        "IS=1p CJE=1p",
+        "IS=1p CJS=1p",
         "RB=-5",
         "RB=10 RBM=15",
         "RB=10 RBM=-5",
@@ -205,7 +205,20 @@ fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
         "IRB=-5m",
         "RC=-1",
         "RE=-1",
-        "TF=1n",
+        "TF=-1n",
+        "CJE=-1p",
+        "VJE=0",
+        "VJC=0.8 PC=0.9",
+        "PE=1 VJE=1",
+        "MJE=0.4 me=0.45",
+        "MJC=1",
+        "XCJC=1.1",
+        "TR=-1p",
+        "FC=1",
+        "PTF=-1",
+        "XTF=-0.1",
+        "ITF=-1m",
+        "VTF=-2",
         "IKR=-1",
         "ISC=-1p",
     ] {
@@ -222,5 +235,32 @@ fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
     net.cards[0] = ".model D1 D".into();
     net.branches[2].kind = Kind::Npn { group: 0, base: 1 };
     assert!(operating_point(&net).is_err());
+    Ok(())
+}
+
+#[test]
+fn dynamic_model_parameters_keep_units_and_aliases() -> Result<(), String> {
+    let card = ".model 2N2222 NPN(cje=12p CJC=8p PE=0.8 pc=0.72 ME=0.4 mc=0.35 XCJC=0.6 FC=0.45 TF=4n TR=20n PTF=35 XTF=1.2 VTF=1.5 ITF=100u)";
+    let super::Selected::Npn(_, p) = super::selected(card)? else {
+        return Err("NPN expected".into());
+    };
+    for (got, want) in [
+        (p.cje, 12e-12),
+        (p.cjc, 8e-12),
+        (p.vje, 0.8),
+        (p.vjc, 0.72),
+        (p.mje, 0.4),
+        (p.mjc, 0.35),
+        (p.xcjc, 0.6),
+        (p.fc, 0.45),
+        (p.tf, 4e-9),
+        (p.tr, 20e-9),
+        (p.ptf, 35.),
+        (p.xtf, 1.2),
+        (p.vtf, 1.5),
+        (p.itf, 100e-6),
+    ] {
+        assert!((got - want).abs() < 1e-12 * want);
+    }
     Ok(())
 }

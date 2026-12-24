@@ -38,3 +38,16 @@
 .netlist-transfer .run-results { max-height: 60vh; }
 .netlist-transfer .run-results th { position: sticky; top: -8px; background: var(--panel); }
 .netlist-transfer footer { flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+
+.netlist-erc { flex: 0 0 min(46%, 302px); min-width: 0; overflow: auto; border-left: 1px solid var(--line); padding: 10px 12px; font-size: 12px; }
+.netlist-erc header { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.netlist-erc h3 { margin: 0; font-size: 13px; }
+.netlist-erc header button { font-size: 16px; padding: 0 6px; }
+.netlist-erc p { margin: 4px 0 10px; color: var(--muted); line-height: 1.5; }
+.netlist-erc ol { margin: 0; padding: 0; list-style: none; }
+.netlist-erc li { border-top: 1px solid var(--line); padding: 9px 0; overflow-wrap: anywhere; }
+.netlist-erc strong { display: block; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.netlist-erc .warning { color: var(--warning); }
+.netlist-erc .error { color: light-dark(#a73424, #ff978a); }
+.netlist-erc li div { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.netlist-erc li button { font-size: 12px; font-variant-numeric: tabular-nums; padding: 4px 7px; color: var(--accent-bright); }

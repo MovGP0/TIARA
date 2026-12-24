@@ -32,7 +32,7 @@ export interface NetlistEditorInfo
   generation: number;
   fileOutcome: "saved" | "opened" | "cancelled" | "failed" | null;
   fileError: string | null;
-  compilation?: { success: boolean; message: string; voltages?: NetlistVoltage[]; ac?: AcFrequency; transfer?: TransferReply } | null;
+  compilation?: { findings?: ErcFinding[]; success: boolean; message: string; voltages?: NetlistVoltage[]; ac?: AcFrequency; transfer?: TransferReply } | null;
   search: NetlistFindInfo;
   optionsRequest: string | null;
   modalRequest: NetlistModalRequest | null;
@@ -41,5 +41,11 @@ export interface NetlistEditorInfo
   printAvailable?: boolean;
   warningsVisible: boolean;
 }
-export type NetlistEditorCommand = { type: "text"; text: string; selection?: NetlistSelection } | { type: "transient"; text: string; generation: number; settings?: import("../analysis").TransientSettings } | { type: "acTransfer"; text: string; generation: number; settings?: import("../analysis").AcTransferSettings } | { type: "dcTransfer"; text: string; generation: number; settings?: import("../analysis").DcTransferSettings } | { type: "acNodalVoltages"; text: string; generation: number; frequency: string } | { type: "selectAll" | "compile" | "dcNodalVoltages"; text: string; generation: number } | { type: "find"; source: NetlistSelectionSource; options: NetlistFindOptions } | { type: "findReplacement"; source: NetlistSelectionSource; options: NetlistReplaceOptions } | { type: "replace"; source: NetlistSelectionSource; options: NetlistReplaceOptions; mode: "one" | "all" } | { type: "cut" | "copy" | "paste" | "delete" | "searchAgain"; source: NetlistSelectionSource } | { type: "requestClose" | "cancelQuestion" | "discardQuestion" | "saveAs" | "save" | "new" | "openFile" | "readOpen" | "undo" | "openFind" | "openReplace" | "closeFind" | "beginOptions" | "beginMode" | "beginPrinterSetup" | "beginPrint" | "help" | "toggleWarnings" };
+export type NetlistEditorCommand = { type: "text"; text: string; selection?: NetlistSelection } | { type: "transient"; text: string; generation: number; settings?: import("../analysis").TransientSettings } | { type: "acTransfer"; text: string; generation: number; settings?: import("../analysis").AcTransferSettings } | { type: "dcTransfer"; text: string; generation: number; settings?: import("../analysis").DcTransferSettings } | { type: "acNodalVoltages"; text: string; generation: number; frequency: string } | { type: "selectAll" | "compile" | "erc" | "dcNodalVoltages"; text: string; generation: number } | { type: "find"; source: NetlistSelectionSource; options: NetlistFindOptions } | { type: "findReplacement"; source: NetlistSelectionSource; options: NetlistReplaceOptions } | { type: "replace"; source: NetlistSelectionSource; options: NetlistReplaceOptions; mode: "one" | "all" } | { type: "cut" | "copy" | "paste" | "delete" | "searchAgain"; source: NetlistSelectionSource } | { type: "requestClose" | "cancelQuestion" | "discardQuestion" | "saveAs" | "save" | "new" | "openFile" | "readOpen" | "undo" | "openFind" | "openReplace" | "closeFind" | "beginOptions" | "beginMode" | "beginPrinterSetup" | "beginPrint" | "help" | "toggleWarnings" };
 export type NetlistEditorAction = { type: "open" } | { type: "finishOptions"; session: string; revision: number; request: string } | { type: "finishModal"; session: string; revision: number; generation: number; kind: NetlistModalKind; request: string } | { type: "clipboardStatus"; session: string; revision: number } | { type: "change"; session: string; revision: number; command: NetlistEditorCommand };
+
+export interface ErcFinding {
+  severity: "error" | "warning";
+  message: string;
+  targets: NetlistSelection[];
+}

@@ -24,10 +24,20 @@ test.beforeEach(async ({ page }) =>
         if (command.type === "acNodalVoltages" && command.frequency === "0") { throw new Error("Frequency must be greater than zero"); }
         info.revision++;
         if (command.type === "text") { info.text = command.text; info.modified = true; return { ...info }; }
-        if (!["compile", "dcNodalVoltages", "acNodalVoltages", "dcTransfer", "acTransfer", "transient"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
+        if (!["compile", "erc", "dcNodalVoltages", "acNodalVoltages", "dcTransfer", "acTransfer", "transient"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
         if (info.text.includes("+ 3e"))
         {
           return { ...info, selection: { start: 57, end: 59 }, compilation: { success: false, message: "Line 6 invalid number" } };
+        }
+        if (command.type === "erc")
+        {
+          const targets = ["Bus", "bus"].map(token =>
+          {
+            const start = new TextEncoder().encode(info.text.slice(0, info.text.indexOf(token))).length;
+            return { start, end: start + token.length };
+          });
+          const findings = info.text.includes("Bus") ? [{ severity: "error", message: "Incompatible pins: V1.1 and R1.1", targets }] : [];
+          return { ...info, compilation: { success: true, message: "Electrical rules check complete: " + findings.length + " errors, 0 warnings", findings } };
         }
         if (command.type === "transient")
         {
@@ -342,4 +352,32 @@ test("Transient integrates the edited deck, switches units and keeps settings ac
   await expect(result.getByText("V(Vdrive) · excitation", { exact: true })).toHaveCount(0);
   await result.getByRole("button", { name: "Close", exact: true }).click();
   await expect(source).toHaveValue(rc + ".end");
+});
+
+test("ERC navigates source tokens and clears results on edits and recheck", async ({ page }) =>
+{
+  const source = page.getByLabel("Netlist source", { exact: true });
+  const result = page.getByRole("complementary", { name: "Electrical rules check" });
+  const selected = () => source.evaluate((field: HTMLTextAreaElement) => field.value.slice(field.selectionStart, field.selectionEnd));
+  const run = async () =>
+  {
+    await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
+    await page.locator('[data-command-id="MIERC"]').click();
+  };
+  await run();
+  await expect(page.getByText("Line 6 invalid number")).toBeVisible();
+  expect(await selected()).toBe("3e");
+  await source.fill("Pair \u{1f600}\n* \u03a9 note\nV1 Bus 0 1\nR1 bus 0 1k\n.end");
+  await run();
+  await expect(result.getByText("Incompatible pins: V1.1 and R1.1")).toBeVisible();
+  await expect(page.getByText("Electrical rules check complete: 1 error, 0 warnings")).toBeVisible();
+  await result.getByRole("button", { name: "Line 4, col 4" }).click();
+  expect(await selected()).toBe("bus");
+  await result.getByRole("button", { name: "Line 3, col 4" }).click();
+  expect(await selected()).toBe("Bus");
+  await source.fill("Load\nR1 out 0 1k\nV1 out 0 1\n.end");
+  await expect(result).toHaveCount(0);
+  await run();
+  await expect(page.getByText("Electrical rules check complete: 0 errors, 0 warnings")).toBeVisible();
+  await expect(result).toHaveCount(0);
 });

@@ -31,7 +31,6 @@ function unavailable(entry: NetlistMenuReference): string
   switch (entry.id)
   {
     case "MISetParameters": return "The parameter dialog and source-directive update are not available yet.";
-    case "MIERC": return "Checking the edited netlist is not available yet.";
     default: return `${entry.label.replace(/\.\.\.$/, "")} is not available for netlist text yet.`;
   }
 }
@@ -67,6 +66,7 @@ export function netlistMenus(bindings: NetlistMenuBindings): Menu[]
     MIACTransferCharacteristic: { enabled: available, run: () => { void controller.acTransfer(); } },
     MIDCTransferCharacteristic: { enabled: available, run: () => { void controller.dcTransfer(); } },
     MIDCCalculateNodalVoltages: { enabled: available, run: () => controller.calculateDcVoltages() },
+    MIERC: { enabled: available, run: () => controller.checkRules() },
     MICompile: { enabled: available, run: () => controller.compile() },
     MISelectAll: { enabled: available, run: () => controller.selectAll() },
     MIFind: { enabled: available, run: () => bindings.search("find") },

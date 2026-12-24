@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent } from "react";
+import { ercSummary } from "./erc";
 import { NodalVoltages } from "./NodalVoltages";
 import { DcTransferDialog } from "../dc-transfer-analysis/DcTransferDialog";
 import { AcTransferDialog } from "../ac-transfer-analysis/AcTransferDialog";
@@ -251,13 +252,27 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
             pendingEditSelection.current = null;
             controller.edit(event.currentTarget.value, selection);
           }} />
+        {!!state.findings?.length && <aside className="netlist-erc" aria-label="Electrical rules check">
+          <header><h3>Electrical rules</h3>
+            <button type="button" aria-label="Close electrical rules" onClick={() => controller.dismissFindings()}>×</button></header>
+          <p>Flat netlist · Untyped pins use passive rules</p>
+          <ol>{state.findings.map((item, index) => <li key={index}>
+            <strong className={item.severity}>{item.severity}</strong>
+            <span>{item.message}</span>
+            <div>{item.targets.map(target =>
+              <button type="button" key={target.start} disabled={blocked} onClick={() => controller.showFinding(target)}>
+                Line {target.line}, col {target.column}
+              </button>)}</div>
+          </li>)}</ol>
+        </aside>}
         {state.voltages && <NodalVoltages ac={state.ac} rows={state.voltages} close={() => controller.dismissVoltages()} />}
       </div>
-      <section className="netlist-editor-messages" aria-label="Netlist messages" hidden={!state.info.warningsVisible}>
+      <section className="netlist-editor-messages" aria-label="Netlist messages" hidden={!state.info.warningsVisible || (!!state.findings?.length && !state.error)}>
         <h3>Messages</h3>
-        {state.error ? <p className="dialog-error" role="alert">{state.error}</p> : <p>No messages.</p>}
+        {state.error ? <p className="dialog-error" role="alert">{state.error}</p> : <p>{state.findings?.length === 0 ? "No electrical rule violations in the flat netlist. Untyped pins use passive rules." : "No messages."}</p>}
       </section>
       <footer><span role="status">{state.busy ? "Applying editor changes…"
+        : !state.error && !state.pendingEdits && state.findings ? ercSummary(state.findings)
         : !state.error && !state.pendingEdits && state.info.compilation?.success && (!state.info.compilation.voltages || state.voltages) && (!state.info.compilation.transfer || state.transfer) ? state.info.compilation.message
         : state.info.fileOutcome === "saved" ? `Saved ${state.info.fileName}`
         : state.info.fileOutcome === "opened" ? `Opened ${state.info.fileName}`

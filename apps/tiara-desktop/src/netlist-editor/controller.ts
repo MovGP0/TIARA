@@ -1,3 +1,4 @@
+import { locateFindings, type LocatedFinding } from "./erc.ts";
 import { hasNetlistModal, netlistModal } from "./modal.ts";
 import type { AcTransferSettings, DcTransferSettings, TransientSettings } from "../analysis";
 import type { FrequencyResponse, TransferReply, AcFrequency, NetlistModalKind, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
@@ -24,7 +25,7 @@ function validResponse(data: FrequencyResponse, kind: "V" | "I", reference?: Fre
         && curve.points.every(point => point === null || (point.length === 2 && point.every(Number.isFinite)))));
 }
 
-interface State { transfer: TransferReply | null; ac: AcFrequency | null; voltages: NetlistVoltage[] | null; info: NetlistEditorInfo; body: string; pendingEdits: number; busy: boolean; closed: boolean; exitRequested: boolean; error: string; restoredSelection: NetlistSelection | null; selected: NetlistSelectionSource | null; searchDraft: NetlistFindOptions; replaceDraft: NetlistReplaceOptions }
+interface State { findings: LocatedFinding[] | null; transfer: TransferReply | null; ac: AcFrequency | null; voltages: NetlistVoltage[] | null; info: NetlistEditorInfo; body: string; pendingEdits: number; busy: boolean; closed: boolean; exitRequested: boolean; error: string; restoredSelection: NetlistSelection | null; selected: NetlistSelectionSource | null; searchDraft: NetlistFindOptions; replaceDraft: NetlistReplaceOptions }
 
 /** Serialize edits and commands; an older acknowledgement must not replace newer typing. */
 export class NetlistEditorController
@@ -40,7 +41,7 @@ export class NetlistEditorController
   constructor(info: NetlistEditorInfo, port: Port)
   {
     this.port = port;
-    this.state = { transfer: null, ac: null, voltages: null, info, body: info.text, pendingEdits: 0, busy: false, closed: false, exitRequested: false, error: "", restoredSelection: null, selected: null, searchDraft: { ...info.search.options }, replaceDraft: { ...info.search.replaceOptions } };
+    this.state = { findings: null, transfer: null, ac: null, voltages: null, info, body: info.text, pendingEdits: 0, busy: false, closed: false, exitRequested: false, error: "", restoredSelection: null, selected: null, searchDraft: { ...info.search.options }, replaceDraft: { ...info.search.replaceOptions } };
   }
   getSnapshot = (): State => this.state;
   subscribe = (listener: () => void): (() => void) =>
@@ -112,6 +113,18 @@ export class NetlistEditorController
     return this.state.error && this.state.info.compilation?.message !== this.state.error ? this.state.error : null;
   }
   dismissVoltages() { this.publish({ voltages: null, ac: null }); }
+  checkRules()
+  {
+    if (this.canSelectAll) { this.command({ type: "erc", text: this.state.body, generation: this.state.info.generation }); }
+  }
+  dismissFindings() { this.publish({ findings: null }); }
+  showFinding(target: LocatedFinding["targets"][number])
+  {
+    if (!this.canSelectAll || this.state.pendingEdits || this.state.body !== this.state.info.text
+      || !this.state.findings?.some(row => row.targets.includes(target))) { return; }
+    const selection = { start: target.start, end: target.end };
+    this.publish({ restoredSelection: selection, selected: { text: this.state.body, generation: this.state.info.generation, selection } });
+  }
   compile()
   {
     if (this.canSelectAll) { this.command({ type: "compile", text: this.state.body, generation: this.state.info.generation }); }
@@ -352,6 +365,7 @@ export class NetlistEditorController
       || (next && (previous.session !== next.session || previous.generation !== next.generation
         || previous.fileName !== next.fileName || previous.text !== next.text)))
     {
+      change.findings = null;
       change.transfer = null;
       change.voltages = null;
       change.ac = null;
@@ -381,7 +395,7 @@ export class NetlistEditorController
     if (command.type === "toggleWarnings" && !this.canSelectAll) { return; }
     if (command.type === "undo" && (this.state.info.pendingAction || this.state.info.openReady
       || (!this.state.info.canUndo && this.state.pendingEdits === 0 && this.state.body === this.state.info.text))) { return; }
-    if ((command.type === "selectAll" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
+    if ((command.type === "selectAll" || command.type === "erc" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
     if ((command.type === "openFind" || command.type === "openReplace" || command.type === "closeFind" || command.type === "find" || command.type === "findReplacement") && !this.canSelectAll) { return; }
     if (command.type === "find" && !this.state.info.search.open) { return; }
     if (command.type === "findReplacement" && !this.state.info.search.replaceOpen) { return; }
@@ -391,8 +405,8 @@ export class NetlistEditorController
       || (command.type !== "paste" && command.source.selection.start === command.source.selection.end))) { return; }
     const configured = command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     this.publish({ busy: true, error: "", restoredSelection: null,
-      ...(command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || configured
-        ? { voltages: null, ac: null, transfer: configured && command.settings ? this.state.transfer : null } : {}) });
+      ...(command.type === "erc" || command.type === "compile" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || configured
+        ? { findings: null, voltages: null, ac: null, transfer: configured && command.settings ? this.state.transfer : null } : {}) });
     this.enqueue(command, true);
   }
   requestExit()
@@ -414,7 +428,7 @@ export class NetlistEditorController
     const analysis = command.type === "dcNodalVoltages" || command.type === "acNodalVoltages";
     const mode = command.type === "acNodalVoltages" ? "AC" : "DC";
     const sweep = command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
-    const validatesSource = analysis || sweep || command.type === "compile";
+    const validatesSource = analysis || sweep || command.type === "compile" || command.type === "erc";
     const keepsSelection = validatesSource || command.type === "help" || command.type === "toggleWarnings";
     const preservedSource = keepsSelection ? this.state.selected : null;
     const fileCommand = command.type === "saveAs" || command.type === "save" || command.type === "readOpen";
@@ -434,7 +448,7 @@ export class NetlistEditorController
       if (validatesSource && (!reply?.compilation || reply.fileName !== info.fileName || reply.session !== info.session || reply.revision !== info.revision + 1
         || reply.text !== command.text || reply.generation !== command.generation || sequence !== this.sequence))
       {
-        throw new Error(analysis || sweep ? "The " + mode + " result does not belong to this editor revision." : "The compile result does not belong to this editor revision.");
+        throw new Error(command.type === "erc" ? "The ERC result does not belong to this editor revision." : analysis || sweep ? "The " + mode + " result does not belong to this editor revision." : "The compile result does not belong to this editor revision.");
       }
       if (reply === null) { this.publish({ closed: true }); }
       else
@@ -443,6 +457,13 @@ export class NetlistEditorController
         const voltages = reply.compilation?.voltages;
         const ac = reply.compilation?.ac;
         const transfer = reply.compilation?.transfer;
+        let findings: LocatedFinding[] | null = null;
+        if (command.type === "erc" && !failed)
+        {
+          if (transfer || voltages || ac || !reply.compilation?.success || !reply.compilation.message)
+          { throw new Error("The ERC result is incomplete."); }
+          findings = locateFindings(reply.text, reply.compilation.findings);
+        }
         if (command.type === "transient" && !failed)
         {
           if (!transfer || voltages || ac || (transfer.type === "transientSettings" ? command.settings
@@ -490,7 +511,7 @@ export class NetlistEditorController
           : command.type === "copy" || (command.type === "paste" && reply.pasteAvailable === false) || (command.type === "searchAgain" && reply.search.outcome === null) ? command.source.selection
           : command.type === "undo" || command.type === "cut" || command.type === "paste" || command.type === "delete" || command.type === "selectAll" || command.type === "find" || command.type === "searchAgain" || command.type === "findReplacement" || command.type === "replace" ? reply.selection : null;
         const selected = this.state.selected;
-        this.publish({ info: reply, ...(sweep && !failed ? { transfer } : {}), ...(analysis ? { voltages: failed ? null : voltages, ac: failed ? null : ac ?? null } : {}), ...(sequence === this.sequence ? { body: reply.text,
+        this.publish({ info: reply, ...(findings ? { findings } : {}), ...(sweep && !failed ? { transfer } : {}), ...(analysis ? { voltages: failed ? null : voltages, ac: failed ? null : ac ?? null } : {}), ...(sequence === this.sequence ? { body: reply.text,
           selected: range ? { text: reply.text, generation: reply.generation, selection: range }
             : selected?.text === reply.text && selected.generation === reply.generation ? selected : null } : {}),
           ...(range && sequence === this.sequence ? { restoredSelection: range } : {}),

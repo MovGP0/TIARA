@@ -412,3 +412,50 @@ test("transient dialog cannot submit after an edit or as another analysis", asyn
   controller.edit("Replacement");
   assert.match(await controller.transient({}), /expired/);
 });
+
+test("ERC navigates both UTF-8 targets only while the same draft owns the report", async () =>
+{
+  const info = { ...initial(), readOnly: true, text: "Title \u{1f600}\r\nV1 A 0 1\nR1 a 0 1k\r.end" };
+  const targets = ["A ", "a "].map(token =>
+  {
+    const start = Buffer.byteLength(info.text.slice(0, info.text.indexOf(token)));
+    return { start, end: start + 1 };
+  });
+  const findings = [{ severity: "error", message: "Incompatible pins", targets }];
+  const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+  {
+    assert.equal(command.text, info.text);
+    return { ...info, revision: revision + 1, compilation: command.type === "erc"
+      ? { success: true, message: "1 error", findings } : { success: true, message: "Compiled" } };
+  });
+  controller.checkRules();
+  await tick();
+  const [a, b] = controller.getSnapshot().findings[0].targets;
+  assert.deepEqual([a.line, a.column, b.line, b.column], [2, 4, 3, 4]);
+  controller.showFinding(b);
+  assert.deepEqual(controller.getSnapshot().restoredSelection, targets[1]);
+  controller.compile();
+  await tick();
+  assert.equal(controller.getSnapshot().findings, null);
+  controller.showFinding(a);
+  assert.deepEqual(controller.getSnapshot().restoredSelection, targets[1]);
+});
+
+test("ERC refuses stale ownership, absent findings and invalid source spans", async () =>
+{
+  const info = initial();
+  const bad = { severity: "warning", message: "Floating node", targets: [{ start: 2, end: 3 }] };
+  for (const fields of [{ session: "other" }, { generation: 4 }, { revision: 3 }, { text: "changed" },
+    { fileName: "other.cir" }, { compilation: { success: true, message: "No report" } },
+    ...[bad, { ...bad, targets: [] }, { ...bad, targets: [{ start: -1, end: 10 }] }].map(finding =>
+      ({ compilation: { success: true, message: "Invalid", findings: [finding] } }))])
+  {
+    const controller = new NetlistEditorController(info, async () => ({ ...info, revision: 2,
+      compilation: { success: true, message: "Checked", findings: [] }, ...fields }));
+    controller.checkRules();
+    await tick();
+    assert.match(controller.getSnapshot().error, /ERC/);
+    assert.equal(controller.getSnapshot().findings, null);
+    assert.equal(controller.getSnapshot().restoredSelection, null);
+  }
+});

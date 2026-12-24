@@ -7,7 +7,7 @@ export function hasVisibleFaces(s: Surface): boolean {
 }
 
 interface GpuSurface {
-  indexed: boolean; translucent: boolean;
+  index: number; indexed: boolean; translucent: boolean;
   vao: WebGLVertexArrayObject; buffers: WebGLBuffer[]; count: number; solid: boolean; opacity: number;
   centre: Vec3; diffuse: Vec3; emissive: Vec3; specular: Vec3; shininess: number;
 }
@@ -90,7 +90,7 @@ function geometry(s: Surface, index: number, c: Vec3, k: number) {
   return { pos, nrm, idx: null };
 }
 
-export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(yaw: number, pitch: number, zoom: number): void; dispose(): void } {
+export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(yaw: number, pitch: number, zoom: number, hidden?: ReadonlySet<number>): void; dispose(): void } {
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
   if (!gl) throw new Error("3D preview needs WebGL 2. File inspection is still available.");
   const surfaces: GpuSurface[] = [];
@@ -135,7 +135,7 @@ export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(ya
       const vao = gl.createVertexArray();
       if (!vao) throw new Error("Model renderer: could not create a vertex array (WebGL context lost?)");
       const gpu: GpuSurface = {
-        indexed: !!g.idx, translucent: opacity < 1 || !!s.colors?.some(c => c[3] < 1),
+        index: i, indexed: !!g.idx, translucent: opacity < 1 || !!s.colors?.some(c => c[3] < 1),
         vao, buffers: [], count: g.idx ? g.idx.length : g.pos.length / 3, solid: s.solid, opacity,
         centre: s.positions.reduce<Vec3>((sum, v) => {
           for (let a = 0; a < 3; a++) sum[a] += (v[a] - centre[a]) * k / s.positions.length;
@@ -178,7 +178,7 @@ export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(ya
     if (s.indexed) gl.drawElements(gl.TRIANGLES, s.count, gl.UNSIGNED_INT, 0); else gl.drawArrays(gl.TRIANGLES, 0, s.count);
   };
   return {
-    draw(yaw: number, pitch: number, zoom: number) {
+    draw(yaw: number, pitch: number, zoom: number, hidden?: ReadonlySet<number>) {
       if (disposed) throw new Error("Model renderer: draw() called after dispose()");
       if (gl.isContextLost()) return;
       const w = Math.max(1, canvas.width), h = Math.max(1, canvas.height);
@@ -198,9 +198,10 @@ export function createRenderer(canvas: HTMLCanvasElement, mesh: Mesh): { draw(ya
       gl.frontFace(gl.CCW);
       gl.cullFace(gl.BACK);
       gl.disable(gl.BLEND);
-      surfaces.filter((s) => !s.translucent).forEach(render);
+      const visible = hidden ? surfaces.filter(s => !hidden.has(s.index)) : surfaces;
+      visible.filter((s) => !s.translucent).forEach(render);
       const depth = (s: GpuSurface) => s.centre[0] * d[0] + s.centre[1] * d[1] + s.centre[2] * d[2];
-      const translucent = surfaces.filter((s) => s.translucent).sort((a, b) => depth(a) - depth(b));
+      const translucent = visible.filter((s) => s.translucent).sort((a, b) => depth(a) - depth(b));
       if (translucent.length > 0) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

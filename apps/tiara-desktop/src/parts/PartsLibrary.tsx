@@ -7,6 +7,7 @@ import type { Detail, Page, SymbolPart } from "./types";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import { PadBonds } from "./PadBonds";
 import { FootprintCheck } from "./FootprintCheck";
+import { AssemblyPreview } from "./AssemblyPreview";
 import { InspectModel } from "./InspectModel";
 import { PinFunctions, previewFunctions, type Assignments } from "./PinFunctions";
 import "./parts.css";
@@ -25,11 +26,15 @@ function Layout({ detail }: { detail: Detail })
   const copper = pads.map((pad, i) =>
   {
     const [a, b] = pad.position_mm, [w, h] = pad.size_mm, r = Math.hypot(w, h) / 2;
-    x.push(a - r, a + r); y.push(b - r, b + r);
+    const [dx,dy] = pad.offset_mm ?? [0,0];
+    const extent = Math.max(r + Math.hypot(dx,dy), Math.max(...(pad.drill_mm ?? [0])) / 2);
+    x.push(a - extent, a + extent); y.push(b - extent, b + extent);
     return <g key={i} transform={"translate(" + a + " " + b + ") rotate(" + -pad.angle + ")"}>
       <title>{pad.number} {pad.shape}</title>
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={["circle", "oval"].includes(pad.shape) ? Math.min(w, h) / 2 : 0} fill="currentColor" />
-      {pad.drill_mm && <ellipse rx={pad.drill_mm[0] / 2} ry={pad.drill_mm[1] / 2} fill="var(--sheet)" />}
+      <rect x={dx - w / 2} y={dy - h / 2} width={w} height={h}
+        rx={["circle", "oval"].includes(pad.shape) ? Math.min(w, h) / 2 : pad.corner_radius_mm ?? 0} fill="currentColor" />
+      {pad.drill_mm && <rect x={-pad.drill_mm[0] / 2} y={-pad.drill_mm[1] / 2} width={pad.drill_mm[0]} height={pad.drill_mm[1]}
+        rx={Math.min(...pad.drill_mm) / 2} fill="var(--sheet)" />}
     </g>;
   });
   const min = (v: number[]) => v.reduce((a,b) => Math.min(a,b));
@@ -89,7 +94,8 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     {styles.length > 1 && <label>Body style <select value={style} onChange={(e) => { setFocus(undefined); setStyle(Number(e.target.value)); }}>
       {styles.map((name,i) => <option key={i} value={i+1} disabled={!available.includes(i+1)}>{name}</option>)}
     </select></label>}
-    {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : <Layout detail={detail} />}
+    {symbol ? <SymbolPreview symbol={symbol} unit={unit} style={style} focus={focus} reset={() => setFocus(undefined)} /> : footprint &&
+      <AssemblyPreview id={id} footprint={footprint}><Layout detail={detail} /></AssemblyPreview>}
     {symbol && <PowerPins pins={implicitPins(symbol,unit,style)} />}
     {symbol && pins && <PadBonds pins={pins} bonds={symbol.bonds} />}
     {symbol && <PinFunctions key={unit + "-" + style} focus={focus} onFocusPin={setFocus} pins={schematicPins(symbol,unit,style)}

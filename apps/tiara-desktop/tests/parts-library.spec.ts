@@ -793,3 +793,97 @@ test("WebGL uses corner colours and alpha for indexed and flat triangles", async
   expect(samples.plain![0]).toBe(0);
   expect(samples.plain![1]).toBeGreaterThan(120);
 });
+
+test("assembly keeps one camera for pads and models, retries errors and ignores stale loads", async ({ page }) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const rows = ["Switch", "Spare"].map((name,id) => ({ id, name, library: "Samples", kind: "footprint" }));
+    const calls: unknown[] = [];
+    let retry = false;
+    Object.assign(window, { __calls: calls, isTauri: true, __TAURI_INTERNALS__: { invoke: async (command: string, args: Record<string, unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
+      if (command === "add_part_library") { return 0; }
+      if (command === "find_library_parts") { return { rows, total: rows.length }; }
+      if (command === "library_part")
+      {
+        const models = (args.id === 0 ? ["body.step","clip.wrl","cover.x3d","slow.stp"] : []).map((path,i) =>
+          ({ path, visible: i !== 2 && i !== 3, offset_mm: [i,0,0], scale: [1,1,1], rotation_deg: [0,0,0], opacity: 1 }));
+        const pads = [{ number: "1", kind: "thru_hole", shape: "rect", size_mm: [2,3], position_mm: [-3,1],
+          layers: ["*.Cu"], angle: 90, drill_mm: [1,1], offset_mm: [0.2,0] }];
+        return { asset: { kind: "footprint", data: { name: rows[Number(args.id)].name, description: "", layer: "F.Cu",
+          tags: "", pads, fields: [], models } }, links: [], footprint_id: null };
+      }
+      if (command === "preview_footprint_model")
+      {
+        calls.push(structuredClone(args));
+        if (args.model === 1 && !retry) { retry = true; throw "Clip is missing"; }
+        if (args.model === 3)
+        {
+          await new Promise<void>(resolve => Object.assign(window, { __finishModel: resolve }));
+          throw "Stale assembly error";
+        }
+        const x = Number(args.model);
+        return { visible: x !== 2, surfaces: [{
+          positions: [[x,0,0],[x+1,0,0],[x+1,2,0],[x,2,0]], normals: [], solid: false,
+          triangles: [[0,1,2],[0,2,3]], material: { diffuse: [0.2,0.5,0.9], emissive: [0,0,0], specular: [0,0,0], shininess: 0, opacity: 1 },
+        }] };
+      }
+      return structuredClone(empty);
+    } } });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Parts library", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Parts library" });
+  const button = (name: string) => dialog.getByRole("button", { name, exact: true });
+  const calls = () => page.evaluate(() => Reflect.get(window, "__calls"));
+  await button("Open KiCad file…").click();
+  expect(await calls()).toEqual([]);
+  await button("Preview assembly").click();
+  const assembly = dialog.getByRole("group", { name: "Footprint assembly" });
+  const canvas = assembly.getByRole("img", { name: "Assembled footprint" });
+  await expect(canvas).toBeVisible();
+  await expect(assembly.getByRole("alert")).toContainText("Clip is missing");
+  expect(await calls()).toEqual([{footprint:0,model:0},{footprint:0,model:1}]);
+  await button("Retry model 2").click();
+  await expect(assembly.getByRole("alert")).toHaveCount(0);
+  await expect(assembly.getByText("Loading…")).toHaveCount(0);
+  const cover = assembly.getByRole("checkbox", { name: /cover.x3d/ });
+  await expect(cover).not.toBeChecked();
+  await cover.check();
+  await expect(assembly.getByText("Loading…")).toHaveCount(0);
+  await button("Top").click();
+  await button("Zoom in").click();
+  const assembled = await canvas.screenshot();
+  const pads = assembly.getByRole("checkbox", { name: "Pads" });
+  await pads.uncheck();
+  expect((await canvas.screenshot()).equals(assembled)).toBe(false);
+  await pads.check();
+  expect((await canvas.screenshot()).equals(assembled)).toBe(true);
+  await cover.uncheck();
+  expect((await canvas.screenshot()).equals(assembled)).toBe(false);
+  await cover.check();
+  await expect(assembly.getByText("125%")).toBeVisible();
+  expect(await calls()).toHaveLength(4);
+  await button("Bottom").click();
+  expect((await canvas.screenshot()).equals(assembled)).toBe(false);
+  const pending = assembly.getByRole("checkbox", { name: /slow.stp/ });
+  await pending.check();
+  await expect.poll(calls).toHaveLength(5);
+  await pending.uncheck();
+  await pending.check();
+  await expect(assembly.getByText("Loading…")).toBeVisible();
+  expect(await calls()).toHaveLength(5);
+  await dialog.getByRole("button", { name: /Spare.*Samples/ }).click();
+  await page.evaluate(() => Reflect.get(window, "__finishModel")());
+  await expect(canvas).toHaveCount(0);
+  await button("Preview assembly").click();
+  await expect(canvas).toBeVisible();
+  await expect(dialog.getByText("Stale assembly error")).toHaveCount(0);
+  await button("Close assembly").click();
+  await expect(canvas).toHaveCount(0);
+  await expect(dialog.getByRole("img",{name:"Pad locations"})).toBeVisible();
+  expect(await calls()).toHaveLength(5);
+});

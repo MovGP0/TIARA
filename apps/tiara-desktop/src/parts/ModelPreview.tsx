@@ -5,11 +5,14 @@ import type { Mesh } from "./types";
 
 const home = { yaw: 0.7, pitch: 0.6, zoom: 1 };
 
-function Viewport({ mesh, index, fail }: { mesh: Mesh; index: number; fail: (why: string) => void })
+export function Viewport({ mesh, label, hidden, fail }: {
+  mesh: Mesh; label: string; hidden?: ReadonlySet<number>; fail: (why: string) => void;
+})
 {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const view = useRef(home);
+  const masked = useRef(hidden);
   const renderer = useRef<ReturnType<typeof createRenderer> | null>(null);
   const [percent, setPercent] = useState(100);
 
@@ -20,7 +23,7 @@ function Viewport({ mesh, index, fail }: { mesh: Mesh; index: number; fail: (why
     next.zoom = Math.max(0.25, Math.min(8, next.zoom));
     view.current = next;
     setPercent(Math.round(next.zoom * 100));
-    renderer.current?.draw(next.yaw, next.pitch, next.zoom);
+    renderer.current?.draw(next.yaw, next.pitch, next.zoom, masked.current);
   }
   function orbit(dx: number, dy: number)
   {
@@ -51,7 +54,7 @@ function Viewport({ mesh, index, fail }: { mesh: Mesh; index: number; fail: (why
     node.addEventListener("wheel", wheel, { passive: false });
     node.addEventListener("webglcontextlost", lost);
     resize();
-    node.closest("figure")?.scrollIntoView({ block: "nearest" });
+    if (!hidden) { node.closest("figure")?.scrollIntoView({ block: "nearest" }); }
     return () =>
     {
       observer.disconnect();
@@ -62,9 +65,15 @@ function Viewport({ mesh, index, fail }: { mesh: Mesh; index: number; fail: (why
     };
   }, [mesh, fail]);
 
-  const count = mesh.surfaces.reduce((total, surface) => total + surface.triangles.length, 0);
+  // Keep the original bounds, buffers and orbit when hiding a model.
+  useLayoutEffect(() =>
+  {
+    masked.current = hidden;
+    change({});
+  }, [hidden]);
+  const count = mesh.surfaces.reduce((total, surface, i) => total + (hidden?.has(i) ? 0 : surface.triangles.length), 0);
   return <figure className="model-preview">
-    <canvas ref={canvas} tabIndex={0} role="img" aria-label={"3D model " + (index + 1)}
+    <canvas ref={canvas} tabIndex={0} role="img" aria-label={label}
       onPointerDown={event =>
       {
         if (event.button !== 0 || !event.isPrimary) { return; }
@@ -99,6 +108,7 @@ function Viewport({ mesh, index, fail }: { mesh: Mesh; index: number; fail: (why
     <div className="model-controls">
       <button type="button" onClick={() => change({ yaw: 0, pitch: Math.PI / 2 })}>Top</button>
       <button type="button" onClick={() => change({ yaw: 0, pitch: 0 })}>Front</button>
+      {hidden && <button type="button" onClick={() => change({ yaw: 0, pitch: -Math.PI / 2 })}>Bottom</button>}
       <button type="button" onClick={() => change(home)}>Reset view</button>
       <button type="button" aria-label="Zoom out" onClick={() => zoom(0.8)}>−</button>
       <span>{percent}%</span>
@@ -138,7 +148,7 @@ export function ModelPreview({ footprint, index }: { footprint: number; index: n
       disabled={loading} onClick={() => void toggle()}>{loading ? "Loading…" : action}</button>
     {error && <p role="alert">{error}</p>}
     {open && (mesh.visible
-      ? <Viewport mesh={mesh} index={index} fail={setError} />
+      ? <Viewport mesh={mesh} label={"3D model " + (index + 1)} fail={setError} />
       : <p>Hidden in footprint. <button type="button" onClick={() => setMesh({ ...mesh, visible: true })}>Show hidden model</button></p>)}
   </>;
 }

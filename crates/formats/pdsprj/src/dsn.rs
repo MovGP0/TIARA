@@ -4,11 +4,17 @@
 //! Layout reference: <https://github.com/Fretzzz/proteus-mcp/blob/main/docs/FORMAT.md>.
 //! The tested version 5 and 7 caches have 17-byte component headers after
 //! the coordinates and the wire tag is 25 bytes before the W in WIRE.
-use crate::{Component, Junction, Label, Pin, Point, Schematic, Terminal, Wire, invalid};
+use crate::{
+    Component, Drawing, Generator, Junction, Label, Pin, Point, Schematic, Terminal, Wire, invalid,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 
 const SECTION: &[u8] = b"ISIS CIRCUIT FILE\x1a\0\x01\0\x01\0\x01\0";
+// The main sheet in a file-version 847 two-bit adder has 0x000e in
+// the first field. Its default sheet still uses 0x0001. Match the entire
+// header so the directory pointer is read before the main sheet.
+const SECTION_14: &[u8] = b"ISIS CIRCUIT FILE\x1a\0\x0e\0\x01\0\x01\0";
 struct Reader<'a>(&'a [u8]);
 
 fn text(bytes: &[u8]) -> String {
@@ -168,8 +174,80 @@ impl<'a> Reader<'a> {
             points,
         })
     }
+    fn drawing(&mut self) -> io::Result<Drawing> {
+        let position = self.point()?;
+        let angle_tenths = self.int()?;
+        let len = Reader(self.0).word()? as usize;
+        let body = self.take(len)?;
+        let mut frame = Reader(body);
+        frame.word()?;
+        let inner = frame.word()? as usize;
+        let kind = frame.byte()?;
+        frame.expect(&[2])?;
+        let style = frame.word()? as usize;
+        // The size delta is the extra style data beyond the fixed fields.
+        // Accept only observed graphic and template record layouts.
+        match (kind, style, len.checked_sub(inner)) {
+            (0 | 1 | 4, 31, Some(5)) | (0 | 1 | 4, 33, Some(7)) | (4, 34, Some(8))
+                if len >= style + 10 && body[32] == 2 && body[style + 9] == 0 => {}
+            (6 | 8, 0, Some(0)) if len == 48 => {}
+            _ => return Err(invalid("Unsupported ISIS graphic frame")),
+        }
+        Ok(Drawing {
+            position,
+            angle_tenths,
+            body: body.to_vec(),
+        })
+    }
+    fn generator(&mut self, offset: u32) -> io::Result<Generator> {
+        let position = self.point()?;
+        let angle_tenths = self.int()?;
+        let id = self.short()?;
+        let name = self.counted()?;
+        let symbol = self.counted()?;
+        if symbol != "$DCGEN" {
+            return Err(invalid("Unsupported ISIS generator"));
+        }
+        let label = self.label(&["GENERATOR LABEL"])?;
+        let properties = self.label(&["PROPERTIES"])?;
+        let len = self.word()? as usize;
+        let property_block = if len == properties.text.chars().count() {
+            None
+        } else {
+            Some(text(self.take(len)?))
+        };
+        self.expect(&[0])?;
+        let second = self.byte()?;
+        let wires = [self.word()?, self.word()?];
+        if second != u8::from(wires[1] != 0) {
+            return Err(invalid("Invalid generator connection count"));
+        }
+        self.expect(&[0])?;
+        let size = Reader(self.0).word()? as usize;
+        if !matches!(size, 4 | 13) {
+            return Err(invalid("Unsupported generator trailer"));
+        }
+        let tail = self.take(size)?.to_vec();
+        Ok(Generator {
+            offset,
+            position,
+            angle_tenths,
+            id,
+            name,
+            symbol,
+            label,
+            properties,
+            property_block,
+            wires,
+            tail,
+        })
+    }
     fn section(&mut self) -> io::Result<()> {
-        self.expect(SECTION)?;
+        self.expect(if self.0.starts_with(SECTION_14) {
+            SECTION_14
+        } else {
+            SECTION
+        })?;
         self.take(8)?;
         self.expect(b"\0\0OBJECT DATA\0")
     }
@@ -181,10 +259,16 @@ impl<'a> Reader<'a> {
     }
 }
 
-fn root(data: &[u8]) -> io::Result<(String, usize, Reader<'_>)> {
+struct Root<'a> {
+    sheet: String,
+    stop: usize,
+    fields: Reader<'a>,
+    default_drawings: Vec<Drawing>,
+}
+fn root(data: &[u8]) -> io::Result<Root<'_>> {
     let first = data
         .windows(SECTION.len())
-        .position(|s| s == SECTION)
+        .position(|s| s == SECTION || s == SECTION_14)
         .filter(|&start| start >= 4)
         .ok_or_else(|| invalid("No ISIS circuit section"))?;
     let trailer = Reader(&data[first - 4..]).word()? as usize;
@@ -202,22 +286,40 @@ fn root(data: &[u8]) -> io::Result<(String, usize, Reader<'_>)> {
     }
     let mut empty = Reader(&data[stop..trailer]);
     empty.section()?;
+    let mut default_drawings = vec![];
+    while empty.0.first() == Some(&32) {
+        empty.byte()?;
+        default_drawings.push(empty.drawing()?);
+    }
     if empty.0 != [255] {
         return Err(invalid("Nonempty default ISIS sheet"));
     }
     let mut fields = Reader(&data[first..stop]);
     fields.section()?;
-    Ok((name, stop, fields))
+    Ok(Root {
+        sheet: name,
+        stop,
+        fields,
+        default_drawings,
+    })
 }
 
 pub fn parse(data: &[u8], cache: &[u8]) -> io::Result<Schematic> {
-    let (sheet, stop, mut input) = root(data)?;
+    let Root {
+        sheet,
+        stop,
+        fields: mut input,
+        default_drawings,
+    } = root(data)?;
     let mut result = Schematic {
         sheet,
         components: vec![],
         wires: vec![],
         terminals: vec![],
         junctions: vec![],
+        drawings: vec![],
+        default_drawings,
+        generators: vec![],
     };
     let mut offsets = BTreeSet::new();
     let mut objects = BTreeMap::new();
@@ -245,7 +347,13 @@ pub fn parse(data: &[u8], cache: &[u8]) -> io::Result<Schematic> {
                 wires: [input.word()?, input.word()?, input.word()?, input.word()?],
             }),
             16 => result.terminals.push(input.terminal(offset)?),
-            _ => return Err(invalid("Unsupported ISIS sheet object")),
+            32 => result.drawings.push(input.drawing()?),
+            56 => result.generators.push(input.generator(offset)?),
+            tag => {
+                return Err(invalid(&format!(
+                    "Unsupported ISIS sheet object 0x{tag:02x} at byte {offset}"
+                )));
+            }
         }
     }
     let refs = result
@@ -253,7 +361,8 @@ pub fn parse(data: &[u8], cache: &[u8]) -> io::Result<Schematic> {
         .iter()
         .flat_map(|p| p.pins.iter().map(|pin| pin.wire))
         .chain(result.junctions.iter().flat_map(|j| j.wires))
-        .chain(result.terminals.iter().map(|t| t.wire));
+        .chain(result.terminals.iter().map(|t| t.wire))
+        .chain(result.generators.iter().flat_map(|g| g.wires));
     if refs.into_iter().any(|id| id != 0 && !offsets.contains(&id)) {
         return Err(invalid("ISIS pointer does not reference a wire"));
     }

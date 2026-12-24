@@ -10,6 +10,9 @@ pub struct Schematic {
     pub wires: Vec<Wire>,
     pub junctions: Vec<Junction>,
     pub terminals: Vec<Terminal>,
+    pub drawings: Vec<Drawing>,
+    pub default_drawings: Vec<Drawing>,
+    pub generators: Vec<Generator>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -63,4 +66,28 @@ pub struct Terminal {
     pub symbol: String,
     pub label: Label,
     pub wire: u32,
+}
+
+/// A length-framed graphic. Its body includes both original length fields.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Drawing {
+    pub position: Point,
+    pub angle_tenths: i32,
+    pub body: Vec<u8>,
+}
+
+/// A generator has a wire connection but no component cache entry.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Generator {
+    pub offset: u32,
+    pub position: Point,
+    pub angle_tenths: i32,
+    pub id: u16,
+    pub name: String,
+    pub symbol: String,
+    pub label: Label,
+    pub properties: Label,
+    pub property_block: Option<String>,
+    pub wires: [u32; 2],
+    pub tail: Vec<u8>,
 }

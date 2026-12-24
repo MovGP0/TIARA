@@ -24,6 +24,7 @@ pub mod interactive;
 mod linear;
 pub mod noise;
 pub mod optimizer;
+pub mod proteus;
 pub mod run_results;
 pub mod simulator;
 pub mod spice_export;

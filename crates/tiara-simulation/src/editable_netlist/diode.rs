@@ -7,6 +7,19 @@ use crate::{
 use spicesharp::{Circuit, DiodeModel, Element, Error};
 use std::collections::BTreeMap;
 
+/// Parse one isolated declaration with the same rules as a local deck.
+/// The first physical line of a SPICE deck is reserved for its title.
+pub fn selected_diode(card: &str) -> Result<DiodeModel, String> {
+    let deck = format!("Selected diode\n{card}\n");
+    let source = tiara_format_spice::source::scan(&deck).map_err(|_| "Invalid diode card.")?;
+    let [record] = source.records.as_slice() else {
+        return Err("Expected one diode model.".into());
+    };
+    Model::read(record)
+        .and_then(|model| model.diode())
+        .map_err(|e| e.message)
+}
+
 impl Model {
     fn diode(&self) -> Result<DiodeModel, Diagnostic> {
         let mut model = DiodeModel::default();

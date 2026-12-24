@@ -6,6 +6,7 @@ pub use ac::AcNodeVoltage;
 pub use ac_transfer::{AcResponse, AcTransfer};
 mod device;
 mod diode;
+pub(crate) use diode::selected_diode;
 mod nodal;
 mod transfer;
 mod transient;

@@ -636,6 +636,7 @@ test("mixed NPN and diode bias uses inspection order even when confirmed in reve
     await panel.getByRole("button", { name: "Choose SPICE library…" }).click();
     await expect(run).toBeDisabled();
     await expect(panel.getByRole("listitem")).toHaveText(name === "1N4001" ? ["A", "K"] : ["C", "B", "E"]);
+    await expect(panel.getByText(/substrate to ground/)).toHaveCount(name === "1N4001" ? 0 : 1);
     await panel.getByRole("button", { name: "Confirm model and pin order" }).click();
     await group.click();
   }

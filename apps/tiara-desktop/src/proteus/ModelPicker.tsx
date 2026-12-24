@@ -70,6 +70,8 @@ export function ModelPicker({ session, group, index, selected, onSelect }: Props
       <ol aria-label="Proposed SPICE terminal order">
         {pending.terminals.map(([role, terminal], i) => <li key={i}>{role === terminal ? role : role + " → " + terminal}</li>)}
       </ol>
+      {pending.family === "NPN" && pending.terminals.length === 3 &&
+        <p>This symbol has three pins. TIARA connects the transistor substrate to ground for simulation.</p>}
       <div className="proteus-drive">
         <button type="button" disabled={busy} onClick={() => void act("confirm")}>Confirm model and pin order</button>
         <button type="button" disabled={busy} onClick={() => void act("discard")}>Discard preview</button>

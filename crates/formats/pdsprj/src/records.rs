@@ -143,3 +143,46 @@ impl Component {
         })
     }
 }
+
+/// A digital primitive declaration from the inline DSN label. State is
+/// metadata on a probe, and an initial drive level on a logic source.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DigitalPrimitive<'a> {
+    pub name: &'a str,
+    pub state: Option<bool>,
+}
+
+impl Component {
+    /// Reject ambiguous declarations, secondary blocks and model overrides.
+    #[must_use]
+    pub fn digital_primitive(&self) -> Option<DigitalPrimitive<'_>> {
+        if self.property_block.is_some()
+            || self.device.is_empty()
+            || self.subcircuit.text != self.device
+        {
+            return None;
+        }
+        let mut lines = self.properties.text.lines();
+        let name = lines
+            .next()?
+            .strip_prefix("{PRIMITIVE=DIGITAL,")?
+            .strip_suffix('}')?;
+        if name.is_empty()
+            || !name
+                .bytes()
+                .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
+        {
+            return None;
+        }
+        let state = match lines.next() {
+            None => None,
+            Some("{STATE=0}") => Some(false),
+            Some("{STATE=1}") => Some(true),
+            _ => return None,
+        };
+        lines
+            .next()
+            .is_none()
+            .then_some(DigitalPrimitive { name, state })
+    }
+}

@@ -16,8 +16,8 @@ pub use tiara_zip::{File, Package};
 mod dsn;
 mod records;
 pub use records::{
-    Component, Drawing, Generator, Junction, Label, Pin, Point, Primitive, Schematic, Terminal,
-    Wire,
+    Component, DigitalPrimitive, Drawing, Generator, Junction, Label, Pin, Point, Primitive,
+    Schematic, Terminal, Wire,
 };
 
 fn invalid(reason: &str) -> io::Error {

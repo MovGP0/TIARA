@@ -12,7 +12,12 @@ use tiara_format_ports::ImportMapper;
 
 pub struct Mapper;
 
+mod logic;
 mod native;
+pub use logic::GatePreview;
+#[cfg(test)]
+#[path = "proteus/logic_tests.rs"]
+mod logic_tests;
 mod routing;
 pub use native::{Connection, Device, Inspection, inspect};
 pub use routing::to_native;

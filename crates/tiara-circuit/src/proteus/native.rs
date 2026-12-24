@@ -24,6 +24,7 @@ pub struct Connection<'a> {
 /// Net indices refer to first wire appearances in the DSN stream.
 pub struct Inspection<'a> {
     pub devices: Vec<Device<'a>>,
+    pub gates: Vec<super::GatePreview>,
     pub nets: Vec<&'a str>,
     pub issues: Vec<&'static str>,
 }
@@ -185,7 +186,13 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
             model: Err("Generator return path requires review"),
         });
     }
-    if !grounded {
+    let gates = super::logic::preview(source, &rows, &connections).unwrap_or_default();
+    if !gates.is_empty() {
+        for device in &mut devices {
+            device.model = Err("Digital preview only");
+        }
+        issues.push("Digital gates can be inspected here. Native TSC conversion is unavailable.");
+    } else if !grounded {
         issues.push("No explicit connected GND terminal");
     }
     if source.components.is_empty() {
@@ -198,6 +205,7 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
         issues.push("A net has fewer than two contacts");
     }
     Ok(Inspection {
+        gates,
         devices,
         nets: rows.iter().map(|r| r.name.unwrap_or_default()).collect(),
         issues,

@@ -26,6 +26,7 @@ mod netlist_print;
 mod parts;
 mod picture_export;
 mod printer_setup;
+mod proteus;
 mod result_clipboard;
 mod schematic_links;
 mod schematic_xml;
@@ -2926,6 +2927,7 @@ pub fn run() -> tauri::Result<()> {
         .manage(parts::Store::default())
         .manage(gerber::Store::default())
         .manage(msjs::Store::default())
+        .manage(proteus::Store::default())
         .manage(ExitPending::default())
         .manage(Mutex::new(ComponentLibrary::from_environment()))
         .invoke_handler(COMMAND_HANDLER)
@@ -3076,6 +3078,9 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     parts::preview_footprint_model,
     parts::check_part_subcircuit,
     parts::place_library_part,
+    proteus::open_proteus,
+    proteus::convert_proteus,
+    proteus::close_proteus,
     msjs::open_msjs,
     msjs::save_msjs_copy,
     msjs::close_msjs,

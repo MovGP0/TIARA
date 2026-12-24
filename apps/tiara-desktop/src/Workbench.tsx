@@ -95,6 +95,7 @@ import { PartsLibrary } from "./parts/PartsLibrary";
 import { PowerPins } from "./parts/PowerPins";
 import { PadBonds } from "./parts/PadBonds";
 import { PinFunctions, type Assignments } from "./parts/PinFunctions";
+import { Proteus, type Report as ProteusReport } from "./proteus/Proteus";
 import { MultisimLive, type Report as MultisimReport } from "./multisim-live/MultisimLive";
 import { GerberIcon, GerberViewer } from "./gerber/GerberViewer";
 import type { GerberPreview } from "./gerber/types";
@@ -281,6 +282,7 @@ export function Workbench()
   const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
   const [pageSetupVisible, setPageSetupVisible] = useState(false);
   const [printPreview, setPrintPreview] = useState<PrintPreviewInfo | null>(null);
+  const [proteus, setProteus] = useState<ProteusReport | null>(null);
   const [multisim, setMultisim] = useState<MultisimReport | null>(null);
   const [gerberPreview, setGerberPreview] = useState<GerberPreview | null>(null);
   const [partsOpen, setPartsOpen] = useState(false);
@@ -2107,6 +2109,11 @@ export function Workbench()
         run: () => { if (document.interactiveOwner) { setTool("select"); setRfRequest({ owner: document.interactiveOwner }); } } },
     ],
     mnFile: [
+      { id: "draft-import-proteus", label: "Import Proteus project (.pdsprj)…", disabled: !available || !!proteus || !document.interactiveOwner, run: () =>
+      {
+        const owner = document.interactiveOwner;
+        if (owner) { void rulesOperation(() => bridge.openProteus(owner)).then(setProteus).catch(reason => setError(String(reason))); }
+      } },
       { id: "draft-inspect-msjs", label: "Inspect Multisim Live (.msjs)…", disabled: !available || !!multisim, run: () =>
       {
         setError("");
@@ -2515,6 +2522,16 @@ export function Workbench()
     {printPreview && <PrintPreviewDialog key={printPreview.session} initial={printPreview} display={display} automatic={automaticPrint} onClose={() => { setPrintPreview(null); schematic.current?.focus(); }} />}
     {partsOpen && <PartsLibrary draft={document.format === "tsm"} onClose={() => setPartsOpen(false)}
       onPlace={(id, unit, style, name, functions) => { setLibraryFunctions(functions); setModelName(name); choose(`library:${id}:${unit}:${style}`); setPartsOpen(false); }} />}
+    {proteus && <Proteus key={proteus.session} report={proteus} onClose={() =>
+    {
+      void bridge.closeProteus(proteus.session).catch(reason => setError(String(reason)));
+      setProteus(null); schematic.current?.focus();
+    }} onConvert={() => rulesOperation(async () =>
+    {
+      const converted = await bridge.convertProteus(proteus.session);
+      setProteus(null);
+      setDocument(await fileAction(async () => converted));
+    })} />}
     {multisim && <MultisimLive key={multisim.session} report={multisim} onClose={() =>
     {
       void bridge.closeMultisimLive(multisim.session).catch(reason => setError(String(reason)));

@@ -601,6 +601,19 @@ export async function openDocument(): Promise<Snapshot>
 {
   return requireNative("open_document");
 }
+export function openProteus(owner: string): Promise<import("./proteus/Proteus").Report | null>
+{
+  return requireNative("open_proteus", { owner });
+}
+export function convertProteus(session: string): Promise<Snapshot>
+{
+  return requireNative("convert_proteus", { session });
+}
+export function closeProteus(session: string): Promise<void>
+{
+  return requireNative("close_proteus", { session });
+}
+
 export function openMultisimLive(): Promise<import("./multisim-live/MultisimLive").Report | null>
 {
   return requireNative("open_msjs");

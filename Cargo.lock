@@ -7094,6 +7094,7 @@ dependencies = [
  "tiara-format-kicad-symbol",
  "tiara-format-msjs",
  "tiara-format-pdb",
+ "tiara-format-pdsprj",
  "tiara-format-png",
  "tiara-format-ports",
  "tiara-format-schematic-xml",

@@ -1,0 +1,23 @@
+.workbench-dialog.proteus-import { width: min(940px, calc(100vw - 32px)); font-size: 13px; }
+.proteus-import .dialog-fields { min-width: 0; max-height: calc(100vh - 180px); overflow: auto; overflow-wrap: anywhere; }
+.proteus-file, .proteus-filters { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.proteus-file strong { font-size: 16px; }
+.proteus-file span, .proteus-import p, .proteus-table small { color: var(--muted); line-height: 1.5; }
+.proteus-filters { margin: 14px 0 10px; }
+.proteus-filters input[type=search], .proteus-filters select, .proteus-table button {
+  border-radius: 5px; background: var(--raised); border: 1px solid var(--line); padding: 6px 9px;
+  color: var(--text); font: inherit; max-width: 100%; min-width: 0; box-sizing: border-box;
+}
+.proteus-filters label { display: flex; align-items: center; gap: 5px; }
+.proteus-filters input[type=search], .proteus-filters select { flex: 1 1 180px; }
+.proteus-table { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; max-height: 45vh; overflow: auto; }
+.proteus-table table { width: 100%; border-spacing: 0; text-align: left; }
+.proteus-table td, .proteus-table th { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.proteus-table thead th { position: sticky; top: 0; background: var(--raised); color: var(--muted); }
+.proteus-table td div { display: flex; align-items: baseline; gap: 8px; margin: 2px 0; }
+.proteus-table td div span { min-width: 32px; }
+.proteus-table button { padding: 3px 7px; cursor: pointer; }
+.proteus-table button:hover, .proteus-table button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-bright); }
+.proteus-table td:last-child { max-width: 200px; }
+.proteus-table p { text-align: center; }
+.proteus-gap { display: block; padding: 5px 8px; border-left: 3px solid #d59a4a; background: var(--raised); }

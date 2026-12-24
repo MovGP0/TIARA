@@ -431,6 +431,26 @@ impl Workspace {
         Ok(self.append_new_document(editor))
     }
 
+    #[cfg(feature = "desktop")]
+    pub(crate) fn adopt_proteus(
+        &mut self,
+        owner: &str,
+        document: tiara_circuit::schematic_document::Document,
+        symbols: tiara_circuit::symbol_library::SymbolLibrary,
+    ) -> Result<Snapshot, String> {
+        if self.active().interactive_owner() != owner {
+            return Err("The active schematic changed. Reopen the Proteus project.".into());
+        }
+        let mut editor = self.fresh_editor();
+        editor.sheet = tiara_circuit::schematic_document::Sheet::imported(document);
+        editor.native_file = true;
+        editor.symbols = symbols;
+        editor.projected_symbols =
+            super::symbols::project(editor.sheet.document(), &editor.symbols);
+        editor.refresh_automatic_rules();
+        Ok(self.append_new_document(editor))
+    }
+
     fn append_new_document(&mut self, editor: Editor) -> Snapshot {
         self.stop_interactive();
         let unnamed = format!("Noname{}", self.started);

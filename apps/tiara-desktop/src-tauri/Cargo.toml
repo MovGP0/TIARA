@@ -17,6 +17,7 @@ desktop = [
     "dep:tiara-parts",
     "dep:tiara-format-fpl",
     "dep:tiara-format-msjs",
+    "dep:tiara-format-pdsprj",
     "dep:tempfile",
     "dep:tiara-format-kicad-footprint",
     "dep:tiara-format-kicad-symbol",
@@ -84,6 +85,7 @@ tiara-format-pdb.workspace = true
 tiara-format-wmf = { workspace = true, optional = true }
 tiara-format-ports.workspace = true
 tiara-format-msjs = { workspace = true, optional = true }
+tiara-format-pdsprj = { workspace = true, optional = true }
 tempfile = { workspace = true, optional = true }
 tiara-formats.workspace = true
 tiara-instrument-electronic-load = { workspace = true, optional = true }

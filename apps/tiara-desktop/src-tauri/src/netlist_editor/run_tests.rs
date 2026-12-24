@@ -179,7 +179,7 @@ fn dispatch(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> Complet
     )
     .unwrap();
     state
-        .prepare_analysis_command(&info.session, info.revision, command)
+        .prepare_analysis_command(&info.session, info.revision, command, None)
         .unwrap()
         .solve()
 }
@@ -287,7 +287,7 @@ fn prepare_ac(
     frequency: &str,
 ) -> Result<RunTicket, String> {
     let command=serde_json::from_value(serde_json::json!({"type":"acNodalVoltages","text":info.text,"generation":info.generation,"frequency":frequency})).unwrap();
-    state.prepare_analysis_command(&info.session, info.revision, command)
+    state.prepare_analysis_command(&info.session, info.revision, command, None)
 }
 
 #[test]
@@ -355,7 +355,7 @@ fn transfer(
 ) -> CompletedRun {
     let command=serde_json::from_value(serde_json::json!({"type":"dcTransfer","text":info.text,"generation":info.generation,"settings":settings})).unwrap();
     state
-        .prepare_analysis_command(&info.session, info.revision, command)
+        .prepare_analysis_command(&info.session, info.revision, command, None)
         .unwrap()
         .solve()
 }
@@ -438,7 +438,7 @@ fn sweep(
     }))
     .unwrap();
     state
-        .prepare_analysis_command(&info.session, info.revision, command)
+        .prepare_analysis_command(&info.session, info.revision, command, None)
         .unwrap()
         .solve()
 }
@@ -527,7 +527,7 @@ fn transient(
     }))
     .unwrap();
     state
-        .prepare_analysis_command(&info.session, info.revision, command)
+        .prepare_analysis_command(&info.session, info.revision, command, None)
         .unwrap()
         .solve()
 }
@@ -607,4 +607,114 @@ fn transient_settings_retry_and_old_diagnostics_cannot_cross_sessions() {
     assert!(state.finish_run(old).is_err());
     assert_eq!(state.info().unwrap().revision, other.revision);
     assert_eq!(state.document.editor.selection, 0..0);
+}
+
+fn erc(info: &NetlistEditorInfo) -> Command {
+    serde_json::from_value(serde_json::json!({
+        "type":"erc", "generation":info.generation, "text":info.text
+    }))
+    .unwrap()
+}
+
+#[test]
+fn erc_uses_committed_matrix_and_the_exact_edited_draft() {
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, "Generated\nR1 loose 0 1k\n.end");
+    let draft = change(
+        &mut state,
+        &info,
+        Command::Text {
+            text: SOURCE.into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let mut rules = ErcOptions::default();
+    rules
+        .matrix
+        .set_symmetric(4, 4, tiara_core::analysis_options::ErcRule::Error);
+    assert!(
+        state
+            .prepare_analysis_command(
+                &draft.session,
+                draft.revision,
+                erc(&info),
+                Some(rules.clone())
+            )
+            .is_err()
+    );
+    assert!(
+        state
+            .prepare_analysis_command(&draft.session, draft.revision, erc(&draft), None)
+            .is_err()
+    );
+    let before = state.document.clone();
+    let ticket = state
+        .prepare_analysis_command(&draft.session, draft.revision, erc(&draft), Some(rules))
+        .unwrap();
+    let reply = state.finish_run(ticket.solve()).unwrap().unwrap();
+    assert_eq!(before, state.document);
+    let result = serde_json::to_value(reply.compilation.unwrap()).unwrap();
+    assert_eq!(result["findings"][0]["severity"], "error");
+    let start = SOURCE.find("a 0").unwrap();
+    assert_eq!(
+        result["findings"][0]["targets"][0],
+        serde_json::json!({"start":start, "end":start + 1})
+    );
+    assert!(state.info().unwrap().compilation.is_none());
+}
+
+#[test]
+fn erc_rejects_replaced_sessions_and_superseding_commands() {
+    let mut state = NetlistEditorState::default();
+    let mut info = open(&mut state, SOURCE);
+    for transition in 0..3 {
+        let ticket = state
+            .prepare_analysis_command(
+                &info.session,
+                info.revision,
+                erc(&info),
+                Some(ErcOptions::default()),
+            )
+            .unwrap();
+        match transition {
+            0 => {
+                prepare(&mut state, &info).unwrap();
+            }
+            1 => {
+                info = open(&mut state, SOURCE);
+            }
+            _ => {
+                state.document.editor.record_editor_text("Changed".into());
+                assert!(state.document.editor.undo());
+            }
+        }
+        assert!(state.finish_run(ticket.solve()).is_err());
+        assert!(state.info().unwrap().compilation.is_none());
+    }
+}
+
+#[test]
+fn erc_compile_errors_select_source_without_partial_findings() {
+    let mut state = NetlistEditorState::default();
+    let info = open(
+        &mut state,
+        "Draft \u{1f600}\r\nR1 loose 0 1k\nX1 a 0 foo\n.end",
+    );
+    let ticket = state
+        .prepare_analysis_command(
+            &info.session,
+            info.revision,
+            erc(&info),
+            Some(ErcOptions::default()),
+        )
+        .unwrap();
+    let result = state.finish_run(ticket.solve()).unwrap().unwrap();
+    let report = result.compilation.unwrap();
+    assert!(!report.success && report.findings.is_none());
+    assert_eq!(
+        &info.text[result.selection.start..result.selection.end],
+        "X1"
+    );
 }

@@ -5,11 +5,15 @@ use super::{
     NetlistEditorState, Ordering,
     compilation::{Frequency, Transfer, Voltage},
 };
+use tiara_core::analysis_options::ErcOptions;
 use tiara_core::analysis_request::{
     AcTransferSettings, DcTransferSettings, TransientSettings, ac_nodal_frequency,
 };
 use tiara_core::editable_netlist::{AcTransfer, DcTransfer, Diagnostic, TransientRun};
-use tiara_core::netlist_editor::{AnalysisCommand, AnalysisRun};
+use tiara_core::netlist_editor::{
+    AnalysisCommand, AnalysisRun, EditorCompileKind, EditorCompileRequest, NetlistEditorDocument,
+    compile_request,
+};
 
 #[derive(Debug)]
 enum RunKind {
@@ -24,8 +28,28 @@ enum RunKind {
 pub struct RunTicket {
     id: u64,
     session: String,
-    run: AnalysisRun,
-    kind: RunKind,
+    input: RunInput,
+}
+
+#[derive(Debug)]
+enum RunInput {
+    Analysis(AnalysisRun, RunKind),
+    Erc {
+        request: EditorCompileRequest,
+        file: std::path::PathBuf,
+        options: ErcOptions,
+    },
+}
+
+impl RunInput {
+    fn is_current(&self, document: &NetlistEditorDocument) -> bool {
+        match self {
+            Self::Analysis(run, _) => run.is_current(document),
+            Self::Erc { request, file, .. } => {
+                request.is_current(document) && file == &document.file_name
+            }
+        }
+    }
 }
 
 pub struct CompletedRun {
@@ -35,54 +59,67 @@ pub struct CompletedRun {
 
 impl RunTicket {
     pub(crate) fn solve(self) -> CompletedRun {
-        let result = match &self.kind {
-            RunKind::Dc => self.run.dc_nodal_voltages().map(|rows| NetlistCompilation {
-                success: true,
-                message: "DC node voltages relative to node 0.".into(),
-                voltages: Some(
-                    rows.into_iter()
-                        .map(|r| Voltage {
-                            node: r.node,
-                            volts: r.volts,
-                            phase_degrees: None,
-                        })
-                        .collect(),
-                ),
-                ac: None,
-                transfer: None,
-            }),
-            RunKind::Ac(f) => self
-                .run
-                .ac_nodal_voltages(f.hertz)
-                .map(|rows| NetlistCompilation {
+        let result = match &self.input {
+            RunInput::Analysis(run, kind) => solve_analysis(run, kind),
+            RunInput::Erc {
+                request, options, ..
+            } => request
+                .check_rules(options.clone())
+                .map(|report| NetlistCompilation {
                     success: true,
-                    message: "AC magnitudes and phase angles relative to node 0.".into(),
-                    voltages: Some(
-                        rows.into_iter()
-                            .map(|r| Voltage {
-                                node: r.node,
-                                volts: r.magnitude,
-                                phase_degrees: Some(r.phase_degrees),
-                            })
-                            .collect(),
-                    ),
-                    ac: Some(f.clone()),
+                    message: report.summary,
+                    findings: Some(report.findings),
+                    voltages: None,
+                    ac: None,
                     transfer: None,
                 }),
-            RunKind::Transient(settings) => self
-                .run
-                .transient(settings.as_deref())
-                .map(transient_report),
-            RunKind::Sweep(settings) => self.run.ac_transfer(settings.as_deref()).map(ac_report),
-            RunKind::Transfer(settings) => self
-                .run
-                .dc_transfer(settings.as_deref())
-                .map(transfer_report),
         };
         CompletedRun {
             ticket: self,
             result,
         }
+    }
+}
+
+fn solve_analysis(run: &AnalysisRun, kind: &RunKind) -> Result<NetlistCompilation, Diagnostic> {
+    match kind {
+        RunKind::Dc => run.dc_nodal_voltages().map(|rows| NetlistCompilation {
+            success: true,
+            findings: None,
+            message: "DC node voltages relative to node 0.".into(),
+            voltages: Some(
+                rows.into_iter()
+                    .map(|r| Voltage {
+                        node: r.node,
+                        volts: r.volts,
+                        phase_degrees: None,
+                    })
+                    .collect(),
+            ),
+            ac: None,
+            transfer: None,
+        }),
+        RunKind::Ac(f) => run
+            .ac_nodal_voltages(f.hertz)
+            .map(|rows| NetlistCompilation {
+                success: true,
+                findings: None,
+                message: "AC magnitudes and phase angles relative to node 0.".into(),
+                voltages: Some(
+                    rows.into_iter()
+                        .map(|r| Voltage {
+                            node: r.node,
+                            volts: r.magnitude,
+                            phase_degrees: Some(r.phase_degrees),
+                        })
+                        .collect(),
+                ),
+                ac: Some(f.clone()),
+                transfer: None,
+            }),
+        RunKind::Transient(settings) => run.transient(settings.as_deref()).map(transient_report),
+        RunKind::Sweep(settings) => run.ac_transfer(settings.as_deref()).map(ac_report),
+        RunKind::Transfer(settings) => run.dc_transfer(settings.as_deref()).map(transfer_report),
     }
 }
 
@@ -106,6 +143,7 @@ fn transient_report(response: TransientRun) -> NetlistCompilation {
         voltages: None,
         ac: None,
         transfer: Some(transfer),
+        findings: None,
     }
 }
 
@@ -129,6 +167,7 @@ fn ac_report(response: AcTransfer) -> NetlistCompilation {
         voltages: None,
         ac: None,
         transfer: Some(transfer),
+        findings: None,
     }
 }
 
@@ -152,6 +191,7 @@ fn transfer_report(response: DcTransfer) -> NetlistCompilation {
         voltages: None,
         ac: None,
         transfer: Some(transfer),
+        findings: None,
     }
 }
 
@@ -161,7 +201,25 @@ impl NetlistEditorState {
         session: &str,
         revision: u64,
         command: NetlistEditorCommand,
+        options: Option<ErcOptions>,
     ) -> Result<RunTicket, String> {
+        if let NetlistEditorCommand::Erc { text, generation } = command {
+            self.validate_run(session, revision)?;
+            if self.document.reset_generation != generation || self.document.editor.text != text {
+                return Err("The netlist source changed before ERC.".into());
+            }
+            return Ok(self.begin_run(
+                session,
+                RunInput::Erc {
+                    request: compile_request(
+                        &self.document,
+                        EditorCompileKind::ElectricalRulesCheck,
+                    ),
+                    file: self.document.file_name.clone(),
+                    options: options.ok_or("ERC settings are unavailable.")?,
+                },
+            ));
+        }
         let (text, generation, kind) = match command {
             NetlistEditorCommand::Transient {
                 text,
@@ -228,10 +286,7 @@ impl NetlistEditorState {
         generation: u64,
         text: String,
     ) -> Result<RunTicket, String> {
-        self.validate_operation_session(session, revision)?;
-        if self.pending_action.is_some() {
-            return Err("Resolve the unsaved netlist question first.".into());
-        }
+        self.validate_run(session, revision)?;
         let command = match &kind {
             RunKind::Dc => AnalysisCommand::DcNodalVoltages,
             RunKind::Ac(_) => AnalysisCommand::AcNodalVoltages,
@@ -240,14 +295,25 @@ impl NetlistEditorState {
             RunKind::Transient(_) => AnalysisCommand::Transient,
         };
         let run = AnalysisRun::capture(&self.document, command, generation, text)?;
+        Ok(self.begin_run(session, RunInput::Analysis(run, kind)))
+    }
+
+    fn validate_run(&self, session: &str, revision: u64) -> Result<(), String> {
+        self.validate_operation_session(session, revision)?;
+        if self.pending_action.is_some() {
+            return Err("Resolve the unsaved netlist question first.".into());
+        }
+        Ok(())
+    }
+
+    fn begin_run(&mut self, session: &str, input: RunInput) -> RunTicket {
         let id = NEXT_OPERATION.fetch_add(1, Ordering::Relaxed);
         self.active_run = Some(id);
-        Ok(RunTicket {
+        RunTicket {
             id,
             session: session.into(),
-            run,
-            kind,
-        })
+            input,
+        }
     }
 
     fn accept_run(&mut self, ticket: &RunTicket) -> Result<(), String> {
@@ -259,7 +325,7 @@ impl NetlistEditorState {
             || self.pending_action.is_some()
             || self.pending_operation.is_some()
             || self.open_ready
-            || !ticket.run.is_current(&self.document)
+            || !ticket.input.is_current(&self.document)
         {
             return Err("The netlist changed during analysis. Run again.".into());
         }

@@ -121,6 +121,10 @@ pub enum NetlistEditorCommand {
     Delete {
         source: NetlistSelectionSource,
     },
+    Erc {
+        text: String,
+        generation: u64,
+    },
     Transient {
         text: String,
         generation: u64,
@@ -422,7 +426,8 @@ impl NetlistEditorState {
                 NetlistEditorCommand::CancelQuestion | NetlistEditorCommand::DiscardQuestion => {
                     return Err("There is no unsaved netlist question to resolve.".into());
                 }
-                NetlistEditorCommand::Transient { .. }
+                NetlistEditorCommand::Erc { .. }
+                | NetlistEditorCommand::Transient { .. }
                 | NetlistEditorCommand::AcTransfer { .. }
                 | NetlistEditorCommand::DcTransfer { .. }
                 | NetlistEditorCommand::AcNodalVoltages { .. }

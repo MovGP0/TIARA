@@ -28,14 +28,15 @@ pub async fn netlist_editor_dialog(
         session,
         revision,
         command:
-            command @ (NetlistEditorCommand::Transient { .. }
+            command @ (NetlistEditorCommand::Erc { .. }
+            | NetlistEditorCommand::Transient { .. }
             | NetlistEditorCommand::AcTransfer { .. }
             | NetlistEditorCommand::DcTransfer { .. }
             | NetlistEditorCommand::DcNodalVoltages { .. }
             | NetlistEditorCommand::AcNodalVoltages { .. }),
     } = action
     {
-        return run_analysis(state, exiting, &session, revision, command).await;
+        return run_analysis(app, state, exiting, &session, revision, command).await;
     }
     if let NetlistEditorAction::ClipboardStatus { session, revision } = action {
         let mut editor = state
@@ -108,12 +109,24 @@ pub async fn netlist_editor_dialog(
 }
 
 async fn run_analysis(
+    app: tauri::AppHandle,
     state: State<'_, Mutex<NetlistEditorState>>,
     exiting: State<'_, ExitPending>,
     session: &str,
     revision: u64,
     command: NetlistEditorCommand,
 ) -> Result<Option<NetlistEditorInfo>, String> {
+    let rules = if matches!(command, NetlistEditorCommand::Erc { .. }) {
+        Some(
+            app.state::<Mutex<crate::AnalysisOptionsState>>()
+                .lock()
+                .map_err(|_| "The Analysis Options lock failed.")?
+                .erc_options()
+                .clone(),
+        )
+    } else {
+        None
+    };
     let ticket = {
         let mut editor = state
             .lock()
@@ -121,7 +134,7 @@ async fn run_analysis(
         if exiting.0.load(Ordering::Acquire) {
             return Err("Complete the application close question first.".into());
         }
-        editor.prepare_analysis_command(session, revision, command)?
+        editor.prepare_analysis_command(session, revision, command, rules)?
     };
     // Never hold the editor or schematic lock during compilation or MNA.
     let completed = tauri::async_runtime::spawn_blocking(move || ticket.solve())

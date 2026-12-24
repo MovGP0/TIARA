@@ -14,6 +14,8 @@ pub struct NetlistCompilation {
     pub ac: Option<Frequency>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transfer: Option<Transfer>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub findings: Option<Vec<tiara_core::netlist_editor::EditorFinding>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -91,6 +93,7 @@ impl NetlistEditorState {
                 voltages: None,
                 ac: None,
                 transfer: None,
+                findings: None,
                 message: format!(
                     "Compiled {}, {} and {}.",
                     count(program.elements.len(), "device"),
@@ -125,6 +128,7 @@ impl NetlistEditorState {
             voltages: None,
             ac: None,
             transfer: None,
+            findings: None,
         }
     }
 }

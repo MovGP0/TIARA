@@ -45,26 +45,39 @@ impl Branch {
             - 1
     }
 
-    fn stamp(&self, parts: &mut Vec<Part>) -> Result<(), Error> {
-        let (x, y) = self.law.points[self.segment];
-        let (next_x, next_y) = self.law.points[self.segment + 1];
+    fn slope(&self, index: usize) -> Result<f64, Error> {
+        let (x, y) = self.law.points[index];
+        let (next_x, next_y) = self.law.points[index + 1];
         let slope = (next_y - y) / (next_x - x);
-        let offset = (-slope).mul_add(x, y);
-        if !slope.is_finite() || !offset.is_finite() {
+        if !slope.is_finite() {
             return Err(Error::Unreadable(format!("{} PWL segment", self.name)));
         }
+        Ok(slope)
+    }
+
+    fn conductance(&self, slope: f64) -> Part {
         let (a, b) = if self.law.reversed {
             (&self.to, &self.from)
         } else {
             (&self.from, &self.to)
         };
-        parts.push(Part::Vccs {
+        Part::Vccs {
             from: self.from.clone(),
             to: self.to.clone(),
             sense_from: a.clone(),
             sense_to: b.clone(),
             gain: slope,
-        });
+        }
+    }
+
+    fn stamp(&self, parts: &mut Vec<Part>) -> Result<(), Error> {
+        let (x, y) = self.law.points[self.segment];
+        let slope = self.slope(self.segment)?;
+        let offset = (-slope).mul_add(x, y);
+        if !offset.is_finite() {
+            return Err(Error::Unreadable(format!("{} PWL segment", self.name)));
+        }
+        parts.push(self.conductance(slope));
         parts.push(Part::Current {
             from: self.from.clone(),
             to: self.to.clone(),
@@ -90,15 +103,71 @@ impl Branch {
         Ok(if self.law.reversed { -v } else { v })
     }
 
+    // A sinusoidal perturbation samples both sides of the bias. Only
+    // collinear interior knots have an unambiguous two-sided derivative.
+    fn incremental(&self, table: &Table) -> Result<Part, Error> {
+        let voltage = self.voltage(table)?;
+        let slope = self.slope(self.segment)?;
+        for index in [self.segment, self.segment + 1] {
+            let at = self.law.points[index].0;
+            if (voltage - at).abs() > tolerance(voltage) {
+                continue;
+            }
+            if index == 0 || index + 1 == self.law.points.len() {
+                return Err(Error::PwlDomain(format!(
+                    "{}: DC bias {at} V is at a PWL endpoint. AC needs measurements on both sides.",
+                    self.name
+                )));
+            }
+            let left = self.slope(index - 1)?;
+            let right = self.slope(index)?;
+            let scale = left.abs().max(right.abs());
+            if (left - right).abs() > 32. * f64::EPSILON * scale {
+                return Err(Error::PwlDomain(format!(
+                    "{}: ambiguous AC slope at the {at} V PWL breakpoint. Change the DC bias.",
+                    self.name
+                )));
+            }
+        }
+        Ok(self.conductance(slope))
+    }
+
     fn contains(&self, voltage: f64) -> bool {
         let low = self.law.points[self.segment].0;
         let high = self.law.points[self.segment + 1].0;
-        let tolerance = 16. * f64::EPSILON * voltage.abs().max(1.);
+        let tolerance = tolerance(voltage);
         voltage >= low - tolerance && voltage <= high + tolerance
     }
 }
 
+fn tolerance(voltage: f64) -> f64 {
+    16. * f64::EPSILON * voltage.abs().max(1.)
+}
+
+struct Bias {
+    table: Table,
+    parts: Vec<Part>,
+    branches: Vec<Branch>,
+}
+
 pub(super) fn operating_point(netlist: &Netlist, instruments: Vec<Part>) -> Result<Table, Error> {
+    Ok(bias(netlist, instruments)?.table)
+}
+
+pub(super) fn small_signal(netlist: &Netlist) -> Result<Vec<Part>, Error> {
+    let Bias {
+        table,
+        mut parts,
+        branches,
+    } = bias(netlist, Vec::new())?;
+    for branch in branches {
+        // The intercept is a DC offset, not another AC drive.
+        parts.push(branch.incremental(&table)?);
+    }
+    Ok(parts)
+}
+
+fn bias(netlist: &Netlist, instruments: Vec<Part>) -> Result<Bias, Error> {
     if let Some(reason) = netlist.wanting.first() {
         return Err(Error::Beyond(reason.clone()));
     }
@@ -146,9 +215,14 @@ pub(super) fn operating_point(netlist: &Netlist, instruments: Vec<Part>) -> Resu
         }
         if !changed {
             if let Some(reason) = outside {
-                return Err(Error::Unreadable(reason));
+                return Err(Error::PwlDomain(reason));
             }
-            return Ok(table);
+            parts.truncate(fixed);
+            return Ok(Bias {
+                table,
+                parts,
+                branches,
+            });
         }
     }
     Err(Error::DoesNotSettle)

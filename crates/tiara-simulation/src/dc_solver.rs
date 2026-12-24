@@ -155,6 +155,8 @@ pub enum Error {
     Beyond(String),
     /// A value that could not be read. The text is the line.
     Unreadable(String),
+    /// An external solver could extrapolate or choose a slope arbitrarily.
+    PwlDomain(String),
     /// Two capacitors constrain the same voltage to incompatible values.
     ConflictingPresets(String),
     /// The circuit has no ground, so nothing is measured against anything.
@@ -170,7 +172,7 @@ impl std::fmt::Display for Error {
             Self::Cancelled => f.write_str("transient solve cancelled"),
             Self::Beyond(what) => write!(f, "{what} is beyond the built-in solver"),
             Self::Unreadable(line) => write!(f, "this cannot be read: {line}"),
-            Self::ConflictingPresets(what) => f.write_str(what),
+            Self::PwlDomain(what) | Self::ConflictingPresets(what) => f.write_str(what),
             Self::NoGround => write!(f, "the circuit has no ground"),
             Self::DoesNotSettle => write!(f, "the circuit does not settle"),
         }
@@ -262,6 +264,18 @@ pub(crate) fn operating_point_with(
     let mut circuit = Circuit::read(netlist)?;
     circuit.parts.extend(instruments);
     solve_with_nodesets(&circuit.parts, &circuit.nodesets, false)
+}
+
+/// Only AC analysis uses incremental conductances. Other readers must
+/// continue to refuse behavioral cards until they implement their own law.
+pub(crate) fn small_signal_parts(
+    netlist: &crate::spice_netlist::Netlist,
+) -> Result<Vec<Part>, Error> {
+    if netlist.lines.iter().any(|line| pwl::behavioral(line)) {
+        pwl::small_signal(netlist)
+    } else {
+        read_netlist(netlist)
+    }
 }
 
 /// Reads a complete netlist without discarding its preflight diagnostics.

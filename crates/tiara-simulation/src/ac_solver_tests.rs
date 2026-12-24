@@ -395,3 +395,109 @@ fn explicit_zero_ac_excitation_does_not_fall_back_to_the_dc_value() {
         check_phasor(&table, "out", 0.0, 0.0);
     }
 }
+
+#[test]
+fn pwl_uses_the_solved_die_voltage_and_drops_the_dc_intercept() {
+    // At 2.5 V pin bias the die settles at 0.5 V with 2 mA of
+    // load current. Only the local 2 mS, not the offset, enters AC.
+    for law in [
+        "Bload die 0 I=pwl(v(die,0),-1,-0.001,1,0.003,4,0.03)",
+        "Bload die 0 I=pwl(v(0,die),-4,0.03,-1,0.003,1,-0.001)",
+    ] {
+        let circuit = a_netlist(&[
+            "Vsig sig 0 DC 2.5 AC 1",
+            law,
+            "Rs sig die 1k",
+            "Itest 0 die DC 0 AC 1m 90",
+        ]);
+        let original = circuit.clone();
+        let wanted = spicesharp::Complex64::new(1., 1.) / 3.;
+        let table = super::ac_nodal(&circuit, 1e6).unwrap();
+        assert!((table.column("V(die)").unwrap()[0] - wanted.norm()).abs() < 1e-12);
+        assert!((table.column("P(die)").unwrap()[0] - 45.).abs() < 1e-10);
+        let source = (wanted - spicesharp::Complex64::ONE) / 1000.;
+        assert!((table.column("Re(I(Vsig))").unwrap()[0] - source.re).abs() < 1e-13);
+        assert!((table.column("Im(I(Vsig))").unwrap()[0] - source.im).abs() < 1e-13);
+        let sweep = super::ac_sweep_at(&circuit, &[1., 2e3, 1e9]).unwrap();
+        for magnitude in sweep.column("V(die)").unwrap() {
+            assert!((magnitude - wanted.norm()).abs() < 1e-12);
+        }
+        let dc = crate::dc_solver::operating_point(&circuit).unwrap();
+        assert!((dc.column("V(die)").unwrap()[0] - 0.5).abs() < 1e-12);
+        assert_eq!(original, circuit);
+    }
+}
+
+#[test]
+fn pwl_knees_and_limits_require_a_two_sided_ac_slope() {
+    let source = |volts: f64| format!("V1 sig 0 DC {volts} AC 1");
+    let load = "Bknee die 0 I=pwl(v(die,0),-1,-0.001,0,0,1,0.001,2,0.021)";
+    // The 1 V knee has 1 mA of bias current, so the pin is at 2 V.
+    for (v, reason) in [
+        (2., "breakpoint"),
+        (-2., "endpoint"),
+        (23., "endpoint"),
+        (24., "outside measured"),
+    ] {
+        let netlist = a_netlist(&[&source(v), "R1 sig die 1k", load]);
+        let error = super::ac_nodal(&netlist, 1e3).unwrap_err().to_string();
+        assert!(
+            error.contains("Bknee") && error.contains(reason),
+            "{v} {error}"
+        );
+        if reason != "outside measured" {
+            assert!(crate::dc_solver::operating_point(&netlist).is_ok());
+        }
+    }
+    for (v, expected) in [(0., 0.5), (2. - 1e-8, 0.5), (2. + 1e-8, 1. / 21.)] {
+        let circuit = a_netlist(&[&source(v), "R1 sig die 1k", load]);
+        let ac = ac_sweep(&circuit, Sweep::Linear, 2, 1., 1e6).unwrap();
+        assert!((ac.column("V(die)").unwrap()[0] - expected).abs() < 1e-12);
+    }
+}
+
+#[test]
+fn pwl_zero_negative_and_tiny_incremental_conductances_are_distinct() {
+    for (slope, r) in [(0., 1e3), (-0.0005, 1e3), (1e-15, 1e15)] {
+        let load = format!("B1 out 0 I=pwl(v(out,0),-1,{},1,{slope:e})", -slope);
+        let circuit = a_netlist(&["V1 in 0 DC 0 AC 1", &format!("R1 in out {r:e}"), &load]);
+        let response = super::ac_nodal(&circuit, 1e5).unwrap();
+        let expected = 1. / f64::mul_add(r, slope, 1.);
+        assert!((response.column("V(out)").unwrap()[0] - expected).abs() < 1e-12);
+    }
+}
+
+#[test]
+fn pwl_power_clamp_tracks_supply_motion_and_cancels_common_mode() {
+    // At 4 V die bias the differential supply-clamp conductance is
+    // +64 mS for current leaving the die, despite the reversed control.
+    use spicesharp::Complex64 as C;
+    for (sig, lo, hi) in [(0., 0., 1.), (1., 1., 1.), (1., 0., 0.)] {
+        let deck = a_netlist(&[
+            &format!("Vsig sig 0 DC 4.0416 AC {sig}"),
+            &format!("Vlo lo 0 DC 0.2 AC {lo}"),
+            &format!("Vhi hi 0 DC 3.3 AC {hi}"),
+            "Cpin sig lo 2p",
+            "Rpin sig mid 2",
+            "Lpin mid die 4n",
+            "Cdie die lo 4p",
+            "Bg die lo I=pwl(v(die,lo),-1,-0.05,0,0,6.8,0)",
+            "Bp die hi I=pwl(v(hi,die),-1,0.04,-0.5,0.008,0,0,6.8,0)",
+        ]);
+        for f in [1e4, 1e7, 1e10] {
+            let ac = super::ac_nodal(&deck, f).unwrap();
+            let s = C::new(0., std::f64::consts::TAU * f);
+            let z = s * 4e-9 + 2.;
+            let shunt = s * 4e-12;
+            let die =
+                (C::new(sig, 0.) / z + shunt * lo + 0.064 * hi) / (C::ONE / z + shunt + 0.064);
+            let input = s * 2e-12 * (sig - lo) + (C::new(sig, 0.) - die) / z;
+            let got = C::new(
+                ac.column("Re(I(Vsig))").unwrap()[0],
+                ac.column("Im(I(Vsig))").unwrap()[0],
+            );
+            assert!((got + input).norm() < 1e-11, "{f} Hz: {got} vs {}", -input);
+            assert!((ac.column("V(die)").unwrap()[0] - die.norm()).abs() < 1e-10);
+        }
+    }
+}

@@ -241,7 +241,9 @@ fn solve_grid(
     grid: impl IntoIterator<Item = f64>,
     include_currents: bool,
 ) -> Result<Table, Error> {
-    let parts = read_netlist(netlist)?;
+    // Solve nonlinear input loads once at the DC operating point, before
+    // evaluating any frequencies. The original source cards still drive AC.
+    let parts = crate::dc_solver::small_signal_parts(netlist)?;
     let driving = driving(&netlist.lines)?;
     let labels = crate::linear::labels(&parts);
     let linear = crate::linear::Linear::new(&parts, &labels, false)?;

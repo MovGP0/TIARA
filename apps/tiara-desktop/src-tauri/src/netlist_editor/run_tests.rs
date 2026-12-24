@@ -1291,3 +1291,37 @@ fn noise_run_binds_draft_serializes_null_and_rejects_late_answers() {
     assert!(!error.compilation.unwrap().success);
     assert_eq!(&bad.text[error.selection.start..error.selection.end], "V2");
 }
+
+#[test]
+fn editor_noise_exposes_intrinsic_and_series_sources_from_local_models() {
+    let mut state = NetlistEditorState::default();
+    let text = "Local noise\nVdd rail 0 5\nVg g 0 -1\nRload rail out 10k\nJ1 out g 0 amp\n.model amp NJF(RD=70 RS=45)\nD1 0 out rev\n.model rev D(IS=1n KF=1e-16 AF=1)\n.noise V(out) Vg DEC 1 1 100\n.end";
+    let info = open(&mut state, text);
+    let command = Command::Noise {
+        text: info.text.clone(),
+        generation: info.generation,
+    };
+    let run = state
+        .prepare_analysis_command(&info.session, info.revision, command, None)
+        .unwrap()
+        .solve();
+    let report = state.finish_run(run).unwrap().unwrap().compilation.unwrap();
+    let Some(Transfer::NoiseResults { columns, rows, .. }) = report.transfer else {
+        panic!("{}", report.message)
+    };
+    assert_eq!(rows.len(), 3);
+    for term in [
+        "J1 channel",
+        "J1 gate-source",
+        "J1 gate-drain",
+        "J1 drain resistance",
+        "J1 source resistance",
+        "D1 flicker",
+    ] {
+        let column = columns
+            .iter()
+            .position(|name| name == &format!("{term} [V/√Hz]"))
+            .unwrap();
+        assert!(rows[0][column].unwrap() > 0., "{term}");
+    }
+}

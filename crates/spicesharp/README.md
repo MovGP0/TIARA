@@ -60,8 +60,8 @@ When the two runtimes disagree, investigate the device equations first.
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
-| [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise at 27 °C. Diode junction and series resistance at equilibrium or N=1 diffusion bias. No avalanche, transistor or flicker noise. Input referral is undefined at zero gain. |
-| Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. No temperature sweep or noise model. |
+| [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise at 27 °C. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. No avalanche, bipolar or MOSFET noise. Input referral is undefined at zero gain. |
+| Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. Channel, gate diffusion, flicker and lead resistance noise. No temperature sweep. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
@@ -201,6 +201,27 @@ VTO, BETA, LAMBDA and B set the channel law. RD and RS add series resistances.
 IS controls gate junction current. CGS, CGD, PB and FC determine differential
 capacitances for AC and integrated junction charges for transient runs.
 The gate junctions stay attached to their physical terminals in reverse mode.
+Gate conductance uses the derivative of the continuous current law. Tests
+compare it with central DC differences around −5 thermal voltages, where the
+pinned implementation changes to a reverse secant.
+
+For noise, the simulator reuses one DC operating point across frequencies.
+Let `h(u) = BETA (2 B u + 3 t u²)` with `t = (1 − B)/(PB − VTO)` for a
+non-square-law channel. Integrating local thermal sources gives a noise
+conductance of `∫h² du / ∫h du` over the conducting overdrive interval.
+The implementation evaluates both polynomials with three-point Gaussian
+quadrature and treats length modulation as a change of effective length.
+It rejects negative local conductivity. For B=1 this reduces to the measured
+drain conductance at equilibrium and two thirds of the transconductance in
+saturation. Gate shot noise and thermal fluctuations of RD and RS are
+injected at their own node pairs before summing output powers.
+
+`DiodeModel` and `JfetModel` support `flicker_coefficient` (KF, default 0)
+and `flicker_exponent` (AF, default 1). The one-sided intrinsic current
+power density is `KF × abs(I)^AF / f`. KF must be nonnegative and AF
+positive. I is the physical diode transport or intrinsic channel current.
+The numerical shunt produces no noise. With KF zero, the solver omits
+that contribution. This is a low-frequency model at nominal temperature.
 
 `transient` initializes both charges at the solved internal node voltages.
 For `transient_with_ic`, call `run.set_jfet_ic("J1", vgs, vds)?` before

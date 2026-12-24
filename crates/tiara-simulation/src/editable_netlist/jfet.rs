@@ -28,6 +28,8 @@ impl Model {
                 "RD" => &mut model.rd,
                 "RS" => &mut model.rs,
                 "IS" => &mut model.saturation_current,
+                "KF" => &mut model.flicker_coefficient,
+                "AF" => &mut model.flicker_exponent,
                 "PB" => &mut model.pb,
                 "CGS" => &mut model.cgs,
                 "CGD" => &mut model.cgd,
@@ -42,7 +44,7 @@ impl Model {
             };
             let valid = match name.as_str() {
                 "VTO" => true,
-                "IS" | "PB" => v > 0.,
+                "IS" | "PB" | "AF" => v > 0.,
                 "FC" => v > 0. && v <= 0.95,
                 _ => v >= 0.,
             };

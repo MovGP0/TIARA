@@ -1,7 +1,9 @@
 //! One-sided small-signal spectra. One transposed matrix solve yields the
 //! transfer from every independent emitter, including nonreciprocal networks.
 use super::{C, Circuit, Device, Drive, Element, Error, Matrix, TAU, nonlinear};
-use crate::{DiodeModel, Point, SwitchStates};
+use crate::{DiodeModel, SwitchStates};
+mod jfet;
+use jfet::JfetNoise;
 use std::collections::BTreeMap;
 
 // SI Boltzmann constant and the solver's nominal 27 °C temperature.
@@ -16,6 +18,11 @@ pub enum NoiseReference {
 pub enum NoiseKind {
     Thermal,
     Flicker,
+    Channel,
+    GateSource,
+    GateDrain,
+    DrainResistance,
+    SourceResistance,
     Junction,
     SeriesResistance,
 }
@@ -46,6 +53,7 @@ pub struct NoiseAnalysis<'c, 'a> {
     output: [usize; 2],
     switches: SwitchStates,
     diodes: BTreeMap<&'a str, DiodeNoise>,
+    jfets: BTreeMap<&'a str, JfetNoise<'a, 'c>>,
 }
 
 impl<'a> Circuit<'a> {
@@ -77,10 +85,10 @@ impl<'a> Circuit<'a> {
         let mut biased = false;
         for d in &self.devices {
             match d.element {
-                Element::Jfet(..) | Element::Mos1(..) | Element::Bipolar(..) => {
+                Element::Mos1(..) | Element::Bipolar(..) => {
                     return Err(Error::UnsupportedNoise(d.name.into(), "transistor noise"));
                 }
-                Element::Switch(_) | Element::Diode(_) => biased = true,
+                Element::Switch(_) | Element::Diode(_) | Element::Jfet(..) => biased = true,
                 _ => (),
             }
         }
@@ -92,14 +100,24 @@ impl<'a> Circuit<'a> {
         }
         let mut switches = SwitchStates::default();
         let mut diodes = BTreeMap::new();
+        let mut jfets = BTreeMap::new();
         if biased {
-            let point = self.op()?;
+            // Keep the intrinsic nodes from the same DC solve as the switch
+            // states and junction drops. Reuse this bias for the entire sweep.
+            let (dc, stamps) = self.iterate(&Drive::default())?;
             for d in &self.devices {
                 if let Element::Diode(model) = d.element {
-                    diodes.insert(d.name, DiodeNoise::new(self, d, model, &point)?);
+                    let terminal = dc[d.p] - dc[d.n];
+                    let current = stamps.diodes[d.name].current(terminal);
+                    let junction = (-model.resistance).mul_add(current.re, terminal.re);
+                    diodes.insert(d.name, DiodeNoise::new(d, model, junction)?);
                 }
             }
-            switches = point.switches;
+            for mut bias in super::jfet::devices(self) {
+                bias.initialize(&dc);
+                jfets.insert(bias.name, JfetNoise::new(bias)?);
+            }
+            switches = stamps.switches;
         }
         Ok(NoiseAnalysis {
             circuit: self,
@@ -107,6 +125,7 @@ impl<'a> Circuit<'a> {
             output,
             switches,
             diodes,
+            jfets,
         })
     }
 }
@@ -128,7 +147,10 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         let c = self.circuit;
         c.check_topology(&drive)?;
         let mut matrix = Matrix::new(c.labels.len())?;
-        let stamps = nonlinear::Stamps::default();
+        let mut stamps = nonlinear::Stamps::default();
+        for (&name, fet) in &self.jfets {
+            stamps.jfet.insert(name, fet.bias.stamp(&drive)?);
+        }
         for d in &c.devices {
             if let Some(diode) = self.diodes.get(d.name) {
                 matrix.transconductance(d.p, d.n, d.p, d.n, diode.terminal(omega).0);
@@ -146,6 +168,10 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         };
         let mut contributions = Vec::new();
         for d in &c.devices {
+            if let Some(fet) = self.jfets.get(d.name) {
+                fet.contribute(d, &z, hz, &mut contributions);
+                continue;
+            }
             let sensitivity = (z[d.n] - z[d.p]).norm();
             if let Some(diode) = self.diodes.get(d.name) {
                 diode.contribute(hz, d.name, sensitivity, &mut contributions);
@@ -193,6 +219,17 @@ impl<'a> NoiseAnalysis<'_, 'a> {
     }
 }
 
+// KF describes a power spectrum. The current is intrinsic transport,
+// excluding numerical leakage, displacement and lead currents.
+fn flicker_at_one_hz(coefficient: f64, exponent: f64, current: f64) -> Option<f64> {
+    (coefficient > 0.).then(|| coefficient.sqrt() * current.abs().powf(0.5 * exponent))
+}
+
+fn diffusion_power(v: f64, transport: f64) -> f64 {
+    const Q: f64 = 1.602_176_634e-19;
+    2. * Q * transport / (2. * Q * v / THERMAL).tanh()
+}
+
 // The artificial shunt belongs in the AC transfer, never in the noise sources.
 #[derive(Debug)]
 struct DiodeNoise {
@@ -203,15 +240,7 @@ struct DiodeNoise {
     flicker_at_one_hz: Option<f64>,
 }
 impl DiodeNoise {
-    fn new(
-        c: &Circuit<'_>,
-        d: &Device<'_>,
-        model: DiodeModel,
-        point: &Point<'_, f64>,
-    ) -> Result<Self, Error> {
-        const Q: f64 = 1.602_176_634e-19;
-        let terminal = point.voltage(c.labels[d.p])? - point.voltage(c.labels[d.n])?;
-        let v = (-model.resistance).mul_add(point.current(d.name)?, terminal);
+    fn new(d: &Device<'_>, model: DiodeModel, v: f64) -> Result<Self, Error> {
         let state = model.junction(v)?;
         // At equilibrium use Nyquist for the actual model slope. Elsewhere
         // detailed balance gives I+ + I- = (I+ - I-) coth(qV / 2kT).
@@ -229,7 +258,7 @@ impl DiodeNoise {
             if model.knee().is_some_and(|knee| v <= -knee) {
                 return Err(Error::UnsupportedNoise(d.name.into(), "avalanche"));
             }
-            2. * Q * transport / (2. * Q * v / THERMAL).tanh()
+            diffusion_power(v, transport)
         };
         if !power.is_finite() || power < 0. {
             return Err(Error::NonFinite);
@@ -239,10 +268,11 @@ impl DiodeNoise {
             capacitance: state.capacitance,
             series: model.resistance,
             shot: power.sqrt(),
-            flicker_at_one_hz: (model.flicker_coefficient > 0.).then(|| {
-                model.flicker_coefficient.sqrt()
-                    * transport.abs().powf(0.5 * model.flicker_exponent)
-            }),
+            flicker_at_one_hz: flicker_at_one_hz(
+                model.flicker_coefficient,
+                model.flicker_exponent,
+                transport,
+            ),
         })
     }
     fn terminal(&self, omega: f64) -> (C, f64) {

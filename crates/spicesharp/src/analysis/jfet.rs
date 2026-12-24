@@ -3,11 +3,12 @@
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
 use crate::{DiodeModel, JfetModel};
 
+#[derive(Debug)]
 pub(super) struct Bias<'a, 'm> {
     pub name: &'a str,
-    model: &'m JfetModel,
-    nodes: [usize; 3],
-    voltage: [f64; 2],
+    pub(super) model: &'m JfetModel,
+    pub(super) nodes: [usize; 3],
+    pub(super) voltage: [f64; 2],
 }
 
 pub(super) fn devices<'a, 'm>(circuit: &'m Circuit<'a>) -> Vec<Bias<'a, 'm>> {

@@ -27,6 +27,10 @@ pub struct JfetModel {
     pub rs: f64,
     /// Junction saturation current, amperes.
     pub saturation_current: f64,
+    /// KF for the channel current spectrum KF |ID|^AF / f.
+    pub flicker_coefficient: f64,
+    /// AF, positive channel current exponent.
+    pub flicker_exponent: f64,
     /// Gate potential, volts.
     pub pb: f64,
     /// Zero-bias gate-source and gate-drain capacitance in farads.
@@ -48,6 +52,8 @@ impl Default for JfetModel {
             rd: 0.,
             rs: 0.,
             saturation_current: 1e-14,
+            flicker_coefficient: 0.,
+            flicker_exponent: 1.,
             pb: 1.,
             cgs: 0.,
             cgd: 0.,
@@ -72,11 +78,14 @@ impl JfetModel {
             && self.pb.recip().is_finite()
             && self.saturation_current.is_finite()
             && self.saturation_current > 0.
+            && self.flicker_exponent.is_finite()
+            && self.flicker_exponent > 0.
             && self.fc > 0.
             && self.fc <= 0.95
             && [
                 self.b,
                 self.beta,
+                self.flicker_coefficient,
                 self.lambda,
                 self.rd,
                 self.rs,
@@ -91,7 +100,7 @@ impl JfetModel {
             && self.tail().is_finite()
     }
 
-    const fn tail(&self) -> f64 {
+    pub(crate) const fn tail(&self) -> f64 {
         if self.b.to_bits() == 1_f64.to_bits() {
             0.
         } else {

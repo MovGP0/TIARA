@@ -350,6 +350,92 @@ mod tests {
     }
 
     #[test]
+    fn two_placed_receivers_solve_after_reload_without_the_library()
+    -> Result<(), Box<dyn std::error::Error>> {
+        use tiara_circuit::schematic_document::{Pin, WireKind};
+        let file = std::env::temp_dir().join(format!("tiara-pair-{}.ibs", std::process::id()));
+        let dest = file.with_extension("tsm");
+        let fixture = Path::new(env!("TIARA_EXAMPLES")).join("Import/IBIS/receiver.ibs");
+        fs::copy(fixture, &file)?;
+        let mut editor = Editor::default();
+        let ground = Point::new(-40, 0);
+        editor
+            .sheet
+            .draw_wire(ground, ground.moved(2, 0), WireKind::Wire);
+        editor
+            .sheet
+            .place_pinned("GND", ground, vec![Pin::new("0", Point::default())]);
+        for (number, x, drive) in [("1", 0, "-0.61"), ("2", 40, "4.0104")] {
+            let ctx = editor.wizard_context(&editor.interactive_owner())?;
+            let draft = editor.start_ibis(ctx, Loaded::read(&file)?)?;
+            let spec = Selection {
+                token: draft.token,
+                component: "Demo".into(),
+                pin: number.into(),
+                model: "RX".into(),
+                corner: Process::Typical,
+            };
+            editor.stage_ibis(&spec)?;
+            editor.place_wizard(&spec.token, Point::new(x, 0))?;
+            let part = editor
+                .sheet
+                .document()
+                .parts()
+                .last()
+                .ok_or("missing receiver")?;
+            let positions: Vec<_> = part
+                .pin_places()
+                .into_iter()
+                .map(|(name, at)| (name.to_owned(), at))
+                .collect();
+            for (name, at) in positions {
+                let value = match name.as_str() {
+                    "SIG" => drive,
+                    "LO" => "0.2",
+                    "HI" => "3.3",
+                    _ => return Err("unexpected pin".into()),
+                };
+                editor.sheet.draw_wire(at, at.moved(1, 0), WireKind::Wire);
+                editor.sheet.place_pinned_with_value(
+                    "V",
+                    Point::default(),
+                    vec![Pin::new("+", at), Pin::new("-", ground)],
+                    value,
+                );
+            }
+        }
+        let deck = editor.netlist();
+        assert_eq!(deck.matches("I=pwl(").count(), 4);
+        editor.save(&dest)?;
+        fs::remove_file(file)?;
+        let mut fresh = Editor::default();
+        fresh.open(&dest)?;
+        fs::remove_file(dest)?;
+        assert_eq!(fresh.netlist(), deck);
+        let point = fresh.operating_point()?;
+        // Rpin 2 Ω gives (-0.61 + 0.55)/2 through the low clamp.
+        // Rpin 0.5 Ω gives (4.0104 - 4)/0.5 through the high clamp.
+        for (name, current) in [
+            ("I(V1)", 0.03),
+            ("I(V2)", -0.03),
+            ("I(V4)", -0.0208),
+            ("I(V6)", 0.0208),
+        ] {
+            let row = point
+                .lines()
+                .find(|line| line.starts_with(name))
+                .ok_or("no current")?;
+            let actual = row
+                .split_whitespace()
+                .nth(1)
+                .ok_or("missing value")?
+                .parse::<f64>()?;
+            assert!((actual - current).abs() < 1e-8, "{point}");
+        }
+        Ok(())
+    }
+
+    #[test]
     fn stale_selections_and_unsupported_devices_cannot_stage()
     -> Result<(), Box<dyn std::error::Error>> {
         let file =

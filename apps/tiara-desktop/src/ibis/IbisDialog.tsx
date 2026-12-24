@@ -123,6 +123,6 @@ export function IbisDialog({ draft, inspect, place, cancel }: Props)
       {active?.details ? <Receiver data={active.details} /> :
         <section className="ibis-info" role="status">{active?.error ? "Choose a supported input model." : "Checking input model…"}</section>}
     </div>
-    <p className="ibis-hint">TIARA embeds an analog input load in the draft. The built-in solver cannot run placed SPICE macros yet.</p>
+    <p className="ibis-hint">TIARA embeds an analog input load in the draft. DC operating points require voltages within the measured clamp ranges.</p>
   </Dialog>;
 }

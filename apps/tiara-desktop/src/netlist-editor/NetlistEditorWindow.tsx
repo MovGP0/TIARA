@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent } from "react";
+import { DcVoltages } from "./DcVoltages";
 import { MenuBar } from "../MenuBar";
 import { Dialog } from "../shared/Dialog";
 import { Icon } from "../Icon";
@@ -199,49 +200,52 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
             title={button.title} disabled={button.disabled} onClick={button.run}><Icon name={button.icon} /></button>)}
       </div>
       <div className="netlist-editor-filename">{state.info.fileName}{state.info.modified || state.body !== state.info.text ? " *" : ""}</div>
-      <textarea key={state.info.generation} ref={textarea} aria-label="Netlist source" spellCheck={false} wrap="off" disabled={blocked} readOnly={state.info.readOnly}
-        onCut={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.cut(); }}
-        onCopy={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.copy(); }}
-        onPaste={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.paste(); }}
-        value={textareaText(state.body)} onSelect={(event) => rememberSelection(event.currentTarget)} onBeforeInput={(event) =>
-        {
-          const inputType = (event.nativeEvent as InputEvent).inputType ?? "";
-          if (cutInput(inputType) || pasteInput(inputType)) { event.preventDefault(); pendingEditSelection.current = null; return; }
-          const history = historyInput(inputType);
-          if (history)
+      <div className="netlist-source-and-results">
+        <textarea key={state.info.generation} ref={textarea} aria-label="Netlist source" spellCheck={false} wrap="off" disabled={blocked} readOnly={state.info.readOnly}
+          onCut={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.cut(); }}
+          onCopy={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.copy(); }}
+          onPaste={(event) => { event.preventDefault(); rememberSelection(event.currentTarget); controller.paste(); }}
+          value={textareaText(state.body)} onSelect={(event) => rememberSelection(event.currentTarget)} onBeforeInput={(event) =>
           {
-            pendingEditSelection.current = null;
-            if (event.nativeEvent.cancelable)
+            const inputType = (event.nativeEvent as InputEvent).inputType ?? "";
+            if (cutInput(inputType) || pasteInput(inputType)) { event.preventDefault(); pendingEditSelection.current = null; return; }
+            const history = historyInput(inputType);
+            if (history)
             {
-              event.preventDefault();
-              if (history === "undo" && !blocked) { controller.command({ type: "undo" }); }
+              pendingEditSelection.current = null;
+              if (event.nativeEvent.cancelable)
+              {
+                event.preventDefault();
+                if (history === "undo" && !blocked) { controller.command({ type: "undo" }); }
+              }
+              return;
             }
-            return;
-          }
-          rememberSelection(event.currentTarget);
-          pendingEditSelection.current = beforeEditSelection.current;
-        }} onChange={(event) =>
-        {
-          const inputType = (event.nativeEvent as InputEvent).inputType ?? "";
-          if (cutInput(inputType) || pasteInput(inputType)) { event.currentTarget.value = textareaText(controller.getSnapshot().body); pendingEditSelection.current = null; return; }
-          const history = historyInput(inputType);
-          if (history)
+            rememberSelection(event.currentTarget);
+            pendingEditSelection.current = beforeEditSelection.current;
+          }} onChange={(event) =>
           {
+            const inputType = (event.nativeEvent as InputEvent).inputType ?? "";
+            if (cutInput(inputType) || pasteInput(inputType)) { event.currentTarget.value = textareaText(controller.getSnapshot().body); pendingEditSelection.current = null; return; }
+            const history = historyInput(inputType);
+            if (history)
+            {
+              pendingEditSelection.current = null;
+              event.currentTarget.value = textareaText(controller.getSnapshot().body);
+              if (history === "undo" && !blocked) { controller.command({ type: "undo" }); }
+              return;
+            }
+            const selection = pendingEditSelection.current ?? beforeEditSelection.current;
             pendingEditSelection.current = null;
-            event.currentTarget.value = textareaText(controller.getSnapshot().body);
-            if (history === "undo" && !blocked) { controller.command({ type: "undo" }); }
-            return;
-          }
-          const selection = pendingEditSelection.current ?? beforeEditSelection.current;
-          pendingEditSelection.current = null;
-          controller.edit(event.currentTarget.value, selection);
-        }} />
+            controller.edit(event.currentTarget.value, selection);
+          }} />
+        {state.voltages && <DcVoltages rows={state.voltages} close={() => controller.dismissVoltages()} />}
+      </div>
       <section className="netlist-editor-messages" aria-label="Netlist messages" hidden={!state.info.warningsVisible}>
         <h3>Messages</h3>
         {state.error ? <p className="dialog-error" role="alert">{state.error}</p> : <p>No messages.</p>}
       </section>
       <footer><span role="status">{state.busy ? "Applying editor changes…"
-        : !state.error && !state.pendingEdits && state.info.compilation?.success ? state.info.compilation.message
+        : !state.error && !state.pendingEdits && state.info.compilation?.success && (!state.info.compilation.voltages || state.voltages) ? state.info.compilation.message
         : state.info.fileOutcome === "saved" ? `Saved ${state.info.fileName}`
         : state.info.fileOutcome === "opened" ? `Opened ${state.info.fileName}`
         : state.info.fileOutcome === "cancelled" ? "File operation cancelled."

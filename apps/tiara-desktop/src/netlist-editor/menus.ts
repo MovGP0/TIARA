@@ -61,6 +61,7 @@ export function netlistMenus(bindings: NetlistMenuBindings): Menu[]
     MIPaste: { enabled: () => controller.canPaste, run: bindings.paste,
       reason: () => controller.getSnapshot().info.pasteAvailable === false ? "The clipboard does not contain text." : "Paste requires available text and editable source." },
     MIDelete: { enabled: () => controller.canDelete, run: () => controller.deleteSelection() },
+    MIDCCalculateNodalVoltages: { enabled: available, run: () => controller.calculateDcVoltages() },
     MICompile: { enabled: available, run: () => controller.compile() },
     MISelectAll: { enabled: available, run: () => controller.selectAll() },
     MIFind: { enabled: available, run: () => bindings.search("find") },

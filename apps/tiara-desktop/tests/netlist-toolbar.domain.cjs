@@ -185,3 +185,61 @@ test("successful Compile preserves a read-only selection and its original dirty 
   assert.deepEqual(state.restoredSelection, { start: 1, end: 7 });
   assert.equal(state.error, "");
 });
+
+
+test("DC waits for queued edits, survives selection, and clears on editing and undo", async () =>
+{
+  let info = initial();
+  const calls = [];
+  const rows = [{ node: "007", volts: -9e-3 }];
+  const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+  {
+    calls.push({ command, revision });
+    info = { ...info, text: command.type === "undo" ? "two" : command.text ?? info.text, revision: revision + 1, canUndo: true };
+    if (command.type === "dcNodalVoltages") { return { ...info, compilation: { success: true, voltages: rows, message: "Complete" } }; }
+    return info;
+  });
+  controller.edit("one");
+  controller.edit("two");
+  controller.calculateDcVoltages();
+  await tick();
+  assert.deepEqual(calls[2], { command: { type: "dcNodalVoltages", generation: 1, text: "two" }, revision: 3 });
+  assert.deepEqual(controller.getSnapshot().voltages, rows);
+  controller.selectAll();
+  await tick();
+  assert.deepEqual(controller.getSnapshot().voltages, rows);
+  controller.edit("new");
+  assert.equal(controller.getSnapshot().voltages, null);
+  await tick();
+  controller.command({ type: "undo" });
+  await tick();
+  assert.equal(controller.getSnapshot().body, "two");
+  assert.equal(controller.getSnapshot().voltages, null);
+});
+
+test("wrong owner and missing or invalid readings cannot publish DC voltages", async () =>
+{
+  for (const change of [{ session: "foreign" }, { fileName: "other.cir" }, { revision: 1 }, { generation: 9 }, { text: "foreign" },
+    { compilation: null }, { compilation: { success: true, voltages: [] } }, { compilation: { success: true, voltages: [{ node: "a", volts: NaN }] } }])
+  {
+    const info = initial();
+    const controller = new NetlistEditorController(info, async () => ({ ...info, revision: 2,
+      compilation: { success: true, voltages: [{ node: "a", volts: 10 }] }, ...change }));
+    controller.calculateDcVoltages();
+    await tick();
+    const state = controller.getSnapshot();
+    assert.equal(state.info, info);
+    assert.ok(state.error);
+    assert.equal(state.voltages, null);
+  }
+});
+
+test("DC readings use engineering units and round across SI boundaries", () =>
+{
+  const { engineeringReading } = require("../src/analysis-results/axes.ts");
+  for (const [volts, text] of [[0, "0 V"], [-0, "0 V"], [-9e-3, "-9 mV"], [0.99999999, "1 V"], [3e-6, "3 \u00b5V"],
+    [2e12, "2 TV"], [2e-20, "2e-20 V"], [2.4e6, "2.4 MV"]])
+  {
+    assert.equal(engineeringReading(volts, "V"), text);
+  }
+});

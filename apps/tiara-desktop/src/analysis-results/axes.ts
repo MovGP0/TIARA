@@ -63,6 +63,19 @@ function engineeringExponent(value: number)
   return value === 0 ? 0 : Math.floor(Math.log10(Math.abs(value)) / 3) * 3;
 }
 
+/** Round a reading before choosing its prefix so 999.99999 mV becomes 1 V. */
+export function engineeringReading(value: number, unit: string): string
+{
+  if (!Number.isFinite(value)) { return "—"; }
+  if (value === 0) { return "0 " + unit; }
+  const [mantissa, power] = value.toExponential(5).split("e").map(Number);
+  const exponent = Math.floor(power / 3) * 3;
+  const prefix = engineeringPrefixes.get(exponent);
+  if (prefix === undefined) { return String(mantissa) + "e" + power + " " + unit; }
+  const displayed = Number((mantissa * 10 ** (power - exponent)).toPrecision(6));
+  return displayed + " " + prefix + unit;
+}
+
 /** Scale generated transient labels only. The stored axes, cursor values, and samples stay in base units. */
 export function transientAxis(axis: AxisPresentation, bounds: [number, number], quantity: string, unit: string)
 {

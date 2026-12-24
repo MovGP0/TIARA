@@ -5,7 +5,9 @@ use crate::{
     DiodeModel, SwitchStates,
     thermal::{KT, Q, VT},
 };
+mod bipolar;
 mod fet;
+use bipolar::BipolarNoise;
 use fet::FetNoise;
 use std::collections::BTreeMap;
 
@@ -22,6 +24,12 @@ pub enum NoiseKind {
     Thermal,
     Flicker,
     Channel,
+    CollectorEmitter,
+    BaseEmitter,
+    BaseCollector,
+    CollectorResistance,
+    BaseResistance,
+    EmitterResistance,
     GateSource,
     GateDrain,
     BodySource,
@@ -58,6 +66,7 @@ pub struct NoiseAnalysis<'c, 'a> {
     output: [usize; 2],
     switches: SwitchStates,
     diodes: BTreeMap<&'a str, DiodeNoise>,
+    bipolars: BTreeMap<&'a str, BipolarNoise<'c>>,
     jfets: BTreeMap<&'a str, FetNoise<super::jfet::Bias<'a, 'c>>>,
     mosfets: BTreeMap<&'a str, FetNoise<super::mos1::Bias<'a, 'c>>>,
 }
@@ -88,18 +97,16 @@ impl<'a> Circuit<'a> {
                 .ok_or_else(|| Error::Unknown(key.into()))
         };
         let output = [node(positive)?, node(negative)?];
-        let mut biased = false;
-        for d in &self.devices {
-            match d.element {
-                Element::Bipolar(..) => {
-                    return Err(Error::UnsupportedNoise(d.name.into(), "transistor noise"));
-                }
-                Element::Switch(_) | Element::Diode(_) | Element::Jfet(..) | Element::Mos1(..) => {
-                    biased = true;
-                }
-                _ => (),
-            }
-        }
+        let biased = self.devices.iter().any(|d| {
+            matches!(
+                d.element,
+                Element::Bipolar(..)
+                    | Element::Switch(_)
+                    | Element::Diode(_)
+                    | Element::Jfet(..)
+                    | Element::Mos1(..)
+            )
+        });
         if !self.line_inputs.is_empty() {
             return Err(Error::UnsupportedNoise(
                 "transient line inputs".into(),
@@ -108,6 +115,7 @@ impl<'a> Circuit<'a> {
         }
         let mut switches = SwitchStates::default();
         let mut diodes = BTreeMap::new();
+        let mut bipolars = BTreeMap::new();
         let mut jfets = BTreeMap::new();
         let mut mosfets = BTreeMap::new();
         if biased {
@@ -130,6 +138,13 @@ impl<'a> Circuit<'a> {
                 bias.initialize(&dc);
                 mosfets.insert(bias.name, FetNoise::mos1(bias)?);
             }
+            let ac = Drive {
+                ac: true,
+                ..Drive::default()
+            };
+            for (name, nodes, ctx) in self.bipolar_devices(&ac) {
+                bipolars.insert(name, BipolarNoise::new(name, nodes, ctx, &dc)?);
+            }
             switches = stamps.switches;
         }
         Ok(NoiseAnalysis {
@@ -138,6 +153,7 @@ impl<'a> Circuit<'a> {
             output,
             switches,
             diodes,
+            bipolars,
             jfets,
             mosfets,
         })
@@ -162,6 +178,9 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         c.check_topology(&drive)?;
         let mut matrix = Matrix::new(c.labels.len())?;
         let mut stamps = nonlinear::Stamps::default();
+        for (&name, transistor) in &self.bipolars {
+            stamps.bipolar.insert(name, transistor.stamp(drive.s)?);
+        }
         for (&name, fet) in &self.jfets {
             stamps.jfet.insert(name, fet.bias.stamp(&drive)?);
         }
@@ -185,6 +204,10 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         };
         let mut contributions = Vec::new();
         for d in &c.devices {
+            if let Some(transistor) = self.bipolars.get(d.name) {
+                transistor.contribute(d, &z, &mut contributions);
+                continue;
+            }
             if let Some(fet) = self.jfets.get(d.name) {
                 fet.contribute(d, &z, hz, &mut contributions);
                 continue;

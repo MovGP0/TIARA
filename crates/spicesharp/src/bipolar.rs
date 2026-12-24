@@ -89,7 +89,7 @@ pub struct Evaluation {
     pub forward: f64,
     f: Junction,
     r: Junction,
-    charge: f64,
+    pub(super) charge: f64,
     dq: [f64; 2],
 }
 

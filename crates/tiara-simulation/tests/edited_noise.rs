@@ -70,7 +70,7 @@ fn bad_sweep_and_unsupported_device_select_the_offending_card() {
             "D3",
         ),
         (
-            "Q2 a a 0 foo\n.model foo NPN(BF=100)\n",
+            "Q2 a a 0 foo\n.model foo NPN(NF=1.5)\n",
             ".noise V(a) V1 lin 1 1 1",
             "Q2",
         ),

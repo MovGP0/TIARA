@@ -1357,3 +1357,59 @@ fn editor_reports_mosfet_body_and_lead_spectra_from_an_unsaved_deck() {
     assert!(rows[120][1].unwrap() < rows[0][1].unwrap() / 100.);
     assert!((rows[0][2].unwrap() / rows[120][2].unwrap() - 1.).abs() < 1e-9);
 }
+
+#[test]
+fn editor_resolves_bipolar_noise_terms_and_rejects_an_unsupported_bias_edit() {
+    let mut state = NetlistEditorState::default();
+    let run = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
+        let command = Command::Noise {
+            text: info.text.clone(),
+            generation: info.generation,
+        };
+        let report = state
+            .prepare_analysis_command(&info.session, info.revision, command, None)
+            .unwrap()
+            .solve();
+        state.finish_run(report).unwrap().unwrap()
+    };
+    let text = "Bipolar\nVin in 0 0.62\nVcc rail 0 3\nRin in b 1k\nRload rail c 2k\nQ1 c b 0 amp\n.model amp NPN(IS=10f RB=180 RC=75 RE=20)\n.noise V(c) Vin DEC 1 1 100\n.end";
+    let info = open(&mut state, text);
+    let response = run(&mut state, &info);
+    let report = response.compilation.as_ref().unwrap();
+    let Some(Transfer::NoiseResults { columns, rows, .. }) = &report.transfer else {
+        panic!("{}", report.message)
+    };
+    assert_eq!(rows.len(), 3);
+    for term in [
+        "collector-emitter",
+        "base-emitter",
+        "base-collector",
+        "collector resistance",
+        "base resistance",
+        "emitter resistance",
+    ] {
+        let index = columns
+            .iter()
+            .position(|name| name == &format!("Q1 {term} [V/√Hz]"))
+            .unwrap();
+        assert!(rows[0][index].unwrap() > 0.);
+    }
+    let bad = change(
+        &mut state,
+        &response,
+        Command::Text {
+            text: text.replace("IS=10f", "IS=10f IKF=5m"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let rejected = run(&mut state, &bad);
+    let error = rejected.compilation.unwrap();
+    assert!(!error.success && error.transfer.is_none());
+    assert!(error.message.contains("IKF"));
+    assert_eq!(
+        &bad.text[rejected.selection.start..rejected.selection.end],
+        "Q1"
+    );
+}

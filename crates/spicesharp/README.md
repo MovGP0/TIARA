@@ -60,7 +60,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
-| [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise at 27 °C. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction and lead noise. No avalanche or bipolar noise. Input referral is undefined at zero gain. |
+| [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise at 27 °C. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction and lead noise. The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier and lead sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. Channel, gate diffusion, flicker and lead resistance noise. No temperature sweep. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
@@ -188,6 +188,37 @@ with the actual elapsed time for excess phase and the integration slope for
 charge. Keep its returned states only after accepting the step. At a source
 jump, `bipolar_bias` can hold independent BE, BC, external base-to-collector
 and substrate-to-collector voltages behind series resistances.
+
+### Bipolar noise
+
+`noise` uses the same internal node voltages and AC matrix as the signal
+analysis. At 27 °C, let `F = exp(VBE/VT)` and `R = exp(VBC/VT)` in
+polarity-normalized voltages. Independent transfer events contribute these
+one-sided current power densities in A²/Hz for unit emission coefficients.
+
+| Terminal pair | Intrinsic spectral density |
+| --- | --- |
+| Collector to emitter | `2 q IS (F + R) / qb` |
+| Base to emitter | `2 q (IS/BF + ISE) (F + 1)` |
+| Base to collector | `2 q (IS/BR + ISC) (R + 1)` |
+
+The quasistatic approximation treats the Early factor `1/qb` as a common
+multiplier of the forward and reverse transport rates. At equal junction
+bias the net transport vanishes while the two rates still add to the noise.
+One base-collector event excites both terminals with opposite signs. Its
+output power uses the squared magnitude of the difference of the complex
+transfer impedances. The contribution vanishes with base and collector
+tied at the intrinsic terminals. Each fixed lead resistance has an
+independent thermal source. Numerical conductance adds no noise.
+
+At equilibrium, equal NF and NR give a reciprocal small-signal model.
+The solver uses the physical junction slopes, including leakage, for
+Nyquist noise. Away from equilibrium it requires NF=NR=1, and unit
+emission for a biased leakage branch with nonzero saturation current.
+It rejects biased high-injection models (IKF or IKR), bias-dependent
+spreading resistance and active excess phase. Junction, transit and
+substrate capacitances filter the spectrum. This low-frequency model
+does not include bipolar flicker noise or high-frequency carrier delay.
 
 ## Junction field-effect transistors
 

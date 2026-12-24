@@ -14,7 +14,7 @@ pub struct State {
     dt: f64,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub(super) struct History {
     pub(super) hold: [Option<f64>; 4],
     pub(super) offset: [f64; 4],
@@ -89,13 +89,20 @@ impl State {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub(super) struct Context<'a> {
     pub model: &'a BipolarModel,
     pub dynamics: Option<&'a Binding>,
     pub s: C,
     pub ac: bool,
     pub history: History,
+}
+
+impl Context<'_> {
+    /// Polarity-normalized intrinsic BE and BC, external BC and substrate-C.
+    pub fn bias(self, [c, b, e, ext, sub]: [usize; 5], dc: &[C]) -> [f64; 4] {
+        [(b, e), (b, c), (ext, c), (sub, c)].map(|(i, j)| self.model.sign() * (dc[i] - dc[j]).re)
+    }
 }
 
 #[derive(Clone, Copy)]

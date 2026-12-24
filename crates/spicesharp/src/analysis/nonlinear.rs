@@ -76,7 +76,7 @@ impl Stamp {
 }
 
 impl<'a> Circuit<'a> {
-    fn bipolar_devices(
+    pub(super) fn bipolar_devices(
         &self,
         drive: &Drive<'_>,
     ) -> Vec<(&'a str, [usize; 5], super::bipolar::Context<'_>)> {
@@ -140,9 +140,8 @@ impl<'a> Circuit<'a> {
             for fet in &mut fets {
                 fet.initialize(&dc);
             }
-            for ((_, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(&mut biases) {
-                *v = [(b, e), (b, c), (ext, c), (sub, c)]
-                    .map(|(i, j)| ctx.model.sign() * (dc[*i] - dc[*j]).re);
+            for ((_, nodes, ctx), v) in transistors.iter().zip(&mut biases) {
+                *v = ctx.bias(*nodes, &dc);
             }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
                 let terminal = dc[d.p] - dc[d.n];

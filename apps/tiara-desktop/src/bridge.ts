@@ -632,6 +632,16 @@ export async function copyResultImage(frame: Uint8Array): Promise<void>
 {
   return requireNative("copy_result_image", frame);
 }
+export async function importSchematicXml(owner: string): Promise<Snapshot | null>
+{
+  return requireNative("import_schematic_xml", { owner });
+}
+
+export async function exportSchematicXml(source: string): Promise<string | null>
+{
+  return requireNative("export_schematic_xml", { source });
+}
+
 export async function exportAltiumSchematic(source: string): Promise<string | null>
 {
   return requireNative("export_altium_schematic", { source });

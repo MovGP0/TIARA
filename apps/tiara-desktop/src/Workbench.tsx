@@ -557,6 +557,29 @@ export function Workbench()
       previewPicture(owner, staged.pendingPicture);
     });
   }
+  async function importSchematicXml(owner: string)
+  {
+    await rulesOperation(async () =>
+    {
+      setError("");
+      const imported = await bridge.importSchematicXml(owner);
+      if (imported) { setDocument(await fileAction(async () => imported)); }
+    });
+  }
+  async function exportSchematicXml(source: string)
+  {
+    await rulesOperation(async () =>
+    {
+      setError("");
+      const path = await bridge.exportSchematicXml(source);
+      if (path)
+      {
+        setOutput(`Exported schematic XML to ${path}`);
+        setOutputTab("Output");
+        setResults(true);
+      }
+    });
+  }
   async function exportAltiumSchematic(source: string)
   {
     await rulesOperation(async () =>
@@ -1814,6 +1837,20 @@ export function Workbench()
     SSACResMnu: semiSymbolicAcAction,
     OptimizationTarget2: { disabled: !editable, checked: tool === "optimizationTarget", run: () => choose("optimizationTarget") },
     OptimizationTarget1: { disabled: !editable, checked: tool === "controlObject", run: () => choose("controlObject") },
+    ImportXML: {
+      disabled: !available || !document.interactiveOwner,
+      run: () =>
+      {
+        if (document.interactiveOwner) { void importSchematicXml(document.interactiveOwner).catch((reason) => setError(String(reason))); }
+      }
+    },
+    ExportXML: {
+      disabled: !available || !document.pictureSource,
+      run: () =>
+      {
+        if (document.pictureSource) { void exportSchematicXml(document.pictureSource).catch((reason) => setError(String(reason))); }
+      }
+    },
     ExportAltiumSchematic: {
       disabled: !available || !document.pictureSource || !(document.parts.length || document.wires.length),
       run: () =>

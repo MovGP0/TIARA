@@ -21,6 +21,8 @@ pub struct Component {
     pub symbol: String,
     pub matrix: Option<Matrix>,
     pub pins: Vec<Pin>,
+    /// Parameter slots belong to this placed instance.
+    pub parameters: BTreeMap<String, Parameter>,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -74,10 +76,61 @@ fn key<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
     }
 }
 
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+pub struct Parameter {
+    #[serde(rename = "stringvalue")]
+    pub string_value: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+struct ModelData {
+    #[serde(default, deserialize_with = "unique_entries")]
+    values: BTreeMap<String, Parameter>,
+}
+
 #[derive(Deserialize)]
 struct Blueprints {
+    #[serde(deserialize_with = "unique_entries")]
     components: BTreeMap<String, Blueprint>,
 }
+
+/// Reads blueprint keys after JSON escapes are decoded, so `"res"` and
+/// `"r\u0065s"` name the same blueprint. Serde's default map silently keeps
+/// the last value for a repeated key.
+fn unique_entries<'de, D: serde::Deserializer<'de>, T: serde::Deserialize<'de>>(
+    d: D,
+) -> Result<BTreeMap<String, T>, D::Error> {
+    d.deserialize_map(UniqueEntries(std::marker::PhantomData))
+}
+
+struct UniqueEntries<T>(std::marker::PhantomData<T>);
+
+impl<'de, T: serde::Deserialize<'de>> serde::de::Visitor<'de> for UniqueEntries<T> {
+    type Value = BTreeMap<String, T>;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a map of uniquely keyed MSJS records")
+    }
+
+    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+        let mut entries = BTreeMap::new();
+        while let Some(key) = map.next_key::<String>()? {
+            match entries.entry(key) {
+                std::collections::btree_map::Entry::Occupied(entry) => {
+                    return Err(serde::de::Error::custom(format_args!(
+                        "Duplicate MSJS key {:?}",
+                        entry.key()
+                    )));
+                }
+                std::collections::btree_map::Entry::Vacant(entry) => {
+                    entry.insert(map.next_value::<T>()?);
+                }
+            }
+        }
+        Ok(entries)
+    }
+}
+
 #[derive(Deserialize)]
 struct Blueprint {
     component: Definition,
@@ -153,6 +206,8 @@ struct Section<'a> {
     activesymbol: String,
     #[serde(borrow)]
     refdes: Reference<'a>,
+    #[serde(default)]
+    modeldefinitiondata: Option<ModelData>,
 }
 #[derive(Deserialize)]
 pub struct Reference<'a> {
@@ -161,7 +216,25 @@ pub struct Reference<'a> {
     pub number: &'a RawValue,
 }
 
-fn pins(def: &Definition, guid: &str, symbol: &str) -> io::Result<Vec<Pin>> {
+// Source size alone does not bound the projected data. A single shared
+// definition may be referenced by every part and each pin repeats its GUID.
+struct Expansion(usize);
+
+impl Expansion {
+    fn reserve(&mut self, bytes: usize) -> io::Result<()> {
+        self.0 = self.0.checked_sub(bytes).ok_or_else(|| {
+            invalid("Expanded MSJS components and pins exceed the projection limit")
+        })?;
+        Ok(())
+    }
+}
+
+fn pins(
+    def: &Definition,
+    guid: &str,
+    symbol: &str,
+    budget: &mut Expansion,
+) -> io::Result<Vec<Pin>> {
     let mut sections = def
         .configurations
         .iter()
@@ -185,6 +258,7 @@ fn pins(def: &Definition, guid: &str, symbol: &str) -> io::Result<Vec<Pin>> {
         let id = bindings
             .remove(&conn.name)
             .ok_or_else(|| invalid("Unmapped MSJS connection"))?;
+        budget.reserve(size_of::<Pin>() + conn.name.len() + guid.len() + id.len())?;
         result.push(Pin {
             name: conn.name.clone(),
             endpoint: Endpoint {
@@ -216,6 +290,7 @@ pub fn project(json: &str) -> io::Result<(Circuit, Vec<Reference<'_>>)> {
             return Err(invalid("Missing or repeated MSJS component GUID"));
         }
     }
+    let mut budget = Expansion(64 * 1024 * 1024);
     let mut references = vec![];
     let mut components = vec![];
     let mut unused = BTreeSet::new();
@@ -229,7 +304,8 @@ pub fn project(json: &str) -> io::Result<(Circuit, Vec<Reference<'_>>)> {
             .get(&part.component)
             .ok_or_else(|| invalid("Unknown MSJS component blueprint"))?
             .component;
-        let pins = pins(def, &part.guid, &instance.activesymbol)?;
+        budget.reserve(size_of::<Component>() + def.name.len())?;
+        let pins = pins(def, &part.guid, &instance.activesymbol, &mut budget)?;
         for pin in &pins {
             if !unused.insert(pin.endpoint.clone()) {
                 return Err(invalid("Duplicate MSJS symbol pin ID"));
@@ -249,6 +325,7 @@ pub fn project(json: &str) -> io::Result<(Circuit, Vec<Reference<'_>>)> {
             reference,
             symbol: instance.activesymbol,
             matrix: part.matrix,
+            parameters: instance.modeldefinitiondata.unwrap_or_default().values,
             pins,
         });
     }
@@ -268,4 +345,26 @@ pub fn project(json: &str) -> io::Result<(Circuit, Vec<Reference<'_>>)> {
         },
         references,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repeated_instances_share_a_pin_expansion_budget() -> io::Result<()> {
+        let def: Definition = serde_json::from_str(
+            r#"{
+            "name":"Test","connections":[{"connName":"a"}],
+            "symbolConfigurations":[{"sections":[{"id":"s","connPinMap":[
+                {"connName":"a","symbolPinID":"1"}]}]}]
+        }"#,
+        )?;
+        let mut budget = Expansion(2 * (size_of::<Pin>() + 3));
+        assert_eq!(pins(&def, "x", "s", &mut budget)?.len(), 1);
+        assert!(pins(&def, "yz", "s", &mut budget).is_err());
+        assert_eq!(pins(&def, "y", "s", &mut budget)?.len(), 1);
+        assert_eq!(budget.0, 0);
+        Ok(())
+    }
 }

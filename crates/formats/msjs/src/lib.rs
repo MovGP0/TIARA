@@ -16,7 +16,7 @@ use std::io::{self, Write};
 use tiara_format_ports::{Export, Import};
 
 mod records;
-pub use records::{Circuit, Component, Connector, Endpoint, Matrix, Net, Pin};
+pub use records::{Circuit, Component, Connector, Endpoint, Matrix, Net, Parameter, Pin};
 
 const MAGIC: &[u8] = b"msjs-2.0";
 

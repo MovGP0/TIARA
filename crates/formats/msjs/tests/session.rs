@@ -39,6 +39,11 @@ fn active_pins_and_lossless_renumbering() -> io::Result<()> {
     assert_eq!(doc.components[0].reference, "R1");
     assert_eq!(doc.components[0].pins[1].endpoint, doc.nets[0].objects[1]);
     assert_eq!(doc.components[1].reference, "R02");
+    assert_eq!(
+        doc.components[0].parameters["R"].string_value.as_deref(),
+        Some("123k")
+    );
+    assert!(doc.components[1].parameters.is_empty());
     let changed = file.renumber(&BTreeMap::from([
         ("a".into(), "R4567".into()),
         ("b".into(), "R008".into()),
@@ -89,5 +94,68 @@ fn reject_corrupt_lengths_and_unresolved_endpoints() -> io::Result<()> {
                 .is_err()
         );
     }
+    Ok(())
+}
+
+#[test]
+fn duplicate_component_blueprints_are_rejected_losslessly() -> io::Result<()> {
+    const OTHER: &str =
+        r#"{"component":{"name":"Other","connections":[],"symbolConfigurations":[]}}"#;
+    let escaped_first = SESSION.replacen(
+        r#""components":{"res":"#,
+        &format!(r#""components":{{"r\u0065s":{OTHER},"res":"#),
+        1,
+    );
+    let literal_after = SESSION.replacen(
+        "}}},\n \"symbols\"",
+        &format!("}}}},\"res\":{OTHER}}},\n \"symbols\""),
+        1,
+    );
+    for json in [escaped_first, literal_after] {
+        assert_ne!(json, SESSION);
+        let mut bytes = b"msjs-2.0".to_vec();
+        bytes.extend(
+            u32::try_from(json.len())
+                .map_err(io::Error::other)?
+                .to_le_bytes(),
+        );
+        bytes.extend(json.as_bytes());
+        bytes.extend([0, 5, 0xff]);
+        let file = Msjs.import(&bytes)?;
+        assert_eq!(file.json(), json);
+        assert_eq!(file.trailer, [0, 5, 255]);
+        let mut same = vec![];
+        Msjs.export(&file, &mut same)?;
+        assert_eq!(same, bytes);
+        for error in [
+            file.circuit().err(),
+            file.renumber(&BTreeMap::from([("a".into(), "R4".into())]))
+                .err(),
+        ] {
+            let error =
+                error.ok_or_else(|| io::Error::other("duplicate MSJS blueprint accepted"))?;
+            assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+            assert!(
+                error.to_string().contains("Duplicate MSJS key \"res\""),
+                "{error}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn ambiguous_parameters_cannot_supply_a_nominal_value() -> io::Result<()> {
+    let repeated = SESSION.replace(
+        r#""R":{"stringvalue":"123k"}"#,
+        r#""R":{"stringvalue":"123k"},"\u0052":{"stringvalue":"5"}"#,
+    );
+    let session = Session::from_json(&repeated)?;
+    assert!(
+        session
+            .circuit()
+            .is_err_and(|e| e.to_string().contains("Duplicate MSJS key"))
+    );
+    assert_eq!(session.json(), repeated);
     Ok(())
 }

@@ -88,7 +88,24 @@ fn place(
 /// Returns diagnostics for unsupported records, missing library symbols, wire
 /// changes and fields that would not survive a native save.
 pub fn to_native(source: &Schematic, symbols: &mut SymbolLibrary) -> Result<Document, String> {
-    let inspection = inspect(source).map_err(|e| e.to_string())?;
+    to_native_with_dc(source, symbols, &[])
+}
+
+/// Apply explicit, ordered generator assignments to a copy of the inspection.
+///
+/// The output voltage is relative to GND. A positive current flows
+/// in the chosen direction. Inline contacts drive the entire joined net.
+///
+/// # Errors
+/// Rejects missing or extra bindings, unsupported sources and every error
+/// that would prevent a normal native conversion.
+pub fn to_native_with_dc(
+    source: &Schematic,
+    symbols: &mut SymbolLibrary,
+    drives: &[(usize, super::DcDrive)],
+) -> Result<Document, String> {
+    let mut inspection = inspect(source).map_err(|e| e.to_string())?;
+    super::generators::apply(&mut inspection, drives)?;
     if !inspection.issues.is_empty() {
         return Err(inspection.issues.join(". "));
     }

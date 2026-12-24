@@ -25,6 +25,7 @@ pub struct Connection<'a> {
 pub struct Inspection<'a> {
     pub devices: Vec<Device<'a>>,
     pub gates: Vec<super::GatePreview>,
+    pub dc: Vec<super::DcContact<'a>>,
     pub drawing: Option<super::LogicDrawing<'a>>,
     pub nets: Vec<&'a str>,
     pub issues: Vec<&'static str>,
@@ -34,13 +35,15 @@ pub(super) fn nominal<'a>(kind: &str, text: &'a str) -> Option<&'a str> {
     let text = text.trim();
     let unit = match kind {
         "VS" => "V",
+        "IS" => "A",
         "C" => "F",
         "L" => "H",
         _ => "Ohm",
     };
     let scalar = text.strip_suffix(unit).unwrap_or(text).trim_end();
     let value = parse_engineering_number(scalar).ok()?;
-    (scalar.len() <= 16 && value.is_finite() && (kind == "VS" || value > 0.)).then_some(scalar)
+    (scalar.len() <= 16 && value.is_finite() && (matches!(kind, "VS" | "IS") || value > 0.))
+        .then_some(scalar)
 }
 
 fn model(part: &Component) -> Result<&'static str, &'static str> {
@@ -182,19 +185,7 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
             }],
         });
     }
-    for generator in &source.generators {
-        devices.push(Device {
-            reference: &generator.name,
-            device: &generator.symbol,
-            value: &generator.label.text,
-            pins: vec![Connection {
-                name: "port",
-                number: "",
-                net: connections.get(&(generator.offset, 0)).copied(),
-            }],
-            model: Err("Generator return path requires review"),
-        });
-    }
+    let dc = super::generators::review(source, &connections, &mut devices);
     let gates = super::logic::preview(source, &rows, &connections).unwrap_or_default();
     if gates.is_empty() && !grounded {
         issues.push("No explicit connected GND terminal");
@@ -214,6 +205,7 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
             .then(|| super::combinational::project(source, &devices, &rows))
             .flatten(),
         gates,
+        dc,
         devices,
         nets: rows.iter().map(|r| r.name.unwrap_or_default()).collect(),
         issues,

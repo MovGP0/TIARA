@@ -20,6 +20,12 @@ mod layered;
 pub use combinational::{LogicDrawing, LogicPart, Projection};
 pub use layered::to_logic_drawing;
 mod digital;
+#[cfg(test)]
+#[path = "proteus/generator_tests.rs"]
+mod generator_tests;
+mod generators;
+pub use generators::{DcContact, DcDrive};
+pub use routing::to_native_with_dc;
 mod logic;
 mod native;
 pub use logic::GatePreview;

@@ -39,6 +39,8 @@ pub const MAX_DENSE_UNKNOWNS: usize = 2048;
 
 mod matrix;
 mod sweep;
+mod switch;
+pub use switch::{Switch, SwitchControl, SwitchModel, SwitchStates};
 mod topology;
 mod waveform;
 pub use waveform::Waveform;
@@ -48,6 +50,7 @@ pub use waveform::Waveform;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Element<'a> {
     Resistor(f64),
+    Switch(Switch<'a>),
     /// A unit-area junction with optional series resistance.
     Diode(DiodeModel),
     /// BJT with optional series resistances. Supply collector and emitter as the two output
@@ -124,6 +127,7 @@ struct Device<'a> {
 #[derive(Debug)]
 pub struct Circuit<'a> {
     devices: Vec<Device<'a>>,
+    initial_switches: SwitchStates,
     nodes: BTreeMap<&'a str, usize>,
     branches: BTreeMap<&'a str, usize>,
     mos1_nodes: BTreeMap<&'a str, [usize; 4]>,
@@ -169,6 +173,13 @@ impl<'a> Circuit<'a> {
                 return Err(Error::Duplicate(name.into()));
             }
             let valid = match element {
+                Element::Switch(part) => {
+                    if let SwitchControl::Voltage(p, n) = part.control {
+                        node(p)?;
+                        node(n)?;
+                    }
+                    part.model.valid()
+                }
                 Element::Diode(model) => model.valid(),
                 Element::Mos1(gate, bulk, model) => {
                     node(gate)?;
@@ -265,12 +276,14 @@ impl<'a> Circuit<'a> {
                 return Err(Error::InvalidControl(control.into()));
             }
         }
+        let initial_switches = switch::bind(&devices)?;
         let dynamics = BTreeMap::new();
         let dc_issue = topology::problem(&devices, &nodes, &labels[..nodes.len()], None);
         let dynamic_issue =
             topology::problem(&devices, &nodes, &labels[..nodes.len()], Some(&dynamics));
         Ok(Self {
             devices,
+            initial_switches,
             nodes,
             branches,
             mos1_nodes,
@@ -304,6 +317,7 @@ fn private_nodes<'a, const N: usize>(
 /// A single solution. Current is positive from the positive terminal to the negative.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Point<'a, T> {
+    switches: SwitchStates,
     voltages: BTreeMap<&'a str, T>,
     currents: BTreeMap<&'a str, T>,
     bipolar: BTreeMap<&'a str, [T; 4]>,
@@ -312,6 +326,12 @@ pub struct Point<'a, T> {
 }
 
 impl<T: Copy> Point<'_, T> {
+    /// Switch states at this DC or transient point, or at the bias used for AC.
+    #[must_use]
+    pub const fn switches(&self) -> &SwitchStates {
+        &self.switches
+    }
+
     /// Currents entering drain, gate, source and bulk in that order.
     /// `current` returns just the drain value.
     ///

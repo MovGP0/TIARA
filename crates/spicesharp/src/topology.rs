@@ -35,7 +35,7 @@ pub fn problem<'a>(
         let fixed = match d.element {
             Voltage(_) | Vcvs(..) | Ccvs(..) => true,
             Inductor(l) => !dynamic || l == 0.0,
-            Resistor(_) | Element::Diode(_) => false,
+            Resistor(_) | Element::Diode(_) | Element::Switch(_) => false,
             Element::Mos1(gate, bulk, ref model) => {
                 paths.join(indices[bulk], d.n);
                 if dynamic && model.gate_storage() {

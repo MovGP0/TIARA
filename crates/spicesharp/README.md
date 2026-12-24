@@ -56,6 +56,7 @@ When the two runtimes disagree, investigate the device equations first.
 | OP and passive elements | [Bias tests](tests/linear.rs) check an open capacitor, shorted inductor and minimum resistance. | Ideal elements with a resistance floor of 1e-12 ohm. No temperature or geometry models. |
 | Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
 | DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | One independent source per DC sweep. AC uses complex peak phasors around the DC bias. |
+| Controlled switches | [Switch tests](tests/switch.rs) cover signed sensors, forward references, memory, feedback, rejected steps and charge balance. | Hard thresholds, finite resistances, nonnegative hysteresis and independent voltage-source sensors. |
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
@@ -63,9 +64,35 @@ When the two runtimes disagree, investigate the device equations first.
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
 
-Other upstream families outside this implementation include higher MOS levels, switches, coupled inductors,
+Other upstream families outside this implementation include higher MOS levels, coupled inductors,
 transmission lines, noise, subcircuits, custom behaviors, parallel groups
 and sampler events.
+
+## Controlled switches
+
+Use `Element::Switch(Switch { control, model, initially_on })`. The control
+is `SwitchControl::Voltage(positive, negative)` or `SwitchControl::Current(source)`.
+Positive current enters the positive terminal of the named independent
+voltage source. A zero-volt sensor can appear later in the circuit.
+
+The model uses a signed threshold and a nonnegative hysteresis half-width.
+Above the upper boundary the switch conducts through `on_resistance`. Below
+the lower boundary it uses `off_resistance`. At either boundary or between
+them, the previous accepted state is retained. The instance supplies the
+first state. Both resistances must be finite and at least `MIN_RESISTANCE`.
+
+`Circuit::dc` carries state along each sweep. `op_with` starts independently.
+Use `op_with_switches` with `point.switches()` for a custom sweep, or
+`restore_switches` when rebuilding a companion circuit with the same names.
+AC uses the conductance at DC bias. Control phasors cannot flip the switch.
+A transient run retains accepted state through a restart. Supply waveform
+breakpoints to `Transient::step`. The editor also subdivides steps where
+the endpoint indicates a state change.
+
+The solver checks the controls only after the nonlinear equations settle.
+If simultaneous changes cycle, a second pass updates one switch at a time
+in name order. Each pass is limited to 150 configurations. An unresolved
+cycle returns `NoConvergence` with the last affected switch name.
 
 ## Bipolar transistors
 

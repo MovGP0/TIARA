@@ -5,6 +5,7 @@ use crate::DiodeModel;
 
 #[derive(Default)]
 pub(super) struct Stamps<'a> {
+    pub switches: crate::SwitchStates,
     pub diodes: BTreeMap<&'a str, Stamp>,
     pub mos1: BTreeMap<&'a str, super::mos1::Stamp>,
     pub jfet: BTreeMap<&'a str, super::jfet::Stamp>,
@@ -117,7 +118,11 @@ impl<'a> Circuit<'a> {
             .collect()
     }
 
-    pub(super) fn iterate(&self, drive: &Drive<'_>) -> Result<(Vec<C>, Stamps<'a>), Error> {
+    pub(super) fn iterate_fixed(
+        &self,
+        drive: &Drive<'_>,
+        switches: &crate::SwitchStates,
+    ) -> Result<(Vec<C>, Stamps<'a>), Error> {
         let junctions = self.diode_devices();
         let mut bias = vec![0.; junctions.len()];
         let transistors = self.bipolar_devices(drive);
@@ -128,7 +133,7 @@ impl<'a> Circuit<'a> {
             junctions.is_empty() && transistors.is_empty() && fets.is_empty() && mos.is_empty();
         if drive.ac && !linear {
             // The AC excitation never changes the DC operating point.
-            let (dc, stamps) = self.iterate(&Drive::default())?;
+            let (dc, stamps) = self.iterate_fixed(&Drive::default(), switches)?;
             for m in &mut mos {
                 m.initialize(&dc);
             }
@@ -167,7 +172,7 @@ impl<'a> Circuit<'a> {
                     .insert(d.name, Stamp::new(model, v, drive, d.name)?);
             }
             for d in &self.devices {
-                self.stamp(&mut matrix, d, drive, &stamps);
+                self.stamp(&mut matrix, d, drive, &stamps, switches);
             }
             let x = matrix.solve(&constraints.labels)?;
             if drive.ac || linear {

@@ -7,6 +7,7 @@ mod bipolar;
 mod jfet;
 mod mos1;
 mod nonlinear;
+mod switch;
 pub mod transient;
 
 /// Lower bound applied by the resistive device model, in ohms.
@@ -14,6 +15,7 @@ pub const MIN_RESISTANCE: f64 = 1e-12;
 
 #[derive(Default)]
 struct Drive<'a> {
+    switches: Option<&'a crate::SwitchStates>,
     s: C,
     ac: bool,
     bipolar: BTreeMap<&'a str, bipolar::History>,
@@ -42,7 +44,7 @@ impl<'a> Circuit<'a> {
     /// # Errors
     /// Reports singular, oversized or nonfinite equations.
     pub fn op(&self) -> Result<Point<'a, f64>, Error> {
-        self.bias(BTreeMap::new())
+        self.bias(BTreeMap::new(), None)
     }
 
     /// Evaluate a DC point with simultaneous overrides of independent sources.
@@ -51,7 +53,21 @@ impl<'a> Circuit<'a> {
     /// # Errors
     /// Reports duplicate, unknown or invalid drives and any bias solve error.
     pub fn op_with(&self, drives: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
-        self.bias(self.excitations(drives)?)
+        self.bias(self.excitations(drives)?, None)
+    }
+
+    /// Solve a trial DC point from the last accepted switch memory. Advance
+    /// that memory only by accepting the returned point.
+    ///
+    /// # Errors
+    /// Rejects mismatched switch names, invalid drives and failed solves.
+    pub fn op_with_switches(
+        &self,
+        drives: &[(&str, f64)],
+        accepted: &crate::SwitchStates,
+    ) -> Result<Point<'a, f64>, Error> {
+        self.initial_switches.check(accepted)?;
+        self.bias(self.excitations(drives)?, Some(accepted))
     }
 
     fn excitations<'s, T: Copy + Into<C>>(
@@ -72,8 +88,13 @@ impl<'a> Circuit<'a> {
         Ok(sources)
     }
 
-    fn bias(&self, sources: BTreeMap<&str, C>) -> Result<Point<'a, f64>, Error> {
+    fn bias(
+        &self,
+        sources: BTreeMap<&str, C>,
+        switches: Option<&crate::SwitchStates>,
+    ) -> Result<Point<'a, f64>, Error> {
         let solution = self.solve(&Drive {
+            switches,
             s: C::ZERO,
             ac: false,
             bipolar: BTreeMap::new(),
@@ -87,6 +108,7 @@ impl<'a> Circuit<'a> {
 
     fn real(solution: Point<'a, C>) -> Point<'a, f64> {
         Point {
+            switches: solution.switches,
             mos1: solution
                 .mos1
                 .into_iter()
@@ -139,8 +161,10 @@ impl<'a> Circuit<'a> {
         sweep: Sweep,
     ) -> Result<impl Iterator<Item = Result<(f64, Point<'a, f64>), Error>> + 's, Error> {
         self.check_source(source)?;
+        let mut accepted = self.initial_switches.clone();
         Ok(sweep.map(move |value| {
-            let point = self.bias(BTreeMap::from([(source, C::from(value))]))?;
+            let point = self.bias(BTreeMap::from([(source, C::from(value))]), Some(&accepted))?;
+            accepted.clone_from(point.switches());
             Ok((value, point))
         }))
     }
@@ -157,6 +181,7 @@ impl<'a> Circuit<'a> {
         }
         let sources = self.excitations(drives)?;
         self.solve(&Drive {
+            switches: None,
             s: C::new(0.0, omega),
             ac: true,
             bipolar: BTreeMap::new(),
@@ -184,6 +209,7 @@ impl<'a> Circuit<'a> {
         device: &Device<'a>,
         drive: &Drive<'_>,
         stamps: &nonlinear::Stamps<'_>,
+        switches: &crate::SwitchStates,
     ) {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
         let Device {
@@ -208,6 +234,13 @@ impl<'a> Circuit<'a> {
                 m.source(p, -d.offset);
                 m.source(n, d.offset);
             }
+            Element::Switch(sw) => m.transconductance(
+                p,
+                n,
+                p,
+                n,
+                sw.model.resistance(switches.0[name]).recip().into(),
+            ),
             Resistor(r) => m.transconductance(p, n, p, n, C::from(1.0 / r.max(MIN_RESISTANCE))),
             Capacitor(c) => {
                 m.transconductance(p, n, p, n, drive.s * c);
@@ -338,6 +371,7 @@ impl<'a> Circuit<'a> {
                     values[0]
                 }
                 Element::Diode(_) => stamps.diodes[name].current(x[p] - x[n]),
+                Element::Switch(sw) => (x[p] - x[n]) / sw.model.resistance(stamps.switches.0[name]),
                 Resistor(r) => (x[p] - x[n]) / r.max(MIN_RESISTANCE),
                 Capacitor(c) => drive.s * c * (x[p] - x[n]) + drive.history(name),
                 Current(dc) => drive.source(name, dc),
@@ -351,6 +385,7 @@ impl<'a> Circuit<'a> {
             currents.insert(name, current);
         }
         Ok(Point {
+            switches: stamps.switches,
             voltages,
             currents,
             bipolar,

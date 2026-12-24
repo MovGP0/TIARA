@@ -45,6 +45,7 @@ pub struct Transient<'c, 'a> {
     method: Integration,
     time: f64,
     restart: bool,
+    switches: crate::SwitchStates,
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,
     bipolar: BTreeMap<&'a str, bipolar::State>,
@@ -281,6 +282,7 @@ impl<'a> Circuit<'a> {
             method,
             time: 0.0,
             restart: true,
+            switches: initial.switches.clone(),
             memory: BTreeMap::new(),
             bipolar,
             mos1,
@@ -353,6 +355,7 @@ impl<'a> Circuit<'a> {
             method,
             time,
             restart: time == 0.0,
+            switches: self.initial_switches.clone(),
             memory,
             bipolar: BTreeMap::new(),
             mos1: BTreeMap::new(),
@@ -468,6 +471,15 @@ impl<'a> Transient<'_, 'a> {
     /// and unsolvable steps. An unsuccessful step leaves history unchanged.
     pub fn step(&mut self, time: f64, overrides: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
         let trap = !self.restart && self.method == Integration::Trapezoidal;
+        self.advance(time, overrides, trap)
+    }
+
+    fn advance(
+        &mut self,
+        time: f64,
+        overrides: &[(&str, f64)],
+        trap: bool,
+    ) -> Result<Point<'a, f64>, Error> {
         let slope = if trap { 2.0 } else { 1.0 } / (time - self.time);
         if !time.is_finite() || time <= self.time || !slope.is_finite() {
             return Err(Error::InvalidValue("time".into()));
@@ -516,6 +528,7 @@ impl<'a> Transient<'_, 'a> {
         let mut states = BTreeMap::new();
         let solution = self.circuit.solve_with_state(
             &Drive {
+                switches: Some(&self.switches),
                 s: slope.into(),
                 bipolar,
                 mos1: self
@@ -533,12 +546,20 @@ impl<'a> Transient<'_, 'a> {
             &mut gates,
         )?;
         let point = Circuit::real(solution);
+        // Discontinuous topology changes must not use a trapezoidal
+        // derivative from the other side. Neither attempt mutates history
+        // until every component has accepted the point.
+        let changed = self.switches != point.switches;
+        if trap && changed {
+            return self.advance(time, overrides, false);
+        }
         self.remember(&point)?;
+        self.switches.clone_from(point.switches());
         self.bipolar = states;
         self.mos1 = storage;
         self.jfet = gates;
         self.time = time;
-        self.restart = false;
+        self.restart = changed;
         Ok(point)
     }
 }

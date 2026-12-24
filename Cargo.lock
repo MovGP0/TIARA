@@ -7083,6 +7083,7 @@ dependencies = [
  "tiara-format-emf",
  "tiara-format-excellon",
  "tiara-format-fabrication-archive",
+ "tiara-format-fpl",
  "tiara-format-gerber",
  "tiara-format-gerber-job",
  "tiara-format-gif",

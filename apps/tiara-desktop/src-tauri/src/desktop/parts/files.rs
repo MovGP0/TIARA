@@ -1,10 +1,10 @@
-use super::{Asset, Item, Kind};
+use super::{Asset, Item, Kind, UnavailableFootprint};
 use crate::desktop::library_files::{read, relative_path};
 use std::path::{Path, PathBuf};
 use tiara_format_kicad_footprint::Footprints;
 use tiara_format_kicad_library_table::{FootprintTable, SymbolTable};
 use tiara_format_kicad_symbol::Symbols;
-use tiara_format_ports::Import;
+use tiara_format_ports::{Import, ImportMapper};
 
 pub(super) fn resolve(
     root: &Path,
@@ -104,6 +104,45 @@ fn directory(path: &Path, alias: &str, expected: Option<Kind>) -> Result<Vec<Ite
         .collect()
 }
 
+fn footprints(path: &Path) -> Result<Vec<Item>, String> {
+    use std::fmt::Write as _;
+    use tiara_format_fpl::{Fpl, Mapper};
+    let filename = path
+        .file_name()
+        .and_then(|v| v.to_str())
+        .ok_or("Missing FPL filename.")?;
+    let bytes = read(path, 16 * 1024 * 1024)?;
+    let records = Fpl
+        .import(&bytes)
+        .and_then(|library| library.footprints())
+        .map_err(|why| format!("{filename}: {why}"))?;
+    if records.len() > 50_000 {
+        return Err("Library limit of 50,000 entries exceeded.".into());
+    }
+    records
+        .into_iter()
+        .map(|record| {
+            let asset = match Mapper.to_model(&record) {
+                Ok(model) if !model.pads.is_empty() => Asset::Footprint(model),
+                result => Asset::UnavailableFootprint(UnavailableFootprint {
+                    name: record.entry.name.clone(),
+                    description: record.description,
+                    tags: record.entry.categories,
+                    pad_count: record.pads.len(),
+                    reason: result
+                        .err()
+                        .map_or_else(|| "No pad records in this entry.".into(), |e| e.to_string()),
+                }),
+            };
+            let mut item = Item::new(path, filename, asset)?;
+            item.record = Some(record.index);
+            item.name = record.entry.name;
+            let _ = write!(item.search, " #{}", record.index);
+            Ok(item)
+        })
+        .collect()
+}
+
 pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item>, String> {
     let stem = name(path)?;
     let alias = source.map_or(stem.as_str(), |(nickname, _)| nickname);
@@ -116,6 +155,12 @@ pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item
             alias
         };
         return directory(path, nickname, expected);
+    }
+    if ext == "fpl" {
+        if source.is_some() {
+            return Err("Open FPL files directly from the Parts library.".into());
+        }
+        return footprints(path);
     }
     if ext == "kicad_sym" && expected != Some(Kind::Footprint) {
         let data = read(path, 64 * 1024 * 1024)?;
@@ -133,7 +178,8 @@ pub(super) fn load(path: &Path, source: Option<(&str, Kind)>) -> Result<Vec<Item
     }
     if source.is_some() || !ext.is_empty() {
         return Err(
-            "Expected a symbol library, footprint, .pretty folder or library table.".into(),
+            "Expected an FPL file, KiCad library, footprint, .pretty folder or library table."
+                .into(),
         );
     }
     let data = read(path, tiara_format_kicad_library_table::MAX_BYTES)?;

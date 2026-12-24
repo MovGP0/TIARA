@@ -23,10 +23,27 @@ enum Kind {
 enum Asset {
     Symbol(Component),
     Footprint(Footprint),
+    UnavailableFootprint(UnavailableFootprint),
     Source(LibrarySource, Kind),
 }
 
+#[derive(Clone, Serialize)]
+struct UnavailableFootprint {
+    name: String,
+    description: String,
+    tags: String,
+    pad_count: usize,
+    reason: String,
+}
+
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum Key {
+    Named(Kind, String, String),
+    Fpl(PathBuf, usize),
+}
+
 struct Item {
+    record: Option<usize>,
     root: PathBuf,
     library: String,
     name: String,
@@ -35,6 +52,13 @@ struct Item {
     asset: Asset,
 }
 impl Item {
+    fn key(&self) -> Key {
+        self.record.map_or_else(
+            || Key::Named(self.kind, self.library.clone(), self.name.clone()),
+            |index| Key::Fpl(self.root.join(&self.library), index),
+        )
+    }
+
     fn new(path: &Path, alias: &str, asset: Asset) -> Result<Self, String> {
         let (kind, name, extra) = match &asset {
             Asset::Symbol(c) => (
@@ -51,6 +75,11 @@ impl Item {
                 files::name(path)?,
                 format!("{} {} {}", f.name, f.description, f.tags),
             ),
+            Asset::UnavailableFootprint(f) => (
+                Kind::Footprint,
+                f.name.clone(),
+                format!("{} {}", f.description, f.tags),
+            ),
             Asset::Source(s, _) => (
                 Kind::Source,
                 s.nickname.clone(),
@@ -59,6 +88,7 @@ impl Item {
         };
         let search = format!("{alias}\n{name}\n{extra}").to_lowercase();
         Ok(Self {
+            record: None,
             root: path.parent().ok_or("Missing library folder.")?.to_owned(),
             library: alias.into(),
             name,
@@ -71,7 +101,7 @@ impl Item {
 #[derive(Default)]
 struct Catalogue {
     items: Vec<Item>,
-    keys: BTreeMap<(Kind, String, String), usize>,
+    keys: BTreeMap<Key, usize>,
     // An embedded name can differ from the filename. None marks a collision.
     footprint_aliases: BTreeMap<(String, String), Option<usize>>,
     variables: BTreeMap<String, PathBuf>,
@@ -80,6 +110,8 @@ struct Catalogue {
 pub struct Store(Mutex<Catalogue>);
 #[derive(Serialize)]
 pub struct Row {
+    record: Option<usize>,
+    unavailable: bool,
     id: usize,
     kind: Kind,
     library: String,
@@ -92,6 +124,7 @@ pub struct Page {
 }
 #[derive(Serialize)]
 pub struct Detail {
+    record: Option<usize>,
     asset: Asset,
     footprint_id: Option<usize>,
     footprint_issue: Option<String>,
@@ -100,6 +133,7 @@ pub struct Detail {
 }
 #[derive(Serialize)]
 pub struct FootprintComparison {
+    record: Option<usize>,
     library: String,
     name: String,
     check: tiara_parts::PadCheck,
@@ -120,7 +154,7 @@ impl Catalogue {
         }
         let mut keys = BTreeSet::new();
         for item in &items {
-            let key = (item.kind, item.library.clone(), item.name.clone());
+            let key = item.key();
             if self.keys.contains_key(&key) || !keys.insert(key) {
                 return Err(format!(
                     "Already loaded or duplicate entry {}:{}",
@@ -130,18 +164,22 @@ impl Catalogue {
         }
         let first = self.items.len();
         for item in items {
-            if let Asset::Footprint(f) = &item.asset
-                && f.name != item.name
-            {
+            // FPL names are aliases only. Each record keeps its own identity,
+            // even if another entry of the same name failed physical mapping.
+            let alias = match &item.asset {
+                Asset::Footprint(f) if item.record.is_some() || f.name != item.name => {
+                    Some(&f.name)
+                }
+                Asset::UnavailableFootprint(f) => Some(&f.name),
+                _ => None,
+            };
+            if let Some(name) = alias {
                 self.footprint_aliases
-                    .entry((item.library.clone(), f.name.clone()))
+                    .entry((item.library.clone(), name.clone()))
                     .and_modify(|id| *id = None)
                     .or_insert(Some(self.items.len()));
             }
-            self.keys.insert(
-                (item.kind, item.library.clone(), item.name.clone()),
-                self.items.len(),
-            );
+            self.keys.insert(item.key(), self.items.len());
             self.items.push(item);
         }
         Ok(first)
@@ -153,12 +191,15 @@ impl Catalogue {
         let mut rows = Vec::new();
         let mut total = 0;
         for (id, item) in self.items.iter().enumerate() {
-            if footprints_only && item.kind != Kind::Footprint {
+            let unavailable = matches!(item.asset, Asset::UnavailableFootprint(_));
+            if footprints_only && (item.kind != Kind::Footprint || unavailable) {
                 continue;
             }
             if terms.iter().all(|word| item.search.contains(word)) {
                 if total >= offset && rows.len() < 100 {
                     rows.push(Row {
+                        record: item.record,
+                        unavailable,
                         id,
                         kind: item.kind,
                         name: item.name.clone(),
@@ -186,14 +227,14 @@ impl Catalogue {
             })?;
         if let Some(id) = self
             .keys
-            .get(&(Kind::Footprint, library.into(), name.into()))
+            .get(&Key::Named(Kind::Footprint, library.into(), name.into()))
         {
             return Ok(*id);
         }
         match self.footprint_aliases.get(&(library.into(), name.into())) {
             Some(Some(id)) => Ok(*id),
             Some(None) => Err(format!(
-                "Multiple footprints use the name “{reference}”. Select a file to compare."
+                "Multiple footprints use the name “{reference}”. Select an entry to compare."
             )),
             None => Err(format!("Footprint “{reference}” is not loaded.")),
         }
@@ -204,10 +245,14 @@ impl Catalogue {
             return Err("Select a symbol.".into());
         };
         let item = self.item(footprint)?;
+        if let Asset::UnavailableFootprint(info) = &item.asset {
+            return Err(info.reason.clone());
+        }
         let Asset::Footprint(package) = &item.asset else {
             return Err("Select a footprint.".into());
         };
         Ok(FootprintComparison {
+            record: item.record,
             library: item.library.clone(),
             name: item.name.clone(),
             check: component.check_pads(package),
@@ -254,13 +299,22 @@ impl Catalogue {
                     check(&model.path);
                 }
             }
+            Asset::UnavailableFootprint(_) => {}
             Asset::Source(s, _) => check(&s.uri),
         }
+        let footprint_check = match footprint_id.map(|fp| self.compare(id, fp)).transpose() {
+            Ok(check) => check,
+            Err(why) => {
+                footprint_issue = Some(why);
+                None
+            }
+        };
         Ok(Detail {
+            record: item.record,
             asset: item.asset.clone(),
             footprint_id,
             footprint_issue,
-            footprint_check: footprint_id.map(|fp| self.compare(id, fp)).transpose()?,
+            footprint_check,
             links,
         })
     }
@@ -359,7 +413,9 @@ pub async fn add_part_library(
                 .await
         } else {
             dialog
-                .set_title("Open a KiCad symbol, footprint or library table")
+                .set_title("Open a parts library, footprint or library table")
+                .add_filter("KiCad and TINA files", &["kicad_sym", "kicad_mod", "fpl"])
+                .add_filter("TINA footprint libraries", &["fpl"])
                 .add_filter("KiCad files", &["kicad_sym", "kicad_mod"])
                 .add_filter("All files (including library tables)", &["*"])
                 .pick_file()

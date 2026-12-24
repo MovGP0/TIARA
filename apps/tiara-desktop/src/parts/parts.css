@@ -49,6 +49,7 @@
 
 .footprint-check { margin: 10px 0; font-size: 12px; line-height: 1.5; }
 .pad-result { margin: 6px 0; padding: 8px 10px; background: var(--raised); border-left: 3px solid var(--warning); }
+.pad-outline-note { margin-top: 4px; color: var(--warning); }
 .pad-result strong { color: var(--warning); font-size: 13px; }
 .pad-result[data-match=true] { border-color: var(--accent); }
 .pad-result[data-match=true] strong { color: var(--accent-bright); }

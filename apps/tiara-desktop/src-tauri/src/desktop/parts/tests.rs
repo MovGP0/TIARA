@@ -7,6 +7,7 @@ mod diodes;
 mod displays;
 mod emitters;
 mod footprints;
+mod fpl;
 mod kicad_logic;
 mod logic;
 mod models;

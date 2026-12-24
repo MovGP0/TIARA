@@ -16,7 +16,7 @@ function Result({ result }: { result: FootprintComparison })
   const repeated = check.mapping?.filter(p => p.indices.length > 1).map(p => p.number) ?? [];
   return <div role="status" className="pad-result" data-match={!!check.mapping}>
     <strong>{check.mapping ? "Pin and pad numbers match" : "No complete pin mapping"}</strong>
-    <div>{library}:{name}</div>
+    <div>{library}:{name}{result.record != null && " · #" + result.record}</div>
     <small>Whole package · {check.pin_numbers} pin numbers · {check.copper_numbers} copper pad numbers</small>
     {!check.pin_numbers && <div>No numbered pins to compare</div>}
     <Numbers label="Missing pads" numbers={check.missing} />
@@ -59,13 +59,13 @@ function Picker({ choose }: { choose: (id: number) => void })
     {!page && !error && <small>Searching…</small>}
     {page && (page.total ? <>
       <div className="pad-options">{page.rows.map(row =>
-        <button key={row.id} type="button" onClick={() => choose(row.id)}>{row.library}:{row.name}</button>)}</div>
+        <button key={row.id} type="button" onClick={() => choose(row.id)}>{row.library}:{row.name}{row.record != null && " · #" + row.record}</button>)}</div>
       {page.total > 100 && <div className="parts-actions">
         <button type="button" disabled={!offset} onClick={() => setOffset(offset - 100)}>Previous footprints</button>
         <span>{offset + 1}–{offset + page.rows.length} of {page.total}</span>
         <button type="button" disabled={offset + 100 >= page.total} onClick={() => setOffset(offset + 100)}>Next footprints</button>
       </div>}
-    </> : <p>{query ? "No matching footprints." : "Open a .pretty folder or a .kicad_mod file, then select this symbol again."}</p>)}
+    </> : <p>{query ? "No matching footprints." : "Open an .fpl file, a .pretty folder or a .kicad_mod file, then select this symbol again."}</p>)}
   </div>;
 }
 

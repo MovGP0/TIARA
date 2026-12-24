@@ -3,7 +3,7 @@ import { partsLibrary } from "../bridge";
 import { Dialog } from "../shared/Dialog";
 import { pinStacks } from "./pinStacks";
 import { schematicPins, visible, SymbolPreview } from "./LibraryDrawing";
-import type { Detail, Page, SymbolPart } from "./types";
+import type { Detail, Page, SymbolPart, Pad } from "./types";
 import { implicitPins, PowerPins, validSupply } from "./PowerPins";
 import { PadBonds } from "./PadBonds";
 import { FootprintCheck } from "./FootprintCheck";
@@ -17,12 +17,29 @@ function Values({ entries }: { entries: [string, string][] })
   return <dl>{entries.map(([key, value], i) => <div key={i}><dt>{key}</dt><dd>{value || "—"}</dd></div>)}</dl>;
 }
 
+const dimension = (value: number) => String(Number(value.toFixed(5)));
+
+function padDescription(pad: Pad)
+{
+  const [x,y] = pad.position_mm.map(dimension);
+  const drill = pad.drill_mm?.map(dimension);
+  return [
+    pad.kind === "thru_hole" ? "Through-hole" : pad.kind === "smd" ? "Surface-mount"
+      : pad.kind === "np_thru_hole" ? "Non-plated hole" : pad.kind,
+    pad.has_shape_overrides ? "outline unverified" : pad.shape, pad.size_mm.map(dimension).join(" × ") + " mm",
+    "X " + x + " mm, Y " + y + " mm", pad.angle ? dimension(pad.angle) + "°" : "",
+    drill && "Drill " + (drill[0] === drill[1] ? "Ø" + drill[0] : drill.join(" × ")) + " mm",
+    pad.layers.join(", "),
+  ].filter(Boolean).join(" · ");
+}
+
 function Layout({ detail }: { detail: Detail })
 {
   const { asset } = detail;
   if (asset.kind !== "footprint" || !asset.data.pads.length) { return null; }
   const pads = asset.data.pads;
   const x: number[] = [], y: number[] = [];
+  const uncertain = pads.filter(p => p.has_shape_overrides).length;
   const copper = pads.map((pad, i) =>
   {
     const [a, b] = pad.position_mm, [w, h] = pad.size_mm, r = Math.hypot(w, h) / 2;
@@ -30,9 +47,12 @@ function Layout({ detail }: { detail: Detail })
     const extent = Math.max(r + Math.hypot(dx,dy), Math.max(...(pad.drill_mm ?? [0])) / 2);
     x.push(a - extent, a + extent); y.push(b - extent, b + extent);
     return <g key={i} transform={"translate(" + a + " " + b + ") rotate(" + -pad.angle + ")"}>
-      <title>{pad.number} {pad.shape}</title>
-      <rect x={dx - w / 2} y={dy - h / 2} width={w} height={h}
-        rx={["circle", "oval"].includes(pad.shape) ? Math.min(w, h) / 2 : pad.corner_radius_mm ?? 0} fill="currentColor" />
+      <title>{pad.number} {padDescription(pad)}</title>
+      {pad.has_shape_overrides
+        ? <rect x={dx - w / 2} y={dy - h / 2} width={w} height={h} fill="none"
+          stroke="var(--warning)" vectorEffect="non-scaling-stroke" strokeWidth="1.5" strokeDasharray="3 2" />
+        : <rect x={dx - w / 2} y={dy - h / 2} width={w} height={h}
+        rx={["circle", "oval"].includes(pad.shape) ? Math.min(w, h) / 2 : pad.corner_radius_mm ?? 0} fill="currentColor" />}
       {pad.drill_mm && <rect x={-pad.drill_mm[0] / 2} y={-pad.drill_mm[1] / 2} width={pad.drill_mm[0]} height={pad.drill_mm[1]}
         rx={Math.min(...pad.drill_mm) / 2} fill="var(--sheet)" />}
     </g>;
@@ -41,7 +61,9 @@ function Layout({ detail }: { detail: Detail })
   const max = (v: number[]) => v.reduce((a,b) => Math.max(a,b));
   const box = [min(x) - 2, min(y) - 2, max(x) - min(x) + 4, max(y) - min(y) + 4];
   return <figure><svg role="img" aria-label="Pad locations" viewBox={box.join(" ")}>{copper}</svg>
-    <figcaption>Pad layout · approximate shapes · mm</figcaption></figure>;
+    <figcaption>Pad layout · approximate shapes · mm
+      {uncertain > 0 && <div className="pad-outline-note">{uncertain === 1 ? "The dashed box marks a pad with an unverified outline." : "Dashed boxes mark " + uncertain + " pads with unverified outlines."}</div>}
+    </figcaption></figure>;
 }
 
 // Match the native placement check. Unit zero is shared artwork or pins,
@@ -71,6 +93,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
   const [focus,setFocus] = useState<string>();
   const { asset, links } = detail;
   const symbol = asset.kind === "symbol" ? previewFunctions(asset.data,unit,style,choices) : null;
+  const unavailable = asset.kind === "unavailableFootprint" ? asset.data : null;
   const footprint = asset.kind === "footprint" ? asset.data : null;
   const source = asset.kind === "source" ? asset.data[0] : null;
   const styles = symbol?.body_styles ?? [];
@@ -79,7 +102,16 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
   const fields = symbol?.fields.filter(f => f.name !== "TIARA_Bonds") ?? footprint?.fields ?? [];
   const pins = symbol && symbol.pins.filter(p => visible(p,unit,style));
   return <>
-    <h3>{symbol?.name ?? footprint?.name ?? source?.nickname}</h3>
+    <h3>{symbol?.name ?? footprint?.name ?? unavailable?.name ?? source?.nickname}</h3>
+    {detail.record != null && <small>TINA footprint library · Record #{detail.record}</small>}
+    {unavailable && <>
+      <p>{[unavailable.description, unavailable.tags].filter(Boolean).join(" · ")}</p>
+      <div className="pad-result" role="status">
+        <strong>Catalogue only · {unavailable.pad_count} pad {unavailable.pad_count === 1 ? "record" : "records"}</strong>
+        <div>{unavailable.reason}</div>
+        <small>Pad preview and comparison are unavailable for this entry.</small>
+      </div>
+    </>}
     {source && <>
       <Values entries={[["Format", source.plugin], ["Description", source.description], ["Options", source.options], ["Visibility", source.hidden ? "Hidden" : "Listed"]]} />
       <button type="button" className="primary" onClick={load} disabled={!source.enabled || source.plugin !== "KiCad"}>{source.enabled ? "Load library" : "Disabled library"}</button>
@@ -101,7 +133,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     {symbol && <PinFunctions key={unit + "-" + style} focus={focus} onFocusPin={setFocus} pins={schematicPins(symbol,unit,style)}
       onSelect={(pin,choice) => select(pin.number,choice)} />}
     {symbol && <p>{symbol.include_in_bom ? "In BOM" : "Excluded from BOM"} · {symbol.on_board ? "On board" : "Off board"}{symbol.exclude_from_sim && " · Simulation excluded"}</p>}
-    {footprint && <p>{footprint.description} · {footprint.layer} · {footprint.tags}</p>}
+    {footprint && <p>{[footprint.description, footprint.layer, footprint.tags].filter(Boolean).join(" · ")}</p>}
     {symbol && <FootprintCheck id={id} detail={detail} open={open} />}
     {symbol?.simulation && <><h4>SPICE assignment</h4><Values entries={Object.entries(symbol.simulation).filter(([,v]) => v !== "")} /></>}
     {footprint?.models.map((m,i) => <div key={i}><h4>3D model {i+1}</h4>
@@ -117,7 +149,7 @@ function Inspector({ id, detail, unit, setUnit, style, setStyle, open, load, ass
     })}
     {fields.length > 0 && <><h4>Properties</h4><Values entries={fields.map(f => [f.name, f.value])} /></>}
     {pins && <><h4>Pins ({pins.length})</h4><Values entries={pins.map(p => [p.number, [p.name,p.electrical,p.shape,p.hidden ? "hidden" : "",p.position_nm.map(v => v/1000000).join(", ") + " mm"].filter(Boolean).join(" · ")])} /></>}
-    {footprint && <><h4>Pads ({footprint.pads.length})</h4><Values entries={footprint.pads.map(p => [p.number || "Mechanical", [p.kind,p.shape,p.size_mm.join(" × ") + " mm",p.layers.join(", ")].join(" · ")])} /></>}
+    {footprint && <><h4>Pads ({footprint.pads.length})</h4><Values entries={footprint.pads.map(p => [p.number || "Unnumbered", padDescription(p)])} /></>}
   </>;
 }
 
@@ -225,7 +257,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
     cancelLabel="Close" submitDisabled={!draft || !supported} submitLabel="Place on draft">
     <div className="parts-actions">
       <input type="search" aria-label="Search parts" placeholder="Search by name, library or property" maxLength={200} value={query} onChange={e => { setQuery(e.target.value); changePage(0); }} />
-      <button type="button" onClick={() => void add(false)}>Open KiCad file…</button>
+      <button type="button" onClick={() => void add(false)}>Open library file…</button>
       <button type="button" onClick={() => void add(true)}>Open library folder…</button>
     </div>
     {symbol && <p className="parts-hint">{!symbol.pins.some(p => visible(p,unit,style)) ? "Preview only. This drawing has no electrical pins."
@@ -241,7 +273,7 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
     <div className="parts-grid">
       <div className="parts-index">
         <nav aria-label="Library results">{page.rows.map(row => <button type="button" key={row.id} aria-pressed={selected?.id === row.id} onClick={() => void open(row.id)}>
-          <strong>{row.name}</strong><small>{row.library} · {row.kind}</small></button>)}</nav>
+          <strong>{row.name}</strong><small>{row.library} · {row.unavailable ? "catalogue only" : row.kind}{row.record != null && " · #" + row.record}</small></button>)}</nav>
         <div className="parts-actions">
           <button type="button" aria-label="Previous results" disabled={!offset} onClick={() => changePage(offset-100)}>‹</button>
           <span>{page.total ? (offset+1) + "–" + (offset+page.rows.length) + " of " + page.total : "No results"}</span>
@@ -261,7 +293,9 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
         </>}
         {selected
         ? <Inspector id={selected.id} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />
-        : <><h3>KiCad libraries</h3><p>Open a .kicad_sym file, a .kicad_mod file, or a library folder (.kicad_symdir or .pretty). Use the All files filter to open sym-lib-table or fp-lib-table.</p><p>Loaded parts stay available for this session.</p></>}</section>
+        : <><h3>KiCad and TINA libraries</h3>
+          <p>Open a TINA footprint library (.fpl) to inspect pads or compare them with a symbol.</p>
+          <p>For KiCad, open a .kicad_sym or .kicad_mod file, a .kicad_symdir or .pretty folder, or a library table using the All files filter.</p><p>Loaded parts stay available for this session.</p></>}</section>
     </div>
   </Dialog>;
 }

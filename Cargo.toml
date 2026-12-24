@@ -133,6 +133,7 @@ tiara-format-verilog-ams = { path = "crates/formats/verilog-ams" }
 tiara-format-ipr = { path = "crates/formats/ipr" }
 tiara-format-exa = { path = "crates/formats/exa" }
 tiara-format-kicad-library-table = { path = "crates/formats/kicad-library-table" }
+tiara-format-fpl = { path = "crates/formats/fpl" }
 tiara-format-kicad-footprint = { path = "crates/formats/kicad-footprint" }
 tiara-format-kicad-symbol = { path = "crates/formats/kicad-symbol" }
 tiara-kicad-sexpr = { path = "crates/tiara-kicad-sexpr" }

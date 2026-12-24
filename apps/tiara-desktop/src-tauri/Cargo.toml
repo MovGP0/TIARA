@@ -15,6 +15,7 @@ desktop = [
     "dep:rfd",
     "dep:tauri-plugin-clipboard-manager",
     "dep:tiara-parts",
+    "dep:tiara-format-fpl",
     "dep:tiara-format-kicad-footprint",
     "dep:tiara-format-kicad-symbol",
     "dep:tiara-format-kicad-library-table",
@@ -54,6 +55,7 @@ custom-protocol = ["tauri?/custom-protocol"]
 
 [dependencies]
 tiara-parts = { workspace = true, optional = true }
+tiara-format-fpl = { workspace = true, optional = true }
 tiara-format-kicad-footprint = { workspace = true, optional = true }
 tiara-format-kicad-symbol = { workspace = true, optional = true }
 tiara-format-kicad-library-table = { workspace = true, optional = true }

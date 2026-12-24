@@ -73,7 +73,7 @@ test("search, inspect model references and place one symbol unit from the librar
   await page.goto("/");
   await page.getByRole("button", {name:"Parts library",exact:true}).click();
   const dialog = page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open KiCad file…").click();
+  await dialog.getByText("Open library file…").click();
   await expect(dialog.getByText("2=OUT")).toBeVisible();
   await expect(dialog.getByRole("button",{name:/Gate.*Logic/})).toHaveAttribute("aria-pressed","true");
   const preview = dialog.getByRole("img", {name:"Symbol preview"});
@@ -340,7 +340,7 @@ test("preview, place and reassign an alternate pin without changing the physical
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
   const dialog=page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open KiCad file…").click();
+  await dialog.getByText("Open library file…").click();
   const preview=dialog.getByRole("img",{name:"Symbol preview"});
   const role=dialog.getByLabel("Pin 4 function");
   await dialog.getByLabel("Filter pin functions").fill("clk3");
@@ -429,7 +429,7 @@ test("internal connections follow the selected unit and survive placement in Pro
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
   const dialog=page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open KiCad file…").click();
+  await dialog.getByText("Open library file…").click();
   await dialog.getByRole("button",{name:/LED.*Lights/}).click();
   const group=dialog.getByRole("group",{name:"Internal connections"});
   await expect(group.getByRole("listitem")).toHaveText("1 (A) ↔ 3 (A_HS)");
@@ -484,7 +484,7 @@ test("hidden power uses a named pad outside the physical terminal list", async (
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
   const dialog=page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open KiCad file…").click();
+  await dialog.getByText("Open library file…").click();
   const place=dialog.getByText("Place on draft");
   await dialog.getByRole("button",{name:/Ambiguous.*Logic/}).click();
   await expect(place).toBeDisabled();
@@ -543,7 +543,7 @@ test("check a linked package and compare a candidate without changing the symbol
   await page.goto("/");
   await page.getByRole("button",{name:"Parts library",exact:true}).click();
   const dialog = page.getByRole("dialog",{name:"Parts library"});
-  await dialog.getByText("Open KiCad file…").click();
+  await dialog.getByText("Open library file…").click();
   await expect(dialog.getByText("Missing pads · 2")).toBeVisible();
   await expect(dialog.getByText("Extra pads · 8")).toBeVisible();
   await expect(dialog.getByText("Place on draft")).toBeEnabled();
@@ -612,7 +612,7 @@ test("inspects each footprint model separately and discards a stale retry", asyn
   await page.goto("/");
   await page.getByRole("button", { name: "Parts library", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Parts library" });
-  await dialog.getByRole("button", { name: "Open KiCad file…" }).click();
+  await dialog.getByRole("button", { name: "Open library file…" }).click();
   const dip = dialog.getByRole("navigation", { name: "Library results" }).getByRole("button", { name: /DIP.*Sockets/ });
   const soic = dialog.getByRole("navigation", { name: "Library results" }).getByRole("button", { name: /SOIC.*Packages/ });
   await expect(dip).toHaveAttribute("aria-pressed", "true");
@@ -699,7 +699,7 @@ test("previews only requested STEP and Web3D models and supports rotation, zoom 
   await page.getByRole("button", { name: "Parts library", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Parts library" });
   const button = (name: string) => dialog.getByRole("button", { name, exact: true });
-  await button("Open KiCad file…").click();
+  await button("Open library file…").click();
   await expect(button("Inspect 3D model 3")).toBeVisible();
   await expect(button("Preview 3D model 3")).toBeVisible();
   await expect(button("Preview 3D model 4")).toBeVisible();
@@ -842,7 +842,7 @@ test("assembly keeps one camera for pads and models, retries errors and ignores 
   const dialog = page.getByRole("dialog", { name: "Parts library" });
   const button = (name: string) => dialog.getByRole("button", { name, exact: true });
   const calls = () => page.evaluate(() => Reflect.get(window, "__calls"));
-  await button("Open KiCad file…").click();
+  await button("Open library file…").click();
   expect(await calls()).toEqual([]);
   await button("Preview assembly").click();
   const assembly = dialog.getByRole("group", { name: "Footprint assembly" });
@@ -889,4 +889,84 @@ test("assembly keeps one camera for pads and models, retries errors and ignores 
   await expect(canvas).toHaveCount(0);
   await expect(dialog.getByRole("img",{name:"Pad locations"})).toBeVisible();
   expect(await calls()).toHaveLength(5);
+});
+
+test("FPL records show pad locations, unverified bounds and catalogue-only reasons without confusing duplicates", async ({page}) =>
+{
+  await mockTauri(page, ({ empty, analysis }) =>
+  {
+    const rows = [
+      { id:0, library:"Parts.FPL", name:"Pair", kind:"footprint", record:0 },
+      { id:1, library:"Parts.FPL", name:"Pair", kind:"footprint", record:7, unavailable:true },
+      { id:2, library:"Logic", name:"Gate", kind:"symbol" },
+    ];
+    const pins = ["1","2"].map((number,i) => ({ number,name:"P"+number,electrical:"input",shape:"line",
+      hidden:false,position_nm:[i*5000000,0],angle:0,length_nm:2000000,name_size_nm:500000,number_size_nm:500000,unit:1,style:1 }));
+    let opened = false;
+    Object.assign(window, { isTauri:true, __TAURI_INTERNALS__:{ invoke:async (command:string, args:Record<string,unknown> = {}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return { installed:false,totalModels:0,categories:[],groups:[] }; }
+      if (command === "add_part_library") { opened = true; return 0; }
+      if (command === "find_library_parts")
+      {
+        const results = opened ? rows.filter(row => (!args.footprintsOnly || row.id===0)
+          && (row.name + " #" + row.record).includes(String(args.query))) : [];
+        return { rows:results,total:results.length };
+      }
+      if (command === "library_part")
+      {
+        const row = rows[Number(args.id)];
+        const common = { record:row.record, links:[], footprint_id:null, footprint_check:null, footprint_issue:null };
+        if (row.id===2)
+        {
+          return { ...common,asset:{kind:"symbol",data:{ name:"Gate", fields:[],body_styles:["Original"],pins,
+            artwork:{ graphics:[], show_names:true, show_numbers:true, name_offset_nm:0 },on_board:true } } };
+        }
+        const data = { name:"Pair",description:"Two terminals",tags:"Dual row" };
+        if (row.unavailable)
+        {
+          return { ...common,asset:{kind:"unavailableFootprint",data:{ ...data,pad_count:2,reason:"Conflicting FPL copper faces" } } };
+        }
+        return { ...common,asset:{kind:"footprint",data:{ ...data,fields:[],layer:"",models:[],pads:[
+          { number:"1",kind:"thru_hole",shape:"circle",position_mm:[-1.27,0],size_mm:[1.5,1.5],angle:0,drill_mm:[0.8,0.8],layers:["F.Cu","B.Cu"] },
+          { number:"2",kind:"smd",shape:"custom",position_mm:[1.27,0],size_mm:[1,2],angle:0,drill_mm:null,layers:["F.Cu"],has_shape_overrides:true },
+        ] } } };
+      }
+      if (command === "compare_library_footprint" && args.symbol===2 && args.footprint===0)
+      {
+        return { name:"Pair", library:"Parts.FPL",record:0,check:{ pin_numbers:2,copper_numbers:2,missing:[],extra:[],
+          ambiguous:[],unnumbered_pins:0,unnumbered_copper:0,non_copper:[],mapping:pins.map((p,i)=>({ number:p.number,indices:[i],reserved:false })) } };
+      }
+      return structuredClone(empty);
+    } } });
+  }, { empty:emptySnapshot, analysis:emptyAnalysis });
+  await page.goto("/");
+  await page.getByRole("button",{ name:"Parts library",exact:true }).click();
+  const dialog = page.getByRole("dialog",{ name:"Parts library" });
+  await expect(dialog.getByText(/TINA footprint library .*fpl/)).toBeVisible();
+  await dialog.getByText("Open library file…").click();
+  const index = dialog.getByRole("navigation",{ name:"Library results" });
+  await expect(index.getByRole("button",{ name:/Pair/ })).toHaveCount(2);
+  await expect(dialog.getByText("TINA footprint library · Record #0")).toBeVisible();
+  const layout = dialog.getByRole("img",{ name:"Pad locations" });
+  await expect(layout.locator("rect[stroke-dasharray]")).toHaveCount(1);
+  await expect(dialog.getByText(/The dashed box marks a pad/)).toBeVisible();
+  await expect(dialog.locator("dd").filter({hasText:"Surface-mount"})).toContainText("outline unverified");
+  await expect(dialog.locator("dd").filter({hasText:"Through-hole"})).toContainText("1.5 × 1.5 mm");
+  await expect(dialog.locator("dd").filter({hasText:"X -1.27 mm, Y 0 mm"})).toContainText("Drill Ø0.8 mm");
+  await expect(dialog.getByText("Place on draft")).toBeDisabled();
+  await index.getByRole("button",{ name:/catalogue only.*#7/ }).click();
+  await expect(dialog.getByRole("status")).toContainText("Conflicting FPL copper faces");
+  await expect(dialog.getByText("TINA footprint library · Record #7")).toBeVisible();
+  await expect(layout).toHaveCount(0);
+  await expect(dialog.getByText("Preview assembly")).toHaveCount(0);
+  await index.getByRole("button",{ name:/Gate/ }).click();
+  await dialog.getByText("Compare footprint…").click();
+  await expect(dialog.locator(".pad-options button")).toHaveCount(1);
+  await dialog.getByText("Parts.FPL:Pair · #0").click();
+  await expect(dialog.getByText("Pin and pad numbers match")).toBeVisible();
+  await dialog.getByText("View candidate").click();
+  await expect(layout).toBeVisible();
+  await expect(dialog.getByText("TINA footprint library · Record #0")).toBeVisible();
 });

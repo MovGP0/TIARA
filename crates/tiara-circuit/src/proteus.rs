@@ -28,6 +28,7 @@ pub use generators::{DcContact, DcDrive};
 pub use routing::{to_native_reviewed, to_native_with_dc};
 mod logic;
 mod native;
+pub mod operating_point;
 pub use logic::GatePreview;
 #[cfg(test)]
 #[path = "proteus/logic_tests.rs"]

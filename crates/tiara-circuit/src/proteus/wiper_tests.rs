@@ -2,7 +2,7 @@ use super::{DcDrive, generator_tests::load, inspect, to_native_reviewed};
 use crate::symbol_library::SymbolLibrary;
 use tiara_format_pdsprj::{Schematic, Wire};
 
-fn divider() -> Schematic {
+pub(super) fn divider() -> Schematic {
     let mut s = load();
     let mut rv = s.components[0].clone();
     rv.offset = 60;

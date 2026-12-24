@@ -154,7 +154,7 @@ fn parallel_battery_prevents_a_second_voltage_drive() {
     assert!(to_native_with_dc(&source, &mut symbols, &[(2, DcDrive::Inject)]).is_ok());
 }
 
-fn with_meter() -> Schematic {
+pub(super) fn with_meter() -> Schematic {
     let mut source = load();
     let mut probe = source.components[0].clone();
     probe.offset = 60;

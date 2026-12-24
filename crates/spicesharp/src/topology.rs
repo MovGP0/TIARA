@@ -31,6 +31,15 @@ pub fn problem<'a>(devices: &[Device<'a>], nodes: &[&'a str], dynamic: bool) -> 
             Inductor(l) => !dynamic || l == 0.0,
             Resistor(_) => false,
             Capacitor(c) if dynamic && c > 0.0 => false,
+            // Sensing the output terminals makes this source a conductance.
+            // A remote control voltage does not constrain the output voltage.
+            Vccs(a, b, g)
+                if g != 0.0
+                    && ((a, b) == (nodes[d.p], nodes[d.n])
+                        || (b, a) == (nodes[d.p], nodes[d.n])) =>
+            {
+                false
+            }
             Capacitor(_) | Current(_) | Vccs(..) | Cccs(..) => continue,
         };
         if fixed && !constraints.join(d.p, d.n) {

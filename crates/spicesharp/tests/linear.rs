@@ -63,6 +63,25 @@ fn current_excitation_superimposes_on_voltage_excitation_without_dc_leakage() ->
 }
 
 #[test]
+fn self_sensed_current_sources_provide_a_return_path() -> Result<(), Error> {
+    for law in [Vccs("die", "pin", 0.02), Vccs("pin", "die", -0.02)] {
+        let c = Circuit::new([
+            ("V", "pin", "0", Voltage(1.)),
+            ("G", "die", "pin", law),
+            ("I", "0", "die", Current(0.01)),
+        ])?;
+        close(c.op()?.voltage("die")?, 1. + 0.01 / 0.02);
+        let ac = c.ac(1e6, &[("I", C::new(0., 0.01))])?;
+        close(ac.voltage("die")?.im, 0.01 / 0.02);
+    }
+    for law in [Vccs("die", "pin", 0.), Vccs("pin", "0", 0.02)] {
+        let c = Circuit::new([("V", "pin", "0", Voltage(1.)), ("G", "die", "pin", law)])?;
+        assert_eq!(c.op(), Err(Error::Singular("die".into())));
+    }
+    Ok(())
+}
+
+#[test]
 fn invalid_topology_and_parameters_are_diagnosed() -> Result<(), Error> {
     assert!(matches!(
         Circuit::new([("R", "a", "b", Resistor(1.0))]),

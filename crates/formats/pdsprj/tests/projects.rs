@@ -84,8 +84,23 @@ fn external_full_adder_cache() -> io::Result<()> {
         assert_eq!(part.index as usize, 4 + i);
         let expected: &[&str] = match part.device.as_str() {
             "AND" | "XOR" | "OR" => &["D0", "D1", "Q"],
-            "LED-RED" => &["A", "K"],
-            "LOGICTOGGLE" => &["Q0"],
+            "LED-RED" => {
+                let led = part
+                    .led_a()
+                    .ok_or_else(|| io::Error::other(format!("Missing LEDA fields {part:?}")))?;
+                assert_eq!(
+                    [led.vf, led.imax, led.bv, led.rs, led.roff, led.tlitmin],
+                    ["2.2V", "10mA", "4V", "3", "100k", "0.1ms"]
+                );
+                &["A", "K"]
+            }
+            "LOGICTOGGLE" => {
+                let source = part
+                    .digital_primitive()
+                    .ok_or_else(|| io::Error::other("Missing toggle primitive"))?;
+                assert_eq!((source.name, source.state), ("RTDSTATE", Some(true)));
+                &["Q0"]
+            }
             _ => return Err(io::Error::other("Unexpected full-adder device")),
         };
         let names = part

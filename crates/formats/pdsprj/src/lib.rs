@@ -14,6 +14,8 @@ use tiara_format_ports::{Export, Import};
 pub use tiara_zip::{File, Package};
 
 mod dsn;
+mod led;
+pub use led::LedA;
 mod records;
 pub use records::{
     Component, DigitalPrimitive, Drawing, Generator, Junction, Label, Pin, Point, Primitive,

@@ -15,6 +15,9 @@ impl Symbols {
         if !self.references.insert(key) {
             return Err(Diagnostic::at(head, "Duplicate device."));
         }
+        if kind == b'T' {
+            return self.transmission_line(card, reference);
+        }
         if matches!(kind, b'S' | b'W') {
             return self.switch_device(card, models, reference);
         }
@@ -91,6 +94,7 @@ impl Symbols {
                 mosfet,
                 bipolar,
                 switch: None,
+                line: None,
                 arguments: args.iter().map(|t| t.bytes.clone()).collect(),
                 bytes: card.bytes(),
             },

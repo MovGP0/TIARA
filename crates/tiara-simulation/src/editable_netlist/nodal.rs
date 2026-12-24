@@ -24,6 +24,9 @@ impl Program {
             {
                 branches += 1;
             }
+            if element.line.is_some() {
+                branches += 2;
+            }
             for node in &element.nodes {
                 if node.text != GROUND {
                     nodes

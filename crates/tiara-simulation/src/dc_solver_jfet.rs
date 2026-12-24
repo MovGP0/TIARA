@@ -22,7 +22,8 @@ pub struct BoundJfet {
 
 impl Circuit {
     pub(super) fn has_models(&self) -> bool {
-        !self.couplings.is_empty()
+        !self.lines.is_empty()
+            || !self.couplings.is_empty()
             || !self.diode_models.is_empty()
             || !self.jfets.is_empty()
             || !self.mosfets.is_empty()
@@ -46,6 +47,7 @@ impl Circuit {
             .flat_map(super::BoundMosfet::pins)
             .chain(self.bipolars.iter().flat_map(super::BoundBipolar::pins))
             .chain(self.switches.iter().flat_map(super::BoundSwitch::pins))
+            .chain(self.lines.iter().flat_map(super::BoundLine::pins))
         {
             if name != "0" {
                 let index = nodes.len();

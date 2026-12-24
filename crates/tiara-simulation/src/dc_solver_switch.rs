@@ -140,6 +140,9 @@ pub(super) fn advance(
     }
     reserve()?;
     before.restart();
+    // The bisected pre-switch solution is the left limit to within the
+    // event tolerance. Send both sides of the jump through every line.
+    before.waves.hold_until(right)?;
     let crossing = integrate(circuit, &mut before, left, right)?;
     before.restart();
     *history = before;

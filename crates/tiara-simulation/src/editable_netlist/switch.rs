@@ -103,6 +103,7 @@ impl Symbols {
                 mosfet: None,
                 bipolar: None,
                 switch: Some(Box::new(switch)),
+                line: None,
                 arguments,
                 bytes: record.bytes(),
             },

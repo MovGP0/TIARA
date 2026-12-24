@@ -31,6 +31,7 @@ pub(super) fn run(
     let mut at = 0.0;
     let mut rounding = 0.0;
     let mut steps = 0;
+    let max_step = circuit.line_limit(Some(max_step)).unwrap_or(max_step);
     let mut trial_interval = max_step.min((stop / 128.0).max(f64::from_bits(1)));
     loop {
         if at >= stop {
@@ -53,6 +54,7 @@ pub(super) fn run(
             proposed
         };
         let (next, _) = transient_boundary(circuit, at, bound, 4. * f64::EPSILON * bound);
+        let (next, _) = history.waves.limit(at, next, false);
         if next <= at {
             return Err(Error::DoesNotSettle);
         }

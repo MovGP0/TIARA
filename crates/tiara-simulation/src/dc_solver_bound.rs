@@ -91,24 +91,14 @@ pub(super) fn solve(
     if models.next().is_some() {
         return Err(Error::DoesNotSettle);
     }
-    for (i, fet) in circuit.jfets.iter().enumerate() {
-        fet.load(
-            circuit.parts.len() + 2 * i,
-            history,
-            mode,
-            &mut forest,
-            &mut devices,
-        )?;
-    }
-    let mut steps = Vec::new();
-    for (index, fet) in circuit.mos_devices() {
-        steps.push(fet.load(index, history, mode, &mut forest, &mut devices)?);
-    }
+    let steps = load_fets(circuit, history, mode, &mut forest, &mut devices)?;
     for q in &circuit.bipolars {
         q.load(&mut devices);
     }
     circuit.load_switches(parts, &labels, &mut devices)?;
+    devices.extend(circuit.lines.iter().map(super::BoundLine::device));
     let model = circuit.bind_windings(spicesharp::Circuit::new(devices)?, mode)?;
+    let model = history.waves.bind(circuit, model, mode)?;
     let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
         fet.remember(index, history, mode, &point, previous)?;
@@ -132,6 +122,7 @@ pub(super) fn solve(
     for (i, fet) in circuit.jfets.iter().enumerate() {
         fet.remember(circuit.parts.len() + 2 * i, history, mode, &point)?;
     }
+    history.waves.accept(circuit, &point, mode)?;
     measurements(circuit, parts, &labels, &point)
 }
 
@@ -174,4 +165,21 @@ fn edge_forest(parts: &[Part], mode: Mode) -> Result<VoltageForest<'_>, Error> {
         forest.include_circuit_sources(parts, false)?;
     }
     Ok(forest)
+}
+
+fn load_fets<'a>(
+    circuit: &'a Circuit,
+    history: &TransientHistory,
+    mode: Mode,
+    forest: &mut VoltageForest<'a>,
+    devices: &mut Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
+) -> Result<Vec<(&'a str, spicesharp::Mos1Step)>, Error> {
+    for (i, fet) in circuit.jfets.iter().enumerate() {
+        fet.load(circuit.parts.len() + 2 * i, history, mode, forest, devices)?;
+    }
+    let mut steps = Vec::new();
+    for (index, fet) in circuit.mos_devices() {
+        steps.push(fet.load(index, history, mode, forest, devices)?);
+    }
+    Ok(steps)
 }

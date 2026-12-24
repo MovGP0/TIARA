@@ -44,6 +44,9 @@ use crate::transient_timing::{MAX_TRANSIENT_STEPS, TransientOutput, TransientTim
 mod bound;
 #[path = "dc_solver_coupling.rs"]
 mod coupling;
+#[path = "dc_solver_line.rs"]
+mod line;
+pub(crate) use line::BoundLine;
 #[path = "dc_solver_jfet.rs"]
 mod jfet;
 pub(crate) use jfet::BoundJfet;
@@ -314,6 +317,7 @@ struct Circuit {
     mosfets: Vec<BoundMosfet>,
     bipolars: Vec<BoundBipolar>,
     switches: Vec<BoundSwitch>,
+    lines: Vec<BoundLine>,
     couplings: spicesharp::Couplings,
     clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
@@ -458,6 +462,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         mosfets: Vec::new(),
         bipolars: Vec::new(),
         switches: Vec::new(),
+        lines: Vec::new(),
         couplings: spicesharp::Couplings::default(),
         clamps: Vec::new(),
         parts,
@@ -1263,6 +1268,7 @@ pub(crate) struct EditedModels {
     pub mosfets: Vec<BoundMosfet>,
     pub bipolars: Vec<BoundBipolar>,
     pub switches: Vec<BoundSwitch>,
+    pub lines: Vec<BoundLine>,
     pub couplings: spicesharp::Couplings,
 }
 
@@ -1301,10 +1307,12 @@ pub(crate) fn edited_transient(
         mosfets,
         bipolars,
         switches,
+        lines,
         couplings,
     } = bindings;
     let mut circuit = Circuit::read(netlist)?;
     circuit.couplings = couplings;
+    circuit.lines = lines;
     for (i, p) in circuit.parts.iter().enumerate() {
         if matches!(p, Part::Diode { .. }) != models.contains_key(&i) {
             return Err(Error::Unreadable(
@@ -1394,6 +1402,7 @@ struct StoredEnergy {
 
 #[derive(Debug, Clone)]
 struct TransientHistory {
+    waves: line::Waves,
     bipolar: BTreeMap<usize, spicesharp::BipolarState>,
     switches: Option<spicesharp::SwitchStates>,
     use_bipolar_ic: bool,
@@ -1699,18 +1708,20 @@ fn general_step(
     steps: &mut u32,
     cancelled: impl Fn() -> bool,
 ) -> Result<Table, Error> {
+    let max_step = circuit.line_limit(max_step);
     let mut span = StepSpan::new(at, max_step);
     loop {
         if cancelled() {
             return Err(Error::Cancelled);
         }
-        let (bound, discontinuity) = span.next(circuit, at, to, steps)?;
+        let (candidate, discontinuity) = span.next(circuit, at, to, steps)?;
+        let (bound, discontinuity) = history.waves.limit(at, candidate, discontinuity);
         let (next, table) = if circuit.switches.is_empty() {
             (bound, integrate(circuit, history, at, bound)?)
         } else {
             switch::advance(circuit, history, at, bound, steps, &cancelled)?
         };
-        if next < bound {
+        if next < candidate {
             span = StepSpan::new(next, max_step);
         }
         let jump = discontinuity && next >= bound;
@@ -1719,7 +1730,11 @@ fn general_step(
             // drive changes immediately, while stored voltages and currents
             // carry over into the new integration history.
             history.restart();
-            if next >= to || !circuit.clamps.is_empty() || !circuit.switches.is_empty() {
+            if next >= to
+                || !circuit.clamps.is_empty()
+                || !circuit.switches.is_empty()
+                || !circuit.lines.is_empty()
+            {
                 let edge = solve_at_fixed_storage(circuit, history, next, &[])?;
                 if next >= to {
                     return Ok(edge);
@@ -1739,6 +1754,7 @@ fn integrate(
     at: f64,
     next: f64,
 ) -> Result<Table, Error> {
+    history.waves.prepare(circuit, at, next);
     let elapsed = next - at;
     let integration = history.integration(elapsed);
     let devices = companion(circuit, integration, history, next);
@@ -1766,6 +1782,7 @@ fn transient_start(
     rule: TransientRule,
 ) -> Result<(TransientHistory, Table), Error> {
     let mut history = TransientHistory {
+        waves: line::Waves::new(circuit)?,
         bipolar: BTreeMap::new(),
         switches: None,
         use_bipolar_ic: initial_state == crate::spice_netlist::TransientInitialState::Saved,
@@ -1819,6 +1836,14 @@ fn transient_start(
             &[]
         };
         solve_at_fixed_storage(circuit, &mut history, 0.0, presets)?
+    };
+    // A nonzero source edge at t=0 launches a wave against the DC prehistory.
+    let table = if initial_state == crate::spice_netlist::TransientInitialState::OperatingPoint
+        && circuit.line_start_jump()
+    {
+        solve_at_fixed_storage(circuit, &mut history, 0., &[])?
+    } else {
+        table
     };
     Ok((history, table))
 }

@@ -1182,3 +1182,71 @@ K1 Lp Ls -.5
         "Lmissing"
     );
 }
+
+#[test]
+fn line_draft_runs_differential_ports_and_selects_conflicting_delay() {
+    let source = r"Quarter wave
+Vin in 0 DC 1 AC 1 PWL(0 1 1n 2 6n 2)
+Rs in a 50
+T1 a 0 b ref Z0=50 F=125meg
+Vref ref 0 3
+RL b ref 50
+.op
+.ac lin 2 125meg 375meg
+.tran 1n 5n
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = dispatch(&mut state, &info);
+    let bias = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&bias).unwrap();
+    let nodes = json["compilation"]["voltages"].as_array().unwrap();
+    let out = nodes.iter().find(|r| r["node"] == "b").unwrap();
+    assert!((out["volts"].as_f64().unwrap() - 3.5).abs() < 1e-10);
+    let task = sweep(&mut state, &bias, None);
+    let ac = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&ac).unwrap();
+    let table = &json["compilation"]["transfer"]["voltage"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(b)")
+        .unwrap();
+    for row in table["rows"].as_array().unwrap() {
+        assert!((row[col].as_f64().unwrap() - 0.5).abs() < 1e-10);
+    }
+    let task = transient(&mut state, &ac, None);
+    let tr = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&tr).unwrap();
+    let table = &json["compilation"]["transfer"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(b)")
+        .unwrap();
+    let rows = table["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 6);
+    for (row, want) in rows.iter().zip([3.5, 3.5, 3.5, 4., 4., 4.]) {
+        assert!((row[col].as_f64().unwrap() - want).abs() < 1e-10);
+    }
+    let bad = change(
+        &mut state,
+        &tr,
+        Command::Text {
+            text: source.replace("F=125meg", "F=125meg TD=2n"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = dispatch(&mut state, &bad);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "TD"
+    );
+}

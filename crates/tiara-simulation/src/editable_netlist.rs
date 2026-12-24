@@ -9,6 +9,7 @@ mod coupling;
 mod device;
 mod diode;
 mod jfet;
+mod line;
 mod mosfet;
 pub(crate) use diode::selected_diode;
 mod nodal;
@@ -17,7 +18,7 @@ mod transfer;
 mod transient;
 
 // Cards bound directly by the editor bypass the legacy device reader.
-const DIRECT: [char; 10] = ['J', 'j', 'M', 'm', 'Q', 'q', 'S', 's', 'W', 'w'];
+const DIRECT: [char; 12] = ['T', 't', 'J', 'j', 'M', 'm', 'Q', 'q', 'S', 's', 'W', 'w'];
 pub use nodal::NodeVoltage;
 pub use transfer::DcTransfer;
 pub use transient::TransientRun;
@@ -66,6 +67,7 @@ pub struct Element {
     pub nodes: Vec<Name>,
     pub model: Option<Name>,
     switch: Option<Box<crate::dc_solver::BoundSwitch>>,
+    line: Option<Box<crate::dc_solver::BoundLine>>,
     bipolar: Option<Box<crate::dc_solver::BoundBipolar>>,
     mosfet: Option<Box<mosfet::Instance>>,
     pub arguments: Vec<Range<usize>>,

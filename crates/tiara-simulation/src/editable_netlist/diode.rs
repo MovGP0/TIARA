@@ -175,6 +175,10 @@ impl Program {
             };
             let model = models.get(&index);
             let label = name.text.as_str();
+            if let Some(line) = &device.line {
+                devices.push(line.device());
+                continue;
+            }
             if let Some(switch) = &device.switch {
                 devices.push(switch.device(None));
                 continue;

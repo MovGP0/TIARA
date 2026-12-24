@@ -5,7 +5,11 @@ use tiara_format_spice::coupling;
 
 impl Program {
     pub(super) fn requires_binding(&self) -> bool {
-        !self.couplings.is_empty() || self.elements.iter().any(|e| e.model.is_some())
+        !self.couplings.is_empty()
+            || self
+                .elements
+                .iter()
+                .any(|e| e.model.is_some() || e.line.is_some())
     }
 }
 

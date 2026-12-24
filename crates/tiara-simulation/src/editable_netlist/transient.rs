@@ -45,62 +45,20 @@ impl Program {
         let Analysis::TransientConfigured { initial_state, .. } = &request else {
             return Err(problem("Expected a transient request.".into()));
         };
-        let nodes = Self::checked_nodes(&self.elements, true)?;
-        let mut diodes = std::collections::BTreeMap::new();
-        let mut jfets = Vec::new();
-        let mut mosfets = Vec::new();
-        let mut bipolars = Vec::new();
-        let mut switches = Vec::new();
-        for (index, model) in self.local_models()? {
-            if let Some(switch) = &self.elements[index].switch {
-                switches.push(switch.as_ref().clone());
-            } else if let Some(q) = &self.elements[index].bipolar {
-                bipolars.push(q.as_ref().clone());
-            } else if let Some(instance) = &self.elements[index].mosfet {
-                mosfets.push(
-                    dc_solver::BoundMosfet::new(
-                        &self.netlist.lines[index],
-                        instance.model,
-                        instance.initial,
-                    )
-                    .map_err(|why| problem(why.to_string()))?,
-                );
-            } else if model.device_kind() == b'J' {
-                jfets.push(
-                    dc_solver::BoundJfet::new(&self.netlist.lines[index], model.jfet()?)
-                        .map_err(|why| problem(why.to_string()))?,
-                );
-            } else {
-                // Model indices follow the remaining two-terminal cards.
-                diodes.insert(
-                    index - jfets.len() - mosfets.len() - bipolars.len() - switches.len(),
-                    model.diode()?,
-                );
-            }
-        }
+        let node_count = Self::checked_nodes(&self.elements, true)?.len();
+        let bindings = self.bind_transient(&problem)?;
         self.netlist.lines.truncate(self.elements.len());
         self.netlist
             .lines
             .retain(|line| !line.starts_with(super::DIRECT));
-        let mut table = dc_solver::edited_transient(
-            &self.netlist,
-            &request,
-            dc_solver::EditedModels {
-                diodes,
-                jfets,
-                mosfets,
-                bipolars,
-                switches,
-                couplings: self.couplings,
-            },
-        )
-        .map_err(|why| problem(why.to_string()))?;
+        let mut table = dc_solver::edited_transient(&self.netlist, &request, bindings)
+            .map_err(|why| problem(why.to_string()))?;
         let sources = self
             .elements
             .iter()
             .map(|e| &e.reference.text)
             .filter(|name| name.starts_with(['V', 'v']));
-        let first = 1 + nodes.len();
+        let first = 1 + node_count;
         if table.columns.len() != first + sources.clone().count()
             || table.rows.is_empty()
             || table
@@ -123,5 +81,63 @@ impl Program {
             .map_err(problem)?;
         }
         Ok(TransientRun::Results(table))
+    }
+
+    fn bind_transient(
+        &mut self,
+        problem: &impl Fn(String) -> Diagnostic,
+    ) -> Result<dc_solver::EditedModels, Diagnostic> {
+        let mut diodes = std::collections::BTreeMap::new();
+        let mut jfets = Vec::new();
+        let mut mosfets = Vec::new();
+        let mut bipolars = Vec::new();
+        let mut switches = Vec::new();
+        let lines = self
+            .elements
+            .iter()
+            .filter_map(|e| e.line.as_deref().cloned())
+            .collect();
+        let models = self.local_models()?;
+        let mut basic = 0;
+        for (index, e) in self.elements.iter().enumerate() {
+            let ordinal = basic;
+            if !e.reference.text.starts_with(super::DIRECT) {
+                basic += 1;
+            }
+            let Some(model) = models.get(&index) else {
+                continue;
+            };
+            if let Some(switch) = &self.elements[index].switch {
+                switches.push(switch.as_ref().clone());
+            } else if let Some(q) = &self.elements[index].bipolar {
+                bipolars.push(q.as_ref().clone());
+            } else if let Some(instance) = &self.elements[index].mosfet {
+                mosfets.push(
+                    dc_solver::BoundMosfet::new(
+                        &self.netlist.lines[index],
+                        instance.model,
+                        instance.initial,
+                    )
+                    .map_err(|why| problem(why.to_string()))?,
+                );
+            } else if model.device_kind() == b'J' {
+                jfets.push(
+                    dc_solver::BoundJfet::new(&self.netlist.lines[index], model.jfet()?)
+                        .map_err(|why| problem(why.to_string()))?,
+                );
+            } else {
+                // Model indices follow the remaining two-terminal cards.
+                diodes.insert(ordinal, model.diode()?);
+            }
+        }
+        Ok(dc_solver::EditedModels {
+            diodes,
+            jfets,
+            mosfets,
+            bipolars,
+            switches,
+            lines,
+            couplings: std::mem::take(&mut self.couplings),
+        })
     }
 }

@@ -12,6 +12,9 @@ pub struct Network {
     pub nets: usize,
     pub ground: usize,
     pub branches: Vec<Branch>,
+    /// Inspection device index to branch index. Meter and wiper expansion
+    /// makes the branch order different from the visible device order.
+    pub sources: BTreeMap<usize, usize>,
     /// One public logical .MODEL card per requirement, in inspection order.
     pub cards: Vec<String>,
 }
@@ -139,6 +142,7 @@ pub fn reviewed_dc(
     }
     let mut ground = None;
     let mut branches = Vec::new();
+    let mut sources = BTreeMap::new();
     for (i, d) in report.devices.iter().enumerate() {
         if d.model == Ok("GND") {
             let net = contact(d, "port")?;
@@ -167,13 +171,18 @@ pub fn reviewed_dc(
                 branches.push(branch(d, ["+", "-"], Kind::Resistance(value("R", load)?))?);
             }
         } else {
-            branches.push(primitive(d)?);
+            let item = primitive(d)?;
+            if matches!(item.kind, Kind::Voltage(_) | Kind::Current(_)) {
+                sources.insert(i, branches.len());
+            }
+            branches.push(item);
         }
     }
     Ok(Network {
         nets: report.nets.len(),
         ground: ground.ok_or("Missing connected ground.")?,
         branches,
+        sources,
         cards,
     })
 }
@@ -263,6 +272,7 @@ mod tests {
             assert_eq!(network.ground, 1);
             assert_eq!(network.branches[1].kind, Kind::Resistance(100e6));
             assert_eq!(network.branches[2].ends, ends);
+            assert_eq!(network.sources.get(&3), Some(&2));
             assert_eq!(network.branches[2].kind, Kind::Current(-0.002));
         }
         Ok(())
@@ -275,6 +285,8 @@ mod tests {
         assert_eq!(net.branches[1].kind, Kind::Resistance(2500.));
         assert_eq!(net.branches[2].kind, Kind::Resistance(7500.));
         assert_eq!(net.branches[3].ends, [0, 1]);
+        assert_eq!(net.sources.get(&3), Some(&3));
+        assert_eq!(net.sources.len(), 1);
         assert!(reviewed_dc(&s, &drive, &[], &[]).is_err());
         assert!(reviewed_dc(&s, &[], &[(1, 2500)], &[]).is_err());
         let mut s = load();

@@ -1,7 +1,7 @@
 //! TIARA-8a4.2.95.9.8.2: pick the 1N4001 card out of a mixed library and solve
 //! .OP with the diode forward and reversed. The expected values are worked out
 //! by scalar bisection, not copied from an earlier run.
-use super::{Kind, Network, operating_point};
+use super::{AcSweep, Kind, Network, ac_sweep, operating_point};
 use tiara_circuit::proteus::operating_point::Branch;
 use tiara_format_spice_library::selection::select;
 
@@ -40,6 +40,7 @@ fn fixture(ends: [usize; 2]) -> Result<Network, String> {
     Ok(Network {
         nets: 3,
         ground: 2,
+        sources: [(0, 0)].into(),
         branches: vec![
             Branch {
                 ends: [0, 2],
@@ -261,6 +262,155 @@ fn dynamic_model_parameters_keep_units_and_aliases() -> Result<(), String> {
         (p.itf, 100e-6),
     ] {
         assert!((got - want).abs() < 1e-12 * want);
+    }
+    Ok(())
+}
+
+const FREQUENCIES: AcSweep = AcSweep {
+    source: 0,
+    output: 1,
+    start: 10.,
+    stop: 100_000.,
+    points: 3,
+    logarithmic: true,
+};
+
+#[test]
+fn ac_uses_the_biased_junction_and_its_series_resistance() -> Result<(), String> {
+    let net = fixture([1, 2])?;
+    let (vd, _) = expected_out(1.)?;
+    let conductance = (IS / (N * VT)).mul_add((vd / (N * VT)).exp(), GMIN);
+    let load = RS + conductance.recip();
+    let rows = ac_sweep(&net, FREQUENCIES)?;
+    assert_eq!(rows.len(), 3);
+    for ([hz, re, im], freq) in rows.into_iter().zip([10., 1000., 100_000.]) {
+        assert!((hz - freq).abs() < 1e-10);
+        assert!((re - load / (R + load)).abs() < 1e-11 && im.abs() < 1e-14);
+    }
+    Ok(())
+}
+
+#[test]
+fn ac_rejects_invalid_source_net_resolution_and_card() -> Result<(), String> {
+    let mut net = fixture([1, 2])?;
+    for sweep in [
+        AcSweep {
+            source: 1,
+            ..FREQUENCIES
+        },
+        AcSweep {
+            output: 2,
+            ..FREQUENCIES
+        },
+        AcSweep {
+            output: 3,
+            ..FREQUENCIES
+        },
+        AcSweep {
+            start: 0.,
+            ..FREQUENCIES
+        },
+        AcSweep {
+            start: f64::NAN,
+            ..FREQUENCIES
+        },
+        AcSweep {
+            stop: 5.,
+            ..FREQUENCIES
+        },
+        AcSweep {
+            stop: f64::INFINITY,
+            ..FREQUENCIES
+        },
+        AcSweep {
+            start: 1.,
+            stop: 1_f64.next_up(),
+            ..FREQUENCIES
+        },
+        AcSweep {
+            points: 1,
+            ..FREQUENCIES
+        },
+        AcSweep {
+            points: 1002,
+            ..FREQUENCIES
+        },
+    ] {
+        assert!(ac_sweep(&net, sweep).is_err(), "{sweep:?}");
+    }
+    net.sources.insert(4, 1);
+    assert!(
+        ac_sweep(
+            &net,
+            AcSweep {
+                source: 4,
+                ..FREQUENCIES
+            }
+        )
+        .is_err()
+    );
+    net.cards[0] = ".model D1 D(UNKNOWN=1)".into();
+    assert!(ac_sweep(&net, FREQUENCIES).is_err());
+    Ok(())
+}
+
+// TIARA-8a4.2.95.10.1. Compare against scalar admittance, including the
+// sign of the voltage produced by each current source direction.
+#[test]
+fn loaded_rc_and_both_current_directions() -> Result<(), String> {
+    let mut net = fixture([1, 2])?;
+    net.cards.clear();
+    net.branches[2].kind = Kind::Resistance(R);
+    net.branches.push(Branch {
+        ends: [1, 2],
+        kind: Kind::Capacitance(1e-6),
+    });
+    let corner = 1. / (std::f64::consts::TAU * R * 1e-6);
+    let sweep = AcSweep {
+        start: corner,
+        stop: 3. * corner,
+        logarithmic: false,
+        ..FREQUENCIES
+    };
+    let rows = ac_sweep(&net, sweep)?;
+    let [hz, re, im] = rows[1];
+    assert!((2_f64.mul_add(-corner, hz)).abs() < 1e-10);
+    assert!((re - 0.25).abs() < 1e-12 && (im + 0.25).abs() < 1e-12);
+    assert!((operating_point(&net)?[1] - VS / 2.).abs() < 1e-12);
+    // Keep the first supply connected but feed only the current source.
+    net.branches[1].kind = Kind::Current(0.002);
+    net.sources.insert(9, 1);
+    for (ends, sign) in [([2, 1], 1.), ([1, 2], -1.)] {
+        net.branches[1].ends = ends;
+        let result = ac_sweep(&net, AcSweep { source: 9, ..sweep })?;
+        let [_, x, y] = result[0];
+        assert!((x - sign * R / 2.).abs() < 1e-10 && (y + sign * R / 2.).abs() < 1e-10);
+        assert!((sign.mul_add(-2., operating_point(&net)?[1])).abs() < 1e-12);
+    }
+    Ok(())
+}
+
+#[test]
+fn zero_bias_junction_charge_and_parallel_conductance() -> Result<(), String> {
+    let mut net = fixture([1, 2])?;
+    net.cards[0] = ".model D1 D(IS=1p CJO=1n)".into();
+    net.branches[0].kind = Kind::Voltage(0.);
+    for (resistance, start) in [(1e3, 1e5), (1e10, 0.01)] {
+        net.branches[1].kind = Kind::Resistance(resistance);
+        let rows = ac_sweep(
+            &net,
+            AcSweep {
+                start,
+                stop: start * 100.,
+                ..FREQUENCIES
+            },
+        )?;
+        for [hz, re, im] in rows {
+            let a = resistance.mul_add(1e-12 / VT + GMIN, 1.);
+            let b = resistance * std::f64::consts::TAU * hz * 1e-9;
+            let denom = a.mul_add(a, b * b);
+            assert!((re - a / denom).abs() < 1e-11 && (im + b / denom).abs() < 1e-11);
+        }
     }
     Ok(())
 }

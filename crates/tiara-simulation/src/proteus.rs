@@ -86,11 +86,10 @@ fn selected(card: &str) -> Result<Selected, String> {
     Ok(Selected::Npn(model, Box::new(storage)))
 }
 
-/// Return one potential per inspected net, including ground.
-///
-/// # Errors
-/// Reject invalid or unsupported models, incomplete networks and solver failures.
-pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
+fn with_circuit<T>(
+    network: &Network,
+    evaluate: impl FnOnce(&Circuit<'_>, &[String], &[String]) -> Result<T, String>,
+) -> Result<T, String> {
     if network.ground >= network.nets || network.nets > spicesharp::MAX_DENSE_UNKNOWNS + 1 {
         return Err("Invalid DC network size or ground.".into());
     }
@@ -150,18 +149,110 @@ pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
             .with_bipolar_dynamics(name, storage)
             .map_err(|e| e.to_string())?;
     }
-    let point = circuit.op().map_err(|e| e.to_string())?;
-    nodes
-        .iter()
-        .map(|name| {
-            let v = point.voltage(name).map_err(|e| e.to_string())?;
-            if v.is_finite() {
-                Ok(v)
-            } else {
-                Err("Non-finite DC result.".into())
-            }
-        })
-        .collect()
+    evaluate(&circuit, &nodes, &names)
+}
+
+/// Return one potential per inspected net, including ground.
+///
+/// # Errors
+/// Reject invalid or unsupported models, incomplete networks and solver failures.
+pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
+    with_circuit(network, |circuit, nodes, _| {
+        let point = circuit.op().map_err(|e| e.to_string())?;
+        nodes
+            .iter()
+            .map(|name| {
+                let v = point.voltage(name).map_err(|e| e.to_string())?;
+                if v.is_finite() {
+                    Ok(v)
+                } else {
+                    Err("Non-finite DC result.".into())
+                }
+            })
+            .collect()
+    })
+}
+
+/// Frequency limits in hertz, inclusive. Source and output are indices
+/// from the original project inspection, independent of display names.
+#[derive(Debug, Clone, Copy)]
+pub struct AcSweep {
+    pub source: usize,
+    pub output: usize,
+    pub start: f64,
+    pub stop: f64,
+    pub points: u32,
+    pub logarithmic: bool,
+}
+
+/// Small-signal voltage relative to ground with a single unit excitation.
+///
+/// Each row is frequency, real part and imaginary part. Voltage sources
+/// give V/V, current sources give V/A in their confirmed direction.
+///
+/// # Errors
+/// Rejects invalid or oversized sweeps, missing sources, ground as the
+/// output and any failed sample. Never returns partial results.
+pub fn ac_sweep(network: &Network, sweep: AcSweep) -> Result<Vec<[f64; 3]>, String> {
+    let AcSweep {
+        source,
+        output,
+        start,
+        stop,
+        points,
+        logarithmic,
+    } = sweep;
+    if !(start > 0. && stop > start && (stop * std::f64::consts::TAU).is_finite()) {
+        return Err("Choose positive, increasing frequencies in Hz.".into());
+    }
+    if !(2..=1001).contains(&points) {
+        return Err("Choose between 2 and 1001 frequency points.".into());
+    }
+    if output >= network.nets || output == network.ground {
+        return Err("Choose an output net other than GND.".into());
+    }
+    let &branch = network
+        .sources
+        .get(&source)
+        .ok_or("Select an independent source.")?;
+    if !network
+        .branches
+        .get(branch)
+        .is_some_and(|b| matches!(b.kind, Kind::Voltage(_) | Kind::Current(_)))
+    {
+        return Err("Invalid source binding.".into());
+    }
+    with_circuit(network, |circuit, nodes, names| {
+        let drives = [(names[branch].as_str(), spicesharp::Complex64::ONE)];
+        let mut previous = 0.;
+        (0..points)
+            .map(|i| {
+                // Interpolate the logarithms independently so stop/start cannot overflow.
+                let fraction = f64::from(i) / f64::from(points - 1);
+                let hz = if i == 0 {
+                    start
+                } else if i == points - 1 {
+                    stop
+                } else if logarithmic {
+                    (stop.ln() - start.ln()).mul_add(fraction, start.ln()).exp()
+                } else {
+                    (stop - start).mul_add(fraction, start)
+                };
+                if !hz.is_finite() || hz <= previous || hz > stop {
+                    return Err("Frequency points are indistinguishable. Widen the sweep.".into());
+                }
+                previous = hz;
+                let value = circuit
+                    .ac(hz, &drives)
+                    .and_then(|p| p.voltage(&nodes[output]))
+                    .map_err(|e| format!("AC at {hz} Hz: {e}"))?;
+                if !value.norm().is_finite() {
+                    return Err("Non-finite AC response.".into());
+                }
+                Ok([hz, value.re, value.im])
+            })
+            .collect()
+    })
 }
 
 #[cfg(test)]

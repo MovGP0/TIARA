@@ -724,7 +724,7 @@ impl IprDecoder for RecordingDecoder {
 fn temporary_folder(name: &str) -> std::path::PathBuf {
     let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../.temp/interpreter")
-        .join(name);
+        .join(format!("{name}-{}", std::process::id()));
     if folder.exists() {
         std::fs::remove_dir_all(&folder).expect("previous temporary cleanup");
     }

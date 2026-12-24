@@ -7,6 +7,7 @@ pub use ac_transfer::{AcResponse, AcTransfer};
 mod device;
 mod diode;
 mod jfet;
+mod mosfet;
 pub(crate) use diode::selected_diode;
 mod nodal;
 mod transfer;
@@ -57,6 +58,7 @@ pub struct Element {
     pub reference: Name,
     pub nodes: Vec<Name>,
     pub model: Option<Name>,
+    mosfet: Option<Box<mosfet::Instance>>,
     pub arguments: Vec<Range<usize>>,
     pub bytes: Range<usize>,
 }
@@ -76,7 +78,7 @@ fn problem(e: Problem) -> Diagnostic {
 struct Symbols {
     references: BTreeSet<String>,
     nodes: BTreeMap<String, String>,
-    models: BTreeMap<String, (String, u8)>,
+    models: BTreeMap<String, usize>,
 }
 
 impl Symbols {
@@ -153,10 +155,7 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
             let model = Model::read(card)?;
             if symbols
                 .models
-                .insert(
-                    model.name.text.to_ascii_uppercase(),
-                    (model.name.text.clone(), model.device_kind()),
-                )
+                .insert(model.name.text.to_ascii_uppercase(), models.len())
                 .is_some()
             {
                 return Err(Diagnostic {
@@ -176,7 +175,7 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
     let mut elements = Vec::new();
     for card in &source.records {
         if !card.head.text.starts_with('.') {
-            let (element, line) = symbols.device(card)?;
+            let (element, line) = symbols.device(card, &models)?;
             netlist.lines.push(line);
             elements.push(element);
         }

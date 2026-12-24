@@ -22,7 +22,7 @@ pub struct BoundJfet {
 
 impl Circuit {
     pub(super) fn has_models(&self) -> bool {
-        !self.diode_models.is_empty() || !self.jfets.is_empty()
+        !self.diode_models.is_empty() || !self.jfets.is_empty() || !self.mosfets.is_empty()
     }
 
     pub(super) fn bound_nodes(&self) -> BTreeMap<String, usize> {
@@ -33,6 +33,12 @@ impl Circuit {
                     let index = nodes.len();
                     nodes.entry(name.clone()).or_insert(index);
                 }
+            }
+        }
+        for name in self.mosfets.iter().flat_map(super::BoundMosfet::pins) {
+            if name != "0" {
+                let index = nodes.len();
+                nodes.entry(name.clone()).or_insert(index);
             }
         }
         nodes

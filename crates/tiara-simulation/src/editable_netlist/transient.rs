@@ -48,23 +48,34 @@ impl Program {
         let nodes = Self::checked_nodes(&self.elements, true)?;
         let mut diodes = std::collections::BTreeMap::new();
         let mut jfets = Vec::new();
+        let mut mosfets = Vec::new();
         for (index, model) in self.local_models()? {
-            if model.device_kind() == b'J' {
+            if let Some(instance) = &self.elements[index].mosfet {
+                mosfets.push(
+                    dc_solver::BoundMosfet::new(
+                        &self.netlist.lines[index],
+                        instance.model,
+                        instance.initial,
+                    )
+                    .map_err(|why| problem(why.to_string()))?,
+                );
+            } else if model.device_kind() == b'J' {
                 jfets.push(
                     dc_solver::BoundJfet::new(&self.netlist.lines[index], model.jfet()?)
                         .map_err(|why| problem(why.to_string()))?,
                 );
             } else {
                 // Model indices follow the remaining two-terminal cards.
-                diodes.insert(index - jfets.len(), model.diode()?);
+                diodes.insert(index - jfets.len() - mosfets.len(), model.diode()?);
             }
         }
         self.netlist.lines.truncate(self.elements.len());
         self.netlist
             .lines
-            .retain(|line| !line.starts_with(['J', 'j']));
-        let mut table = dc_solver::edited_transient(&self.netlist, &request, diodes, jfets)
-            .map_err(|why| problem(why.to_string()))?;
+            .retain(|line| !line.starts_with(['J', 'j', 'M', 'm']));
+        let mut table =
+            dc_solver::edited_transient(&self.netlist, &request, diodes, jfets, mosfets)
+                .map_err(|why| problem(why.to_string()))?;
         let sources = self
             .elements
             .iter()

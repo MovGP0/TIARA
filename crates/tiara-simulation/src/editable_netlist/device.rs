@@ -3,13 +3,17 @@ use crate::independent_source;
 use tiara_format_spice::source::parts;
 
 impl Symbols {
-    pub(super) fn device(&mut self, card: &Record<'_>) -> Result<(Element, String), Diagnostic> {
+    pub(super) fn device(
+        &mut self,
+        card: &Record<'_>,
+        models: &[super::Model],
+    ) -> Result<(Element, String), Diagnostic> {
         let head = &card.head;
         let reference = Name::read(head)?;
         let key = head.text.to_ascii_uppercase();
         let kind = key.as_bytes()[0];
         let count = match kind {
-            b'G' => 4,
+            b'G' | b'M' => 4,
             b'J' => 3,
             b'R' | b'C' | b'L' | b'V' | b'I' | b'D' => 2,
             _ => return Err(Diagnostic::at(head, "Unsupported device.")),
@@ -34,25 +38,39 @@ impl Symbols {
             words.push(spelling.clone());
         }
         let mut model = None;
+        let mut mosfet = None;
         if matches!(kind, b'V' | b'I') {
             words.extend(source(args)?);
         } else {
             if let Some(extra) = args.get(1)
-                && !matches!(kind, b'C' | b'L')
+                && !matches!(kind, b'C' | b'L' | b'M')
             {
                 return Err(Diagnostic::at(extra, "Unexpected device field."));
             }
             let arg = &args[0];
-            if matches!(kind, b'D' | b'J') {
-                let family = if kind == b'J' { "JFET" } else { "diode" };
-                let (binding, expected) = self
+            if matches!(kind, b'D' | b'J' | b'M') {
+                let family = match kind {
+                    b'J' => "JFET",
+                    b'M' => "MOSFET",
+                    _ => "diode",
+                };
+                let index = self
                     .models
                     .get(&arg.text.to_ascii_uppercase())
                     .ok_or_else(|| Diagnostic::at(arg, format!("Unknown local {family} model.")))?;
-                if kind != *expected {
+                let binding = &models[*index];
+                if kind != binding.device_kind() {
                     return Err(Diagnostic::at(arg, format!("Expected a {family} model.")));
                 }
-                words.push(binding.clone());
+                words.push(binding.name.text.clone());
+                if kind == b'M' {
+                    mosfet = Some(Box::new(super::mosfet::Instance::read(
+                        head,
+                        binding,
+                        &args[1..],
+                        &mut words,
+                    )?));
+                }
                 model = Some(Name::read(arg)?);
             } else {
                 let value = number(arg)?;
@@ -84,6 +102,7 @@ impl Symbols {
                 reference,
                 nodes,
                 model,
+                mosfet,
                 arguments: args.iter().map(|t| t.bytes.clone()).collect(),
                 bytes: card.bytes(),
             },

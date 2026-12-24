@@ -101,21 +101,21 @@ impl Program {
             })
     }
 
-    pub(super) fn has_jfet(&self) -> bool {
+    pub(super) fn has_fet(&self) -> bool {
         self.elements
             .iter()
-            .any(|e| e.reference.text.starts_with(['j', 'J']))
+            .any(|e| e.reference.text.starts_with(['j', 'J', 'm', 'M']))
     }
 
     /// The legacy reader handles only two-terminal and controlled devices.
-    /// Keep J cards out of it and consume this list in the same filtered order.
+    /// Keep J and M cards out of it and consume this list in the same filtered order.
     pub(super) fn device_parts(&self) -> Result<Vec<Part>, Diagnostic> {
         let lines = self.device_cards()?;
         let filtered: Vec<_>;
-        let cards = if self.has_jfet() {
+        let cards = if self.has_fet() {
             filtered = lines
                 .iter()
-                .filter(|l| !l.starts_with(['J', 'j']))
+                .filter(|l| !l.starts_with(['J', 'j', 'M', 'm']))
                 .cloned()
                 .collect();
             &filtered[..]
@@ -175,18 +175,19 @@ impl Program {
             };
             let model = models.get(&index);
             let label = name.text.as_str();
-            if label.starts_with(['J', 'j']) {
+            if label.starts_with(['J', 'j', 'M', 'm']) {
                 // Compiled cards use the first spelling of each node throughout.
                 let mut pins = card.split_whitespace().skip(1);
                 let d = pins.next().ok_or_else(invalid)?;
                 let g = pins.next().ok_or_else(invalid)?;
                 let s = pins.next().ok_or_else(invalid)?;
-                devices.push((
-                    label,
-                    d,
-                    s,
-                    Element::Jfet(g, model.ok_or_else(invalid)?.jfet()?),
-                ));
+                let transistor = if let Some(instance) = &device.mosfet {
+                    let body = pins.next().ok_or_else(invalid)?;
+                    Element::Mos1(g, body, instance.model)
+                } else {
+                    Element::Jfet(g, model.ok_or_else(invalid)?.jfet()?)
+                };
+                devices.push((label, d, s, transistor));
                 continue;
             }
             let part = basic.next().ok_or_else(invalid)?;

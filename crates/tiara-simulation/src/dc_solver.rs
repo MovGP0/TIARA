@@ -45,6 +45,9 @@ mod bound;
 #[path = "dc_solver_jfet.rs"]
 mod jfet;
 pub(crate) use jfet::BoundJfet;
+#[path = "dc_solver_mosfet.rs"]
+mod mosfet;
+pub(crate) use mosfet::BoundMosfet;
 #[path = "dc_solver_fixed_grid.rs"]
 mod fixed_grid;
 #[path = "dc_solver_initial_voltage.rs"]
@@ -300,6 +303,7 @@ pub(crate) fn read_devices(lines: &[String]) -> Result<Vec<Part>, Error> {
 struct Circuit {
     diode_models: BTreeMap<usize, spicesharp::DiodeModel>,
     jfets: Vec<BoundJfet>,
+    mosfets: Vec<BoundMosfet>,
     clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
     drives: Vec<(usize, Waveform)>,
@@ -440,6 +444,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
     Ok(Circuit {
         diode_models: BTreeMap::new(),
         jfets: Vec::new(),
+        mosfets: Vec::new(),
         clamps: Vec::new(),
         parts,
         drives,
@@ -1243,6 +1248,7 @@ pub(crate) fn edited_transient(
     request: &crate::spice_netlist::Analysis,
     models: BTreeMap<usize, spicesharp::DiodeModel>,
     jfets: Vec<BoundJfet>,
+    mosfets: Vec<BoundMosfet>,
 ) -> Result<Table, Error> {
     let crate::spice_netlist::Analysis::TransientConfigured {
         step,
@@ -1278,6 +1284,7 @@ pub(crate) fn edited_transient(
     }
     circuit.diode_models = models;
     circuit.jfets = jfets;
+    circuit.mosfets = mosfets;
     timed_run(
         &circuit,
         timing,
@@ -1355,6 +1362,7 @@ struct StoredEnergy {
 
 #[derive(Debug, Clone)]
 struct TransientHistory {
+    mos_bias: BTreeMap<usize, [f64; 3]>,
     junction_voltages: BTreeMap<usize, f64>,
     ramp_caps: BTreeSet<usize>,
     segments: Vec<usize>,
@@ -1701,6 +1709,7 @@ fn transient_start(
     rule: TransientRule,
 ) -> Result<(TransientHistory, Table), Error> {
     let mut history = TransientHistory {
+        mos_bias: BTreeMap::new(),
         junction_voltages: BTreeMap::new(),
         ramp_caps: initial_voltage::ramp_capacitors(circuit)?,
         segments: Vec::new(),
@@ -1741,6 +1750,9 @@ fn transient_start(
     } else {
         let presets = if initial_state == crate::spice_netlist::TransientInitialState::Saved {
             apply_saved_storage(circuit, &mut history)?;
+            for (index, fet) in circuit.mos_devices() {
+                fet.seed(index, &mut history);
+            }
             initial_voltage::seed_marked_capacitors(circuit, &mut history)?;
             circuit.voltage_presets.as_slice()
         } else {

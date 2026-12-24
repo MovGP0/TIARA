@@ -13,6 +13,7 @@ use std::io;
 
 mod deck;
 pub mod model;
+pub mod mosfet;
 mod request;
 mod sections;
 pub mod source;

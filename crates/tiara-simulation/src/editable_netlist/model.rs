@@ -24,10 +24,11 @@ impl Model {
         let family = match declaration.family.text.to_ascii_uppercase().as_str() {
             "D" => "diode",
             "NJF" | "PJF" => "JFET",
+            "NMOS" | "PMOS" => "MOSFET",
             _ => {
                 return Err(Diagnostic::at(
                     &declaration.family,
-                    "Supported local models are D, NJF and PJF.",
+                    "Supported local models are D, NJF, PJF, NMOS and PMOS.",
                 ));
             }
         };
@@ -71,15 +72,18 @@ impl Model {
         };
         if family == "JFET" {
             model.jfet()?;
+        } else if family == "MOSFET" {
+            model.mos1()?;
         }
         Ok(model)
     }
 
     pub(super) fn device_kind(&self) -> u8 {
-        if self.family.text.eq_ignore_ascii_case("D") {
-            b'D'
-        } else {
-            b'J'
+        match self.family.text.to_ascii_uppercase().as_str() {
+            "D" => b'D',
+            "NJF" | "PJF" => b'J',
+            "NMOS" | "PMOS" => b'M',
+            _ => 0,
         }
     }
 

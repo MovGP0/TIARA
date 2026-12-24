@@ -87,9 +87,9 @@ impl Program {
         let nodes = Self::checked_nodes(&self.elements, false)?;
         let parts = self.device_parts()?;
         let mut order = dc_solver::nodes_of(&parts);
-        // A terminal connected solely through gate leakage is a genuine DC node.
+        // Include terminals on devices that the two-terminal reader skips.
         for device in &self.elements {
-            if device.reference.text.starts_with(['J', 'j']) {
+            if device.reference.text.starts_with(['J', 'j', 'M', 'm']) {
                 for terminal in &device.nodes {
                     if let Some(&name) = nodes.get(&terminal.text.to_ascii_uppercase()) {
                         let next = order.len();

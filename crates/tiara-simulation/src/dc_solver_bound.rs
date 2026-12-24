@@ -19,6 +19,14 @@ fn stores_charge(model: DiodeModel) -> bool {
     model.capacitance > 0. || model.transit_time > 0.
 }
 
+fn diode_labels(circuit: &Circuit) -> Vec<String> {
+    circuit
+        .diode_models
+        .keys()
+        .map(|k| format!("held{k}"))
+        .collect()
+}
+
 pub(super) fn solve(
     circuit: &Circuit,
     parts: &[Part],
@@ -30,11 +38,7 @@ pub(super) fn solve(
         forest.include_circuit_sources(parts, false)?;
     }
     let labels = linear::labels(parts);
-    let extra: Vec<_> = circuit
-        .diode_models
-        .keys()
-        .map(|k| format!("held{k}"))
-        .collect();
+    let extra = diode_labels(circuit);
     let mut devices = Vec::with_capacity(parts.len());
     let mut offsets = Vec::new();
     let mut junctions = Vec::new();
@@ -99,8 +103,15 @@ pub(super) fn solve(
             &mut devices,
         )?;
     }
+    let mut steps = Vec::new();
+    for (index, fet) in circuit.mos_devices() {
+        steps.push(fet.load(index, history, mode, &mut forest, &mut devices)?);
+    }
     let model = spicesharp::Circuit::new(devices)?;
-    let point = evaluate(&model, mode, &offsets)?;
+    let point = evaluate(&model, mode, &offsets, &steps)?;
+    for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
+        fet.remember(index, history, mode, &point, previous)?;
+    }
     for (k, diode, name, a, b) in junctions {
         let i = point.current(name)?;
         let voltage = (-diode.resistance).mul_add(i, point.voltage(a)? - point.voltage(b)?);
@@ -127,10 +138,11 @@ fn evaluate<'a>(
     model: &spicesharp::Circuit<'a>,
     mode: Mode,
     offsets: &[(&str, f64)],
+    steps: &[(&str, spicesharp::Mos1Step)],
 ) -> Result<spicesharp::Point<'a, f64>, Error> {
     Ok(match mode {
         Mode::Step(step) => model
-            .transient_point(step.interval.recip(), offsets)
+            .transient_point_with_mos1(step.interval.recip(), offsets, steps)
             .map_err(|why| match why {
                 spicesharp::Error::NoConvergence(_) => Error::DoesNotSettle,
                 other => Error::from(other),

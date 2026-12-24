@@ -812,3 +812,120 @@ Vg Gate 0 DC -1 AC 1 PWL(0 -1 1n -0.5 100n -0.5)
         "-2p"
     );
 }
+
+#[test]
+fn mosfet_draft_runs_dc_ac_and_transient_and_selects_unsupported_level() {
+    let mut state = NetlistEditorState::default();
+    let source = r"MOS common source
+Vdd Supply 0 DC 5
+Rd Supply Out 1k
+Cload Out 0 10p
+M1 out Gate 0 0 Amp W=100u L=100u
+Vg gate 0 DC 2 AC 1
+.model amp NMOS(VTO=1
++ LEVEL=1 KP=1m)
+.op
+.dc Vg 1 3 1
+.ac LIN 2 10meg 20meg
+.tran 1n 51n 0 10p
+.end";
+    let info = open(&mut state, source);
+    let task = dispatch(&mut state, &info);
+    let bias = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&bias).unwrap();
+    let out = json["compilation"]["voltages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["node"] == "Out")
+        .unwrap();
+    assert!((out["volts"].as_f64().unwrap() - 4.5).abs() < 1e-8);
+    let task = transfer(&mut state, &bias, None);
+    let swept = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&swept).unwrap();
+    let t = &json["compilation"]["transfer"];
+    assert_eq!(t["columns"][2], "V(Out)");
+    assert!((t["rows"][2][2].as_f64().unwrap() - 3.).abs() < 1e-8);
+    let task = sweep(&mut state, &swept, None);
+    let ac = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&ac).unwrap();
+    let table = &json["compilation"]["transfer"]["voltage"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(Out)")
+        .unwrap();
+    let gain = 1e-3 / (1e-3_f64 + 1e-12).hypot(std::f64::consts::TAU * 1e7 * 1e-11);
+    assert!((table["rows"][0][col].as_f64().unwrap() - gain).abs() < 1e-10);
+    let draft = change(
+        &mut state,
+        &ac,
+        Command::Text {
+            text: source.replace("DC 2 AC 1", "DC 1 PWL(0 1 1n 2 51n 2)"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = transient(&mut state, &draft, None);
+    let tr = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&tr).unwrap();
+    let t = &json["compilation"]["transfer"];
+    assert_eq!(t["columns"][2], "V(Out)");
+    let rows = t["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 52);
+    let final_v = rows[51][2].as_f64().unwrap();
+    assert!((4.503..4.504).contains(&final_v));
+    let bad = change(
+        &mut state,
+        &tr,
+        Command::Text {
+            text: source.replace("LEVEL=1", "LEVEL=49"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = dispatch(&mut state, &bad);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "49"
+    );
+}
+
+#[test]
+fn pmos_draft_reports_current_into_the_drain_voltage_source() {
+    let source = r"PMOS
+M1 d g s s PM W=10u L=1u
+VS s 0 3
+VG g 0 1
+VD d 0 0
+.model PM PMOS(VTO=-0.8 KP=40u)
+.dc VD 0 2.5 2.5
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = transfer(&mut state, &info, None);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&reply).unwrap();
+    let table = &json["compilation"]["transfer"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "I(VD)")
+        .unwrap();
+    let rows = table["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    // VSG=2 V gives 1.2 V overdrive. Both the saturated and linear
+    // drain currents enter the positive terminal of the sensing source.
+    let beta = 40e-6 * 10.;
+    for (row, drop) in rows.iter().zip([1.2, 0.5]) {
+        let expected = beta * drop * (-0.5_f64).mul_add(drop, 1.2);
+        assert!((row[col].as_f64().unwrap() - expected).abs() < 4e-12);
+    }
+}

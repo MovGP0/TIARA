@@ -3,7 +3,7 @@ import type { PointerEvent } from "react";
 import type { AnalysisPlot } from "../analysis";
 import type { Cursor, PlotState, Range, ResultTool } from "./resultPlot";
 import { curveRow, plotRange } from "./resultPlot";
-import { forward, validPoint } from "./axes";
+import { forward, inverse, validPoint } from "./axes";
 import type { AxisKey } from "./axes";
 import { PlotAxes } from "./PlotAxes";
 import { segments } from "./AcPlots";
@@ -143,6 +143,9 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
       {playbackTime !== undefined && <PlaybackMarker x={x(playbackTime)} />}
     </g>
     {rectangle && <rect className="result-zoom-box" x={Math.min(rectangle[0][0], rectangle[1][0])} y={Math.min(rectangle[0][1], rectangle[1][1])} width={Math.abs(rectangle[1][0] - rectangle[0][0])} height={Math.abs(rectangle[1][1] - rectangle[0][1])} />}
-    {text && <ResultTextLayer {...text} width={880} height={400} />}
+    {text && <ResultTextLayer {...text} width={880} height={400} projection={{ x, y, dataAt: (px, py) => [
+      inverse(minX + (px - 78) / 740 * (maxX - minX), state.axes.x),
+      inverse(minY + (340 - py) / 310 * (maxY - minY), state.axes.y),
+    ] }} />}
   </svg>;
 }

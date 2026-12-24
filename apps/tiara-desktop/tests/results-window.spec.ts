@@ -89,15 +89,36 @@ test.beforeEach(async ({ page }) =>
       {
         const choice = (window as unknown as { __archiveChoice?: string }).__archiveChoice;
         if (choice === "invalid") { throw new Error("Malformed diagram archive"); }
-        if (choice !== "fixture" && choice !== "speaker" && choice !== "rows") { return null; }
+        if (choice !== "labels" && choice !== "fixture" && choice !== "speaker" && choice !== "rows") { return null; }
         const buildPage = (title: string, plots: AnalysisRun["plots"]) => ({
           ...result, id: `owned-result-${++generation}`, title, domain: "archive", engine: "TINA diagram archive",
           summary: "Fixture.tdr", plots: undefined, table: { columns: [], rows: [] }, archive: { plots: plots ?? [] },
         });
+        const label = (body: string) => ({
+          body, format: "Plain" as const, background: "#ffffff", border: true,
+          font: { family: "Arial", sizePoints: 12, bold: true, italic: false, underline: false, strikeout: false, color: "#008000" },
+          content: { lines: body.split("\n").map(value => [{ type: "text" as const, value }]), fractionDistance: 1, lineHeight: 1.2,
+            exponentSize: 0.65, exponentOverlap: 0.4, indexSize: 0.65, indexOverlap: 0.4, specialOverlap: 0.4 },
+        });
+        if (choice === "labels")
+        {
+          const saved = buildPage("Saved labels", [{
+            title: "Response", xLabel: "Frequency", yLabel: "Voltage", logarithmic: true, xRange: [1, 100], yRange: [0, 10],
+            curves: [{ name: "V(load)", points: [[1, 0], [10, 5], [100, 10]] }],
+            savedText: [
+              { ...label("Bias <A> & B\nMeasurement"), id: 8, position: [0.125, 0.25] },
+              { ...label("Reference"), id: 9, position: [10, 6], anchor: 0, curvePosition: true, pointTo: [10, 5], dotted: true },
+            ],
+          }]);
+          stored.push({ name: saved.title, run: saved });
+          active = saved.id;
+          return structuredClone(status());
+        }
         if (choice === "rows")
         {
           const axes = { xLabel: "Input", yLabel: "Top", logarithmic: false, xRange: [1, 3] as [number, number] };
           const saved = buildPage("Saved rows", [{ title: "Voltage", ...axes,
+            savedText: [{ ...label("Lower trace"), id: 21, row: 1, position: [2, 4], curvePosition: true, anchor: 0 }],
             savedRows: [{ ...axes, indexes: [1], yRange: [0, 3] }, { ...axes, indexes: [0], yLabel: "Bottom", yRange: [0, 6] }],
             curves: [{ name: "V(1)", points: [[1, 1], [3, 3]] }, { name: "V(2)", points: [[1, 0.5], [3, 1.5]] }],
           }]);
@@ -809,6 +830,8 @@ test("saved TDR rows reopen in grid order and target the correct native axis", a
   await expect(rows.getByRole("heading")).toHaveText(["V(2)", "V(1)"]);
   const lines = rows.locator("polyline.curve-line");
   expect(await lines.nth(1).getAttribute("points")).toEqual(await lines.nth(0).getAttribute("points"));
+  await expect(rows.first().locator('[aria-label="Text annotation"]')).toHaveCount(0);
+  await expect(rows.last().locator('[aria-label="Text annotation"] text')).toHaveText("Lower trace");
   await dialog.getByLabel("Result row").selectOption({ label: "2" });
   await dialog.getByLabel("Result axis", { exact: true }).selectOption("y");
   await dialog.getByRole("button", { name: "Axis properties...", exact: true }).click();
@@ -827,6 +850,7 @@ test("saved TDR rows reopen in grid order and target the correct native axis", a
   await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
   await viewCommand(dialog, "Separate outputs");
   await expect(rows.locator('[data-axis-title="y"]')).toHaveText(["Top", "Changed"]);
+  await expect(rows.last().locator('[aria-label="Text annotation"] text')).toHaveText("Lower trace");
   const stages = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] }).__calls
     .filter(call => call.command === "stage_result_archive_layout").map(call => call.args));
   expect(stages.slice(1)).toMatchObject([
@@ -1958,4 +1982,53 @@ test("changing pages during paste validation cannot append to the wrong result",
   await tabs.getByRole("tab").first().click();
   await expect(dialog.locator("[data-result-curve]")).toHaveCount(2);
   await expect(dialog.getByLabel("Select I(out)", {exact:true})).toBeChecked();
+});
+
+test("saved TDR labels follow page and log-axis coordinates across zoom, print and Copy all", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const tools = dialog.getByRole("toolbar", { name: "Results tools" });
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "labels" }));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const canvas = dialog.getByRole("img", { name: "Response interactive plot" });
+  const labels = canvas.locator('[aria-label="Text annotation"]');
+  await expect(labels).toHaveCount(2);
+  const free = labels.first(); const linked = labels.last();
+  const position = () => linked.evaluate((group: SVGGElement) =>
+  {
+    const { e, f } = group.transform.baseVal.getItem(0).matrix;
+    return [e, f];
+  });
+  const save = tools.getByRole("button", { name: "Save", exact: true });
+  await expect(save).toBeEnabled();
+  await expect(free).toHaveAttribute("transform", "translate(110 100)");
+  await expect(free.locator("text").first()).toHaveText("Bias <A> & B");
+  await expect(free.locator("text").last()).toHaveText("Measurement");
+  await expect(free.locator("[data-result-text-frame]")).toHaveAttribute("fill", "#ffffff");
+  await expect(linked.locator("[data-result-text-frame]")).toHaveAttribute("stroke-dasharray", "1 2");
+  expect(await position()).toEqual([expect.closeTo(448, 5), expect.closeTo(154, 5)]);
+  const endY = () => linked.locator("[data-result-text-leader]").evaluate(line => Number(line.getAttribute("y2")));
+  expect(await endY()).toBeCloseTo(31);
+  await page.emulateMedia({ media: "print" });
+  await expect(linked.locator("text")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  const [{ image }] = await copiedSelections(page);
+  expect(image?.svg).toContain("Bias &lt;A&gt; &amp; B");
+  expect(image?.svg).toContain("Reference");
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  const start = await screenPoint(canvas, 263, 107.5); const end = await screenPoint(canvas, 633, 262.5);
+  await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y); await page.mouse.up();
+  await expect(free).toHaveAttribute("transform", "translate(110 100)");
+  expect(await endY()).toBeCloseTo(62, 0);
+  await tools.getByRole("button", { name: "100%", exact: true }).click();
+  expect(await position()).toEqual([expect.closeTo(448, 5), expect.closeTo(154, 5)]);
+  await linked.press("ArrowRight");
+  expect((await position())[0]).toBeGreaterThan(448);
+  await expect(save).toBeDisabled();
+  await linked.press("Delete");
+  await free.press("Delete");
+  await expect(labels).toHaveCount(0);
+  await expect(save).toBeDisabled();
 });

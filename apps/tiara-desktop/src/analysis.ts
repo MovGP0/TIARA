@@ -40,6 +40,7 @@ export interface PlotAxesData
 export interface AnalysisPlot extends PlotAxesData
 {
   title: string; harmonicStems?: boolean; transientTime?: boolean; frequencyTicks?: boolean;
+  savedText?: import("./analysis-results/resultText").ResultTextAnnotation[];
   savedRows?: (PlotAxesData & { indexes: number[] })[];
   digital?: DigitalLane[];
   curves: { name: string; points: ([number, number] | null)[]; pen?: PlotPen; speakerAudio?: { channel: SpeakerChannel; sampleRate: number } }[];

@@ -85,9 +85,26 @@ export class ResultSession
   private _phasor = initialPhasor;
   private _text: Partial<Record<number, readonly ResultTextAnnotation[]>> = {};
   private _nextText = 1;
+  private readonly _savedTextIds = new Set<number>();
+  private _changedSavedText = false;
+  get hasTextEdits()
+  {
+    return this._changedSavedText || Object.values(this._text).some(items =>
+      items?.some(item => !this._savedTextIds.has(item.id)));
+  }
   constructor(source: AnalysisRun | null = null)
   {
     this._source = source;
+    source?.archive?.plots.forEach((plot, index) =>
+    {
+      if (!plot.savedText?.length) { return; }
+      this._text[index] = plot.savedText;
+      for (const item of plot.savedText)
+      {
+        this._savedTextIds.add(item.id);
+        this._nextText = Math.max(this._nextText, item.id + 1);
+      }
+    });
   }
   reconcileRun(next: AnalysisRun)
   {
@@ -197,11 +214,13 @@ export class ResultSession
   {
     if (this._text[index]?.some((item) => item.id === id))
     {
+      if (this._savedTextIds.has(id)) { this._changedSavedText = true; }
       this.setText(index, this._text[index].map((item) => item.id === id ? { ...item, ...update } : item));
     }
   }
   removeText(index: number, id: number)
   {
+    if (this._savedTextIds.has(id)) { this._changedSavedText = true; }
     if (this._text[index]) { this.setText(index, this._text[index].filter((item) => item.id !== id)); }
   }
   private setText(index: number, items: readonly ResultTextAnnotation[])

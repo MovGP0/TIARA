@@ -143,7 +143,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const playable = !comparing && graph && !drawing && !pendingText && !autoLabel && !pageBusy
     ? playbackSelection(run, plotIndex, state, range) : null;
   const annotations = textPages[plotIndex] ?? [];
-  const pageHasText = Object.values(textPages).some((items) => !!items?.length);
+  const pageHasText = session.hasTextEdits;
   const canAnnotate = mode === "Curves" && !!(phasor || digital || range || annotations.length);
   const analogSave = !!run && run.engine !== "Built-in logic solver" && (
     run.domain === "point" || run.domain === "sweep" || run.domain === "time"

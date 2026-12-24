@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useMemo, useEffect, useId, useState, useSyncExternalStore } from "react";
 import type { AnalysisRun } from "../analysis";
 import { AcPlots, segments } from "./AcPlots";
 import { ResultSession, initialPlot, plotRange, resultPlots } from "./resultPlot";
@@ -16,7 +16,7 @@ export function RunResults({ run, mode, session, phasorTools, textTools, axisLab
 {
   const [page, setPage] = useState(0);
   const clip = useId().replaceAll(":", "");
-  const [local] = useState(() => new ResultSession());
+  const local = useMemo(() => new ResultSession(run), [run]);
   const store = session ?? local;
   const states = useSyncExternalStore(store.subscribe, store.getPresentationSnapshot);
   const annotations = useSyncExternalStore(store.subscribe, store.getText);

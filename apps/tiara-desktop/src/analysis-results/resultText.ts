@@ -10,6 +10,7 @@ export interface ResultTextDraft
   font: AxisFont;
   background: string | null;
   border: boolean;
+  dotted?: boolean;
 }
 
 export interface ResultTextContent extends ResultTextDraft { content: EquationText }
@@ -19,6 +20,9 @@ export interface ResultTextAnnotation extends ResultTextContent
   anchor?: number;
   id: number;
   position: ResultTextPoint;
+  /** Imported linked labels store the top-left and leader end in data units. */
+  curvePosition?: boolean;
+  pointTo?: ResultTextPoint;
 }
 
 export const initialResultText: ResultTextDraft = {

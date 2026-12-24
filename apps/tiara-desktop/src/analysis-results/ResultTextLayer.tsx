@@ -18,7 +18,15 @@ interface Move
 const directions: Readonly<Partial<Record<string, ResultTextPoint>>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-export function ResultTextLayer({ annotations, width, height, tools }: {
+interface Projection
+{
+  x: (value: number) => number;
+  y: (value: number) => number;
+  dataAt?: (x: number, y: number) => ResultTextPoint;
+}
+
+export function ResultTextLayer({ annotations, width, height, tools, projection }: {
+  projection?: Projection;
   annotations: readonly ResultTextAnnotation[];
   width: number;
   height: number;
@@ -30,6 +38,21 @@ export function ResultTextLayer({ annotations, width, height, tools }: {
   const [menu, setMenu] = useState<(ObjectMenuPosition & { annotation: ResultTextAnnotation }) | null>(null);
   const pending = tools?.pending;
   function project([x, y]: ResultTextPoint) { return `translate(${x * width} ${y * height})`; }
+  function coordinates([x, y]: ResultTextPoint): ResultTextPoint | null
+  {
+    if (!projection) { return null; }
+    const px = projection.x(x); const py = projection.y(y);
+    return Number.isFinite(px) && Number.isFinite(py) ? [px / width, py / height] : null;
+  }
+  function commitMove(id: number, position: ResultTextPoint)
+  {
+    if (annotations.find(item => item.id === id)?.curvePosition)
+    {
+      const data = projection?.dataAt?.(position[0] * width, position[1] * height);
+      if (data?.every(Number.isFinite)) { tools?.move(id, data); }
+    }
+    else { tools?.move(id, position); }
+  }
   function point(event: PointerEvent<SVGElement>): ResultTextPoint | null
   {
     const transform = event.currentTarget.ownerSVGElement?.getScreenCTM();
@@ -57,7 +80,7 @@ export function ResultTextLayer({ annotations, width, height, tools }: {
       : move.current;
     if (commit)
     {
-      if (current[0] !== move.original[0] || current[1] !== move.original[1]) { tools.move(move.id, current); }
+      if (current[0] !== move.original[0] || current[1] !== move.original[1]) { commitMove(move.id, current); }
       setMove(null);
     }
     else { setMove({ ...move, current }); }
@@ -70,7 +93,7 @@ export function ResultTextLayer({ annotations, width, height, tools }: {
     {
       event.preventDefault();
       const { a, d } = event.currentTarget.ownerSVGElement?.getScreenCTM() ?? { a: 1, d: 1 };
-      tools.move(annotation.id, [clamp(annotation.position[0] + direction[0] / (width * Math.abs(a || 1))),
+      commitMove(annotation.id, [clamp(annotation.position[0] + direction[0] / (width * Math.abs(a || 1))),
         clamp(annotation.position[1] + direction[1] / (height * Math.abs(d || 1)))]);
     }
     else if (event.key === "Enter") { event.preventDefault(); tools.edit(annotation); }
@@ -84,22 +107,30 @@ export function ResultTextLayer({ annotations, width, height, tools }: {
   }
   const host = menu?.source.closest(".results-window");
   return <g className="result-text-layer">
-    {annotations.map((annotation) => <g key={annotation.id} role="group" aria-label="Text annotation" tabIndex={tools ? 0 : undefined}
-      className={tools ? "result-text-object" : "result-text-static"} transform={project(move?.id === annotation.id ? move.current : annotation.position)}
-      onPointerDown={(event) => beginMove(event, annotation)} onPointerMove={(event) => moveText(event, false)}
-      onPointerUp={(event) => moveText(event, true)} onLostPointerCapture={() => setMove(null)}
-      onKeyDown={(event) => keys(event, annotation)} onDoubleClick={(event) =>
-      {
-        if (tools) { event.stopPropagation(); tools.edit(annotation); }
-      }} onContextMenu={(event) =>
-      {
-        if (!tools) { return; }
-        event.preventDefault(); event.stopPropagation();
-        setMenu({ annotation, source: event.currentTarget, x: event.clientX, y: event.clientY });
-      }}>
-      <title>{annotation.body}</title>
-      <ResultTextFigure text={annotation} />
-    </g>)}
+    {annotations.map((item) =>
+    {
+      const position = item.curvePosition ? coordinates(item.position) : item.position;
+      if (!position) { return null; }
+      const annotation = { ...item, position };
+      const origin = move?.id === item.id ? move.current : position;
+      const end = item.pointTo && coordinates(item.pointTo);
+      return <g key={annotation.id} role="group" aria-label="Text annotation" tabIndex={tools ? 0 : undefined}
+        className={tools ? "result-text-object" : "result-text-static"} transform={project(origin)}
+        onPointerDown={(event) => beginMove(event, annotation)} onPointerMove={(event) => moveText(event, false)}
+        onPointerUp={(event) => moveText(event, true)} onLostPointerCapture={() => setMove(null)}
+        onKeyDown={(event) => keys(event, annotation)} onDoubleClick={(event) =>
+        {
+          if (tools) { event.stopPropagation(); tools.edit(annotation); }
+        }} onContextMenu={(event) =>
+        {
+          if (!tools) { return; }
+          event.preventDefault(); event.stopPropagation();
+          setMenu({ annotation, source: event.currentTarget, x: event.clientX, y: event.clientY });
+        }}>
+        <title>{annotation.body}</title>
+        <ResultTextFigure text={annotation} leader={end ? [(end[0] - origin[0]) * width, (end[1] - origin[1]) * height] : undefined} />
+      </g>;
+    })}
     {pending && preview?.draft === pending && <g aria-hidden="true" data-result-text-preview transform={project(preview.point)}>
       <ResultTextFigure text={pending} outline />
     </g>}

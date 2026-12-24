@@ -13,7 +13,8 @@ function contrastingInk(color: string)
   return red * 0.2126 + green * 0.7152 + blue * 0.0722 >= 0.179 ? "#000000" : "#ffffff";
 }
 
-export function ResultTextFigure({ text, outline = false, onBounds }: {
+export function ResultTextFigure({ text, outline = false, onBounds, leader }: {
+  leader?: [number, number];
   text: ResultTextContent; outline?: boolean; onBounds?: (size: { width: number; height: number }) => void;
 })
 {
@@ -26,9 +27,12 @@ export function ResultTextFigure({ text, outline = false, onBounds }: {
   const color = font.color ?? "var(--text, currentColor)";
   useEffect(() => { onBounds?.({ width, height }); }, [width, height, onBounds]);
   return <g>
+    {leader && !outline && <line data-result-text-leader pointerEvents="none" stroke={color}
+      x1={leader[0] > width / 2 ? width : 0} y1={leader[1] > height / 2 ? height : 0}
+      x2={leader[0]} y2={leader[1]} />}
     <rect data-result-text-frame width={width} height={height} rx="1" fill={outline ? "transparent" : text.background ?? "transparent"}
       stroke={outline ? "var(--accent-bright)" : text.border ? color : "transparent"}
-      strokeDasharray={outline ? "4 3" : undefined} />
+      strokeDasharray={outline ? "4 3" : text.dotted && text.border ? "1 2" : undefined} />
     <g transform={`translate(4 4) scale(${scale})`} opacity={outline ? 0 : undefined}>
       <EquationDrawing content={text.content} font={font} onLayout={setLayout} />
     </g>

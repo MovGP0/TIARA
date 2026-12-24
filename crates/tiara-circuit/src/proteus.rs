@@ -12,6 +12,11 @@ use tiara_format_ports::ImportMapper;
 
 pub struct Mapper;
 
+mod native;
+mod routing;
+pub use native::{Connection, Device, Inspection, inspect};
+pub use routing::to_native;
+
 type Contact = (u32, usize);
 
 fn invalid(message: &str) -> io::Error {
@@ -51,6 +56,28 @@ fn networks<'a>(source: &'a Schematic) -> io::Result<Vec<Network<'a>>> {
             for next in attached {
                 join(first, next);
             }
+        }
+    }
+    // Inline generators in version 830 can split one node into two wire
+    // records. Require both the pointer and the contact at that endpoint.
+    let wires: BTreeMap<_, _> = source.wires.iter().map(|w| (w.offset, &w.points)).collect();
+    for generator in &source.generators {
+        let [a, b] = generator.wires;
+        for id in [a, b].into_iter().filter(|&id| id != 0) {
+            if wires.get(&id).is_none_or(|line| {
+                line.first() != Some(&generator.position)
+                    && line.last() != Some(&generator.position)
+            }) {
+                return Err(invalid(
+                    "Proteus generator wire misses the generator contact",
+                ));
+            }
+        }
+        if b != 0 {
+            if a == 0 || a == b {
+                return Err(invalid("Invalid Proteus generator pair"));
+            }
+            join(a, b);
         }
     }
     let mut names = BTreeMap::new();
@@ -113,6 +140,9 @@ fn networks<'a>(source: &'a Schematic) -> io::Result<Vec<Network<'a>>> {
     }
     for terminal in &source.terminals {
         attach(terminal.wire, (terminal.offset, 0))?;
+    }
+    for generator in &source.generators {
+        attach(generator.wires[0], (generator.offset, 0))?;
     }
     Ok(rows)
 }
@@ -180,6 +210,14 @@ impl ImportMapper<Project, Document> for Mapper {
                 "",
                 vec![pin],
             );
+            lookup.insert((id, "port".to_owned()), endpoint);
+        }
+        for generator in &source.generators {
+            let at = Point::new(grid.column, 0);
+            let endpoint = (generator.offset, 0);
+            let pin = grid.pin(at, &endpoint, "port")?;
+            let id =
+                sheet.load_pinned_part(&generator.symbol, at, &generator.label.text, "", vec![pin]);
             lookup.insert((id, "port".to_owned()), endpoint);
         }
         grid.wire(&mut sheet, rows.iter().map(|n| n.name.unwrap_or_default()))?;

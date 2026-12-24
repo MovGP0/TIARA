@@ -1,0 +1,119 @@
+//! Place two-terminal devices on distinct columns. Each net has its own row.
+//! Crossing a row is not a junction. Split the row only at intended contacts.
+use super::{Device, inspect, native::nominal};
+use crate::{
+    netlist::nets,
+    schematic_document::{Document, Id, Point, Sheet},
+    schematic_file::{new_document, place_stock, validate_write},
+    symbol_library::SymbolLibrary,
+};
+use std::collections::BTreeSet;
+use tiara_format_pdsprj::Schematic;
+
+#[derive(Default)]
+struct Row {
+    points: Vec<Point>,
+    pins: BTreeSet<(Id, String)>,
+}
+
+fn position(index: usize, ground: bool, rows: usize) -> Result<Point, String> {
+    let x = i32::try_from(index).map_err(|_| "Too many components")?;
+    let bottom = i32::try_from(rows).map_err(|_| "Too many nets")?;
+    Ok(Point::new(
+        8 + 12 * x,
+        if ground { 14 + 3 * bottom } else { 6 },
+    ))
+}
+
+fn place(
+    sheet: &mut Sheet,
+    symbols: &mut SymbolLibrary,
+    rows: &mut [Row],
+    index: usize,
+    device: &Device<'_>,
+) -> Result<(), String> {
+    let kind = device
+        .model
+        .map_err(|why| format!("{}: {why}", device.reference))?;
+    let ground = kind == "GND";
+    let at = position(index, ground, rows.len())?;
+    let value = if ground {
+        ""
+    } else {
+        nominal(kind, device.value).ok_or("Missing nominal value")?
+    };
+    let id = place_stock(sheet, symbols, kind, at, value)
+        .map_err(|e| format!("{}: {e}", device.reference))?;
+    if !ground {
+        sheet.rename(id, device.reference);
+    }
+    let part = sheet
+        .document()
+        .parts()
+        .last()
+        .filter(|p| p.id == id)
+        .ok_or("Missing native component")?;
+    let pins = part.pin_places();
+    let fail = || format!("{}: incompatible native {kind} terminals", device.reference);
+    if pins.len() != device.pins.len()
+        || pins.first().is_none_or(|p| p.1 != at)
+        || (!ground && (pins[1].1 != at.moved(5, 0) || pins[0].0 == pins[1].0))
+    {
+        return Err(fail());
+    }
+    let mut leads = Vec::new();
+    for contact in &device.pins {
+        let &(name, point) = if ground {
+            pins.first()
+        } else {
+            pins.iter().find(|p| p.0 == contact.name)
+        }
+        .ok_or_else(fail)?;
+        let net = contact.net.ok_or_else(fail)?;
+        let row = rows.get_mut(net).ok_or_else(fail)?;
+        let tap = Point::new(point.x, 12 + 3 * i32::try_from(net).map_err(|_| fail())?);
+        row.points.push(tap);
+        row.pins.insert((id, name.to_owned()));
+        leads.push([point, tap]);
+    }
+    for lead in leads {
+        sheet.load_wire(&lead, None);
+    }
+    Ok(())
+}
+
+/// Create a separate native circuit only when every contact is resolved.
+///
+/// # Errors
+/// Returns diagnostics for unsupported records, missing library symbols, wire
+/// changes and fields that would not survive a native save.
+pub fn to_native(source: &Schematic, symbols: &mut SymbolLibrary) -> Result<Document, String> {
+    let inspection = inspect(source).map_err(|e| e.to_string())?;
+    if !inspection.issues.is_empty() {
+        return Err(inspection.issues.join(". "));
+    }
+    let mut sheet = Sheet::holding(new_document().map_err(|e| e.to_string())?);
+    let mut rows: Vec<_> = inspection.nets.iter().map(|_| Row::default()).collect();
+    for (index, device) in inspection.devices.iter().enumerate() {
+        place(&mut sheet, symbols, &mut rows, index, device)?;
+    }
+    for (row, name) in rows.iter_mut().zip(inspection.nets) {
+        row.points.sort_by_key(|p| p.x);
+        sheet.load_wire(
+            &row.points,
+            (!name.is_empty()).then(|| (name.to_owned(), true)),
+        );
+    }
+    let actual = nets(sheet.document());
+    if actual.len() != rows.len()
+        || rows.iter().any(|row| {
+            !actual.iter().any(|n| {
+                n.pins.len() == row.pins.len() && n.pins.iter().all(|pin| row.pins.contains(pin))
+            })
+        })
+    {
+        return Err("Proteus terminal membership changed during conversion".into());
+    }
+    validate_write(&sheet).map_err(|e| e.to_string())?;
+    Ok(sheet.project_document())
+}

@@ -27,6 +27,9 @@ fn joins_by_pointer_even_when_geometry_disagrees() -> io::Result<()> {
     let mut source = Schematic {
         sheet: "CCT000".into(),
         components: vec![],
+        drawings: vec![],
+        default_drawings: vec![],
+        generators: vec![],
         wires: vec![wire(10), wire(20), wire(30), wire(40)],
         terminals: vec![terminal(50, 10), terminal(60, 40)],
         junctions: vec![Junction {
@@ -34,10 +37,36 @@ fn joins_by_pointer_even_when_geometry_disagrees() -> io::Result<()> {
             wires: [20, 40, 0, 0],
         }],
     };
+    let report = inspect(&source)?;
+    assert_eq!(report.nets, ["X", ""]);
+    assert_eq!(report.devices[0].pins[0].net, Some(0));
+    assert_eq!(report.devices[1].pins[0].net, Some(0));
+    assert!(report.devices.iter().all(|d| d.model.is_err()));
+    assert!(report.issues.contains(&"A net has fewer than two contacts"));
     let rows = networks(&source)?;
     assert_eq!(rows.len(), 2);
     assert_eq!(rows[0].contacts, [(50, 0), (60, 0)]);
     assert!(rows[1].contacts.is_empty());
+    source.generators.push(tiara_format_pdsprj::Generator {
+        offset: 70,
+        position: [1, 2],
+        angle_tenths: 0,
+        id: 1,
+        name: "M1".into(),
+        symbol: "$DCGEN".into(),
+        label: label("5V"),
+        properties: label(""),
+        property_block: None,
+        wires: [10, 30],
+        tail: vec![],
+    });
+    let inspected = inspect(&source)?;
+    assert_eq!(inspected.nets, ["X"]);
+    assert_eq!(inspected.devices[2].pins[0].net, Some(0));
+    assert!(inspected.devices[2].model.is_err());
+    source.generators[0].position = [2, 2];
+    assert!(inspect(&source).is_err());
+    source.generators.clear();
     source.wires[1].label = Some(label("Y"));
     assert!(networks(&source).is_err());
     Ok(())
@@ -63,7 +92,7 @@ fn external_project_connectivity() -> io::Result<()> {
             .to_model(&file)
             .map_err(|e| io::Error::other(format!("{path:?}: {e}")))?;
         assert_eq!(
-            source.components.len() + source.terminals.len(),
+            source.components.len() + source.terminals.len() + source.generators.len(),
             doc.parts().len()
         );
         let mapped = nets(&doc);
@@ -76,6 +105,7 @@ fn external_project_connectivity() -> io::Result<()> {
                 .filter(|p| p.wire != 0)
                 .count()
                 + source.terminals.iter().filter(|t| t.wire != 0).count()
+                + source.generators.iter().filter(|g| g.wires[0] != 0).count()
         );
         if path.file_stem().is_some_and(|s| s == "LED") {
             assert_eq!(mapped.len(), 5);

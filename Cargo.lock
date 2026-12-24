@@ -2327,6 +2327,45 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "151665d9be52f9bb40fc7966565d39666f2d1e69233571b71b87791c7e0528b3"
 
 [[package]]
+name = "glam"
+version = "0.30.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "19fc433e8437a212d1b6f1e68c7824af3aed907da60afa994e7f542d18d12aa9"
+
+[[package]]
+name = "glam"
+version = "0.31.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "556f6b2ea90b8d15a74e0e7bb41671c9bdf38cd9f78c284d750b9ce58a2b5be7"
+
+[[package]]
+name = "glam"
+version = "0.32.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f70749695b063ecbf6b62949ccccde2e733ec3ecbbd71d467dca4e5c6c97cca0"
+
+[[package]]
+name = "glam"
+version = "0.33.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "37bfe73dc8ec21f54d181e5a60554327ec3f1c600c455a75ccbfc65d2106a6c4"
+dependencies = [
+ "serde_core",
+]
+
+[[package]]
+name = "glamx"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "28d74079318e3a077bd3d15faa90fde24fa37bb9f157f92f853e6019a15fd413"
+dependencies = [
+ "approx",
+ "glam 0.33.12",
+ "num-traits",
+ "simba",
+]
+
+[[package]]
 name = "glib"
 version = "0.18.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2412,11 +2451,114 @@ dependencies = [
 ]
 
 [[package]]
+name = "golf_boolmesh"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b27f3e8ed504a9609899aa38b70bbe5bbd650f2d03afba063445b3e1d0895470"
+dependencies = [
+ "glam 0.32.1",
+]
+
+[[package]]
+name = "golf_bvh"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2d09e11418fce848b0c28d6c9675c28e8be7d613602483538c87d2c88c339dd3"
+dependencies = [
+ "golf_spaces",
+ "serde",
+]
+
+[[package]]
+name = "golf_core"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "68c526028109268bb8838e986640c0e896ab1652061551ebcf648ec829d3a281"
+dependencies = [
+ "golf_bvh",
+ "golf_facets",
+ "golf_slotmap",
+ "golf_spaces",
+ "itertools",
+ "log",
+ "nalgebra",
+ "once_cell",
+ "rayon",
+ "robust",
+ "serde",
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "golf_facets"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c91af7d15ab9eb1754c7027905ea567acf8e58177b872340f266e4a02903809"
+dependencies = [
+ "golf_boolmesh",
+ "golf_bvh",
+ "golf_spaces",
+ "robust",
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "golf_slotmap"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b906f2f489c4f24e3e3c3f8dd572c60baf6f67b629fbe0e767aeace76a0b0165"
+dependencies = [
+ "document-features",
+ "serde",
+]
+
+[[package]]
+name = "golf_spaces"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7522a51beeba8b4cf9fe345a15fa087782a4b92ac7612c7573fab4d936d8cb15"
+dependencies = [
+ "glam 0.33.12",
+ "glamx",
+ "libm",
+ "serde",
+ "thiserror 2.0.20",
+]
+
+[[package]]
 name = "golf_step"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4c3dfbf40ec84cc135976cf9f1ec8213bc8ae9e138d5ee1799d7eed70886594"
 dependencies = [
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "golf_step_io"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "23e5d940d1d711409f40caafb938a72ff7adcae23e6ec5826bab4b69469a65c8"
+dependencies = [
+ "golf_core",
+ "golf_facets",
+ "golf_spaces",
+ "golf_step",
+ "golf_surfacing",
+ "itertools",
+ "rayon",
+ "thiserror 2.0.20",
+]
+
+[[package]]
+name = "golf_surfacing"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bd496bb8eed523d6f22f5f547eb05b8ebc677bce32d981e338a4a759eb213ad9"
+dependencies = [
+ "golf_core",
+ "golf_spaces",
+ "nalgebra",
  "thiserror 2.0.20",
 ]
 
@@ -2789,7 +2931,7 @@ dependencies = [
  "bitflags 2.13.1",
  "bytes",
  "dark-light",
- "glam",
+ "glam 0.25.0",
  "log",
  "num-traits",
  "once_cell",
@@ -2910,7 +3052,7 @@ dependencies = [
  "bitflags 2.13.1",
  "bytemuck",
  "futures",
- "glam",
+ "glam 0.25.0",
  "guillotiere",
  "iced_glyphon",
  "iced_graphics",
@@ -3182,6 +3324,15 @@ name = "is_terminal_polyfill"
 version = "1.70.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
+
+[[package]]
+name = "itertools"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc"
+dependencies = [
+ "either",
+]
 
 [[package]]
 name = "itoa"
@@ -3666,6 +3817,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2532096657941c2fea9c289d370a250971c689d4f143798ff67113ec042024a5"
 
 [[package]]
+name = "matrixmultiply"
+version = "0.3.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f607c237553f086e7043417a51df26b2eb899d3caff94e6a67592ff992fedc7"
+dependencies = [
+ "autocfg",
+ "rawpointer",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3786,6 +3947,37 @@ dependencies = [
  "termcolor",
  "thiserror 1.0.69",
  "unicode-xid 0.2.6",
+]
+
+[[package]]
+name = "nalgebra"
+version = "0.35.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "adc43a60c217b0c6ff46e47f26911015ad8d2e5a8be1af668c67e370d99a4346"
+dependencies = [
+ "approx",
+ "glam 0.30.10",
+ "glam 0.31.1",
+ "glam 0.32.1",
+ "glam 0.33.12",
+ "matrixmultiply",
+ "nalgebra-macros",
+ "num-complex",
+ "num-rational",
+ "num-traits",
+ "simba",
+ "typenum",
+]
+
+[[package]]
+name = "nalgebra-macros"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "973e7178a678cfd059ccec50887658d482ce16b0aa9da3888ddeab5cd5eb4889"
+dependencies = [
+ "proc-macro2 1.0.107",
+ "quote 1.0.47",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -5257,6 +5449,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
 
 [[package]]
+name = "rawpointer"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60a357793950651c4ed0f3f52338f53b2f809f32d83a07f72909fa13e4c6c1e3"
+
+[[package]]
 name = "rayon"
 version = "1.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5489,6 +5687,12 @@ checksum = "47b34b781b31e5d73e9fbc8689c70551fd1ade9a19e3e28cfec8580a79290cc4"
 dependencies = [
  "bytemuck",
 ]
+
+[[package]]
+name = "robust"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4e27ee8bb91ca0adcf0ecb116293afa12d393f9c2b9b9cd54d33e8078fe19839"
 
 [[package]]
 name = "roxmltree"
@@ -5923,6 +6127,19 @@ checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
 dependencies = [
  "errno",
  "libc",
+]
+
+[[package]]
+name = "simba"
+version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f1a7200d82ff1c7b4235efd12f11e2537a402c91cf83a5cb97ce80eef787fde7"
+dependencies = [
+ "approx",
+ "libm",
+ "num-complex",
+ "num-traits",
+ "wide",
 ]
 
 [[package]]
@@ -7294,8 +7511,11 @@ dependencies = [
 name = "tiara-format-step"
 version = "0.1.0"
 dependencies = [
+ "golf_core",
  "golf_step",
+ "golf_step_io",
  "tiara-format-ports",
+ "tiara-parts",
  "walkdir",
 ]
 
@@ -7698,7 +7918,7 @@ version = "0.1.0"
 name = "tiara-parts"
 version = "0.1.0"
 dependencies = [
- "glam",
+ "glam 0.25.0",
  "serde",
 ]
 
@@ -7710,7 +7930,7 @@ version = "0.1.0"
 name = "tiara-scene"
 version = "0.1.0"
 dependencies = [
- "glam",
+ "glam 0.25.0",
  "tiara-format-ports",
  "tiara-parts",
  "x3d",
@@ -8948,6 +9168,15 @@ dependencies = [
  "bitflags 2.13.1",
  "js-sys",
  "web-sys",
+]
+
+[[package]]
+name = "wide"
+version = "1.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bbd369bff78f02972ae98b7c4f78e737b626266f55d779fb1e40e91babb72a09"
+dependencies = [
+ "bytemuck",
 ]
 
 [[package]]

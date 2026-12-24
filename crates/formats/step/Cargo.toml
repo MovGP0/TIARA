@@ -12,6 +12,9 @@ publish = false
 workspace = true
 
 [dependencies]
+golf_core.workspace = true
+golf_step_io.workspace = true
+tiara-parts.workspace = true
 golf_step.workspace = true
 tiara-format-ports.workspace = true
 

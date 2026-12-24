@@ -14,6 +14,8 @@ use std::collections::BTreeSet;
 use std::io::{self, Write};
 use tiara_format_ports::{Export, Import};
 
+mod geometry;
+pub use geometry::MeshMapper;
 mod parser;
 mod writer;
 

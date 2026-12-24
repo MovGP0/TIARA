@@ -60,6 +60,8 @@ expect_used = "warn"
 glam = "0.25.0"
 openskp = "1.11.0"
 gcode = "0.7.0"
+golf_core = "0.2.0"
+golf_step_io = "0.2.0"
 golf_step = "0.2.0"
 x3d = "0.1.0"
 tiara-obss = { path = "crates/tiara-obss" }

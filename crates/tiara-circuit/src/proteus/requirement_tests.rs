@@ -2,7 +2,7 @@ use super::{DcDrive, ModelSource, generator_tests::load, inspect, to_native_with
 use crate::symbol_library::SymbolLibrary;
 use tiara_format_pdsprj::{Pin, Schematic};
 
-fn pair() -> Schematic {
+pub(super) fn pair() -> Schematic {
     let mut s = load();
     let mut unit = s.components[0].clone();
     unit.device = "LM358".into();

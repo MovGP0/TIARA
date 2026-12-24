@@ -68,6 +68,8 @@ fn base(reference: &str) -> Option<&str> {
     .then_some(name)
 }
 
+pub(super) const UNBOUND: &str = "External model required";
+
 fn issue(unit: &ModelUnit<'_>, d: &Device<'_>) -> &'static str {
     let mut names = BTreeSet::new();
     let mut numbers = BTreeSet::new();
@@ -101,7 +103,7 @@ fn issue(unit: &ModelUnit<'_>, d: &Device<'_>) -> &'static str {
     {
         return "Missing or unsupported reference";
     }
-    "External model required"
+    UNBOUND
 }
 
 // Shared package pins must agree on role, number and resolved net. A common

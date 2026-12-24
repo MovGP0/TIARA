@@ -32,9 +32,13 @@ pub use logic::GatePreview;
 #[cfg(test)]
 #[path = "proteus/logic_tests.rs"]
 mod logic_tests;
+mod model_match;
 #[cfg(test)]
 mod requirement_tests;
 mod requirements;
+pub use model_match::{ModelCandidate, match_model};
+#[cfg(test)]
+mod model_match_tests;
 pub use requirements::{ModelGroup, ModelPin, ModelSource, ModelUnit};
 mod routing;
 mod voltmeter;

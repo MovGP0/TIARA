@@ -414,3 +414,177 @@ fn zero_bias_junction_charge_and_parallel_conductance() -> Result<(), String> {
     }
     Ok(())
 }
+
+mod transient_tests {
+    use super::{Kind, R, fixture};
+    use crate::proteus::{Excitation, Integration, TransientRequest, transient};
+
+    fn request() -> TransientRequest {
+        TransientRequest {
+            source: 0,
+            output: 1,
+            stop: 0.003,
+            intervals: 300,
+            waveform: Excitation::Constant { value: 5. },
+            method: Integration::Trapezoidal,
+            zero_storage: false,
+        }
+    }
+
+    #[test]
+    fn pulse_inserts_exact_corners_and_charges_from_low_level() -> Result<(), String> {
+        let mut net = fixture([1, 2])?;
+        net.branches[2].kind = Kind::Capacitance(1e-6);
+        let tau = R * 1e-6;
+        let delay = 1.055e-3;
+        let rise = 0.1e-3;
+        let waveform = Excitation::Pulse {
+            low: 0.,
+            high: 5.,
+            delay,
+            rise,
+            width: 0.002,
+            fall: rise,
+            period: 0.003,
+        };
+        let rows = transient(
+            &net,
+            TransientRequest {
+                waveform,
+                ..request()
+            },
+        )?;
+        assert_eq!(rows.len(), 303);
+        assert!(rows.windows(2).all(|p| p[1][0] > p[0][0]));
+        for edge in [0., delay, delay + rise, request().stop] {
+            assert!(rows.iter().any(|r| (r[0] - edge).abs() < 1e-16));
+        }
+        for [t, drive, v] in rows {
+            let u = (t - delay).max(0.);
+            let ramp = u.min(rise);
+            let expected = 5. / rise * (tau.mul_add((-ramp / tau).exp_m1(), ramp));
+            let target = (5. - expected).mul_add(-(-(u - ramp) / tau).exp(), 5.);
+            assert!((5.0f64.mul_add(-(ramp / rise), drive)).abs() < 1e-12);
+            assert!((v - target).abs() < 1e-3, "{t} {v} {target}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn dc_and_zero_storage_use_different_rc_histories() -> Result<(), String> {
+        let mut net = fixture([1, 2])?;
+        net.branches[2].kind = Kind::Capacitance(1e-6);
+        let biased = transient(&net, request())?;
+        assert_eq!(biased.len(), 301);
+        assert!(biased.iter().all(|row| (row[2] - 5.).abs() < 1e-8));
+        for method in [Integration::Trapezoidal, Integration::BackwardEuler] {
+            let cfg = TransientRequest {
+                zero_storage: true,
+                method,
+                intervals: 6,
+                ..request()
+            };
+            let r = cfg.stop / f64::from(cfg.intervals) / (R * 1e-6);
+            let mut remaining = 5.;
+            let rows = transient(&net, cfg)?;
+            assert_eq!(rows.len(), 6);
+            for (i, [t, _, v]) in rows.into_iter().enumerate() {
+                assert!(t > 0.);
+                remaining *= if i == 0 || method == Integration::BackwardEuler {
+                    1. / (1. + r)
+                } else {
+                    (2. - r) / (2. + r)
+                };
+                assert!((v - (5. - remaining)).abs() < 1e-9);
+            }
+        }
+        net.branches[2].kind = Kind::Inductance(1.);
+        let rows = transient(
+            &net,
+            TransientRequest {
+                zero_storage: true,
+                ..request()
+            },
+        )?;
+        for [t, _, v] in rows {
+            assert!((5.0f64.mul_add(-(-t * R).exp(), v)).abs() < 1e-3);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn current_sine_respects_direction_and_device_index() -> Result<(), String> {
+        let mut net = fixture([1, 2])?;
+        net.branches[0].kind = Kind::Current(0.);
+        net.sources = [(7, 0)].into();
+        net.branches[2].kind = Kind::Resistance(R);
+        let waveform = Excitation::Sine {
+            offset: 1e-3,
+            peak: 2e-3,
+            frequency: 1000.,
+        };
+        for [t, drive, v] in transient(
+            &net,
+            TransientRequest {
+                source: 7,
+                waveform,
+                ..request()
+            },
+        )? {
+            let expected = 2.0f64.mul_add((std::f64::consts::TAU * 1000. * t).sin(), 1.);
+            assert!((drive.mul_add(R, -expected)).abs() < 1e-9 && (v + expected).abs() < 1e-9);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn refuses_invalid_and_excessive_runs() -> Result<(), String> {
+        let net = fixture([1, 2])?;
+        let pulse = |rise| Excitation::Pulse {
+            low: 0.,
+            high: 5.,
+            delay: 0.,
+            rise,
+            width: 1e-8,
+            fall: 1e-8,
+            period: 5e-8,
+        };
+        for cfg in [
+            TransientRequest {
+                stop: f64::NAN,
+                ..request()
+            },
+            TransientRequest {
+                intervals: 10_001,
+                ..request()
+            },
+            TransientRequest {
+                source: 1,
+                ..request()
+            },
+            TransientRequest {
+                output: 2,
+                ..request()
+            },
+            TransientRequest {
+                waveform: pulse(1e-8),
+                ..request()
+            },
+            TransientRequest {
+                waveform: pulse(0.),
+                ..request()
+            },
+            TransientRequest {
+                waveform: Excitation::Sine {
+                    offset: 0.,
+                    peak: 1.,
+                    frequency: 1e6,
+                },
+                ..request()
+            },
+        ] {
+            assert!(transient(&net, cfg).is_err());
+        }
+        Ok(())
+    }
+}

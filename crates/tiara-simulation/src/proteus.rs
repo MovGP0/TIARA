@@ -88,6 +88,7 @@ fn selected(card: &str) -> Result<Selected, String> {
 
 fn with_circuit<T>(
     network: &Network,
+    initial: Option<(usize, f64)>,
     evaluate: impl FnOnce(&Circuit<'_>, &[String], &[String]) -> Result<T, String>,
 ) -> Result<T, String> {
     if network.ground >= network.nets || network.nets > spicesharp::MAX_DENSE_UNKNOWNS + 1 {
@@ -113,7 +114,12 @@ fn with_circuit<T>(
         .collect();
     let mut parts = Vec::new();
     let mut dynamics = Vec::new();
-    for (name, branch) in names.iter().zip(&network.branches) {
+    for (index, (name, branch)) in names.iter().zip(&network.branches).enumerate() {
+        let bias = |value| {
+            initial
+                .filter(|(i, _)| *i == index)
+                .map_or(value, |(_, v)| v)
+        };
         let [a, b] = branch.ends;
         if a == b {
             return Err("Shorted DC branch.".into());
@@ -125,8 +131,8 @@ fn with_circuit<T>(
             Kind::Resistance(r) => Element::Resistor(r),
             Kind::Capacitance(c) => Element::Capacitor(c),
             Kind::Inductance(l) => Element::Inductor(l),
-            Kind::Voltage(v) => Element::Voltage(v),
-            Kind::Current(i) => Element::Current(i),
+            Kind::Voltage(v) => Element::Voltage(bias(v)),
+            Kind::Current(i) => Element::Current(bias(i)),
             Kind::Diode(group) => {
                 let Some(Selected::Diode(diode)) = models.get(group) else {
                     return Err("Missing diode model.".into());
@@ -157,7 +163,7 @@ fn with_circuit<T>(
 /// # Errors
 /// Reject invalid or unsupported models, incomplete networks and solver failures.
 pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
-    with_circuit(network, |circuit, nodes, _| {
+    with_circuit(network, None, |circuit, nodes, _| {
         let point = circuit.op().map_err(|e| e.to_string())?;
         nodes
             .iter()
@@ -171,6 +177,28 @@ pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
             })
             .collect()
     })
+}
+
+#[path = "proteus_transient.rs"]
+mod time;
+pub use time::{Excitation, Integration, TransientRequest, transient};
+
+fn stimulus(network: &Network, source: usize, output: usize) -> Result<usize, String> {
+    if output >= network.nets || output == network.ground {
+        return Err("Choose an output net other than GND.".into());
+    }
+    let &branch = network
+        .sources
+        .get(&source)
+        .ok_or("Select an independent source.")?;
+    if !network
+        .branches
+        .get(branch)
+        .is_some_and(|b| matches!(b.kind, Kind::Voltage(_) | Kind::Current(_)))
+    {
+        return Err("Invalid source binding.".into());
+    }
+    Ok(branch)
 }
 
 /// Frequency limits in hertz, inclusive. Source and output are indices
@@ -208,21 +236,8 @@ pub fn ac_sweep(network: &Network, sweep: AcSweep) -> Result<Vec<[f64; 3]>, Stri
     if !(2..=1001).contains(&points) {
         return Err("Choose between 2 and 1001 frequency points.".into());
     }
-    if output >= network.nets || output == network.ground {
-        return Err("Choose an output net other than GND.".into());
-    }
-    let &branch = network
-        .sources
-        .get(&source)
-        .ok_or("Select an independent source.")?;
-    if !network
-        .branches
-        .get(branch)
-        .is_some_and(|b| matches!(b.kind, Kind::Voltage(_) | Kind::Current(_)))
-    {
-        return Err("Invalid source binding.".into());
-    }
-    with_circuit(network, |circuit, nodes, names| {
+    let branch = stimulus(network, source, output)?;
+    with_circuit(network, None, |circuit, nodes, names| {
         let drives = [(names[branch].as_str(), spicesharp::Complex64::ONE)];
         let mut previous = 0.;
         (0..points)

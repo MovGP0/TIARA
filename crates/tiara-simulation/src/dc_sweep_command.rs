@@ -83,6 +83,22 @@ impl CommandRequest {
         })
     }
 
+    pub(crate) fn into_source_grid(self) -> Result<super::SourceGrid, String> {
+        let axis = |s: CommandSweep| {
+            if !matches!(s.target, SweepTarget::Source) {
+                return Err("Only independent source sweeps are supported.".to_owned());
+            }
+            Ok(super::SourceAxis {
+                name: s.label,
+                values: s.values,
+            })
+        };
+        Ok(super::SourceGrid {
+            main: axis(self.main)?,
+            nested: self.nested.map(axis).transpose()?,
+        })
+    }
+
     /// Captures the circuit and model definitions for temporary parameter cases.
     ///
     /// # Errors

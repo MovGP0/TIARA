@@ -5,7 +5,9 @@ pub use ac::AcNodeVoltage;
 mod device;
 mod diode;
 mod nodal;
+mod transfer;
 pub use nodal::NodeVoltage;
+pub use transfer::DcTransfer;
 mod model;
 pub use crate::spice_commands::strict::Diagnostic;
 use crate::spice_commands::{

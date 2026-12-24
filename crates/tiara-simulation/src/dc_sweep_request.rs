@@ -90,6 +90,26 @@ impl Request {
         Ok(())
     }
 
+    pub(crate) fn source_grid(&self) -> Result<super::SourceGrid, String> {
+        self.validate()?;
+        Ok(super::SourceGrid {
+            main: super::SourceAxis {
+                name: self.main.source.clone(),
+                values: super::values(&self.main)?,
+            },
+            nested: self
+                .nested
+                .as_ref()
+                .map(|axis| -> Result<_, String> {
+                    Ok(super::SourceAxis {
+                        name: axis.source().into(),
+                        values: axis.values()?,
+                    })
+                })
+                .transpose()?,
+        })
+    }
+
     /// Run ordinary main requests through the supplied solver and combine complete families.
     /// # Errors
     /// Refuses invalid ranges, sources, failed solves or malformed result tables.

@@ -545,7 +545,7 @@ const CLOSE_ENOUGH: f64 = 1e-9;
 /// The search stops when two goes running agree to within
 /// [`CLOSE_ENOUGH`]; it gives up after [`TRIES`] and says the circuit does
 /// not settle rather than returning whatever it had reached.
-fn solve(parts: &[Part]) -> Result<Table, Error> {
+pub(crate) fn solve(parts: &[Part]) -> Result<Table, Error> {
     solve_with_inductor_currents(parts, false)
 }
 

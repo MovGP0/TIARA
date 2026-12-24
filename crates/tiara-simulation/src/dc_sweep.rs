@@ -17,9 +17,21 @@ pub use request::{LogarithmicRange, NestedSweep, Request, logarithmic_values};
 mod command;
 pub use command::CommandRequest;
 
+/// Ordered source values, kept numeric so an edited circuit can be bound
+/// once and evaluated repeatedly without round-tripping its model cards.
+pub(crate) struct SourceGrid {
+    pub main: SourceAxis,
+    pub nested: Option<SourceAxis>,
+}
+
+pub(crate) struct SourceAxis {
+    pub name: String,
+    pub values: Vec<f64>,
+}
+
 /// Maximum number of solved source combinations in one request.
 pub const MAX_CASES: usize = 100_000;
-const MAX_RESULT_CELLS: usize = 5_000_000;
+pub(crate) const MAX_RESULT_CELLS: usize = 5_000_000;
 
 /// Finite sample values in the requested order, including both exact endpoints.
 ///
@@ -169,7 +181,7 @@ fn run_nested_values(
     })
 }
 
-fn run_nested_grid(
+pub(crate) fn run_nested_grid(
     main_source: &str,
     horizontal: &[f64],
     nested_source: &str,

@@ -221,3 +221,73 @@ fn reverse_bias_and_controlled_source_use_the_named_breakdown_voltage() {
     let v = rows.iter().find(|r| r.node == "clamp").unwrap().volts;
     assert!(1e-3_f64.mul_add(5., v + 5.1).abs() < 1e-7, "{v}");
 }
+
+#[test]
+fn ac_nodal_uses_the_chosen_frequency_and_the_original_node_spelling() {
+    let text = "RC\nV1 In 0 DC 3 AC 2 90\nR1 IN Out 1k\nC1 OUT 0 159.15494309189535n\n.ac dec 2 10 100\n.end";
+    let rows = compile(text).unwrap().ac_nodal_voltages(1000.).unwrap();
+    assert_eq!(rows.len(), 2);
+    let at = |name: &str| rows.iter().find(|r| r.node == name).unwrap();
+    assert!((at("In").magnitude - 2.).abs() < 1e-12);
+    assert!((at("In").phase_degrees - 90.).abs() < 1e-10);
+    // At the corner frequency 2j/(1+j) = 1+j.
+    assert!((at("Out").magnitude - 2_f64.sqrt()).abs() < 1e-12);
+    assert!((at("Out").phase_degrees - 45.).abs() < 1e-10);
+}
+
+#[test]
+fn ac_nodal_superposes_both_source_kinds_and_keeps_ac_only_networks() {
+    for (drive, magnitude, angle) in [
+        ("0 b AC 1m", 1., 0.),
+        ("b 0 AC 1m", 0., 0.),
+        ("0 b AC 1m 90", 0.5_f64.sqrt(), 45.),
+    ] {
+        let text = format!("Drives\nI1 {drive}\nV1 a 0 AC 1\nR1 a b 1k\nR2 b 0 1k\n.end");
+        let rows = compile(&text).unwrap().ac_nodal_voltages(1234.).unwrap();
+        let b = rows.iter().find(|r| r.node == "b").unwrap();
+        assert!((b.magnitude - magnitude).abs() < 1e-12);
+        assert!((b.phase_degrees - angle).abs() < 1e-10);
+    }
+    let text = "Divider\nV1 a 0 2\nC1 a b 1n\nC2 b 0 3n\n.end";
+    let rows = compile(text).unwrap().ac_nodal_voltages(1e6).unwrap();
+    assert!((rows.iter().find(|r| r.node == "b").unwrap().magnitude - 0.5).abs() < 1e-12);
+}
+
+#[test]
+fn edited_diode_ac_uses_bias_series_resistance_and_charge() {
+    for current in [1e-3_f64, 2e-3] {
+        let text = format!(
+            "Bias\nI1 0 k DC {current} AC 1m\nD1 K 0 dm\n.model DM D(IS=1e-14 N=1 RS=10 CJO=1p M=0.5 VJ=1)\n.end"
+        );
+        let rows = compile(&text).unwrap().ac_nodal_voltages(1e6).unwrap();
+        let vj = VT * (current / 1e-14).ln_1p();
+        let g = (vj.mul_add(-1e-12, current) + 1e-14) / VT + 1e-12;
+        let c = 1e-12 * 2_f64.sqrt() * (0.5 + vj);
+        let b = std::f64::consts::TAU * 1e6 * c;
+        let denom = g.mul_add(g, b * b);
+        let real = 10. + g / denom;
+        let imag = -b / denom;
+        assert!(real.hypot(imag).mul_add(-1e-3, rows[0].magnitude).abs() < 1e-11);
+        assert!((rows[0].phase_degrees - imag.atan2(real).to_degrees()).abs() < 1e-9);
+    }
+}
+
+#[test]
+fn ac_errors_reject_the_whole_draft() {
+    for hz in [0., -1., f64::NAN, f64::INFINITY] {
+        assert!(
+            compile("T\nV1 a 0 AC 1\n.end")
+                .unwrap()
+                .ac_nodal_voltages(hz)
+                .is_err()
+        );
+    }
+    for cards in [
+        "V1 a 0 AC 2\nR1 x y 1k",
+        "D1 a 0 Local\n.model Local D(IBV=1m)",
+        "V1 a 0 1\nV2 a 0 2",
+    ] {
+        let text = format!("T\n{cards}\n.end");
+        assert!(compile(&text).unwrap().ac_nodal_voltages(1e3).is_err());
+    }
+}

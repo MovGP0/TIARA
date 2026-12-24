@@ -53,7 +53,7 @@ impl Model {
 }
 
 impl Program {
-    fn solve_error(&self, error: &Error) -> Diagnostic {
+    pub(super) fn solve_error(&self, error: &Error) -> Diagnostic {
         let bytes = match error {
             Error::NoConvergence(name) | Error::InvalidValue(name) => self
                 .elements
@@ -74,35 +74,42 @@ impl Program {
         }
     }
 
-    pub(super) fn diode_bias(
-        &self,
-        nodes: &BTreeMap<String, &str>,
-    ) -> Result<Vec<NodeVoltage>, Diagnostic> {
-        let models: BTreeMap<_, _> = self
-            .models
-            .iter()
-            .map(|m| (m.name.text.to_ascii_uppercase(), m))
-            .collect();
+    pub(super) fn device_cards(&self) -> Result<&[String], Diagnostic> {
         // Only the device cards go to the legacy parser. It supplies terminals
         // and source values, never the default diode parameters.
-        let cards = self
-            .netlist
+        self.netlist
             .lines
             .get(..self.elements.len())
             .ok_or_else(|| Diagnostic {
                 bytes: 0..0,
                 message: "Missing device cards.".into(),
-            })?;
-        let parts = dc_solver::read_devices(cards).map_err(|why| Diagnostic {
+            })
+    }
+
+    pub(super) fn device_parts(&self) -> Result<Vec<Part>, Diagnostic> {
+        let parts = dc_solver::read_devices(self.device_cards()?).map_err(|why| Diagnostic {
             bytes: 0..0,
             message: why.to_string(),
         })?;
-        if parts.len() != self.elements.len() || nodes.is_empty() {
+        if parts.len() != self.elements.len() {
             return Err(Diagnostic {
                 bytes: 0..0,
-                message: "Incomplete DC circuit.".into(),
+                message: "Incomplete circuit.".into(),
             });
         }
+        Ok(parts)
+    }
+
+    pub(super) fn bound_circuit<'a>(
+        &'a self,
+        parts: &'a [Part],
+        bias: bool,
+    ) -> Result<Circuit<'a>, Diagnostic> {
+        let models: BTreeMap<_, _> = self
+            .models
+            .iter()
+            .map(|m| (m.name.text.to_ascii_uppercase(), m))
+            .collect();
         let mut devices = Vec::with_capacity(parts.len());
         for (part, device) in parts.iter().zip(&self.elements) {
             let name = &device.reference;
@@ -116,20 +123,28 @@ impl Program {
                         })?;
                     Some(Element::Diode(model.diode()?))
                 }
-                (_, None) => linear::element(part, true),
+                (_, None) => linear::element(part, bias),
                 _ => None,
             }
             .ok_or_else(|| Diagnostic {
                 bytes: name.bytes.clone(),
                 message: format!(
-                    "Cannot represent {} in a DC circuit with diode models.",
+                    "Cannot represent {} in a circuit with diode models.",
                     name.text
                 ),
             })?;
             let [from, to] = dc_solver::ends_of(part);
             devices.push((name.text.as_str(), from, to, model));
         }
-        let circuit = Circuit::new(devices).map_err(|e| self.solve_error(&e))?;
+        Circuit::new(devices).map_err(|e| self.solve_error(&e))
+    }
+
+    pub(super) fn diode_bias(
+        &self,
+        nodes: &BTreeMap<String, &str>,
+    ) -> Result<Vec<NodeVoltage>, Diagnostic> {
+        let parts = self.device_parts()?;
+        let circuit = self.bound_circuit(&parts, true)?;
         let point = circuit.op().map_err(|e| self.solve_error(&e))?;
         nodes
             .values()

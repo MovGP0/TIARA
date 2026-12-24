@@ -362,18 +362,34 @@ pub fn single_ac_reference(netlist: &Netlist) -> Option<(&str, f64)> {
 }
 
 /// Complex excitation in each source kind's original order.
+/// Independent sources in device order, using the same scalar fallback and
+/// cosine phase convention for both linear and biased AC analyses.
+pub(crate) fn named_drives(lines: &[String]) -> Result<Vec<(&str, spicesharp::Complex64)>, Error> {
+    let mut drives = Vec::new();
+    for line in lines {
+        let Some(name) = line.split_whitespace().next() else {
+            continue;
+        };
+        if name.starts_with(['V', 'v', 'I', 'i']) {
+            let source = read(line)?;
+            let phasor = Complex::polar(source.magnitude, source.phase);
+            drives.push((
+                name,
+                spicesharp::Complex64::new(phasor.real, phasor.imaginary),
+            ));
+        }
+    }
+    Ok(drives)
+}
+
 fn driving(lines: &[String]) -> Result<Excitations, Error> {
     let mut found = Excitations::default();
-    for line in lines {
-        let words: Vec<&str> = line.split_whitespace().collect();
-        let Some(name) = words.first() else { continue };
-        let kind = name.as_bytes().first().map(u8::to_ascii_uppercase);
-        if !matches!(kind, Some(b'V' | b'I')) {
-            continue;
-        }
-        let source = crate::independent_source::read(line)?;
-        let excitation = Complex::polar(source.magnitude, source.phase);
-        if kind == Some(b'V') {
+    for (name, value) in named_drives(lines)? {
+        let excitation = Complex {
+            real: value.re,
+            imaginary: value.im,
+        };
+        if name.starts_with(['V', 'v']) {
             found.voltages.push(excitation);
         } else {
             found.currents.push(excitation);

@@ -12,16 +12,16 @@ pub struct NodeVoltage {
 }
 
 impl Program {
-    /// Solve the DC bias of the edited circuit, independent of sweep directives.
-    ///
-    /// # Errors
-    /// Return a located card error or a circuit-wide error (empty range at
-    /// byte zero). Never return partial, missing or nonfinite readings.
-    pub fn dc_nodal_voltages(mut self) -> Result<Vec<NodeVoltage>, Diagnostic> {
+    pub(super) fn checked_nodes(
+        elements: &[super::Element],
+        ac: bool,
+    ) -> Result<BTreeMap<String, &str>, Diagnostic> {
         let mut nodes = BTreeMap::new();
         let mut branches = 0;
-        for element in &self.elements {
-            if element.reference.text.starts_with(['V', 'v']) {
+        for element in elements {
+            if element.reference.text.starts_with(['V', 'v'])
+                || (ac && element.reference.text.starts_with(['L', 'l']))
+            {
                 branches += 1;
             }
             for node in &element.nodes {
@@ -31,7 +31,7 @@ impl Program {
                         .or_insert(node.text.as_str());
                 }
             }
-            // Limit both the library matrix and the alternate DC stamp used
+            // Limit both the library matrix and the alternate stamp used
             // for resistances below the library minimum before allocating.
             if nodes.len() + branches > spicesharp::MAX_DENSE_UNKNOWNS {
                 return Err(Diagnostic {
@@ -40,6 +40,22 @@ impl Program {
                 });
             }
         }
+        if nodes.is_empty() {
+            return Err(Diagnostic {
+                bytes: 0..0,
+                message: "The circuit has no non-ground nodes.".into(),
+            });
+        }
+        Ok(nodes)
+    }
+
+    /// Solve the DC bias of the edited circuit, independent of sweep directives.
+    ///
+    /// # Errors
+    /// Return a located card error or a circuit-wide error (empty range at
+    /// byte zero). Never return partial, missing or nonfinite readings.
+    pub fn dc_nodal_voltages(mut self) -> Result<Vec<NodeVoltage>, Diagnostic> {
+        let mut nodes = Self::checked_nodes(&self.elements, false)?;
         if self.elements.iter().any(|e| e.model.is_some()) {
             return self.diode_bias(&nodes);
         }

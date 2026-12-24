@@ -106,16 +106,24 @@ fn number(field: &str, text: &str) -> Result<f64, String> {
         .ok_or_else(|| format!("{field} must be a finite number"))
 }
 
+/// Parse a single AC nodal frequency in hertz for either editor.
+///
+/// # Errors
+/// Requires a finite, positive frequency.
+pub fn ac_nodal_frequency(text: &str) -> Result<f64, String> {
+    let frequency = number("Frequency", text)?;
+    if frequency <= 0.0 {
+        return Err("Frequency must be greater than zero".into());
+    }
+    Ok(frequency)
+}
+
 /// Builds the single test frequency request used by AC nodal analysis.
 ///
 /// # Errors
 /// Requires a finite, positive frequency.
 pub fn ac_nodal_request(text: &str) -> Result<Analysis, String> {
-    let frequency = number("Frequency", text)?;
-    if frequency <= 0.0 {
-        return Err("Frequency must be greater than zero".into());
-    }
-    let frequency = frequency.to_string();
+    let frequency = ac_nodal_frequency(text)?.to_string();
     Ok(Analysis::Ac {
         sweep: crate::spice_netlist::Sweep::Linear,
         points: 1,

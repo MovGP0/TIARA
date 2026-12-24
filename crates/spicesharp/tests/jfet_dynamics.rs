@@ -70,7 +70,6 @@ fn ac_transconductance_and_drain_slope_follow_dc_perturbations() -> Result<(), E
                     let down = net.op_with(&[(port, bias - delta)])?.current("J")?;
                     let slope = (up - down) / (2. * delta);
                     let ac = net.ac(1e4, &[(port, C::ONE)])?.current("J")?;
-                    // Reverse junction chord conductance adds a small leakage term.
                     assert!((slope - ac.re).abs() < 2e-12);
                 }
             }
@@ -208,6 +207,36 @@ fn signed_gate_charges_follow_the_integral_on_each_intrinsic_pin() -> Result<(),
         }
         assert!(model.gate_charges(0., f64::INFINITY).is_err());
         assert!(JfetModel { pb: 0., ..model }.gate_charges(0., 0.).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn reverse_gate_slope_is_the_derivative_even_across_five_thermal_voltages() -> Result<(), Error> {
+    const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let delta = 1e-6;
+    for (channel, sign) in BOTH {
+        let model = JfetModel {
+            channel,
+            saturation_current: 1e-7,
+            ..JfetModel::default()
+        };
+        for multiple in [-4.99, -5., -5.01, -8., -13.] {
+            let bias = sign * multiple * VT;
+            // Both junctions see the same bias. The channel cannot carry
+            // common-mode gate current when source and drain are grounded.
+            let net = fixture(model, 0., bias, 0.)?;
+            let ac = net.ac(100., &[("G", C::ONE)])?.jfet_currents("J")?[1].re;
+            let gate =
+                |v| -> Result<f64, Error> { Ok(net.op_with(&[("G", v)])?.jfet_currents("J")?[1]) };
+            let finite = (gate(bias + delta)? - gate(bias - delta)?) / (2. * delta);
+            let slope = 2. * (model.saturation_current / VT).mul_add(multiple.exp(), 1e-12);
+            assert!((ac / slope - 1.).abs() < 1e-10);
+            assert!(
+                (finite / slope - 1.).abs() < 2e-6,
+                "bias {bias} measured {finite} predicted {slope}"
+            );
+        }
     }
     Ok(())
 }

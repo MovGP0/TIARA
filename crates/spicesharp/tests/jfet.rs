@@ -24,12 +24,8 @@ fn close(got: f64, want: f64) {
 }
 
 fn gate(v: f64) -> f64 {
-    if v < -0.5 {
-        1e-12_f64.mul_add(v, -1e-14)
-    } else {
-        let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
-        1e-14_f64.mul_add((v / vt).exp_m1(), 1e-12 * v)
-    }
+    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    1e-14_f64.mul_add((v / vt).exp_m1(), 1e-12 * v)
 }
 
 #[test]

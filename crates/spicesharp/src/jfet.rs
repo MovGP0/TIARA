@@ -146,19 +146,13 @@ impl JfetModel {
         Ok((q, c))
     }
 
-    // The pinned implementation uses the reverse-bias chord conductance
-    // below -5 VT, including for the small-signal gate conductance.
+    // Keep the exponential tail continuous through reverse bias. An
+    // incremental voltage excites dI/dV, not the chord between operating
+    // point and origin. The artificial shunt is independent of transport.
     pub(crate) fn junction(&self, v: f64) -> Result<(f64, f64), Error> {
-        let is = self.saturation_current;
-        let (current, g) = if v <= -5. * VT {
-            let g = GMIN - is / v;
-            (g * v, g)
-        } else {
-            (
-                is.mul_add((v / VT).exp_m1(), GMIN * v),
-                (is / VT).mul_add((v / VT).exp(), GMIN),
-            )
-        };
+        let exponent = v / VT;
+        let current = self.saturation_current.mul_add(exponent.exp_m1(), GMIN * v);
+        let g = (self.saturation_current / VT).mul_add(exponent.exp(), GMIN);
         if !current.is_finite() || !g.is_finite() {
             return Err(Error::NonFinite);
         }

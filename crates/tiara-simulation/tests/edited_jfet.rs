@@ -124,11 +124,10 @@ fn response(hz: f64) -> [spicesharp::Complex64; 2] {
     use spicesharp::Complex64 as C;
     let omega = std::f64::consts::TAU * hz;
     let reverse = 1. + output(-1., 5.);
-    let gd = C::new(
-        1e-12 + 1e-14 / reverse,
-        omega * 1e-12 / (1. + reverse).sqrt(),
-    );
-    let gs = C::new(1e-12 + 1e-14, omega * 2e-12 / 2_f64.sqrt());
+    let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+    let slope = |bias: f64| (1e-14_f64 / vt).mul_add((-bias / vt).exp(), 1e-12);
+    let gd = C::new(slope(reverse), omega * 1e-12 / (1. + reverse).sqrt());
+    let gs = C::new(slope(1.), omega * 2e-12 / 2_f64.sqrt());
     let gain = (gd - C::from(2e-4)) / (C::from(1e-4) + gd);
     // I(Vg) is the source current, opposite to the current entering the gate.
     [gain, -(gs + gd * (C::ONE - gain))]

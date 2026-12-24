@@ -68,7 +68,7 @@ pub use editor::{
     SymbolicRoot, SymbolicTerm, Workspace,
 };
 pub use editor::{
-    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ArchivedResult,
+    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ArchiveView, ArchivedResult,
     ComputedArchivePlot, EncodedComputedArchiveSave, PreparedComputedArchiveSave,
     PreparedResultArchive, PreparedResultArchiveSave, Tdr,
 };

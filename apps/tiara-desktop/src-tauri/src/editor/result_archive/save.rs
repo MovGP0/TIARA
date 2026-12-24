@@ -10,6 +10,8 @@ use crate::editor::output_path::same_destination;
 use crate::{AnalysisStatus, AxisPresentation, CurvePresentation, Editor, Workspace};
 
 mod computed;
+mod view;
+pub use view::ArchiveView;
 mod labels;
 mod layout;
 pub use labels::{ArchiveLabel, ArchiveTextAction};
@@ -154,9 +156,7 @@ impl Editor {
         presentation: CurvePresentation,
     ) -> Result<(), String> {
         let accepted = presentation.validated()?;
-        let Some(edit) = pen_edit(previous, &accepted)? else {
-            return Ok(());
-        };
+        let pen = pen_edit(previous, &accepted)?;
         let archive = self.archive_page(page_id)?;
         let plot = archive
             .plots
@@ -165,22 +165,22 @@ impl Editor {
         let ids = curves
             .iter()
             .map(|&index| {
-                plot.digital
-                    .as_ref()
-                    .map_or_else(
-                        || plot.curves.get(index).map(|curve| curve.native_curve),
-                        |lanes| lanes.get(index).map(|lane| lane.native_curve),
-                    )
+                plot.native_curve(index)
                     .ok_or("A selected curve no longer exists.")
             })
             .collect::<Result<BTreeSet<_>, _>>()?;
-        let edits = ids
-            .into_iter()
-            .map(|id| PresentationEdit::CurvePen { id, edit })
-            .collect::<Vec<_>>();
-        let current = archive.draft.clone();
-        let draft = tdr::decode(&current).map_err(|error| error.to_string())?;
-        self.commit_archive_draft(&archive.bytes.clone(), &current, &draft, &edits)
+        self.stage_archive_view_change(page_id, |view, edits| {
+            for id in ids {
+                if accepted.visible {
+                    view.hidden.remove(&id);
+                } else {
+                    view.hidden.insert(id);
+                }
+                if let Some(edit) = pen {
+                    edits.push(PresentationEdit::CurvePen { id, edit });
+                }
+            }
+        })
     }
 
     fn commit_archive_draft(

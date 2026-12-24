@@ -28,6 +28,8 @@ pub struct ComputedArchivePlot {
     pub unzoomed_y: [f64; 2],
     pub curves: Vec<CurvePresentation>,
     #[serde(default)]
+    pub view: super::ArchiveView,
+    #[serde(default)]
     pub rows: Vec<ComputedArchiveRow>,
     #[serde(default)]
     pub text: Vec<super::ArchiveLabel>,
@@ -83,7 +85,9 @@ impl PreparedComputedArchiveSave {
                 labels.push((index, label));
             }
         }
+        let view = super::view::ComputedView::collect(&self.plots)?;
         let bytes = encode_run(&self.run, &self.title, std::mem::take(&mut self.plots))?;
+        let bytes = view.apply(bytes)?;
         let bytes = super::labels::on_computed(bytes, &labels)?;
         Ok(EncodedComputedArchiveSave {
             prepared: self,

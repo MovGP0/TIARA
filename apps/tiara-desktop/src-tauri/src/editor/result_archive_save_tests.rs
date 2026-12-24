@@ -211,6 +211,7 @@ fn computed_table_plot(run: &AnalysisRun) -> crate::ComputedArchivePlot {
     let time = run.domain == "time";
     let extent = if time { [0.0, 1e-6] } else { [0.0, 4.0] };
     crate::ComputedArchivePlot {
+        view: crate::ArchiveView::default(),
         text: vec![],
         rows: vec![],
         x: computed_axis(&run.table.columns[0], extent, false),
@@ -335,9 +336,15 @@ fn computed_fourier_series_reopens_every_native_representation() -> TestResult {
             .x_label;
         assert!(x_label.starts_with("Base frequency") && x_label.ends_with("kHz"));
         let plots = run.plots.as_ref().ok_or("Missing computed Series plots")?;
-        let presentation = plots
+        let settings = crate::ArchiveView {
+            show_axes: true,
+            show_grid: false,
+            adjust: [true, false],
+        };
+        let mut presentation: Vec<_> = plots
             .iter()
             .map(|plot| crate::ComputedArchivePlot {
+                view: settings,
                 text: vec![],
                 rows: vec![],
                 x: computed_axis(x_label, [0.5, 3.0], false),
@@ -347,6 +354,7 @@ fn computed_fourier_series_reopens_every_native_representation() -> TestResult {
                 curves: vec![computed_curve("V(test)")],
             })
             .collect();
+        presentation[1].curves[0].visible = false;
         let prepared =
             workspace
                 .active_mut()
@@ -369,6 +377,8 @@ fn computed_fourier_series_reopens_every_native_representation() -> TestResult {
             archive.plots.iter().zip(views).zip(values).enumerate()
         {
             assert!(plot.harmonic_stems);
+            assert_eq!(plot.saved_view, settings);
+            assert_eq!(plot.saved_hidden.contains(&0), index == 1);
             assert_eq!(groups[index].mode, tdr::CoordinateMode::HarmonicStems);
             assert_eq!(groups[index].curves[0].view, CurveView::Fourier(view));
             assert_eq!(plot.title, plots[index].title);
@@ -433,6 +443,7 @@ fn computed_noise_views_save_and_open_with_both_output_channels() -> TestResult 
         assert_eq!(plot.curves.len(), 2);
         let names = ["Divider", "Source"];
         let presentation = crate::ComputedArchivePlot {
+            view: crate::ArchiveView::default(),
             text: vec![],
             rows: vec![],
             x: computed_axis(plot.x_label, [20.0, 200.0], true),
@@ -1106,7 +1117,22 @@ fn save_as_and_save_keep_all_archive_pages_and_source_samples() -> TestResult {
     assert_eq!(loaded.pages.len(), 2);
     let run = loaded.result.ok_or("Missing active result")?;
     let first = &loaded.pages[0].id;
+    let settings = crate::ArchiveView {
+        show_axes: false,
+        show_grid: true,
+        adjust: [false, true],
+    };
+    workspace
+        .active_mut()
+        .stage_result_archive_view(&run.id, settings)?;
     stage_axis_and_pen(&mut workspace, &run)?;
+    let editor = workspace.active_mut();
+    editor.stage_result_archive_visibility(&run.id, 0, 0, false)?;
+    assert!(
+        editor
+            .stage_result_archive_visibility(&run.id, 0, usize::MAX, false)
+            .is_err()
+    );
     workspace
         .active_mut()
         .change_result_page(ResultPageAction::Rename {
@@ -1139,6 +1165,14 @@ fn save_as_and_save_keep_all_archive_pages_and_source_samples() -> TestResult {
     let reopened_result = open(&mut reopened, &output.0)?
         .result
         .ok_or("Missing reopened result")?;
+    let reopened_page = reopened_result.archive.as_ref().ok_or("Missing page")?;
+    assert!(
+        reopened_page
+            .plots
+            .iter()
+            .all(|plot| plot.saved_view == settings)
+    );
+    assert_eq!(reopened_page.plots[0].saved_hidden, [0]);
     let reopened_axis = shown_x(&reopened_result, 0)?;
     assert_eq!(reopened_axis.title, "Sweep time Δ (s)");
     assert_eq!(reopened_axis.divisions, 7);
@@ -1311,6 +1345,7 @@ fn saves_digital_pens_and_refuses_an_alias_of_an_open_circuit() -> TestResult {
     };
     let next = CurvePresentation {
         line_width: 5,
+        visible: false,
         ..previous.clone()
     };
     workspace
@@ -1334,6 +1369,7 @@ fn saves_digital_pens_and_refuses_an_alias_of_an_open_circuit() -> TestResult {
         .as_ref()
         .ok_or("Missing reopened digital lanes")?[0];
     assert_eq!(saved.pen.line_width, 5);
+    assert_eq!(result.plots[0].saved_hidden, [0]);
     assert_eq!(saved.events, lane.events);
     Ok(())
 }
@@ -1492,6 +1528,7 @@ fn computed_bode_plots(run: &AnalysisRun) -> Result<Vec<crate::ComputedArchivePl
     Ok(plans
         .iter()
         .map(|plot| crate::ComputedArchivePlot {
+            view: crate::ArchiveView::default(),
             text: vec![],
             rows: vec![],
             x: computed_axis(plot.x_label, [10.0, 1000.0], true),

@@ -138,7 +138,7 @@ pub use analysis::{
 };
 pub use pages::{ResultPageAction, ResultPageInfo};
 pub use result_archive::{
-    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ArchivedResult,
+    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ArchiveView, ArchivedResult,
     ComputedArchivePlot, EncodedComputedArchiveSave, PreparedComputedArchiveSave,
     PreparedResultArchive, PreparedResultArchiveSave, Tdr,
 };

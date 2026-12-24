@@ -26,7 +26,7 @@ mod text;
 #[cfg(any(feature = "desktop", test))]
 mod timing;
 pub use save::{
-    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ComputedArchivePlot,
+    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ArchiveView, ComputedArchivePlot,
     EncodedComputedArchiveSave, PreparedComputedArchiveSave, PreparedResultArchiveSave,
 };
 
@@ -110,6 +110,9 @@ struct ArchivedPlot {
     saved_rows: Vec<ArchivedRow>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     saved_text: Vec<text::SavedText>,
+    saved_view: ArchiveView,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    saved_hidden: Vec<usize>,
     curves: Vec<ArchivedCurve>,
     #[serde(skip_serializing_if = "Option::is_none")]
     digital: Option<Vec<DigitalLane>>,
@@ -426,6 +429,9 @@ fn project_archive(
                     grids.get(&group.id).map_or(&[], Vec::as_slice),
                 ));
             }
+            for plot in &mut plots {
+                plot.restore_view(&page.view);
+            }
             if let Some(items) = labels.remove(&page.id) {
                 text::restore(&mut plots, items)?;
             }
@@ -543,6 +549,8 @@ fn project_group(
                 },
                 saved_rows: Vec::new(),
                 saved_text: Vec::new(),
+                saved_view: ArchiveView::default(),
+                saved_hidden: Vec::new(),
                 axes: ArchivedAxes {
                     x_label,
                     y_label,

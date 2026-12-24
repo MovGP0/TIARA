@@ -1762,6 +1762,30 @@ fn stage_result_archive_text(
 }
 
 #[tauri::command]
+fn stage_result_archive_visibility(
+    state: EditorState<'_>,
+    page_id: String,
+    plot: usize,
+    curve: usize,
+    visible: bool,
+) -> Result<(), String> {
+    with_editor(&state, |editor| {
+        editor.stage_result_archive_visibility(&page_id, plot, curve, visible)
+    })
+}
+
+#[tauri::command]
+fn stage_result_archive_view(
+    state: EditorState<'_>,
+    page_id: String,
+    view: crate::ArchiveView,
+) -> Result<(), String> {
+    with_editor(&state, |editor| {
+        editor.stage_result_archive_view(&page_id, view)
+    })
+}
+
+#[tauri::command]
 fn stage_result_archive_pens(
     state: EditorState<'_>,
     page_id: String,
@@ -3076,6 +3100,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     open_result_archive,
     stage_result_archive_axis,
     stage_result_archive_layout,
+    stage_result_archive_visibility,
+    stage_result_archive_view,
     stage_result_archive_pens,
     stage_result_archive_text,
     save_result_archive,

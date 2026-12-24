@@ -91,11 +91,7 @@ impl Program {
             message,
         };
         let mut sources = self.sweep_targets();
-        let semiconductor = self
-            .elements
-            .iter()
-            .find(|e| e.reference.text.starts_with(['M', 'm']));
-        if !sources.is_empty() && (semiconductor.is_none() || self.analyses.requests.dc.is_some()) {
+        if !sources.is_empty() {
             sources.push(SWEPT.into());
         }
         if sources.is_empty() {
@@ -119,14 +115,6 @@ impl Program {
             (None, None) => return Ok(DcTransfer::ChooseSources(sources)),
         };
         for axis in std::iter::once(&mut grid.main).chain(grid.nested.as_mut()) {
-            if axis.name == SWEPT
-                && let Some(part) = semiconductor
-            {
-                return Err(problem(format!(
-                    "{} has no supported ambient temperature law.",
-                    part.reference.text
-                )));
-            }
             if self.axes.active(&axis.name) {
                 continue;
             }
@@ -161,12 +149,13 @@ impl Program {
     }
 
     fn sweeps_junction_temperature(&self, grid: &SourceGrid) -> bool {
-        self.elements
-            .iter()
-            .any(|e| e.reference.text.starts_with(['D', 'd', 'Q', 'q', 'J', 'j']))
-            && std::iter::once(&grid.main)
-                .chain(&grid.nested)
-                .any(|axis| axis.name == SWEPT)
+        self.elements.iter().any(|e| {
+            e.reference
+                .text
+                .starts_with(['D', 'd', 'Q', 'q', 'J', 'j', 'M', 'm'])
+        }) && std::iter::once(&grid.main)
+            .chain(&grid.nested)
+            .any(|axis| axis.name == SWEPT)
     }
 
     fn transfer_grid(

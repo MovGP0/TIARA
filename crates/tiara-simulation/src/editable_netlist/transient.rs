@@ -117,7 +117,7 @@ impl Program {
                 mosfets.push(
                     dc_solver::BoundMosfet::new(
                         &self.netlist.lines[index],
-                        instance.model,
+                        instance.at(&e.reference, 27.)?,
                         instance.initial,
                     )
                     .map_err(|why| problem(why.to_string()))?,

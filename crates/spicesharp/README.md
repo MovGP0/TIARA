@@ -59,7 +59,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Controlled switches | [Switch tests](tests/switch.rs) cover signed sensors, forward references, memory, feedback, rejected steps and charge balance. | Hard thresholds, finite resistances, nonnegative hysteresis and independent voltage-source sensors. |
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area with a numerical shunt of 1 pS. [Temperature tests](tests/diode_temperature.rs) cover IS, N, RS, CJO, VJ, BV and IBV. TT is constant. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at the [device temperature](#bipolar-temperature), with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
-| Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
+| Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at the [device temperature](tests/mos1_temperature.rs). Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
 | [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise defaults to 27 °C. [Per-sweep resistor temperature tests](tests/resistor_temperature.rs) check local Johnson noise at fixed gain. `NoiseAnalysis::set_resistor_temperature` takes kelvin and expects the resistance to be evaluated at that temperature. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction, lead and [flicker noise](tests/mos1_flicker.rs). The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier, lead and [base flicker](tests/bipolar_flicker.rs) sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at the [device temperature](tests/jfet_temperature.rs). Channel, gate diffusion, flicker and lead resistance noise. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
@@ -364,6 +364,17 @@ The capacitance per area is `3.9 ε₀ / TOX`. The relative permittivity
 8.8541878188 × 10⁻¹² F/m. Tests derive it independently from μ₀ and
 the speed of light. For an explicit KP, varying TOX changes intrinsic
 gate storage while leaving the channel current unchanged.
+
+Use `Mos1Model::kelvin` for the nominal measurement temperature (300.15 K
+by default). Pass `nominal.at_temperature(kelvin)?` to `Mos1` for each
+operating temperature. Reuse the unmodified model at every point.
+The [Level 1 convention](https://github.com/ngspice/ngspice/blob/master/src/spicelib/devices/mos1/mos1temp.c)
+scales mobility and KP by `(Tnom/T)^(3/2)`, including the implicit gain
+when TOX is absent. The silicon band gap sets the changes in surface
+potential, signed threshold and body leakage. Bottom and sidewall charge
+share a junction potential but use distinct grading factors. Thermal
+voltage, channel noise and lead noise use the device temperature.
+Series resistances are fixed and there is no self-heating model.
 
 For `noise`, the Level 1 channel has local conductivity proportional to
 overdrive. With source overdrive U > 0 and `r = max(0, 1 − abs(VDS)/U)`,

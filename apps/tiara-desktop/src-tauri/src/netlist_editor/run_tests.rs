@@ -395,6 +395,57 @@ fn authored_transfer_runs_the_dirty_draft_and_rejects_late_replies() {
 }
 
 #[test]
+fn mos1_temperature_sweep_rebuilds_both_devices_and_rejects_bad_endpoints() {
+    let mut state = NetlistEditorState::default();
+    let text = "Level 1 MOSFET temperature
+VD d 0 2
+VG g 0 1.8
+VS s 0 0
+VB b 0 -.5
+M1 d g s b pair W=20u L=5u M=2 AD=2p AS=1p DTEMP=10
+M2 d g s b pair W=20u L=5u M=2 AD=2p AS=1p TEMP=27 DTEMP=100
+.model pair NMOS(LEVEL=1 VTO=.8 KP=50u GAMMA=.5 PHI=.64 LAMBDA=.02
++ TNOM=27 JS=100u IS=10f)
+.dc TEMP -33 67 50 NMOS pair(KP) LIST 50u 100u 50u
+.end";
+    let info = open(&mut state, text);
+    let command = transfer(&mut state, &info, None);
+    let reply = state.finish_run(command).unwrap().unwrap();
+    assert_eq!(reply.text, text);
+    let data = &serde_json::to_value(&reply).unwrap()["compilation"]["transfer"];
+    assert_eq!(data["columns"][0], "TEMP");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for row in rows {
+        assert_eq!(row[5], row[21]);
+        for start in [5_usize, 13, 21] {
+            let sum: f64 = (start..start + 4).map(|i| row[i].as_f64().unwrap()).sum();
+            assert!(sum.abs() < 1e-17 && row[start + 3].as_f64().unwrap() > 0.);
+        }
+    }
+    // Both channels are nominal on the middle row. Differencing KP
+    // removes the body currents, including the numerical shunts.
+    let u = 0.5_f64.mul_add(-1.14_f64.sqrt(), 1.4);
+    let delta = rows[1][5].as_f64().unwrap() - rows[1][13].as_f64().unwrap();
+    assert!((8. * 50e-6 * 1.04 * u).mul_add(-u, delta).abs() < 1e-16);
+    let draft = change(
+        &mut state,
+        &reply,
+        Command::Text {
+            text: text.replace("67 50 NMOS", "367 50 NMOS"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let cmd = transfer(&mut state, &draft, None);
+    let err = state.finish_run(cmd).unwrap().unwrap();
+    let report = err.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert!(draft.text[err.selection.start..err.selection.end].starts_with(".dc"));
+}
+
+#[test]
 fn jfet_temperature_sweep_keeps_local_bias_and_invalidates_a_failed_run() {
     let mut state = NetlistEditorState::default();
     let text = "JFET temperature

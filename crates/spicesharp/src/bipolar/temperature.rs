@@ -57,18 +57,8 @@ fn invalid() -> Error {
     Error::InvalidValue("bipolar temperature or model".into())
 }
 
-// Avoid overflow in the multiplier alone. A specified nonzero parameter
-// must remain representable after scaling.
 fn exponential(value: f64, exponent: f64) -> Result<f64, Error> {
-    if value == 0. || exponent == 0. {
-        return Ok(value);
-    }
-    let result = (value.ln() + exponent).exp();
-    if result > 0. && result.is_finite() {
-        Ok(result)
-    } else {
-        Err(invalid())
-    }
+    thermal::exponential(value, exponent).ok_or_else(invalid)
 }
 
 impl BipolarTemperature {

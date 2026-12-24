@@ -67,7 +67,10 @@ fn invalid_thermal_samples_refuse_the_whole_run() {
         (AMBIENT.replace("-43 57 50", "-300 57 50"), "absolute zero"),
         (AMBIENT.replace(".end", "C1 out 0 1p TC1=-40m\n.end"), "C1"),
         (
-            AMBIENT.replace(".end", "Mlimit out 0 0 0 clamp\n.model clamp NMOS\n.end"),
+            AMBIENT.replace(
+                ".end",
+                "Mlimit out 0 0 0 clamp DTEMP=-240\n.model clamp NMOS\n.end",
+            ),
             "Mlimit",
         ),
     ] {

@@ -1,7 +1,8 @@
-//! Shichman-Hodges MOSFET at 300.15 K. Derived from the MIT `SpiceSharp`
+//! Shichman-Hodges MOSFET with a 300.15 K default. Derived from the MIT `SpiceSharp`
 //! 3.2.3 Mosfets Level1 biasing and common temperature behaviors.
-use crate::{Channel, diode::GMIN, thermal::VT};
+use crate::{Channel, diode::GMIN, thermal};
 mod dynamics;
+mod temperature;
 pub use dynamics::Mos1Capacitances;
 pub use dynamics::Storage;
 
@@ -46,6 +47,8 @@ pub enum Mos1Flicker {
 /// enhancement PMOS). Explicit resistance overrides sheet resistance.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Mos1Model {
+    /// Absolute temperature at which the parameters apply, in kelvin.
+    pub kelvin: f64,
     pub channel: Channel,
     pub geometry: Mos1Geometry,
     pub vto: f64,
@@ -77,6 +80,7 @@ pub struct Mos1Model {
 impl Default for Mos1Model {
     fn default() -> Self {
         Self {
+            kelvin: 300.15,
             channel: Channel::N,
             geometry: Mos1Geometry::default(),
             vto: 0.,
@@ -114,8 +118,11 @@ impl Mos1Model {
     #[must_use]
     pub fn valid(&self) -> bool {
         let g = self.geometry;
-        self.vto.is_finite()
+        let vt = thermal::voltage(self.kelvin);
+        vt.recip().is_finite()
+            && self.vto.is_finite()
             && [
+                vt,
                 self.flicker_exponent,
                 self.phi,
                 self.saturation_current,
@@ -246,12 +253,12 @@ impl Mos1Model {
     }
 }
 
-pub fn junction(v: f64, saturation: f64) -> (f64, f64) {
+pub fn junction(v: f64, saturation: f64, vt: f64) -> (f64, f64) {
     // exp_m1 remains well behaved under deep reverse bias. Evaluating
     // both branches together avoids an artificial jump at -3 VT.
-    let exponent = v / VT;
+    let exponent = v / vt;
     (
         saturation.mul_add(exponent.exp_m1(), GMIN * v),
-        saturation.mul_add(exponent.exp() / VT, GMIN),
+        saturation.mul_add(exponent.exp() / vt, GMIN),
     )
 }

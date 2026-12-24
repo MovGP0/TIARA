@@ -17,6 +17,14 @@ pub struct Model {
     pub bytes: Range<usize>,
 }
 
+pub(super) fn canonical_fet(key: &str) -> String {
+    match key.to_ascii_uppercase().as_str() {
+        "TREF" => "TNOM",
+        name => name,
+    }
+    .into()
+}
+
 impl Model {
     pub(super) fn read(record: &Record<'_>) -> Result<Self, Diagnostic> {
         Self::read_case(record, &[])
@@ -47,8 +55,8 @@ impl Model {
             if parameters.iter().any(|p| {
                 if family == "diode" {
                     super::diode::canonical(&p.name.text) == super::diode::canonical(key.text)
-                } else if family == "JFET" {
-                    super::jfet::canonical(&p.name.text) == super::jfet::canonical(key.text)
+                } else if matches!(family, "JFET" | "MOSFET") {
+                    canonical_fet(&p.name.text) == canonical_fet(key.text)
                 } else if family == "bipolar" {
                     super::bipolar::canonical(&p.name.text) == super::bipolar::canonical(key.text)
                 } else {

@@ -6,13 +6,15 @@ use tiara_format_spice::mosfet::assignments;
 
 #[derive(Debug)]
 pub(super) struct Instance {
-    pub model: Mos1Model,
+    model: Mos1Model,
+    local: Option<f64>,
+    offset: f64,
     /// Intrinsic voltages in solver order VGS, VDS, VBS.
     pub initial: Option<[f64; 3]>,
 }
 
 fn parameter(model: &mut Mos1Model, p: &Parameter) -> Result<(), Diagnostic> {
-    let name = p.name.text.to_ascii_uppercase();
+    let name = super::model::canonical_fet(&p.name.text);
     let v = p.value;
     let invalid = |message: String| Diagnostic {
         message,
@@ -29,6 +31,7 @@ fn parameter(model: &mut Mos1Model, p: &Parameter) -> Result<(), Diagnostic> {
     }
     let valid = match name.as_str() {
         "VTO" => true,
+        "TNOM" => v > -273.15,
         "PHI" | "PB" | "IS" | "TOX" | "AF" => v > 0.,
         "FC" | "MJ" | "MJSW" => (0.0..1.).contains(&v),
         _ => v >= 0.,
@@ -36,6 +39,7 @@ fn parameter(model: &mut Mos1Model, p: &Parameter) -> Result<(), Diagnostic> {
     let caps = &mut model.capacitances;
     match name.as_str() {
         "VTO" => model.vto = v,
+        "TNOM" => model.kelvin = v + 273.15,
         "KP" => model.kp = Some(v),
         "KF" => model.flicker_coefficient = v,
         "AF" => model.flicker_exponent = v,
@@ -132,6 +136,16 @@ impl Model {
 }
 
 impl Instance {
+    pub(super) fn at(&self, name: &super::Name, ambient: f64) -> Result<Mos1Model, Diagnostic> {
+        let celsius = self.local.unwrap_or(ambient + self.offset);
+        self.model
+            .at_temperature(celsius + 273.15)
+            .map_err(|why| Diagnostic {
+                bytes: name.bytes.clone(),
+                message: format!("{} at {celsius} °C: {why}.", name.text),
+            })
+    }
+
     pub(super) fn read(
         head: &Token<'_>,
         binding: &Model,
@@ -140,6 +154,8 @@ impl Instance {
     ) -> Result<Self, Diagnostic> {
         let mut model = binding.mos1()?;
         let mut initial = None;
+        let mut local = None;
+        let mut offset = 0.;
         let mut length = head.bytes.clone();
         let mut seen = BTreeSet::new();
         for assignment in assignments(args).map_err(problem)? {
@@ -164,6 +180,21 @@ impl Instance {
                 continue;
             }
             let value = &assignment.values[0];
+            let v = number(value)?;
+            if matches!(name.as_str(), "TEMP" | "DTEMP") {
+                if name == "DTEMP" {
+                    offset = v;
+                } else if v <= -273.15 {
+                    return Err(Diagnostic::at(
+                        value,
+                        "MOSFET TEMP must be above absolute zero.",
+                    ));
+                } else {
+                    local = Some(v);
+                }
+                words.push(format!("{name}={v:e}"));
+                continue;
+            }
             let g = &mut model.geometry;
             let field = match name.as_str() {
                 "W" => &mut g.width,
@@ -185,7 +216,6 @@ impl Instance {
                     ));
                 }
             };
-            let v = number(value)?;
             if v < 0. || (v == 0. && matches!(name.as_str(), "W" | "L" | "M")) {
                 return Err(Diagnostic::at(
                     value,
@@ -210,6 +240,11 @@ impl Instance {
                 "MOSFET parameters exceed the solver's numeric range.",
             ));
         }
-        Ok(Self { model, initial })
+        Ok(Self {
+            model,
+            local,
+            offset,
+            initial,
+        })
     }
 }

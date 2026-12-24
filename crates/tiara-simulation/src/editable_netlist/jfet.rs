@@ -2,14 +2,6 @@
 use super::{Diagnostic, Model, Name, Token, number, problem};
 use spicesharp::{Channel, JfetModel, JfetTemperature};
 
-pub(super) fn canonical(key: &str) -> String {
-    match key.to_ascii_uppercase().as_str() {
-        "TREF" => "TNOM",
-        name => name,
-    }
-    .into()
-}
-
 #[derive(Debug)]
 pub(super) struct Device {
     nominal: JfetModel,
@@ -39,7 +31,7 @@ impl Model {
         let mut tcv = 0.;
         for p in &self.parameters {
             let v = p.value;
-            let name = canonical(&p.name.text);
+            let name = super::model::canonical_fet(&p.name.text);
             let field = match name.as_str() {
                 "TNOM" => {
                     if v <= -273.15 || !v.is_finite() {

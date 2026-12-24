@@ -8,7 +8,7 @@ for (const [unit, keys] of [
   ["V", "VTO PHI VJ PB BV VB VRB VAF VAR VJE VJC VJS VT VH"],
   ["Ω", "R RES RON ROFF RD RS RG RB RC RE RBM"],
   ["Ω/□", "RSH"],
-  ["F", "CAP CJO CJ0 CJ CJE CJC CJS CGS CGD"],
+  ["F", "CAP CJO CJ0 CJ CJE CJC CJS CGS CGD CBD CBS"],
   ["H", "IND"],
   ["m", "LENGTH DIA DEFL DEFW W L SHORT NARROW DEL THICK TOX LD"],
   ["m²", "CSECT"],
@@ -20,6 +20,8 @@ for (const [unit, keys] of [
   ["%/K", "TCE BETATCE"],
   ["°C", "TNOM TREF"],
   ["A/V²", "KP BETA"],
+  ["cm²/(V·s)", "UO"],
+  ["√V", "GAMMA"],
   ["V⁻¹", "LAMBDA"],
   ["F/m", "CGSO CGDO CGBO CJSW CAPSW"],
 ])
@@ -33,6 +35,7 @@ function unit(name: string)
   if (!model) { return name === "TEMP" ? "°C" : /^i/i.test(name) ? "A" : /^r/i.test(name) ? "Ω" : "V"; }
   const [, family, field] = model;
   if (family !== "D" && (field === "CJ" || field === "COX")) { return "F/m²"; }
+  if ((family === "NMOS" || family === "PMOS") && field === "JS") { return "A/m²"; }
   return units.get(field) ?? "";
 }
 

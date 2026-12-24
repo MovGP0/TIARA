@@ -1,10 +1,10 @@
 //! Gradual-channel, low-frequency FET noise. Sources connect to physical
 //! intrinsic nodes even when the channel conducts in reverse.
-use super::{C, Device, Error, NoiseContribution, NoiseKind, THERMAL, diffusion_power};
+use super::{C, Device, Error, NoiseContribution, NoiseKind, diffusion_power};
 use crate::{
     Mos1Flicker,
     analysis::{jfet, mos1},
-    thermal::VT,
+    thermal,
 };
 
 #[derive(Debug)]
@@ -26,7 +26,7 @@ fn junction(v: f64, saturation: f64, vt: f64) -> f64 {
 impl<'a, 'm> FetNoise<jfet::Bias<'a, 'm>> {
     pub fn jfet(bias: jfet::Bias<'a, 'm>) -> Result<Self, Error> {
         let model = bias.model;
-        let thermal = 4. * crate::thermal::BOLTZMANN * model.kelvin;
+        let thermal = 4. * thermal::BOLTZMANN * model.kelvin;
         let channel = (thermal * noise_conductance(&bias)?).sqrt();
         let vt = model.gate_voltage_scale();
         let [gs, gd] = if model.emission.to_bits() == 1_f64.to_bits() {
@@ -67,6 +67,8 @@ impl<'a, 'm> FetNoise<mos1::Bias<'a, 'm>> {
         let [drain, _, source, body] = bias.nodes;
         let [_, vds, vbs] = bias.voltage;
         let [id, is] = model.saturation();
+        let vt = thermal::voltage(model.kelvin);
+        let thermal = 4. * thermal::BOLTZMANN * model.kelvin;
         let point = model.evaluate(bias.voltage);
         // Local conductivity h(u) = beta_eff * u. For overdrive U and
         // endpoint ratio r = max(0, 1 - |Vds|/U), cancel common factors
@@ -82,13 +84,13 @@ impl<'a, 'm> FetNoise<mos1::Bias<'a, 'm>> {
         Self {
             nodes: [drain, body, source],
             series: model.series(),
-            thermal: THERMAL,
+            thermal,
             bias,
-            channel: (THERMAL * conductance).sqrt(),
+            channel: (thermal * conductance).sqrt(),
             flicker: Flicker::mos1(model, point.current, point.gains[0]),
             junctions: [
-                (NoiseKind::BodySource, junction(vbs, is, VT)),
-                (NoiseKind::BodyDrain, junction(vbs - vds, id, VT)),
+                (NoiseKind::BodySource, junction(vbs, is, vt)),
+                (NoiseKind::BodyDrain, junction(vbs - vds, id, vt)),
             ],
         }
         .checked()

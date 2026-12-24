@@ -167,7 +167,11 @@ impl Bias<'_, '_> {
         let mut branches = [[C::ZERO; 2]; 5];
         for (i, row) in branches.iter_mut().enumerate() {
             let (current, g) = if i >= 3 {
-                junction(v[i], saturation[4 - i])
+                junction(
+                    v[i],
+                    saturation[4 - i],
+                    crate::thermal::voltage(self.model.kelvin),
+                )
             } else {
                 (0., 0.)
             };
@@ -225,6 +229,7 @@ impl Bias<'_, '_> {
         let mut converged = true;
         for (i, saturation_current) in self.model.saturation().into_iter().enumerate() {
             let limiter = DiodeModel {
+                kelvin: self.model.kelvin,
                 saturation_current,
                 ..DiodeModel::default()
             };

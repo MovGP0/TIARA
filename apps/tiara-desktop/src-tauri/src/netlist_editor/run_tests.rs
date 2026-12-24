@@ -1372,7 +1372,7 @@ fn editor_resolves_bipolar_noise_terms_and_rejects_an_unsupported_bias_edit() {
             .solve();
         state.finish_run(report).unwrap().unwrap()
     };
-    let text = "Bipolar\nVin in 0 0.62\nVcc rail 0 3\nRin in b 1k\nRload rail c 2k\nQ1 c b 0 amp\n.model amp NPN(IS=10f RB=180 RC=75 RE=20)\n.noise V(c) Vin DEC 1 1 100\n.end";
+    let text = "Bipolar\nVin in 0 0.62\nVcc rail 0 3\nRin in b 1k\nRload rail c 2k\nQ1 c b 0 amp\n.model amp NPN(IS=10f RB=180 RC=75 RE=20 KF=1e-12 AF=1.5)\n.noise V(c) Vin DEC 1 1 100\n.end";
     let info = open(&mut state, text);
     let response = run(&mut state, &info);
     let report = response.compilation.as_ref().unwrap();
@@ -1384,6 +1384,7 @@ fn editor_resolves_bipolar_noise_terms_and_rejects_an_unsupported_bias_edit() {
         "collector-emitter",
         "base-emitter",
         "base-collector",
+        "flicker",
         "collector resistance",
         "base resistance",
         "emitter resistance",

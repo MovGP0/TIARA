@@ -22,6 +22,10 @@ pub struct BipolarModel {
     pub polarity: Polarity,
     /// IS in amperes.
     pub saturation_current: f64,
+    /// KF for the equivalent device, and AF. Intrinsic base current
+    /// power density is KF times |Ib|^AF / f. KF defaults to zero.
+    pub flicker_coefficient: f64,
+    pub flicker_exponent: f64,
     /// BF, BR.
     pub forward_beta: f64,
     pub reverse_beta: f64,
@@ -54,6 +58,8 @@ impl Default for BipolarModel {
         Self {
             polarity: Polarity::Npn,
             saturation_current: 1e-16,
+            flicker_coefficient: 0.,
+            flicker_exponent: 1.,
             forward_beta: 100.,
             reverse_beta: 1.,
             forward_emission: 1.,
@@ -98,6 +104,13 @@ struct Junction {
     slope: f64,
     base: f64,
     base_slope: f64,
+    physical_base: f64,
+}
+
+impl Evaluation {
+    pub(super) fn physical_base_current(&self) -> f64 {
+        self.f.physical_base + self.r.physical_base
+    }
 }
 
 impl BipolarModel {
@@ -127,9 +140,15 @@ impl BipolarModel {
             && self
                 .minimum_base_resistance
                 .is_none_or(|r| r <= self.base_resistance)
-            && [self.emitter_leakage, self.collector_leakage]
-                .into_iter()
-                .all(|x| x >= 0. && x.is_finite())
+            && self.flicker_exponent.is_finite()
+            && self.flicker_exponent > 0.
+            && [
+                self.flicker_coefficient,
+                self.emitter_leakage,
+                self.collector_leakage,
+            ]
+            .into_iter()
+            .all(|x| x >= 0. && x.is_finite())
             && [
                 self.forward_early,
                 self.reverse_early,
@@ -175,6 +194,9 @@ impl BipolarModel {
             transport,
             slope,
             base: transport / beta + extra,
+            // Form this before adding GMIN. Subtracting a much larger
+            // shunt current from a terminal measurement loses precision.
+            physical_base: i / beta + extra,
             base_slope: slope / beta + extra_slope,
         }
     }

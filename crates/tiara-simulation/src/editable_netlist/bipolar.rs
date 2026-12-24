@@ -64,8 +64,8 @@ impl Instance {
         let substrate = &mut self.substrate;
         let valid = match name.as_str() {
             "LEVEL" => value.to_bits() == 1_f64.to_bits(),
-            "IS" | "BF" | "BR" | "NF" | "NR" | "NE" | "NC" | "VAF" | "VAR" | "IKF" | "IKR"
-            | "VJE" | "VJC" | "VJS" => value > 0.,
+            "IS" | "AF" | "BF" | "BR" | "NF" | "NR" | "NE" | "NC" | "VAF" | "VAR" | "IKF"
+            | "IKR" | "VJE" | "VJC" | "VJS" => value > 0.,
             "FC" => (0.0..=0.9999).contains(&value),
             "XCJC" => (0.0..=1.).contains(&value),
             "MJE" | "MJC" => (0.0..1.).contains(&value),
@@ -81,6 +81,8 @@ impl Instance {
                 });
             }
             "IS" => m.saturation_current = value,
+            "KF" => m.flicker_coefficient = value,
+            "AF" => m.flicker_exponent = value,
             "BF" => m.forward_beta = value,
             "BR" => m.reverse_beta = value,
             "NF" => m.forward_emission = value,
@@ -183,6 +185,19 @@ impl Instance {
                         &field,
                         format!("Invalid bipolar {name} value."),
                     ));
+                }
+                if name == "M" && device.model.flicker_coefficient > 0. {
+                    // The solver sees the combined base current. M independent
+                    // copies give M * KF * |Ib / M|^AF. AREA alone describes
+                    // a larger junction and does not change the coefficient.
+                    let model = &mut device.model;
+                    model.flicker_coefficient *= v.powf(1. - model.flicker_exponent);
+                    if !model.flicker_coefficient.is_finite() || model.flicker_coefficient == 0. {
+                        return Err(Diagnostic::at(
+                            &field,
+                            "Bipolar M makes KF unrepresentable.",
+                        ));
+                    }
                 }
                 words.push(format!("{name}={v:e}"));
             }

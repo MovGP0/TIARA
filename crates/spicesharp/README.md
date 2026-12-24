@@ -218,7 +218,17 @@ emission for a biased leakage branch with nonzero saturation current.
 It rejects biased high-injection models (IKF or IKR), bias-dependent
 spreading resistance and active excess phase. Junction, transit and
 substrate capacitances filter the spectrum. This low-frequency model
-does not include bipolar flicker noise or high-frequency carrier delay.
+does not include high-frequency carrier delay.
+
+For bipolar flicker noise set `flicker_coefficient` (KF, default zero) and
+`flicker_exponent` (AF, default one). The empirical one-sided power
+`KF × |Ib|^AF / f` acts between the internal base and emitter. Ib is the
+signed sum of the two physical base currents, including modeled leakage.
+It excludes numerical shunts, displacement and lead currents. A zero
+base current produces zero flicker power. For a scaled model representing
+M independent copies with total current Ib, supply `KF × M^(1 − AF)` as
+the effective coefficient. The Netlist Editor does this for `M`. A single
+larger device (`AREA`) retains its coefficient.
 
 ## Junction field-effect transistors
 

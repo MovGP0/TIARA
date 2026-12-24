@@ -12,6 +12,7 @@ pub(super) struct BipolarNoise<'m> {
     bias: [f64; 4],
     nodes: [usize; 5],
     densities: [f64; 3],
+    flicker: Option<f64>,
     leads: [f64; 3],
 }
 
@@ -41,6 +42,11 @@ impl<'m> BipolarNoise<'m> {
             bias,
             nodes,
             densities: powers.map(f64::sqrt),
+            flicker: super::flicker_at_one_hz(
+                model.flicker_coefficient,
+                model.flicker_exponent,
+                point.physical_base_current(),
+            ),
             leads: [
                 model.collector_resistance,
                 point.rb,
@@ -57,6 +63,7 @@ impl<'m> BipolarNoise<'m> {
         &self,
         device: &Device<'a>,
         z: &[C],
+        hz: f64,
         result: &mut Vec<NoiseContribution<'a>>,
     ) {
         let [c, b, e, ext, _] = self.nodes;
@@ -73,6 +80,9 @@ impl<'m> BipolarNoise<'m> {
         // A base-collector event removes exactly the current it injects.
         // Subtract the complex transfers before taking the magnitude.
         add(NoiseKind::BaseCollector, b, c, bc);
+        if let Some(flicker) = self.flicker {
+            add(NoiseKind::Flicker, b, e, flicker / hz.sqrt());
+        }
         for ((kind, p, n), r) in [
             (NoiseKind::CollectorResistance, device.p, c),
             (NoiseKind::BaseResistance, ext, b),

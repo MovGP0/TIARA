@@ -205,7 +205,7 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         let mut contributions = Vec::new();
         for d in &c.devices {
             if let Some(transistor) = self.bipolars.get(d.name) {
-                transistor.contribute(d, &z, &mut contributions);
+                transistor.contribute(d, &z, hz, &mut contributions);
                 continue;
             }
             if let Some(fet) = self.jfets.get(d.name) {

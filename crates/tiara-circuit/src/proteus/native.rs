@@ -29,6 +29,7 @@ pub struct Inspection<'a> {
     pub gates: Vec<super::GatePreview>,
     pub dc: Vec<super::DcContact<'a>>,
     pub meters: BTreeMap<usize, super::Meter<'a>>,
+    pub wipers: BTreeMap<usize, super::Wiper<'a>>,
     pub drawing: Option<super::LogicDrawing<'a>>,
     pub nets: Vec<&'a str>,
     pub issues: Vec<&'static str>,
@@ -52,6 +53,9 @@ pub(super) fn nominal<'a>(kind: &str, text: &'a str) -> Option<&'a str> {
 fn model(part: &Component) -> Result<&'static str, &'static str> {
     if part.device == "$IDC VOLTMETER" {
         return super::voltmeter::model(part);
+    }
+    if part.linear_pot().is_some() {
+        return Ok("POT_LIN");
     }
     let standard = match part.device.as_str() {
         "BATTERY" => Some("VS"),
@@ -201,7 +205,13 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
         issues.push("No components to convert");
     }
     let meters = super::voltmeter::plan(source, &devices);
-    if devices.len() + meters.values().filter(|m| m.shunt.is_some()).count() > 64 {
+    let wipers = super::wiper::review(source, &mut devices, &meters);
+    let additional = wipers
+        .values()
+        .filter(|w| w.arms.iter().all(Option::is_some))
+        .count()
+        + meters.values().filter(|m| m.shunt.is_some()).count();
+    if devices.len() + additional > 64 {
         issues.push("Native conversion supports up to 64 devices including terminals");
     }
     if rows.iter().any(|row| row.contacts.len() < 2) {
@@ -214,6 +224,7 @@ pub fn inspect(source: &Schematic) -> io::Result<Inspection<'_>> {
             .flatten(),
         gates,
         meters,
+        wipers,
         dc,
         devices,
         nets: rows.iter().map(|r| r.name.unwrap_or_default()).collect(),

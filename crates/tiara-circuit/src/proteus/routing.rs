@@ -115,16 +115,42 @@ pub fn to_native_with_dc(
     symbols: &mut SymbolLibrary,
     drives: &[(usize, super::DcDrive)],
 ) -> Result<Document, String> {
+    to_native_reviewed(source, symbols, drives, &[])
+}
+
+/// Convert confirmed source types and fixed wiper settings. Each setting is
+/// the device index and resistance from pin 1 to 2 in basis points of total.
+///
+/// # Errors
+/// Rejects endpoints, missing or mismatched assignments, and changes to net membership.
+pub fn to_native_reviewed(
+    source: &Schematic,
+    symbols: &mut SymbolLibrary,
+    drives: &[(usize, super::DcDrive)],
+    settings: &[(usize, u16)],
+) -> Result<Document, String> {
     let mut inspection = inspect(source).map_err(|e| e.to_string())?;
     super::generators::apply(&mut inspection, drives)?;
     if !inspection.issues.is_empty() {
         return Err(inspection.issues.join(". "));
     }
+    let wipers = super::wiper::assignments(&inspection.wipers, settings)?;
     let mut sheet = Sheet::holding(new_document().map_err(|e| e.to_string())?);
     let mut rows: Vec<_> = inspection.nets.iter().map(|_| Row::default()).collect();
     if inspection.gates.is_empty() {
         let mut extra = inspection.devices.len();
         for (index, device) in inspection.devices.iter().enumerate() {
+            if let Some(&(wiper, bps)) = wipers.get(&index) {
+                let mut column = Some(index);
+                wiper.resistors(bps, |arm| {
+                    let x = column.take().unwrap_or_else(|| {
+                        extra += 1;
+                        extra - 1
+                    });
+                    place(&mut sheet, symbols, &mut rows, x, arm)
+                })?;
+                continue;
+            }
             let Some(meter) = inspection.meters.get(&index) else {
                 place(&mut sheet, symbols, &mut rows, index, device)?;
                 continue;

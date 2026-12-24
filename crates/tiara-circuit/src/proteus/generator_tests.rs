@@ -2,7 +2,7 @@ use super::{DcDrive, inspect, to_native, to_native_with_dc};
 use crate::{spice_netlist::node_at, symbol_library::SymbolLibrary};
 use tiara_format_pdsprj::{Component, Generator, Label, Pin, Schematic, Terminal, Wire};
 
-fn load() -> Schematic {
+pub(super) fn load() -> Schematic {
     let label = |s: &str| Label {
         text: s.to_owned(),
         position: [0; 2],

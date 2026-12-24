@@ -18,6 +18,10 @@ use tiara_format_spice_library::{self as library, mapper::Signatures};
 #[path = "block_wizard.rs"]
 pub mod block;
 pub mod ibis;
+pub mod linked;
+#[cfg(test)]
+#[path = "macro_wizard/linked_tests.rs"]
+pub mod linked_tests;
 
 const STALE: &str = "The schematic or macro selection changed. Choose the macro again.";
 static NEXT: AtomicU64 = AtomicU64::new(1);

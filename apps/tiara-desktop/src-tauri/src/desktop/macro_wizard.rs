@@ -1,4 +1,7 @@
 //! Native file handles are selected by the user. The webview holds a session token.
+#[cfg(all(test, feature = "ipc-tests"))]
+#[path = "linked_spice_ipc.rs"]
+mod linked_ipc;
 use super::{EditorState, with_editor, with_snapshot, with_workspace};
 use crate::editor::macro_wizard::block::{BlockDraft, BlockSpec, SymbolDraft};
 use crate::editor::{
@@ -68,6 +71,43 @@ pub async fn begin_insert_macro(
     .await
     .map_err(|e| e.to_string())??;
     with_editor(&state, |editor| editor.start_insert_macro(context, saved)).map(Some)
+}
+
+async fn choose_spice<R: tauri::Runtime>(window: &tauri::Window<R>) -> Option<std::path::PathBuf> {
+    #[cfg(all(test, feature = "ipc-tests"))]
+    {
+        use tauri::Manager;
+        if let Some(picker) = window.try_state::<linked_ipc::Picker>() {
+            return picker.choose();
+        }
+    }
+    rfd::AsyncFileDialog::new()
+        .set_parent(window)
+        .set_title("Choose SPICE library to copy into this draft")
+        .add_filter(
+            "SPICE libraries",
+            &["lib", "mod", "cir", "sp", "spice", "sub"],
+        )
+        .pick_file()
+        .await
+        .map(|file| file.path().to_owned())
+}
+
+#[tauri::command]
+pub async fn refresh_spice_link<R: tauri::Runtime>(
+    window: tauri::Window<R>,
+    state: EditorState<'_>,
+    owner: String,
+    id: u32,
+) -> Result<Option<Snapshot>, String> {
+    let target = with_editor(&state, |editor| editor.spice_target(&owner, id))?;
+    let Some(path) = choose_spice(&window).await else {
+        return Ok(None);
+    };
+    let update = tauri::async_runtime::spawn_blocking(move || target.read(&path))
+        .await
+        .map_err(|why| why.to_string())??;
+    with_snapshot(&state, |editor| editor.apply_spice_refresh(update)).map(Some)
 }
 
 #[tauri::command]

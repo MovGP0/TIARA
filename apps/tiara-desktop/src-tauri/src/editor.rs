@@ -371,6 +371,9 @@ pub struct Snapshot {
     pub format: Format,
     pub symbols: Vec<PartSymbol>,
     pub macro_depth: usize,
+    #[cfg(feature = "desktop")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spice_link: Option<macro_wizard::linked::Status>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub optimization_target: Option<OptimizationTarget>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -601,6 +604,8 @@ impl Editor {
             symbols: self.projected_symbols.clone(),
             access: Access::Edit,
             macro_depth: self.sheet.macro_depth(),
+            #[cfg(feature = "desktop")]
+            spice_link: macro_wizard::linked::selected(document),
             optimization_target: self.optimization_target(),
             control_object: self.control_object(),
             rules: self.rules.report.clone(),

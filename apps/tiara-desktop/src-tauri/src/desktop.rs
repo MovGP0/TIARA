@@ -2987,6 +2987,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     ibis::inspect_ibis_receiver,
     ibis::stage_ibis_receiver,
     macro_wizard::browse_macro_source,
+    macro_wizard::refresh_spice_link,
     macro_wizard::macro_shapes,
     macro_wizard::preview_macro,
     macro_wizard::save_new_macro,

@@ -14,7 +14,9 @@
 use std::fmt;
 
 mod adapter;
+mod selection;
 pub use adapter::{Ibis, IbisExport};
+pub use selection::{Corner, Parasitics, SelectedPin};
 
 /// A quantity measured at the three process corners.
 ///

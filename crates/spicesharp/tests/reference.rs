@@ -143,7 +143,10 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for row in waveform_samples()? {
         compare(row)?;
     }
-    assert_eq!(checked, 1713);
+    for row in diode_samples()? {
+        compare(row)?;
+    }
+    assert_eq!(checked, 1729);
     assert_eq!(lines.next(), None);
     Ok(())
 }
@@ -161,4 +164,35 @@ fn waveform_samples() -> Result<Vec<[f64; 5]>, Error> {
             Ok([sine.at(t)?, pulse.at(t)?, line.at(t)?, am.at(t)?, fm.at(t)?])
         })
         .collect()
+}
+
+fn diode_samples() -> Result<Vec<[f64; 5]>, Error> {
+    let model = spicesharp::DiodeModel {
+        saturation_current: 2e-12,
+        emission: 1.,
+        resistance: 8.,
+        transit_time: 2e-9,
+        capacitance: 30e-12,
+        potential: 0.8,
+        grading: 0.4,
+        breakdown: Some(5.),
+        breakdown_current: 1e-3,
+    };
+    let mut samples = Vec::new();
+    for rail in [-7., -1., 0.3, 5.] {
+        let circuit = Circuit::new([
+            ("Vin", "rail", "0", Voltage(rail)),
+            ("R", "rail", "out", Resistor(1000.)),
+            ("D1", "out", "0", Diode(model)),
+        ])?;
+        let point = circuit.op()?;
+        samples.push([rail, point.voltage("out")?, point.current("Vin")?, 0., 0.]);
+        for hz in [1., 1e5, 1e8] {
+            let point = circuit.ac(hz, &[("Vin", C::ONE)])?;
+            let voltage = point.voltage("out")?;
+            let current = point.current("Vin")?;
+            samples.push([hz, voltage.re, voltage.im, current.re, current.im]);
+        }
+    }
+    Ok(samples)
 }

@@ -1,6 +1,6 @@
 # SpiceSharp in Rust
 
-This crate ports the linear circuit analyses of
+This crate ports linear circuit analyses and the diode model of
 [SpiceSharp v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/34484fa6c66d636f6983626a0a770f75c0484553)
 to Rust. It has no dependency on TIARA or a .NET runtime. The upstream MIT
 copyright and permission notice is included in [LICENSE](LICENSE).
@@ -31,13 +31,15 @@ fn main() -> Result<(), spicesharp::Error> {
 
 The final sample is one RC time constant after the step, about 3.16 V.
 `transient` starts at the DC operating point. `transient_with_ic` starts
-from supplied capacitor voltages and inductor currents, defaulting the
+from supplied capacitor voltages, diode junction voltages and inductor currents, defaulting the
 others to zero. The first interval uses backward Euler. The caller chooses
 each time and can use `Waveform::next_breakpoint` to include transitions.
 Call `restart()` after a discontinuity to keep charge and flux and restart
 with one backward Euler interval. To resume an accepted step on the same
 circuit, pass `resume_transient` its absolute time and the capacitor
-(voltage, current) and inductor (current, voltage) pairs.
+(voltage, current), inductor (current, voltage) and diode (junction voltage,
+displacement current) pairs. For a diode with series resistance, subtract
+the series voltage drop from the terminal voltage to get the junction voltage.
 
 ## Compatibility and test coverage
 
@@ -51,12 +53,13 @@ equations. The comparison runner also evaluates selected circuits in C#.
 | Algebra | [Series RLC](tests/reference.rs) checks branch current and complex node voltages against impedance. | Dense modified nodal analysis with partial pivoting, limited to 2,048 unknowns. No sparse factorization. |
 | OP and passive elements | [Bias tests](tests/linear.rs) check an open capacitor, shorted inductor and minimum resistance. | Ideal elements with a resistance floor of 1e-12 ohm. No temperature or geometry models. |
 | Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
-| DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | One independent source per DC sweep. AC uses complex peak phasors in a linear circuit. |
+| DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | One independent source per DC sweep. AC uses complex peak phasors around the DC bias. |
+| Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
 
-Other upstream families outside this implementation include nonlinear
-devices (diodes, BJTs, JFETs and MOSFETs), switches, coupled inductors,
+Other upstream families outside this implementation include BJTs, JFETs
+and MOSFETs, switches, coupled inductors,
 transmission lines, noise, subcircuits, custom behaviors, parallel groups
 and sampler events.
 
@@ -105,4 +108,6 @@ extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
 | Series RLC response from 1 Hz to 10 MHz at 2 V and 30° | 71 |
 | Sine-driven RLC network, 256 steps per integration method | 512 |
 | Sine, pulse, piecewise-linear, AM and SFFM at common sample times | 128 |
-| **Total** | **1,713** |
+| Diode with series resistance and charge at four DC bias points | 4 |
+| Diode small-signal response at three frequencies per bias | 12 |
+| **Total** | **1,729** |

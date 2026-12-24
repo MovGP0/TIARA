@@ -72,3 +72,33 @@ foreach (int _ in waveRun.Run(waves, Transient.ExportTransient))
     if (waveRun.Time <= 0.0) continue;
     writer.WriteLine($"{waveRun.GetVoltage("a"):R} {waveRun.GetVoltage("b"):R} {waveRun.GetVoltage("c"):R} {waveRun.GetVoltage("d"):R} {waveRun.GetVoltage("e"):R}");
 }
+
+
+// Compare forward conduction, subthreshold bias, leakage and breakdown.
+// Tighten the reference iteration tolerances for the numerical comparison.
+foreach (double rail in new[] { -7.0, -1.0, 0.3, 5.0 })
+{
+    var model = new DiodeModel("Local").SetParameter("is", 2e-12).SetParameter("n", 1.0)
+        .SetParameter("rs", 8.0).SetParameter("tt", 2e-9).SetParameter("cjo", 30e-12)
+        .SetParameter("vj", 0.8).SetParameter("m", 0.4).SetParameter("bv", 5.0).SetParameter("ibv", 1e-3);
+    var network = new Circuit(
+        new VoltageSource("Vin", "rail", "0", rail).SetParameter("acmag", 1.0),
+        new Resistor("R", "rail", "out", 1000),
+        new Diode("D1", "out", "0", "Local"), model);
+    var bias = new OP("diode-op");
+    var response = new AC("diode-ac", new[] { 1.0, 1e5, 1e8 });
+    foreach (var parameters in new[] { bias.BiasingParameters, response.BiasingParameters })
+    {
+        parameters.RelativeTolerance = 1e-11;
+        parameters.AbsoluteTolerance = 1e-16;
+        parameters.VoltageTolerance = 1e-13;
+    }
+    foreach (int _ in bias.Run(network))
+        writer.WriteLine($"{rail:R} {bias.GetVoltage("out"):R} {bias.GetCurrent("Vin"):R} 0 0");
+    foreach (int _ in response.Run(network, AC.ExportSmallSignal))
+    {
+        var v = response.GetComplexVoltage("out");
+        var i = response.GetComplexCurrent("Vin");
+        writer.WriteLine($"{response.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
+    }
+}

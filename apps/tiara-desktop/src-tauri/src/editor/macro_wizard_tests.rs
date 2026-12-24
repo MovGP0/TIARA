@@ -4,8 +4,7 @@ use tiara_circuit::component_registry;
 use tiara_circuit::device_catalogue::Symbol;
 use tiara_circuit::schematic_document::{Pin, Sheet};
 
-const LIBRARY: &str =
-    "* test\n.subckt Buf a b params: G=2\nR1 a b 1k\n.ends Buf\n.subckt Diff x y\n.ends Diff\n";
+const LIBRARY: &str = "* test\n.subckt Buf a b OPTIONAL: VDD=$G_DPWR VSS=$G_DGND params: G=2\nR1 a b 1k\n.ends Buf\n.subckt Diff x y\n.ends Diff\n";
 
 fn temp(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("tiara-wizard-{}-{name}", std::process::id()))
@@ -45,6 +44,13 @@ fn choose_preview_save_place_and_reopen_macro() -> Result<(), Box<dyn std::error
     let spec = begin(&mut editor, &path)?;
     let session = editor.wizard_for(&spec.token)?;
     assert_eq!(session.source()?.choices.len(), 2);
+    let choices = serde_json::to_value(&session.source()?.choices)?;
+    assert_eq!(choices[0]["terminals"], serde_json::json!(["a", "b"]));
+    assert_eq!(
+        choices[0]["optionalTerminals"],
+        serde_json::json!([["VDD", "$G_DPWR"], ["VSS", "$G_DGND"]])
+    );
+    assert_eq!(choices[1]["optionalTerminals"], serde_json::json!([]));
     assert_eq!(session.source()?.choices[0].line, 2);
     assert_eq!(session.source()?.choices[0].end_line, 4);
     assert!(editor.wizard_shapes(&spec.token, usize::MAX).is_err());

@@ -253,7 +253,11 @@ export function PartsLibrary({ draft, onClose, onPlace }: {
         {selected && mapping && <>
           <h4>{mapping.name} · terminal order</h4>
           <Values entries={mapping.terminals.map(([terminal,pin]) => [terminal,"Pin " + pin])} />
-          {mapping.defaults && <p>{mapping.defaults}</p>}
+          {!!mapping.optionalTerminals?.length && <>
+            <h4>Optional terminal defaults</h4>
+            <Values entries={mapping.optionalTerminals} />
+          </>}
+          {mapping.defaults && <p>Parameters <code>{mapping.defaults}</code></p>}
         </>}
         {selected
         ? <Inspector id={selected.id} style={style} setStyle={changeStyle} choices={choices} select={select} detail={selected.detail} unit={unit} setUnit={setUnit} open={id => void open(id)} load={() => void add(false,selected.id)} assign={key => void add(true,undefined,key)} />

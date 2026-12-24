@@ -12,9 +12,9 @@ async function open(page: Page, mode = "normal")
     const snapshot = { ...empty, format: mode === "native" ? "tsc" : "tsm", access: "edit", interactiveOwner: "a:[]",
       name: "Circuit", documentId: "a", documents: tabs };
     const source = { token: "wizard-1", file: "D:/models/example.lib", schematic: false, canEmbed: true,
-      choices: [{ name: "Buf", terminals: ["in", "out"], defaults: "gain=2", line: 1, endLine: 2 },
-        { name: "Pair", terminals: ["p", "n"], defaults: "", line: 3, endLine: 4 }],
-      text: ".subckt Buf in out params: gain=2\n.ends\n.subckt Pair p n\n.ends" };
+      choices: [{ name: "Buf", terminals: ["in", "out"], optionalTerminals: [["VDD","$G_DPWR"],["VSS","$G_DGND"]], defaults: "gain=2", line: 1, endLine: 2 },
+        { name: "Pair", terminals: ["p", "n"], optionalTerminals: [], defaults: "", line: 3, endLine: 4 }],
+      text: ".subckt Buf in out OPTIONAL: VDD=$G_DPWR VSS=$G_DGND params: gain=2\n.ends\n.subckt Pair p n\n.ends" };
     const preview = { part: { id: 1, kind: "Macro", at: { x: 0, y: 0 }, rotation: "None", mirrored: false, label: "U1",
       value: "Buf", hidden: false, locked: false, pins: [] }, symbol: { id: 1, name: "Buf", available: true, class: null,
         bounds: { left: 0, top: 0, right: 6, bottom: 3 }, notices: [], primitives: [
@@ -62,6 +62,24 @@ async function calls(page: Page, name: string)
 
 const next = (page: Page) => page.getByRole("button", { name: "Next", exact: true }).click();
 const save = (page: Page) => page.getByRole("button", { name: "Save and place…" });
+
+test("default nodes follow the selected model and stay out of symbol pin assignments", async ({ page }) =>
+{
+  await open(page);
+  const optional = page.getByText("Optional terminal defaults");
+  await expect(optional).toContainText("VDD=$G_DPWR, VSS=$G_DGND");
+  await expect(page.locator("figcaption")).toContainText("Parameters gain=2");
+  const model = page.getByLabel("Model", { exact: true });
+  await model.selectOption("1");
+  await expect(optional).toHaveCount(0);
+  await expect(page.locator("figcaption")).not.toContainText("gain=2");
+  await model.selectOption("0");
+  await expect(optional).toContainText("VDD=$G_DPWR");
+  await next(page);
+  await next(page);
+  await expect(page.getByLabel(/^Pin \d+ terminal$/)).toHaveCount(2);
+  await expect(page.getByLabel("Pin 1 terminal").locator("option")).toHaveCount(2);
+});
 
 test("generated symbol keeps pin labels, deliberate assignments and one-shot placement", async ({page}) =>
 {

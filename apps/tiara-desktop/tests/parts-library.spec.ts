@@ -56,7 +56,7 @@ test("search, inspect model references and place one symbol unit from the librar
         return { asset: { kind: "footprint", data: { name: "DIP", pads: [], fields: [], models: [{ path: "body.step", offset_mm: [1,2,3], scale: [1,1,1], rotation_deg: [0,0,90], visible: true, opacity: 1 }] } },
           links: [{path:"body.step",status:"Unavailable"}], footprint_id: null };
       }
-      if (command === "check_part_subcircuit") { return { name:"Gate", terminals:[["OUT","2"]], defaults:"" }; }
+      if (command === "check_part_subcircuit") { return { name:"Gate", terminals:[["OUT","2"]], optionalTerminals:[["VDD","$G_DPWR"],["VSS","0"]], defaults:"gain=2" }; }
       if (command === "place_library_part")
       {
         Object.assign(window,{__placement:args});
@@ -113,6 +113,9 @@ test("search, inspect model references and place one symbol unit from the librar
   await dialog.getByLabel("Body style").selectOption("1");
   await dialog.getByText("Check SPICE subcircuit…").click();
   await expect(dialog.getByText("Pin 2", { exact:true })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Optional terminal defaults" })).toBeVisible();
+  await expect(dialog.getByText("$G_DPWR", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Parameters gain=2")).toBeVisible();
   await dialog.getByText("Open library folder…").click();
   await expect(dialog.getByText("0, 0, 90")).toBeVisible();
   await expect(dialog.getByText("Unavailable")).toBeVisible();

@@ -26,6 +26,7 @@ static NEXT: AtomicU64 = AtomicU64::new(1);
 pub struct Choice {
     name: String,
     terminals: Vec<String>,
+    optional_terminals: Vec<(String, String)>,
     defaults: String,
     line: usize,
     end_line: usize,
@@ -229,6 +230,7 @@ impl Loaded {
                     vec![Choice {
                         name,
                         terminals: ports.into_iter().map(|(_, label)| label).collect(),
+                        optional_terminals: Vec::new(),
                         defaults: draft.parameters,
                         line: 0,
                         end_line: 0,
@@ -245,6 +247,7 @@ impl Loaded {
                     .map(|(item, record)| Choice {
                         name: item.name,
                         terminals: item.terminals,
+                        optional_terminals: item.optional_terminals,
                         defaults: item.defaults,
                         line: record.line,
                         end_line: record.end_line,

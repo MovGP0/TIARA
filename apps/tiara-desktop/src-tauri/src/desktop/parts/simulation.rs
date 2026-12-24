@@ -6,10 +6,12 @@ use tiara_format_spice_library::Subcircuits;
 use tiara_parts::Component;
 
 #[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Mapping {
     name: String,
     /// In declaration order, with the original spelling of each terminal.
     terminals: Vec<(String, String)>,
+    optional_terminals: Vec<(String, String)>,
     defaults: String,
 }
 
@@ -59,12 +61,20 @@ pub(super) fn check(component: &Component, bytes: &[u8]) -> Result<Mapping, Stri
             Ok((name, pin.to_owned()))
         })
         .collect::<Result<Vec<_>, String>>()?;
+    for (name, _) in &interface.optional_terminals {
+        if assignments.contains_key(&name.to_ascii_lowercase()) {
+            return Err(format!(
+                "Optional terminal {name} uses its declared default. Explicit overrides are unsupported."
+            ));
+        }
+    }
     if let Some((name, _)) = assignments.first_key_value() {
         return Err(format!("Unknown subcircuit terminal {name}."));
     }
     Ok(Mapping {
         name: interface.name,
         terminals,
+        optional_terminals: interface.optional_terminals,
         defaults: interface.defaults,
     })
 }
@@ -88,6 +98,11 @@ mod tests {
             check(&part, source)?.terminals,
             [("NEG".into(), "3".into())]
         );
+        "3=NEG 2=vdd".clone_into(&mut part.simulation.as_mut().ok_or("missing simulation")?.pins);
+        assert!(
+            check(&part, b".SUBCKT rail NEG OPTIONAL: VDD=VCC\n.ENDS rail\n")
+                .is_err_and(|reason| reason.contains("Optional terminal VDD"))
+        );
         "[1-3]=NEG".clone_into(&mut part.simulation.as_mut().ok_or("missing simulation")?.pins);
         assert!(check(&part, source).is_err());
         Ok(())
@@ -104,8 +119,13 @@ mod tests {
             .import(file)
             .map_err(|why| why.to_string())?
             .remove(0);
-        let source = b".SUBCKT AMP neg pos PARAMS: gain=2\nR1 neg pos 10k\n.ENDS AMP\n";
+        let source = b".SUBCKT AMP neg pos OPTIONAL: VDD=$G_DPWR VSS=0 PARAMS: gain=2\nR1 neg pos 10k\n.ENDS AMP\n";
         let map = check(&part, source)?;
+        assert_eq!(map.defaults, "gain=2");
+        assert_eq!(
+            map.optional_terminals,
+            [("VDD".into(), "$G_DPWR".into()), ("VSS".into(), "0".into())]
+        );
         assert_eq!(
             map.terminals,
             [("neg".into(), "A".into()), ("pos".into(), "B".into())]

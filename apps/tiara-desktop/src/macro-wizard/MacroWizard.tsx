@@ -203,6 +203,9 @@ export function MacroWizard({ onBrowse, onShapes, onPreview, onFinish, onCancel 
         </label>
         <p id={`${id}-name`} className={nameError ? "macro-wizard-problem" : "macro-wizard-hint"}>
           {nameError || `Terminals: ${entry.terminals.join(", ") || "none"}`}</p>
+        {!!entry.optionalTerminals?.length && <p className="macro-wizard-hint">
+          Optional terminal defaults <code>{entry.optionalTerminals.map(([terminal, node]) => terminal + "=" + node).join(", ")}</code>
+        </p>}
         <label className="macro-wizard-check">
           <input type="checkbox" checked={embedded} disabled={source.schematic || !source.canEmbed}
             aria-describedby={`${id}-embed`} onChange={(event) => setEmbed(event.target.checked)} />Embed source in the document</label>

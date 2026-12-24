@@ -156,7 +156,7 @@ struct Opened {
     owner: String,
     source: Schematic,
     groups: usize,
-    dc_allowed: bool,
+    analog_allowed: bool,
     models: Mutex<model_picker::Selections>,
     conversion: Conversion,
 }
@@ -217,6 +217,7 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
     if manifest.requires_script_review {
         issues.push("The project contains unverified scripts or rail bindings. They cannot be run or converted.".to_owned());
     }
+    let groups_count = inspected.requirements.len();
     let report = Report {
         session: token.clone(),
         name: path
@@ -277,10 +278,9 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .map(|(index, d)| part_report(d, inspected.meters.get(&index)))
             .collect(),
     };
-    let groups = report.requirements.len();
-    let dc_allowed = report.issues.is_empty() && groups > 0 && report.gates.is_empty();
     let ready = report.issues.is_empty() && report.devices.iter().all(|d| d.issue.is_none());
     let logic_available = report.drawing.is_some();
+    let can_analyze = report.issues.is_empty() && report.gates.is_empty() && !logic_available;
     let pending = report.dc.len() + report.wipers.len();
     let review_available = report.issues.is_empty()
         && pending > 0
@@ -291,8 +291,8 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             token,
             owner,
             source,
-            groups,
-            dc_allowed,
+            groups: groups_count,
+            analog_allowed: can_analyze,
             models: Mutex::default(),
             conversion: Conversion {
                 ready,

@@ -207,8 +207,8 @@ pub async fn set_proteus_model(
 }
 
 fn confirmed(opened: &Opened, models: &Selections, tokens: &[String]) -> Result<(), String> {
-    if !opened.dc_allowed {
-        return Err("This project cannot run a DC operating point.".into());
+    if !opened.analog_allowed {
+        return Err("This project cannot run analog analysis.".into());
     }
     if opened.groups != tokens.len()
         || tokens.iter().enumerate().any(|(i, token)| {
@@ -218,7 +218,7 @@ fn confirmed(opened: &Opened, models: &Selections, tokens: &[String]) -> Result<
                 .is_none_or(|s| s.preview.token != *token)
         })
     {
-        return Err("Confirm the current model for every group before running DC.".into());
+        return Err("Confirm the current model for every group before running analysis.".into());
     }
     Ok(())
 }
@@ -232,6 +232,70 @@ pub async fn proteus_operating_point(
     dc_sources: Vec<super::DcAssignment>,
     wipers: Vec<super::WiperAssignment>,
 ) -> Result<Vec<f64>, String> {
+    solve(
+        state,
+        store,
+        session,
+        models,
+        dc_sources,
+        wipers,
+        tiara_simulation::proteus::operating_point,
+    )
+    .await
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sweep {
+    source: usize,
+    output: usize,
+    start: f64,
+    stop: f64,
+    points: u32,
+    logarithmic: bool,
+}
+
+#[tauri::command]
+pub async fn proteus_ac_sweep(
+    state: EditorState<'_>,
+    store: tauri::State<'_, Store>,
+    session: String,
+    models: Vec<String>,
+    dc_sources: Vec<super::DcAssignment>,
+    wipers: Vec<super::WiperAssignment>,
+    sweep: Sweep,
+) -> Result<Vec<[f64; 3]>, String> {
+    let request = tiara_simulation::proteus::AcSweep {
+        source: sweep.source,
+        output: sweep.output,
+        start: sweep.start,
+        stop: sweep.stop,
+        points: sweep.points,
+        logarithmic: sweep.logarithmic,
+    };
+    solve(
+        state,
+        store,
+        session,
+        models,
+        dc_sources,
+        wipers,
+        move |projection| tiara_simulation::proteus::ac_sweep(projection, request),
+    )
+    .await
+}
+
+async fn solve<T: Send + 'static>(
+    state: EditorState<'_>,
+    store: tauri::State<'_, Store>,
+    session: String,
+    models: Vec<String>,
+    dc_sources: Vec<super::DcAssignment>,
+    wipers: Vec<super::WiperAssignment>,
+    evaluate: impl FnOnce(&tiara_circuit::proteus::operating_point::Network) -> Result<T, String>
+    + Send
+    + 'static,
+) -> Result<T, String> {
     // Check both sides of the calculation. An older solve can finish after a
     // different library has been confirmed or the active tab has changed.
     let (project, snapshots) =
@@ -261,7 +325,7 @@ pub async fn proteus_operating_point(
             &positions,
             &libraries,
         )?;
-        tiara_simulation::proteus::operating_point(&projection)
+        evaluate(&projection)
     })
     .await
     .map_err(|e| e.to_string())?;

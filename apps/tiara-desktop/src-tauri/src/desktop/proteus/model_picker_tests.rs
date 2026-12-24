@@ -253,11 +253,32 @@ fn verify_transistor(
     )?;
     tokens.reverse();
     assert!(solve(&tokens).is_err());
+    verify_ac_replacement(&invoke, session, &tokens, token)?;
     tokens[0] = token.clone();
     check_transistor_bias(&solve(&tokens)?, true)?;
     assert!(invoke("convert_proteus", &json!({"session":session})).is_err());
     invoke("close_proteus", &json!({"session":session}))?;
     assert_eq!(fs::read(path)?, bytes);
+    Ok(())
+}
+
+fn verify_ac_replacement(
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+    session: &Value,
+    old: &[Value],
+    token: &Value,
+) -> Result<(), String> {
+    let mut args = json!({"session":session,"models":old,"dcSources":[],"wipers":[],
+        "sweep":{"source":0,"output":1,"start":10.0,"stop":1e7,"points":7,"logarithmic":true}});
+    assert!(invoke("proteus_ac_sweep", &args).is_err());
+    args["models"][0] = token.clone();
+    let rows = invoke("proteus_ac_sweep", &args)?;
+    assert_eq!(rows.as_array().ok_or("AC rows")?.len(), 7);
+    // At low frequency Q1 sinks about BF times the base current.
+    // The collector follows the supply with gain near 1 - BF * RC / RB.
+    let low = rows[0][1].as_f64().ok_or("gain")?;
+    assert!((low - (1. - 125. * 1000. / 220_000.)).abs() < 0.01);
+    assert!(rows[6][2].as_f64().ok_or("reactive part")?.abs() > 1e-4);
     Ok(())
 }
 

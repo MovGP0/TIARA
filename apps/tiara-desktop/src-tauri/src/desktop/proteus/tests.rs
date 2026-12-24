@@ -41,6 +41,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
             super::model_picker::preview_proteus_model,
             super::model_picker::set_proteus_model,
             super::model_picker::proteus_operating_point,
+            super::model_picker::proteus_ac_sweep,
             super::convert_proteus,
             crate::desktop::analysis_run,
             crate::desktop::component_properties,
@@ -59,6 +60,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     assert!(invoke("open_proteus", &args).is_err());
     let report = invoke("open_proteus", &args)?;
     check_divider_report(&report);
+    check_divider_ac(&report, invoke)?;
     let token = json!({"session":report["session"]});
     let state = app.state::<Mutex<Workspace>>();
     assert_eq!(
@@ -135,6 +137,35 @@ fn external_imports(
             .push(Some(logic.into()));
         edit_saved_switch(state, &dir.join("gates.tsc"), invoke)?;
     }
+    Ok(())
+}
+
+fn check_divider_ac(
+    report: &Value,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+) -> Result<(), String> {
+    let mut args = json!({"session":report["session"],"models":[],"dcSources":[],"wipers":[],
+        "sweep":{"source":0,"output":1,"start":1.0,"stop":1000.0,"points":4,"logarithmic":true}});
+    let rows = invoke("proteus_ac_sweep", &args)?;
+    assert_eq!(rows.as_array().ok_or("AC rows")?.len(), 4);
+    for (i, hz) in [1., 10., 100., 1000.].into_iter().enumerate() {
+        let row = &rows[i];
+        assert!((row[0].as_f64().ok_or("frequency")? - hz).abs() < 1e-10);
+        assert!((row[1].as_f64().ok_or("real")? - 2. / 3.).abs() < 1e-12);
+        assert!(row[2].as_f64().ok_or("imaginary")?.abs() < 1e-12);
+    }
+    for (key, value) in [
+        ("source", 1),
+        ("output", 2),
+        ("points", 1002),
+        ("start", 1000),
+    ] {
+        let mut bad = args.clone();
+        bad["sweep"][key] = json!(value);
+        assert!(invoke("proteus_ac_sweep", &bad).is_err());
+    }
+    args["session"] = json!("closed");
+    assert!(invoke("proteus_ac_sweep", &args).is_err());
     Ok(())
 }
 

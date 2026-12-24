@@ -1421,6 +1421,62 @@ fn editor_noise_exposes_intrinsic_and_series_sources_from_local_models() {
 }
 
 #[test]
+fn editor_applies_local_resistor_temperatures_and_rejects_nonphysical_edits() {
+    let mut state = NetlistEditorState::default();
+    let run = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
+        let command = Command::Noise {
+            text: info.text.clone(),
+            generation: info.generation,
+        };
+        let report = state
+            .prepare_analysis_command(&info.session, info.revision, command, None)
+            .unwrap()
+            .solve();
+        state.finish_run(report).unwrap().unwrap()
+    };
+    let text = r"Parallel resistors at different temperatures
+Iprobe 0 out DC 1m AC 1
+Rhot out 0 1k TC1=1m TEMP=127
+Rwarm out 0 2k TC2=1e-5 DTEMP=50
+.op
+.noise V(out) Iprobe DEC 10 1 1Meg
+.end";
+    let info = open(&mut state, text);
+    let response = run(&mut state, &info);
+    let report = response.compilation.as_ref().unwrap();
+    let Some(Transfer::NoiseResults { columns, rows, .. }) = &report.transfer else {
+        panic!("{}", report.message)
+    };
+    assert_eq!(rows.len(), 61);
+    assert_eq!(columns[5], "Rhot thermal [V/√Hz]");
+    assert_eq!(columns[6], "Rwarm thermal [V/√Hz]");
+    let r = 1100. * 2050. / 3150.;
+    let temperature = 400.15_f64.mul_add(2050., 350.15 * 1100.) / 3150.;
+    let expected = 4. * 1.380_649e-23 * temperature * r;
+    for row in rows {
+        assert!((row[1].unwrap().powi(2) / expected - 1.).abs() < 1e-10);
+    }
+    let bad = change(
+        &mut state,
+        &response,
+        Command::Text {
+            text: text.replace("TEMP=127", "TEMP=-273.15"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let rejected = run(&mut state, &bad);
+    let error = rejected.compilation.unwrap();
+    assert!(!error.success && error.transfer.is_none());
+    assert!(error.message.contains("absolute zero"));
+    assert_eq!(
+        &bad.text[rejected.selection.start..rejected.selection.end],
+        "-273.15"
+    );
+}
+
+#[test]
 fn editor_reports_mosfet_flicker_with_explicit_frequency_law() {
     let mut state = NetlistEditorState::default();
     let text = "MOS1 flicker at unit overdrive\nVdd rail 0 5\nVg gate 0 2\nRload rail out 100\nIprobe 0 out 0 AC 1\nM1 out gate 0 0 amp W=20u L=3u\n.model amp NMOS(LEVEL=1 KP=100u VTO=1 LD=0.5u TOX=100n KF=1e-22 AF=1.5 NLEV=3)\n.noise V(out) Iprobe DEC 10 1 1Meg\n.end";

@@ -12,9 +12,14 @@ pub struct Assignment<'a> {
 pub struct Options<'a> {
     pub multiplier: Option<Assignment<'a>>,
     pub initial: Option<Assignment<'a>>,
+    pub scale: Option<Assignment<'a>>,
+    pub temp: Option<Assignment<'a>>,
+    pub dtemp: Option<Assignment<'a>>,
+    pub tc1: Option<Assignment<'a>>,
+    pub tc2: Option<Assignment<'a>>,
 }
 
-/// Read M and IC in either order. The mapper interprets units, terminal
+/// Read scalar options in any order. The mapper interprets units, terminal
 /// quantities and whether the device can store energy.
 ///
 /// # Errors
@@ -23,15 +28,20 @@ pub fn options<'a>(tokens: &[Token<'a>]) -> Result<Options<'a>, Problem> {
     let mut result = Options::default();
     let mut fields = tokens.iter().flat_map(parts);
     while let Some(key) = fields.next() {
-        let slot = if key.text.eq_ignore_ascii_case("M") {
-            &mut result.multiplier
-        } else if key.text.eq_ignore_ascii_case("IC") {
-            &mut result.initial
-        } else {
-            return Err(Problem {
-                bytes: key.bytes,
-                message: "Expected M or IC on a passive device.",
-            });
+        let slot = match key.text.to_ascii_uppercase().as_str() {
+            "IC" => &mut result.initial,
+            "M" => &mut result.multiplier,
+            "SCALE" => &mut result.scale,
+            "TEMP" => &mut result.temp,
+            "DTEMP" => &mut result.dtemp,
+            "TC1" => &mut result.tc1,
+            "TC2" => &mut result.tc2,
+            _ => {
+                return Err(Problem {
+                    bytes: key.bytes,
+                    message: "Unsupported passive device option.",
+                });
+            }
         };
         if slot.is_some() {
             return Err(Problem {
@@ -66,6 +76,25 @@ pub fn options<'a>(tokens: &[Token<'a>]) -> Result<Options<'a>, Problem> {
 mod tests {
     use super::*;
     use crate::source::scan;
+
+    #[test]
+    fn local_settings_preserve_spelling_and_locations() -> Result<(), Problem> {
+        let text = "Δ local\nR1 x 0 1k sCaLe=2 tC1=1m\n+ tc2=1e-6 Temp = 25 dtemp=-2\n.end";
+        let deck = scan(text)?;
+        let p = options(&deck.records[0].fields[3..])?;
+        for (field, key, value) in [
+            (p.scale, "sCaLe", "2"),
+            (p.tc1, "tC1", "1m"),
+            (p.tc2, "tc2", "1e-6"),
+            (p.temp, "Temp", "25"),
+            (p.dtemp, "dtemp", "-2"),
+        ] {
+            let field = field.unwrap();
+            assert_eq!(&text[field.key.bytes], key);
+            assert_eq!(&text[field.value.bytes], value);
+        }
+        Ok(())
+    }
 
     #[test]
     fn original_assignment_tokens_survive_utf8_and_continuations() -> Result<(), Problem> {

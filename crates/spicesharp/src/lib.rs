@@ -24,7 +24,8 @@ pub use sweep::Sweep;
 // Exact SI defining constants at the solver's nominal 27 °C.
 // Use the same energy and charge for transport, its derivatives and noise.
 mod thermal {
-    pub const KT: f64 = 1.380_649e-23 * 300.15;
+    pub const BOLTZMANN: f64 = 1.380_649e-23;
+    pub const KT: f64 = BOLTZMANN * 300.15;
     pub const Q: f64 = 1.602_176_634e-19;
     pub const VT: f64 = KT / Q;
 }

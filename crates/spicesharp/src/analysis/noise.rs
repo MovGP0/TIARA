@@ -65,6 +65,7 @@ pub struct NoiseAnalysis<'c, 'a> {
     input: &'c Device<'a>,
     output: [usize; 2],
     switches: SwitchStates,
+    resistor_amplitude: BTreeMap<&'a str, f64>,
     diodes: BTreeMap<&'a str, DiodeNoise>,
     bipolars: BTreeMap<&'a str, BipolarNoise<'c>>,
     jfets: BTreeMap<&'a str, FetNoise<super::jfet::Bias<'a, 'c>>>,
@@ -152,6 +153,13 @@ impl<'a> Circuit<'a> {
             input,
             output,
             switches,
+            resistor_amplitude: self
+                .devices
+                .iter()
+                .filter_map(|d| {
+                    matches!(d.element, Element::Resistor(_)).then_some((d.name, THERMAL.sqrt()))
+                })
+                .collect(),
             diodes,
             bipolars,
             jfets,
@@ -160,6 +168,27 @@ impl<'a> Circuit<'a> {
     }
 }
 impl<'a> NoiseAnalysis<'_, 'a> {
+    /// Set the physical temperature of a resistor's Johnson noise source,
+    /// in kelvin, for this sweep only. The circuit must already contain the
+    /// resistance at this temperature. Other elements keep their own bias.
+    ///
+    /// # Errors
+    /// Rejects names outside the resistor set and nonpositive or nonfinite
+    /// temperatures. A rejected edit leaves the previous setting intact.
+    pub fn set_resistor_temperature(&mut self, name: &str, kelvin: f64) -> Result<(), Error> {
+        let value = self
+            .resistor_amplitude
+            .get_mut(name)
+            .ok_or_else(|| Error::Unknown(name.into()))?;
+        if !kelvin.is_finite() || kelvin <= 0. {
+            return Err(Error::InvalidValue(name.into()));
+        }
+        // Store sqrt(4 k T) so dividing by sqrt(R) does not lose very
+        // small but representable amplitudes to intermediate underflow.
+        *value = (4. * crate::thermal::BOLTZMANN).sqrt() * kelvin.sqrt();
+        Ok(())
+    }
+
     /// Calculate one positive frequency with all other independent AC drives off.
     ///
     /// # Errors
@@ -221,24 +250,25 @@ impl<'a> NoiseAnalysis<'_, 'a> {
                 diode.contribute(hz, d.name, sensitivity, &mut contributions);
                 continue;
             }
-            let ohms = match d.element {
+            let (ohms, amplitude) = match d.element {
                 // Do not assign thermal noise to the numerical short-circuit floor.
                 Element::Resistor(r) if r < super::MIN_RESISTANCE => {
                     contributions.push(NoiseContribution {
                         name: d.name,
                         kind: NoiseKind::Thermal,
-                        density: sensitivity * (THERMAL * r).sqrt() / super::MIN_RESISTANCE,
+                        density: sensitivity * (self.resistor_amplitude[d.name] * r.sqrt())
+                            / super::MIN_RESISTANCE,
                     });
                     continue;
                 }
-                Element::Resistor(r) => r,
-                Element::Switch(s) => s.model.resistance(self.switches.0[d.name]),
+                Element::Resistor(r) => (r, self.resistor_amplitude[d.name]),
+                Element::Switch(s) => (s.model.resistance(self.switches.0[d.name]), THERMAL.sqrt()),
                 _ => continue,
             };
             contributions.push(NoiseContribution {
                 name: d.name,
                 kind: NoiseKind::Thermal,
-                density: sensitivity * (THERMAL / ohms).sqrt(),
+                density: sensitivity * (amplitude / ohms.sqrt()),
             });
         }
         let output_density = contributions

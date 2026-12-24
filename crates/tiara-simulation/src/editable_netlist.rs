@@ -45,6 +45,7 @@ pub struct Program {
     pub models: Vec<Model>,
     pub analyses: Analyses,
     couplings: spicesharp::Couplings,
+    resistor_temperatures: BTreeMap<String, f64>,
 }
 
 #[derive(Debug)]
@@ -90,6 +91,7 @@ fn problem(e: Problem) -> Diagnostic {
 
 #[derive(Default)]
 struct Symbols {
+    resistor_temperatures: BTreeMap<String, f64>,
     windings: Vec<passive::Winding>,
     references: BTreeSet<String>,
     voltage_sources: BTreeMap<String, (String, usize)>,
@@ -227,5 +229,6 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
         models,
         analyses,
         couplings,
+        resistor_temperatures: symbols.resistor_temperatures,
     })
 }

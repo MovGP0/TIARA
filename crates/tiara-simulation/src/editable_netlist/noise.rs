@@ -161,9 +161,14 @@ impl Program {
             .clone();
         let parts = self.device_parts()?;
         let circuit = self.bound_circuit(&parts, false)?;
-        let analysis = circuit
+        let mut analysis = circuit
             .noise(&source, positive, negative)
             .map_err(|e| self.solve_error(&e))?;
+        for (resistor, kelvin) in &self.resistor_temperatures {
+            analysis
+                .set_resistor_temperature(resistor, *kelvin)
+                .map_err(|e| self.solve_error(&e))?;
+        }
         let mut columns = Vec::new();
         let mut rows = Vec::with_capacity(frequencies.len());
         let mut output = Vec::with_capacity(frequencies.len());

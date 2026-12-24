@@ -106,6 +106,7 @@ foreach (double rail in new[] { -7.0, -1.0, 0.3, 5.0 })
 // The ideal supplies measure all three terminal currents independently.
 // Bias the emitter above ground to catch accidental substrate connections.
 foreach (double sign in new[] { 1.0, -1.0 })
+foreach (int variant in new[] { 0, 1, 2, 3 })
 foreach ((double be, double bc) in new[] { (-1.0, -3.0), (0.65, -2.0), (-1.0, 0.64), (0.71, 0.64), (0.78, -4.0) })
 {
     double emitter = 1.25;
@@ -118,6 +119,12 @@ foreach ((double be, double bc) in new[] { (-1.0, -3.0), (0.65, -2.0), (-1.0, 0.
         .SetParameter("ikf", 0.003).SetParameter("ikr", 0.001)
         .SetParameter("ise", 2e-13).SetParameter("isc", 5e-14)
         .SetParameter("ne", 1.55).SetParameter("nc", 1.8);
+    if (variant > 0)
+        model.SetParameter("rc", 12.0).SetParameter("re", 1.5).SetParameter("rb", 100.0);
+    if (variant > 1)
+        model.SetParameter("rbm", 10.0);
+    if (variant > 2)
+        model.SetParameter("irb", 20e-6);
     var circuit = new Circuit(
         new VoltageSource("VC", "c", "0", collector),
         new VoltageSource("VB", "b", "0", basis).SetParameter("acmag", 1.0),

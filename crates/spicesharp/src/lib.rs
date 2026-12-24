@@ -44,7 +44,7 @@ pub enum Element<'a> {
     Resistor(f64),
     /// A unit-area junction with optional series resistance.
     Diode(DiodeModel),
-    /// Intrinsic BJT. Supply collector and emitter as the two output
+    /// BJT with optional series resistances. Supply collector and emitter as the two output
     /// terminals and the base node as the first argument here.
     Bipolar(&'a str, BipolarModel),
     Capacitor(f64),
@@ -112,6 +112,7 @@ pub struct Circuit<'a> {
     devices: Vec<Device<'a>>,
     nodes: BTreeMap<&'a str, usize>,
     branches: BTreeMap<&'a str, usize>,
+    bipolar_nodes: BTreeMap<&'a str, [usize; 3]>,
     labels: Vec<&'a str>,
     dc_issue: Option<&'a str>,
     dynamic_issue: Option<&'a str>,
@@ -177,6 +178,7 @@ impl<'a> Circuit<'a> {
         if !nodes.contains_key("0") {
             return Err(Error::MissingGround);
         }
+        let mut bipolar_nodes = BTreeMap::new();
         let mut branches = BTreeMap::new();
         for device in &devices {
             if matches!(
@@ -185,6 +187,22 @@ impl<'a> Circuit<'a> {
             ) {
                 branches.insert(device.name, labels.len());
                 labels.push(device.name);
+            } else if let Element::Bipolar(base, model) = &device.element {
+                // Private junctions consume matrix rows but never enter the
+                // user-visible node or sensing-branch namespaces.
+                let mut internal = [device.p, nodes[base], device.n];
+                let series = [
+                    model.collector_resistance,
+                    model.base_resistance,
+                    model.emitter_resistance,
+                ];
+                for (i, resistance) in internal.iter_mut().zip(series) {
+                    if resistance > 0. {
+                        *i = labels.len();
+                        labels.push(device.name);
+                    }
+                }
+                bipolar_nodes.insert(device.name, internal);
             }
         }
         for device in &devices {
@@ -200,6 +218,7 @@ impl<'a> Circuit<'a> {
             devices,
             nodes,
             branches,
+            bipolar_nodes,
             labels,
             dc_issue,
             dynamic_issue,

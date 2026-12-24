@@ -1,4 +1,4 @@
-//! Intrinsic Gummel-Poon DC equations at 300.15 K, following the MIT
+//! Gummel-Poon DC equations at 300.15 K, following the MIT
 //! `SpiceSharp` 3.2.3 Bipolars/Biasing and `ModelParameters` behaviors.
 use crate::{
     Error,
@@ -11,9 +11,8 @@ pub enum Polarity {
     Pnp,
 }
 
-/// Unit-area, three-terminal intrinsic transistor. Optional Early voltages
-/// and roll-off currents are disabled when absent. No series resistance,
-/// charge storage, excess phase or substrate branch.
+/// Unit-area, three-terminal transistor. Optional Early voltages
+/// and roll-off currents are disabled when absent. No charge storage, excess phase or substrate branch.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BipolarModel {
     pub polarity: Polarity,
@@ -37,6 +36,14 @@ pub struct BipolarModel {
     /// NE, NC.
     pub emitter_leak_emission: f64,
     pub collector_leak_emission: f64,
+    /// RC, RE and RB in ohms (RB is measured at zero bias).
+    pub collector_resistance: f64,
+    pub emitter_resistance: f64,
+    pub base_resistance: f64,
+    /// RBM in ohms. Defaults to RB, leaving the base resistance constant.
+    pub minimum_base_resistance: Option<f64>,
+    /// IRB in amperes. Zero selects base-charge modulation.
+    pub half_resistance_current: f64,
 }
 impl Default for BipolarModel {
     fn default() -> Self {
@@ -55,6 +62,11 @@ impl Default for BipolarModel {
             collector_leakage: 0.,
             emitter_leak_emission: 1.5,
             collector_leak_emission: 2.,
+            collector_resistance: 0.,
+            emitter_resistance: 0.,
+            base_resistance: 0.,
+            minimum_base_resistance: None,
+            half_resistance_current: 0.,
         }
     }
 }
@@ -89,6 +101,18 @@ impl BipolarModel {
         ]
         .into_iter()
         .all(positive)
+            && [
+                self.collector_resistance,
+                self.emitter_resistance,
+                self.base_resistance,
+                self.minimum_base_resistance.unwrap_or_default(),
+                self.half_resistance_current,
+            ]
+            .into_iter()
+            .all(|x| x == 0. || positive(x))
+            && self
+                .minimum_base_resistance
+                .is_none_or(|r| r <= self.base_resistance)
             && [self.emitter_leakage, self.collector_leakage]
                 .into_iter()
                 .all(|x| x >= 0. && x.is_finite())
@@ -142,9 +166,33 @@ impl BipolarModel {
         }
     }
 
+    // SpiceSharp freezes the spreading resistance at the current bias for
+    // each Newton step and for small-signal analysis.
+    fn spreading_resistance(&self, charge: f64, ib: f64) -> Result<f64, Error> {
+        let minimum = self.minimum_base_resistance.unwrap_or(self.base_resistance);
+        let span = self.base_resistance - minimum;
+        if span == 0. {
+            return Ok(minimum);
+        }
+        let factor = if self.half_resistance_current == 0. {
+            charge.recip()
+        } else {
+            let ratio = (ib / self.half_resistance_current).max(1e-9);
+            let theta = (14.590_25_f64.mul_add(ratio, 1.).sqrt() - 1.) / 2.4317 / ratio.sqrt();
+            let tangent = theta.tan();
+            3. * (tangent - theta) / theta / tangent / tangent
+        };
+        let resistance = span.mul_add(factor, minimum);
+        if resistance > 0. && resistance.is_finite() && resistance.recip().is_finite() {
+            Ok(resistance)
+        } else {
+            Err(Error::NonFinite)
+        }
+    }
+
     // Work in polarity-normalized voltages. The chain rule cancels the
     // polarity sign for both voltage derivatives of the physical currents.
-    pub(super) fn evaluate(&self, [be, bc]: [f64; 2]) -> Result<[Terminal; 2], Error> {
+    pub(super) fn evaluate(&self, [be, bc]: [f64; 2]) -> Result<([Terminal; 2], f64), Error> {
         let f = self.junction(
             be,
             self.forward_emission,
@@ -192,6 +240,6 @@ impl BipolarModel {
         {
             return Err(Error::NonFinite);
         }
-        Ok(result)
+        Ok((result, self.spreading_resistance(charge, f.base + r.base)?))
     }
 }

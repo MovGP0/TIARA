@@ -10,6 +10,7 @@ pub mod transient;
 /// Lower bound applied by the resistive device model, in ohms.
 pub const MIN_RESISTANCE: f64 = 1e-12;
 
+#[derive(Default)]
 struct Drive<'a> {
     s: C,
     ac: bool,
@@ -171,7 +172,9 @@ impl<'a> Circuit<'a> {
             element,
         } = *device;
         match element {
-            Element::Bipolar(base, _) => stamps.bipolar[name].load(m, [p, self.nodes[base], n]),
+            Element::Bipolar(base, _) => {
+                stamps.bipolar[name].load(m, [p, self.nodes[base], n], self.bipolar_nodes[name]);
+            }
             Element::Diode(_) => {
                 let d = &stamps.diodes[name];
                 m.transconductance(p, n, p, n, d.admittance);
@@ -245,9 +248,9 @@ impl<'a> Circuit<'a> {
         } in &self.devices
         {
             let current = match element {
-                Element::Bipolar(base, _) => {
-                    let b = x[self.nodes[base]];
-                    let values = stamps.bipolar[name].currents([b - x[n], b - x[p]]);
+                Element::Bipolar(..) => {
+                    let [c, b, e] = self.bipolar_nodes[name];
+                    let values = stamps.bipolar[name].currents([x[b] - x[e], x[b] - x[c]]);
                     if !values.iter().all(|v| v.is_finite()) {
                         return Err(Error::NonFinite);
                     }

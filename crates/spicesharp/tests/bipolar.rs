@@ -156,6 +156,27 @@ fn invalid_parameters_and_floating_transistors_are_rejected() -> Result<(), Erro
             reverse_emission: f64::INFINITY,
             ..valid
         },
+        BipolarModel {
+            base_resistance: -1.,
+            ..valid
+        },
+        BipolarModel {
+            minimum_base_resistance: Some(11.),
+            base_resistance: 10.,
+            ..valid
+        },
+        BipolarModel {
+            collector_resistance: f64::NAN,
+            ..valid
+        },
+        BipolarModel {
+            emitter_resistance: -1.,
+            ..valid
+        },
+        BipolarModel {
+            half_resistance_current: -1.,
+            ..valid
+        },
     ] {
         assert!(matches!(
             Circuit::new([("Q", "c", "0", Bipolar("b", invalid))]),
@@ -226,6 +247,99 @@ fn transient_recomputes_both_junctions_with_diode_and_capacitive_load() -> Resul
         close(point.current("C")?, cap);
         close(point.current("RC")? + point.current("D")?, cap + ic);
         previous = vc;
+    }
+    Ok(())
+}
+
+// TIARA-klgf.24.3.1. Compare private junctions to an independently wired
+// resistor network. Reversing all DC sources leaves AC gain unchanged.
+#[test]
+fn terminal_resistances_match_external_resistors() -> Result<(), Error> {
+    use spicesharp::Complex64 as C;
+    let mut mirrored = None;
+    for (polarity, sign) in [(Polarity::Npn, 1.), (Polarity::Pnp, -1.)] {
+        let q = BipolarModel {
+            polarity,
+            collector_resistance: 10.,
+            base_resistance: 1000.,
+            emitter_resistance: 2.,
+            ..BipolarModel::default()
+        };
+        let supplies = [
+            ("VC", "c", "0", Voltage(3. * sign)),
+            ("VB", "b", "0", Voltage(sign)),
+            ("VE", "e", "0", Voltage(0.2 * sign)),
+        ];
+        let lumped = Circuit::new(
+            supplies
+                .into_iter()
+                .chain([("Q", "c", "e", Bipolar("b", q))]),
+        )?;
+        let outside = Circuit::new(supplies.into_iter().chain([
+            ("RC", "c", "ci", Resistor(10.)),
+            ("RB", "b", "bi", Resistor(1000.)),
+            ("RE", "e", "ei", Resistor(2.)),
+            (
+                "Q",
+                "ci",
+                "ei",
+                Bipolar(
+                    "bi",
+                    BipolarModel {
+                        polarity,
+                        ..BipolarModel::default()
+                    },
+                ),
+            ),
+        ]))?;
+        let dc = lumped.op()?;
+        assert!(dc.voltage("Q").is_err());
+        let driven = [("VB", C::I)];
+        let ac = lumped.ac(1000., &driven)?;
+        let reference = outside.ac(1000., &driven)?;
+        let phasors = ac.bipolar_currents("Q")?;
+        assert!(phasors[0].im > 1e-3);
+        let npn = *mirrored.get_or_insert(phasors);
+        let currents = dc.bipolar_currents("Q")?;
+        let expected = outside.op()?.bipolar_currents("Q")?;
+        for (i, source) in ["VC", "VB", "VE"].into_iter().enumerate() {
+            close(currents[i], expected[i]);
+            close(currents[i], -dc.current(source)?);
+            close(phasors[i].im, -reference.current(source)?.im);
+            close(phasors[i].im, npn[i].im);
+            close(phasors[i].re, 0.);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn current_crowding_reduces_the_base_voltage_drop() -> Result<(), Error> {
+    for (polarity, sign) in [(Polarity::Npn, 1.), (Polarity::Pnp, -1.)] {
+        let q = BipolarModel {
+            base_resistance: 1000.,
+            minimum_base_resistance: Some(100.),
+            half_resistance_current: 10e-6,
+            ..model(polarity)
+        };
+        let circuit = Circuit::new([
+            ("VC", "c", "0", Voltage(3. * sign)),
+            ("VB", "b", "0", Voltage(0.)),
+            ("Q", "c", "0", Bipolar("b", q)),
+        ])?;
+        let mut previous = q.base_resistance;
+        for vb in [0.6, 0.7, 0.8] {
+            let point = circuit.op_with(&[("VB", sign * vb)])?;
+            let [ic, ib, _] = point.bipolar_currents("Q")?;
+            // Recover Vbe from the collector current without using the
+            // model's spreading-resistance or current-crowding equations.
+            let internal = bisect(0., vb, |b| {
+                sign * (ic - oracle(polarity, sign * b, sign * 3., 0.).0)
+            });
+            let rb = (vb - internal) / (sign * ib);
+            assert!(100. < rb && rb < previous, "effective RB = {rb}");
+            previous = rb;
+        }
     }
     Ok(())
 }

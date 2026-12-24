@@ -1,5 +1,5 @@
-//! Newton iteration using the junction voltage as a local unknown. Eliminate
-//! the series resistance analytically so it needs no synthetic public node.
+//! Newton iteration at the junction voltages. Diodes eliminate series
+//! resistance analytically, transistors use private junction nodes.
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
 use crate::DiodeModel;
 
@@ -87,7 +87,7 @@ impl<'a> Circuit<'a> {
             .devices
             .iter()
             .filter_map(|d| match &d.element {
-                Element::Bipolar(base, model) => Some((d, *base, model)),
+                Element::Bipolar(_, model) => Some((d, self.bipolar_nodes[d.name], model)),
                 _ => None,
             })
             .collect();
@@ -95,14 +95,14 @@ impl<'a> Circuit<'a> {
         let linear = junctions.is_empty() && transistors.is_empty();
         if drive.ac && !linear {
             // The AC excitation never changes the DC operating point.
-            let point = self.op()?;
-            for ((d, base, model), v) in transistors.iter().zip(&mut biases) {
-                let b = point.voltages[base];
-                *v = [d.n, d.p].map(|i| model.sign() * (b - point.voltages[self.labels[i]]));
+            let (dc, stamps) = self.iterate(&Drive::default())?;
+            for ((_, [c, b, e], model), v) in transistors.iter().zip(&mut biases) {
+                *v = [*e, *c].map(|i| model.sign() * (dc[*b] - dc[i]).re);
             }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
-                let terminal = point.voltages[self.labels[d.p]] - point.voltages[self.labels[d.n]];
-                *v = (-model.resistance).mul_add(point.currents[d.name], terminal);
+                let terminal = dc[d.p] - dc[d.n];
+                let current = stamps.diodes[d.name].current(terminal);
+                *v = (-model.resistance).mul_add(current.re, terminal.re);
             }
         }
         let mut last = "";
@@ -127,10 +127,9 @@ impl<'a> Circuit<'a> {
                 return Ok((x, stamps));
             }
             let mut converged = true;
-            for ((d, base, model), v) in transistors.iter().zip(&mut biases) {
-                let b = x[self.nodes[base]];
+            for ((d, [c, b, e], model), v) in transistors.iter().zip(&mut biases) {
                 let (next, done) =
-                    stamps.bipolar[d.name].update(model, [b - x[d.n], b - x[d.p]])?;
+                    stamps.bipolar[d.name].update(model, [x[*b] - x[*e], x[*b] - x[*c]])?;
                 *v = next;
                 if !done {
                     converged = false;

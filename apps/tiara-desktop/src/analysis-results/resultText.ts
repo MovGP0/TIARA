@@ -20,7 +20,9 @@ export interface ResultTextAnnotation extends ResultTextContent
   anchor?: number;
   id: number;
   position: ResultTextPoint;
-  /** Imported linked labels store the top-left and leader end in data units. */
+  sample?: number;
+  needsAnchor?: boolean;
+  /** Linked labels store the top-left and leader end in data units. */
   curvePosition?: boolean;
   pointTo?: ResultTextPoint;
 }
@@ -30,11 +32,23 @@ export interface ArchiveLabel
   draft: ResultTextDraft;
   position: ResultTextPoint;
   row: number;
+  anchor?: number;
+  pointTo?: ResultTextPoint;
+}
+
+export interface PointerBinding
+{
+  anchor: number;
+  row: number;
+  position: ResultTextPoint;
+  pointTo: ResultTextPoint;
+  sample?: number;
 }
 
 export type ArchiveTextAction =
   | { type: "insert"; label: ArchiveLabel }
   | { type: "edit"; id: number; draft: ResultTextDraft }
+  | ({ type: "point"; id: number } & Omit<PointerBinding, "sample">)
   | { type: "move"; id: number; position: ResultTextPoint }
   | { type: "delete"; id: number };
 
@@ -51,7 +65,8 @@ export const initialResultText: ResultTextDraft = {
 export interface ResultTextTools
 {
   pending?: ResultTextContent;
-  place: (point: ResultTextPoint, row?: number) => void;
+  place: (point: ResultTextPoint, row?: number, anchor?: number) => void;
+  pointer?: { id?: number; choose: (id: number) => void; attach: (binding: PointerBinding) => void };
   edit: (annotation: ResultTextAnnotation) => void;
   move: (id: number, point: ResultTextPoint) => void;
   remove: (id: number) => void;

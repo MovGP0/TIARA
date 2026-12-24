@@ -3,14 +3,14 @@ import type { CurveStyle } from "./presentation";
 import { curveStyle } from "./presentation";
 import { defaultAxes, digitalDomain, forward, inverse, validPoint } from "./axes";
 import type { AxisKey, AxisPair, AxisPresentation } from "./axes";
-import { independentSamples, reconcileLiveStates } from "./livePresentation";
+import { independentSamples, reconcileLiveStates, reconcileLiveText } from "./livePresentation";
 import { initialPhasor } from "./phasorGeometry";
 import type { PhasorPresentation } from "./phasorGeometry";
 import type { ArchiveLabel, ResultTextAnnotation, ResultTextContent, ResultTextPoint } from "./resultText";
 
 export type Range = [number, number, number, number];
 export interface Cursor { curve: number; sample: number }
-export type ResultTool = "select" | "zoom" | "a" | "b";
+export type ResultTool = "select" | "pointer" | "zoom" | "a" | "b";
 export type CurveLayout = "curves" | "outputs" | "collect";
 export interface PlotState
 {
@@ -200,11 +200,11 @@ export class ResultSession
   }
   getPhasor = () => this._phasor;
   getText = () => this._text;
-  addText(index: number, draft: ResultTextContent, position: ResultTextPoint, row = 0, id = this._nextText++)
+  addText(index: number, draft: ResultTextContent, position: ResultTextPoint, row = 0, id = this._nextText++, anchor?: number)
   {
-    this.setText(index, [...(this._text[index] ?? []), { ...draft, id, position, row }]);
+    this.setText(index, [...(this._text[index] ?? []), { ...draft, id, position, row, anchor, curvePosition: anchor !== undefined }]);
   }
-  changeText(index: number, id: number, update: Partial<ResultTextContent & { position: ResultTextPoint }>)
+  changeText(index: number, id: number, update: Partial<Omit<ResultTextAnnotation, "id">>)
   {
     if (this._text[index]?.some((item) => item.id === id))
     {
@@ -228,8 +228,15 @@ export class ResultSession
   getPresentationSnapshot = () => this._presentation;
   reconcile(previous: AnalysisRun, next: AnalysisRun)
   {
-    const states = reconcileLiveStates(resultPlots(previous), resultPlots(next), this._states, independentSamples(previous, next));
-    if (states === this._states)
+    const before = resultPlots(previous); const after = resultPlots(next);
+    const samples = independentSamples(previous, next);
+    const states = reconcileLiveStates(before, after, this._states, samples);
+    const refresh = previous.sampleRevision !== next.sampleRevision && Object.keys(this._text).length > 0;
+    if (refresh)
+    {
+      this._text = reconcileLiveText(before, after, this._text, states, samples, next.curveGroups);
+    }
+    if (!refresh && states === this._states)
     {
       return;
     }

@@ -1,4 +1,5 @@
 import type { AnalysisPlot, AnalysisRun } from "../analysis";
+import type { ResultTextAnnotation } from "./resultText";
 import type { Cursor, PlotState } from "./resultPlot";
 
 interface SampleKeys
@@ -30,12 +31,12 @@ function samePlot(first: AnalysisPlot, second: AnalysisPlot): boolean
   return first.title === second.title && first.xLabel === second.xLabel && first.yLabel === second.yLabel && first.logarithmic === second.logarithmic;
 }
 
-function valid(point: [number, number] | null | undefined, state: PlotState): point is [number, number]
+function valid(point: [number, number] | null | undefined, state: PlotState | undefined): point is [number, number]
 {
-  return !!point && point.every(Number.isFinite) && (state.axes.x.scale !== "logarithmic" || point[0] > 0) && (state.axes.y.scale !== "logarithmic" || point[1] > 0);
+  return !!point && point.every(Number.isFinite) && (state?.axes.x.scale !== "logarithmic" || point[0] > 0) && (state?.axes.y.scale !== "logarithmic" || point[1] > 0);
 }
 
-function cursor(previous: AnalysisPlot, next: AnalysisPlot, state: PlotState, value: Cursor | null, mapping: Map<number, number>, samples: SampleKeys | undefined): Cursor | null
+function cursor(previous: AnalysisPlot, next: AnalysisPlot, state: PlotState | undefined, value: Cursor | null, mapping: Map<number, number>, samples: SampleKeys | undefined): Cursor | null
 {
   if (!value)
   {
@@ -68,7 +69,7 @@ function cursor(previous: AnalysisPlot, next: AnalysisPlot, state: PlotState, va
   return index === value.curve && candidates[0] === value.sample ? value : { curve: index, sample: candidates[0] };
 }
 
-function reconcilePlot(previous: AnalysisPlot, next: AnalysisPlot, state: PlotState, samples: SampleKeys | undefined): PlotState
+function curveMapping(previous: AnalysisPlot, next: AnalysisPlot)
 {
   const mapping = new Map<number, number>();
   previous.curves.forEach((curve, index) =>
@@ -79,6 +80,12 @@ function reconcilePlot(previous: AnalysisPlot, next: AnalysisPlot, state: PlotSt
       mapping.set(index, candidates[0]);
     }
   });
+  return mapping;
+}
+
+function reconcilePlot(previous: AnalysisPlot, next: AnalysisPlot, state: PlotState, samples: SampleKeys | undefined): PlotState
+{
+  const mapping = curveMapping(previous, next);
   const a = cursor(previous, next, state, state.a, mapping, samples);
   const b = cursor(previous, next, state, state.b, mapping, samples);
   const unchanged = previous.curves.length === next.curves.length && mapping.size === previous.curves.length && [...mapping].every(([from, to]) => from === to);
@@ -112,4 +119,45 @@ export function reconcileLiveStates(previous: AnalysisPlot[], next: AnalysisPlot
     }
   }
   return Object.keys(reconciled).length === Object.keys(states).length && Object.entries(reconciled).every(([key, value]) => states[Number(key)] === value) ? states : reconciled;
+}
+
+type TextPages = Partial<Record<number, readonly ResultTextAnnotation[]>>;
+
+// Follow a live sample by its independent coordinate, including frequency
+// for Nyquist plots. Never substitute the next channel at a removed index.
+export function reconcileLiveText(previous: AnalysisPlot[], next: AnalysisPlot[], pages: TextPages,
+  states: Record<number, PlotState>, samples?: SampleKeys, groups?: number[][]): TextPages
+{
+  if (!next.length) { return pages; }
+  const result: TextPages = {};
+  for (const [key, labels] of Object.entries(pages))
+  {
+    if (!labels?.length) { continue; }
+    const before = previous[Number(key)];
+    const matches = before ? next.flatMap((plot, i) => samePlot(before, plot) ? [i] : []) : [];
+    const unique = matches.length === 1 && previous.filter(plot => samePlot(before, plot)).length === 1;
+    const index = unique ? matches[0] : next[Number(key)] ? Number(key) : 0;
+    const after = next[index];
+    const state = states[index];
+    const mapping = unique ? curveMapping(before, after) : new Map<number, number>();
+    const updated = labels.map((label): ResultTextAnnotation =>
+    {
+      if (!label.curvePosition || label.anchor === undefined) { return label; }
+      const anchor = mapping.get(label.anchor);
+      const row = (state?.groups ?? groups)?.findIndex(ids => anchor !== undefined && ids.includes(anchor)) ?? 0;
+      if (anchor === undefined || row < 0)
+      {
+        // Keep a displaced note reachable for reattachment even if the
+        // replacement plot uses a different domain or logarithmic axes.
+        return { ...label, anchor: undefined, pointTo: undefined, sample: undefined, row: 0,
+          position: [0.1, 0.1], curvePosition: false, needsAnchor: true };
+      }
+      if (label.sample === undefined) { return { ...label, anchor, row }; }
+      const match = cursor(before, after, state, { curve: label.anchor, sample: label.sample }, mapping, samples);
+      return { ...label, anchor, row, sample: match?.sample,
+        pointTo: match ? after.curves[anchor].points[match.sample] ?? undefined : undefined };
+    });
+    result[index] = [...(result[index] ?? []), ...updated];
+  }
+  return result;
 }

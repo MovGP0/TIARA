@@ -26,10 +26,14 @@ export function ResultTextFigure({ text, outline = false, onBounds, leader }: {
     ? { ...text.font, color: contrastingInk(text.background) } : text.font, [text.background, text.font]);
   const color = font.color ?? "var(--text, currentColor)";
   useEffect(() => { onBounds?.({ width, height }); }, [width, height, onBounds]);
+  const startX = leader && leader[0] > width / 2 ? width : 0;
+  const startY = leader && leader[1] > height / 2 ? height : 0;
   return <g>
     {leader && !outline && <line data-result-text-leader pointerEvents="none" stroke={color}
-      x1={leader[0] > width / 2 ? width : 0} y1={leader[1] > height / 2 ? height : 0}
+      x1={startX} y1={startY}
       x2={leader[0]} y2={leader[1]} />}
+    {leader && !outline && <path data-result-text-arrow pointerEvents="none" fill={color} d="M0 0 L-8 -3 L-8 3 Z"
+      transform={'translate(' + leader.join(" ") + ') rotate(' + Math.atan2(leader[1] - startY, leader[0] - startX) * 180 / Math.PI + ')'} />}
     <rect data-result-text-frame width={width} height={height} rx="1" fill={outline ? "transparent" : text.background ?? "transparent"}
       stroke={outline ? "var(--accent-bright)" : text.border ? color : "transparent"}
       strokeDasharray={outline ? "4 3" : text.dotted && text.border ? "1 2" : undefined} />

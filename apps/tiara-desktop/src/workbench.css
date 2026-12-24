@@ -275,6 +275,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .result-text-overlay { fill: transparent; cursor: crosshair; }
 .result-text-object { cursor: grab; outline: none; }
 .result-text-object:active { cursor: grabbing; }
+.tool-pointer .result-text-object { cursor: crosshair; }
 .result-text-object:focus-visible [data-result-text-frame] { stroke: var(--accent-bright); }
 .result-text-static, [data-result-text-preview] { pointer-events: none; }
 .result-text-tools { display: flex; flex-wrap: wrap; gap: .35rem; }

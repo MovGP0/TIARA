@@ -1238,7 +1238,8 @@ test("results surface preserves reference controls, scopes menu focus and separa
   const dialog = await open(page);
   const menu = dialog.getByRole("menubar", { name: "Results menu" });
   expect(await menu.getByRole("menuitem").allTextContents()).toEqual(["File", "Edit", "View", "Process", "Help"]);
-  expect(await dialog.getByRole("toolbar").getByRole("button").allTextContents()).toEqual(["Open", "Save", "Copy", "Select", "Zoom in", "Zoom out", "100%", "Grid", "Text", "Curve", "Cursor", "Play sound"]);
+  expect(await dialog.getByRole("toolbar").getByRole("button").allTextContents()).toEqual(["Open", "Save", "Copy", "Select", "Zoom in", "Zoom out", "100%", "Grid", "Text", "Pointer", "Curve", "Cursor", "Play sound"]);
+  await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Pointer", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Play sound", exact: true })).toBeDisabled();
   await expect(dialog.getByRole("toolbar").getByRole("button", { name: "Grid", exact: true })).toHaveAttribute("title", "Grid axis rebinding is not connected yet.");
   await page.keyboard.press("Alt+f");
@@ -2073,4 +2074,110 @@ test("saved TDR labels follow page and log-axis coordinates across zoom, print a
     { plot: 0, action: { type: "delete", id: 8 } },
     { saveAs: false },
   ]);
+});
+
+async function placeText(page: Page, dialog: Locator, canvas: Locator, body: string, x: number, y: number)
+{
+  await dialog.getByRole("toolbar", { name: "Results tools" }).getByRole("button", { name: "Text", exact: true }).click();
+  const editor = page.getByRole("dialog", { name: "Diagram text", exact: true });
+  await editor.getByRole("textbox", { name: "Text", exact: true }).fill(body);
+  await editor.getByRole("button", { name: "OK", exact: true }).click();
+  const pos = await screenPoint(canvas, x, y);
+  await page.mouse.click(pos.x, pos.y);
+}
+
+test("Pointer previews, retries and cancels before committing a log-axis endpoint on mouse down", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "labels"));
+  const tools = dialog.getByRole("toolbar", { name: "Results tools" });
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const canvas = dialog.getByRole("img", { name: "Response interactive plot" });
+  const pointer = tools.getByRole("button", { name: "Pointer", exact: true });
+  const free = canvas.locator('[aria-label="Text annotation"]').first();
+  const target = await screenPoint(canvas, 263, 262.5);
+  const miss = await screenPoint(canvas, 240, 65);
+  const actions = () => page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.filter(call => call.command === "stage_result_archive_text").map(call => call.args));
+  await pointer.click();
+  await page.mouse.click(target.x, target.y);
+  await expect(canvas.locator("[data-pointer-target]")).toHaveCount(0);
+  await free.locator("text").first().click();
+  await page.mouse.click(miss.x, miss.y);
+  await expect(canvas.locator("[data-pointer-preview]")).toBeVisible();
+  await page.mouse.move(target.x, target.y);
+  await expect(canvas.locator("[data-pointer-target]")).toHaveCSS("cursor", "crosshair");
+  await page.keyboard.press("Escape");
+  await expect(canvas.locator("[data-pointer-target]")).toHaveCount(0);
+  expect(await actions()).toEqual([]);
+  await pointer.click();
+  await free.locator("text").first().click();
+  await page.mouse.move(target.x, target.y);
+  await page.mouse.down();
+  const leader = free.locator("[data-result-text-leader]");
+  await expect(leader).toBeVisible();
+  await page.mouse.up();
+  await expect(pointer).toHaveAttribute("aria-pressed", "false");
+  await expect(free.locator("[data-result-text-arrow]")).toBeVisible();
+  expect(await actions()).toMatchObject([{ plot: 0, action: { type: "point", id: 8, row: 0, anchor: 0,
+    position: [expect.closeTo(10 ** (32 / 370), 5), expect.closeTo(240 / 31, 5)],
+    pointTo: [expect.closeTo(Math.sqrt(10), 1), expect.closeTo(2.5, 1)] } }]);
+  const endpoint = () => leader.evaluate(line => {
+    const { e, f } = (line.closest('[aria-label="Text annotation"]') as SVGGElement).transform.baseVal.getItem(0).matrix;
+    return [e + Number(line.getAttribute("x2")), f + Number(line.getAttribute("y2"))];
+  });
+  const original = await endpoint();
+  await free.press("ArrowRight");
+  await expect.poll(actions).toHaveLength(2);
+  expect(await endpoint()).toEqual([expect.closeTo(original[0], 3), expect.closeTo(original[1], 3)]);
+  await pointer.click();
+  await free.locator("text").first().click();
+  await page.keyboard.press("Escape");
+  expect(await actions()).toHaveLength(2);
+  await expect(leader).toBeVisible();
+});
+
+test("selected curves own secondary diagram text and Pointer skips gaps in computed samples", async ({ page }) =>
+{
+  const dialog = await open(page, "ac");
+  await dialog.getByLabel("Result diagram").selectOption("1");
+  const canvas = dialog.getByRole("img", { name: "Phase interactive plot" });
+  await dialog.getByLabel("Select V(out)", { exact: true }).check();
+  await placeText(page, dialog, canvas, "Phase peak", 263, 107.5);
+  const label = canvas.locator('[aria-label="Text annotation"]');
+  await expect(label).toBeVisible();
+  await expect(label.locator("[data-result-text-leader]")).toHaveCount(0);
+  const tools = dialog.getByRole("toolbar", { name: "Results tools" });
+  const save = tools.getByRole("button", { name: "Save", exact: true });
+  await expect(save).toBeEnabled();
+  await tools.getByRole("button", { name: "Pointer", exact: true }).click();
+  await label.click();
+  const middle = await screenPoint(canvas, 448, 185);
+  await page.mouse.click(middle.x, middle.y);
+  await expect(canvas.locator("[data-pointer-target]")).toBeVisible();
+  const end = await screenPoint(canvas, 816, 32);
+  await page.mouse.click(end.x, end.y);
+  await expect(label.locator("[data-result-text-leader]")).toBeVisible();
+  await save.click();
+  const args = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.find(call => call.command === "save_result_archive")?.args);
+  expect(args).toMatchObject({ plots: [expect.anything(), { text: [{ anchor: 0, row: 0, draft: { body: "Phase peak", border: true },
+    pointTo: [1000, 170], position: [expect.closeTo(Math.sqrt(1000), 0), expect.closeTo(85, 0)] }] }] });
+});
+
+test("a lower row preserves the selected curve identity on placement and collection", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Reflect.set(window, "__archiveChoice", "rows"));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const canvas = dialog.locator('[data-curve-row="1"] svg.result-canvas');
+  await dialog.getByLabel("Select V(1)", { exact: true }).check();
+  await placeText(page, dialog, canvas, "Slope", 263, 185);
+  await expect(canvas.locator('[aria-label="Text annotation"]')).toHaveCount(2);
+  const call = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.find(call => call.command === "stage_result_archive_text")?.args);
+  expect(call).toMatchObject({ plot: 0, action: { type: "insert", label: { row: 1, anchor: 0,
+    position: [expect.closeTo(1.5, 2), expect.closeTo(3, 1)] } } });
+  await viewCommand(dialog, "Collect curves");
+  await expect(dialog.locator('svg.result-canvas [aria-label="Text annotation"] text')).toHaveText(["Lower trace", "Slope"]);
 });

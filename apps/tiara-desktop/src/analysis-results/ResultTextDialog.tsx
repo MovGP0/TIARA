@@ -11,9 +11,10 @@ const templates = [
   ["Index", INDEX_TEMPLATE], ["Symbol", SYMBOL_TEMPLATE],
 ] as const;
 
-export function ResultTextDialog({ initial, editing, helpAvailable, onAccept, onCancel }: {
+export function ResultTextDialog({ initial, linked, editing, helpAvailable, onAccept, onCancel }: {
   initial: ResultTextDraft;
   editing: boolean;
+  linked: boolean;
   helpAvailable: boolean;
   onAccept: (value: ResultTextContent) => Promise<void>;
   onCancel: () => void;
@@ -101,7 +102,7 @@ export function ResultTextDialog({ initial, editing, helpAvailable, onAccept, on
           onChange={(event) => change({ background: event.target.checked ? "#ffffff" : null })} />Background</label>
         <label className="dialog-field">Background color<input type="color" value={draft.background ?? "#ffffff"} disabled={draft.background === null}
           onChange={(event) => change({ background: event.target.value })} /></label>
-        <label className="dialog-check"><input type="checkbox" checked={draft.border} onChange={(event) => change({ border: event.target.checked })} />Border</label>
+        <label className="dialog-check"><input type="checkbox" checked={draft.border} disabled={linked} title={linked ? "Linked labels require a frame." : undefined} onChange={(event) => change({ border: event.target.checked })} />Border</label>
       </fieldset>
     </div>
   </Dialog>;

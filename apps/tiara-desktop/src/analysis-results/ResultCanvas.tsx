@@ -9,6 +9,7 @@ import { PlotAxes } from "./PlotAxes";
 import { segments } from "./AcPlots";
 import { curveStyle, dashes } from "./presentation";
 import { HarmonicStems, stemBaseline } from "./HarmonicStems";
+import { ResultPointer } from "./ResultPointer";
 import { ResultTextLayer } from "./ResultTextLayer";
 import type { DiagramText } from "./resultText";
 
@@ -19,6 +20,7 @@ interface Props
   onAxisProperties: (key: AxisKey) => void;
   text?: DiagramText;
   playbackTime?: number;
+  row?: number;
 }
 
 export function ResultCanvas({ groups, onRow, ...props }: Props & { groups?: number[][]; onRow: (row: number) => void })
@@ -28,12 +30,11 @@ export function ResultCanvas({ groups, onRow, ...props }: Props & { groups?: num
   return <div className="result-curve-stack">{groups.map((indexes, row) =>
   {
     const titles = indexes.map(i => state.styles[i]?.title ?? plot.curves[i].name).join(", ");
-    const tools = text?.tools;
     return <section key={row} aria-label={titles} data-curve-row={row} onPointerDownCapture={() => onRow(row)} onFocusCapture={() => onRow(row)}>
       <h3>{titles}</h3>
-      <PlotCanvas {...props} state={curveRow(state, indexes, row)} text={text && {
+      <PlotCanvas {...props} row={row} state={curveRow(state, indexes, row)} text={text && {
         annotations: text.annotations.filter(item => (item.row ?? 0) === row),
-        tools: tools && { ...tools, place: point => tools.place(point, row) },
+        tools: text.tools,
       }} />
     </section>;
   })}</div>;
@@ -47,7 +48,7 @@ function PlaybackMarker({ x }: { x: number })
   return <rect className="result-playback-position" data-result-playback-position x={x - 0.75} y="30" width="1.5" height="310" />;
 }
 
-function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoom, onProperties, onAxisProperties, text, playbackTime }: Props)
+function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoom, onProperties, onAxisProperties, text, playbackTime, row = 0 }: Props)
 {
   const clip = useId().replaceAll(":", "");
   const ref = useRef<SVGSVGElement>(null);
@@ -64,6 +65,14 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
   const [minX, maxX, minY, maxY] = range;
   const x = (value: number) => 78 + (forward(value, state.axes.x) - minX) / (maxX - minX) * 740;
   const y = (value: number) => 340 - (forward(value, state.axes.y) - minY) / (maxY - minY) * 310;
+  const dataAt = (px: number, py: number): [number, number] => [
+    inverse(minX + (px - 78) / 740 * (maxX - minX), state.axes.x),
+    inverse(minY + (340 - py) / 310 * (maxY - minY), state.axes.y),
+  ];
+  const tools = text?.tools;
+  const pointer = tools?.pointer;
+  const source = pointer && text?.annotations.find(item => item.id === pointer.id);
+  const anchor = [...state.selected].find(index => state.visible.has(index));
   const baseline = plot.harmonicStems ? stemBaseline(range, state.axes.y, 340, 310) : undefined;
   function at(event: PointerEvent): [number, number]
   {
@@ -93,7 +102,7 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
     onDoubleClick={() => { if (tool === "select") { onProperties(); } }}
     onPointerDown={(event) =>
     {
-      if (event.button !== 0) { return; }
+      if (event.button !== 0 || tool === "pointer") { return; }
       event.preventDefault(); ref.current?.focus();
       const position = at(event);
       if (tool === "zoom") { start.current = position; setRectangle([position, position]); event.currentTarget.setPointerCapture(event.pointerId); }
@@ -143,9 +152,10 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
       {playbackTime !== undefined && <PlaybackMarker x={x(playbackTime)} />}
     </g>
     {rectangle && <rect className="result-zoom-box" x={Math.min(rectangle[0][0], rectangle[1][0])} y={Math.min(rectangle[0][1], rectangle[1][1])} width={Math.abs(rectangle[1][0] - rectangle[0][0])} height={Math.abs(rectangle[1][1] - rectangle[0][1])} />}
-    {text && <ResultTextLayer {...text} width={880} height={400} projection={{ x, y, dataAt: (px, py) => [
-      inverse(minX + (px - 78) / 740 * (maxX - minX), state.axes.x),
-      inverse(minY + (340 - py) / 310 * (maxY - minY), state.axes.y),
-    ] }} />}
+    {text && <ResultTextLayer {...text} width={880} height={400} projection={{ x, y, dataAt }}
+      tools={tools && { ...tools, place: point => tools.place(
+        anchor === undefined ? point : dataAt(point[0] * 880, point[1] * 400), row, anchor) }} />}
+    {source && pointer && <ResultPointer label={source} plot={plot} state={state} x={x} y={y}
+      dataAt={dataAt} baseline={baseline} attach={pointer.attach} />}
   </svg>;
 }

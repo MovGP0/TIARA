@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { reconcileLiveStates, independentSamples } = require("../src/analysis-results/livePresentation.ts");
+const { reconcileLiveStates, reconcileLiveText, independentSamples } = require("../src/analysis-results/livePresentation.ts");
 
 const curve = (name, points) => ({ name, points });
 const plot = (curves, title = "Live") => ({ title, curves, xLabel: "time", yLabel: "Value", logarithmic: false });
@@ -97,4 +97,43 @@ test("the result adapter supplies frequency keys only for the verified AC table 
   assert.deepEqual(independentSamples(run, { ...run, table: { ...run.table, columns: ["Frequency", "V(1)", "P(1)"] } }), { previous: [10, 20], next: [10, 20] });
   assert.deepEqual(independentSamples(run, { ...run, table: { ...run.table, columns: ["time", "V(1)", "P(1)"] } }), { previous: [10, 20], next: null });
   assert.equal(independentSamples({ ...run, domain: "time" }, { ...run, domain: "time" }), undefined);
+});
+
+test("a live pointer follows the unique Nyquist sample across plot and curve reordering", () =>
+{
+  const label = { id: 1, position: [1, 0], pointTo: [0.2, -0.4], anchor: 0, sample: 1, curvePosition: true };
+  const old = plot([curve("A", [[1, 0], [0.2, -0.4]])], "Nyquist");
+  const next = plot([curve("B", []), curve("A", [[0.5, -0.5], [0.2, -0.4]])], "Nyquist");
+  const samples = { previous: [1, 2], next: [2, 4] };
+  const result = reconcileLiveText([old], [plot([]), next], { 0: [label] }, { 1: state() }, samples, [[0], [1]]);
+  assert.deepEqual(result[1], [{ ...label, row: 1, anchor: 1, sample: 0, pointTo: [0.5, -0.5] }]);
+  assert.deepEqual(label.pointTo, [0.2, -0.4]);
+});
+
+test("a missing or ambiguous live target cannot silently attach to another trace", () =>
+{
+  const label = { id: 1, pointTo: [0, 1], anchor: 0, sample: 0, curvePosition: true };
+  const old = plot([curve("A", [[0, 1]])]);
+  for (const curves of [[curve("B", [[0, 3]])], [curve("A", [[0, 1]]), curve("A", [[0, 2]])]])
+  {
+    const result = reconcileLiveText([old], [plot(curves)], { 0: [label] }, { 0: state() });
+    assert.equal(result[0][0].needsAnchor, true);
+    assert.equal(result[0][0].anchor, undefined);
+    assert.equal(result[0][0].pointTo, undefined);
+  }
+  const evicted = reconcileLiveText([old], [plot([curve("A", [[1, 2]])])], { 0: [label] }, { 0: state() });
+  assert.equal(evicted[0][0].anchor, 0);
+  assert.equal(evicted[0][0].pointTo, undefined);
+});
+
+test("pointer samples track untouched default plots and retain displaced text for reattachment", () =>
+{
+  const label = { id: 1, body: "Peak", pointTo: [0, 1], anchor: 0, sample: 0, curvePosition: true };
+  const old = plot([curve("A", [[0, 1]])]);
+  const result = reconcileLiveText([old], [plot([curve("A", [[0, 3]])])], { 0: [label] }, {});
+  assert.deepEqual(result[0][0].pointTo, [0, 3]);
+  const displaced = reconcileLiveText([old], [plot([], "Other")], { 0: [label] }, {});
+  assert.equal(displaced[0][0].body, "Peak");
+  assert.equal(displaced[0][0].needsAnchor, true);
+  assert.equal(displaced[0][0].curvePosition, false);
 });

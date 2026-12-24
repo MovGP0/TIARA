@@ -63,6 +63,12 @@ export function ResultTextLayer({ annotations, width, height, tools, projection 
   function beginMove(event: PointerEvent<SVGGElement>, annotation: ResultTextAnnotation)
   {
     if (!tools || pending || event.button !== 0 || move) { return; }
+    if (tools.pointer)
+    {
+      event.stopPropagation();
+      if (tools.pointer.id === undefined) { tools.pointer.choose(annotation.id); }
+      return;
+    }
     const from = point(event);
     if (!from) { return; }
     event.stopPropagation();
@@ -88,6 +94,11 @@ export function ResultTextLayer({ annotations, width, height, tools, projection 
   function keys(event: KeyboardEvent<SVGGElement>, annotation: ResultTextAnnotation)
   {
     if (!tools || pending) { return; }
+    if (tools.pointer)
+    {
+      if (event.key === "Enter" && tools.pointer.id === undefined) { event.preventDefault(); tools.pointer.choose(annotation.id); }
+      return;
+    }
     const direction = directions[event.key];
     if (direction)
     {
@@ -120,10 +131,10 @@ export function ResultTextLayer({ annotations, width, height, tools, projection 
         onPointerUp={(event) => moveText(event, true)} onLostPointerCapture={() => setMove(null)}
         onKeyDown={(event) => keys(event, annotation)} onDoubleClick={(event) =>
         {
-          if (tools) { event.stopPropagation(); tools.edit(annotation); }
+          if (tools && !tools.pointer) { event.stopPropagation(); tools.edit(annotation); }
         }} onContextMenu={(event) =>
         {
-          if (!tools) { return; }
+          if (!tools || tools.pointer) { return; }
           event.preventDefault(); event.stopPropagation();
           setMenu({ annotation, source: event.currentTarget, x: event.clientX, y: event.clientY });
         }}>

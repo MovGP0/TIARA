@@ -75,6 +75,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     return () => { current = false; };
   }, []);
   const [tool, setTool] = useState<ResultTool>("select");
+  const [pointerId, setPointerId] = useState<number>();
   const [autoLabel, setAutoLabel] = useState(false);
   const [drawing, setDrawing] = useState<DrawingTool>();
   const [textDefault, setTextDefault] = useState(initialResultText);
@@ -140,7 +141,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
   const graph = mode === "Curves" && (!!data || (!!groups && !!state?.visible.size));
   const playbackOwner = mode === "Curves" && run?.id ? JSON.stringify([run.id, run.sampleRevision, plotIndex]) : undefined;
   const playback = useResultPlayback(playbackOwner, setError);
-  const playable = !comparing && graph && !drawing && !pendingText && !autoLabel && !pageBusy
+  const playable = tool !== "pointer" && !comparing && graph && !drawing && !pendingText && !autoLabel && !pageBusy
     ? playbackSelection(run, plotIndex, state, range) : null;
   const annotations = textPages[plotIndex] ?? [];
   const canAnnotate = mode === "Curves" && !!(phasor || digital || range || annotations.length);
@@ -149,8 +150,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     || (run.domain === "frequency" && (run.fourierSeries || run.noiseAnalysis || run.table.columns[0]?.toLowerCase() === "frequency"))
   );
   const misplaced = !run?.archive && Object.entries(textPages).some(([index, labels]) =>
-    labels?.some(label => Number(index) !== 0 || (label.row ?? 0) !== 0));
-  const saveReason = hasComparisons ? "Remove pasted comparison curves before saving the original page."
+    labels?.some(label => !label.curvePosition && (Number(index) !== 0 || (label.row ?? 0) !== 0)));
+  const orphaned = Object.values(textPages).some(labels => labels?.some(label => label.needsAnchor));
+  const saveReason = orphaned ? "A label lost its curve. Use Pointer to attach it again or remove the label." : hasComparisons ? "Remove pasted comparison curves before saving the original page."
     : misplaced ? "Free TDR text belongs to the page. Place it on the first diagram and first row." : undefined;
   const canSave = !saveReason && !!run?.id && (!!run.archive || (analogSave && plots.some((diagram) => diagram.curves.length > 0)));
   const canPrint = !!run?.id && !pageBusy && (!!phasor || !!plot || (mode === "Table" && run.table.rows.length > 0));
@@ -212,7 +214,10 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     if (!canSave || !run?.id || pageBusy || pageDialog) { return; }
     const presentation = run.archive ? undefined : plots.map((diagram, index) => ({
       ...archivePlot(diagram, states[index] ?? initialPlot(diagram, run.curveWidth ?? 0), run.curveGroups),
-      text: textPages[index]?.map(label => ({ draft: archiveTextDraft(label), position: label.position, row: label.row ?? 0 })),
+      text: textPages[index]?.map(label => ({
+        draft: archiveTextDraft(label), position: label.position, row: label.row ?? 0,
+        anchor: label.curvePosition ? label.anchor : undefined, pointTo: label.pointTo,
+      })),
     }));
     setPageBusy(true); setError("");
     void bridge.saveResultArchive(run.id, saveAs, presentation, run.sampleRevision).then((status) =>
@@ -329,16 +334,36 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     try { return await bridge.stageResultArchiveText(run.id, plotIndex, action); }
     finally { setPageBusy(false); }
   }
-  const textTools: ResultTextTools | undefined = canAnnotate && !pageBusy && tool === "select" && !drawing && !autoLabel ? {
+  function startPointer()
+  {
+    setPendingText(undefined); setAutoLabel(false); stopDrawing(); setError("");
+    setPointerId(undefined); setTool("pointer");
+  }
+  const textTools: ResultTextTools | undefined = canAnnotate && !pageBusy && (tool === "select" || tool === "pointer") && !drawing && !autoLabel ? {
     pending: pendingText,
-    open: openText,
-    place: (point, row) =>
+    open: tool === "select" ? openText : undefined,
+    pointer: tool === "pointer" && !comparing ? {
+      id: pointerId, choose: setPointerId,
+      attach: ({ sample, ...binding }) =>
+      {
+        if (pointerId === undefined) { return; }
+        void stageText({ type: "point", id: pointerId, ...binding }).then(() =>
+        {
+          session.changeText(plotIndex, pointerId, { ...binding, sample, curvePosition: true, needsAnchor: false, border: true });
+          setTool("select"); setPointerId(undefined); setError("");
+        }).catch(reason => setError(String(reason)));
+      },
+    } : undefined,
+    place: (point, row, anchor) =>
     {
       if (!pendingText) { return; }
-      const label = { draft: archiveTextDraft(pendingText), position: point, row: row ?? 0 };
+      if (!point.every(Number.isFinite)) { setError("Choose a position within the supported axis range."); return; }
+      if (anchor !== undefined && comparing) { setError("Remove comparison curves before attaching a label."); return; }
+      const value = anchor === undefined ? pendingText : { ...pendingText, border: true };
+      const label = { draft: archiveTextDraft(value), position: point, row: row ?? 0, anchor };
       void stageText({ type: "insert", label }).then(id =>
       {
-        session.addText(plotIndex, pendingText, point, row, id);
+        session.addText(plotIndex, value, point, row, id, anchor);
         setPendingText(undefined);
       }).catch(reason => setError(String(reason)));
     },
@@ -404,7 +429,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     { name: "Zoom out", run: out, disabled: !graph },
     { name: "100%", run: normal, disabled: !plot || digital },
     { name: "Grid", disabled: true, reason: "Grid axis rebinding is not connected yet." },
-    { name: "Text", disabled: !canAnnotate, pressed: !!pendingText, run: openText },
+    { name: "Text", disabled: !canAnnotate || pageBusy, pressed: !!pendingText, run: openText },
+    ...(!phasor && !digital ? [{ name: "Pointer", disabled: !graph || comparing || pageBusy || !annotations.length,
+      pressed: tool === "pointer", run: startPointer }] : []),
     ...(phasor ? [
       { name: "Legend", disabled: mode !== "Curves" || !defaults, run: legend },
       { name: "Auto label", disabled: mode !== "Curves" || !defaults, run: () => { stopDrawing(); setPendingText(undefined); setAutoLabel(!autoLabel); }, pressed: autoLabel },
@@ -547,8 +574,9 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
     </div>
     {cursors && !digital && <div className="result-cursors" aria-label="Cursor controls">{readout("a")}{readout("b")}{a && b && <section className="result-readout" aria-label="Cursor differences"><strong>B − A</strong><dl><dt>ΔX</dt><dd>{(b[0] - a[0]).toPrecision(10)}</dd><dt>ΔY</dt><dd>{(b[1] - a[1]).toPrecision(10)}</dd></dl></section>}</div>}
     {error && <p role="alert" className="dialog-error">{error}</p>}
-    <footer>{pendingText ? "Click the diagram to place text, or press Escape to cancel." : tool === "zoom" ? "Drag a rectangle to zoom. Escape cancels." : tool === "a" || tool === "b" ? `Select a point for Cursor ${tool.toUpperCase()}.` : `${run?.summary ?? "No result pages"} · Select`}{defaults && <span className="result-default-summary">New curves: {widthChoices[defaults.curveWidth]} · New vector labels: {vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1] ?? "unset"}</span>}{comparing && <span>Comparison · Remove pasted curves to restore the saved view.</span>}{clipboard.message && <span role="status">{clipboard.message}</span>}</footer>
-    {textDialog && <ResultTextDialog key={textDialog.id ?? "new"} initial={textDialog.draft} editing={textDialog.id !== undefined}
+    <footer>{tool === "pointer" ? (pointerId === undefined ? "Click a text label, or press Escape to cancel."
+      : "Click a visible curve in the same row, or press Escape to cancel.") : pendingText ? "Click the diagram to place text, or press Escape to cancel." : tool === "zoom" ? "Drag a rectangle to zoom. Escape cancels." : tool === "a" || tool === "b" ? `Select a point for Cursor ${tool.toUpperCase()}.` : `${run?.summary ?? "No result pages"} · Select`}{defaults && <span className="result-default-summary">New curves: {widthChoices[defaults.curveWidth]} · New vector labels: {vectorChoices[(phasor ? labelStyle(defaults.vectorStyle) : defaults.vectorStyle) - 1] ?? "unset"}</span>}{comparing && <span>Comparison · Remove pasted curves to restore the saved view.</span>}{clipboard.message && <span role="status">{clipboard.message}</span>}</footer>
+    {textDialog && <ResultTextDialog key={textDialog.id ?? "new"} initial={textDialog.draft} linked={annotations.some(label => label.id === textDialog.id && label.curvePosition)} editing={textDialog.id !== undefined}
       helpAvailable={helpAvailable} onCancel={() => setTextDialog(undefined)} onAccept={async (value) =>
       {
         if (textOwner.current !== textDialog) { return; }

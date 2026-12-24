@@ -114,8 +114,15 @@ pub(super) fn result_pages(
         NoiseEngine::External => "External simulator",
     };
     let result = Arc::new(spectra.summarize(settings.signal()?)?);
-    Ok(result
-        .views(&settings.diagrams)
+    let views = result.views(&settings.diagrams);
+    let omitted = settings.diagrams.contains(&NoiseDiagram::Input)
+        && !views.iter().any(|v| v.diagram == NoiseDiagram::Input);
+    let warning =
+        "Input Noise is unavailable because the transfer gain is zero at one or more samples.";
+    if omitted && views.is_empty() {
+        return Err(warning.into());
+    }
+    Ok(views
         .into_iter()
         .map(|view| AnalysisRun {
             id: next_result_id(),
@@ -126,7 +133,14 @@ pub(super) fn result_pages(
             curve_width: 0,
             title: view.plot.title.into(),
             engine,
-            summary: tiara_simulation::run_results::described(&view.table),
+            summary: {
+                let mut summary = tiara_simulation::run_results::described(&view.table);
+                if omitted {
+                    summary.push(' ');
+                    summary.push_str(warning);
+                }
+                summary
+            },
             domain: "frequency",
             table: RunTable {
                 columns: view.table.columns,

@@ -314,7 +314,7 @@ impl<'a> ChannelDefinition<'a> {
                         Ok(NoiseSample {
                             frequency_hz,
                             output_density,
-                            input_density,
+                            input_density: Some(input_density),
                             total_rms: sample_at(row, value_at + 16)?,
                         })
                     })

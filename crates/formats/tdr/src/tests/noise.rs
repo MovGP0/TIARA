@@ -49,7 +49,7 @@ fn sample([frequency_hz, output_density, input_density, total_rms]: [f64; 4]) ->
     NoiseSample {
         frequency_hz,
         output_density,
-        input_density,
+        input_density: Some(input_density),
         total_rms,
     }
 }
@@ -135,4 +135,19 @@ fn refuses_different_noise_grids_and_nonfinite_amplitude() {
     };
     assert!(new_noise_provider(3, 0.002, &[channel, other]).is_err());
     assert!(new_noise_provider(3, f64::NAN, &[channel]).is_err());
+    let missing = [NoiseSample {
+        input_density: None,
+        ..first[0]
+    }];
+    assert!(
+        new_noise_provider(
+            3,
+            0.002,
+            &[NewNoiseChannel {
+                samples: &missing,
+                ..channel
+            }]
+        )
+        .is_err()
+    );
 }

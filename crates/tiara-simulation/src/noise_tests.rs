@@ -52,7 +52,7 @@ fn all_noise_views_follow_the_native_order_and_integrate_output_power() -> Resul
         channels: vec![NoiseChannel {
             name: "Out".into(),
             output_density: vec![1.0, 3.0, 5.0],
-            input_density: vec![2.0, 6.0, 10.0],
+            input_density: vec![Some(2.0), Some(6.0), Some(10.0)],
         }],
     };
     let selected = [
@@ -150,7 +150,7 @@ fn rc_divider_noise_matches_thevenin_resistance_and_unit_input_gain() -> Result<
             divider_asd() / 1.0_f64.hypot(omega_rc),
         );
         close(
-            spectra.channels[0].input_density[index],
+            spectra.channels[0].input_density[index].ok_or("missing input")?,
             divider_asd() / 0.5,
         );
     }
@@ -164,7 +164,7 @@ fn rc_divider_noise_matches_thevenin_resistance_and_unit_input_gain() -> Result<
         spectra.channels[1]
             .input_density
             .iter()
-            .all(|value| *value == 0.0)
+            .all(|value| *value == Some(0.0))
     );
     Ok(())
 }
@@ -181,7 +181,10 @@ fn current_input_noise_uses_unit_current_gain() -> Result<(), String> {
     assert_eq!(spectra.input.kind, NoiseInputKind::Current);
     let asd = (4.0_f64 * 1.380_649e-23 * 300.15 * 2000.0).sqrt();
     close(spectra.channels[0].output_density[0], asd);
-    close(spectra.channels[0].input_density[0], asd / 2000.0);
+    close(
+        spectra.channels[0].input_density[0].ok_or("missing input")?,
+        asd / 2000.0,
+    );
     Ok(())
 }
 
@@ -258,7 +261,7 @@ fn ambiguous_inputs_and_bad_spectra_are_refused() -> Result<(), String> {
     };
     let output = output("out");
     let channel = read_noise_channel(&output, &[20.0, 2000.0], &table)?;
-    assert_eq!(channel.input_density, [2e-9, 4e-9]);
+    assert_eq!(channel.input_density, [Some(2e-9), Some(4e-9)]);
     assert_eq!(channel.output_density, [1e-9, 2e-9]);
     for bad in [
         vec![4e-9, 2000.0],
@@ -320,7 +323,7 @@ fn check_differential_noise(spectra: &NoiseSpectra) {
         assert_eq!(channel.input_density.len(), 5);
         for (&output, &input) in channel.output_density.iter().zip(&channel.input_density) {
             close(output, expected);
-            close(input, expected / gain);
+            close(input.unwrap_or(f64::NAN), expected / gain);
         }
     }
 }
@@ -475,7 +478,7 @@ fn live_external_noise_uses_unit_gain_from_only_the_selected_source() -> Result<
             .zip(&spectra.channels[0].input_density)
         {
             close(output, expected);
-            close(input, expected / gain);
+            close(input.unwrap_or(f64::NAN), expected / gain);
         }
     }
     Ok(())
@@ -518,7 +521,7 @@ fn live_external_noise_keeps_output_density_when_every_frequency_is_a_transfer_n
         for &density in &channel.output_density {
             close(density, expected);
         }
-        assert_eq!(channel.input_density, [0.0; 5]);
+        assert_eq!(channel.input_density, [None; 5]);
     }
     Ok(())
 }
@@ -536,7 +539,7 @@ fn live_external_noise_keeps_a_small_nonzero_transfer() -> Result<(), String> {
     let spectra = prepared.run_external(&simulator)?;
     let channel = &spectra.channels[0];
     for (&out, &input) in channel.output_density.iter().zip(&channel.input_density) {
-        close(input, out * (1e12 + 1.0));
+        close(input.unwrap_or(f64::NAN), out * (1e12 + 1.0));
     }
     Ok(())
 }
@@ -581,10 +584,13 @@ fn live_external_noise_recovers_only_the_exact_null_in_a_bridge_sweep() -> Resul
     // conductance 2 + j(omega - 1/omega). Their noise is uncorrelated.
     let off_center = (thermal * (0.5_f64 + 2.0 / 1.5_f64.mul_add(1.5, 4.0))).sqrt();
     close(channel.output_density[1], thermal.sqrt());
-    assert_eq!(channel.input_density[1].to_bits(), 0.0_f64.to_bits());
+    assert_eq!(channel.input_density[1], None);
     for index in [0, 2] {
         close(channel.output_density[index], off_center);
-        close(channel.input_density[index], off_center / 0.3);
+        close(
+            channel.input_density[index].ok_or("missing input")?,
+            off_center / 0.3,
+        );
     }
     Ok(())
 }
@@ -651,7 +657,41 @@ fn the_external_cli_returns_the_same_grid_and_density_when_configured() -> Resul
         .zip(&spectra.channels[0].input_density)
     {
         close(output, divider_asd());
-        close(input, divider_asd() / 0.5);
+        close(input.unwrap_or(f64::NAN), divider_asd() / 0.5);
     }
+    Ok(())
+}
+
+#[test]
+fn disconnected_probe_never_has_a_defined_input_noise() -> Result<(), String> {
+    let deck = divider(&["R3 isolated 0 1k", "V2 short 0 DC 2"]);
+    let prepared = PreparedNoise::from_netlist(
+        deck,
+        Some("V1"),
+        vec![output("isolated"), output("short")],
+        &settings(),
+    )?;
+    let (engine, spectra) = prepared.run()?;
+    assert_eq!(engine, NoiseEngine::BuiltIn);
+    for channel in &spectra.channels {
+        assert_eq!(channel.input_density, [None; 5]);
+    }
+    close(
+        spectra.channels[0].output_density[0],
+        (4.0_f64 * 1.380_649e-23 * 300.15 * 1000.).sqrt(),
+    );
+    assert_eq!(
+        spectra.channels[1].output_density[0].to_bits(),
+        0_f64.to_bits()
+    );
+    let result = spectra.summarize(1.)?;
+    let views = result.views(&[
+        NoiseDiagram::Input,
+        NoiseDiagram::Output,
+        NoiseDiagram::Total,
+    ]);
+    assert_eq!(views.len(), 2);
+    assert_eq!(views[0].diagram, NoiseDiagram::Output);
+    assert_eq!(views[1].diagram, NoiseDiagram::Total);
     Ok(())
 }

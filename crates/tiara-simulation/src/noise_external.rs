@@ -39,7 +39,7 @@ pub(super) fn channel(
         if samples.transfer_null.is_some() {
             nulls.push(result.output_density.len());
             result.output_density.push(0.0);
-            result.input_density.push(0.0);
+            result.input_density.push(None);
         }
         remaining = &remaining[completed + usize::from(samples.transfer_null.is_some())..];
     }
@@ -71,7 +71,8 @@ fn restore_input_density(
         .zip(&result.input_density)
         .enumerate()
         .filter_map(|(index, (&out, &input))| {
-            (input > 0.0 && (out / input).mul_add(1e10, -1.0).abs() <= 16.0 * f64::EPSILON)
+            let input = input?;
+            (input == 0. || (out / input).mul_add(1e10, -1.0).abs() <= 16.0 * f64::EPSILON)
                 .then_some(index)
         })
         .collect();
@@ -102,12 +103,8 @@ fn restore_input_density(
             let (a, b) = voltage(positive);
             let (c, d) = voltage(negative);
             let gain = (a - c).hypot(b - d);
-            let density = if gain == 0.0 {
-                0.0
-            } else {
-                result.output_density[index] / gain
-            };
-            if !gain.is_finite() || !density.is_finite() {
+            let density = (gain != 0.).then(|| result.output_density[index] / gain);
+            if !gain.is_finite() || density.is_some_and(|v| !v.is_finite()) {
                 return Err(format!("Invalid input noise at {} Hz.", frequencies[index]));
             }
             result.input_density[index] = density;

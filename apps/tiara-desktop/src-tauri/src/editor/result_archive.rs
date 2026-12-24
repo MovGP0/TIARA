@@ -726,7 +726,7 @@ fn analog_curve(
                 .map(|sample| {
                     finite_point([
                         sample.frequency_hz,
-                        diagram.value(sample, samples.signal_amplitude),
+                        diagram.value(sample, samples.signal_amplitude)?,
                     ])
                 })
                 .collect()

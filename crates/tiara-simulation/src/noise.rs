@@ -112,7 +112,7 @@ pub struct NoiseChannel {
     /// Noise amplitude spectral density at the voltage output, in V/√Hz.
     pub output_density: Vec<f64>,
     /// Input-referred amplitude spectral density, in V/√Hz or A/√Hz.
-    pub input_density: Vec<f64>,
+    pub input_density: Vec<Option<f64>>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -178,14 +178,13 @@ impl NoiseSpectra {
             || self.frequencies.windows(2).any(|pair| pair[0] >= pair[1])
             || self.channels.is_empty()
             || self.channels.iter().any(|channel| {
-                [&channel.output_density, &channel.input_density]
-                    .into_iter()
-                    .any(|density| {
-                        density.len() != self.frequencies.len()
-                            || density
-                                .iter()
-                                .any(|value| !value.is_finite() || *value < 0.0)
-                    })
+                channel.input_density.len() != self.frequencies.len()
+                    || channel.output_density.len() != self.frequencies.len()
+                    || channel
+                        .output_density
+                        .iter()
+                        .chain(channel.input_density.iter().flatten())
+                        .any(|value| !value.is_finite() || *value < 0.0)
             })
         {
             return Err("The noise spectra or signal amplitude are invalid.".into());
@@ -233,11 +232,11 @@ impl NoiseResult {
         DIAGRAM_ORDER
             .into_iter()
             .filter(|diagram| diagrams.contains(diagram))
-            .map(|diagram| self.view(diagram))
+            .filter_map(|diagram| self.view(diagram))
             .collect()
     }
 
-    fn view(&self, diagram: NoiseDiagram) -> NoiseView {
+    fn view(&self, diagram: NoiseDiagram) -> Option<NoiseView> {
         const FREQUENCY_LABEL: &str = "Frequency [Hz]";
         let (title, y_label, units) = labels(diagram, self.input_kind);
         let mut columns = vec![FREQUENCY_LABEL.into()];
@@ -253,7 +252,7 @@ impl NoiseResult {
             columns.push(format!("{} [{units}]", channel.name));
             let mut points = Vec::with_capacity(rows.len());
             for (row, &sample) in rows.iter_mut().zip(&channel.samples) {
-                let value = diagram.value(sample, self.signal_amplitude);
+                let value = diagram.value(sample, self.signal_amplitude)?;
                 row.push(value);
                 points.push(Some([sample.frequency_hz, value]));
             }
@@ -262,7 +261,7 @@ impl NoiseResult {
                 points,
             });
         }
-        NoiseView {
+        Some(NoiseView {
             diagram,
             plot: Plot {
                 title,
@@ -273,11 +272,11 @@ impl NoiseResult {
                 curves,
             },
             table: Table { columns, rows },
-        }
+        })
     }
 }
 
-fn integrated_output(frequencies: &[f64], output: &[f64]) -> Result<Vec<f64>, String> {
+pub(crate) fn integrated_output(frequencies: &[f64], output: &[f64]) -> Result<Vec<f64>, String> {
     // FUN_01CC5030 accumulates output power using the adjacent frequency step
     // from FUN_01CC4F60 and the trapezoid in FUN_00C43C00.
     let mut total = Vec::with_capacity(frequencies.len());
@@ -543,7 +542,7 @@ fn read_noise_channel(
             ));
         }
         channel.output_density.push(output);
-        channel.input_density.push(input);
+        channel.input_density.push(Some(input));
     }
     Ok(channel)
 }

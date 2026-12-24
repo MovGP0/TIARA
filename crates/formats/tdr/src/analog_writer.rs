@@ -84,20 +84,7 @@ pub fn new_noise_provider(
             if sample.frequency_hz.to_bits() != frequency.to_bits() {
                 return Err(invalid("TDR noise channels must share a frequency grid."));
             }
-            let values = [
-                sample.output_density,
-                sample.input_density,
-                sample.total_rms,
-            ];
-            if values
-                .iter()
-                .any(|value| !value.is_finite() || *value < 0.0)
-            {
-                return Err(invalid(format!(
-                    "TDR noise channel {} has an invalid sample.",
-                    channel.name
-                )));
-            }
+            let values = noise_values(sample, channel.name)?;
             data.extend(values.into_iter().flat_map(f64::to_le_bytes));
             bounds.observe(frequency, values.into_iter().enumerate());
             if row > 0 {
@@ -106,7 +93,9 @@ pub fn new_noise_provider(
                     [
                         (
                             3,
-                            NoiseDiagram::SignalToNoise.value(sample, signal_amplitude),
+                            NoiseDiagram::SignalToNoise
+                                .value(sample, signal_amplitude)
+                                .ok_or_else(|| invalid("Missing signal to noise ratio."))?,
                         ),
                         (4, frequency),
                     ],
@@ -561,4 +550,26 @@ fn channel_record(
 fn write_range(payload: &mut Vec<u8>, range: AxisRange) {
     payload.extend(range.minimum.to_le_bytes());
     payload.extend(range.maximum.to_le_bytes());
+}
+
+fn noise_values(sample: NoiseSample, name: &str) -> io::Result<[f64; 3]> {
+    let values = [
+        sample.output_density,
+        sample.input_density.ok_or_else(|| {
+            invalid(format!(
+                "TDR cannot store undefined input noise for {} at {} Hz (zero gain).",
+                name, sample.frequency_hz
+            ))
+        })?,
+        sample.total_rms,
+    ];
+    if values
+        .iter()
+        .any(|value| !value.is_finite() || *value < 0.0)
+    {
+        return Err(invalid(format!(
+            "TDR noise channel {name} has an invalid sample."
+        )));
+    }
+    Ok(values)
 }

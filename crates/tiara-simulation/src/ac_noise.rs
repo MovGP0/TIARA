@@ -139,9 +139,8 @@ pub fn thermal_spectra(
                     sum.hypot(terminals.difference(&reciprocal).size() * current_density)
                 });
             let gain = transfer.gain(&reciprocal);
-            // FUN_014F5850 stores zero input density at zero small-signal gain.
-            let input = if gain == 0.0 { 0.0 } else { output / gain };
-            if !output.is_finite() || !input.is_finite() || !gain.is_finite() {
+            let input = (gain != 0.).then(|| output / gain);
+            if !output.is_finite() || input.is_some_and(|v| !v.is_finite()) || !gain.is_finite() {
                 return Err(Error::DoesNotSettle);
             }
             channel.output_density.push(output);

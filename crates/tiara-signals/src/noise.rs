@@ -15,19 +15,20 @@ pub enum NoiseDiagram {
 pub struct NoiseSample {
     pub frequency_hz: f64,
     pub output_density: f64,
-    pub input_density: f64,
+    /// Undefined at a transfer null, even when output noise also vanishes.
+    pub input_density: Option<f64>,
     pub total_rms: f64,
 }
 
 impl NoiseDiagram {
     /// Reads the quantity displayed by this Noise Analysis curve.
     #[must_use]
-    pub fn value(self, sample: NoiseSample, signal_amplitude: f64) -> f64 {
+    pub fn value(self, sample: NoiseSample, signal_amplitude: f64) -> Option<f64> {
         match self {
-            Self::Output => sample.output_density,
+            Self::Output => Some(sample.output_density),
             Self::Input => sample.input_density,
-            Self::Total => sample.total_rms,
-            Self::SignalToNoise => signal_to_noise(signal_amplitude, sample.total_rms),
+            Self::Total => Some(sample.total_rms),
+            Self::SignalToNoise => Some(signal_to_noise(signal_amplitude, sample.total_rms)),
         }
     }
 }

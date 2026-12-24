@@ -13,6 +13,7 @@ mod fourier;
 mod noise;
 mod presentation;
 mod presentation_edits;
+mod text;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -508,6 +509,8 @@ struct Corpus {
     analog_without_auxiliary: usize,
     analog_channels: usize,
     curves: usize,
+    labels: usize,
+    linked_labels: usize,
 }
 
 fn inspect_corpus(directory: &Path, corpus: &mut Corpus) -> TestResult {
@@ -530,6 +533,9 @@ fn inspect_corpus(directory: &Path, corpus: &mut Corpus) -> TestResult {
         })?;
         assert_eq!(encode(&archive)?, bytes, "{}", path.display());
         corpus.archives += 1;
+        let labels = archive.chart_text()?;
+        corpus.labels += labels.len();
+        corpus.linked_labels += labels.iter().filter(|label| label.curve.is_some()).count();
         let charts = archive.chart_pages().map_err(|error| {
             io::Error::new(error.kind(), format!("{}: {error}", path.display()))
         })?;
@@ -609,6 +615,8 @@ fn reads_repository_archives_and_supported_revisions() -> TestResult {
     let examples = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
     inspect_corpus(&examples, &mut corpus)?;
     assert!(corpus.archives >= 261);
+    assert!(corpus.labels >= 62);
+    assert!(corpus.linked_labels >= 9);
     assert!(
         [0x13, 0x14, 0x15, 0x16]
             .iter()

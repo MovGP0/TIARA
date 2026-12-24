@@ -33,6 +33,8 @@ mod layout_edit;
 mod noise;
 mod presentation;
 mod presentation_edit;
+mod text;
+pub use text::{ChartText, ChartTextLine};
 
 pub use analog::{
     AnalogSamples, AnalogSignalName, AnalogTrace, FrequencySample, SavedSpeakerAudio,
@@ -73,6 +75,7 @@ const COORDINATES: u16 = 0x0402;
 const AXIS: u16 = 0x0403;
 const ANALOG_CURVE: u16 = 0x0404;
 const DIGITAL_CURVE: u16 = 0x0405;
+const TEXT: u16 = 0x0408;
 const GRID: u16 = 0x0409;
 const STEM_CURVE: u16 = 0x040e;
 
@@ -124,6 +127,9 @@ pub enum ObjectKind {
         coordinates: u32,
         axes: [u32; 2],
     },
+    Text {
+        id: u32,
+    },
     Opaque,
 }
 
@@ -134,6 +140,7 @@ impl ObjectKind {
             | Self::Page { id }
             | Self::Coordinates { id, .. }
             | Self::PageItem { id, .. }
+            | Self::Text { id }
             | Self::Grid { id, .. } => Some(id),
             Self::Opaque => None,
         }
@@ -639,6 +646,9 @@ fn read_object_kind(root: Record<'_>) -> io::Result<ObjectKind> {
             page: u32_at(root, 4)?,
             coordinates: u32_at(root, 8)?,
         },
+        TEXT if root.revision == 0x60 => ObjectKind::Text {
+            id: u32::from(u16::from_le_bytes(field_at(root, 0)?)),
+        },
         GRID => ObjectKind::Grid {
             id: u32_at(root, 0)?,
             coordinates: u32_at(root, 4)?,
@@ -703,7 +713,10 @@ fn validate_links(objects: &[Object<'_>]) -> io::Result<()> {
                     }
                 }
             }
-            ObjectKind::Provider { .. } | ObjectKind::Page { .. } | ObjectKind::Opaque => {}
+            ObjectKind::Provider { .. }
+            | ObjectKind::Page { .. }
+            | ObjectKind::Text { .. }
+            | ObjectKind::Opaque => {}
         }
     }
     Ok(())

@@ -14,6 +14,7 @@ pub mod analysis_result_publishing;
 pub mod dc_solver;
 pub mod dc_sweep;
 pub mod digital_solver;
+pub mod editable_netlist;
 pub mod fourier;
 pub mod generator_preview;
 pub mod ibis;

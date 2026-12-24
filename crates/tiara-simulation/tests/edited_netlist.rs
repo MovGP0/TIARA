@@ -1,0 +1,132 @@
+use tiara_simulation::{dc_solver, editable_netlist::compile};
+
+#[test]
+fn forward_model_binding_retains_spelling_parameters_and_refuses_a_default_solution() {
+    let text = "Rectifier\nV1 in 0 1\nR1 IN OUT 1k\nd1 Out 0 local\n.model Local d(Is = 2p, N=1.2\n+ rs=4 Cjo=0.1pF)\n.end";
+    let p = compile(text).unwrap();
+    let model = &p.models[0];
+    assert_eq!(&text[model.name.bytes.clone()], "Local");
+    assert_eq!(model.family.text, "d");
+    assert_eq!(model.parameters.len(), 4);
+    let is = &model.parameters[0];
+    assert_eq!(&text[is.name.bytes.clone()], "Is");
+    assert!((is.value - 2e-12).abs() < 1e-25);
+    assert_eq!(&text[model.parameters[3].bytes.clone()], "0.1pF");
+    let diode = &p.elements[2];
+    assert_eq!(diode.reference.text, "d1");
+    assert_eq!(&text[diode.nodes[0].bytes.clone()], "Out");
+    assert_eq!(diode.model.as_ref().unwrap().text, "local");
+    assert_eq!(p.netlist.lines[2], "d1 OUT 0 Local");
+    assert!(p.netlist.lines[3].starts_with(".MODEL Local D("));
+    assert!(dc_solver::operating_point(&p.netlist).is_err());
+}
+
+#[test]
+fn model_syntax_and_unknown_models_are_located_at_the_source() {
+    for (model, token) in [
+        ("", "Local"),
+        (".model Local NPN", "NPN"),
+        (".model Local D\n.model LOCAL D", "LOCAL"),
+        (".model Local D(IS=2p is=5p)", "is"),
+        (".model Local D(unknown=4)", "unknown"),
+        (".model Local D(Is=3e+)", "3e+"),
+        (".model Local D(Is=0)", "0"),
+        (".model Local D(N=1", "("),
+        (".model Local D(Rs=-2)", "-2"),
+        (".model Local D(N=1,)", ","),
+        (".model Local D(N=)", ")"),
+        (".model Local D N", "N"),
+        (".model Local D() garbage", "garbage"),
+        (".include ../missing.model", ".include"),
+    ] {
+        let text = format!("T\nD1 a 0 Local\n{model}\n.end");
+        let err = compile(&text).unwrap_err();
+        assert_eq!(&text[err.bytes], token, "{model}");
+    }
+    for model in ["D", "D N=1 IS=2p", "d (N=1,Is=2p)"] {
+        compile(&format!("T\n.model Local {model}\nD1 a 0 Local\n.end")).unwrap();
+    }
+}
+
+#[test]
+fn source_and_control_cards_resolve_against_all_devices_including_later_ones() {
+    let text = "T\n.noise V(out,0) VIN\n.dc vin 0 10 1 Iload LIST 1m 2m\n.AC DEC 3 10 10k\nvIn In 0 DC 3 AC 1 90\nILoad Out 0 1m\nG1 Out 0 in 0 -2m\nR1 OUT 0 1k2\nC1 Out 0 1nF\nl1 in b 3mH\n.end";
+    let p = compile(text).unwrap();
+    assert!(p.netlist.asking.is_none());
+    assert_eq!(p.analyses.locations.len(), 3);
+    assert_eq!(p.elements[2].nodes.len(), 4);
+    assert_eq!(p.netlist.lines[2], "G1 Out 0 In 0 -2e-3");
+    assert_eq!(p.netlist.lines[3], "R1 Out 0 1.2e4");
+    assert_eq!(p.netlist.lines[4], "C1 Out 0 1e-9");
+    assert_eq!(p.netlist.lines[5], "l1 In b 3e-3");
+}
+
+#[test]
+fn malformed_or_unbound_devices_and_analyses_never_produce_a_program() {
+    for (card, token) in [
+        ("vref A 0 4", "vref"),
+        ("R0 A", "R0"),
+        ("R1 bad! 0 10", "bad!"),
+        ("R1 a 0 1k2k", "1k2k"),
+        ("C1 x 0 -1p", "-1p"),
+        ("L1 x 0 0", "0"),
+        ("R1 x 0 1 2", "2"),
+        ("Q1 a b 0 NPN", "Q1"),
+        ("X1 a b HIDDEN", "X1"),
+        ("V2 a 0 5 -2", "-2"),
+        ("I1 a 0 DC 1 2", "2"),
+        ("V2 a 0 DC", "DC"),
+        ("V2 a 0 PWL(0 1 1e3k2 0)", "1e3k2"),
+        ("V2 a 0 PULSE(0 1", "PULSE"),
+        (".dc Missing 0 2 1", "Missing"),
+        (".dc Vref 0 2 1 VREF 0 2 1", ".dc"),
+        (".dc PARAM p 0 1 1", ".dc"),
+        (".noise V(B) Vref", "V(B)"),
+        (".noise V(A) I2", "I2"),
+        (".lib other", ".lib"),
+    ] {
+        let text = format!("T\nVref A 0 1\n{card}\n.end");
+        let err = compile(&text).unwrap_err();
+        assert_eq!(&text[err.bytes], token, "{card}");
+    }
+    assert!(compile("Empty\n.op\n.end").is_err());
+}
+
+#[test]
+fn waveforms_must_also_pass_the_solver_reader() {
+    for input in [
+        "PULSE(0 1 0 2n 2n 5n 10n)",
+        "SIN(1,2,1k)",
+        "PWL (0 1\n+ 1u 2)",
+    ] {
+        let text = format!("T\nV1 In 0 {input}\nR1 In 0 1k\n.tran 1n 1u\n.end");
+        let p = compile(&text).unwrap();
+        dc_solver::operating_point(&p.netlist).unwrap();
+    }
+    for bad in ["SIN(0 1 -2)", "PULSE(0 1 0 1n 1n 10n 1n)", "PWL(0 1 1u)"] {
+        assert!(compile(&format!("T\nV1 In 0 {bad}\n.end")).is_err());
+    }
+}
+
+#[test]
+fn unicode_continuation_points_to_the_edited_divider_and_solver_obeys_kcl() {
+    let text =
+        "Divider \u{1f600}\r\n* \u{3a9} note\nV1 1 0 DC 10\rR1 1 2 1k\nR2 2 0\r\n+ 3k\n.OP\n.END\n";
+    let p = compile(text).unwrap();
+    assert_eq!(p.elements[2].arguments[0], 57..59);
+    assert_eq!(&text[p.elements[2].arguments[0].clone()], "3k");
+    assert_eq!(
+        p.netlist.asking,
+        Some(tiara_circuit::spice_netlist::Analysis::OperatingPoint)
+    );
+    let table = dc_solver::operating_point(&p.netlist).unwrap();
+    let current: f64 = 10. / (1000. + 3000.);
+    let voltage = table.column("V(2)").unwrap()[0];
+    assert!(current.mul_add(-3000., voltage).abs() < 1e-12);
+    assert!((table.column("I(V1)").unwrap()[0] + current).abs() < 1e-12);
+    let invalid = text.replace("3k", "3e");
+    let err = compile(&invalid).unwrap_err();
+    assert_eq!(err.bytes, 57..59);
+    assert_eq!(invalid[..err.bytes.start].encode_utf16().count(), 54);
+    assert_eq!(invalid[..err.bytes.end].encode_utf16().count(), 56);
+}

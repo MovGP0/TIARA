@@ -1,0 +1,186 @@
+//! Compile an immutable snapshot of an edited deck. No schematic, filesystem
+//! or solver state participates in name binding or validation.
+mod device;
+mod model;
+pub use crate::spice_commands::strict::Diagnostic;
+use crate::spice_commands::{
+    dc::Target,
+    identifier, parse_number,
+    strict::{self, Analyses},
+};
+use crate::spice_netlist::{Analysis, Netlist};
+pub use model::{Model, Parameter};
+use std::collections::{BTreeMap, BTreeSet};
+use std::ops::Range;
+use tiara_format_spice::source::{self, Problem, Record, Token};
+
+#[derive(Debug)]
+pub struct Program {
+    pub netlist: Netlist,
+    pub elements: Vec<Element>,
+    pub models: Vec<Model>,
+    pub analyses: Analyses,
+}
+
+#[derive(Debug)]
+pub struct Name {
+    pub text: String,
+    pub bytes: Range<usize>,
+}
+impl Name {
+    fn read(token: &Token<'_>) -> Result<Self, Diagnostic> {
+        if !identifier(token.text) {
+            return Err(Diagnostic::at(token, "Invalid identifier."));
+        }
+        Ok(Self {
+            text: token.text.into(),
+            bytes: token.bytes.clone(),
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct Element {
+    pub reference: Name,
+    pub nodes: Vec<Name>,
+    pub model: Option<Name>,
+    pub arguments: Vec<Range<usize>>,
+    pub bytes: Range<usize>,
+}
+
+fn number(t: &Token<'_>) -> Result<f64, Diagnostic> {
+    parse_number(t.text).map_err(|why| Diagnostic::at(t, why))
+}
+
+fn problem(e: Problem) -> Diagnostic {
+    Diagnostic {
+        bytes: e.bytes,
+        message: e.message.into(),
+    }
+}
+
+#[derive(Default)]
+struct Symbols {
+    references: BTreeSet<String>,
+    nodes: BTreeMap<String, String>,
+    models: BTreeMap<String, String>,
+}
+
+impl Symbols {
+    fn excitation(&self, card: &Record<'_>, name: &str) -> Result<(), Diagnostic> {
+        let key = name.to_ascii_uppercase();
+        if key.starts_with(['V', 'I']) && self.references.contains(&key) {
+            return Ok(());
+        }
+        let field = card
+            .fields
+            .iter()
+            .find(|t| t.text.eq_ignore_ascii_case(name))
+            .unwrap_or(&card.head);
+        Err(Diagnostic::at(
+            field,
+            format!("Expected an independent source, found {name}."),
+        ))
+    }
+
+    fn validate(&self, card: &Record<'_>, analyses: &Analyses) -> Result<(), Diagnostic> {
+        if card.head.text.eq_ignore_ascii_case(".DC")
+            && let Some(dc) = &analyses.requests.dc
+        {
+            let mut first: Option<&str> = None;
+            for sweep in std::iter::once(&dc.main).chain(&dc.nested) {
+                let Target::Named(name) = &sweep.target else {
+                    return Err(Diagnostic::at(
+                        &card.head,
+                        "Only independent source sweeps are supported.",
+                    ));
+                };
+                self.excitation(card, name)?;
+                if first.is_some_and(|s| s.eq_ignore_ascii_case(name)) {
+                    return Err(Diagnostic::at(
+                        &card.head,
+                        "Nested sweeps require different sources.",
+                    ));
+                }
+                first = Some(name);
+            }
+        }
+        if card.head.text.eq_ignore_ascii_case(".NOISE")
+            && let Some(noise) = &analyses.requests.noise
+        {
+            self.excitation(card, &noise.source)?;
+            for node in std::iter::once(&noise.node).chain(&noise.reference) {
+                if !self.nodes.contains_key(&node.to_ascii_uppercase()) {
+                    return Err(Diagnostic::at(
+                        &card.fields[0],
+                        format!("Unknown noise terminal {node}."),
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Compile supported cards with case-insensitive binding.
+///
+/// The source map retains the original spellings. Solver cards use the first node spelling.
+/// Multiple analysis requests remain available separately for scheduling.
+///
+/// # Errors
+/// Return the source range of an invalid or unsupported card. No partially
+/// compiled deck is returned, even for an error after the last device.
+pub fn compile(text: &str) -> Result<Program, Diagnostic> {
+    let source = source::scan(text).map_err(problem)?;
+    let analyses = strict::parse(&source)?;
+    let mut symbols = Symbols::default();
+    let mut models = Vec::new();
+    for card in &source.records {
+        if card.head.text.eq_ignore_ascii_case(".MODEL") {
+            let model = Model::read(card)?;
+            if symbols
+                .models
+                .insert(
+                    model.name.text.to_ascii_uppercase(),
+                    model.name.text.clone(),
+                )
+                .is_some()
+            {
+                return Err(Diagnostic {
+                    bytes: model.name.bytes,
+                    message: "Duplicate model.".into(),
+                });
+            }
+            models.push(model);
+        }
+    }
+    let mut netlist = Netlist {
+        title: source.title.text.into(),
+        asking: (analyses.operating_point && analyses.locations.len() == 1)
+            .then_some(Analysis::OperatingPoint),
+        ..Netlist::default()
+    };
+    let mut elements = Vec::new();
+    for card in &source.records {
+        if !card.head.text.starts_with('.') {
+            let (element, line) = symbols.device(card)?;
+            netlist.lines.push(line);
+            elements.push(element);
+        }
+    }
+    if elements.is_empty() {
+        return Err(Diagnostic::at(&source.title, "No devices in the circuit."));
+    }
+    for card in &source.records {
+        symbols.validate(card, &analyses)?;
+    }
+    // Never strip a declaration. A backend unable to apply a named model
+    // must decline the deck instead of solving a default diode.
+    netlist.lines.extend(models.iter().map(Model::card));
+    Ok(Program {
+        netlist,
+        elements,
+        models,
+        analyses,
+    })
+}

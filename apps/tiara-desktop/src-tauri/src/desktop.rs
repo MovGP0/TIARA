@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Emitter, Manager, State};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tiara_circuit::schematic_document::PasteLabels;
+mod altium_export;
 mod analysis_mode;
 mod gerber;
 mod graphics;
@@ -2989,6 +2990,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     title_blocks::begin_title_block,
     title_blocks::commit_title_block,
     title_blocks::discard_title_block,
+    altium_export::export_altium_schematic,
     picture_export::export_schematic_picture,
     set_optimization_target,
     set_control_object,

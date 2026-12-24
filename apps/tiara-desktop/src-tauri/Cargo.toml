@@ -23,6 +23,7 @@ desktop = [
     "dep:tiara-format-x3d",
     "dep:tiara-scene",
     "dep:tiara-artwork",
+    "dep:tiara-format-altium-schematic",
     "dep:tiara-format-gerber",
     "dep:tiara-format-excellon",
     "dep:tiara-format-fabrication-archive",
@@ -61,6 +62,7 @@ tiara-format-x3d = { workspace = true, optional = true }
 tiara-scene = { workspace = true, optional = true }
 tiara-circuit.workspace = true
 tiara-artwork = { workspace = true, optional = true }
+tiara-format-altium-schematic = { workspace = true, optional = true }
 tiara-format-gerber = { workspace = true, optional = true }
 tiara-format-excellon = { workspace = true, optional = true }
 tiara-format-fabrication-archive = { workspace = true, optional = true }

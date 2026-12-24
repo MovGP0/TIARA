@@ -12,6 +12,8 @@ pub struct LibraryReload {
     pub message: String,
 }
 
+#[cfg(feature = "desktop")]
+mod altium_export;
 #[cfg(any(feature = "desktop", test))]
 mod clipboard;
 mod close;

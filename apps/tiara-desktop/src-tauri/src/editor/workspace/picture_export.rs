@@ -39,9 +39,13 @@ pub(super) fn picture_source(sheet: &Snapshot) -> Option<String> {
 
 impl Workspace {
     pub(crate) fn picture_name(&self, source: &str) -> Result<String, String> {
+        self.export_stem(source, "Export Picture")
+    }
+
+    pub(super) fn export_stem(&self, source: &str, action: &str) -> Result<String, String> {
         let sheet = self.snapshot();
         if sheet.picture_source.as_deref() != Some(source) {
-            return Err("The schematic changed. Start Export Picture again.".into());
+            return Err(format!("The schematic changed. Start {action} again."));
         }
         let stem = Path::new(&sheet.name)
             .file_stem()

@@ -7077,6 +7077,7 @@ dependencies = [
  "tiara-artwork",
  "tiara-circuit",
  "tiara-core",
+ "tiara-format-altium-schematic",
  "tiara-format-bmp",
  "tiara-format-emf",
  "tiara-format-excellon",

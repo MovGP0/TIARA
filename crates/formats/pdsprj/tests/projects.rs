@@ -155,3 +155,26 @@ fn only_a_single_empty_rail_table_can_be_ignored() -> io::Result<()> {
     assert!(check("<OTHER/>", None, false)?);
     Ok(())
 }
+
+#[test]
+fn external_dc_generator_properties() -> io::Result<()> {
+    for (variable, inline, label, level) in [
+        ("TIARA_PROTEUS_LDR", false, "R1(2)", "3.3"),
+        ("TIARA_PROTEUS_CLAP", true, "9v", "9"),
+    ] {
+        let Some(path) = std::env::var_os(variable) else {
+            continue;
+        };
+        let project = Proteus.import(&fs::read(path)?)?;
+        assert_eq!(project.manifest()?.file_version, 830);
+        let sheet = project.schematic()?;
+        let [source] = sheet.generators.as_slice() else {
+            return Err(io::Error::other("Expected one DC generator"));
+        };
+        assert_eq!(source.label.text, label);
+        assert_eq!(source.dc_value(), Some(level));
+        assert_eq!(source.property_block.is_none(), inline);
+        assert_eq!(source.wires[1] != 0, inline);
+    }
+    Ok(())
+}

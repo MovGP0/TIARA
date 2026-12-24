@@ -14,6 +14,7 @@ use tiara_format_ports::{Export, Import};
 pub use tiara_zip::{File, Package};
 
 mod dsn;
+mod generator;
 mod led;
 pub use led::LedA;
 mod records;

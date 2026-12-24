@@ -8,8 +8,10 @@ mod device;
 mod diode;
 mod nodal;
 mod transfer;
+mod transient;
 pub use nodal::NodeVoltage;
 pub use transfer::DcTransfer;
+pub use transient::TransientRun;
 mod model;
 pub use crate::spice_commands::strict::Diagnostic;
 use crate::spice_commands::{

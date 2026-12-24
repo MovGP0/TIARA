@@ -40,6 +40,8 @@ use crate::transient_storage::{
 };
 use crate::transient_timing::{MAX_TRANSIENT_STEPS, TransientOutput, TransientTiming};
 
+#[path = "dc_solver_bound.rs"]
+mod bound;
 #[path = "dc_solver_fixed_grid.rs"]
 mod fixed_grid;
 #[path = "dc_solver_initial_voltage.rs"]
@@ -293,6 +295,7 @@ pub(crate) fn read_devices(lines: &[String]) -> Result<Vec<Part>, Error> {
 
 #[derive(Debug, Clone, PartialEq)]
 struct Circuit {
+    diode_models: BTreeMap<usize, spicesharp::DiodeModel>,
     clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
     drives: Vec<(usize, Waveform)>,
@@ -431,6 +434,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         });
     }
     Ok(Circuit {
+        diode_models: BTreeMap::new(),
         clamps: Vec::new(),
         parts,
         drives,
@@ -1226,10 +1230,67 @@ pub fn transient_with_ceiling(
 ) -> Result<Table, Error> {
     let rule = TransientRule::selected(integration)?;
     let timing = TransientTiming::new(interval, start, stop, max_step).map_err(Error::Beyond)?;
+    timed_run(&pwl::read(netlist)?, timing, interval, initial_state, rule)
+}
+
+pub(crate) fn edited_transient(
+    netlist: &crate::spice_netlist::Netlist,
+    request: &crate::spice_netlist::Analysis,
+    models: BTreeMap<usize, spicesharp::DiodeModel>,
+) -> Result<Table, Error> {
+    let crate::spice_netlist::Analysis::TransientConfigured {
+        step,
+        start,
+        stop,
+        max_step,
+        initial_state,
+        integration,
+    } = request
+    else {
+        return Err(Error::Beyond("Expected a transient request".into()));
+    };
+    let parse = |text: &str| expression::evaluate(text).map_err(|_| Error::Unreadable(text.into()));
+    let interval = parse(step)?;
+    let timing = TransientTiming::new(
+        interval,
+        parse(start)?,
+        parse(stop)?,
+        max_step
+            .as_deref()
+            .map(parse)
+            .transpose()?
+            .unwrap_or(interval),
+    )
+    .map_err(Error::Beyond)?;
+    let mut circuit = Circuit::read(netlist)?;
+    for (i, p) in circuit.parts.iter().enumerate() {
+        if matches!(p, Part::Diode { .. }) != models.contains_key(&i) {
+            return Err(Error::Unreadable(
+                "Missing or mismatched transient diode model.".into(),
+            ));
+        }
+    }
+    circuit.diode_models = models;
+    timed_run(
+        &circuit,
+        timing,
+        interval,
+        *initial_state,
+        TransientRule::selected(*integration)?,
+    )
+}
+
+fn timed_run(
+    circuit: &Circuit,
+    timing: TransientTiming,
+    interval: f64,
+    initial_state: crate::spice_netlist::TransientInitialState,
+    rule: TransientRule,
+) -> Result<Table, Error> {
     let samples = match timing.output {
         TransientOutput::AcceptedSteps { start, stop } => {
             return transient_adaptive::run(
-                &pwl::read(netlist)?,
+                circuit,
                 initial_state,
                 rule,
                 start,
@@ -1239,13 +1300,13 @@ pub fn transient_with_ceiling(
         }
         TransientOutput::FixedGrid(samples) => samples,
     };
+    let stop = *samples.last().ok_or(Error::DoesNotSettle)?;
     let integration_step = timing.max_step.min(interval);
     if crate::transient_timing::exceeds_step_limit(stop, integration_step) {
         return Err(transient_step_limit());
     }
-    let circuit = pwl::read(netlist)?;
     fixed_grid::run(
-        &circuit,
+        circuit,
         initial_state,
         rule,
         samples.into_iter(),
@@ -1287,6 +1348,7 @@ struct StoredEnergy {
 
 #[derive(Debug, Clone)]
 struct TransientHistory {
+    junction_voltages: BTreeMap<usize, f64>,
     ramp_caps: BTreeSet<usize>,
     segments: Vec<usize>,
     rule: TransientRule,
@@ -1591,12 +1653,17 @@ fn general_step(
         let (next, jump) = span.next(circuit, at, to, steps)?;
         let elapsed = next - at;
         let integration = history.integration(elapsed);
-        let table = pwl::transient(
-            circuit,
-            companion(circuit, integration, history, next),
-            &mut history.segments,
-            next,
-        )?;
+        let devices = companion(circuit, integration, history, next);
+        let table = if circuit.diode_models.is_empty() {
+            pwl::transient(circuit, devices, &mut history.segments, next)?
+        } else {
+            bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(
+                |why| match why {
+                    Error::DoesNotSettle => why,
+                    _ => Error::Unreadable(format!("At {next:e} s: {why}")),
+                },
+            )?
+        };
         remember(&circuit.parts, &table, integration, history)?;
         if matches!(history.rule, TransientRule::Gear(_)) {
             history.gear.record_interval(elapsed);
@@ -1627,6 +1694,7 @@ fn transient_start(
     rule: TransientRule,
 ) -> Result<(TransientHistory, Table), Error> {
     let mut history = TransientHistory {
+        junction_voltages: BTreeMap::new(),
         ramp_caps: initial_voltage::ramp_capacitors(circuit)?,
         segments: Vec::new(),
         rule,
@@ -1636,7 +1704,9 @@ fn transient_start(
     };
     let parts = &circuit.parts;
     let table = if initial_state == crate::spice_netlist::TransientInitialState::OperatingPoint {
-        let table = if circuit.voltage_presets.is_empty() {
+        let table = if !circuit.diode_models.is_empty() {
+            bound::solve(circuit, parts, &mut history, bound::Mode::Bias)?
+        } else if circuit.voltage_presets.is_empty() {
             pwl::initial(circuit, parts, &mut history.segments)?
         } else {
             let mut initial_parts = parts.clone();
@@ -1976,12 +2046,16 @@ fn solve_at_fixed_storage(
     for (index, wave) in &circuit.drives {
         set_source_value(&mut parts[*index], wave.at(at));
     }
-    pwl::transient(
-        circuit,
-        fixed_storage(&parts, history, presets, !circuit.clamps.is_empty())?,
-        &mut history.segments,
-        at,
-    )
+    let devices = fixed_storage(
+        &parts,
+        history,
+        presets,
+        !circuit.clamps.is_empty() || !circuit.diode_models.is_empty(),
+    )?;
+    if !circuit.diode_models.is_empty() {
+        return bound::solve(circuit, &devices, history, bound::Mode::Edge);
+    }
+    pwl::transient(circuit, devices, &mut history.segments, at)
 }
 
 /// Hold capacitor voltages and inductor currents while an independent drive changes.

@@ -100,29 +100,38 @@ impl Program {
         Ok(parts)
     }
 
-    pub(super) fn bound_circuit<'a>(
-        &'a self,
-        parts: &'a [Part],
-        bias: bool,
-    ) -> Result<Circuit<'a>, Diagnostic> {
+    pub(super) fn diode_models(&self) -> Result<BTreeMap<usize, DiodeModel>, Diagnostic> {
         let models: BTreeMap<_, _> = self
             .models
             .iter()
             .map(|m| (m.name.text.to_ascii_uppercase(), m))
             .collect();
+        let mut bound = BTreeMap::new();
+        for (index, device) in self.elements.iter().enumerate() {
+            if let Some(reference) = &device.model {
+                let model = models
+                    .get(&reference.text.to_ascii_uppercase())
+                    .ok_or_else(|| Diagnostic {
+                        bytes: reference.bytes.clone(),
+                        message: "Unknown local diode model.".into(),
+                    })?;
+                bound.insert(index, model.diode()?);
+            }
+        }
+        Ok(bound)
+    }
+
+    pub(super) fn bound_circuit<'a>(
+        &'a self,
+        parts: &'a [Part],
+        bias: bool,
+    ) -> Result<Circuit<'a>, Diagnostic> {
+        let models = self.diode_models()?;
         let mut devices = Vec::with_capacity(parts.len());
-        for (part, device) in parts.iter().zip(&self.elements) {
+        for (index, (part, device)) in parts.iter().zip(&self.elements).enumerate() {
             let name = &device.reference;
-            let model = match (part, &device.model) {
-                (Part::Diode { .. }, Some(reference)) => {
-                    let model = models
-                        .get(&reference.text.to_ascii_uppercase())
-                        .ok_or_else(|| Diagnostic {
-                            bytes: reference.bytes.clone(),
-                            message: "Unknown local diode model.".into(),
-                        })?;
-                    Some(Element::Diode(model.diode()?))
-                }
+            let model = match (part, models.get(&index)) {
+                (Part::Diode { .. }, Some(model)) => Some(Element::Diode(*model)),
                 (_, None) => linear::element(part, bias),
                 _ => None,
             }

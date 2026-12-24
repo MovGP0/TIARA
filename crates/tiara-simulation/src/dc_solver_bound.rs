@@ -1,0 +1,153 @@
+//! Carry named junctions through the same timing and integration history
+//! as native storage devices. The companion builder preserves diode order
+//! even when it expands a capacitor or inductor into several cards.
+use super::{
+    Circuit, Error, IntegrationStep, Part, StoredEnergy, Table, TransientHistory, TransientRule,
+    VoltageForest, ends_of, nodes_of,
+};
+use crate::linear;
+use spicesharp::{DiodeModel, Element};
+
+#[derive(Clone, Copy)]
+pub(super) enum Mode {
+    Bias,
+    Step(IntegrationStep),
+    Edge,
+}
+
+fn stores_charge(model: DiodeModel) -> bool {
+    model.capacitance > 0. || model.transit_time > 0.
+}
+
+pub(super) fn solve(
+    circuit: &Circuit,
+    parts: &[Part],
+    history: &mut TransientHistory,
+    mode: Mode,
+) -> Result<Table, Error> {
+    let mut forest = VoltageForest::default();
+    if matches!(mode, Mode::Edge) {
+        forest.include_circuit_sources(parts, false)?;
+    }
+    let labels = linear::labels(parts);
+    let extra: Vec<_> = circuit
+        .diode_models
+        .keys()
+        .map(|k| format!("held{k}"))
+        .collect();
+    let mut devices = Vec::with_capacity(parts.len());
+    let mut offsets = Vec::new();
+    let mut junctions = Vec::new();
+    let mut models = circuit.diode_models.iter().zip(&extra);
+    for (part, label) in parts.iter().zip(&labels) {
+        let [a, b] = ends_of(part);
+        let name = label.as_str();
+        let kind = if matches!(part, Part::Diode { .. }) {
+            let ((&k, &model), aux) = models.next().ok_or(Error::DoesNotSettle)?;
+            if stores_charge(model) {
+                match mode {
+                    Mode::Edge => {
+                        // Hold the junction (not the whole device) at a source jump.
+                        let v = history
+                            .junction_voltages
+                            .get(&k)
+                            .copied()
+                            .unwrap_or_default();
+                        if model.resistance > 0. {
+                            if model.resistance < spicesharp::MIN_RESISTANCE {
+                                return Err(Error::Beyond(
+                                    "sub-picoohm diode series resistance at a jump".into(),
+                                ));
+                            }
+                            devices.push((name, a, b, Element::Resistor(model.resistance)));
+                            devices.push((
+                                aux.as_str(),
+                                b,
+                                a,
+                                Element::Current(v / model.resistance),
+                            ));
+                        } else if forest.add(a, b, v, "diode junction voltage")? {
+                            devices.push((name, a, b, Element::Voltage(v)));
+                        }
+                        continue;
+                    }
+                    Mode::Step(step) => {
+                        let (_, carried) = step.capacitor(1., step.held(history, k));
+                        offsets.push((name, -carried));
+                    }
+                    Mode::Bias => {}
+                }
+                junctions.push((k, model, name, a, b));
+            }
+            Element::Diode(model)
+        } else {
+            linear::element(part, false).ok_or_else(|| {
+                Error::Beyond("unsupported transient device with a diode model".into())
+            })?
+        };
+        devices.push((name, a, b, kind));
+    }
+    if models.next().is_some() {
+        return Err(Error::DoesNotSettle);
+    }
+    let model = spicesharp::Circuit::new(devices)?;
+    let point = match mode {
+        Mode::Step(step) => model
+            .transient_point(step.interval.recip(), &offsets)
+            .map_err(|why| match why {
+                spicesharp::Error::NoConvergence(_) => Error::DoesNotSettle,
+                other => Error::from(other),
+            })?,
+        Mode::Bias | Mode::Edge => model.op()?,
+    };
+    for (k, diode, name, a, b) in junctions {
+        let i = point.current(name)?;
+        let voltage = (-diode.resistance).mul_add(i, point.voltage(a)? - point.voltage(b)?);
+        let state = diode.junction(voltage)?;
+        if matches!(history.rule, TransientRule::Gear(_)) && matches!(mode, Mode::Step(_)) {
+            history.gear.record_value(k, history.at(k).value);
+        }
+        history.junction_voltages.insert(k, voltage);
+        history.held.insert(
+            k,
+            StoredEnergy {
+                value: state.charge,
+                conjugate: i - state.current,
+            },
+        );
+    }
+    measurements(circuit, parts, &labels, &point)
+}
+
+fn measurements(
+    circuit: &Circuit,
+    parts: &[Part],
+    labels: &[String],
+    point: &spicesharp::Point<'_, f64>,
+) -> Result<Table, Error> {
+    let mut columns = Vec::new();
+    let mut row = Vec::new();
+    for node in nodes_of(&circuit.parts).keys() {
+        columns.push(format!("V({node})"));
+        row.push(point.voltage(node)?);
+    }
+    let (mut voltages, mut coils) = (0, 0);
+    for (part, name) in parts.iter().zip(labels) {
+        match part {
+            Part::Voltage { .. } => {
+                voltages += 1;
+                columns.push(format!("I(V{voltages})"));
+            }
+            Part::Inductor { .. } => {
+                coils += 1;
+                columns.push(format!("I(L{coils})"));
+            }
+            _ => continue,
+        }
+        row.push(point.current(name)?);
+    }
+    Ok(Table {
+        columns,
+        rows: vec![row],
+    })
+}

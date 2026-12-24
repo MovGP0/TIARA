@@ -293,6 +293,36 @@ impl<'a> Circuit<'a> {
         )
     }
 
+    fn check_topology(&self, drive: &Drive<'_>) -> Result<(), Error> {
+        // A zero-bias linear circuit has an all-zero steady solution even
+        // when it is not unique (e.g. AC voltage drive across a winding).
+        // Keep the DC check for biased sources: a capacitor carrying DC
+        // current or an inductor under DC voltage would drift indefinitely.
+        let linear_ac = drive.ac
+            && drive.s.im != 0.
+            && self.dc_issue.is_some()
+            && self.devices.iter().all(|d| match d.element {
+                Element::Current(dc) | Element::Voltage(dc) => dc == 0.,
+                Element::Diode(_)
+                | Element::Switch(_)
+                | Element::Bipolar(..)
+                | Element::Jfet(..)
+                | Element::Mos1(..) => false,
+                _ => true,
+            });
+        let issue =
+            if linear_ac || drive.s.re > 0.0 || drive.bipolar.values().any(|h| h.hold[3].is_some())
+            {
+                self.dynamic_issue
+            } else {
+                self.dc_issue
+            };
+        if let Some(name) = issue {
+            return Err(Error::Singular(name.into()));
+        }
+        Ok(())
+    }
+
     fn solve_with_state(
         &self,
         drive: &Drive<'_>,
@@ -301,16 +331,7 @@ impl<'a> Circuit<'a> {
         gates: &mut BTreeMap<&'a str, jfet::State>,
     ) -> Result<Point<'a, C>, Error> {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
-        // Bias and small-signal analyses require a DC path. Explicit
-        // transient initialization can charge a DC-isolated capacitor.
-        let issue = if drive.s.re > 0.0 || drive.bipolar.values().any(|h| h.hold[3].is_some()) {
-            self.dynamic_issue
-        } else {
-            self.dc_issue
-        };
-        if let Some(name) = issue {
-            return Err(Error::Singular(name.into()));
-        }
+        self.check_topology(drive)?;
         let (x, stamps) = self.iterate(drive)?;
         let mut bipolar = BTreeMap::new();
         let mut mos1 = BTreeMap::new();

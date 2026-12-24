@@ -51,7 +51,7 @@ When the two runtimes disagree, investigate the device equations first.
 
 | Upstream behavior | Rust checks | Current boundary |
 | --- | --- | --- |
-| Circuit binding and validation | [Topology checks](tests/linear.rs) exercise duplicate names, missing ground, floating islands and voltage loops. | Flat circuits. Bias and AC require DC paths. |
+| Circuit binding and validation | [Topology checks](tests/linear.rs) exercise duplicate names, missing ground, floating islands and voltage loops. | Flat circuits. Biased circuits require DC paths. At nonzero frequency a linear circuit with zero DC drives can use the dynamic topology even if its DC solution is nonunique. |
 | Algebra | [Series RLC](tests/reference.rs) checks branch current and complex node voltages against impedance. | Dense modified nodal analysis with partial pivoting, limited to 2,048 unknowns. No sparse factorization. |
 | OP and passive elements | [Bias tests](tests/linear.rs) check an open capacitor, shorted inductor and minimum resistance. | Ideal elements with a resistance floor of 1e-12 ohm. No temperature or geometry models. |
 | Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
@@ -62,11 +62,26 @@ When the two runtimes disagree, investigate the device equations first.
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. No temperature sweep or noise model. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
+| Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
 
-Other upstream families outside this implementation include higher MOS levels, coupled inductors,
+Other upstream families outside this implementation include higher MOS levels,
 transmission lines, noise, subcircuits, custom behaviors, parallel groups
 and sampler events.
+
+## Magnetic coupling
+
+`Couplings::new` takes the inductors in circuit order and named pairs with signed
+coefficients. The first terminal is dotted. `Circuit::with_couplings` attaches
+the matrix in that same order, even when transient device names change.
+Each K card adds reciprocal terms `M = k √(L₁ L₂)`. Unspecified pairs have zero
+mutual inductance. A group must have nonnegative energy `½ Iᵀ L I` for every
+current vector. A singular inductance matrix is allowed when the circuit
+equations still determine a unique solution.
+
+The native stepper tracks total flux linkage. Callers providing their own
+history can use `Couplings::fluxes` with the appropriate weighted currents.
+The trapezoidal offset also includes the previous winding voltage.
 
 ## Controlled switches
 

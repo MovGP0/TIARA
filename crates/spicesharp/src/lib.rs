@@ -27,6 +27,8 @@ mod jfet;
 mod mos1;
 pub use jfet::{Channel, JfetModel};
 pub use mos1::{Mos1Capacitances, Mos1Geometry, Mos1Model};
+mod coupling;
+pub use coupling::Couplings;
 mod diode;
 pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{
@@ -84,6 +86,7 @@ pub enum Error {
     Unknown(String),
     InvalidValue(String),
     InvalidControl(String),
+    NonPassiveCoupling(String),
     InvalidExcitation(String),
     InvalidSweep,
     TooLarge(usize),
@@ -100,6 +103,9 @@ impl fmt::Display for Error {
             Self::Duplicate(s) => write!(f, "Duplicate component or excitation {s}"),
             Self::Unknown(s) => write!(f, "Unknown node or component {s}"),
             Self::InvalidValue(s) => write!(f, "Invalid value for {s}"),
+            Self::NonPassiveCoupling(s) => {
+                write!(f, "Winding group at {s} permits negative magnetic energy")
+            }
             Self::InvalidControl(s) => write!(f, "{s} has no sensing branch"),
             Self::InvalidExcitation(s) => write!(f, "{s} is not an independent source"),
             Self::InvalidSweep => f.write_str("Invalid sweep limits or spacing"),
@@ -127,6 +133,7 @@ struct Device<'a> {
 #[derive(Debug)]
 pub struct Circuit<'a> {
     devices: Vec<Device<'a>>,
+    mutual: Vec<coupling::Pair<'a>>,
     initial_switches: SwitchStates,
     nodes: BTreeMap<&'a str, usize>,
     branches: BTreeMap<&'a str, usize>,
@@ -283,6 +290,7 @@ impl<'a> Circuit<'a> {
             topology::problem(&devices, &nodes, &labels[..nodes.len()], Some(&dynamics));
         Ok(Self {
             devices,
+            mutual: Vec::new(),
             initial_switches,
             nodes,
             branches,

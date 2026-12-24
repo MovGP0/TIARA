@@ -331,6 +331,7 @@ impl<'a> Circuit<'a> {
             return Err(Error::InvalidValue("time".into()));
         }
         let mut memory = BTreeMap::new();
+        let mut currents = BTreeMap::new();
         for (name, value, derivative) in values {
             let device = self
                 .devices
@@ -340,7 +341,10 @@ impl<'a> Circuit<'a> {
             let quantity = match device.element {
                 Element::Diode(model) => model.junction(value)?.charge,
                 Element::Capacitor(c) => c * value,
-                Element::Inductor(l) => l * value,
+                Element::Inductor(l) => {
+                    currents.insert(device.name, value);
+                    l * value
+                }
                 _ => return Err(Error::InvalidValue(name.into())),
             };
             if !quantity.is_finite() || !derivative.is_finite() {
@@ -350,6 +354,7 @@ impl<'a> Circuit<'a> {
                 return Err(Error::Duplicate(name.into()));
             }
         }
+        self.add_mutual_flux(&mut memory, &currents)?;
         Ok(Transient {
             circuit: self,
             method,
@@ -361,6 +366,28 @@ impl<'a> Circuit<'a> {
             mos1: BTreeMap::new(),
             jfet: BTreeMap::new(),
         })
+    }
+}
+
+impl<'a> Circuit<'a> {
+    fn add_mutual_flux(
+        &self,
+        memory: &mut BTreeMap<&'a str, (f64, f64)>,
+        currents: &BTreeMap<&str, f64>,
+    ) -> Result<(), Error> {
+        for pair in &self.mutual {
+            for (coil, other) in [(pair.a, pair.b), (pair.b, pair.a)] {
+                // A zero-initialized coil may link flux from a nonzero neighbor.
+                if let Some(i) = currents.get(other) {
+                    let flux = &mut memory.entry(coil).or_default().0;
+                    *flux = pair.mutual.mul_add(*i, *flux);
+                    if !flux.is_finite() {
+                        return Err(Error::NonFinite);
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 }
 
@@ -386,6 +413,7 @@ impl<'a> Transient<'_, 'a> {
             }
             next.insert(d.name, state);
         }
+        self.circuit.add_mutual_flux(&mut next, &point.currents)?;
         self.memory = next;
         Ok(())
     }

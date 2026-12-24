@@ -6,7 +6,8 @@ use tiara_format_ibis::{self as wire, Corners, Edge, IbisFile, Record, Table};
 use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
 
 use super::{
-    IvPoint, IvTable, Library, Model, Package, PackageParasitic, Pin, RampPoint, TypMinMax,
+    IvPoint, IvTable, Library, Model, Package, PackageParasitic, PackageValues, Pin, PinParasitics,
+    RampPoint, TypMinMax,
 };
 
 pub struct Ibis;
@@ -108,15 +109,11 @@ impl ImportMapper<IbisFile, Library> for Ibis {
                     model,
                     rlc,
                 } => {
-                    // The legacy pin triple stores R, L, C in that order.
-                    // An entirely inherited row has no pin-specific override.
-                    let parasitics = rlc
-                        .and_then(|p| {
-                            let triple = [p.resistance, p.inductance, p.capacitance];
-                            triple.iter().any(Option::is_some).then_some(triple)
-                        })
-                        .map(values)
-                        .transpose()?;
+                    let parasitics = rlc.map_or_else(PinParasitics::default, |p| PinParasitics {
+                        resistance: p.resistance,
+                        inductance: p.inductance,
+                        capacitance: p.capacitance,
+                    });
                     library
                         .components
                         .last_mut()
@@ -141,7 +138,13 @@ impl ImportMapper<IbisFile, Library> for Ibis {
                         .parasitics
                         .push(PackageParasitic {
                             name: key.clone(),
-                            value: values(*triple)?,
+                            value: PackageValues {
+                                typical: triple[0].ok_or_else(|| {
+                                    invalid("Missing typical IBIS package value.")
+                                })?,
+                                minimum: triple[1],
+                                maximum: triple[2],
+                            },
                         });
                 }
                 Record::Choice { model, description } => {
@@ -241,7 +244,8 @@ impl ExportMapper<Library, IbisFile> for IbisExport<'_> {
                     _ => {}
                 },
                 Record::Package { values, .. } => {
-                    *values = fields(package.next().ok_or_else(changed_layout)?.value);
+                    let v = package.next().ok_or_else(changed_layout)?.value;
+                    *values = [Some(v.typical), v.minimum, v.maximum];
                 }
                 Record::Pin {
                     name,
@@ -256,8 +260,9 @@ impl ExportMapper<Library, IbisFile> for IbisExport<'_> {
                     signal.clone_from(&pin.signal);
                     model.clone_from(&pin.model);
                     if let Some(rlc) = rlc {
-                        [rlc.resistance, rlc.inductance, rlc.capacitance] =
-                            pin.parasitics.map_or([None; 3], fields);
+                        rlc.resistance = pin.parasitics.resistance;
+                        rlc.inductance = pin.parasitics.inductance;
+                        rlc.capacitance = pin.parasitics.capacitance;
                     }
                 }
                 Record::Choice { model, description } => {

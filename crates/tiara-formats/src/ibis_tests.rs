@@ -405,7 +405,14 @@ dV/dt_f 1.65 1.5 1.8 1e-9 0.8e-9 1.2e-9
             .expect("the package was declared");
         assert_eq!(package.parasitics.len(), 2);
         assert_eq!(package.parasitics[0].name, "R_pkg");
-        assert_eq!(package.parasitics[0].value, TypMinMax::new(0.1, 0.08, 0.12));
+        assert_eq!(
+            package.parasitics[0].value,
+            PackageValues {
+                typical: 0.1,
+                minimum: Some(0.08),
+                maximum: Some(0.12)
+            }
+        );
     }
 
     #[test]
@@ -418,8 +425,15 @@ dV/dt_f 1.65 1.5 1.8 1e-9 0.8e-9 1.2e-9
         assert_eq!(pins[0].name, "1");
         assert_eq!(pins[0].signal, "A1");
         assert_eq!(pins[0].model, "IN_MODEL");
-        assert_eq!(pins[0].parasitics, None);
-        assert_eq!(pins[1].parasitics, Some(TypMinMax::new(0.1, 0.08, 0.12)));
+        assert_eq!(pins[0].parasitics, PinParasitics::default());
+        assert_eq!(
+            pins[1].parasitics,
+            PinParasitics {
+                resistance: Some(0.1),
+                inductance: Some(0.08),
+                capacitance: Some(0.12)
+            }
+        );
     }
 
     #[test]
@@ -627,12 +641,13 @@ fn repository_device_libraries_map_and_reopen_with_their_original_metadata() -> 
         if name == "sn74ls240.ibs" {
             let pin = &library.components[0].pins[0];
             assert_eq!(pin.signal, "1G_NOT");
-            let rlc = pin
-                .parasitics
-                .ok_or_else(|| std::io::Error::other("missing pin data"))?;
-            assert!((rlc.typical - 0.042).abs() < 1e-14);
-            assert!((rlc.minimum - 6.336e-9).abs() < 1e-20);
-            assert!((rlc.maximum - 0.865e-12).abs() < 1e-23);
+            let rlc = pin.parasitics;
+            assert!(rlc.resistance.is_some_and(|r| (r - 0.042).abs() < 1e-14));
+            assert!(rlc.inductance.is_some_and(|l| (l - 6.336e-9).abs() < 1e-20));
+            assert!(
+                rlc.capacitance
+                    .is_some_and(|c| (c - 0.865e-12).abs() < 1e-23)
+            );
             assert_eq!(library.models[0].input_low, "0.8");
             assert!(!library.models[2].falling_ramp.is_empty());
         }
@@ -662,24 +677,63 @@ fn repository_device_libraries_map_and_reopen_with_their_original_metadata() -> 
 }
 
 #[test]
-fn mapping_refuses_partial_overrides_and_unsupported_structural_edits() -> std::io::Result<()> {
+fn mapping_refuses_unsupported_structural_edits_and_missing_owners() -> std::io::Result<()> {
     use tiara_format_ports::{Export, Import, ImportMapper};
     let source=b"[IBIS Ver] 4.0\n[Component] Demo\n[Pin] signal_name model_name L_pin R_pin C_pin\n1 out M 1nH 20m 3pF\n[Model] M\nModel_type Output\n[End]\n";
     let file = tiara_format_ibis::decode(source)?;
     let mut model = Ibis.to_model(&file)?;
     let writer = IbisExport { source: &file };
     let mut out = Vec::new();
-    model.components[0].pins[0].parasitics = Some(TypMinMax::new(0.1, 2e-9, 1e-12));
+    model.components[0].pins[0].parasitics = PinParasitics {
+        resistance: Some(0.1),
+        inductance: Some(2e-9),
+        capacitance: Some(1e-12),
+    };
     writer.export(&model, &mut out)?;
     assert_eq!(Ibis.import(&out)?, model);
     out.clear();
     model.models.clear();
     assert!(writer.export(&model, &mut out).is_err());
     assert!(out.is_empty());
-    assert!(Ibis.import(b"[IBIS Ver] 4.0\n[Component] Demo\n[Pin] signal_name model_name L_pin R_pin C_pin\n1 out M NA 20m 3pF\n[End]\n").is_err());
+    assert!(
+        Ibis.import(b"[IBIS Ver] 4.0\n[Component] Demo\n[Package]\nL_pkg NA 1n 2n\n[End]\n")
+            .is_err()
+    );
     assert!(
         Ibis.import(b"[IBIS Ver] 4.0\n[Pin] signal_name model_name\n1 out M\n[End]\n")
             .is_err()
     );
+    Ok(())
+}
+
+#[test]
+fn partial_pin_and_package_values_preserve_independent_na_fields() -> std::io::Result<()> {
+    use tiara_format_ports::{Export, Import, ImportMapper};
+    let source = b"[IBIS Ver] 4.0\n[Component] Demo\n[Package]\nL_pkg 5n NA 8n\n[Pin] signal_name model_name L_pin R_pin C_pin\n1 out M NA 20m 3pF | keep\n2 in N NA NA NA\n[End]\n";
+    let file = tiara_format_ibis::decode(source)?;
+    let mut model = Ibis.to_model(&file)?;
+    let writer = IbisExport { source: &file };
+    let mut out = Vec::new();
+    writer.export(&model, &mut out)?;
+    assert_eq!(out, source);
+    let component = &mut model.components[0];
+    assert_eq!(component.pins[1].parasitics, PinParasitics::default());
+    let pin = &mut component.pins[0].parasitics;
+    assert_eq!(pin.inductance, None);
+    assert_eq!(pin.resistance, Some(0.02));
+    assert_eq!(pin.capacitance, Some(3e-12));
+    pin.resistance = None;
+    pin.inductance = Some(2e-9);
+    let package = component
+        .package
+        .as_mut()
+        .ok_or_else(|| std::io::Error::other("missing package"))?;
+    let value = &mut package.parasitics[0].value;
+    assert_eq!(value.minimum, None);
+    value.maximum = Some(9e-9);
+    out.clear();
+    writer.export(&model, &mut out)?;
+    assert_eq!(Ibis.import(&out)?, model);
+    assert!(String::from_utf8_lossy(&out).contains("| keep"));
     Ok(())
 }

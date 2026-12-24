@@ -273,13 +273,31 @@ pub struct ModelSelector {
     pub choices: Vec<(String, String)>,
 }
 
+/// A package default always has a typical value. Missing bounds remain
+/// explicit so editing the library never invents measured values.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PackageValues {
+    pub typical: f64,
+    pub minimum: Option<f64>,
+    pub maximum: Option<f64>,
+}
+
+/// Each missing pin value independently inherits the package default.
+/// The three columns are quantities in ohms, henries and farads.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct PinParasitics {
+    pub resistance: Option<f64>,
+    pub inductance: Option<f64>,
+    pub capacitance: Option<f64>,
+}
+
 /// One package parasitic, named and measured at three corners.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PackageParasitic {
     /// Which parasitic it is, as the file names it.
     pub name: String,
     /// Its value at each corner.
-    pub value: TypMinMax,
+    pub value: PackageValues,
 }
 
 /// The parasitics of a component's package.
@@ -301,7 +319,7 @@ pub struct Pin {
     /// The model that drives it.
     pub model: String,
     /// Its own parasitics, when the file gives the longer form.
-    pub parasitics: Option<TypMinMax>,
+    pub parasitics: PinParasitics,
 }
 
 /// One component of a library.
@@ -749,7 +767,12 @@ fn read_package_continuation(
     state: &ReaderState,
 ) {
     let name = source.read_word();
-    let value = source.read_triple();
+    let triple = source.read_triple();
+    let value = PackageValues {
+        typical: triple.typical,
+        minimum: Some(triple.minimum),
+        maximum: Some(triple.maximum),
+    };
     if let Some(package) = state
         .component
         .and_then(|index| library.components.get_mut(index))
@@ -765,9 +788,15 @@ fn read_pin_continuation(source: &mut impl IbisSource, library: &mut Library, st
         signal: source.read_word(),
         model: source.read_word(),
         parasitics: if source.at_end_of_line() {
-            None
+            PinParasitics::default()
         } else {
-            Some(source.read_triple())
+            // The recovered reader returns three consecutive columns.
+            let triple = source.read_triple();
+            PinParasitics {
+                resistance: Some(triple.typical),
+                inductance: Some(triple.minimum),
+                capacitance: Some(triple.maximum),
+            }
         },
     };
     if let Some(component) = state

@@ -1,4 +1,4 @@
-use super::{Corners, Edge, PinRlc, Record, Table, invalid};
+use super::{Corners, Edge, PinRlc, ReceiverField, Record, Table, invalid};
 use std::io;
 use std::ops::Range;
 
@@ -49,6 +49,14 @@ fn three(text: &str) -> io::Result<[&str; 3]> {
 fn corners(text: &str) -> io::Result<Corners> {
     let [a, b, c] = three(text)?;
     Ok([optional(a)?, optional(b)?, optional(c)?])
+}
+
+fn receiver(field: ReceiverField, text: &str) -> io::Result<Record> {
+    let values = corners(text)?;
+    if values[0].is_none() {
+        return Err(invalid(format!("Missing typical value for {field:?}.")));
+    }
+    Ok(Record::Receiver(field, values))
 }
 
 fn sample(token: &str) -> io::Result<Option<(f64, f64)>> {
@@ -158,6 +166,8 @@ impl Parser {
             }
             "PIN" => self.columns = pin_columns(argument)?,
             "VOLTAGE RANGE" => return Ok(Record::VoltageRange(corners(argument)?)),
+            "GND CLAMP REFERENCE" => return receiver(ReceiverField::GroundReference, argument),
+            "POWER CLAMP REFERENCE" => return receiver(ReceiverField::PowerReference, argument),
             "END" => {
                 if !argument.is_empty() {
                     return Err(invalid("Unexpected [End] argument."));
@@ -185,6 +195,12 @@ impl Parser {
                 model: key.into(),
                 description: rest.into(),
             },
+            "MODEL SPEC" if key.eq_ignore_ascii_case("Vinl") => {
+                return receiver(ReceiverField::Vinl, rest);
+            }
+            "MODEL SPEC" if key.eq_ignore_ascii_case("Vinh") => {
+                return receiver(ReceiverField::Vinh, rest);
+            }
             "MODEL" if key.eq_ignore_ascii_case("C_comp") => Record::Capacitance(corners(rest)?),
             "MODEL"
                 if ["Model_type", "Polarity", "Vinl", "Vinh"]

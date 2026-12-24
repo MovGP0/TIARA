@@ -227,6 +227,8 @@ pub struct Model {
     pub die_capacitance: Option<TypMinMax>,
     /// The supply range the model was measured over.
     pub voltage_range: Option<TypMinMax>,
+    /// Explicit clamp references and corner-dependent input thresholds.
+    pub receiver: ReceiverParameters,
     /// The four current-voltage tables, indexed by [`IvTable::index`].
     pub iv_tables: [Vec<IvPoint>; 4],
     /// The rising ramp.
@@ -275,14 +277,25 @@ pub struct ModelSelector {
     pub choices: Vec<(String, String)>,
 }
 
-/// A package default always has a typical value. Missing bounds remain
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ReceiverParameters {
+    pub ground_reference: Option<CornerValues>,
+    pub power_reference: Option<CornerValues>,
+    pub input_low: Option<CornerValues>,
+    pub input_high: Option<CornerValues>,
+}
+
+/// A measured quantity with a required typical value. Missing bounds remain
 /// explicit so editing the library never invents measured values.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct PackageValues {
+pub struct CornerValues {
     pub typical: f64,
     pub minimum: Option<f64>,
     pub maximum: Option<f64>,
 }
+
+/// Package defaults use the same three columns as receiver parameters.
+pub type PackageValues = CornerValues;
 
 /// Each missing pin value independently inherits the package default.
 /// The three columns are quantities in ohms, henries and farads.

@@ -30,6 +30,15 @@ pub enum Edge {
 /// Typical, minimum and maximum. Missing corners stay unavailable.
 pub type Corners = [Option<f64>; 3];
 
+/// Threshold rows of [Model Spec] and explicit clamp voltage references.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReceiverField {
+    GroundReference,
+    PowerReference,
+    Vinl,
+    Vinh,
+}
+
 /// All numeric values use base SI units. Pin overrides are independent of
 /// process corners and use the column order declared by the pin header.
 #[derive(Debug, Clone, PartialEq)]
@@ -39,6 +48,7 @@ pub enum Record {
         argument: String,
     },
     VoltageRange(Corners),
+    Receiver(ReceiverField, Corners),
     Package {
         key: String,
         values: Corners,
@@ -108,6 +118,15 @@ impl Record {
                 }
             }
             Self::VoltageRange(values) => format!("[Voltage Range] {}", triple(*values)),
+            Self::Receiver(field, values) => {
+                let key = match field {
+                    ReceiverField::GroundReference => "[GND Clamp Reference]",
+                    ReceiverField::PowerReference => "[POWER Clamp Reference]",
+                    ReceiverField::Vinl => "Vinl",
+                    ReceiverField::Vinh => "Vinh",
+                };
+                format!("{key} {}", triple(*values))
+            }
             Self::Package { key, values } => format!("{key} {}", triple(*values)),
             Self::Pin {
                 name,

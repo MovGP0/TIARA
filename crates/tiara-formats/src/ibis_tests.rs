@@ -737,3 +737,36 @@ fn partial_pin_and_package_values_preserve_independent_na_fields() -> std::io::R
     assert!(String::from_utf8_lossy(&out).contains("| keep"));
     Ok(())
 }
+
+#[test]
+fn explicit_receiver_rails_and_thresholds_keep_unknown_rows_when_edited() -> std::io::Result<()> {
+    use tiara_format_ports::{Export, Import, ImportMapper};
+    let text = b"[IBIS Ver] 4.0\n[Model] M\nModel_type Input\nVinl = 0.6V\n[Model Spec]\nVinl 0.7V NA 0.9V\nVinh 1.5 1.1 NA\nVendor 11\n[GND_clamp_reference] 0.2 NA 0.3\n[Power Clamp Reference] 3.3V 3V 3.6V | rail\n[End]\n";
+    let file = tiara_format_ibis::decode(text)?;
+    let mut model = Ibis.to_model(&file)?;
+    let writer = IbisExport { source: &file };
+    let mut out = Vec::new();
+    writer.export(&model, &mut out)?;
+    assert_eq!(out, text);
+    out.clear();
+    assert_eq!(model.models[0].input_low, "0.6V");
+    let r = &mut model.models[0].receiver;
+    assert_eq!(r.ground_reference.and_then(|v| v.maximum), Some(0.3));
+    assert_eq!(r.input_low.map(|v| v.typical), Some(0.7));
+    assert_eq!(r.input_low.and_then(|v| v.minimum), None);
+    assert_eq!(r.input_high.and_then(|v| v.minimum), Some(1.1));
+    r.power_reference
+        .as_mut()
+        .ok_or_else(|| std::io::Error::other("missing rail"))?
+        .minimum = Some(2.9);
+    writer.export(&model, &mut out)?;
+    assert_eq!(Ibis.import(&out)?, model);
+    let edited = String::from_utf8_lossy(&out);
+    assert!(edited.contains("Vendor 11\n[GND_clamp_reference] 0.2 NA 0.3\n"));
+    assert!(edited.contains("| rail\n[End]"));
+    assert!(
+        Ibis.import(b"[IBIS Ver] 4.0\n[Model] M\n[Power Clamp Reference] NA 1 2\n[End]\n")
+            .is_err()
+    );
+    Ok(())
+}

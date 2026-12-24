@@ -2,12 +2,12 @@
 //! in the file supplied to the export adapter.
 use std::io;
 
-use tiara_format_ibis::{self as wire, Corners, Edge, IbisFile, Record, Table};
+use tiara_format_ibis::{self as wire, Corners, Edge, IbisFile, ReceiverField, Record, Table};
 use tiara_format_ports::{Export, ExportMapper, Import, ImportMapper};
 
 use super::{
-    IvPoint, IvTable, Library, Model, Package, PackageParasitic, PackageValues, Pin, PinParasitics,
-    RampPoint, TypMinMax,
+    CornerValues, IvPoint, IvTable, Library, Model, Package, PackageParasitic, PackageValues, Pin,
+    PinParasitics, RampPoint, ReceiverParameters, TypMinMax,
 };
 
 pub struct Ibis;
@@ -163,11 +163,30 @@ impl ImportMapper<IbisFile, Library> for Ibis {
     }
 }
 
+const fn receiver_field(
+    receiver: &mut ReceiverParameters,
+    field: ReceiverField,
+) -> &mut Option<CornerValues> {
+    match field {
+        ReceiverField::GroundReference => &mut receiver.ground_reference,
+        ReceiverField::PowerReference => &mut receiver.power_reference,
+        ReceiverField::Vinl => &mut receiver.input_low,
+        ReceiverField::Vinh => &mut receiver.input_high,
+    }
+}
+
 fn map_model(model: &mut Model, row: &Record) -> io::Result<()> {
     match row {
         Record::Property { key, value } => property(model, key)?.clone_from(value),
         Record::Capacitance(triple) => model.die_capacitance = Some(values(*triple)?),
         Record::VoltageRange(triple) => model.voltage_range = Some(values(*triple)?),
+        Record::Receiver(field, [typical, minimum, maximum]) => {
+            *receiver_field(&mut model.receiver, *field) = Some(CornerValues {
+                typical: typical.ok_or_else(|| invalid("Missing typical receiver value."))?,
+                minimum: *minimum,
+                maximum: *maximum,
+            });
+        }
         Record::Current {
             table: kind,
             voltage,
@@ -295,6 +314,11 @@ fn patch_model(
     match row {
         Record::Capacitance(triple) => {
             *triple = fields(model.die_capacitance.ok_or_else(changed_layout)?);
+        }
+        Record::Receiver(field, triple) => {
+            let mut params = model.receiver;
+            let value = receiver_field(&mut params, *field).ok_or_else(changed_layout)?;
+            *triple = [Some(value.typical), value.minimum, value.maximum];
         }
         Record::VoltageRange(triple) => {
             *triple = fields(model.voltage_range.ok_or_else(changed_layout)?);

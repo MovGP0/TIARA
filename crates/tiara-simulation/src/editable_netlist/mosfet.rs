@@ -1,6 +1,6 @@
 //! Map SPICE MOS1 declarations and instance dimensions at the editor boundary.
 use super::{Diagnostic, Model, Parameter, Token, number, problem};
-use spicesharp::{Channel, Mos1Model};
+use spicesharp::{Channel, Mos1Flicker, Mos1Model};
 use std::collections::BTreeSet;
 use tiara_format_spice::mosfet::assignments;
 
@@ -29,7 +29,7 @@ fn parameter(model: &mut Mos1Model, p: &Parameter) -> Result<(), Diagnostic> {
     }
     let valid = match name.as_str() {
         "VTO" => true,
-        "PHI" | "PB" | "IS" | "TOX" => v > 0.,
+        "PHI" | "PB" | "IS" | "TOX" | "AF" => v > 0.,
         "FC" | "MJ" | "MJSW" => (0.0..1.).contains(&v),
         _ => v >= 0.,
     };
@@ -37,6 +37,16 @@ fn parameter(model: &mut Mos1Model, p: &Parameter) -> Result<(), Diagnostic> {
     match name.as_str() {
         "VTO" => model.vto = v,
         "KP" => model.kp = Some(v),
+        "KF" => model.flicker_coefficient = v,
+        "AF" => model.flicker_exponent = v,
+        "NLEV" => {
+            model.flicker_law = Some(match v {
+                0. => Mos1Flicker::Length,
+                1. => Mos1Flicker::Area,
+                2. | 3. => Mos1Flicker::Transconductance,
+                _ => return Err(invalid("MOS1 NLEV must be 0, 1, 2 or 3.".into())),
+            });
+        }
         "GAMMA" => model.gamma = v,
         "PHI" => model.phi = v,
         "LAMBDA" => model.lambda = v,
@@ -102,6 +112,20 @@ impl Model {
             .filter(|p| !p.name.text.eq_ignore_ascii_case("LEVEL"))
         {
             parameter(&mut model, p)?;
+        }
+        // Several dialects use incompatible KF units and default laws.
+        // Check the whole model before diagnosing a missing companion field.
+        if model.flicker_coefficient > 0.
+            && (model.flicker_law.is_none() || model.tox == 0.)
+            && let Some(p) = self
+                .parameters
+                .iter()
+                .find(|p| p.name.text.eq_ignore_ascii_case("KF"))
+        {
+            return Err(Diagnostic {
+                bytes: p.name.bytes.clone(),
+                message: "Nonzero MOS1 KF requires explicit NLEV and positive TOX.".into(),
+            });
         }
         Ok(model)
     }

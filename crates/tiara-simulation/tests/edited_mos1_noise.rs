@@ -63,7 +63,7 @@ fn source_degenerated_mosfet_noise_tracks_the_load_pole() -> Result<(), Diagnost
 }
 
 #[test]
-fn unsupported_mos_flicker_is_located_instead_of_dropped() {
+fn ambiguous_mos_flicker_is_located_instead_of_dropped() {
     let deck = "Model\nV1 x 0 1\nM1 x x 0 0 part\n.model part NMOS(KF=1e-24)\n.noise V(x) V1 lin 1 1 1\n.end";
     let e = compile(deck).and_then(|p| p.noise()).unwrap_err();
     assert_eq!(&deck[e.bytes], "KF");

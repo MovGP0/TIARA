@@ -2,6 +2,7 @@
 //! intrinsic nodes even when the channel conducts in reverse.
 use super::{C, Device, Error, NoiseContribution, NoiseKind, THERMAL, diffusion_power};
 use crate::{
+    Mos1Flicker,
     analysis::{jfet, mos1},
     thermal::VT,
 };
@@ -13,7 +14,7 @@ pub(super) struct FetNoise<B> {
     nodes: [usize; 3],
     series: [f64; 2],
     channel: f64,
-    flicker: Option<f64>,
+    flicker: Option<Flicker>,
     junctions: [(NoiseKind, f64); 2],
 }
 
@@ -36,7 +37,10 @@ impl<'a, 'm> FetNoise<jfet::Bias<'a, 'm>> {
             series: [model.rd, model.rs],
             bias,
             channel,
-            flicker,
+            flicker: flicker.map(|density| Flicker {
+                density,
+                frequency_exponent: 1.,
+            }),
             junctions: [(NoiseKind::GateSource, gs), (NoiseKind::GateDrain, gd)],
         }
         .checked()
@@ -66,7 +70,7 @@ impl<'a, 'm> FetNoise<mos1::Bias<'a, 'm>> {
             series: model.series(),
             bias,
             channel: (THERMAL * conductance).sqrt(),
-            flicker: None,
+            flicker: Flicker::mos1(model, point.current, point.gains[0]),
             junctions: [
                 (NoiseKind::BodySource, junction(vbs, is)),
                 (NoiseKind::BodyDrain, junction(vbs - vds, id)),
@@ -76,9 +80,55 @@ impl<'a, 'm> FetNoise<mos1::Bias<'a, 'm>> {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+struct Flicker {
+    // Current amplitude density at 1 Hz and the exponent of frequency in power.
+    density: f64,
+    frequency_exponent: f64,
+}
+
+impl Flicker {
+    fn mos1(model: &crate::Mos1Model, current: f64, gm: f64) -> Option<Self> {
+        if model.flicker_coefficient == 0. {
+            return None;
+        }
+        let law = model.flicker_law?;
+        let geometry = model.geometry;
+        let m = geometry.multiplier;
+        let length = model.length();
+        let width = match law {
+            Mos1Flicker::Length => length,
+            _ => geometry.width,
+        };
+        // Bias exposes the sum of M channels, excluding body diodes.
+        // Apply the nonlinear law to one channel and add independent powers.
+        let (amplitude, frequency_exponent) = match law {
+            Mos1Flicker::Length | Mos1Flicker::Area => {
+                ((current.abs() / m).powf(0.5 * model.flicker_exponent), 1.)
+            }
+            Mos1Flicker::Transconductance => (gm.abs() / m, model.flicker_exponent),
+        };
+        let root_capacitance = width.sqrt() * length.sqrt() * model.oxide().sqrt();
+        Some(Self {
+            density: model.flicker_coefficient.sqrt() * m.sqrt() * amplitude / root_capacitance,
+            frequency_exponent,
+        })
+    }
+
+    fn at(self, hz: f64) -> f64 {
+        if self.density == 0. {
+            return 0.;
+        }
+        self.density * hz.powf(-0.5 * self.frequency_exponent)
+    }
+}
+
 impl<B> FetNoise<B> {
     fn checked(self) -> Result<Self, Error> {
-        if !self.channel.is_finite() || self.junctions.iter().any(|(_, g)| !g.is_finite()) {
+        if !self.channel.is_finite()
+            || self.flicker.is_some_and(|f| !f.density.is_finite())
+            || self.junctions.iter().any(|(_, g)| !g.is_finite())
+        {
             return Err(Error::NonFinite);
         }
         Ok(self)
@@ -100,7 +150,7 @@ impl<B> FetNoise<B> {
         };
         add(NoiseKind::Channel, drain, source, self.channel);
         if let Some(flicker) = self.flicker {
-            add(NoiseKind::Flicker, drain, source, flicker / hz.sqrt());
+            add(NoiseKind::Flicker, drain, source, flicker.at(hz));
         }
         for ((kind, density), end) in self.junctions.into_iter().zip([source, drain]) {
             add(kind, common, end, density);

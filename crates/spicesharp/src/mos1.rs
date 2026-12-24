@@ -30,6 +30,18 @@ impl Default for Mos1Geometry {
     }
 }
 
+/// Empirical one-sided flicker power for each independent channel.
+/// Cox is the oxide capacitance per area. L is the effective length.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mos1Flicker {
+    /// NLEV=0, KF |I|^AF / (f L² Cox).
+    Length,
+    /// NLEV=1, KF |I|^AF / (f W L Cox).
+    Area,
+    /// NLEV=2 or 3, KF gm² / (f^AF W L Cox).
+    Transconductance,
+}
+
 /// Level 1 parameters. Voltages include polarity (negative VTO for an
 /// enhancement PMOS). Explicit resistance overrides sheet resistance.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -54,6 +66,11 @@ pub struct Mos1Model {
     /// IS in A and JS in A/m².
     pub saturation_current: f64,
     pub js: f64,
+    /// KF defaults to zero. Nonzero KF requires TOX and an explicit law.
+    pub flicker_coefficient: f64,
+    /// AF defaults to one. The selected law determines its meaning.
+    pub flicker_exponent: f64,
+    pub flicker_law: Option<Mos1Flicker>,
     pub capacitances: Mos1Capacitances,
 }
 
@@ -75,6 +92,9 @@ impl Default for Mos1Model {
             rsh: 0.,
             saturation_current: 1e-14,
             js: 0.,
+            flicker_coefficient: 0.,
+            flicker_exponent: 1.,
+            flicker_law: None,
             capacitances: Mos1Capacitances::default(),
         }
     }
@@ -96,6 +116,7 @@ impl Mos1Model {
         let g = self.geometry;
         self.vto.is_finite()
             && [
+                self.flicker_exponent,
                 self.phi,
                 self.saturation_current,
                 g.width,
@@ -112,6 +133,7 @@ impl Mos1Model {
                 self.tox,
                 self.mobility,
                 self.rsh,
+                self.flicker_coefficient,
                 self.js,
                 self.beta(),
                 self.oxide(),
@@ -132,6 +154,7 @@ impl Mos1Model {
                 .saturation()
                 .into_iter()
                 .all(|v| v.is_finite() && v > 0.)
+            && (self.flicker_coefficient == 0. || (self.flicker_law.is_some() && self.oxide() > 0.))
             && self.capacitances.valid()
     }
 
@@ -141,10 +164,10 @@ impl Mos1Model {
             Channel::P => -1.,
         }
     }
-    fn length(&self) -> f64 {
+    pub(crate) fn length(&self) -> f64 {
         2.0_f64.mul_add(-self.ld, self.geometry.length)
     }
-    const fn oxide(&self) -> f64 {
+    pub(crate) const fn oxide(&self) -> f64 {
         if self.tox > 0. {
             // CODATA 2022 vacuum permittivity (F/m). The oxide's
             // relative permittivity of 3.9 is a model assumption.

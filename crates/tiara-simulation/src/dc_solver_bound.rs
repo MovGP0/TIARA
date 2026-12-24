@@ -33,10 +33,7 @@ pub(super) fn solve(
     history: &mut TransientHistory,
     mode: Mode,
 ) -> Result<Table, Error> {
-    let mut forest = VoltageForest::default();
-    if matches!(mode, Mode::Edge) {
-        forest.include_circuit_sources(parts, false)?;
-    }
+    let mut forest = edge_forest(parts, mode)?;
     let labels = linear::labels(parts);
     let extra = diode_labels(circuit);
     let mut devices = Vec::with_capacity(parts.len());
@@ -107,8 +104,11 @@ pub(super) fn solve(
     for (index, fet) in circuit.mos_devices() {
         steps.push(fet.load(index, history, mode, &mut forest, &mut devices)?);
     }
+    for q in &circuit.bipolars {
+        q.load(&mut devices);
+    }
     let model = spicesharp::Circuit::new(devices)?;
-    let point = evaluate(&model, mode, &offsets, &steps)?;
+    let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
         fet.remember(index, history, mode, &point, previous)?;
     }
@@ -132,23 +132,6 @@ pub(super) fn solve(
         fet.remember(circuit.parts.len() + 2 * i, history, mode, &point)?;
     }
     measurements(circuit, parts, &labels, &point)
-}
-
-fn evaluate<'a>(
-    model: &spicesharp::Circuit<'a>,
-    mode: Mode,
-    offsets: &[(&str, f64)],
-    steps: &[(&str, spicesharp::Mos1Step)],
-) -> Result<spicesharp::Point<'a, f64>, Error> {
-    Ok(match mode {
-        Mode::Step(step) => model
-            .transient_point_with_mos1(step.interval.recip(), offsets, steps)
-            .map_err(|why| match why {
-                spicesharp::Error::NoConvergence(_) => Error::DoesNotSettle,
-                other => Error::from(other),
-            })?,
-        Mode::Bias | Mode::Edge => model.op()?,
-    })
 }
 
 fn measurements(
@@ -182,4 +165,12 @@ fn measurements(
         columns,
         rows: vec![row],
     })
+}
+
+fn edge_forest(parts: &[Part], mode: Mode) -> Result<VoltageForest<'_>, Error> {
+    let mut forest = VoltageForest::default();
+    if matches!(mode, Mode::Edge) {
+        forest.include_circuit_sources(parts, false)?;
+    }
+    Ok(forest)
 }

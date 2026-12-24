@@ -1,0 +1,199 @@
+//! TIARA-klgf.38. Independent checks of bipolar Q cards and their solutions.
+use tiara_simulation::editable_netlist::compile;
+
+#[test]
+fn forward_binding_preserves_three_or_four_pins_and_continued_ic() {
+    let text = "µ source\r\nVC Out 0 1\r\nQ1 OUT b 0 Foo 2 m=3\r\nQ2 OUT b 0 0 foo area=2 IC=-.6,\r\n+ -1\r\n.model FoO PNP(level=1 IS=1e-16 BF=100 BR=1 NF=1 NR=1 NE=1.5 NC=2 VAF=40 VAR=100 IKF=.1 IKR=.1 ISE=1f ISC=1f RB=4 RBM=2 IRB=1m RC=2 RE=1\r\n+ CJE=1p CJC=1p VJE=.7 VJC=.7 MJE=.4 MJC=.3 XCJC=.5 FC=.5 TF=1n TR=2n XTF=2 VTF=4 ITF=.1 PTF=10 CJS=3p VJS=.75 MJS=.5)\r\n.end";
+    let p = compile(text).unwrap();
+    assert_eq!(p.elements[1].nodes.len(), 3);
+    assert_eq!(p.elements[2].nodes.len(), 4);
+    assert_eq!(p.netlist.lines[1], "Q1 Out b 0 FoO AREA=2e0 M=3e0");
+    assert_eq!(
+        p.netlist.lines[2],
+        "Q2 Out b 0 0 FoO AREA=2e0 IC=-6e-1,-1e0"
+    );
+    assert_eq!(
+        &text[p.elements[2].model.as_ref().unwrap().bytes.clone()],
+        "foo"
+    );
+}
+
+#[test]
+fn bad_cards_select_physical_tokens() {
+    for (tail, model, bad) in [
+        ("foo foo", "NPN", "foo"),
+        ("0 missing", "NPN", "missing"),
+        ("foo", "D", "foo"),
+        ("foo", "NPN(LEVEL=2)", "2"),
+        ("foo", "PNP(SUBS=-1)", "-1"),
+        ("foo", "NPN(BF=0)", "0"),
+        ("foo", "NPN(RB=2 RBM=3)", "3"),
+        ("foo", "NPN(XCJC=1.1)", "1.1"),
+        ("foo", "PNP(TEMP=42)", "TEMP"),
+        ("foo", "NPN(BF=30\n+ bf=40)", "bf"),
+        ("foo 2 AREA=2", "NPN", "AREA"),
+        ("foo 0", "NPN", "0"),
+        ("foo m=-2", "NPN", "-2"),
+        ("foo OFF", "NPN", "OFF"),
+        ("foo DTEMP=1", "NPN", "DTEMP"),
+        ("foo IC=1,2,3", "NPN", ","),
+        ("foo IC=1,", "NPN", ","),
+        ("foo IC=1,\n+ bogus", "PNP", "bogus"),
+    ] {
+        let text = format!("µ source\nQ1 c b e {tail}\n.model Foo {model}\n.end");
+        let err = compile(&text).unwrap_err();
+        assert_eq!(&text[err.bytes], bad, "{text} {}", err.message);
+    }
+}
+
+fn close(got: f64, want: f64, tol: f64) {
+    assert!((got - want).abs() <= tol, "{got:e} expected {want:e}");
+}
+
+#[test]
+fn mirrored_loaded_gain_and_substrate_admittance() {
+    use spicesharp::Complex64 as C;
+    use tiara_simulation::editable_netlist::AcTransfer;
+    for (family, s) in [("NPN", 1.), ("PNP", -1.)] {
+        let text = format!(
+            "loaded\nVcc rail 0 DC {}\nR1 rail Out 4.7k\nIb 0 B DC {} AC 1u\nQ1 out b 0 Sub np\nVs sub 0 0\n.model np {family}(BF=100 CJS=10p VJS=.75 MJS=.5)\n.ac lin 3 1meg 3meg\n.end",
+            s * 10.,
+            s * 1e-5
+        );
+        let deck = compile(&text).unwrap();
+        let dc = deck.dc_nodal_voltages().unwrap();
+        let v = |name| dc.iter().find(|r| r.node == name).unwrap().volts;
+        close(v("Out"), 5.3 * s, 3e-6);
+        let thermal = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
+        close(v("B"), s * thermal * 1e13_f64.ln(), 3e-5);
+        let cap = 1e-11 / (1. + v("Out").abs() / 0.75).sqrt();
+        let AcTransfer::Results {
+            voltages,
+            currents: Some(currents),
+        } = compile(&text).unwrap().ac_transfer(None).unwrap()
+        else {
+            panic!()
+        };
+        for (t, name) in [(&voltages.table, "V(Out)"), (&currents.table, "I(Vs)")] {
+            let i = t.columns.iter().position(|v| v == name).unwrap();
+            for row in &t.rows {
+                let y = C::new(0., std::f64::consts::TAU * row[0] * cap);
+                let out = C::from(-1e-4) / (C::from(1. / 4700.) + y);
+                let want = if name == "I(Vs)" { out * y } else { out };
+                close(row[i], want.norm(), want.norm() * 1e-6);
+                close(row[i + 1], want.arg().to_degrees(), 5e-5);
+            }
+        }
+    }
+}
+
+#[test]
+fn early_effect_and_parallel_area_preserve_mixed_branch_order() {
+    use tiara_simulation::editable_netlist::DcTransfer;
+    for devices in [
+        "Q1 c b 0 np 2 m=2",
+        "Q1 c b 0 np\nQ2 c b 0 np\nQ3 c b 0 np\nQ4 c b 0 np",
+    ] {
+        let text = format!(
+            "test\nVC c 0 5\n{devices}\nVB b 0 .65\nD1 c c dx\n.model dx D\n.model np NPN(VAF=50 IS=1e-16)\n.dc VB .6 .65 .05\n.end"
+        );
+        let DcTransfer::Results(t) = compile(&text).unwrap().dc_transfer(None).unwrap() else {
+            panic!()
+        };
+        let i = t.columns.iter().position(|v| v == "I(VC)").unwrap();
+        for row in &t.rows {
+            let vt = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+            let current = 4e-16 * (row[0] / vt).exp_m1() * (1. + (5. - row[0]) / 50.);
+            close(row[i], -current, 5e-11);
+        }
+    }
+}
+
+fn run(deck: &str) -> tiara_simulation::simulator::Table {
+    let tiara_simulation::editable_netlist::TransientRun::Results(t) = compile(deck)
+        .and_then(|p| p.transient(None))
+        .unwrap_or_else(|e| panic!("{e:?}"))
+    else {
+        panic!()
+    };
+    t
+}
+
+#[test]
+fn substrate_ramp_tracks_independent_rc_solution() {
+    let deck = "Substrate\nVin in 0 DC 0 PWL(0 0 1p 5 500n 5)\nRc in Out 10k\nQ1 out 0 0 0 amp 2\n.model amp NPN(SUBS=1 CJS=5p MJS=0)\n.tran 10n 500n 0 50p\n.end";
+    let t = run(deck);
+    assert_eq!(t.rows.len(), 51);
+    for row in &t.rows[1..] {
+        let tau = 100e-9;
+        let ratio = 1e-12_f64 / tau;
+        let fraction = (-((1e-12 - row[0]) / tau).exp()).mul_add(-(-ratio).exp_m1() / ratio, 1.);
+        close(row[2], 5. * fraction, 5e-4);
+    }
+}
+
+#[test]
+fn signed_ic_seeds_be_and_bc_and_preserves_intrinsic_storage() {
+    for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
+        let deck = format!(
+            "UIC\nRb b 0 1k\nRc c 0 1k\nQ1 c b 0 amp IC={},{}\n.model amp {family}(CJE=1p CJC=1p MJE=0 MJC=0)\n.tran 1n 4n UIC\n.end",
+            -sign,
+            2. * sign
+        );
+        let t = run(&deck);
+        close(t.rows[0][1], -sign, 1e-11);
+        close(t.rows[0][2], 2. * sign, 1e-11);
+        for pair in t.rows.windows(2) {
+            let emitter_change = pair[1][1] - pair[0][1];
+            let collector_change = emitter_change - (pair[1][2] - pair[0][2]);
+            close(emitter_change + collector_change, -pair[1][1], 1e-7);
+            close(collector_change, pair[1][2], 1e-7);
+        }
+        let dc = run(&deck.replace(" UIC", ""));
+        close(dc.rows[0][1], 0., 1e-12);
+    }
+}
+
+#[test]
+fn series_resistance_holds_charge_at_edges_and_restarts_integration() {
+    use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+    use tiara_simulation::analysis_request::TransientSettings;
+    let base = "Jump\nV1 b 0 DC 0 PULSE(0 -1 1n 0 0 50n 100n)\nQ1 0 b 0 amp\n.model amp NPN(RB=2k CJE=1p MJE=0)\n";
+    let deck = format!("{base}.tran 1n 10n\n.end");
+    let t = run(&deck);
+    close(t.rows[1][2], 0.0005, 1e-12);
+    for pair in t.rows[1..].windows(2) {
+        close(pair[1][2], pair[0][2] * 2. / 3., 2e-12);
+    }
+    for method in [
+        TransientIntegrationMethod::Trapezoidal,
+        TransientIntegrationMethod::Gear,
+    ] {
+        let fields = TransientSettings {
+            end_display: "10n".into(),
+            integration: Some(TransientIntegration { method, order: 2 }),
+            ..Default::default()
+        };
+        let tiara_simulation::editable_netlist::TransientRun::Results(t) =
+            compile(&format!("{base}.end"))
+                .unwrap()
+                .transient(Some(&fields))
+                .unwrap()
+        else {
+            panic!()
+        };
+        close(t.rows.last().unwrap()[2], 0.0005 * (-4.5_f64).exp(), 2e-9);
+    }
+}
+
+#[test]
+fn mixed_models_preserve_nonzero_bias_and_delay() {
+    let deck = "Bias\nVc c 0 5\nVb b 0 .65\nQ1 c b 0 amp\nM1 c b 0 0 n\nJ1 c 0 0 j\nD1 0 c clip\n.model clip D(CJO=1p)\n.model n NMOS(VTO=1 CGSO=1n)\n.model j NJF(CGS=1p)\n.model amp NPN(RB=20 RC=1 RE=1 CJE=2p CJC=3p XCJC=.4 TF=1n TR=4n PTF=30 CJS=4p)\n.tran 1n 8n\n.end";
+    let t = run(deck);
+    assert!(t.columns.iter().all(|c| !c.contains('#')));
+    for row in &t.rows[1..] {
+        for (&a, &b) in row[1..].iter().zip(&t.rows[0][1..]) {
+            close(a, b, 1e-11);
+        }
+    }
+}

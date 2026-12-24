@@ -4,6 +4,7 @@ mod ac;
 mod ac_transfer;
 pub use ac::AcNodeVoltage;
 pub use ac_transfer::{AcResponse, AcTransfer};
+mod bipolar;
 mod device;
 mod diode;
 mod jfet;
@@ -58,6 +59,7 @@ pub struct Element {
     pub reference: Name,
     pub nodes: Vec<Name>,
     pub model: Option<Name>,
+    bipolar: Option<Box<crate::dc_solver::BoundBipolar>>,
     mosfet: Option<Box<mosfet::Instance>>,
     pub arguments: Vec<Range<usize>>,
     pub bytes: Range<usize>,

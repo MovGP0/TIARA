@@ -49,8 +49,11 @@ impl Program {
         let mut diodes = std::collections::BTreeMap::new();
         let mut jfets = Vec::new();
         let mut mosfets = Vec::new();
+        let mut bipolars = Vec::new();
         for (index, model) in self.local_models()? {
-            if let Some(instance) = &self.elements[index].mosfet {
+            if let Some(q) = &self.elements[index].bipolar {
+                bipolars.push(q.as_ref().clone());
+            } else if let Some(instance) = &self.elements[index].mosfet {
                 mosfets.push(
                     dc_solver::BoundMosfet::new(
                         &self.netlist.lines[index],
@@ -66,15 +69,18 @@ impl Program {
                 );
             } else {
                 // Model indices follow the remaining two-terminal cards.
-                diodes.insert(index - jfets.len() - mosfets.len(), model.diode()?);
+                diodes.insert(
+                    index - jfets.len() - mosfets.len() - bipolars.len(),
+                    model.diode()?,
+                );
             }
         }
         self.netlist.lines.truncate(self.elements.len());
         self.netlist
             .lines
-            .retain(|line| !line.starts_with(['J', 'j', 'M', 'm']));
+            .retain(|line| !line.starts_with(['J', 'j', 'M', 'm', 'Q', 'q']));
         let mut table =
-            dc_solver::edited_transient(&self.netlist, &request, diodes, jfets, mosfets)
+            dc_solver::edited_transient(&self.netlist, &request, diodes, jfets, mosfets, bipolars)
                 .map_err(|why| problem(why.to_string()))?;
         let sources = self
             .elements

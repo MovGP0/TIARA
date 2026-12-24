@@ -929,3 +929,90 @@ VD d 0 0
         assert!((row[col].as_f64().unwrap() - expected).abs() < 4e-12);
     }
 }
+
+#[test]
+fn bipolar_draft_publishes_bias_sweeps_and_clears_stale_results() {
+    let mut state = NetlistEditorState::default();
+    let source = r"Common emitter with substrate capacitance
+Vcc rail 0 DC 10
+Rc rail Out 4.7k
+Ib 0 Base DC 10u AC 1u
+Q1 Out Base 0 Sub Amp
+Vs Sub 0 0
+.model Amp NPN(IS=1e-16 BF=100 CJS=10p VJS=.75 MJS=.5)
+.op
+.dc Ib 5u 15u 5u
+.ac lin 3 1meg 3meg
+.end";
+    let info = open(&mut state, source);
+    let task = dispatch(&mut state, &info);
+    let bias = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&bias).unwrap();
+    let out = json["compilation"]["voltages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["node"] == "Out")
+        .unwrap();
+    assert!((out["volts"].as_f64().unwrap() - 5.3).abs() < 3e-6);
+    let task = transfer(&mut state, &bias, None);
+    let swept = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&swept).unwrap();
+    let table = &json["compilation"]["transfer"];
+    assert_eq!(table["columns"][2], "V(Out)");
+    assert!((table["rows"][2][2].as_f64().unwrap() - 2.95).abs() < 3e-6);
+    let task = sweep(&mut state, &swept, None);
+    let ac = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&ac).unwrap();
+    let table = &json["compilation"]["transfer"]["voltage"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(Out)")
+        .unwrap();
+    let cap = 10e-12 / (1_f64 + 5.3 / 0.75).sqrt();
+    let want = 1e-4 / (1_f64 / 4700.).hypot(std::f64::consts::TAU * 1e6 * cap);
+    assert!((table["rows"][0][col].as_f64().unwrap() - want).abs() < 1e-6);
+    let draft = change(
+        &mut state,
+        &ac,
+        Command::Text {
+            text: r"PNP substrate charging through a 10k resistor
+Vin in 0 DC 0 PWL(0 0 1p -5 500n -5)
+Rc in Out 10k
+Q1 Out 0 0 0 Amp
+.model Amp PNP(SUBS=1 CJS=10p MJS=0)
+.tran 10n 500n 0 50p
+.end"
+                .into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = transient(&mut state, &draft, None);
+    let tr = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&tr).unwrap();
+    let t = &json["compilation"]["transfer"];
+    assert_eq!(t["columns"][2], "V(Out)");
+    assert!((5_f64.mul_add(1. - (-1_f64).exp(), t["rows"][10][2].as_f64().unwrap())).abs() < 5e-4);
+    let bad = change(
+        &mut state,
+        &tr,
+        Command::Text {
+            text: source.replace("BF=100", "BF=100\n+ DTEMP=15"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = dispatch(&mut state, &bad);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "DTEMP"
+    );
+}

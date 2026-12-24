@@ -1,0 +1,208 @@
+//! Bound Q card shared by bias, frequency and time analyses.
+use super::{
+    Circuit, Error, StepHistory, StoredEnergy, TransientHistory, TransientRule, VoltageForest,
+    bound::Mode,
+};
+use spicesharp::{
+    BipolarDynamics, BipolarModel, BipolarState, BipolarStep, BipolarSubstrate, Element,
+};
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoundBipolar {
+    name: String,
+    pins: [String; 4],
+    internal: [String; 3],
+    contact: String,
+    model: BipolarModel,
+    dynamics: BipolarDynamics,
+    substrate: BipolarSubstrate,
+    initial: Option<[f64; 2]>,
+}
+
+impl BoundBipolar {
+    pub(crate) fn new(
+        words: &[String],
+        model: BipolarModel,
+        dynamics: BipolarDynamics,
+        substrate: BipolarSubstrate,
+        initial: Option<[f64; 2]>,
+    ) -> Self {
+        // The compiler has validated C B E [S] and appended the model name.
+        let name = words[0].clone();
+        Self {
+            internal: std::array::from_fn(|i| {
+                if [
+                    model.collector_resistance,
+                    model.base_resistance,
+                    model.emitter_resistance,
+                ][i] > 0.
+                {
+                    format!("{name}#internal{i}")
+                } else {
+                    words[i + 1].clone()
+                }
+            }),
+            contact: format!("{name}#substrate"),
+            name,
+            pins: [
+                words[1].clone(),
+                words[2].clone(),
+                words[3].clone(),
+                if words.len() == 6 {
+                    words[4].clone()
+                } else {
+                    "0".into()
+                },
+            ],
+            model,
+            dynamics,
+            substrate,
+            initial,
+        }
+    }
+
+    pub(crate) fn load<'a>(&'a self, devices: &mut Vec<(&'a str, &'a str, &'a str, Element<'a>)>) {
+        let [c, b, e, s] = &self.pins;
+        devices.push((&self.name, c, e, Element::Bipolar(b, self.model)));
+        if s != "0" {
+            // Register even a floating substrate without introducing a DC path.
+            devices.push((&self.contact, s, "0", Element::Current(0.)));
+        }
+    }
+
+    pub(crate) fn bind<'a>(
+        &self,
+        circuit: spicesharp::Circuit<'a>,
+    ) -> Result<spicesharp::Circuit<'a>, spicesharp::Error> {
+        circuit
+            .with_bipolar_dynamics(&self.name, self.dynamics)?
+            .with_bipolar_substrate(&self.name, &self.pins[3], self.substrate)
+    }
+}
+
+impl BoundBipolar {
+    pub(super) const fn pins(&self) -> &[String; 4] {
+        &self.pins
+    }
+
+    fn holds<'a>(
+        &'a self,
+        state: BipolarState,
+        forest: &mut VoltageForest<'a>,
+    ) -> Result<[bool; 4], Error> {
+        let [collector, base, emitter] = &self.internal;
+        let d = self.dynamics;
+        let active = [
+            d.cje > 0. || d.tf > 0.,
+            (d.cjc > 0. && d.xcjc > 0.) || d.tr > 0.,
+            d.cjc > 0. && d.xcjc < 1.,
+            self.substrate.cjs > 0.,
+        ];
+        let pairs = [
+            (base, emitter),
+            (base, collector),
+            (&self.pins[1], collector),
+            (&self.pins[3], collector),
+        ];
+        let mut mask = [false; 4];
+        for (i, (a, b)) in pairs.into_iter().enumerate() {
+            mask[i] =
+                active[i] && forest.add(a, b, state.voltages()[i], "bipolar storage voltage")?;
+        }
+        Ok(mask)
+    }
+}
+
+impl Circuit {
+    fn bipolar_devices(&self) -> impl Iterator<Item = (usize, &BoundBipolar)> {
+        let first = self.parts.len() + 2 * self.jfets.len() + 5 * self.mosfets.len();
+        self.bipolars
+            .iter()
+            .enumerate()
+            .map(move |(i, q)| (first + 4 * i, q))
+    }
+    pub(super) fn evaluate_bound<'a>(
+        &'a self,
+        mut model: spicesharp::Circuit<'a>,
+        history: &mut TransientHistory,
+        mode: Mode,
+        forest: &mut VoltageForest<'a>,
+        offsets: &[(&str, f64)],
+        mos: &[(&str, spicesharp::Mos1Step)],
+    ) -> Result<spicesharp::Point<'a, f64>, Error> {
+        for q in &self.bipolars {
+            model = q.bind(model)?;
+        }
+        let mut steps = Vec::new();
+        let mut holds = Vec::new();
+        for (index, q) in self.bipolar_devices() {
+            let name = q.name.as_str();
+            match mode {
+                Mode::Bias => (),
+                Mode::Edge => {
+                    let state = if let Some(&state) = history.bipolar.get(&index) {
+                        state
+                    } else {
+                        let [be, ce] = if history.use_bipolar_ic {
+                            q.initial.unwrap_or_default()
+                        } else {
+                            [0.; 2]
+                        };
+                        let initial = model.bipolar_initial(name, be, ce)?;
+                        history.remember_bipolar(index, initial, mode);
+                        initial
+                    };
+                    holds.push((name, state, q.holds(state, forest)?));
+                }
+                Mode::Step(step) => {
+                    let previous = *history.bipolar.get(&index).ok_or(Error::DoesNotSettle)?;
+                    let carry = std::array::from_fn(|i| {
+                        let key = index + i;
+                        let held = history.at(key);
+                        match step.history {
+                            StepHistory::Latest => 0.,
+                            StepHistory::Trapezoidal => held.conjugate,
+                            StepHistory::Gear(_) => {
+                                (step.held(history, key).value - held.value) / step.interval
+                            }
+                        }
+                    });
+                    steps.push((name, BipolarStep { previous, carry }));
+                }
+            }
+        }
+        let trial = match mode {
+            Mode::Step(step) => model
+                .transient_trial(step.elapsed, step.interval.recip(), offsets, mos, &steps)
+                .map_err(|why| match why {
+                    spicesharp::Error::NoConvergence(_) => Error::DoesNotSettle,
+                    other => Error::from(other),
+                })?,
+            Mode::Bias | Mode::Edge => model.bipolar_bias(&holds)?,
+        };
+        if !matches!(mode, Mode::Edge) {
+            for (index, q) in self.bipolar_devices() {
+                let state = *trial
+                    .bipolar
+                    .get(q.name.as_str())
+                    .ok_or(Error::DoesNotSettle)?;
+                history.remember_bipolar(index, state, mode);
+            }
+        }
+        Ok(trial.point)
+    }
+}
+
+impl TransientHistory {
+    fn remember_bipolar(&mut self, index: usize, state: BipolarState, mode: Mode) {
+        self.bipolar.insert(index, state);
+        let (charges, derivatives) = state.storage();
+        for (i, (value, conjugate)) in charges.into_iter().zip(derivatives).enumerate() {
+            let key = index + i;
+            if matches!(mode, Mode::Step(_)) && matches!(self.rule, TransientRule::Gear(_)) {
+                self.gear.record_value(key, self.at(key).value);
+            }
+            self.held.insert(key, StoredEnergy { value, conjugate });
+        }
+    }
+}

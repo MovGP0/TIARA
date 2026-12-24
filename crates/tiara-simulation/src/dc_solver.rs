@@ -45,6 +45,9 @@ mod bound;
 #[path = "dc_solver_jfet.rs"]
 mod jfet;
 pub(crate) use jfet::BoundJfet;
+#[path = "dc_solver_bipolar.rs"]
+mod bipolar;
+pub(crate) use bipolar::BoundBipolar;
 #[path = "dc_solver_mosfet.rs"]
 mod mosfet;
 pub(crate) use mosfet::BoundMosfet;
@@ -304,6 +307,7 @@ struct Circuit {
     diode_models: BTreeMap<usize, spicesharp::DiodeModel>,
     jfets: Vec<BoundJfet>,
     mosfets: Vec<BoundMosfet>,
+    bipolars: Vec<BoundBipolar>,
     clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
     drives: Vec<(usize, Waveform)>,
@@ -445,6 +449,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         diode_models: BTreeMap::new(),
         jfets: Vec::new(),
         mosfets: Vec::new(),
+        bipolars: Vec::new(),
         clamps: Vec::new(),
         parts,
         drives,
@@ -1249,6 +1254,7 @@ pub(crate) fn edited_transient(
     models: BTreeMap<usize, spicesharp::DiodeModel>,
     jfets: Vec<BoundJfet>,
     mosfets: Vec<BoundMosfet>,
+    bipolars: Vec<BoundBipolar>,
 ) -> Result<Table, Error> {
     let crate::spice_netlist::Analysis::TransientConfigured {
         step,
@@ -1285,6 +1291,7 @@ pub(crate) fn edited_transient(
     circuit.diode_models = models;
     circuit.jfets = jfets;
     circuit.mosfets = mosfets;
+    circuit.bipolars = bipolars;
     timed_run(
         &circuit,
         timing,
@@ -1362,6 +1369,8 @@ struct StoredEnergy {
 
 #[derive(Debug, Clone)]
 struct TransientHistory {
+    bipolar: BTreeMap<usize, spicesharp::BipolarState>,
+    use_bipolar_ic: bool,
     mos_bias: BTreeMap<usize, [f64; 3]>,
     junction_voltages: BTreeMap<usize, f64>,
     ramp_caps: BTreeSet<usize>,
@@ -1392,6 +1401,7 @@ impl TransientHistory {
             TransientRule::Gear(order) => self.gear.integration(elapsed, order),
             // The first step establishes a consistent current and voltage history.
             TransientRule::Trapezoidal if self.has_step => IntegrationStep {
+                elapsed,
                 interval: elapsed * 0.5,
                 history: StepHistory::Trapezoidal,
             },
@@ -1466,6 +1476,7 @@ impl GearHistory {
             weights[index - 1] = weight;
         }
         IntegrationStep {
+            elapsed,
             interval: elapsed / leading,
             history: StepHistory::Gear(weights),
         }
@@ -1492,6 +1503,7 @@ enum StepHistory {
 
 #[derive(Clone, Copy)]
 struct IntegrationStep {
+    elapsed: f64,
     interval: f64,
     history: StepHistory,
 }
@@ -1499,6 +1511,7 @@ struct IntegrationStep {
 impl IntegrationStep {
     const fn backward_euler(interval: f64) -> Self {
         Self {
+            elapsed: interval,
             interval,
             history: StepHistory::Latest,
         }
@@ -1709,6 +1722,8 @@ fn transient_start(
     rule: TransientRule,
 ) -> Result<(TransientHistory, Table), Error> {
     let mut history = TransientHistory {
+        bipolar: BTreeMap::new(),
+        use_bipolar_ic: initial_state == crate::spice_netlist::TransientInitialState::Saved,
         mos_bias: BTreeMap::new(),
         junction_voltages: BTreeMap::new(),
         ramp_caps: initial_voltage::ramp_capacitors(circuit)?,

@@ -22,13 +22,14 @@ impl Model {
         let declaration = model::parse(record).map_err(problem)?;
         let name = Name::read(&declaration.name)?;
         let family = match declaration.family.text.to_ascii_uppercase().as_str() {
+            "NPN" | "PNP" => "bipolar",
             "D" => "diode",
             "NJF" | "PJF" => "JFET",
             "NMOS" | "PMOS" => "MOSFET",
             _ => {
                 return Err(Diagnostic::at(
                     &declaration.family,
-                    "Supported local models are D, NJF, PJF, NMOS and PMOS.",
+                    "Supported local models are D, NJF, PJF, NMOS, PMOS, NPN and PNP.",
                 ));
             }
         };
@@ -74,12 +75,15 @@ impl Model {
             model.jfet()?;
         } else if family == "MOSFET" {
             model.mos1()?;
+        } else if family == "bipolar" {
+            model.bipolar()?;
         }
         Ok(model)
     }
 
     pub(super) fn device_kind(&self) -> u8 {
         match self.family.text.to_ascii_uppercase().as_str() {
+            "NPN" | "PNP" => b'Q',
             "D" => b'D',
             "NJF" | "PJF" => b'J',
             "NMOS" | "PMOS" => b'M',

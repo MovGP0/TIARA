@@ -15,6 +15,7 @@ impl Symbols {
         let count = match kind {
             b'G' | b'M' => 4,
             b'J' => 3,
+            b'Q' => self.bipolar_pins(card)?,
             b'R' | b'C' | b'L' | b'V' | b'I' | b'D' => 2,
             _ => return Err(Diagnostic::at(head, "Unsupported device.")),
         };
@@ -39,19 +40,21 @@ impl Symbols {
         }
         let mut model = None;
         let mut mosfet = None;
+        let mut bipolar = None;
         if matches!(kind, b'V' | b'I') {
             words.extend(source(args)?);
         } else {
             if let Some(extra) = args.get(1)
-                && !matches!(kind, b'C' | b'L' | b'M')
+                && !matches!(kind, b'C' | b'L' | b'M' | b'Q')
             {
                 return Err(Diagnostic::at(extra, "Unexpected device field."));
             }
             let arg = &args[0];
-            if matches!(kind, b'D' | b'J' | b'M') {
+            if matches!(kind, b'D' | b'J' | b'M' | b'Q') {
                 let family = match kind {
                     b'J' => "JFET",
                     b'M' => "MOSFET",
+                    b'Q' => "bipolar",
                     _ => "diode",
                 };
                 let index = self
@@ -71,26 +74,17 @@ impl Symbols {
                         &mut words,
                     )?));
                 }
+                if kind == b'Q' {
+                    bipolar = Some(Box::new(super::bipolar::Instance::read(
+                        head,
+                        binding,
+                        &args[1..],
+                        &mut words,
+                    )?));
+                }
                 model = Some(Name::read(arg)?);
             } else {
-                let value = number(arg)?;
-                if kind != b'G' && value <= 0. {
-                    return Err(Diagnostic::at(arg, "Expected a positive component value."));
-                }
-                words.push(format!("{value:e}"));
-                if let Some(extra) = args.get(1) {
-                    let fields = args[1..].iter().flat_map(parts).collect::<Vec<_>>();
-                    let [key, equals, preset] = fields.as_slice() else {
-                        return Err(Diagnostic::at(
-                            fields.get(3).unwrap_or(extra),
-                            "Expected one IC=value assignment.",
-                        ));
-                    };
-                    if !key.text.eq_ignore_ascii_case("IC") || equals.text != "=" {
-                        return Err(Diagnostic::at(key, "Expected IC=value."));
-                    }
-                    words.push(format!("IC={:e}", number(preset)?));
-                }
+                passive(kind, args, &mut words)?;
             }
         }
         let line = words.join(" ");
@@ -103,12 +97,36 @@ impl Symbols {
                 nodes,
                 model,
                 mosfet,
+                bipolar,
                 arguments: args.iter().map(|t| t.bytes.clone()).collect(),
                 bytes: card.bytes(),
             },
             line,
         ))
     }
+}
+
+fn passive(kind: u8, args: &[Token<'_>], words: &mut Vec<String>) -> Result<(), Diagnostic> {
+    let arg = &args[0];
+    let value = number(arg)?;
+    if kind != b'G' && value <= 0. {
+        return Err(Diagnostic::at(arg, "Expected a positive component value."));
+    }
+    words.push(format!("{value:e}"));
+    if let Some(extra) = args.get(1) {
+        let fields = args[1..].iter().flat_map(parts).collect::<Vec<_>>();
+        let [key, equals, preset] = fields.as_slice() else {
+            return Err(Diagnostic::at(
+                fields.get(3).unwrap_or(extra),
+                "Expected one IC=value assignment.",
+            ));
+        };
+        if !key.text.eq_ignore_ascii_case("IC") || equals.text != "=" {
+            return Err(Diagnostic::at(key, "Expected IC=value."));
+        }
+        words.push(format!("IC={:e}", number(preset)?));
+    }
+    Ok(())
 }
 
 fn source(args: &[Token<'_>]) -> Result<Vec<String>, Diagnostic> {

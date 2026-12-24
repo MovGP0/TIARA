@@ -89,7 +89,11 @@ impl Program {
         let mut order = dc_solver::nodes_of(&parts);
         // Include terminals on devices that the two-terminal reader skips.
         for device in &self.elements {
-            if device.reference.text.starts_with(['J', 'j', 'M', 'm']) {
+            if device
+                .reference
+                .text
+                .starts_with(['J', 'j', 'M', 'm', 'Q', 'q'])
+            {
                 for terminal in &device.nodes {
                     if let Some(&name) = nodes.get(&terminal.text.to_ascii_uppercase()) {
                         let next = order.len();

@@ -101,21 +101,21 @@ impl Program {
             })
     }
 
-    pub(super) fn has_fet(&self) -> bool {
+    pub(super) fn has_transistor(&self) -> bool {
         self.elements
             .iter()
-            .any(|e| e.reference.text.starts_with(['j', 'J', 'm', 'M']))
+            .any(|e| e.reference.text.starts_with(['J', 'j', 'M', 'm', 'Q', 'q']))
     }
 
     /// The legacy reader handles only two-terminal and controlled devices.
-    /// Keep J and M cards out of it and consume this list in the same filtered order.
+    /// Keep J, M and Q cards out of it and consume this list in the same filtered order.
     pub(super) fn device_parts(&self) -> Result<Vec<Part>, Diagnostic> {
         let lines = self.device_cards()?;
         let filtered: Vec<_>;
-        let cards = if self.has_fet() {
+        let cards = if self.has_transistor() {
             filtered = lines
                 .iter()
-                .filter(|l| !l.starts_with(['J', 'j', 'M', 'm']))
+                .filter(|l| !l.starts_with(['J', 'j', 'M', 'm', 'Q', 'q']))
                 .cloned()
                 .collect();
             &filtered[..]
@@ -175,7 +175,11 @@ impl Program {
             };
             let model = models.get(&index);
             let label = name.text.as_str();
-            if label.starts_with(['J', 'j', 'M', 'm']) {
+            if let Some(q) = &device.bipolar {
+                q.load(&mut devices);
+                continue;
+            }
+            if label.starts_with(['J', 'j', 'M', 'm', 'Q', 'q']) {
                 // Compiled cards use the first spelling of each node throughout.
                 let mut pins = card.split_whitespace().skip(1);
                 let d = pins.next().ok_or_else(invalid)?;
@@ -199,7 +203,11 @@ impl Program {
             let [from, to] = dc_solver::ends_of(part);
             devices.push((label, from, to, element));
         }
-        Circuit::new(devices).map_err(|e| self.solve_error(&e))
+        let mut circuit = Circuit::new(devices).map_err(|e| self.solve_error(&e))?;
+        for q in self.elements.iter().filter_map(|e| e.bipolar.as_ref()) {
+            circuit = q.bind(circuit).map_err(|e| self.solve_error(&e))?;
+        }
+        Ok(circuit)
     }
 
     pub(super) fn model_bias(

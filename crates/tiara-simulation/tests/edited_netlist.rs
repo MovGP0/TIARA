@@ -31,7 +31,7 @@ fn forward_model_binding_retains_spelling_parameters_and_refuses_a_default_solut
 fn model_syntax_and_unknown_models_are_located_at_the_source() {
     for (model, token) in [
         ("", "Local"),
-        (".model Local NPN", "NPN"),
+        (".model Local NMF", "NMF"),
         (".model Local D\n.model LOCAL D", "LOCAL"),
         (".model Local D(IS=2p is=5p)", "is"),
         (".model Local D(unknown=4)", "unknown"),
@@ -77,7 +77,7 @@ fn malformed_or_unbound_devices_and_analyses_never_produce_a_program() {
         ("C1 x 0 -1p", "-1p"),
         ("L1 x 0 0", "0"),
         ("R1 x 0 1 2", "2"),
-        ("Q1 a b 0 NPN", "Q1"),
+        ("Q1 a b 0 NPN", "NPN"),
         ("X1 a b HIDDEN", "X1"),
         ("V2 a 0 5 -2", "-2"),
         ("I1 a 0 DC 1 2", "2"),

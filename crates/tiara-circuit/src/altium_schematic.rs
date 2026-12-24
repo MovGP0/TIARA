@@ -43,10 +43,21 @@ const fn direction(part: &Part, facing: Facing) -> Direction {
 }
 
 fn check(part: &Part) -> io::Result<()> {
-    if part.hidden || part.pins.is_empty() || !crate::library_symbol::supplies(part).is_empty() {
-        return Err(invalid(
-            "SchDoc export requires visible components with explicit pins",
-        ));
+    if part.hidden || part.pins.is_empty() {
+        return Err(invalid(&format!(
+            "{} needs a visible component with explicit pins for SchDoc export",
+            part.label
+        )));
+    }
+    // A bonded pad may join a wired pad without changing the number of nets.
+    // Generic component bodies cannot carry these implicit connections.
+    if crate::library_symbol::embedded(part).is_some_and(|body| {
+        !body.supplies.is_empty() || !body.bonds.is_empty() || body.power.is_some()
+    }) {
+        return Err(invalid(&format!(
+            "{} uses hidden supplies, power markers or internal pad bonds unsupported by SchDoc export",
+            part.label
+        )));
     }
     // Leave room for both mirroring and turning before calling Pin::at.
     let safe = |p: Point| p.x.unsigned_abs() <= 1_000_000 && p.y.unsigned_abs() <= 1_000_000;
@@ -124,13 +135,30 @@ impl ExportMapper<Document, Sheet> for Mapper {
         };
         let mut result = Sheet::default();
         for part in doc.parts() {
+            // The draft palette stores offsets only. Its default Left is
+            // not a real orientation. Keep explicit native/library facings.
+            let draft = part.catalogue.is_none()
+                && !part.has_verified_grid_origin()
+                && crate::draft_symbols::definition(&part.kind).is_some_and(|d| d.matches(part));
             let mut pins = Vec::new();
             for pin in &part.pins {
                 pins.push(Pin {
                     name: pin.name.clone(),
                     designator: pin.name.clone(),
                     at: location(pin.at(part.at, part.rotation, part.mirrored))?,
-                    direction: direction(part, pin.facing),
+                    direction: direction(
+                        part,
+                        if draft {
+                            match (pin.offset.x, pin.offset.y) {
+                                (0, y) if y < 0 => Facing::Up,
+                                (0, y) if y > 0 => Facing::Down,
+                                (x, 0) if x > 0 => Facing::Right,
+                                _ => pin.facing,
+                            }
+                        } else {
+                            pin.facing
+                        },
+                    ),
                 });
             }
             result.components.push(Component {

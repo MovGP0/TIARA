@@ -80,3 +80,47 @@ fn ambiguous_junctions_cannot_join_separate_nets() {
     doc.load_wire(&[Point::new(2, 1), Point::new(2, 4)], None);
     assert!(Mapper.to_record(doc.document()).is_err());
 }
+
+#[test]
+fn palette_pins_point_out_of_the_body_before_and_after_rotation() -> io::Result<()> {
+    use Direction::{East, North, South, West};
+    let mut doc = Editor::default();
+    for (kind, at) in [("V", Point::new(0, 0)), ("R", Point::new(9, 0))] {
+        let symbol =
+            crate::draft_symbols::definition(kind).ok_or_else(|| invalid("Missing draft"))?;
+        let pins = symbol
+            .pins
+            .iter()
+            .map(|p| Contact::new(&p.name, Point::new(p.x, p.y)))
+            .collect();
+        doc.place_pinned(kind, at, pins);
+    }
+    let directions = |sheet: &Sheet| {
+        sheet
+            .components
+            .iter()
+            .flat_map(|part| part.pins.iter().map(|p| p.direction))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        directions(&Mapper.to_record(doc.document())?),
+        [North, South, West, East]
+    );
+    doc.rotate_selection(true);
+    assert_eq!(
+        directions(&Mapper.to_record(doc.document())?),
+        [North, South, North, South]
+    );
+    Ok(())
+}
+
+#[test]
+fn projection_identifies_the_part_that_needs_explicit_pins() {
+    let mut doc = Editor::default();
+    doc.place_as("Unknown", Point::new(0, 0), Rotation::None, false, "U42");
+    assert!(
+        Mapper
+            .to_record(doc.document())
+            .is_err_and(|e| e.to_string().contains("U42"))
+    );
+}

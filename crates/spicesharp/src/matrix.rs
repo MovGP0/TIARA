@@ -43,6 +43,22 @@ impl Matrix {
         self.add(n, b, gain);
     }
 
+    // Differential output sensitivity. Solve Aᵀz=e_p−e_n so the response to
+    // any complex excitation b is zᵀb. No complex conjugation is needed.
+    pub fn adjoint(mut self, names: &[&str], p: usize, n: usize) -> Result<Vec<C>, Error> {
+        for i in 1..self.size {
+            let (top, bottom) = self.rows.split_at_mut(i);
+            let row = &mut bottom[0];
+            row[self.size] = C::ZERO;
+            for j in 1..i {
+                std::mem::swap(&mut row[j], &mut top[j][i]);
+            }
+        }
+        self.source(p, C::ONE);
+        self.source(n, -C::ONE);
+        self.solve(names)
+    }
+
     pub fn solve(mut self, names: &[&str]) -> Result<Vec<C>, Error> {
         for (k, name) in names.iter().enumerate().skip(1) {
             let mut pivot = k;

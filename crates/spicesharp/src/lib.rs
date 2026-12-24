@@ -33,6 +33,9 @@ mod coupling;
 pub use coupling::Couplings;
 mod diode;
 pub use analysis::MIN_RESISTANCE;
+pub use analysis::noise::{
+    NoiseAnalysis, NoiseContribution, NoiseKind, NoisePoint, NoiseReference,
+};
 pub use analysis::transient::{
     BipolarState, BipolarStep, Integration, Mos1Step, Transient, TrialPoint,
 };
@@ -92,6 +95,7 @@ pub enum Error {
     InvalidControl(String),
     NonPassiveCoupling(String),
     InvalidExcitation(String),
+    UnsupportedNoise(String, &'static str),
     InvalidSweep,
     TooLarge(usize),
     Singular(String),
@@ -111,6 +115,9 @@ impl fmt::Display for Error {
                 write!(f, "Winding group at {s} permits negative magnetic energy")
             }
             Self::InvalidControl(s) => write!(f, "{s} has no sensing branch"),
+            Self::UnsupportedNoise(s, reason) => {
+                write!(f, "Unsupported noise model for {s} ({reason})")
+            }
             Self::InvalidExcitation(s) => write!(f, "{s} is not an independent source"),
             Self::InvalidSweep => f.write_str("Invalid sweep limits or spacing"),
             Self::TooLarge(n) => write!(f, "{n} unknowns exceed the dense solver limit"),

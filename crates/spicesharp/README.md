@@ -60,6 +60,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at 27 °C, with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
+| [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise at 27 °C. Diode junction and series resistance at equilibrium or N=1 diffusion bias. No avalanche, transistor or flicker noise. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. No temperature sweep or noise model. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
@@ -67,7 +68,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
 
 Other upstream families outside this implementation include higher MOS levels,
-lossy or coupled transmission lines, noise, subcircuits, custom behaviors, parallel groups
+lossy or coupled transmission lines, subcircuits, custom behaviors, parallel groups
 and sampler events.
 
 ## Lossless transmission lines

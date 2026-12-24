@@ -7,6 +7,7 @@ mod bipolar;
 mod jfet;
 mod line;
 mod mos1;
+pub mod noise;
 mod nonlinear;
 mod switch;
 pub mod transient;

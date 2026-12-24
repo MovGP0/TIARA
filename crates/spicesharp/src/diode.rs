@@ -75,7 +75,7 @@ impl DiodeModel {
     }
 
     // SpiceSharp uses VT here and N*VT in the current law.
-    fn knee(&self) -> Option<f64> {
+    pub(super) fn knee(&self) -> Option<f64> {
         let bv = self.breakdown?;
         let ratio = self.breakdown_current / self.saturation_current;
         if ratio < bv / VT {
@@ -92,10 +92,10 @@ impl DiodeModel {
         Some(knee)
     }
 
-    fn conduction(&self, v: f64) -> (f64, f64) {
+    pub(super) fn transport(&self, v: f64) -> (f64, f64) {
         let scale = self.emission * VT;
         let saturation = self.saturation_current;
-        let (i, g) = if v >= -3. * scale {
+        if v >= -3. * scale {
             let x = v / scale;
             (saturation * x.exp_m1(), saturation * x.exp() / scale)
         } else if let Some(knee) = self.knee()
@@ -106,8 +106,7 @@ impl DiodeModel {
         } else {
             let tail = (3. * scale / (v * std::f64::consts::E)).powi(3);
             (-saturation * (1. + tail), 3. * saturation * tail / v)
-        };
-        (GMIN.mul_add(v, i), g + GMIN)
+        }
     }
 
     // Integrate the depletion capacitance up to FC=0.5 and continue with
@@ -137,7 +136,8 @@ impl DiodeModel {
         if !self.valid() {
             return Err(Error::InvalidValue("diode model".into()));
         }
-        let (current, conductance) = self.conduction(v);
+        let (transport, slope) = self.transport(v);
+        let (current, conductance) = (GMIN.mul_add(v, transport), slope + GMIN);
         let (q, c) = self.depletion(v);
         let charge = self.transit_time.mul_add(current, q);
         let capacitance = self.transit_time.mul_add(conductance, c);

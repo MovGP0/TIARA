@@ -15,6 +15,62 @@ const ENCRYPTION_MARKERS: [&str; 2] = ["<Encrypted Library>", "$CDNENCSTART"];
 /// Keywords that introduce the parameters of a `.SUBCKT` header.
 const PARAMETER_KEYWORDS: [&str; 2] = ["PARAMS:", "PARAM:"];
 
+/// A named terminal and its unevaluated fallback node in a `PSpice` header.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OptionalPin {
+    pub name: String,
+    pub default_node: String,
+}
+
+// Some libraries use a parenthesized suffix as part of the model name.
+// Require a single balanced group and verify the full spelling on .ENDS
+// so a parenthesized terminal list cannot silently become the model name.
+fn model_name(name: &str) -> bool {
+    if is_plain(name) {
+        return true;
+    }
+    let Some((base, tail)) = name.split_once('(') else {
+        return false;
+    };
+    let Some(group) = tail.strip_suffix(')') else {
+        return false;
+    };
+    !group.is_empty() && is_plain(base) && is_plain(group)
+}
+
+fn optional_nodes<'a>(
+    mut tail: &'a str,
+    line: usize,
+    required: usize,
+    pins: &mut Vec<OptionalPin>,
+) -> io::Result<&'a str> {
+    while !tail.is_empty() && parameter_keyword(tail).is_none() {
+        let (pair, rest) = word_and_rest(tail);
+        let Some((name, node)) = pair.split_once('=') else {
+            return Err(invalid(line, "Expected OPTIONAL: name=node."));
+        };
+        if name.is_empty()
+            || node.is_empty()
+            || !is_plain(name)
+            || !is_plain(node)
+            || node.contains('=')
+            || name.contains(':')
+            || required + pins.len() >= 4096
+        {
+            return Err(invalid(line, "Invalid optional pin or default node."));
+        }
+        pins.push(OptionalPin {
+            name: name.to_owned(),
+            default_node: node.to_owned(),
+        });
+        tail = rest;
+    }
+    if pins.is_empty() {
+        return Err(invalid(line, "Missing optional pins."));
+    }
+    Ok(tail)
+}
+
 /// A top-level `.SUBCKT` declaration, as written in the library.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Subcircuit {
@@ -22,6 +78,8 @@ pub struct Subcircuit {
     pub name: String,
     /// Pins in declaration order, with their case preserved.
     pub nodes: Vec<String>,
+    /// Defaulted terminals are distinct from required nodes and parameters.
+    pub optional: Vec<OptionalPin>,
     /// Unevaluated defaults on the logical card, without the parameter keyword.
     pub parameters: String,
     /// 1-based line on which the `.SUBCKT` card starts.
@@ -148,17 +206,19 @@ impl Parser {
                 ".SUBCKT has no name. Write .SUBCKT <name> <pins...>.",
             ));
         }
-        if name.contains('=') || parameter_keyword(name).is_some() || !is_plain(name) {
+        if name.contains('=') || parameter_keyword(name).is_some() || !model_name(name) {
             return Err(invalid(
                 line,
                 &format!(".SUBCKT name \"{name}\" is not a plain subcircuit name."),
             ));
         }
-        let (nodes, parameters) = header(rest, line)?;
+        let mut optional = Vec::new();
+        let (nodes, parameters) = header(rest, line, &mut optional)?;
         let record = if self.scopes.is_empty() {
             self.records.push(Subcircuit {
                 name: name.to_owned(),
                 nodes,
+                optional,
                 parameters,
                 line,
                 end_line: card.end_line,
@@ -183,6 +243,12 @@ impl Parser {
                 ".ENDS has no open .SUBCKT. Remove it or restore the missing declaration.",
             ));
         };
+        if scope.name.contains('(') && words.clone().next().is_none() {
+            return Err(invalid(
+                line,
+                "A parenthesized model name must be confirmed by .ENDS.",
+            ));
+        }
         if let Some(name) = words.next()
             && !name.eq_ignore_ascii_case(&scope.name)
         {
@@ -226,10 +292,24 @@ fn word_and_rest(text: &str) -> (&str, &str) {
 }
 
 /// Keep the parameter tail intact, including spaces in quoted defaults.
-fn header(mut tail: &str, line: usize) -> io::Result<(Vec<String>, String)> {
+fn header(
+    mut tail: &str,
+    line: usize,
+    optional: &mut Vec<OptionalPin>,
+) -> io::Result<(Vec<String>, String)> {
     let mut nodes = Vec::new();
     while !tail.is_empty() {
         let (word, rest) = word_and_rest(tail);
+        if let Some(after_keyword) = strip_prefix_ignore_case(tail, "OPTIONAL:") {
+            if nodes.is_empty() || !optional.is_empty() {
+                return Err(invalid(
+                    line,
+                    "Expected one OPTIONAL: section after required pins.",
+                ));
+            }
+            tail = optional_nodes(after_keyword.trim_start(), line, nodes.len(), optional)?;
+            continue;
+        }
         if let Some(after_keyword) = parameter_keyword(tail) {
             tail = after_keyword.trim_start();
             if tail.is_empty() {
@@ -281,7 +361,7 @@ fn parameter_keyword(word: &str) -> Option<&str> {
 }
 
 /// Whether a word is a name rather than an expression, a quoted string or a
-/// keyword such as `OPTIONAL:` or `TEXT:` whose meaning for pins is unsupported.
+/// keyword such as `TEXT:` whose meaning for pins is unsupported.
 fn is_plain(word: &str) -> bool {
     !word.ends_with(':')
         && !word

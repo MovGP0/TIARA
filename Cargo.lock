@@ -7399,7 +7399,9 @@ dependencies = [
 name = "tiara-format-pcb"
 version = "0.1.0"
 dependencies = [
+ "tiara-artwork",
  "tiara-format-ports",
+ "tiara-parts",
 ]
 
 [[package]]

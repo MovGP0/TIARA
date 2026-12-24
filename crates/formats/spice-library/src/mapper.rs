@@ -38,7 +38,18 @@ impl ImportMapper<[Subcircuit], Vec<SubcircuitSignature>> for Signatures {
                         return Err(problem("Missing or duplicate terminal."));
                     }
                 }
+                let mut optional_terminals = Vec::new();
+                for pin in &record.optional {
+                    if pin.name.trim().is_empty()
+                        || pin.default_node.trim().is_empty()
+                        || !pins.insert(pin.name.to_ascii_uppercase())
+                    {
+                        return Err(problem("Missing or duplicate optional terminal."));
+                    }
+                    optional_terminals.push((pin.name.clone(), pin.default_node.clone()));
+                }
                 Ok(SubcircuitSignature {
+                    optional_terminals,
                     name: record.name.clone(),
                     terminals: record.nodes.clone(),
                     defaults: record.parameters.clone(),

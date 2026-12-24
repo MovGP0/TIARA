@@ -49,5 +49,42 @@ pub fn decode(bytes: &[u8]) -> io::Result<Vec<codec::Subcircuit>> {
     codec::parse(&source)
 }
 
+/// Unmodified local library with a source-ordered index.
+///
+/// Keep the original bytes so opaque body cards, local comment encodings and line endings
+/// survive export. The index never triggers include resolution.
+#[derive(Debug, Clone)]
+pub struct Library {
+    bytes: Vec<u8>,
+    interfaces: Vec<codec::Subcircuit>,
+}
+
+impl Library {
+    #[must_use]
+    pub fn interfaces(&self) -> &[codec::Subcircuit] {
+        &self.interfaces
+    }
+}
+
+pub struct LibraryFile;
+
+impl Import<Library> for LibraryFile {
+    type Error = io::Error;
+    fn import(&self, source: &[u8]) -> io::Result<Library> {
+        let interfaces = decode(source)?;
+        Ok(Library {
+            bytes: source.to_vec(),
+            interfaces,
+        })
+    }
+}
+
+impl tiara_format_ports::Export<Library> for LibraryFile {
+    type Error = io::Error;
+    fn export(&self, library: &Library, out: &mut dyn io::Write) -> io::Result<()> {
+        out.write_all(&library.bytes)
+    }
+}
+
 #[cfg(test)]
 mod tests;

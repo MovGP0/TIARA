@@ -160,3 +160,14 @@ fn the_installed_libraries_are_a_mixture_and_both_kinds_are_told_apart() {
     assert!(encrypted > 0, "no encrypted libraries were recognised");
     assert!(readable > 0, "no readable libraries were recognised");
 }
+
+#[test]
+fn optional_header_does_not_create_a_phantom_pin() {
+    let declarations = super::declarations_from(
+        ".subckt Demo B A\n+ Optional: VCC=$G_PWR\n+ params: gain=2\n.ends Demo",
+    );
+    let [super::Declaration::Subcircuit(pins)] = declarations["demo"].as_slice() else {
+        panic!("missing subcircuit");
+    };
+    assert_eq!(pins, &["B", "A"]);
+}

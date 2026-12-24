@@ -45,6 +45,8 @@ pub const ENCRYPTED: &str = "<Encrypted Library>";
 pub struct SubcircuitSignature {
     pub name: String,
     pub terminals: Vec<String>,
+    /// Defaulted (pin, node) pairs. The mandatory call order excludes these.
+    pub optional_terminals: Vec<(String, String)>,
     /// Uninterpreted parameter defaults, without the header marker.
     pub defaults: String,
 }
@@ -215,6 +217,7 @@ fn declarations_from(text: &str) -> Declarations {
             let pins = words
                 .take_while(|word| {
                     !word.contains('=')
+                        && !word.eq_ignore_ascii_case("optional:")
                         && !word.eq_ignore_ascii_case("params:")
                         && !word.eq_ignore_ascii_case("param:")
                 })

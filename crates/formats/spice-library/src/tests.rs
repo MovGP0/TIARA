@@ -114,3 +114,117 @@ fn preserves_opaque_defaults_and_quoted_comment_markers() -> std::io::Result<()>
     assert_eq!(Subcircuits.import(card.as_bytes())?[0].defaults, defaults);
     Ok(())
 }
+
+#[test]
+fn optional_power_nodes_and_parameters_stay_separate() -> std::io::Result<()> {
+    use super::LibraryFile;
+    use tiara_format_ports::Export;
+    let input=b"\xef\xbb\xbf* legacy \x80\r\n.SUBCKT Demo B A\r\n+ optional: Vdd=$G_PWR Vss=0\r\n+ PARAMS: K={2 + 3}\r\nR1 B A 1k\r\n.ends demo\r\n";
+    let library = LibraryFile.import(input)?;
+    let record = &library.interfaces()[0];
+    assert_eq!(record.nodes, ["B", "A"]);
+    assert_eq!(record.optional[1].default_node, "0");
+    assert_eq!((record.line, record.end_line), (2, 6));
+    let choices = Subcircuits.import(input)?;
+    assert_eq!(choices[0].terminals, ["B", "A"]);
+    assert_eq!(
+        choices[0].optional_terminals,
+        [
+            ("Vdd".to_owned(), "$G_PWR".to_owned()),
+            ("Vss".to_owned(), "0".to_owned())
+        ]
+    );
+    assert_eq!(choices[0].defaults, "K={2 + 3}");
+    let mut out = Vec::new();
+    LibraryFile.export(&library, &mut out)?;
+    assert_eq!(out, input);
+    Ok(())
+}
+
+#[test]
+fn parenthesized_names_require_matching_closing_names() -> std::io::Result<()> {
+    let choices = Subcircuits.import(b".subckt Op(RevA) B A\n.ends op(reva)")?;
+    assert_eq!(choices[0].name, "Op(RevA)");
+    for bad in [
+        ".subckt X(A) B\n.ends",
+        ".subckt X(A) B\n.ends X",
+        ".subckt X(A,B) P\n.ends X(A,B)",
+        ".subckt X(A B\n.ends X(A",
+    ] {
+        assert!(Subcircuits.import(bad.as_bytes()).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn ambiguous_optional_nodes_do_not_produce_wizard_choices() {
+    for section in [
+        "OPTIONAL:",
+        "OPTIONAL: A=0",
+        "optional: v=0 V=1",
+        "optional: p=",
+        "optional: v=0 optional: b=2",
+        "optional: params: k=1",
+        "OPTIONAL: p={a+b}",
+        "OPTIONAL: foo=a=b",
+    ] {
+        let text = format!(".subckt x A B {section}\n.ends");
+        assert!(Subcircuits.import(text.as_bytes()).is_err(), "{section}");
+    }
+}
+
+#[test]
+fn repository_optional_power_examples() -> std::io::Result<()> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../TIARA2/TIARA/examples/Spice");
+    for (file, name, count) in [
+        ("global_node.cir", "MACRO1", 1),
+        ("TSPICE.LIB", "DIGIFPWR", 2),
+    ] {
+        let source = std::fs::read(dir.join(file))?;
+        // TSPICE.LIB has a mismatched .ENDS in a later, unrelated model.
+        // Exercise the whole selected declaration without relaxing scope checks.
+        let text = String::from_utf8_lossy(&source);
+        let mut lines = text.lines().skip_while(|line| {
+            let mut words = line.split_whitespace();
+            !words
+                .next()
+                .is_some_and(|s| s.eq_ignore_ascii_case(".subckt"))
+                || !words.next().is_some_and(|s| s.eq_ignore_ascii_case(name))
+        });
+        let mut selected = String::new();
+        for line in &mut lines {
+            selected.push_str(line);
+            selected.push('\n');
+            if line
+                .split_whitespace()
+                .next()
+                .is_some_and(|s| s.eq_ignore_ascii_case(".ends"))
+            {
+                break;
+            }
+        }
+        let records = super::decode(selected.as_bytes())?;
+        let item = records
+            .iter()
+            .find(|r| r.name.eq_ignore_ascii_case(name))
+            .ok_or_else(|| std::io::Error::other("Missing optional power example"))?;
+        assert_eq!(item.nodes, ["AGND"]);
+        assert_eq!(item.optional.len(), count);
+        assert!(
+            item.optional
+                .iter()
+                .all(|p| p.default_node.starts_with("$G_"))
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn mismatched_scope_after_optional_declaration_is_still_an_error() {
+    assert!(
+        Subcircuits
+            .import(b".subckt X A optional: G=0\n.ends X\n.subckt LongName 1 2\n.ends Long")
+            .is_err()
+    );
+}

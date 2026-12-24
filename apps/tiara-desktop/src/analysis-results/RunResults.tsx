@@ -12,7 +12,7 @@ import type { PhasorTools } from "./PhasorDiagram";
 import { ResultTextLayer } from "./ResultTextLayer";
 import type { ResultTextTools } from "./resultText";
 
-export function RunResults({ run, mode, session, phasorTools, textTools }: { run: AnalysisRun; mode: "Table" | "Curves"; session?: ResultSession; phasorTools?: PhasorTools; textTools?: ResultTextTools })
+export function RunResults({ run, mode, session, phasorTools, textTools, axisLabels }: { run: AnalysisRun; axisLabels?: { xLabel: string; yLabel: string }; mode: "Table" | "Curves"; session?: ResultSession; phasorTools?: PhasorTools; textTools?: ResultTextTools })
 {
   const [page, setPage] = useState(0);
   const clip = useId().replaceAll(":", "");
@@ -48,7 +48,7 @@ export function RunResults({ run, mode, session, phasorTools, textTools }: { run
     </div>;
   }
   if (run.plots || (states[0]?.groups ?? run.curveGroups)?.length) { return <AcPlots plots={resultPlots(run)} session={store} width={run.curveWidth ?? 0} groups={run.curveGroups} />; }
-  const plot = resultPlots(run)[0]; const state = states[0] ?? initialPlot(plot, run.curveWidth ?? 0);
+  const plot = { ...resultPlots(run)[0], ...axisLabels }; const state = states[0] ?? initialPlot(plot, run.curveWidth ?? 0);
   const range = plotRange(plot, state);
   const [minX, maxX, minY, maxY] = range ?? [0, 1, 0, 1];
   const style = (index: number) => state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);

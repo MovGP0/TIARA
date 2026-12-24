@@ -280,3 +280,45 @@ test("AC readings keep their frequency through selection and reject mismatched o
     assert.equal(controller.getSnapshot().ac, null);
   }
 });
+
+test("DC transfer waits for queued edits and rejects mixed or incomplete matrices", async () =>
+{
+  const result = { type: "results", columns: ["V1", "V(out)"], rows: [[0, 0], [1, 0.5]] };
+  for (const change of [null, { session: "other" }, { generation: 2 }, { text: "earlier" }, { revision: 1 },
+    { compilation: null }, ...[{}, { ...result, rows: [] }, { ...result, rows: [[1]] }, { ...result, rows: [[1, NaN]] },
+      { ...result, columns: ["V1", "V1"] }, { type: "settings", sources: ["R1"] }]
+      .map(transfer => ({ compilation: { success: true, transfer } }))])
+  {
+    let info = initial();
+    const controller = new NetlistEditorController(info, async ({ command, revision }) =>
+    {
+      info = { ...info, revision: revision + 1, text: command.text };
+      if (command.type === "text") { return info; }
+      assert.equal(command.type, "dcTransfer");
+      assert.equal(command.text, "New draft");
+      assert.equal(revision, 2);
+      return { ...info, compilation: { success: true, transfer: result }, ...change };
+    });
+    controller.edit("New draft");
+    const error = await controller.dcTransfer();
+    assert.equal(!!error, !!change);
+    assert.deepEqual(controller.getSnapshot().transfer, change ? null : result);
+    controller.edit("Changed");
+    assert.equal(controller.getSnapshot().transfer, null);
+  }
+});
+
+test("a stale sweep dialog cannot apply settings to a different source", async () =>
+{
+  const info = initial();
+  const controller = new NetlistEditorController(info, async ({ command, revision }) => ({
+    ...info, revision: revision + 1, text: command.text,
+    compilation: { success: true, transfer: { type: "settings", sources: ["Va", "Ib"] } }
+  }));
+  await controller.dcTransfer();
+  assert.deepEqual(controller.getSnapshot().transfer.sources, ["Va", "Ib"]);
+  controller.edit("Changed");
+  await tick();
+  assert.match(await controller.dcTransfer({ main: { input: "Va" } }), /expired/);
+  assert.equal(controller.getSnapshot().transfer, null);
+});

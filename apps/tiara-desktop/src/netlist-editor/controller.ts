@@ -1,10 +1,11 @@
 import { hasNetlistModal, netlistModal } from "./modal.ts";
-import type { AcFrequency, NetlistModalKind, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
+import type { DcTransferSettings } from "../analysis";
+import type { TransferReply, AcFrequency, NetlistModalKind, NetlistPrintRequest, NetlistPrinterSetupRequest } from "./types.ts";
 import type { NetlistEditorAction, NetlistEditorCommand, NetlistEditorInfo, NetlistFindOptions, NetlistReplaceOptions, NetlistSelection, NetlistSelectionSource, NetlistVoltage } from "./types.ts";
 
 type Port = (action: NetlistEditorAction) => Promise<NetlistEditorInfo | null>;
 export const NETLIST_CLIPBOARD_IDLE_MS = 250;
-interface State { ac: AcFrequency | null; voltages: NetlistVoltage[] | null; info: NetlistEditorInfo; body: string; pendingEdits: number; busy: boolean; closed: boolean; exitRequested: boolean; error: string; restoredSelection: NetlistSelection | null; selected: NetlistSelectionSource | null; searchDraft: NetlistFindOptions; replaceDraft: NetlistReplaceOptions }
+interface State { transfer: TransferReply | null; ac: AcFrequency | null; voltages: NetlistVoltage[] | null; info: NetlistEditorInfo; body: string; pendingEdits: number; busy: boolean; closed: boolean; exitRequested: boolean; error: string; restoredSelection: NetlistSelection | null; selected: NetlistSelectionSource | null; searchDraft: NetlistFindOptions; replaceDraft: NetlistReplaceOptions }
 
 /** Serialize edits and commands; an older acknowledgement must not replace newer typing. */
 export class NetlistEditorController
@@ -20,7 +21,7 @@ export class NetlistEditorController
   constructor(info: NetlistEditorInfo, port: Port)
   {
     this.port = port;
-    this.state = { ac: null, voltages: null, info, body: info.text, pendingEdits: 0, busy: false, closed: false, exitRequested: false, error: "", restoredSelection: null, selected: null, searchDraft: { ...info.search.options }, replaceDraft: { ...info.search.replaceOptions } };
+    this.state = { transfer: null, ac: null, voltages: null, info, body: info.text, pendingEdits: 0, busy: false, closed: false, exitRequested: false, error: "", restoredSelection: null, selected: null, searchDraft: { ...info.search.options }, replaceDraft: { ...info.search.replaceOptions } };
   }
   getSnapshot = (): State => this.state;
   subscribe = (listener: () => void): (() => void) =>
@@ -53,6 +54,15 @@ export class NetlistEditorController
   {
     return !this.state.busy && !this.state.closed && !this.state.info.pendingAction && !this.state.info.openReady && !this.modalPending;
   }
+  async dcTransfer(settings?: DcTransferSettings): Promise<string | null>
+  {
+    if (!this.canSelectAll || (settings && this.state.transfer?.type !== "settings"))
+    { return "The sweep setup has expired. Open DC Transfer Characteristic again."; }
+    this.command({ type: "dcTransfer", text: this.state.body, generation: this.state.info.generation, ...(settings ? { settings } : {}) });
+    await this.tail;
+    return this.state.error || null;
+  }
+  dismissTransfer() { this.publish({ transfer: null }); }
   calculateDcVoltages()
   {
     if (this.canSelectAll) { this.command({ type: "dcNodalVoltages", text: this.state.body, generation: this.state.info.generation }); }
@@ -307,6 +317,7 @@ export class NetlistEditorController
       || (next && (previous.session !== next.session || previous.generation !== next.generation
         || previous.fileName !== next.fileName || previous.text !== next.text)))
     {
+      change.transfer = null;
       change.voltages = null;
       change.ac = null;
     }
@@ -335,7 +346,7 @@ export class NetlistEditorController
     if (command.type === "toggleWarnings" && !this.canSelectAll) { return; }
     if (command.type === "undo" && (this.state.info.pendingAction || this.state.info.openReady
       || (!this.state.info.canUndo && this.state.pendingEdits === 0 && this.state.body === this.state.info.text))) { return; }
-    if ((command.type === "selectAll" || command.type === "compile" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
+    if ((command.type === "selectAll" || command.type === "compile" || command.type === "dcTransfer" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
     if ((command.type === "openFind" || command.type === "openReplace" || command.type === "closeFind" || command.type === "find" || command.type === "findReplacement") && !this.canSelectAll) { return; }
     if (command.type === "find" && !this.state.info.search.open) { return; }
     if (command.type === "findReplacement" && !this.state.info.search.replaceOpen) { return; }
@@ -344,7 +355,8 @@ export class NetlistEditorController
     if ((command.type === "cut" || command.type === "copy" || command.type === "paste" || command.type === "delete") && (this.state.info.pendingAction || this.state.info.openReady || (command.type !== "copy" && this.state.info.readOnly)
       || (command.type !== "paste" && command.source.selection.start === command.source.selection.end))) { return; }
     this.publish({ busy: true, error: "", restoredSelection: null,
-      ...(command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" ? { voltages: null, ac: null } : {}) });
+      ...(command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || command.type === "dcTransfer"
+        ? { voltages: null, ac: null, transfer: command.type === "dcTransfer" && command.settings ? this.state.transfer : null } : {}) });
     this.enqueue(command, true);
   }
   requestExit()
@@ -365,7 +377,8 @@ export class NetlistEditorController
     const sequence = ++this.sequence;
     const analysis = command.type === "dcNodalVoltages" || command.type === "acNodalVoltages";
     const mode = command.type === "acNodalVoltages" ? "AC" : "DC";
-    const validatesSource = analysis || command.type === "compile";
+    const sweep = command.type === "dcTransfer";
+    const validatesSource = analysis || sweep || command.type === "compile";
     const keepsSelection = validatesSource || command.type === "help" || command.type === "toggleWarnings";
     const preservedSource = keepsSelection ? this.state.selected : null;
     const fileCommand = command.type === "saveAs" || command.type === "save" || command.type === "readOpen";
@@ -385,7 +398,7 @@ export class NetlistEditorController
       if (validatesSource && (!reply?.compilation || reply.fileName !== info.fileName || reply.session !== info.session || reply.revision !== info.revision + 1
         || reply.text !== command.text || reply.generation !== command.generation || sequence !== this.sequence))
       {
-        throw new Error(analysis ? "The " + mode + " result does not belong to this editor revision." : "The compile result does not belong to this editor revision.");
+        throw new Error(analysis || sweep ? "The " + mode + " result does not belong to this editor revision." : "The compile result does not belong to this editor revision.");
       }
       if (reply === null) { this.publish({ closed: true }); }
       else
@@ -393,6 +406,18 @@ export class NetlistEditorController
         const failed = validatesSource && reply.compilation?.success === false;
         const voltages = reply.compilation?.voltages;
         const ac = reply.compilation?.ac;
+        const transfer = reply.compilation?.transfer;
+        if (sweep && !failed)
+        {
+          if (!transfer || voltages || ac || (transfer.type === "settings"
+            ? command.settings || !transfer.sources.length || transfer.sources.some(name => !/^[IV]/i.test(name))
+            : transfer.type !== "results" || transfer.columns.length < 2 || !transfer.rows.length
+              || transfer.columns.some(name => !name) || new Set(transfer.columns).size !== transfer.columns.length
+              || transfer.rows.some(row => row.length !== transfer.columns.length || row.some(value => !Number.isFinite(value)))))
+          {
+            throw new Error("The DC sweep response is incomplete.");
+          }
+        }
         if (analysis && !failed)
         {
           const invalidMode = command.type === "acNodalVoltages"
@@ -408,7 +433,7 @@ export class NetlistEditorController
           : command.type === "copy" || (command.type === "paste" && reply.pasteAvailable === false) || (command.type === "searchAgain" && reply.search.outcome === null) ? command.source.selection
           : command.type === "undo" || command.type === "cut" || command.type === "paste" || command.type === "delete" || command.type === "selectAll" || command.type === "find" || command.type === "searchAgain" || command.type === "findReplacement" || command.type === "replace" ? reply.selection : null;
         const selected = this.state.selected;
-        this.publish({ info: reply, ...(analysis ? { voltages: failed ? null : voltages, ac: failed ? null : ac ?? null } : {}), ...(sequence === this.sequence ? { body: reply.text,
+        this.publish({ info: reply, ...(sweep && !failed ? { transfer } : {}), ...(analysis ? { voltages: failed ? null : voltages, ac: failed ? null : ac ?? null } : {}), ...(sequence === this.sequence ? { body: reply.text,
           selected: range ? { text: reply.text, generation: reply.generation, selection: range }
             : selected?.text === reply.text && selected.generation === reply.generation ? selected : null } : {}),
           ...(range && sequence === this.sequence ? { restoredSelection: range } : {}),

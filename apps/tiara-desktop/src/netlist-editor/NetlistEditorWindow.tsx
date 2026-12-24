@@ -1,6 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent } from "react";
 import { NodalVoltages } from "./NodalVoltages";
+import { DcTransferDialog } from "../dc-transfer-analysis/DcTransferDialog";
+import { defaultDc } from "../analysis";
+import { TransferResults } from "./TransferResults";
 import { AcNodalDialog } from "../ac-nodal-analysis/AcNodalDialog";
 import { MenuBar } from "../MenuBar";
 import { Dialog } from "../shared/Dialog";
@@ -25,6 +28,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
   const pendingEditSelection = useRef<NetlistSelection | null>(null);
   const titleId = useId();
   const closed = useRef(false);
+  const [dc, setDc] = useState({ settings: defaultDc, tab: 0 });
   const [acOpen, setAcOpen] = useState(false);
   const [frequency, setFrequency] = useState("1k");
   const [findFocus, setFindFocus] = useState(0);
@@ -248,7 +252,7 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
         {state.error ? <p className="dialog-error" role="alert">{state.error}</p> : <p>No messages.</p>}
       </section>
       <footer><span role="status">{state.busy ? "Applying editor changes…"
-        : !state.error && !state.pendingEdits && state.info.compilation?.success && (!state.info.compilation.voltages || state.voltages) ? state.info.compilation.message
+        : !state.error && !state.pendingEdits && state.info.compilation?.success && (!state.info.compilation.voltages || state.voltages) && (!state.info.compilation.transfer || state.transfer) ? state.info.compilation.message
         : state.info.fileOutcome === "saved" ? `Saved ${state.info.fileName}`
         : state.info.fileOutcome === "opened" ? `Opened ${state.info.fileName}`
         : state.info.fileOutcome === "cancelled" ? "File operation cancelled."
@@ -259,6 +263,18 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
       {hasNetlistModal(state.info) && !state.busy && <button type="button" onClick={() => controller.finishModal()}>Return to Netlist Editor</button>}
       {(state.info.search.open || state.info.search.replaceOpen) && <NetlistFindWindow controller={controller} focusRequest={findFocus} onOpen={openSearch} />}
     </section>
+    {!question && state.transfer?.type === "settings" && <DcTransferDialog
+      sources={state.transfer.sources} settings={dc.settings} initialTab={dc.tab} busy={state.busy}
+      helpAvailable={controller.canHelp} onHelp={() => controller.help()}
+      onSubmit={async (settings, tab) =>
+      {
+        const error = await controller.dcTransfer(settings);
+        if (!error) { setDc({ settings, tab }); }
+        return error;
+      }}
+      onCancel={() => controller.dismissTransfer()} />}
+    {!question && state.transfer?.type === "results" && <TransferResults
+      data={state.transfer} close={() => controller.dismissTransfer()} />}
     {acOpen && !question && <AcNodalDialog frequency={frequency} busy={state.busy}
       helpAvailable={controller.canHelp} onHelp={() => controller.help()}
       onSubmit={async (input) =>

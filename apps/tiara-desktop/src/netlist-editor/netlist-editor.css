@@ -29,3 +29,12 @@
 .netlist-find-direction { display: flex; gap: 16px; border: 1px solid var(--line); border-radius: 6px; }
 .netlist-find-window p { margin: 8px 12px; font-size: 12px; overflow-wrap: anywhere; }
 .netlist-find-window footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.workbench-dialog.netlist-transfer { width: min(940px, calc(100vw - 40px)); }
+.netlist-transfer .transfer-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 12px 16px 4px; font-size: 12px; }
+.netlist-transfer .transfer-controls select { max-width: min(32vw, 260px); margin-left: 4px; }
+.netlist-transfer .transfer-controls button { border: 1px solid var(--line); padding: 5px 12px; }
+.netlist-transfer .transfer-controls button[aria-pressed=true] { color: var(--accent-bright); background: var(--accent-soft); border-color: var(--accent); }
+.netlist-transfer .run-results { max-height: 60vh; }
+.netlist-transfer .run-results th { position: sticky; top: -8px; background: var(--panel); }
+.netlist-transfer footer { flex-wrap: wrap; color: var(--muted); font-size: 12px; }

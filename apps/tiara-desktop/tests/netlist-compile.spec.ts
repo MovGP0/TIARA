@@ -17,17 +17,35 @@ test.beforeEach(async ({ page }) =>
         if (method === "analysis_status") { return { sources: [], canRepeat: false, result: null }; }
         if (method === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (method !== "netlist_editor_dialog") { return snapshot; }
-        const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string } };
+        const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string; settings?: { main: { input: string; points: string }; nested: { input: string } } } };
         if (action.type !== "change") { return { ...info }; }
         if (action.session !== info.session || action.revision !== info.revision) { throw new Error("Stale session"); }
         const command = action.command;
         if (command.type === "acNodalVoltages" && command.frequency === "0") { throw new Error("Frequency must be greater than zero"); }
         info.revision++;
         if (command.type === "text") { info.text = command.text; info.modified = true; return { ...info }; }
-        if (!["compile", "dcNodalVoltages", "acNodalVoltages"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
+        if (!["compile", "dcNodalVoltages", "acNodalVoltages", "dcTransfer"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
         if (info.text.includes("+ 3e"))
         {
           return { ...info, selection: { start: 57, end: 59 }, compilation: { success: false, message: "Line 6 invalid number" } };
+        }
+        if (command.type === "dcTransfer")
+        {
+          if (!info.text.includes(".dc"))
+          {
+            if (!command.settings) { return { ...info, compilation: { success: true, transfer: { type: "settings", sources: ["Vref", "Iload"] } } }; }
+            if (command.settings.main.points !== "51") { return { ...info, compilation: { success: false, message: "Invalid point count" } }; }
+            if (command.settings.main.input !== "Vref" || command.settings.nested.input !== "Iload") { throw new Error("Missing sweep settings"); }
+          }
+          else if (command.settings || !info.text.includes(".dc Vref 0 5 0.1 Iload 0 2m 1m")) { throw new Error("Wrong directive"); }
+          const loads = [0, 0.001, 0.002];
+          const columns = ["Vref", ...loads.flatMap(i => ["V(In)", "V(Out)", "I(Vref)"].map(name => name + " [Iload=" + i + "]"))];
+          const rows = Array.from({ length: 51 }, (_, n) =>
+          {
+            const x = n / 10;
+            return [x, ...loads.flatMap(i => [x, x / 2 - 500 * i, -(x / 2 + 500 * i) / 1000])];
+          });
+          return { ...info, compilation: { success: true, transfer: { type: "results", columns, rows } } };
         }
         if (command.type === "acNodalVoltages")
         {
@@ -138,4 +156,52 @@ test("AC nodal voltages use the selected frequency and keep draft errors in the 
   await expect(result).toBeVisible();
   await source.fill(draft.replace("90", "0"));
   await expect(result).toHaveCount(0);
+});
+
+test("DC transfer selects diagnostics, runs nested draft sweeps and switches curves and table", async ({ page }) =>
+{
+  const source = page.getByLabel("Netlist source", { exact: true });
+  const result = page.getByRole("dialog", { name: "DC Transfer Characteristic", exact: true });
+  async function run()
+  {
+    await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
+    await page.locator('[data-command-id="MIDCAnalysis"]').hover();
+    await page.locator('[data-command-id="MIDCTransferCharacteristic"]').click();
+  }
+  await run();
+  await expect(page.getByText("Line 6 invalid number")).toBeVisible();
+  expect(await source.evaluate((field: HTMLTextAreaElement) => field.value.slice(field.selectionStart, field.selectionEnd))).toBe("3e");
+  const divider = "Loaded divider\nVref In 0 DC 3\nR1 In Out 1k\nR2 Out 0 1k\nIload Out 0 DC 0\n";
+  const draft = divider + ".dc Vref 0 5 0.1 Iload 0 2m 1m\n.end";
+  await source.fill(draft);
+  await run();
+  await expect(result.getByRole("img", { name: "Analysis curves" })).toBeVisible();
+  await expect(result.locator("polyline.curve-line")).toHaveCount(3);
+  await expect(result.getByRole("combobox")).toHaveValue("V(Out)");
+  await expect(result.getByText("Vref (V)", { exact: true })).toBeVisible();
+  await expect(result.getByText("V(Out) (V)", { exact: true })).toBeVisible();
+  await result.getByRole("button", { name: "Table", exact: true }).click();
+  const values = result.getByRole("table", { name: "Analysis values" });
+  await expect(values.getByRole("columnheader", { name: "V(Out) [Iload = 1 mA]" })).toBeVisible();
+  await expect(values.locator("tbody tr").last().locator("td").last()).toHaveAttribute("title", "1.5");
+  await result.getByRole("combobox").selectOption("I(Vref)");
+  await expect(values.locator("tbody tr").last().locator("td").last()).toHaveAttribute("title", "-0.0035");
+  await result.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(source).toHaveValue(draft);
+  await source.fill(divider + ".end");
+  await run();
+  await expect(result.getByLabel("Input")).toHaveValue("Vref");
+  await result.getByLabel("Number of points").fill("1");
+  await result.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(result.getByRole("alert")).toHaveText("Invalid point count");
+  await result.getByLabel("Number of points").fill("51");
+  await result.getByRole("tab", { name: "Nested sweep" }).click();
+  await result.getByLabel("Input").selectOption("Iload");
+  await result.getByLabel("End value").fill("2m");
+  await result.getByLabel("Number of points").fill("3");
+  await result.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(result.locator("polyline.curve-line")).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await expect(result).toHaveCount(0);
+  await expect(source).toHaveValue(divider + ".end");
 });

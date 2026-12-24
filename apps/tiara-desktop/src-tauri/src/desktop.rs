@@ -1725,6 +1725,19 @@ async fn open_result_archive(
 }
 
 #[tauri::command]
+fn stage_result_archive_figure(
+    state: EditorState<'_>,
+    page_id: String,
+    plot: usize,
+    revision: u32,
+    action: crate::ArchiveFigureAction,
+) -> Result<crate::AnalysisStatus, String> {
+    with_editor(&state, |editor| {
+        editor.stage_result_archive_figure(&page_id, plot, revision, &action)
+    })
+}
+
+#[tauri::command]
 fn stage_result_archive_layout(
     state: EditorState<'_>,
     page_id: String,
@@ -3099,6 +3112,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     change_result_page,
     open_result_archive,
     stage_result_archive_axis,
+    stage_result_archive_figure,
     stage_result_archive_layout,
     stage_result_archive_visibility,
     stage_result_archive_view,

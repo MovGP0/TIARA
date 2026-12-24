@@ -176,7 +176,7 @@ pub(super) fn pen_edit(
     )
 }
 
-const fn native_pen_style(style: PenStyle) -> u32 {
+pub(super) const fn native_pen_style(style: PenStyle) -> u32 {
     match style {
         PenStyle::Solid => 0,
         PenStyle::Dash => 1,

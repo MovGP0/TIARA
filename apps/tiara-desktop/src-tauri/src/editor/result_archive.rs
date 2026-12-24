@@ -27,12 +27,15 @@ mod text;
 #[cfg(any(feature = "desktop", test))]
 mod timing;
 pub use save::{
-    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ArchiveView, ComputedArchivePlot,
-    EncodedComputedArchiveSave, PreparedComputedArchiveSave, PreparedResultArchiveSave,
+    ArchiveAxis, ArchiveDrawing, ArchiveFigureAction, ArchiveLabel, ArchiveLayout,
+    ArchiveTextAction, ArchiveView, ComputedArchivePlot, EncodedComputedArchiveSave,
+    PreparedComputedArchiveSave, PreparedResultArchiveSave,
 };
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ArchivedResult {
+    #[serde(rename = "figureRevision")]
+    figure_revision: u32,
     plots: Vec<ArchivedPlot>,
     #[serde(skip)]
     pub path: Option<Arc<Path>>,
@@ -472,6 +475,7 @@ fn project_archive(
                 },
                 plots: None,
                 archive: Some(ArchivedResult {
+                    figure_revision: 0,
                     plots,
                     path: path.cloned(),
                     bytes: Arc::clone(bytes),

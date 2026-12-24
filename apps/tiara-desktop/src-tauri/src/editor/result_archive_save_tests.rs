@@ -211,6 +211,7 @@ fn computed_table_plot(run: &AnalysisRun) -> crate::ComputedArchivePlot {
     let time = run.domain == "time";
     let extent = if time { [0.0, 1e-6] } else { [0.0, 4.0] };
     crate::ComputedArchivePlot {
+        drawings: vec![],
         view: crate::ArchiveView::default(),
         text: vec![],
         rows: vec![],
@@ -295,6 +296,40 @@ fn check_series_provider(provider: &Object<'_>) -> TestResult {
     Ok(())
 }
 
+fn series_drawings(
+    run: &AnalysisRun,
+    settings: crate::ArchiveView,
+) -> Result<Vec<crate::ComputedArchivePlot>, Box<dyn std::error::Error>> {
+    let plots = run.plots.as_ref().ok_or("Missing computed Series plots")?;
+    let x_label = &run
+        .fourier_series
+        .as_ref()
+        .ok_or("Missing Series metadata")?
+        .x_label;
+    let mut presentation: Vec<_> = plots
+        .iter()
+        .map(|plot| crate::ComputedArchivePlot {
+            drawings: vec![],
+            view: settings,
+            text: vec![],
+            rows: vec![],
+            x: computed_axis(x_label, [0.5, 3.0], false),
+            y: computed_axis(plot.y_label, [-60.0, 60.0], false),
+            unzoomed_x: [0.0, 3.0],
+            unzoomed_y: [-90.0, 90.0],
+            curves: vec![computed_curve("V(test)")],
+        })
+        .collect();
+    presentation[1].curves[0].visible = false;
+    presentation[1]
+        .drawings
+        .push(serde_json::from_value(serde_json::json!({
+            "kind":"circle","anchor":0,"points":[[1.,2.],[2.,4.]],"pixels":[[78,200],[500,100]],
+            "pen":{"lineWidth":3,"lineStyle":"dash","color":"#220044"}
+        }))?);
+    Ok(presentation)
+}
+
 #[test]
 fn computed_fourier_series_reopens_every_native_representation() -> TestResult {
     use CoefficientFormat as Format;
@@ -341,20 +376,7 @@ fn computed_fourier_series_reopens_every_native_representation() -> TestResult {
             show_grid: false,
             adjust: [true, false],
         };
-        let mut presentation: Vec<_> = plots
-            .iter()
-            .map(|plot| crate::ComputedArchivePlot {
-                view: settings,
-                text: vec![],
-                rows: vec![],
-                x: computed_axis(x_label, [0.5, 3.0], false),
-                y: computed_axis(plot.y_label, [-60.0, 60.0], false),
-                unzoomed_x: [0.0, 3.0],
-                unzoomed_y: [-90.0, 90.0],
-                curves: vec![computed_curve("V(test)")],
-            })
-            .collect();
-        presentation[1].curves[0].visible = false;
+        let presentation = series_drawings(&run, settings)?;
         let prepared =
             workspace
                 .active_mut()
@@ -367,6 +389,10 @@ fn computed_fourier_series_reopens_every_native_representation() -> TestResult {
         let groups = &pages[0].coordinates;
         assert_eq!(groups.len(), 2);
         assert_eq!(groups[0].curves[0].source, groups[1].curves[0].source);
+        assert_eq!(
+            native.chart_figures()?[0].drawing.curve,
+            Some(groups[1].curves[0].id)
+        );
         check_series_provider(&native.objects[0])?;
         let archive = open(&mut Workspace::default(), &file.0)?
             .result
@@ -443,6 +469,7 @@ fn computed_noise_views_save_and_open_with_both_output_channels() -> TestResult 
         assert_eq!(plot.curves.len(), 2);
         let names = ["Divider", "Source"];
         let presentation = crate::ComputedArchivePlot {
+            drawings: vec![],
             view: crate::ArchiveView::default(),
             text: vec![],
             rows: vec![],
@@ -1528,6 +1555,7 @@ fn computed_bode_plots(run: &AnalysisRun) -> Result<Vec<crate::ComputedArchivePl
     Ok(plans
         .iter()
         .map(|plot| crate::ComputedArchivePlot {
+            drawings: vec![],
             view: crate::ArchiveView::default(),
             text: vec![],
             rows: vec![],
@@ -1706,5 +1734,100 @@ fn figure_projection_resolves_native_curve_ids_and_survives_save_as() -> TestRes
         .prepare_result_archive_save(&run.id)?;
     workspace.finish_result_archive_save(&draft, &output.0)?;
     assert_eq!(fs::read(&output.0)?, bytes);
+    Ok(())
+}
+
+fn line_action(anchor: Option<usize>) -> Result<crate::ArchiveFigureAction, serde_json::Error> {
+    serde_json::from_value(serde_json::json!({"type":"insert","drawing":{
+        "kind":"line","anchor":anchor,"points":[[0.1,0.2],[0.2,0.3],[0.5,0.6]],
+        "pixels":[[88,80],[176,120],[440,240]],
+        "pen":{"lineWidth":2,"lineStyle":"dash","color":"#123456"}
+    }}))
+}
+
+#[test]
+fn figure_edits_rebind_after_text_deletion_and_refuse_stale_revisions() -> TestResult {
+    use crate::ArchiveFigureAction::{Delete, Move, Pen};
+    let fixture = fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr");
+    let mut workspace = Workspace::default();
+    let loaded = open(&mut workspace, &fixture)?;
+    let first = &loaded.pages[0].id;
+    let second = &loaded.pages[1].id;
+    let editor = workspace.active_mut();
+    let old = editor.prepare_result_archive_save(second)?;
+    let label = editor.stage_result_archive_text(
+        first,
+        0,
+        &ArchiveTextAction::Insert {
+            label: free_label("Before line"),
+        },
+    )?;
+    editor.stage_result_archive_figure(first, 0, 0, &line_action(None)?)?;
+    assert!(
+        editor
+            .stage_result_archive_figure(first, 0, 1, &line_action(Some(999))?)
+            .is_err()
+    );
+    editor.stage_result_archive_figure(first, 0, 1, &line_action(Some(0))?)?;
+    editor.stage_result_archive_text(first, 0, &ArchiveTextAction::Delete { id: label })?;
+    let delete = Delete { index: 0 };
+    assert!(
+        editor
+            .stage_result_archive_figure(first, 0, 1, &delete)
+            .is_err()
+    );
+    assert!(
+        editor
+            .stage_result_archive_figure(second, 0, 0, &delete)
+            .is_err()
+    );
+    editor.stage_result_archive_figure(first, 0, 2, &delete)?;
+    let move_line = Move {
+        index: 0,
+        points: vec![[1., 0.], [10., 5.], [100., 10.]],
+        pixels: vec![[78, 340], [448, 185], [818, 30]],
+    };
+    editor.stage_result_archive_figure(first, 0, 3, &move_line)?;
+    let output = TestFile::new("tdr");
+    assert!(
+        workspace
+            .finish_result_archive_save(&old, &output.0)
+            .is_err()
+    );
+    let saved = workspace.active_mut().prepare_result_archive_save(second)?;
+    workspace.finish_result_archive_save(&saved, &output.0)?;
+    let editor = workspace.active_mut();
+    editor.stage_result_archive_figure(
+        first,
+        0,
+        4,
+        &Pen {
+            index: 0,
+            pen: crate::DrawingPen {
+                line_width: 5,
+                ..crate::DrawingPen::default()
+            },
+        },
+    )?;
+    let saved = editor.prepare_result_archive_save(first)?;
+    workspace.finish_result_archive_save(&saved, &output.0)?;
+    let bytes = fs::read(&output.0)?;
+    let native = tdr::decode(&bytes)?;
+    let figures = native.chart_figures()?;
+    assert_eq!(figures.len(), 1);
+    let drawing = &figures[0].drawing;
+    assert_eq!(drawing.pen.width, 5);
+    assert_eq!(
+        drawing.curve,
+        Some(native.chart_pages()?[0].coordinates[0].curves[0].id)
+    );
+    assert!(
+        matches!(&drawing.geometry,tdr::ChartGeometry::Line{positions,pixels,..}
+        if positions[1].map(f64::to_bits)==[10f64.to_bits(),5f64.to_bits()] && pixels[1]==[448,185])
+    );
+    assert_eq!(
+        native.chart_pages()?,
+        tdr::decode(&fs::read(&fixture)?)?.chart_pages()?
+    );
     Ok(())
 }

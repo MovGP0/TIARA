@@ -10,6 +10,8 @@ use crate::editor::output_path::same_destination;
 use crate::{AnalysisStatus, AxisPresentation, CurvePresentation, Editor, Workspace};
 
 mod computed;
+mod drawings;
+pub use drawings::{ArchiveDrawing, ArchiveFigureAction};
 mod view;
 pub use view::ArchiveView;
 mod labels;
@@ -242,7 +244,9 @@ impl Editor {
                 if let Some((saved, saved_title, saved_summary)) =
                     projections.remove(&archive.native_page)
                 {
+                    let revision = archive.figure_revision;
                     *archive = saved;
+                    archive.figure_revision = revision;
                     *title = saved_title;
                     *summary = saved_summary;
                 }

@@ -133,7 +133,7 @@ impl Default for DrawingPen {
 }
 
 impl DrawingPen {
-    fn validate(&self) -> Result<(), String> {
+    pub(crate) fn validate(&self) -> Result<(), String> {
         validate_pen(self.color.as_deref(), self.line_width, "Drawing")
     }
 }

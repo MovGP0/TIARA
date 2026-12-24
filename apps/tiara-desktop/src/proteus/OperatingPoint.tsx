@@ -4,7 +4,7 @@ import { proteusOperatingPoint } from "../bridge";
 import type { DcAssignment, Report } from "./Proteus";
 import type { WiperAssignment } from "./Potentiometers";
 
-interface Props
+export interface AnalysisProps
 {
   report: Report;
   models: string[];
@@ -18,7 +18,7 @@ interface Props
 
 // The parent keys this panel by session and confirmed inputs. Late replies
 // belong to the unmounted panel, even if the user reverts a change.
-export function OperatingPoint({ report, models, drives, wipers, blocked, net, trace, netName }: Props)
+export function OperatingPoint({ report, models, drives, wipers, blocked, net, trace, netName }: AnalysisProps)
 {
   const [values, setValues] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);

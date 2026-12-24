@@ -85,3 +85,29 @@
 .proteus-import .proteus-voltages button { white-space: normal; }
 .proteus-voltages span { color: var(--muted); }
 .proteus-voltages strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+
+.proteus-import .proteus-ac > summary { padding: 0; color: var(--accent-bright); }
+.proteus-ac-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 10px; margin: 14px 0; }
+.proteus-ac-setup label { display: grid; grid-template-columns: minmax(0, 1fr); font-size: 12px; color: var(--muted); }
+.proteus-ac-setup input, .proteus-ac-setup select {
+  color: var(--text); font: inherit; background: var(--sheet); border: 1px solid var(--line); padding: 7px; border-radius: 5px;
+  min-width: 0; width: 100%; box-sizing: border-box;
+}
+.proteus-ac .proteus-drive > span { flex: 1 1 210px; color: var(--muted); }
+.proteus-ac .proteus-drive > button { padding: 7px 12px; }
+.proteus-ac .proteus-drive button:first-child { border-color: var(--accent); color: var(--accent-bright); }
+.proteus-ac button:disabled { opacity: .6; cursor: default; }
+.proteus-ac-results { background: var(--sheet); border-radius: 6px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.proteus-ac-results output { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.proteus-ac-results output strong { color: var(--accent-bright); }
+.proteus-ac-results svg { display: block; width: 100%; cursor: crosshair; }
+.proteus-ac-results line { stroke: var(--line); }
+.proteus-ac-results .ac-cursor { stroke: var(--muted); stroke-dasharray: 4 4; }
+.proteus-ac-results text { fill: var(--muted); font-size: 12px; }
+.proteus-ac-results .ac-label { fill: currentColor; font-weight: 600; }
+.proteus-ac-results .ac-level { color: var(--accent-bright); }
+.proteus-ac-results .ac-phase { color: light-dark(#95580b, #ffbe64); }
+.proteus-ac-results input[type=range] { box-sizing: border-box; margin: 0; accent-color: var(--accent); }
+.proteus-ac-results details { padding: 2px 14px 10px; }
+.proteus-ac-results .proteus-table { max-height: 210px; }
+.proteus-ac-results td:not(:first-child), .proteus-ac-results th:not(:first-child) { text-align: right; }

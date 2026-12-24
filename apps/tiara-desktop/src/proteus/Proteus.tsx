@@ -5,6 +5,7 @@ import { GateTables, type GatePreview } from "./GateTables";
 import { Potentiometers, assignments as wiperAssignments, type Wiper, type WiperAssignment } from "./Potentiometers";
 import { ModelRequirements, modelFields, type ModelGroup } from "./ModelRequirements";
 import type { Preview } from "./ModelPicker";
+import { AcSweep } from "./AcSweep";
 import { OperatingPoint } from "./OperatingPoint";
 import "./proteus.css";
 
@@ -109,7 +110,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const devices = report.devices.map((item, index) =>
   {
     const selected = selectedModels.get(index);
-    if (selected) { return { ...item, issue: selected + (dcProject ? " selected · DC only" : " selected · simulation unavailable") }; }
+    if (selected) { return { ...item, issue: selected + (dcProject ? " selected · DC and AC" : " selected · simulation unavailable") }; }
     if (confirmed.has(index)) { return { ...item, model: fixed.get(index)!, issue: null }; }
     const drive = choices[index];
     if (drive)
@@ -126,6 +127,9 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const pending = assignments.length < dc.length;
   const incomplete = settings.length < wipers.length;
   const blocked = incomplete || pending || missing > 0 || report.issues.length > 0 || (!!plan && !logicOnly);
+  const analogBlocked = !!report.issues.length || devices.some((d, i) => d.issue && !selectedModels.has(i) &&
+    !dc.some(source => source.device === i) && !fixed.has(i));
+  const analog = !report.gates.length && !plan && (!groups.length || dcProject);
   const netName = (index: number) => "#" + (index + 1) + " · " + (report.nets[index] || "Unnamed");
   const fields = modelFields(report.requirements ?? []);
   const matches = devices.filter((item, index) =>
@@ -198,8 +202,9 @@ export function Proteus({ report, onClose, onConvert }: Props)
       onSelect={(index, candidate) => setSelections(current => ({ ...current, [index]: candidate }))} />
     {dcProject && <OperatingPoint key={JSON.stringify([report.session, tokens, assignments, settings])}
       report={report} models={tokens} drives={assignments} wipers={settings} net={net} trace={trace} netName={netName}
-      blocked={!!report.issues.length || devices.some((d, i) => d.issue && !selectedModels.has(i) &&
-        !dc.some(source => source.device === i) && !fixed.has(i))} />}
+      blocked={analogBlocked} />}
+    {analog && <AcSweep key={report.session} report={report} models={tokens} drives={assignments} wipers={settings}
+      blocked={analogBlocked} net={net} trace={trace} netName={netName} />}
     <div className="proteus-filters">
       <input type="search" aria-label="Find device" placeholder={fields.size ? "Device, model, library or pin" : "Reference, device or value"} value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Trace net" value={net ?? ""} onChange={event => setNet(event.target.value === "" ? null : Number(event.target.value))}>

@@ -97,6 +97,21 @@ async function openReport(page: Page, report: Report)
         if (command === "interactive_status") { return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc", running: false, busy: false, analysis }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (command.endsWith("_proteus") || command.endsWith("_proteus_model")) { calls.push({ command, args }); }
+        if (command === "proteus_ac_sweep")
+        {
+          calls.push({ command, args });
+          const sweep = args.sweep as { start: number; stop: number; points: number };
+          if (sweep.points === 4)
+          {
+            return new Promise((resolve, reject) => Object.assign(window, {
+              finishSweep: () => resolve([[10, 7, 0], [20, 7, 0], [30, 7, 0], [1000, 7, 0]]),
+              failSweep: () => reject(new Error("Obsolete sweep")),
+            }));
+          }
+          if (sweep.points === 5) { throw new Error("Singular circuit at node 3"); }
+          if (sweep.points === 6) { return [[sweep.start, 0, 0]]; }
+          return [[sweep.start, 1, 0], [100, 0.5, -0.5], [sweep.stop, 0, 0]];
+        }
         if (command === "proteus_operating_point")
         {
           calls.push({ command, args });
@@ -157,9 +172,9 @@ test("trace distinct unnamed nets and keep unresolved devices out of TSC", async
   await expect(dialog.getByRole("row")).toHaveCount(2);
   await dialog.getByRole("button", { name: "#2 · Unnamed" }).click();
   await expect(dialog.getByRole("row")).toHaveCount(3);
-  await expect(dialog.getByText("BAT1")).toHaveCount(0);
+  await expect(dialog.getByRole("table", { name: "Proteus connections" }).getByText("BAT1")).toHaveCount(0);
   await dialog.getByLabel("Trace net").selectOption("0");
-  await expect(dialog.getByText("BAT1")).toBeVisible();
+  await expect(dialog.getByRole("table", { name: "Proteus connections" }).getByText("BAT1")).toBeVisible();
   await expect(dialog.getByText("R2")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect.poll(() => calls(page)).toEqual([
@@ -290,9 +305,9 @@ for (const [load, expected] of [["100M", "100 MΩ"], ["100m", "100 mΩ"], ["", "
     await expect(meter.getByText(load ? "Parallel load RVM1 · " + expected : expected)).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeEnabled();
     await meter.getByRole("button", { name: "#2 · Unnamed" }).click();
-    await expect(dialog.getByText("BAT1")).toHaveCount(0);
+    await expect(dialog.getByRole("table", { name: "Proteus connections" }).getByText("BAT1")).toHaveCount(0);
     await meter.getByRole("button", { name: "#3 · GND" }).click();
-    await expect(dialog.getByText("BAT1")).toBeVisible();
+    await expect(dialog.getByRole("table", { name: "Proteus connections" }).getByText("BAT1")).toBeVisible();
     await dialog.getByRole("searchbox").fill(load ? "rvm1" : "vm1");
     await expect(dialog.getByRole("row")).toHaveCount(2);
     await expect(meter).toBeVisible();
@@ -318,7 +333,7 @@ test("potentiometer settings require a percentage and only send the reviewed fra
   await expect(review.getByText("2.5 kΩ", { exact: true })).toBeVisible();
   await expect(review.getByText("7.5 kΩ", { exact: true })).toBeVisible();
   await review.getByRole("button", { name: "Wiper 2 · #2" }).click();
-  await expect(dialog.getByText("BAT1")).toHaveCount(0);
+  await expect(dialog.getByRole("table", { name: "Proteus connections" }).getByText("BAT1")).toHaveCount(0);
   await expect(dialog.getByText("VM1", { exact: true })).toBeVisible();
   await position.fill("33,33");
   await expect(review.getByText("3.333 kΩ", { exact: true })).toBeVisible();
@@ -618,4 +633,92 @@ test("mixed NPN and diode bias uses inspection order even when confirmed in reve
   await expect(dialog.getByRole("row")).toHaveCount(4);
   await expect(dialog.getByLabel("Trace net")).toHaveValue("1");
   await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+});
+
+test("AC sweeps trace unnamed nets and expose complex response without model cards", async ({ page }) =>
+{
+  const dialog = await start(page);
+  await dialog.getByText("AC sweep", { exact: true }).click();
+  const run = dialog.getByRole("button", { name: "Run AC sweep" });
+  await expect(dialog.getByLabel("AC source")).toHaveValue("0");
+  await expect(dialog.getByLabel("Output net")).toHaveValue("1");
+  await expect(dialog.getByLabel("Output net").locator("option")).toHaveCount(2);
+  await dialog.getByLabel("Stop frequency").fill("1 kHz");
+  await dialog.getByLabel("Points", { exact: true }).fill("3");
+  await run.click();
+  const readout = dialog.getByLabel("AC reading");
+  await expect(readout).toContainText("1 V/V");
+  expect((await calls(page)).at(-1)).toEqual({ command: "proteus_ac_sweep",
+    args: { session: "p1", models: [], dcSources: [], wipers: [],
+      sweep: { source: 0, output: 1, start: 10, stop: 1000, points: 3, logarithmic: true } } });
+  await dialog.getByLabel("Frequency cursor").press("ArrowRight");
+  await expect(readout).toContainText("-45°");
+  await expect(readout).toContainText("-3.0103 dB");
+  await dialog.getByText("Samples (3)").click();
+  await dialog.getByRole("button", { name: "1 kHz", exact: true }).click();
+  await expect(readout).toContainText("−∞ dB");
+  await expect(readout).toContainText("—");
+  await dialog.getByRole("button", { name: "Trace net #2" }).click();
+  await expect(dialog.getByLabel("Trace net", { exact: true })).toHaveValue("1");
+  await dialog.getByLabel("Spacing").selectOption("linear");
+  await expect(readout).toHaveCount(0);
+  await dialog.getByLabel("Stop frequency").fill("10");
+  await expect(run).toBeDisabled();
+  await dialog.getByLabel("Stop frequency").fill("190");
+  await dialog.getByLabel("Points", { exact: true }).fill("1002");
+  await expect(run).toBeDisabled();
+  await dialog.getByLabel("Points", { exact: true }).fill("5");
+  await run.click();
+  await expect(dialog.getByRole("alert")).toContainText("Singular circuit");
+  await dialog.getByLabel("Points", { exact: true }).fill("6");
+  await run.click();
+  await expect(dialog.getByRole("alert")).toContainText("invalid AC samples");
+  await dialog.getByLabel("Points", { exact: true }).fill("3");
+  await run.click();
+  await expect(readout).toBeVisible();
+  expect((await calls(page)).at(-1)).toMatchObject({ args: { sweep: { logarithmic: false } } });
+  await dialog.getByLabel("Output net").selectOption("0");
+  await expect(readout).toHaveCount(0);
+});
+
+test("replaced bindings and edited AC settings discard late results and errors", async ({ page }) =>
+{
+  const report = diodeReport();
+  report.dc = [{ device: 0, output: 0, ground: 2, label: "", inline: false }];
+  report.devices[0] = { reference: "GEN", device: "$DCGEN", value: "0.001", model: null, issue: "Choose DC type",
+    pins: [{ name: "port", net: 0, number: "" }] };
+  const { dialog, choose, confirm } = await diodeControls(page, report);
+  await dialog.getByText("AC sweep", { exact: true }).click();
+  const run = dialog.getByRole("button", { name: "Run AC sweep" });
+  const points = dialog.getByLabel("Points", { exact: true });
+  const reading = dialog.getByLabel("AC reading");
+  await expect(run).toBeDisabled();
+  const source = dialog.getByLabel("DC source for GEN");
+  await source.selectOption("voltage");
+  await dialog.getByLabel("Stop frequency").fill("1k");
+  await points.fill("4");
+  await run.click();
+  await expect(dialog.getByText("Sweeping…")).toBeVisible();
+  await dialog.getByLabel("Start frequency").fill("12");
+  await dialog.getByLabel("Start frequency").fill("10 Hz");
+  await page.evaluate(() => (window as unknown as { finishSweep: () => void }).finishSweep());
+  await expect(reading).toHaveCount(0);
+  await run.click();
+  await source.selectOption("inject");
+  await points.fill("3");
+  await run.click();
+  await expect(reading).toContainText("1 Ω");
+  await page.evaluate(() => (window as unknown as { failSweep: () => void }).failSweep());
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await expect(reading).toContainText("0 dBΩ");
+  expect((await calls(page)).at(-1)).toMatchObject({ command: "proteus_ac_sweep",
+    args: { models: ["diode-1"], dcSources: [{ device: 0, drive: "inject" }] } });
+  await choose.click();
+  await expect(reading).toBeVisible();
+  await confirm.click();
+  await expect(reading).toHaveCount(0);
+  await run.click();
+  await expect(reading).toBeVisible();
+  await page.setViewportSize({ width: 540, height: 720 });
+  await expect.poll(() => dialog.locator(".proteus-ac").evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThan(2);
 });

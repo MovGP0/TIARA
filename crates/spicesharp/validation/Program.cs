@@ -223,3 +223,58 @@ foreach (double basis in new[] { 0.45, 0.6, 0.38, 0.2 })
     }
     previousBase = basis;
 }
+
+
+// Measure the current through a separate voltage source at each terminal.
+// The substrate waveform crosses the junction knee in both directions.
+foreach (double sign in new[] { 1.0, -1.0 })
+{
+    var model = new BipolarJunctionTransistorModel("Substrate").SetParameter("pnp", sign < 0)
+        .SetParameter("rb", 60.0).SetParameter("rc", 15.0).SetParameter("re", 0.6)
+        .SetParameter("cje", 10e-12).SetParameter("cjc", 6e-12).SetParameter("xcjc", 0.7)
+        .SetParameter("cjs", 9e-12).SetParameter("vjs", 0.8).SetParameter("mjs", 0.45);
+    Circuit Network(SpiceSharp.Entities.Entity substrate) => new Circuit(
+        new VoltageSource("VC","c","0", sign),
+        new VoltageSource("VB","b","0", sign * 0.7),
+        new VoltageSource("VE","e","0", 0.0),
+        substrate,
+        new BipolarJunctionTransistor("Q","c","b","e","s","Substrate"), model);
+    foreach (double bias in new[] { 0.0, 1.2 })
+    {
+        var network = Network(new VoltageSource("VS","s","0", sign * bias).SetParameter("acmag",1.0));
+        var acSub = new AC("ac-substrate", new[] { 1e4, 1e6, 1e8, 1e9 });
+        acSub.BiasingParameters.RelativeTolerance = 1e-11;
+        acSub.BiasingParameters.AbsoluteTolerance = 1e-16;
+        acSub.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in acSub.Run(network, AC.ExportSmallSignal))
+        {
+            var c = -acSub.GetComplexCurrent("VC");
+            var b = -acSub.GetComplexCurrent("VB");
+            var e = -acSub.GetComplexCurrent("VE");
+            var s = -acSub.GetComplexCurrent("VS");
+            writer.WriteLine($"{acSub.Frequency:R} {c.Real:R} {b.Real:R} {e.Real:R} {s.Real:R}");
+            writer.WriteLine($"{acSub.Frequency:R} {c.Imaginary:R} {b.Imaginary:R} {e.Imaginary:R} {s.Imaginary:R}");
+        }
+    }
+
+    const double dt = 1.0 / 1073741824;
+    foreach (var run in new[] {
+        new Transient("euler-substrate", new FixedEuler { Step = dt, StopTime = 32 * dt }),
+        new Transient("trap-substrate", new FixedTrapezoidal { Step = dt, StopTime = 32 * dt })
+    })
+    {
+        var network = Network(new VoltageSource("VS","s","0",new Sine(sign * 0.9, sign * 0.5, 33554432.0)));
+        run.BiasingParameters.RelativeTolerance = 1e-11;
+        run.BiasingParameters.AbsoluteTolerance = 1e-16;
+        run.BiasingParameters.VoltageTolerance = 1e-13;
+        foreach (int _ in run.Run(network, Transient.ExportTransient))
+        {
+            if (run.Time <= 0.0) continue;
+            var c = -run.GetCurrent("VC");
+            var b = -run.GetCurrent("VB");
+            var e = -run.GetCurrent("VE");
+            var s = -run.GetCurrent("VS");
+            writer.WriteLine($"{run.Time:R} {c:R} {b:R} {e:R} {s:R}");
+        }
+    }
+}

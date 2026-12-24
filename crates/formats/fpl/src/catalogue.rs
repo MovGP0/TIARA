@@ -34,13 +34,22 @@ impl Entry {
 }
 
 impl Library {
-    /// Candidate record code based on payload structure alone. Verify it
-    /// against the library before using it. The tag constants in the recovered
-    /// code identify addresses such as `DAT_00eba16d`.
+    /// Installed V1.0 libraries use `TFootPrint` with additional fields
+    /// after the two catalogue strings. Only infer a tag from complete
+    /// two-string records when the named record is absent.
     ///
     /// # Errors
-    /// No complete two-string records, or several possible codes.
+    /// Malformed named record, no candidate, or ambiguous inferred tags.
     pub fn candidate_tag(&self) -> io::Result<&[u8]> {
+        const FOOTPRINT: &[u8] = b"TFootPrint";
+        let mut named = false;
+        for record in self.records.iter().filter(|r| r.tag == FOOTPRINT) {
+            Entry::parse(record, self.library.subtype != 1)?;
+            named = true;
+        }
+        if named {
+            return Ok(FOOTPRINT);
+        }
         let mut candidate = None;
         for record in &self.records {
             if Entry::parse(record, self.library.subtype != 1)

@@ -107,11 +107,73 @@ fn installed_libraries_preserve_every_byte() -> io::Result<()> {
         let p = entry?.path();
         if p.extension().is_some_and(|s| s.eq_ignore_ascii_case("fpl")) {
             let original = fs::read(p)?;
-            let lib = Fpl.import(&original)?;
-            let mut out = vec![];
-            Fpl.export(&lib, &mut out)?;
-            assert_eq!(out, original);
+            verify_catalogue_round_trip(&original)?;
         }
     }
+    Ok(())
+}
+
+#[test]
+fn named_footprint_with_a_suffix_takes_priority_over_unrelated_text() -> io::Result<()> {
+    let mut library = Fpl.import(&fixture(true)?)?;
+    library.records[2].tag = b"TFootPrint".to_vec();
+    let mut bytes = Vec::new();
+    Fpl.export(&library, &mut bytes)?;
+    assert_eq!(library.candidate_tag()?, b"TFootPrint");
+    verify_catalogue_round_trip(&bytes)?;
+    library.records[2].data.clear();
+    assert!(library.candidate_tag().is_err());
+    Ok(())
+}
+
+fn verify_catalogue_round_trip(original: &[u8]) -> io::Result<()> {
+    let baseline = Fpl.import(original)?;
+    let mut out = Vec::new();
+    Fpl.export(&baseline, &mut out)?;
+    assert!(out == original);
+    let mut library = baseline.clone();
+    let tag = library.candidate_tag()?.to_vec();
+    let entries = library.entries(&tag)?;
+
+    eprintln!("Verified {} FPL catalogue records", entries.len());
+    for (_, entry) in &entries {
+        let footprint = Mapper.to_model(entry)?;
+        assert_eq!(footprint.name, entry.name);
+        assert_eq!(footprint.tags, entry.categories);
+        assert_eq!(&Mapper.to_record(&footprint)?, entry);
+    }
+
+    let Some((index, unchanged)) = entries.first().cloned() else {
+        return Err(io::Error::other("catalogue has no entries"));
+    };
+    let mut footprint = Mapper.to_model(&unchanged)?;
+    footprint.name = String::from("TIARA_EDITED");
+    footprint.tags = String::from("Edited\r\nRound trip");
+    let edited = Mapper.to_record(&footprint)?;
+    assert_ne!(edited, unchanged);
+
+    library.replace_entry(&tag, index, &edited)?;
+    let mut changed = Vec::new();
+    Fpl.export(&library, &mut changed)?;
+    assert!(changed != original);
+
+    let mut reread = Fpl.import(&changed)?;
+    let reread_entries = reread.entries(&tag)?;
+    assert_eq!(reread_entries.len(), entries.len());
+    assert!(reread_entries.contains(&(index, edited)));
+    assert_eq!(reread.records.len(), baseline.records.len());
+    for (position, (after, before)) in reread.records.iter().zip(&baseline.records).enumerate() {
+        if position != index {
+            assert_eq!(after, before, "record {position} changed");
+        }
+    }
+
+    reread.replace_entry(&tag, index, &unchanged)?;
+    let mut restored = Vec::new();
+    Fpl.export(&reread, &mut restored)?;
+    assert!(
+        restored == original,
+        "restore did not reproduce the original bytes"
+    );
     Ok(())
 }

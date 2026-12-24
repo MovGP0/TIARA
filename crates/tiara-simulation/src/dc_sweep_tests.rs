@@ -88,6 +88,32 @@ fn nested_temperature_applies_each_case_without_mutating_the_deck() {
 }
 
 #[test]
+fn command_lin_preserves_decimal_endpoints_without_rounding_up_partial_steps() {
+    use tiara_circuit::spice_commands::dc::parse;
+    let grid = |args: &str| CommandRequest::from_spice(parse(args).unwrap())?.into_source_grid();
+    for (spec, first, last) in [
+        (".8 .9 .1", 0.8, 0.9),
+        (".9 .8 -.1", 0.9, 0.8),
+        ("100.1 100.2 .1", 100.1, 100.2),
+    ] {
+        let result = grid(&format!("V1 {spec} V2 0 .3 .1")).unwrap();
+        assert_eq!(result.main.values, [first, last]);
+        let nested = result.nested.unwrap().values;
+        assert_eq!(nested.len(), 4);
+        assert_eq!(nested.last(), Some(&0.3));
+    }
+    assert_eq!(grid("V1 0 1 .4").unwrap().main.values, [0., 0.5, 1.]);
+    assert_eq!(grid("V1 0 1p .1p").unwrap().main.values.len(), 11);
+    for args in [
+        "V1 0 1 1.0000001",
+        "V1 0 1p 2p",
+        "V1 1e16 10000000000000002 3",
+    ] {
+        assert!(grid(args).is_err(), "{args}");
+    }
+}
+
+#[test]
 fn command_lin_counts_reject_empty_main_intervals_and_keep_single_nested_family() {
     use tiara_circuit::spice_commands::dc::parse;
 

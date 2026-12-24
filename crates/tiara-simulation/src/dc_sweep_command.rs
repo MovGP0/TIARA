@@ -409,7 +409,18 @@ fn linear_grid(
     if !increment.is_finite() || increment == 0.0 {
         return Err("DC LIN needs a finite, nonzero increment.".into());
     }
-    let intervals = (span.abs() / increment.abs()).trunc();
+    // Subtracting separately rounded bounds can put an exact decimal
+    // step count just below an integer (e.g. .8 to .9 by .1). Bound
+    // roundoff in axis units and never absorb a meaningful part of a step.
+    let step = increment.abs();
+    let ratio = span.abs() / step;
+    let nearest = ratio.round();
+    let tolerance = (4. * f64::EPSILON * start.abs().max(end.abs())).min(1e-9 * step);
+    let intervals = if step.mul_add(nearest, -span.abs()).abs() <= tolerance {
+        nearest
+    } else {
+        ratio.trunc()
+    };
     let intervals = match position {
         // FUN_014e4200 caps the main interval count. FUN_01323140
         // redistributes the mode-0 steps evenly over the complete range.

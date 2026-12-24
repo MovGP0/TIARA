@@ -29,6 +29,7 @@ pub(super) fn run(
     }
 
     let mut at = 0.0;
+    let mut rounding = 0.0;
     let mut steps = 0;
     let mut trial_interval = max_step.min((stop / 128.0).max(f64::from_bits(1)));
     loop {
@@ -42,7 +43,10 @@ pub(super) fn run(
             .fold(max_step, f64::min);
         // Avoid a final half-step a few ulps wide after adding step limits.
         // Its companion conductance would amplify roundoff into a current.
-        let proposed = at + trial_interval.min(drive_limit);
+        // Compensate repeated additions. Carry the rounding residual only
+        // when this trial is accepted without snapping to a boundary.
+        let increment = trial_interval.min(drive_limit) - rounding;
+        let proposed = at + increment;
         let bound = if stop - proposed <= 8. * f64::EPSILON * stop && proposed > at.midpoint(stop) {
             stop
         } else {
@@ -58,6 +62,7 @@ pub(super) fn run(
             let table = transient_step(circuit, &mut history, at, next, None, &mut steps)?;
             emit(&mut output, &table, next, start)?;
             at = next;
+            rounding = 0.;
             continue;
         }
 
@@ -108,6 +113,11 @@ pub(super) fn run(
             append(&mut output, fine_row)?;
         }
         history = fine_history;
+        rounding = if next.to_bits() == proposed.to_bits() {
+            elapsed - increment
+        } else {
+            0.
+        };
         at = next;
         trial_interval = if error < 0.25 {
             (2.0 * trial_interval).min(max_step)

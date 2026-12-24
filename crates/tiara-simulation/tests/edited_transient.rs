@@ -161,3 +161,17 @@ fn forward_transit_time_and_parallel_capacitor_obey_kcl_at_each_backward_euler_s
         previous = charge;
     }
 }
+
+#[test]
+fn repeated_adaptive_increments_land_on_the_last_pair_of_samples() {
+    let t = run(
+        "Clock\nV1 a 0 1\nR1 a 0 1k\n.tran 0 12.8n 0 100p\n.end",
+        None,
+    );
+    // No local error. Each of the 128 full trials publishes two half steps.
+    assert_eq!(t.rows.len(), 257);
+    for (i, row) in (0..=256).zip(&t.rows) {
+        let want = f64::from(i) * 50e-12;
+        assert!((row[0] - want).abs() < 1e-22);
+    }
+}

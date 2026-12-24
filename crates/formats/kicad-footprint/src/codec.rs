@@ -20,6 +20,8 @@ pub struct PadRecord<'a> {
     pub size: &'a Node,
     pub layers: &'a Node,
     pub drill: Option<&'a Node>,
+    pub offset: Option<&'a Node>,
+    pub roundrect_rratio: Option<&'a Node>,
 }
 pub struct ModelRecord<'a> {
     pub raw: &'a Node,
@@ -48,6 +50,8 @@ impl<'a> FootprintRecord<'a> {
                     size: p.need("size")?,
                     layers: p.need("layers")?,
                     drill: p.child("drill"),
+                    offset: p.child("drill").and_then(|d| d.child("offset")),
+                    roundrect_rratio: p.child("roundrect_rratio"),
                 })
             })
             .collect::<Result<_>>()?;

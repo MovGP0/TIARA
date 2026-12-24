@@ -98,6 +98,11 @@ pub struct Pad {
     pub angle: f64,
     pub size_mm: [f64; 2],
     pub drill_mm: Option<[f64; 2]>,
+    /// Copper centre relative to the drill, before rotation, in pad-local axes.
+    pub offset_mm: [f64; 2],
+    pub corner_radius_mm: Option<f64>,
+    /// Additional contours or layer-specific geometry override the basic pad.
+    pub has_shape_overrides: bool,
     pub layers: Vec<String>,
 }
 

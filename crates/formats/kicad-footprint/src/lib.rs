@@ -69,6 +69,24 @@ fn drill(n: &Node) -> Result<[f64; 2]> {
 fn pad(n: &PadRecord<'_>) -> Result<Pad> {
     let (at, size, layers) = (n.at, n.size, n.layers);
     layers.require(1)?;
+    let size_mm = dimensions(size.number(1)?, size.number(2)?)?;
+    let corner_radius_mm = n
+        .roundrect_rratio
+        .map(|r| {
+            let ratio = r.number(1)?;
+            if !(0.0..=0.5).contains(&ratio) {
+                return Err(invalid("Invalid pad corner radius ratio"));
+            }
+            Ok(size_mm[0].min(size_mm[1]) * ratio)
+        })
+        .transpose()?;
+    // The offset is stored in the drill record but shifts the land relative
+    // to the drill. Keep it local so both views apply the same pad rotation.
+    let offset_mm = if let Some(offset) = n.offset {
+        [offset.number(1)?, offset.number(2)?]
+    } else {
+        [0.0; 2]
+    };
     Ok(Pad {
         number: n.number.into(),
         kind: n.kind.into(),
@@ -79,7 +97,10 @@ fn pad(n: &PadRecord<'_>) -> Result<Pad> {
         } else {
             0.0
         },
-        size_mm: dimensions(size.number(1)?, size.number(2)?)?,
+        size_mm,
+        offset_mm,
+        corner_radius_mm,
+        has_shape_overrides: n.raw.child("chamfer").is_some() || n.raw.child("padstack").is_some(),
         drill_mm: n.drill.map(drill).transpose()?,
         layers: (1..layers.items().len())
             .map(|i| layers.require(i).map(str::to_owned))
@@ -152,10 +173,31 @@ mod tests {
     }
 
     #[test]
+    fn rounded_land_and_offset_are_in_pad_local_millimetres() -> Result<()> {
+        let footprint = Footprints.import(
+            br#"(footprint "Offset" (layer "F.Cu")
+          (pad "1" thru_hole roundrect (at 4 5 90) (size 4 2)
+            (drill oval 1 0.6 (offset -0.5 0.25)) (layers "*.Cu") (roundrect_rratio 0.25))
+          (pad "2" smd roundrect (at 1 2) (size 1 1) (layers "F.Cu")
+            (roundrect_rratio 0.1) (chamfer top_left)))"#,
+        )?;
+        let land = &footprint.pads[0];
+        assert!(matches!(land.position_mm, [4.0, 5.0]));
+        assert!(matches!(land.corner_radius_mm, Some(0.5)));
+        assert!(matches!(land.drill_mm, Some([1.0, 0.6])));
+        assert!(matches!(land.offset_mm, [-0.5, 0.25]));
+        assert!(!land.has_shape_overrides);
+        assert!(footprint.pads[1].has_shape_overrides);
+        Ok(())
+    }
+
+    #[test]
     fn rejects_invalid_model_and_pad() {
         for value in [
             "(model m (rotate (xyz 1 2)))",
             "(model m (opacity 2))",
+            "(pad 1 smd roundrect (at 0 0) (size 1 2) (layers F.Cu) (roundrect_rratio 0.6))",
+            "(pad 1 thru_hole rect (at 0 0) (size 1 1) (layers *.Cu) (drill 0.5 (offset 1)))",
             "(pad 1 smd rect (at 0 0) (size -1 1) (layers F.Cu))",
         ] {
             assert!(

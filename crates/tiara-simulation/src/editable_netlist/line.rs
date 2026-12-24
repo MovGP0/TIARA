@@ -65,6 +65,7 @@ impl Symbols {
                 bipolar: None,
                 mosfet: None,
                 diode: super::diode::Instance::default(),
+                jfet: None,
                 arguments: record.fields[4..].iter().map(|t| t.bytes.clone()).collect(),
                 bytes: record.bytes(),
             },

@@ -61,7 +61,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | NPN and PNP at the [device temperature](#bipolar-temperature), with unit area. [Dynamic checks](tests/bipolar_dynamics.rs) cover charge, delay, initial voltages and restart. [Substrate checks](tests/bipolar_substrate.rs) cover bias, frequency response, stored charge and floating nodes. |
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at 27 °C. Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
 | [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise defaults to 27 °C. [Per-sweep resistor temperature tests](tests/resistor_temperature.rs) check local Johnson noise at fixed gain. `NoiseAnalysis::set_resistor_temperature` takes kelvin and expects the resistance to be evaluated at that temperature. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction, lead and [flicker noise](tests/mos1_flicker.rs). The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier, lead and [base flicker](tests/bipolar_flicker.rs) sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
-| Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at 27 °C with unit area. Channel, gate diffusion, flicker and lead resistance noise. No temperature sweep. |
+| Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at the [device temperature](tests/jfet_temperature.rs). Channel, gate diffusion, flicker and lead resistance noise. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
@@ -277,6 +277,17 @@ Use `("J1", "drain", "source", Jfet("gate", model))` in `Circuit::new`.
 for a P-channel device. Both use a polarity-normalized threshold voltage
 (default −2 V). `point.jfet_currents("J1")` returns currents **entering**
 the drain, gate and source in that order. `point.current("J1")` gives drain current.
+
+Set `JfetModel::kelvin` to the nominal measurement temperature, then call
+`JfetTemperature::at(&nominal, kelvin)` from the unchanged model at each
+operating point. The returned model carries its own thermal voltage,
+threshold, channel coefficient, gate saturation current and depletion
+parameters. The saturation exponent defaults to zero. A specified
+percentage coefficient overrides the beta power law. The model uses
+the adjusted gate potential and threshold in the doping tail.
+Both series resistances are constant. Lead and channel noise use the
+device temperature. For gate emission N other than one, equilibrium
+noise follows the junction slope and biased noise returns an error.
 
 VTO, BETA, LAMBDA and B set the channel law. RD and RS add series resistances.
 IS controls gate junction current. CGS, CGD, PB and FC determine differential

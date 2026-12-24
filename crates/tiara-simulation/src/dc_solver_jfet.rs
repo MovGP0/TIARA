@@ -63,7 +63,8 @@ impl Circuit {
 
 impl BoundJfet {
     pub(crate) fn new(card: &str, model: JfetModel) -> Result<Self, Error> {
-        let tokens: Vec<_> = card.split_whitespace().collect();
+        // Instance fields following the model are already bound into the effective model.
+        let tokens: Vec<_> = card.split_whitespace().take(5).collect();
         let &[name, drain, gate, source, _] = tokens.as_slice() else {
             return Err(Error::Unreadable(card.into()));
         };

@@ -47,6 +47,8 @@ impl Model {
             if parameters.iter().any(|p| {
                 if family == "diode" {
                     super::diode::canonical(&p.name.text) == super::diode::canonical(key.text)
+                } else if family == "JFET" {
+                    super::jfet::canonical(&p.name.text) == super::jfet::canonical(key.text)
                 } else if family == "bipolar" {
                     super::bipolar::canonical(&p.name.text) == super::bipolar::canonical(key.text)
                 } else {

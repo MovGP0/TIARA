@@ -27,7 +27,7 @@ mod analysis;
 mod bipolar;
 mod jfet;
 mod mos1;
-pub use jfet::{Channel, JfetModel};
+pub use jfet::{Channel, JfetModel, JfetTemperature};
 pub use mos1::{Mos1Capacitances, Mos1Flicker, Mos1Geometry, Mos1Model};
 mod line;
 pub use line::{LineHistory, TransmissionLine};

@@ -86,6 +86,8 @@ impl Bias<'_, '_> {
         stamps: &BTreeMap<&str, Stamp>,
     ) -> Result<bool, Error> {
         let limiter = DiodeModel {
+            kelvin: self.model.kelvin,
+            emission: self.model.emission,
             saturation_current: self.model.saturation_current,
             ..DiodeModel::default()
         };

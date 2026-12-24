@@ -280,7 +280,14 @@ impl Program {
                     let body = pins.next().ok_or_else(invalid)?;
                     Element::Mos1(g, body, instance.model)
                 } else {
-                    Element::Jfet(g, model.ok_or_else(invalid)?.jfet()?)
+                    Element::Jfet(
+                        g,
+                        device
+                            .jfet
+                            .as_ref()
+                            .ok_or_else(invalid)?
+                            .at(name, ambient)?,
+                    )
                 };
                 devices.push((label, d, s, transistor));
                 continue;

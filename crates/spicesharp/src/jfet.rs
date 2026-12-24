@@ -1,6 +1,7 @@
-//! Unit-area junction FET at 300.15 K, following the MIT `SpiceSharp` 3.2.3
-//! Junction FETs biasing and model temperature behaviors.
-use crate::{Error, diode::GMIN, thermal::VT};
+//! Junction FET parameters evaluated at the device temperature.
+use crate::{Error, diode::GMIN, thermal};
+mod temperature;
+pub use temperature::JfetTemperature;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Channel {
@@ -13,6 +14,10 @@ pub enum Channel {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct JfetModel {
     pub channel: Channel,
+    /// Absolute temperature at which the parameters apply, in kelvin.
+    pub kelvin: f64,
+    /// Gate emission coefficient (N).
+    pub emission: f64,
     /// Threshold voltage (VTO).
     pub vto: f64,
     /// Transconductance parameter, A/V².
@@ -43,6 +48,8 @@ impl Default for JfetModel {
     fn default() -> Self {
         Self {
             channel: Channel::N,
+            kelvin: 300.15,
+            emission: 1.,
             vto: -2.,
             beta: 1e-4,
             lambda: 0.,
@@ -69,7 +76,12 @@ pub struct ChannelPoint {
 impl JfetModel {
     #[must_use]
     pub fn valid(&self) -> bool {
-        self.vto.is_finite()
+        let scale = self.gate_voltage_scale();
+        self.kelvin > 0.
+            && self.emission > 0.
+            && scale.is_finite()
+            && scale.recip().is_finite()
+            && self.vto.is_finite()
             && self.pb.is_finite()
             && self.pb > 0.
             && self.pb.recip().is_finite()
@@ -152,13 +164,18 @@ impl JfetModel {
         Ok((q, c))
     }
 
+    pub(crate) const fn gate_voltage_scale(&self) -> f64 {
+        thermal::voltage(self.kelvin) * self.emission
+    }
+
     // Keep the exponential tail continuous through reverse bias. An
     // incremental voltage excites dI/dV, not the chord between operating
     // point and origin. The artificial shunt is independent of transport.
     pub(crate) fn junction(&self, v: f64) -> Result<(f64, f64), Error> {
-        let exponent = v / VT;
+        let scale = self.gate_voltage_scale();
+        let exponent = v / scale;
         let current = self.saturation_current.mul_add(exponent.exp_m1(), GMIN * v);
-        let g = (self.saturation_current / VT).mul_add(exponent.exp(), GMIN);
+        let g = (self.saturation_current / scale).mul_add(exponent.exp(), GMIN);
         if !current.is_finite() || !g.is_finite() {
             return Err(Error::NonFinite);
         }

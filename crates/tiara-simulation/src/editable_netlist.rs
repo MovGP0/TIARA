@@ -94,6 +94,7 @@ pub struct Element {
     bipolar: Option<Box<bipolar::Device>>,
     mosfet: Option<Box<mosfet::Instance>>,
     diode: diode::Instance,
+    jfet: Option<Box<jfet::Device>>,
     pub arguments: Vec<Range<usize>>,
     pub bytes: Range<usize>,
 }

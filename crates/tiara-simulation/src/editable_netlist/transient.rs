@@ -122,9 +122,9 @@ impl Program {
                     )
                     .map_err(|why| problem(why.to_string()))?,
                 );
-            } else if model.device_kind() == b'J' {
+            } else if let Some(j) = &e.jfet {
                 jfets.push(
-                    dc_solver::BoundJfet::new(&self.netlist.lines[index], model.jfet()?)
+                    dc_solver::BoundJfet::new(&self.netlist.lines[index], j.at(&e.reference, 27.)?)
                         .map_err(|why| problem(why.to_string()))?,
                 );
             } else {

@@ -32,6 +32,7 @@ fn field(kind: &str, param: &str) -> String {
         ("D", "PB") => "VJ",
         ("D", "MJ") => "M",
         ("D", name) => return super::diode::canonical(name),
+        ("NJF" | "PJF", name) => return super::jfet::canonical(name),
         ("NPN" | "PNP", name) => return super::bipolar::canonical(name),
         (_, name) => name,
     }

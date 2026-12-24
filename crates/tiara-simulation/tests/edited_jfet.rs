@@ -25,7 +25,7 @@ fn model_and_device_errors_select_original_tokens() {
         ("J1 d g 0 unknown", "unknown"),
         ("J1 d g 0 local\n.model local d", "local"),
         ("D1 d 0 local\n.model local njf", "local"),
-        ("J1 d g 0 local 2\n.model local pjf", "2"),
+        ("J1 d g 0 local -2\n.model local pjf", "-2"),
         ("J1 d g\n.model local njf", "J1"),
         ("J1 d g 0 local\n.model local njf(rd=2 RD=4)", "RD"),
         ("J1 d g 0 local\n.model local pjf(fc=1)", "1"),

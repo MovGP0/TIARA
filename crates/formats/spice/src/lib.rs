@@ -15,6 +15,7 @@ pub mod bipolar;
 pub mod coupling;
 mod deck;
 pub mod diode;
+pub mod jfet;
 pub mod line;
 pub mod model;
 pub mod mosfet;

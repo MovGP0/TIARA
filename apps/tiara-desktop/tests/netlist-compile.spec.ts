@@ -94,6 +94,12 @@ test.beforeEach(async ({ page }) =>
         }
         if (command.type === "dcTransfer")
         {
+          if (info.text.includes("pair(BETATCE)"))
+          {
+            const columns = ["NJF pair(BETATCE)", "V(d) [NJF pair(VTOTC)=0.002]"];
+            const rows = [[-1, 2.5], [0, 2.5]];
+            return { ...info, compilation: { success: true, transfer: { type: "results", columns, rows } } };
+          }
           if (info.text.includes("amp(TRC1)"))
           {
             const columns = ["NPN amp(TRC1)", "V(c) [NPN amp(TREF)=27]"];
@@ -331,6 +337,12 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
   await result.getByRole("button", { name: "Table", exact: true }).click();
   await expect(values.getByRole("columnheader", { name: "NPN amp(TRC1) (K⁻¹)" })).toBeVisible();
   await expect(values.getByRole("columnheader", { name: "V(c) [NPN amp(TREF) = 27 °C]" })).toBeVisible();
+  await result.getByRole("button", { name: "Close", exact: true }).click();
+  await source.fill("JFET\nVD d 0 2.5\nJ1 d 0 0 pair TEMP=77\n.model pair NJF(VTOTC=2m BETATCE=-1)\n.dc NJF pair(BETATCE) -1 0 1 NJF pair(VTOTC) LIST 2m\n.end");
+  await run();
+  await result.getByRole("button", { name: "Table", exact: true }).click();
+  await expect(values.getByRole("columnheader", { name: "NJF pair(BETATCE) (%/K)" })).toBeVisible();
+  await expect(values.getByRole("columnheader", { name: "V(d) [NJF pair(VTOTC) = 2 mV/K]" })).toBeVisible();
   for (const directive of [".dc R sheet(RSH) 50 100 50 TEMP LIST 17", ".dc I1 0 1m 1m R sheet(RSH) LIST 1k"])
   {
     await result.getByRole("button", { name: "Close", exact: true }).click();

@@ -102,6 +102,7 @@ impl Symbols {
                 model: Some(Name::read(card.model)?),
                 mosfet: None,
                 diode: super::diode::Instance::default(),
+                jfet: None,
                 bipolar: None,
                 switch: Some(Box::new(switch)),
                 line: None,

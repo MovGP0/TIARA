@@ -13,20 +13,33 @@ pub(super) struct FetNoise<B> {
     // Drain, common junction terminal (gate or body), source.
     nodes: [usize; 3],
     series: [f64; 2],
+    thermal: f64,
     channel: f64,
     flicker: Option<Flicker>,
     junctions: [(NoiseKind, f64); 2],
 }
 
-fn junction(v: f64, saturation: f64) -> f64 {
-    diffusion_power(saturation, saturation * (v / VT).exp_m1()).sqrt()
+fn junction(v: f64, saturation: f64, vt: f64) -> f64 {
+    diffusion_power(saturation, saturation * (v / vt).exp_m1()).sqrt()
 }
 
 impl<'a, 'm> FetNoise<jfet::Bias<'a, 'm>> {
     pub fn jfet(bias: jfet::Bias<'a, 'm>) -> Result<Self, Error> {
         let model = bias.model;
-        let channel = (THERMAL * noise_conductance(&bias)?).sqrt();
-        let [gs, gd] = bias.voltage.map(|v| junction(v, model.saturation_current));
+        let thermal = 4. * crate::thermal::BOLTZMANN * model.kelvin;
+        let channel = (thermal * noise_conductance(&bias)?).sqrt();
+        let vt = model.gate_voltage_scale();
+        let [gs, gd] = if model.emission.to_bits() == 1_f64.to_bits() {
+            bias.voltage
+                .map(|v| junction(v, model.saturation_current, vt))
+        } else if bias.voltage.iter().all(|v| v.abs() <= f64::EPSILON * vt) {
+            [(thermal * (model.saturation_current / vt)).sqrt(); 2]
+        } else {
+            return Err(Error::UnsupportedNoise(
+                bias.name.into(),
+                "biased JFET gate requires N=1",
+            ));
+        };
         let flicker = super::flicker_at_one_hz(
             model.flicker_coefficient,
             model.flicker_exponent,
@@ -35,6 +48,7 @@ impl<'a, 'm> FetNoise<jfet::Bias<'a, 'm>> {
         Self {
             nodes: bias.nodes,
             series: [model.rd, model.rs],
+            thermal,
             bias,
             channel,
             flicker: flicker.map(|density| Flicker {
@@ -68,12 +82,13 @@ impl<'a, 'm> FetNoise<mos1::Bias<'a, 'm>> {
         Self {
             nodes: [drain, body, source],
             series: model.series(),
+            thermal: THERMAL,
             bias,
             channel: (THERMAL * conductance).sqrt(),
             flicker: Flicker::mos1(model, point.current, point.gains[0]),
             junctions: [
-                (NoiseKind::BodySource, junction(vbs, is)),
-                (NoiseKind::BodyDrain, junction(vbs - vds, id)),
+                (NoiseKind::BodySource, junction(vbs, is, VT)),
+                (NoiseKind::BodyDrain, junction(vbs - vds, id, VT)),
             ],
         }
         .checked()
@@ -161,7 +176,7 @@ impl<B> FetNoise<B> {
                 NoiseKind::DrainResistance,
                 device.p,
                 drain,
-                (THERMAL / rd).sqrt(),
+                (self.thermal / rd).sqrt(),
             );
         }
         if rs > 0. {
@@ -169,7 +184,7 @@ impl<B> FetNoise<B> {
                 NoiseKind::SourceResistance,
                 device.n,
                 source,
-                (THERMAL / rs).sqrt(),
+                (self.thermal / rs).sqrt(),
             );
         }
     }

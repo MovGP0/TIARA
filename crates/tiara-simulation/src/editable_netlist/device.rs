@@ -3,6 +3,29 @@ use crate::independent_source;
 use tiara_format_spice::source::parts;
 
 impl Symbols {
+    fn semiconductor<'a>(
+        &self,
+        kind: u8,
+        arg: &Token<'_>,
+        models: &'a [super::Model],
+    ) -> Result<&'a super::Model, Diagnostic> {
+        let family = match kind {
+            b'J' => "JFET",
+            b'M' => "MOSFET",
+            b'Q' => "bipolar",
+            _ => "diode",
+        };
+        let index = self
+            .models
+            .get(&arg.text.to_ascii_uppercase())
+            .ok_or_else(|| Diagnostic::at(arg, format!("Unknown local {family} model.")))?;
+        let binding = &models[*index];
+        if kind != binding.device_kind() {
+            return Err(Diagnostic::at(arg, format!("Expected a {family} model.")));
+        }
+        Ok(binding)
+    }
+
     pub(super) fn device(
         &mut self,
         card: &Record<'_>,
@@ -35,35 +58,31 @@ impl Symbols {
         let (nodes, mut words) = self.terminals(&reference, terminals)?;
         let mut model = None;
         let mut mosfet = None;
+        let mut jfet = None;
         let mut diode = super::diode::Instance::default();
         let mut bipolar = None;
         if matches!(kind, b'V' | b'I') {
             words.extend(source(args)?);
         } else {
             if let Some(extra) = args.get(1)
-                && !matches!(kind, b'R' | b'C' | b'L' | b'D' | b'M' | b'Q')
+                && !matches!(kind, b'R' | b'C' | b'L' | b'D' | b'J' | b'M' | b'Q')
             {
                 return Err(Diagnostic::at(extra, "Unexpected device field."));
             }
             let arg = &args[0];
             if matches!(kind, b'D' | b'J' | b'M' | b'Q') {
-                let family = match kind {
-                    b'J' => "JFET",
-                    b'M' => "MOSFET",
-                    b'Q' => "bipolar",
-                    _ => "diode",
-                };
-                let index = self
-                    .models
-                    .get(&arg.text.to_ascii_uppercase())
-                    .ok_or_else(|| Diagnostic::at(arg, format!("Unknown local {family} model.")))?;
-                let binding = &models[*index];
-                if kind != binding.device_kind() {
-                    return Err(Diagnostic::at(arg, format!("Expected a {family} model.")));
-                }
+                let binding = self.semiconductor(kind, arg, models)?;
                 words.push(binding.name.text.clone());
                 if kind == b'D' {
                     diode = super::diode::Instance::read(&args[1..])?;
+                }
+                if kind == b'J' {
+                    jfet = Some(Box::new(super::jfet::Device::read(
+                        head,
+                        binding,
+                        &args[1..],
+                        &mut words,
+                    )?));
                 }
                 if kind == b'M' {
                     mosfet = Some(Box::new(super::mosfet::Instance::read(
@@ -98,6 +117,7 @@ impl Symbols {
                 nodes,
                 model,
                 mosfet,
+                jfet,
                 diode,
                 bipolar,
                 switch: None,

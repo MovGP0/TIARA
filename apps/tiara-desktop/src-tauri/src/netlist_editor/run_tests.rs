@@ -395,6 +395,57 @@ fn authored_transfer_runs_the_dirty_draft_and_rejects_late_replies() {
 }
 
 #[test]
+fn jfet_temperature_sweep_keeps_local_bias_and_invalidates_a_failed_run() {
+    let mut state = NetlistEditorState::default();
+    let text = "JFET temperature
+VD d 0 2.5
+VG g 0 -1
+VS s 0 0
+J1 d g s pair DTEMP=10
+J2 d g s pair TEMP=27 DTEMP=80
+.model pair NJF(VTO=-2 BETA=100u BEX=-1.5 VTOTC=2m LAMBDA=.02
++ TNOM=27 IS=10f EG=1.11 XTI=2)
+.dc TEMP -33 67 50 NJF pair(VTOTC) LIST 2m -2m 2m
+.end";
+    let info = open(&mut state, text);
+    let command = transfer(&mut state, &info, None);
+    let reply = state.finish_run(command).unwrap().unwrap();
+    assert_eq!(reply.text, text);
+    let data = &serde_json::to_value(&reply).unwrap()["compilation"]["transfer"];
+    assert_eq!(data["columns"][0], "TEMP");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (row, t) in rows.iter().zip([250.15_f64, 300.15, 350.15]) {
+        for (start, slope) in [(4_usize, 0.002_f64), (10, -0.002), (16, 0.002)] {
+            let id = -row[start].as_f64().unwrap();
+            let ig = -row[start + 1].as_f64().unwrap();
+            let source = -row[start + 2].as_f64().unwrap();
+            assert!(id > 0. && ig < 0. && (id + ig + source).abs() < 1e-17);
+            let u = slope.mul_add(300.15 - t, 1.);
+            let channel = 105e-6 * (u * u).mul_add((300.15 / t).powf(1.5), 1.);
+            // In deep reverse bias the leakage is the same at each junction.
+            // Subtract the unequal voltage drops across the two pairs of shunts.
+            assert!((0.5_f64.mul_add(ig, id) - 2.5e-12 - channel).abs() < 1e-16);
+        }
+    }
+    let draft = change(
+        &mut state,
+        &reply,
+        Command::Text {
+            text: text.replace("DTEMP=10\n", "DTEMP=-250\n"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let cmd = transfer(&mut state, &draft, None);
+    let err = state.finish_run(cmd).unwrap().unwrap();
+    let report = err.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert!(draft.text[err.selection.start..err.selection.end].starts_with(".dc"));
+}
+
+#[test]
 fn bipolar_temperature_sweeps_check_gain_and_signed_terminal_currents() {
     let mut state = NetlistEditorState::default();
     let text = "Thermal gain

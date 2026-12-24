@@ -1,9 +1,25 @@
 //! Map SPICE model tokens to the solver at the editor boundary.
-use super::{Diagnostic, Model};
-use spicesharp::{Channel, JfetModel};
+use super::{Diagnostic, Model, Name, Token, number, problem};
+use spicesharp::{Channel, JfetModel, JfetTemperature};
+
+pub(super) fn canonical(key: &str) -> String {
+    match key.to_ascii_uppercase().as_str() {
+        "TREF" => "TNOM",
+        name => name,
+    }
+    .into()
+}
+
+#[derive(Debug)]
+pub(super) struct Device {
+    nominal: JfetModel,
+    law: JfetTemperature,
+    local: Option<f64>,
+    offset: f64,
+}
 
 impl Model {
-    pub(super) fn jfet(&self) -> Result<JfetModel, Diagnostic> {
+    pub(super) fn jfet(&self) -> Result<Device, Diagnostic> {
         let channel = match self.family.text.to_ascii_uppercase().as_str() {
             "NJF" => Channel::N,
             "PJF" => Channel::P,
@@ -18,10 +34,30 @@ impl Model {
             channel,
             ..JfetModel::default()
         };
+        let mut law = JfetTemperature::default();
+        let mut vtotc = None;
+        let mut tcv = 0.;
         for p in &self.parameters {
             let v = p.value;
-            let name = p.name.text.to_ascii_uppercase();
+            let name = canonical(&p.name.text);
             let field = match name.as_str() {
+                "TNOM" => {
+                    if v <= -273.15 || !v.is_finite() {
+                        return Err(Diagnostic {
+                            bytes: p.bytes.clone(),
+                            message: "JFET TNOM must be above absolute zero.".into(),
+                        });
+                    }
+                    model.kelvin = v + 273.15;
+                    continue;
+                }
+                "EG" => &mut law.activation_energy,
+                "XTI" => &mut law.saturation_exponent,
+                "BEX" => &mut law.beta_exponent,
+                "BETATCE" => law.beta_percent.get_or_insert(0.),
+                "VTOTC" => vtotc.get_or_insert(0.),
+                "TCV" => &mut tcv,
+                "N" => &mut model.emission,
                 "VTO" => &mut model.vto,
                 "BETA" => &mut model.beta,
                 "LAMBDA" => &mut model.lambda,
@@ -43,8 +79,8 @@ impl Model {
                 }
             };
             let valid = match name.as_str() {
-                "VTO" => true,
-                "IS" | "PB" | "AF" => v > 0.,
+                "VTO" | "TCV" | "VTOTC" | "BEX" | "BETATCE" | "XTI" => true,
+                "IS" | "PB" | "AF" | "N" => v > 0.,
                 "FC" => v > 0. && v <= 0.95,
                 _ => v >= 0.,
             };
@@ -62,6 +98,96 @@ impl Model {
                 message: "JFET parameters exceed the solver's numeric range.".into(),
             });
         }
-        Ok(model)
+        law.threshold_slope = vtotc.unwrap_or(-tcv);
+        Ok(Device {
+            nominal: model,
+            law,
+            local: None,
+            offset: 0.,
+        })
+    }
+}
+
+impl Device {
+    pub(super) fn read(
+        head: &Token<'_>,
+        binding: &Model,
+        args: &[Token<'_>],
+        words: &mut Vec<String>,
+    ) -> Result<Self, Diagnostic> {
+        let fields = tiara_format_spice::jfet::options(args).map_err(problem)?;
+        let mut device = binding.jfet()?;
+        let mut area = 1.;
+        let mut multiplier = 1.;
+        for (key, t) in [
+            ("AREA", fields.area),
+            ("M", fields.multiplier),
+            ("TEMP", fields.temp),
+            ("DTEMP", fields.dtemp),
+        ] {
+            let Some(token) = t else { continue };
+            let v = number(&token)?;
+            match key {
+                "TEMP" if v <= -273.15 => {
+                    return Err(Diagnostic::at(
+                        &token,
+                        "JFET TEMP must be above absolute zero.",
+                    ));
+                }
+                "TEMP" => device.local = Some(v),
+                "DTEMP" => device.offset = v,
+                _ if v <= 0. => {
+                    return Err(Diagnostic::at(&token, format!("Invalid JFET {key} value.")));
+                }
+                "AREA" => area = v,
+                _ => multiplier = v,
+            }
+            words.push(format!("{key}={v:e}"));
+        }
+        let m = &mut device.nominal;
+        let scale = area * multiplier;
+        let invalid = || Diagnostic::at(head, "JFET geometry exceeds the solver's numeric range.");
+        // Area enlarges one junction. M replicates independent noise sources.
+        for value in [
+            &mut m.beta,
+            &mut m.saturation_current,
+            &mut m.cgs,
+            &mut m.cgd,
+        ] {
+            if *value != 0. {
+                *value *= scale;
+                if *value == 0. {
+                    return Err(invalid());
+                }
+            }
+        }
+        for r in [&mut m.rd, &mut m.rs] {
+            if *r != 0. {
+                *r /= scale;
+                if *r < spicesharp::MIN_RESISTANCE {
+                    return Err(invalid());
+                }
+            }
+        }
+        if m.flicker_coefficient > 0. {
+            m.flicker_coefficient *= multiplier.powf(1. - m.flicker_exponent);
+            if m.flicker_coefficient == 0. {
+                return Err(invalid());
+            }
+        }
+        if !m.valid() {
+            return Err(invalid());
+        }
+        Ok(device)
+    }
+
+    pub(super) fn at(&self, name: &Name, ambient: f64) -> Result<JfetModel, Diagnostic> {
+        let celsius = self.local.unwrap_or(ambient + self.offset);
+        self.law
+            .at(&self.nominal, celsius + 273.15)
+            .map_err(|why| Diagnostic {
+                bytes: name.bytes.clone(),
+                message: format!("{} at {celsius} °C: {why}.", name.text),
+            })
     }
 }

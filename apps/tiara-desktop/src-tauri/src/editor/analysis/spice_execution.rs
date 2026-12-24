@@ -103,7 +103,7 @@ impl Editor {
     }
 
     fn spice_ac_plan(&self, arguments: ac::Arguments) -> Result<Plan, String> {
-        let grid = spice_ac_grid(arguments)?;
+        let grid = tiara_simulation::analysis_request::spice_ac_grid(arguments)?;
         let mut settings = self.analysis_settings.ac_transfer.clone();
         if settings.loop_gain_only {
             return Err("Show Loop Gain output only needs a loop-gain probe mapping, which is not supported yet".into());
@@ -118,35 +118,6 @@ impl Editor {
         settings.points = grid.len().to_string();
         Ok(Plan::Ac(AcSweep::SpiceEditorGrid(grid), settings))
     }
-}
-
-fn spice_ac_grid(arguments: ac::Arguments) -> Result<Vec<f64>, String> {
-    // The parser stores a Word. Reject counts outside that range before
-    // execution so a wrapped zero cannot make the frequency loop stall.
-    let intervals = u16::try_from(arguments.points)
-        .map_err(|_| "The SPICE AC interval count must be at most 65535.")?;
-    let start = arguments.start_hz;
-    let end = arguments.end_hz;
-    let first_log = start.ln();
-    let log_span = end.ln() - first_log;
-    let grid = std::iter::once(start)
-        .chain((1..intervals).map(|index| {
-            let fraction = f64::from(index) / f64::from(intervals);
-            if arguments.sweep == Sweep::Linear {
-                (end - start).mul_add(fraction, start)
-            } else {
-                log_span.mul_add(fraction, first_log).exp()
-            }
-        }))
-        .chain(std::iter::once(end))
-        .collect::<Vec<_>>();
-    if grid
-        .windows(2)
-        .any(|pair| pair[0] >= pair[1] || !pair[1].is_finite())
-    {
-        return Err("The requested SPICE AC frequencies cannot be distinguished.".into());
-    }
-    Ok(grid)
 }
 
 impl PreparedAnalysis {

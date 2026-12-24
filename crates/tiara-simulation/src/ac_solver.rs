@@ -236,7 +236,7 @@ fn solve_frequencies(
     )
 }
 
-fn solve_grid(
+pub(crate) fn solve_grid(
     netlist: &Netlist,
     grid: impl IntoIterator<Item = f64>,
     include_currents: bool,

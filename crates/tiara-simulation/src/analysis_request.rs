@@ -436,6 +436,48 @@ impl Default for AcTransferSettings {
     }
 }
 
+/// Build the TINA directive grid. Both LIN and DEC specify intervals over
+/// the entire range, distinct from the total samples in the settings dialog.
+///
+/// # Errors
+/// Reject invalid intervals or frequencies that round to the same value.
+pub fn spice_ac_grid(arguments: crate::spice_commands::ac::Arguments) -> Result<Vec<f64>, String> {
+    use crate::spice_netlist::Sweep;
+    if arguments.points == 0
+        || !arguments.start_hz.is_finite()
+        || arguments.start_hz <= 0.0
+        || !matches!(arguments.sweep, Sweep::Linear | Sweep::Decade)
+    {
+        return Err("Invalid SPICE AC range or sweep type.".into());
+    }
+    // The parser stores a Word. Reject counts outside that range before
+    // execution so a wrapped zero cannot make the frequency loop stall.
+    let intervals = u16::try_from(arguments.points)
+        .map_err(|_| "The SPICE AC interval count must be at most 65535.")?;
+    let start = arguments.start_hz;
+    let end = arguments.end_hz;
+    let first_log = start.ln();
+    let log_span = end.ln() - first_log;
+    let grid = std::iter::once(start)
+        .chain((1..intervals).map(|index| {
+            let fraction = f64::from(index) / f64::from(intervals);
+            if arguments.sweep == Sweep::Linear {
+                (end - start).mul_add(fraction, start)
+            } else {
+                log_span.mul_add(fraction, first_log).exp()
+            }
+        }))
+        .chain(std::iter::once(end))
+        .collect::<Vec<_>>();
+    if grid
+        .windows(2)
+        .any(|pair| pair[0] >= pair[1] || !pair[1].is_finite())
+    {
+        return Err("The requested SPICE AC frequencies cannot be distinguished.".into());
+    }
+    Ok(grid)
+}
+
 impl AcTransferSettings {
     /// The reference AC sweep, bounded before the solver allocates frequencies.
     /// Invalid integer text uses 100, as the reference's integer editor does.

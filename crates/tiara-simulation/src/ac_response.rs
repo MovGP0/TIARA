@@ -61,7 +61,7 @@ impl Quantity {
     }
 }
 
-fn quantities(settings: &AcTransferSettings) -> Vec<Quantity> {
+pub(crate) fn quantities(settings: &AcTransferSettings) -> Vec<Quantity> {
     let mut kinds = Vec::new();
     for diagram in [
         AcDiagram::Amplitude,
@@ -240,7 +240,40 @@ fn named_pairs(
 /// excessive derived result. It never guesses an external engine's phase units.
 pub fn plots(table: &Table, settings: &AcTransferSettings) -> Result<Vec<Plot>, String> {
     let pairs = response_column_pairs(&table.columns, &table.rows)?;
-    let transfer = is_transfer(&table.columns);
+    project(
+        table,
+        settings,
+        &pairs,
+        if is_transfer(&table.columns) {
+            Unit::Gain
+        } else {
+            Unit::Volts
+        },
+    )
+}
+
+pub(crate) fn current_plots(
+    table: &Table,
+    settings: &AcTransferSettings,
+) -> Result<Vec<Plot>, String> {
+    let pairs =
+        named_pairs(&table.columns, &table.rows, 'I').ok_or("Incomplete AC current result.")?;
+    project(table, settings, &pairs, Unit::Amperes)
+}
+
+#[derive(Clone, Copy)]
+enum Unit {
+    Volts,
+    Amperes,
+    Gain,
+}
+
+fn project(
+    table: &Table,
+    settings: &AcTransferSettings,
+    pairs: &[(usize, usize)],
+    unit: Unit,
+) -> Result<Vec<Plot>, String> {
     let kinds = quantities(settings);
     if table
         .rows
@@ -255,10 +288,13 @@ pub fn plots(table: &Table, settings: &AcTransferSettings) -> Result<Vec<Plot>, 
         .into_iter()
         .map(|kind| {
             let (title, x_label, y_label) = kind.labels();
-            let (x_label, y_label) = match (transfer, kind) {
-                (true, Quantity::Amplitude) => (x_label, "Gain"),
-                (true, Quantity::Decibels) => (x_label, "Gain [dB]"),
-                (true, Quantity::Nyquist) => ("Real", "Imaginary"),
+            let (x_label, y_label) = match (unit, kind) {
+                (Unit::Amperes, Quantity::Amplitude) => (x_label, "Amplitude [A]"),
+                (Unit::Amperes, Quantity::Decibels) => (x_label, "Amplitude [dB re 1 A]"),
+                (Unit::Amperes, Quantity::Nyquist) => ("Real [A]", "Imaginary [A]"),
+                (Unit::Gain, Quantity::Amplitude) => (x_label, "Gain"),
+                (Unit::Gain, Quantity::Decibels) => (x_label, "Gain [dB]"),
+                (Unit::Gain, Quantity::Nyquist) => ("Real", "Imaginary"),
                 _ => (x_label, y_label),
             };
             Plot {

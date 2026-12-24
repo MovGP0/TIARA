@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 pub mod ac;
 pub mod dc;
 pub mod noise;
+pub mod strict;
 pub mod transient;
 
 pub const ANALYSIS_COMMANDS: [&str; 4] = [".ac", ".dc", ".noise", ".tran"];
@@ -107,7 +108,9 @@ fn positive_count(token: &str) -> Result<u32, String> {
         .ok_or_else(|| format!("{token:?} must be an integer from 1 to 2147483647"))
 }
 
-fn identifier(value: &str) -> bool {
+/// An unquoted SPICE node, reference or parameter identifier.
+#[must_use]
+pub fn identifier(value: &str) -> bool {
     !value.is_empty()
         && value.bytes().all(|byte| {
             byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b':' | b'$' | b'-')

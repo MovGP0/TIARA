@@ -15,7 +15,9 @@ use crate::netlist_viewer::{
 };
 
 mod analysis_run;
+mod erc;
 pub use analysis_run::AnalysisRun;
+pub use erc::{EditorErcReport, EditorFinding};
 
 pub const DEFAULT_FILE_NAME: &str = "noname.cir";
 pub const HELP_CONTEXT_ID: u32 = 0x1195;
@@ -185,6 +187,13 @@ pub struct EditorCompileRequest {
 }
 
 impl EditorCompileRequest {
+    #[must_use]
+    pub fn is_current(&self, current: &NetlistEditorDocument) -> bool {
+        self.generation == current.reset_generation
+            && self.source_revision == current.editor.source_revision()
+            && self.source == current.editor.text
+    }
+
     /// Compile only the unchanged source captured in this editor generation.
     ///
     /// # Errors
@@ -200,10 +209,7 @@ impl EditorCompileRequest {
         if self.kind != EditorCompileKind::Compile || self.compile_mode != 0 {
             return Err(reject("Unsupported netlist compile mode."));
         }
-        if self.generation != current.reset_generation
-            || self.source_revision != current.editor.source_revision()
-            || self.source != current.editor.text
-        {
+        if !self.is_current(current) {
             return Err(reject("This netlist source is no longer current."));
         }
         crate::editable_netlist::compile(&self.source)

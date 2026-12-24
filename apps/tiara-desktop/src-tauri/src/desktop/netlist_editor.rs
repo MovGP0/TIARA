@@ -24,6 +24,33 @@ pub async fn netlist_editor_dialog(
     preferences: EditorPreferenceState<'_>,
     action: NetlistEditorAction,
 ) -> Result<Option<NetlistEditorInfo>, String> {
+    if let NetlistEditorAction::Change {
+        session,
+        revision,
+        command: command @ NetlistEditorCommand::DcNodalVoltages { .. },
+    } = action
+    {
+        let ticket = {
+            let mut editor = state
+                .lock()
+                .map_err(|_| "The Netlist Editor lock failed.")?;
+            if exiting.0.load(Ordering::Acquire) {
+                return Err("Complete the application close question first.".into());
+            }
+            editor.prepare_dc_command(&session, revision, command)?
+        };
+        // Never hold the editor or schematic lock during compilation or MNA.
+        let completed = tauri::async_runtime::spawn_blocking(move || ticket.solve())
+            .await
+            .map_err(|why| format!("Netlist analysis worker failed. {why}"))?;
+        let mut editor = state
+            .lock()
+            .map_err(|_| "The Netlist Editor lock failed.")?;
+        if exiting.0.load(Ordering::Acquire) {
+            return Err("Complete the application close question first.".into());
+        }
+        return editor.finish_run(completed);
+    }
     if let NetlistEditorAction::ClipboardStatus { session, revision } = action {
         let mut editor = state
             .lock()

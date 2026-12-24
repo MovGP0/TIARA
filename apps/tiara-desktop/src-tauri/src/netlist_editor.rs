@@ -22,6 +22,8 @@ pub use options::{NetlistModalKind, NetlistModalRequest};
 mod compilation;
 #[cfg(any(feature = "desktop", test))]
 mod paste;
+#[cfg(any(feature = "desktop", test))]
+mod run;
 mod search;
 pub use compilation::NetlistCompilation;
 #[cfg(any(feature = "desktop", test))]
@@ -119,6 +121,10 @@ pub enum NetlistEditorCommand {
     Delete {
         source: NetlistSelectionSource,
     },
+    DcNodalVoltages {
+        text: String,
+        generation: u64,
+    },
     Compile {
         text: String,
         generation: u64,
@@ -196,6 +202,8 @@ pub struct NetlistEditorState {
     revision: u64,
     pending_action: Option<PendingAction>,
     pending_operation: Option<u64>,
+    #[cfg(any(feature = "desktop", test))]
+    active_run: Option<u64>,
     open_ready: bool,
     file_outcome: Option<FileOutcome>,
     file_error: Option<String>,
@@ -394,7 +402,8 @@ impl NetlistEditorState {
                 NetlistEditorCommand::CancelQuestion | NetlistEditorCommand::DiscardQuestion => {
                     return Err("There is no unsaved netlist question to resolve.".into());
                 }
-                NetlistEditorCommand::SaveAs
+                NetlistEditorCommand::DcNodalVoltages { .. }
+                | NetlistEditorCommand::SaveAs
                 | NetlistEditorCommand::Save
                 | NetlistEditorCommand::ReadOpen
                 | NetlistEditorCommand::Cut { .. }

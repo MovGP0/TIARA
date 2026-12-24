@@ -8,6 +8,14 @@ use tiara_core::netlist_editor::{EditorCompileKind, compile_request};
 pub struct NetlistCompilation {
     pub success: bool,
     pub message: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub voltages: Option<Vec<Voltage>>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Voltage {
+    pub node: String,
+    pub volts: f64,
 }
 
 fn count(n: usize, noun: &str) -> String {
@@ -28,6 +36,7 @@ impl NetlistEditorState {
         Ok(match request.compile(&self.document) {
             Ok(program) => NetlistCompilation {
                 success: true,
+                voltages: None,
                 message: format!(
                     "Compiled {}, {} and {}.",
                     count(program.elements.len(), "device"),
@@ -35,21 +44,32 @@ impl NetlistEditorState {
                     count(program.analyses.locations.len(), "analysis request")
                 ),
             },
-            Err(diagnostic) => {
-                let line = text[..diagnostic.bytes.start]
-                    .replace("\r\n", "\n")
-                    .matches(['\r', '\n'])
-                    .count()
-                    + 1;
-                self.document
-                    .editor
-                    .set_selection(diagnostic.bytes, SelectionMode::Normal);
-                NetlistCompilation {
-                    success: false,
-                    message: format!("Line {line} — {}", diagnostic.message),
-                }
-            }
+            Err(diagnostic) => self.analysis_diagnostic(&diagnostic),
         })
+    }
+
+    pub(super) fn analysis_diagnostic(
+        &mut self,
+        diagnostic: &tiara_core::editable_netlist::Diagnostic,
+    ) -> NetlistCompilation {
+        let message = if diagnostic.bytes == (0..0) {
+            diagnostic.message.clone()
+        } else {
+            let line = self.document.editor.text[..diagnostic.bytes.start]
+                .replace("\r\n", "\n")
+                .matches(['\r', '\n'])
+                .count()
+                + 1;
+            self.document
+                .editor
+                .set_selection(diagnostic.bytes.clone(), SelectionMode::Normal);
+            format!("Line {line} \u{2014} {}", diagnostic.message)
+        };
+        NetlistCompilation {
+            success: false,
+            message,
+            voltages: None,
+        }
     }
 }
 

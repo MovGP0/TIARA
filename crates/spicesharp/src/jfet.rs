@@ -106,6 +106,25 @@ impl JfetModel {
         }
     }
 
+    /// Signed gate-side charges in coulombs for the two intrinsic junctions,
+    /// ordered gate-source then gate-drain. Inputs are signed terminal voltages.
+    ///
+    /// # Errors
+    /// Invalid model parameters or nonfinite inputs and results.
+    pub fn gate_charges(&self, vgs: f64, vgd: f64) -> Result<[f64; 2], Error> {
+        if !self.valid() {
+            return Err(Error::InvalidValue("JFET model".into()));
+        }
+        if !vgs.is_finite() || !vgd.is_finite() {
+            return Err(Error::NonFinite);
+        }
+        let sign = self.sign();
+        Ok([
+            sign * self.depletion(sign * vgs, self.cgs)?.0,
+            sign * self.depletion(sign * vgd, self.cgd)?.0,
+        ])
+    }
+
     // Integrated depletion charge and its voltage derivative. Rationalize
     // 1 - sqrt(1 - v/PB) at small biases. Above the knee continue the
     // capacitance along its tangent and integrate that same line.

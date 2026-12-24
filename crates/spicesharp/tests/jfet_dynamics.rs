@@ -191,3 +191,23 @@ fn reject_invalid_charge_and_initial_conditions() -> Result<(), Error> {
     assert!(run.set_jfet_ic("G", 0., 0.).is_err());
     Ok(())
 }
+
+#[test]
+fn signed_gate_charges_follow_the_integral_on_each_intrinsic_pin() -> Result<(), Error> {
+    for (channel, sign) in BOTH {
+        let model = JfetModel {
+            channel,
+            cgs: 2e-12,
+            cgd: 1e-12,
+            ..JfetModel::default()
+        };
+        for (gs, gd) in [(-1., -5.), (0., 0.4), (0.5, 0.6), (0.7, -1.)] {
+            let [source, drain] = model.gate_charges(sign * gs, sign * gd)?;
+            close(source / 1e-12, sign * q(gs, model.cgs) / 1e-12);
+            close(drain / 1e-12, sign * q(gd, model.cgd) / 1e-12);
+        }
+        assert!(model.gate_charges(0., f64::INFINITY).is_err());
+        assert!(JfetModel { pb: 0., ..model }.gate_charges(0., 0.).is_err());
+    }
+    Ok(())
+}

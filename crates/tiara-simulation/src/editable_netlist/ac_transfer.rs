@@ -62,6 +62,7 @@ impl Program {
         mut self,
         settings: Option<&AcTransferSettings>,
     ) -> Result<AcTransfer, Diagnostic> {
+        self.prepare_ac();
         let location = self
             .analyses
             .locations

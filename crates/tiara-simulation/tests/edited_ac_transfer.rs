@@ -147,3 +147,27 @@ fn no_voltage_source_needs_no_current_panel_and_ac_only_dividers_still_solve() {
         assert!((row[3] - 1. / 3.).abs() < 1e-12);
     }
 }
+
+#[test]
+fn explicit_ac_keeps_the_supply_and_bias_current_quiet() {
+    for bias in ["DC 5", "5"] {
+        let text = format!(
+            "Supplies\nVdd rail 0 {bias}\nVg g 0 DC 2 AC 1\nIb 0 out 1m\nR1 rail out 1k\nR2 g out 1k\n.ac lin 2 10 20\n.end"
+        );
+        let p = compile(&text).unwrap();
+        let dc = p.dc_nodal_voltages().unwrap();
+        assert!((dc.iter().find(|r| r.node == "out").unwrap().volts - 4.).abs() < 1e-12);
+        let ac = compile(&text).unwrap().ac_nodal_voltages(10.).unwrap();
+        assert!((ac.iter().find(|r| r.node == "out").unwrap().magnitude - 0.5).abs() < 1e-12);
+        let (response, _) = run(&text, None);
+        let col = response
+            .table
+            .columns
+            .iter()
+            .position(|v| v == "V(out)")
+            .unwrap();
+        for row in response.table.rows {
+            assert!((row[col] - 0.5).abs() < 1e-12);
+        }
+    }
+}

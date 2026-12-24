@@ -31,6 +31,34 @@ impl AcNodeVoltage {
 }
 
 impl Program {
+    // TIARA also accepts bare scalar sources as standalone AC test drives.
+    // Once a deck declares an AC analysis or an AC excitation, SPICE rules
+    // apply to every other source. Explicit DC supplies are always quiet.
+    pub(super) fn prepare_ac(&mut self) {
+        let sources = |line: &str| line.starts_with(['V', 'v', 'I', 'i']);
+        let clause = |line: &str, key: &str| {
+            line.split_whitespace()
+                .skip(3)
+                .any(|s| s.eq_ignore_ascii_case(key))
+        };
+        let explicit = self
+            .analyses
+            .locations
+            .iter()
+            .any(|l| l.keyword.eq_ignore_ascii_case(".AC"))
+            || self
+                .netlist
+                .lines
+                .iter()
+                .filter(|line| sources(line))
+                .any(|line| clause(line, "AC"));
+        for line in &mut self.netlist.lines {
+            if sources(line) && !clause(line, "AC") && (explicit || clause(line, "DC")) {
+                line.push_str(" AC 0");
+            }
+        }
+    }
+
     /// Return phasor magnitudes and angles relative to ground at one frequency.
     ///
     /// # Errors
@@ -42,6 +70,7 @@ impl Program {
                 message: "Frequency must be finite and positive.".into(),
             });
         }
+        self.prepare_ac();
         let nodes = Self::checked_nodes(&self.elements, true)?;
         if self.elements.iter().any(|e| e.model.is_some()) {
             let parts = self.device_parts()?;

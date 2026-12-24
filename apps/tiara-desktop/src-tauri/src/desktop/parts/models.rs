@@ -54,16 +54,19 @@ fn extension(path: &Path) -> String {
 
 pub(super) fn preview(path: &Path, placement: &Model3d) -> Result<Mesh, String> {
     let ext = extension(path);
-    let (mapper, scene) = if tiara_format_vrml::FORMAT.extensions.contains(&ext.as_str()) {
-        (MeshMapper::KiCadVrml, Vrml.import(&read(path, MAX_BYTES)?))
+    let mesh = if tiara_format_step::FORMAT.extensions.contains(&ext.as_str()) {
+        Step.import(&read(path, MAX_BYTES)?)
+            .and_then(|file| tiara_format_step::MeshMapper.to_model(&file))
+    } else if tiara_format_vrml::FORMAT.extensions.contains(&ext.as_str()) {
+        Vrml.import(&read(path, MAX_BYTES)?)
+            .and_then(|scene| MeshMapper::KiCadVrml.to_model(&scene))
     } else if tiara_format_x3d::FORMAT.extensions.contains(&ext.as_str()) {
-        (MeshMapper::Metres, X3d.import(&read(path, MAX_BYTES)?))
+        X3d.import(&read(path, MAX_BYTES)?)
+            .and_then(|scene| MeshMapper::Metres.to_model(&scene))
     } else {
-        return Err("Geometry preview supports VRML and X3D files.".into());
+        return Err("Geometry preview supports STEP, VRML and X3D files.".into());
     };
-    scene
-        .and_then(|scene| mapper.to_model(&scene))
-        .and_then(|mesh| placement.place_mesh(mesh))
+    mesh.and_then(|mesh| placement.place_mesh(mesh))
         .map_err(|why| {
             format!(
                 "Preview unavailable. {}",

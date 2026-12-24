@@ -24,7 +24,7 @@ export function InspectModel({ footprint, index, path }: { footprint: number; in
       disabled={loading} onClick={() => void inspect()}>
       {loading ? "Inspecting…" : result ? "Inspect again" : "Inspect 3D model"}
     </button>
-    {/\.(wrl|vrml|x3d)$/i.test(path) && <ModelPreview footprint={footprint} index={index} />}
+    {/\.(wrl|vrml|x3d|step|stp)$/i.test(path) && <ModelPreview footprint={footprint} index={index} />}
     {state.status === "error" && <p role="alert">{state.message}</p>}
     {result && <div role="status">
       <strong>{result.format}</strong> · {result.bytes.toLocaleString()} bytes

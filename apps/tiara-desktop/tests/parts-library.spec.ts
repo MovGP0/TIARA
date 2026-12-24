@@ -658,7 +658,7 @@ test("inspects each footprint model separately and discards a stale retry", asyn
   expect(await page.evaluate(() => Reflect.get(window, "__calls"))).toHaveLength(3);
 });
 
-test("previews only requested Web3D models and supports rotation, zoom and hidden files", async ({ page }) =>
+test("previews only requested STEP and Web3D models and supports rotation, zoom and hidden files", async ({ page }) =>
 {
   await mockTauri(page, ({ empty, analysis }) =>
   {
@@ -673,7 +673,7 @@ test("previews only requested Web3D models and supports rotation, zoom and hidde
       if (command === "find_library_parts") { return { rows, total: rows.length }; }
       if (command === "library_part")
       {
-        const models = (args.id === 0 ? ["Shell.WRL", "Clip.x3d", "Case.step"] : []).map((path, i) =>
+        const models = (args.id === 0 ? ["Shell.WRL", "Clip.x3d", "Case.step", "Case.STP", "Case.obj"] : []).map((path, i) =>
           ({ path, visible: i !== 1, offset_mm: [0,0,0], scale: [1,1,1], rotation_deg: [0,0,0], opacity: 1 }));
         return { asset: { kind: "footprint", data: { name: rows[Number(args.id)].name, description: "", layer: "F.Cu",
           tags: "", pads: [], fields: [], models } }, links: [], footprint_id: null };
@@ -682,7 +682,7 @@ test("previews only requested Web3D models and supports rotation, zoom and hidde
       {
         calls.push(structuredClone(args));
         if (args.model === 1 && !retry) { retry = true; throw "Unsupported geometry"; }
-        return { visible: args.model === 0, surfaces: [{
+        return { visible: args.model !== 1, surfaces: [{
           positions: [[0,0,0],[4,0,0],[4,2,0],[0,2,0],[0,0,1],[4,0,1],[4,2,1],[0,2,1]],
           normals: [], solid: false,
           triangles: [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]],
@@ -698,9 +698,14 @@ test("previews only requested Web3D models and supports rotation, zoom and hidde
   const button = (name: string) => dialog.getByRole("button", { name, exact: true });
   await button("Open KiCad file…").click();
   await expect(button("Inspect 3D model 3")).toBeVisible();
-  await expect(button("Preview 3D model 3")).toHaveCount(0);
+  await expect(button("Preview 3D model 3")).toBeVisible();
+  await expect(button("Preview 3D model 4")).toBeVisible();
+  await expect(button("Preview 3D model 5")).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, "__calls"))).toEqual([]);
 
+  await button("Preview 3D model 3").click();
+  await expect(dialog.getByRole("img", { name: "3D model 3" })).toBeVisible();
+  await button("Close preview 3").click();
   await button("Preview 3D model 1").click();
   const canvas = dialog.getByRole("img", { name: "3D model 1" });
   await expect(canvas).toBeVisible();
@@ -739,7 +744,8 @@ test("previews only requested Web3D models and supports rotation, zoom and hidde
   await dialog.getByRole("button", { name: /Socket.*Cases/ }).click();
   await expect(dialog.locator("canvas")).toHaveCount(0);
   expect(await page.evaluate(() => Reflect.get(window, "__calls"))).toEqual([
-    { footprint: 0, model: 0 }, { footprint: 0, model: 1 }, { footprint: 0, model: 1 }, { footprint: 0, model: 0 },
+    { footprint: 0, model: 2 }, { footprint: 0, model: 0 }, { footprint: 0, model: 1 },
+    { footprint: 0, model: 1 }, { footprint: 0, model: 0 },
   ]);
 });
 

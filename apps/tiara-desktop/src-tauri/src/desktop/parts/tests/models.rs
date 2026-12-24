@@ -93,6 +93,36 @@ fn scene_counts_shared_geometry_once_and_leaves_inline_unopened() -> Result<(), 
 }
 
 #[test]
+fn stp_preview_applies_footprint_placement_after_assembly_units() -> Result<(), String> {
+    let f = Fixture::new()?;
+    f.write(
+        "Sockets.pretty/DIP.kicad_mod",
+        r#"(footprint "DIP" (layer "F.Cu")
+        (model "body.StP" (opacity 0.5) (offset (xyz 5 1 4)) (rotate (xyz 0 0 90))))"#,
+    )?;
+    let source =
+        include_str!("../../../../../../../crates/formats/step/tests/fixtures/two-instances.step");
+    f.write("Sockets.pretty/body.StP", source)?;
+    let mut db = Catalogue::default();
+    let fp = db.add(files::load(&f.0.join("Sockets.pretty"), None)?)?;
+    let mesh = preview(&db.model_path(fp, 0)?, db.model(fp, 0)?)?;
+    assert_eq!(mesh.surfaces.len(), 2);
+    // First assembly occurrence maps (2,3,5) to (17,2,5). KiCad then
+    // rotates by -90 degrees around Z and adds the footprint offset.
+    assert!(mesh.surfaces.iter().any(|s| {
+        s.positions.iter().any(|[x, y, z]| {
+            (x - 7.).abs() < 1e-8 && (y + 16.).abs() < 1e-8 && (z - 9.).abs() < 1e-8
+        })
+    }));
+    assert!(
+        mesh.surfaces
+            .iter()
+            .all(|s| (s.material.opacity - 0.5).abs() < 1e-8)
+    );
+    Ok(())
+}
+
+#[test]
 fn vrml_placement_keeps_orientation_units_opacity_and_visibility() -> Result<(), String> {
     let f = Fixture::new()?;
     f.write("Sockets.pretty/DIP.kicad_mod",r#"(footprint "DIP" (layer "F.Cu")

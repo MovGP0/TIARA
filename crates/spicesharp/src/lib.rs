@@ -29,7 +29,9 @@ pub use jfet::{Channel, JfetModel};
 pub use mos1::{Mos1Capacitances, Mos1Geometry, Mos1Model};
 mod diode;
 pub use analysis::MIN_RESISTANCE;
-pub use analysis::transient::{Integration, Mos1Step, Transient};
+pub use analysis::transient::{
+    BipolarState, BipolarStep, Integration, Mos1Step, Transient, TrialPoint,
+};
 pub use bipolar::{BipolarDynamics, BipolarModel, BipolarSubstrate, Polarity};
 pub use diode::{DiodeModel, Junction};
 /// Maximum simultaneous equations, excluding the reference node.

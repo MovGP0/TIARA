@@ -19,6 +19,24 @@ pub struct Mos1Step {
     pub carry: [f64; 5],
 }
 
+pub use super::bipolar::State as BipolarState;
+
+/// External integration history for the four bipolar charge branches.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BipolarStep {
+    pub previous: BipolarState,
+    /// Polarity-normalized current to subtract from slope times charge
+    /// change, zero for Euler or the last derivative for trapezoidal.
+    pub carry: [f64; 4],
+}
+
+/// Candidate state. Only commit the returned history after accepting the step.
+#[derive(Debug)]
+pub struct TrialPoint<'a> {
+    pub point: Point<'a, f64>,
+    pub bipolar: BTreeMap<&'a str, BipolarState>,
+}
+
 /// Transient state. Call [`Self::step`] at each desired time and
 /// waveform breakpoint. The first interval always uses backward Euler.
 #[derive(Clone)]
@@ -63,6 +81,27 @@ impl<'a> Circuit<'a> {
         offsets: &[(&str, f64)],
         steps: &[(&str, Mos1Step)],
     ) -> Result<Point<'a, f64>, Error> {
+        Ok(self
+            .transient_trial(slope.recip(), slope, offsets, steps, &[])?
+            .point)
+    }
+
+    /// Solve an externally timed step. Elapsed time drives transport delay,
+    /// independently of the integration slope. Omitted devices start at zero.
+    ///
+    /// # Errors
+    /// Rejects invalid intervals, invalid or duplicate history and failed solves.
+    pub fn transient_trial(
+        &self,
+        elapsed: f64,
+        slope: f64,
+        offsets: &[(&str, f64)],
+        steps: &[(&str, Mos1Step)],
+        bipolars: &[(&str, BipolarStep)],
+    ) -> Result<TrialPoint<'a>, Error> {
+        if !elapsed.is_finite() || elapsed <= 0. {
+            return Err(Error::InvalidValue("elapsed time".into()));
+        }
         let mut mos1 = BTreeMap::new();
         for &(name, step) in steps {
             let model = self
@@ -100,25 +139,108 @@ impl<'a> Circuit<'a> {
                 return Err(Error::Duplicate(name.into()));
             }
         }
-        self.solve(&Drive {
-            s: slope.into(),
-            bipolar: self
+
+        let mut bipolar = BTreeMap::new();
+        for &(name, step) in bipolars {
+            let params = self
                 .dynamics
-                .iter()
-                .map(|(&name, p)| {
-                    (
-                        name,
-                        bipolar::State::default().history(p.delay(), slope.recip(), slope, false),
-                    )
-                })
-                .collect(),
+                .get(name)
+                .ok_or_else(|| Error::Unknown(name.into()))?;
+            let mut h = step.previous.history(params.delay(), elapsed, slope, false);
+            for (offset, carry) in h.offset.iter_mut().zip(step.carry) {
+                *offset -= carry;
+                if !offset.is_finite() {
+                    return Err(Error::InvalidValue(name.into()));
+                }
+            }
+            if bipolar.insert(name, h).is_some() {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
+        for (&name, params) in &self.dynamics {
+            bipolar.entry(name).or_insert_with(|| {
+                bipolar::State::default().history(params.delay(), elapsed, slope, false)
+            });
+        }
+        self.trial(&Drive {
+            s: slope.into(),
+            bipolar,
             mos1,
-            jfet: BTreeMap::new(),
-            ac: false,
-            sources: BTreeMap::new(),
             history,
+            ..Drive::default()
         })
-        .map(Self::real)
+    }
+
+    /// Capture bias or impose selected bipolar storage voltages at a source jump.
+    /// Each mask selects independent constraints in `BipolarState::voltages` order.
+    /// A zero-time edge does not advance the caller's saved state.
+    ///
+    /// # Errors
+    /// Rejects unknown devices, duplicate holds or a failed constrained solve.
+    pub fn bipolar_bias(
+        &self,
+        holds: &[(&str, BipolarState, [bool; 4])],
+    ) -> Result<TrialPoint<'a>, Error> {
+        let mut drive = Drive::default();
+        for &(name, state, mask) in holds {
+            let params = self
+                .dynamics
+                .get(name)
+                .ok_or_else(|| Error::Unknown(name.into()))?;
+            if drive
+                .bipolar
+                .insert(name, state.edge(params.delay(), mask))
+                .is_some()
+            {
+                return Err(Error::Duplicate(name.into()));
+            }
+        }
+        for &name in self.dynamics.keys() {
+            drive.bipolar.entry(name).or_default();
+        }
+        self.trial(&drive)
+    }
+
+    fn trial(&self, drive: &Drive<'_>) -> Result<TrialPoint<'a>, Error> {
+        let mut bipolar = BTreeMap::new();
+        let point = Self::real(self.solve_with_state(
+            drive,
+            &mut bipolar,
+            &mut BTreeMap::new(),
+            &mut BTreeMap::new(),
+        )?);
+        Ok(TrialPoint { point, bipolar })
+    }
+
+    /// Seed physical intrinsic VBE and VCE for transient startup.
+    ///
+    /// # Errors
+    /// Rejects unknown bindings and invalid initial conditions.
+    pub fn bipolar_initial(&self, name: &str, vbe: f64, vce: f64) -> Result<BipolarState, Error> {
+        if !vbe.is_finite() || !vce.is_finite() {
+            return Err(Error::InvalidValue(name.into()));
+        }
+        let (&key, params) = self
+            .dynamics
+            .get_key_value(name)
+            .ok_or_else(|| Error::Unknown(name.into()))?;
+        let model = self
+            .devices
+            .iter()
+            .find_map(|d| match &d.element {
+                Element::Bipolar(_, m) if d.name == key => Some(m),
+                _ => None,
+            })
+            .ok_or_else(|| Error::Unknown(name.into()))?;
+        let ctx = bipolar::Context {
+            model,
+            dynamics: Some(params),
+            s: C::ZERO,
+            ac: false,
+            history: bipolar::History::default(),
+        };
+        let bias = [vbe, vbe - vce, vbe - vce, 0.].map(|v| model.sign() * v);
+        Ok(bipolar::Stamp::new(ctx, bias)?.state)
     }
 
     /// Start from the DC operating point.
@@ -322,30 +444,13 @@ impl<'a> Transient<'_, 'a> {
         if self.time != 0. || !vbe.is_finite() || !vce.is_finite() {
             return Err(Error::InvalidValue(name.into()));
         }
-        let (&key, params) = self
+        let (&key, _) = self
             .circuit
             .dynamics
             .get_key_value(name)
             .ok_or_else(|| Error::Unknown(name.into()))?;
-        let model = self
-            .circuit
-            .devices
-            .iter()
-            .find_map(|d| match &d.element {
-                Element::Bipolar(_, m) if d.name == key => Some(m),
-                _ => None,
-            })
-            .ok_or_else(|| Error::Unknown(name.into()))?;
-        let ctx = bipolar::Context {
-            model,
-            dynamics: Some(params),
-            s: C::ZERO,
-            ac: false,
-            history: bipolar::History::default(),
-        };
-        let bias = [vbe, vbe - vce, vbe - vce, 0.].map(|v| model.sign() * v);
         self.bipolar
-            .insert(key, bipolar::Stamp::new(ctx, bias)?.state);
+            .insert(key, self.circuit.bipolar_initial(name, vbe, vce)?);
         Ok(())
     }
 

@@ -3,8 +3,10 @@
 use super::{C, Error, Matrix};
 use crate::{BipolarModel, DiodeModel, bipolar::Binding};
 
-#[derive(Clone, Copy, Default)]
-pub(super) struct State {
+/// Accepted bipolar charge, intrinsic bias and delayed transport history.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct State {
+    voltage: [f64; 4],
     charge: [f64; 4],
     derivative: [f64; 4],
     delayed: f64,
@@ -14,7 +16,8 @@ pub(super) struct State {
 
 #[derive(Clone, Copy)]
 pub(super) struct History {
-    offset: [f64; 4],
+    pub(super) hold: [Option<f64>; 4],
+    pub(super) offset: [f64; 4],
     scale: f64,
     phase: f64,
     last: f64,
@@ -24,6 +27,7 @@ pub(super) struct History {
 impl Default for History {
     fn default() -> Self {
         Self {
+            hold: [None; 4],
             offset: [0.; 4],
             scale: 1.,
             phase: 0.,
@@ -34,7 +38,31 @@ impl Default for History {
 }
 
 impl State {
-    pub fn history(self, delay: f64, dt: f64, slope: f64, trap: bool) -> History {
+    /// Signed physical voltages in BE, BC, external B-C and substrate-C order.
+    #[must_use]
+    pub const fn voltages(self) -> [f64; 4] {
+        self.voltage
+    }
+
+    /// Polarity-normalized charges and currents in the same branch order.
+    #[must_use]
+    pub const fn storage(self) -> ([f64; 4], [f64; 4]) {
+        (self.charge, self.derivative)
+    }
+
+    pub(super) fn edge(self, delay: f64, mask: [bool; 4]) -> History {
+        let mut h = History {
+            hold: std::array::from_fn(|i| mask[i].then_some(self.voltage[i])),
+            ..History::default()
+        };
+        if delay > 0. {
+            h.scale = 0.;
+            h.phase = self.delayed;
+        }
+        h
+    }
+
+    pub(super) fn history(self, delay: f64, dt: f64, slope: f64, trap: bool) -> History {
         let mut history = History {
             last: self.delayed,
             dt,
@@ -107,6 +135,7 @@ impl Stamp {
             let q = params.storage(&point, bias)?;
             let delayed = h.scale.mul_add(point.forward, h.phase);
             state = State {
+                voltage: bias.map(|v| sign * v),
                 charge: q.charge,
                 derivative: std::array::from_fn(|i| s.re.mul_add(q.charge[i], h.offset[i])),
                 delayed,

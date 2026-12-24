@@ -295,3 +295,69 @@ fn dc_does_not_evaluate_unused_transit_charge() -> TestResult {
     assert!(circuit.transient(Integration::BackwardEuler).is_err());
     Ok(())
 }
+
+#[test]
+fn external_trials_hold_internal_voltage_and_integrate_signed_charge() -> TestResult {
+    use spicesharp::BipolarStep;
+    for (polarity, sign) in [(Polarity::Npn, 1.), (Polarity::Pnp, -1.)] {
+        let model = BipolarModel {
+            polarity,
+            base_resistance: 100.,
+            ..Default::default()
+        };
+        let params = BipolarDynamics {
+            cje: 2e-12,
+            mje: 0.,
+            ..Default::default()
+        };
+        let c = Circuit::new([
+            ("VB", "b", "0", Voltage(-sign)),
+            ("Q", "0", "0", Bipolar("b", model)),
+        ])?
+        .with_bipolar_dynamics("Q", params)?;
+        let state = c.bipolar_initial("Q", -0.25 * sign, 0.)?;
+        let edge = c.bipolar_bias(&[("Q", state, [true, false, false, false])])?;
+        assert!((0.0075_f64.mul_add(-sign, edge.point.current("VB")?)).abs() < 1e-14);
+        let step = BipolarStep {
+            previous: state,
+            carry: [0.; 4],
+        };
+        let solve = |dt| c.transient_trial(dt, 5e9, &[], &[], &[("Q", step)]);
+        assert!(solve(-1.).is_err());
+        let next = solve(2e-10)?;
+        let (charge, derivative) = next.bipolar["Q"].storage();
+        // Euler with dt = R*C halves the remaining voltage, apart from GMIN.
+        assert!((0.625_f64.mul_add(params.cje, charge[0])).abs() < 1e-21);
+        assert!((derivative[0] + 0.00375).abs() < 1e-12);
+        assert!((derivative[0].mul_add(sign, next.point.current("VB")?)).abs() < 2e-12);
+    }
+    Ok(())
+}
+
+#[test]
+fn external_phase_uses_elapsed_time_even_with_trapezoidal_slope() -> TestResult {
+    use spicesharp::BipolarStep;
+    let params = BipolarDynamics {
+        tf: 1e-9,
+        ptf: 1_f64.to_degrees(),
+        ..Default::default()
+    };
+    let c = Circuit::new([
+        ("VB", "b", "0", Voltage(0.6)),
+        ("VC", "c", "0", Voltage(1.)),
+        ("Q", "c", "0", Bipolar("b", BipolarModel::default())),
+    ])?
+    .with_bipolar_dynamics("Q", params)?;
+    let previous = c.bipolar_initial("Q", 0., 0.)?;
+    let step = BipolarStep {
+        previous,
+        ..Default::default()
+    };
+    let trial = c.transient_trial(1e-9, 2e9, &[], &[], &[("Q", step)])?;
+    // At dt equal to the delay the second-order transport weight is 3/(1+3+3).
+    let forward = IS.mul_add((0.6 / vt()).exp_m1(), GMIN * 0.6);
+    let reverse = IS.mul_add((-0.4 / vt()).exp_m1(), -GMIN * 0.4);
+    let want = (3_f64 / 7.).mul_add(forward, -2. * reverse);
+    assert!((trial.point.current("Q")? - want).abs() < 1e-15);
+    Ok(())
+}

@@ -145,9 +145,10 @@ impl<'a> Circuit<'a> {
                 *v = (-model.resistance).mul_add(current.re, terminal.re);
             }
         }
+        let constraints = Constraints::new(&self.labels, &transistors);
         let mut last = "";
         for _ in 0..150 {
-            let mut matrix = Matrix::new(self.labels.len())?;
+            let mut matrix = constraints.matrix()?;
             let mut stamps = Stamps::default();
             for m in &mos {
                 stamps.mos1.insert(m.name, m.stamp(drive)?);
@@ -168,7 +169,7 @@ impl<'a> Circuit<'a> {
             for d in &self.devices {
                 self.stamp(&mut matrix, d, drive, &stamps);
             }
-            let x = matrix.solve(&self.labels)?;
+            let x = matrix.solve(&constraints.labels)?;
             if drive.ac || linear {
                 return Ok((x, stamps));
             }
@@ -214,5 +215,44 @@ impl<'a> Circuit<'a> {
             }
         }
         Err(Error::NoConvergence(last.into()))
+    }
+}
+
+struct Constraints<'s, 'a> {
+    labels: std::borrow::Cow<'s, [&'a str]>,
+    holds: Vec<(usize, usize, usize, f64)>,
+}
+
+impl<'s, 'a> Constraints<'s, 'a> {
+    fn new(
+        labels: &'s [&'a str],
+        transistors: &[(&'a str, [usize; 5], super::bipolar::Context<'_>)],
+    ) -> Self {
+        // Zero-time holds use the actual intrinsic nodes, even behind
+        // bias-dependent base resistance. Allocate one KVL row per independent hold.
+        let mut labels = std::borrow::Cow::Borrowed(labels);
+        let mut holds = Vec::new();
+        for &(name, [c, b, e, ext, sub], ctx) in transistors {
+            for ((p, n), value) in [(b, e), (b, c), (ext, c), (sub, c)]
+                .into_iter()
+                .zip(ctx.history.hold)
+            {
+                if let Some(v) = value {
+                    holds.push((p, n, labels.len(), v));
+                    labels.to_mut().push(name);
+                }
+            }
+        }
+
+        Self { labels, holds }
+    }
+    fn matrix(&self) -> Result<Matrix, Error> {
+        let mut matrix = Matrix::new(self.labels.len())?;
+        for &(p, n, row, v) in &self.holds {
+            matrix.branch(p, n, row);
+            matrix.source(row, v.into());
+        }
+
+        Ok(matrix)
     }
 }

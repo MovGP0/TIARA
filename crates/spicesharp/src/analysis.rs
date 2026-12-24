@@ -270,7 +270,7 @@ impl<'a> Circuit<'a> {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
         // Bias and small-signal analyses require a DC path. Explicit
         // transient initialization can charge a DC-isolated capacitor.
-        let issue = if drive.s.re > 0.0 {
+        let issue = if drive.s.re > 0.0 || drive.bipolar.values().any(|h| h.hold[3].is_some()) {
             self.dynamic_issue
         } else {
             self.dc_issue

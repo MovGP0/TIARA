@@ -290,3 +290,96 @@ fn rejects_unknown_invalid_or_duplicate_edits_and_preserves_noop_archives() -> T
     assert_eq!(encode_edited(&archive, &[])?, bytes);
     Ok(())
 }
+
+#[test]
+fn visibility_round_trip_keeps_every_non_page_record_and_other_pages() -> TestResult {
+    let bytes = fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr")?;
+    let before = decode(&bytes)?;
+    let pages = before.chart_pages()?;
+    let page = &pages[0];
+    let id = page.id;
+    let mut view = page.view.clone();
+    view.show_grid = false;
+    view.hidden.insert(page.coordinates[0].curves[0].id);
+    let set = |view| encode_edited(&before, &[PresentationEdit::PageView { id, view }]);
+    let changed = set(&view)?;
+    let after = decode(&changed)?;
+    assert_untouched(&before, &after, &[id]);
+    assert_eq!(after.chart_pages()?[0].view, view);
+    assert_eq!(after.chart_pages()?[1], pages[1]);
+    let restored = encode_edited(
+        &after,
+        &[PresentationEdit::PageView {
+            id,
+            view: &page.view,
+        }],
+    )?;
+    assert_eq!(restored, bytes);
+    view.hidden.insert(pages[1].coordinates[0].curves[0].id);
+    assert!(encode_edited(&before, &[PresentationEdit::PageView { id, view: &view }]).is_err());
+    Ok(())
+}
+
+#[test]
+fn page_revisions_preserve_resize_layout_and_opaque_suffix() -> TestResult {
+    for (revision, flags) in [(0x10, &[7][..]), (0x20, &[7, 9]), (0x30, &[7, 9, 1, 2])] {
+        let mut bytes = vec![0; 4];
+        bytes.extend([2, b'X', 0]);
+        bytes.extend([0; 32]);
+        let at = bytes.len();
+        bytes.extend(flags);
+        bytes.extend([88, 99]);
+        let record = Record {
+            tag: PAGE,
+            revision,
+            payload: &bytes,
+        };
+        let original = crate::presentation::read_page(0, record)?.view;
+        assert_eq!(original, PageView::default());
+        assert_eq!(original.rewrite(record)?, (revision, bytes.clone()));
+        let mut view = original;
+        view.show_axes = false;
+        let (rev, hidden) = view.rewrite(record)?;
+        assert_eq!(rev, revision);
+        assert!(hidden.starts_with(&bytes));
+        let hidden = Record {
+            payload: &hidden,
+            ..record
+        };
+        assert_eq!(crate::presentation::read_page(0, hidden)?.view, view);
+        view.adjust[0] = false;
+        let (rev, adjusted) = view.rewrite(hidden)?;
+        assert_eq!(rev, 0x30);
+        assert_eq!(
+            &adjusted[at..at + 6],
+            &[
+                7,
+                if revision == 0x10 { 0 } else { 9 },
+                0,
+                if revision == 0x30 { 2 } else { 1 },
+                88,
+                99
+            ]
+        );
+        let edited = Record {
+            revision: rev,
+            payload: &adjusted,
+            ..record
+        };
+        assert_eq!(crate::presentation::read_page(0, edited)?.view, view);
+        let mut broken = adjusted;
+        broken[at + 7..at + 11].fill(255);
+        assert!(
+            crate::presentation::read_page(
+                0,
+                Record {
+                    revision: rev,
+                    payload: &broken,
+                    ..record
+                }
+            )
+            .is_err()
+        );
+    }
+    Ok(())
+}

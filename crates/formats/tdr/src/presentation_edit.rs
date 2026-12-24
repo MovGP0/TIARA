@@ -54,6 +54,7 @@ pub struct PenEdit {
 
 #[derive(Debug, Clone, Copy)]
 pub enum PresentationEdit<'a> {
+    PageView { id: u32, view: &'a super::PageView },
     PageTitle { id: u32, title: &'a [u8] },
     Axis { id: u32, edit: AxisEdit<'a> },
     CurvePen { id: u32, edit: PenEdit },
@@ -62,12 +63,16 @@ pub enum PresentationEdit<'a> {
 impl PresentationEdit<'_> {
     const fn id(self) -> u32 {
         match self {
-            Self::PageTitle { id, .. } | Self::Axis { id, .. } | Self::CurvePen { id, .. } => id,
+            Self::PageView { id, .. }
+            | Self::PageTitle { id, .. }
+            | Self::Axis { id, .. }
+            | Self::CurvePen { id, .. } => id,
         }
     }
 
     fn rewrite(self, record: Record<'_>) -> io::Result<(u16, Vec<u8>)> {
         match self {
+            Self::PageView { view, .. } if record.tag == PAGE => view.rewrite(record),
             Self::PageTitle { title, .. } if record.tag == PAGE => {
                 let mut end = 4;
                 let original =
@@ -106,9 +111,14 @@ impl PresentationEdit<'_> {
 /// Rejects missing or duplicate edit targets, incompatible record kinds,
 /// malformed input archives and values outside the native representation.
 pub fn encode_edited(archive: &Archive<'_>, edits: &[PresentationEdit<'_>]) -> io::Result<Vec<u8>> {
-    archive.chart_pages()?;
+    let pages = archive.chart_pages()?;
     let mut pending = BTreeMap::new();
     for &edit in edits {
+        if let PresentationEdit::PageView { id, view } = edit
+            && let Some(page) = pages.iter().find(|p| p.id == id)
+        {
+            view.validate(page)?;
+        }
         if pending.insert(edit.id(), edit).is_some() {
             return Err(invalid(format!(
                 "Duplicate TDR edit for object {}.",

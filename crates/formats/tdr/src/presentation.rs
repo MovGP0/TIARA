@@ -18,6 +18,7 @@ use super::{
 pub struct ChartPage<'a> {
     pub id: u32,
     pub title: &'a [u8],
+    pub view: super::PageView,
     pub coordinates: Vec<ChartCoordinates<'a>>,
 }
 
@@ -226,6 +227,9 @@ impl<'a> Archive<'a> {
                 _ => {}
             }
         }
+        for page in &pages {
+            page.view.validate(page)?;
+        }
         Ok(pages)
     }
 }
@@ -291,25 +295,10 @@ fn index_channels<'a>(
 pub fn read_page(id: u32, record: Record<'_>) -> io::Result<ChartPage<'_>> {
     let mut at = 4;
     let title = obss::read_string_bytes(record.payload, &mut at).map_err(invalid)?;
-    // FUN_01AE5FA0 reads four doubles and revision-dependent flags after the title.
-    let extra_flags = match record.revision {
-        0x10..=0x1f => 1,
-        0x20..=0x2f => 2,
-        0x30 => 4,
-        revision => {
-            return Err(invalid(format!(
-                "Unsupported TDR page revision 0x{revision:04X}."
-            )));
-        }
-    };
-    if record.payload.len() < at + 32 + extra_flags {
-        return Err(invalid(format!(
-            "TDR page {id} is missing its presentation fields."
-        )));
-    }
     Ok(ChartPage {
         id,
         title,
+        view: super::PageView::read(record, at + 32)?.0,
         coordinates: Vec::new(),
     })
 }

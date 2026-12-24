@@ -35,8 +35,10 @@ mod presentation;
 mod presentation_edit;
 mod text;
 mod text_writer;
+mod view;
 pub use text::{ChartText, ChartTextLine};
 pub use text_writer::{NewChartText, TextAnchor, TextEdit, TextPatch, encode_text};
+pub use view::PageView;
 
 pub use analog::{
     AnalogSamples, AnalogSignalName, AnalogTrace, FrequencySample, SavedSpeakerAudio,

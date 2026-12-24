@@ -52,6 +52,18 @@ pub trait ExportMapper<Model: ?Sized, Record> {
     fn to_record(&self, model: &Model) -> Result<Record, Self::Error>;
 }
 
+/// A named subcircuit offered as a macro source. Terminals stay in electrical
+/// order even when the wizard later rearranges the visual pin positions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SubcircuitSignature {
+    pub name: String,
+    pub terminals: Vec<String>,
+    /// Defaulted (pin, node) pairs. The mandatory call order excludes these.
+    pub optional_terminals: Vec<(String, String)>,
+    /// Uninterpreted parameter defaults, without the header marker.
+    pub defaults: String,
+}
+
 /// Straight-alpha, row-major RGBA8 pixels, starting at the upper left.
 /// Static image adapters validate dimensions before allocating decoded pixels.
 #[derive(Clone, Debug, Eq, PartialEq)]

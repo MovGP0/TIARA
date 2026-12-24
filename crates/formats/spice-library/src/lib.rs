@@ -5,9 +5,10 @@
 #![forbid(unsafe_code)]
 
 use std::io;
-use tiara_circuit::model_library::SubcircuitSignature;
+use tiara_format_ports::SubcircuitSignature;
 use tiara_format_ports::{Format, Import, ImportMapper};
 
+pub mod body;
 pub mod codec;
 pub mod mapper;
 

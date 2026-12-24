@@ -7012,6 +7012,7 @@ dependencies = [
  "tiara-format-qsc",
  "tiara-format-schematic-xml",
  "tiara-format-spice",
+ "tiara-format-spice-library",
  "tiara-format-tcr",
  "tiara-format-tld",
  "tiara-format-tlr",
@@ -7522,7 +7523,6 @@ dependencies = [
 name = "tiara-format-spice-library"
 version = "0.1.0"
 dependencies = [
- "tiara-circuit",
  "tiara-format-ports",
 ]
 

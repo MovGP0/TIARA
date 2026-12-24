@@ -20,6 +20,7 @@ tiara-format-qsc.workspace = true
 tiara-format-edif.workspace = true
 tiara-format-ddb.workspace = true
 tiara-format-spice.workspace = true
+tiara-format-spice-library.workspace = true
 tiara-obss.workspace = true
 tiara-format-asc.workspace = true
 tiara-format-analysis-parameters.workspace = true

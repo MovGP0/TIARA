@@ -98,13 +98,18 @@ pub struct Subcircuit {
 /// to continue, when a `.SUBCKT` header is malformed or uses syntax whose pins
 /// cannot be told reliably, or when `.SUBCKT` and `.ENDS` cards do not pair up.
 pub fn parse(source: &str) -> io::Result<Vec<Subcircuit>> {
+    let mut parser = Parser::default();
+    visit(source, |card| parser.card(&card))?;
+    parser.finish()
+}
+
+pub(super) fn visit(source: &str, mut emit: impl FnMut(Card) -> io::Result<()>) -> io::Result<()> {
     if let Some(index) = source.lines().position(|line| line.contains('\0')) {
         return Err(invalid(
             index + 1,
             "the library contains NUL characters. Check the file encoding.",
         ));
     }
-    let mut parser = Parser::default();
     let mut pending: Option<Card> = None;
     for (index, raw) in source.lines().enumerate() {
         let number = index + 1;
@@ -143,20 +148,20 @@ pub fn parse(source: &str) -> io::Result<Vec<Subcircuit>> {
             text: text.to_owned(),
         };
         if let Some(done) = pending.replace(card) {
-            parser.card(&done)?;
+            emit(done)?;
         }
     }
     if let Some(done) = pending {
-        parser.card(&done)?;
+        emit(done)?;
     }
-    parser.finish()
+    Ok(())
 }
 
 /// A logical card with its continuations folded in.
-struct Card {
-    line: usize,
+pub(super) struct Card {
+    pub line: usize,
     end_line: usize,
-    text: String,
+    pub text: String,
 }
 
 /// A `.SUBCKT` waiting for its `.ENDS`.

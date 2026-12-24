@@ -1,8 +1,8 @@
 //! Validate the choices offered to the macro wizard before publishing any.
 use std::collections::BTreeSet;
 use std::io;
-use tiara_circuit::model_library::SubcircuitSignature;
 use tiara_format_ports::ImportMapper;
+use tiara_format_ports::SubcircuitSignature;
 
 use crate::codec::Subcircuit;
 

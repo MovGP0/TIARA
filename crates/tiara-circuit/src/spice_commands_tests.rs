@@ -481,3 +481,40 @@ fn ambiguous_exponents_and_scales_never_reach_a_typed_directive() {
         );
     }
 }
+
+#[test]
+fn bare_r_is_a_resistor_unless_it_introduces_a_model_selector() -> Result<(), String> {
+    for input in ["R 1k 3k 1k", "LIN r 2 1 -1", "DEC R 1 10 5", "r LIST 10 20"] {
+        let sweep = dc::parse(input)?.main;
+        assert!(matches!(sweep.target, dc::Target::Named(n) if n.eq_ignore_ascii_case("R")));
+    }
+    assert_eq!(
+        dc::parse("RES 1k 3k 1k")?.main.target,
+        dc::Target::Named("RES".into())
+    );
+    assert_eq!(
+        dc::parse("res LIST 1k 2k")?.main.target,
+        dc::Target::Named("res".into())
+    );
+    let nested = dc::parse("V1 0 1 1 R LIST 1k 2k")?
+        .nested
+        .ok_or("missing nested R")?;
+    assert_eq!(nested.target, dc::Target::Named("R".into()));
+    for input in [
+        "R sheet(RSH) 10 30 10",
+        "r LIST ( RSH ) 10 30 10",
+        "RES sheet(RSH) 10 30 10",
+    ] {
+        let sweep = dc::parse(input)?.main;
+        assert!(
+            matches!(sweep.target, dc::Target::ModelParameter { parameter, .. } if parameter == "RSH")
+        );
+    }
+    assert!(
+        dc::parse("R sheet RSH 1 3 1")
+            .unwrap_err()
+            .contains("requires '('")
+    );
+    assert!(dc::parse("R LIST").unwrap_err().contains("LIST value"));
+    Ok(())
+}

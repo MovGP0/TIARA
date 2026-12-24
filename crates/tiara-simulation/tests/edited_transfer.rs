@@ -141,3 +141,21 @@ fn invalid_or_oversized_grids_and_late_numerical_failures_are_atomic() {
             .is_err()
     );
 }
+
+#[test]
+fn one_letter_resistor_name_works_in_either_position() {
+    let source = "Load\nI1 0 y 1m\nR y 0 1k\n";
+    for command in ["r 1k 3k 1k", "I1 1m 2m 1m R LIST 1k 2k 3k"] {
+        let table = run(&format!("{source}.dc {command}\n.end"), None);
+        if command.starts_with('r') {
+            assert_eq!(table.columns[0], "R");
+            assert_eq!(table.rows.len(), 3);
+            for (row, v) in table.rows.iter().zip([1., 2., 3.]) {
+                assert!((row[1] - v).abs() < 1e-12);
+            }
+        } else {
+            assert_eq!(table.columns[3], "V(y) [R=3000]");
+            assert!((table.rows[1][3] - 6.).abs() < 1e-12);
+        }
+    }
+}

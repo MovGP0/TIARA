@@ -93,7 +93,7 @@ pub fn list_reversal(values: &[f64]) -> Option<usize> {
         .map(|index| index + 3)
 }
 
-fn tokens(mut source: &str) -> impl Iterator<Item = &str> {
+fn tokens(mut source: &str) -> impl Iterator<Item = &str> + Clone {
     std::iter::from_fn(move || {
         source = source.trim_ascii_start();
         if source.is_empty() {
@@ -114,7 +114,7 @@ fn tokens(mut source: &str) -> impl Iterator<Item = &str> {
     })
 }
 
-fn sweep<'a>(tokens: &mut impl Iterator<Item = &'a str>) -> Result<Sweep, String> {
+fn sweep<'a>(tokens: &mut (impl Iterator<Item = &'a str> + Clone)) -> Result<Sweep, String> {
     let first = tokens
         .next()
         .ok_or("requires a source name or sweep target")?;
@@ -185,12 +185,26 @@ fn sweep<'a>(tokens: &mut impl Iterator<Item = &'a str>) -> Result<Sweep, String
     Ok(Sweep { target, sampling })
 }
 
-fn target<'a>(source: &str, tokens: &mut impl Iterator<Item = &'a str>) -> Result<Target, String> {
+fn target<'a>(
+    source: &str,
+    tokens: &mut (impl Iterator<Item = &'a str> + Clone),
+) -> Result<Target, String> {
     if source.eq_ignore_ascii_case("TEMP") {
         return Ok(Target::Temperature);
     }
     if source.eq_ignore_ascii_case("PARAM") {
         return name(tokens.next(), "global parameter name").map(Target::GlobalParameter);
+    }
+    // R and RES are legal resistor names. Preserve the model form
+    // R LIST(parameter) when the model happens to be named LIST.
+    if source.eq_ignore_ascii_case("R") || source.eq_ignore_ascii_case("RES") {
+        let mut ahead = tokens.clone();
+        if let Some(first) = ahead.next()
+            && (super::parse_number(first).is_ok()
+                || (first.eq_ignore_ascii_case("LIST") && ahead.next() != Some("(")))
+        {
+            return Ok(Target::Named(source.to_owned()));
+        }
     }
     if MODEL_TYPES
         .iter()

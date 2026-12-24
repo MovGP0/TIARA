@@ -59,6 +59,8 @@ pub(crate) use bipolar::BoundBipolar;
 #[path = "dc_solver_mosfet.rs"]
 mod mosfet;
 pub(crate) use mosfet::BoundMosfet;
+#[path = "dc_solver_cutset.rs"]
+mod cutset;
 #[path = "dc_solver_fixed_grid.rs"]
 mod fixed_grid;
 #[path = "dc_solver_initial_voltage.rs"]
@@ -1677,6 +1679,9 @@ impl StepSpan {
         if next < bound {
             *self = Self::new(next, self.limit);
         }
+        if jump {
+            cutset::check_jump(circuit, next)?;
+        }
         Ok((next, jump))
     }
 }
@@ -2156,6 +2161,9 @@ fn solve_at_fixed_storage(
         presets,
         !circuit.clamps.is_empty() || circuit.has_models(),
     )?;
+    if let Some(table) = cutset::resolve(circuit, &devices, at)? {
+        return Ok(table);
+    }
     if circuit.has_models() {
         return bound::solve(circuit, &devices, history, bound::Mode::Edge);
     }

@@ -1163,6 +1163,52 @@ Lbank coil 0 1m m=4 IC=1
 }
 
 #[test]
+fn current_driven_uic_uses_the_right_limit_and_rejects_an_incompatible_edit() {
+    let source = r"Current-driven windings at startup
+Ip 0 p PWL(0 0 1m 1)
+Is 0 s PWL(0 0 1m 2)
+Lp p 0 iron TEMP=67
+Ls s 0 1m
+K1 Lp Ls 0.25
+.model iron L(IND=1.25663706127m TNOM=17 TC1=-2m)
+.tran 10u 1m 0 1u UIC
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = transient(&mut state, &info, None);
+    let result = state.finish_run(task).unwrap().unwrap();
+    let report = result.compilation.as_ref().unwrap();
+    let Some(Transfer::TransientResults { columns, rows }) = &report.transfer else {
+        panic!("{}", report.message)
+    };
+    let primary = 1.256_637_061_27e-3 * 0.9;
+    let mutual = 0.25 * (primary * 1e-3_f64).sqrt();
+    for (name, expected) in [
+        ("V(p)", primary.mul_add(1000., 2000. * mutual)),
+        ("V(s)", mutual.mul_add(1000., 2.)),
+    ] {
+        let col = columns.iter().position(|v| v == name).unwrap();
+        assert!((rows[0][col] - expected).abs() < 1e-10);
+        assert!((rows[100][col] - expected).abs() < 1e-10);
+    }
+    let bad = change(
+        &mut state,
+        &result,
+        Command::Text {
+            text: source.replace("TEMP=67", "TEMP=67 IC=1m"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = transient(&mut state, &bad, None);
+    let response = state.finish_run(task).unwrap().unwrap();
+    let rejection = response.compilation.unwrap();
+    assert!(!rejection.success && rejection.transfer.is_none());
+    assert!(rejection.message.contains("Inconsistent held currents"));
+}
+
+#[test]
 fn scaled_windings_check_energy_before_publishing_a_sweep() {
     let source = r"Parallel windings with a resistive load
 Ip 0 primary DC 0 AC 1 PWL(0 0 10m 10)

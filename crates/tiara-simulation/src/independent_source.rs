@@ -118,6 +118,30 @@ impl Waveform {
         self.value_at(time, true)
     }
 
+    // Current cutsets need the right derivative at the actual boundary.
+    // Avoid differencing across a jump or choosing an arbitrary time step.
+    pub(crate) fn right_slope(&self, time: f64) -> f64 {
+        match self {
+            Self::TwoLevels { .. } => 0.,
+            Self::Sinusoidal(tone) => {
+                if time < tone.delay {
+                    return 0.;
+                }
+                let elapsed = time - tone.delay;
+                let angle = TAU.mul_add((tone.frequency * elapsed).fract(), tone.phase);
+                let (s, c) = angle.sin_cos();
+                let rate = (TAU * tone.frequency).mul_add(c, -tone.damping * s);
+                tone.amplitude * (-tone.damping * elapsed).exp() * rate
+            }
+            Self::Analytic(shape) => shape.right_slope(time),
+            Self::Pwl(_) | Self::RepeatingPwl { .. } | Self::Periodic(_) => {
+                self.next_breakpoint(time).map_or(0., |end| {
+                    (self.approaching(end) - self.at(time)) / (end - time)
+                })
+            }
+        }
+    }
+
     pub fn approaching(&self, time: f64) -> f64 {
         self.value_at(time, false)
     }

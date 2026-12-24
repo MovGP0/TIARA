@@ -101,6 +101,47 @@ impl Analytic {
         }
     }
 
+    pub(super) fn right_slope(self, time: f64) -> f64 {
+        match self {
+            Self::Exponential {
+                change,
+                delays,
+                taus,
+                ..
+            } => {
+                let rate = |i: usize| {
+                    if time < delays[i] {
+                        0.
+                    } else {
+                        (-(time - delays[i]) / taus[i]).exp() / taus[i]
+                    }
+                };
+                change * (rate(0) - rate(1))
+            }
+            Self::Modulated {
+                amplitude,
+                carrier,
+                index,
+                modulation,
+                fm,
+                ..
+            } => {
+                let angle = |hz: f64| TAU * (hz * time).fract();
+                let (signal, quadrature) = angle(modulation).sin_cos();
+                let slope = TAU * modulation * quadrature;
+                let phase = angle(carrier);
+                let rate = TAU * carrier;
+                if fm {
+                    amplitude * index.mul_add(signal, phase).cos() * index.mul_add(slope, rate)
+                } else {
+                    amplitude
+                        * (index * slope)
+                            .mul_add(phase.sin(), index.mul_add(signal, 1.) * phase.cos() * rate)
+                }
+            }
+        }
+    }
+
     pub(super) fn next_breakpoint(self, time: f64) -> Option<f64> {
         match self {
             Self::Exponential { delays, .. } => delays.into_iter().find(|&delay| delay > time),

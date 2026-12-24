@@ -632,6 +632,11 @@ export async function copyResultImage(frame: Uint8Array): Promise<void>
 {
   return requireNative("copy_result_image", frame);
 }
+export async function exportAltiumSchematic(source: string): Promise<string | null>
+{
+  return requireNative("export_altium_schematic", { source });
+}
+
 export async function exportSchematicPicture(source: string, image: Uint8Array): Promise<string | null>
 {
   if (!/^[0-9a-f]{16}$/i.test(source)) { throw new Error("Missing schematic picture identity."); }

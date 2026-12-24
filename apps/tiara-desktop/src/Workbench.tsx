@@ -557,6 +557,20 @@ export function Workbench()
       previewPicture(owner, staged.pendingPicture);
     });
   }
+  async function exportAltiumSchematic(source: string)
+  {
+    await rulesOperation(async () =>
+    {
+      setError("");
+      const path = await bridge.exportAltiumSchematic(source);
+      if (path)
+      {
+        setOutput(`Exported Altium schematic to ${path}\nThe electrical sheet uses generic symbols and pin names as designators. Graphics and simulation settings are omitted.`);
+        setOutputTab("Output");
+        setResults(true);
+      }
+    });
+  }
   async function exportPicture()
   {
     await rulesOperation(async () =>
@@ -1800,6 +1814,13 @@ export function Workbench()
     SSACResMnu: semiSymbolicAcAction,
     OptimizationTarget2: { disabled: !editable, checked: tool === "optimizationTarget", run: () => choose("optimizationTarget") },
     OptimizationTarget1: { disabled: !editable, checked: tool === "controlObject", run: () => choose("controlObject") },
+    ExportAltiumSchematic: {
+      disabled: !available || !document.pictureSource || !(document.parts.length || document.wires.length),
+      run: () =>
+      {
+        if (document.pictureSource) { void exportAltiumSchematic(document.pictureSource).catch((reason) => setError(String(reason))); }
+      }
+    },
     ExportWMF: { disabled: !available || !document.pictureSource,
       run: () => { void exportPicture().catch((reason) => setError(String(reason))); } },
     mnExportMacro: { disabled: !editable || !document.macroDepth,

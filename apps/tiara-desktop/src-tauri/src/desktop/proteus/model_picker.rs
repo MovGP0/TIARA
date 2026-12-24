@@ -41,7 +41,7 @@ fn with_session<T>(
     state: &EditorState<'_>,
     store: &Store,
     token: &str,
-    group: usize,
+    group: Option<usize>,
     action: impl FnOnce(&Arc<Opened>, &mut Selections) -> Result<T, String>,
 ) -> Result<T, String> {
     with_editor(state, |editor| {
@@ -50,7 +50,7 @@ fn with_session<T>(
             .as_ref()
             .filter(|o| o.token == token && o.owner == editor.interactive_owner())
             .ok_or(STALE)?;
-        if group >= opened.groups {
+        if group.is_some_and(|i| i >= opened.groups) {
             return Err("Unknown model group.".into());
         }
         let mut selections = opened.models.lock().map_err(|_| STALE)?;
@@ -109,7 +109,7 @@ pub async fn preview_proteus_model<R: tauri::Runtime>(
     session: String,
     group: usize,
 ) -> Result<Option<Preview>, String> {
-    let opened = with_session(&state, &store, &session, group, |opened, _| {
+    let opened = with_session(&state, &store, &session, Some(group), |opened, _| {
         Ok(Arc::clone(opened))
     })?;
     let Some(path) = choose(
@@ -125,7 +125,7 @@ pub async fn preview_proteus_model<R: tauri::Runtime>(
     let candidate = tauri::async_runtime::spawn_blocking(move || preview(&opened, group, path))
         .await
         .map_err(|e| e.to_string())??;
-    with_session(&state, &store, &session, group, |_, models| {
+    with_session(&state, &store, &session, Some(group), |_, models| {
         let used: usize = models
             .selected
             .values()
@@ -165,7 +165,7 @@ pub async fn set_proteus_model(
     token: String,
     action: Action,
 ) -> Result<(), String> {
-    let pending = with_session(&state, &store, &session, group, |_, models| {
+    let pending = with_session(&state, &store, &session, Some(group), |_, models| {
         let entries = if action == Action::Remove {
             &mut models.selected
         } else {
@@ -192,7 +192,7 @@ pub async fn set_proteus_model(
     })
     .await
     .map_err(|e| e.to_string())??;
-    with_session(&state, &store, &session, group, |_, models| {
+    with_session(&state, &store, &session, Some(group), |_, models| {
         if models
             .pending
             .get(&group)
@@ -203,5 +203,70 @@ pub async fn set_proteus_model(
         let snapshot = models.pending.remove(&group).ok_or(CHANGED)?;
         models.selected.insert(group, snapshot);
         Ok(())
+    })
+}
+
+fn confirmed(opened: &Opened, models: &Selections, tokens: &[String]) -> Result<(), String> {
+    if !opened.dc_allowed {
+        return Err("This project cannot run a diode operating point.".into());
+    }
+    if opened.groups != tokens.len()
+        || tokens.iter().enumerate().any(|(i, token)| {
+            models
+                .selected
+                .get(&i)
+                .is_none_or(|s| s.preview.token != *token)
+        })
+    {
+        return Err("Confirm the current model for every group before running DC.".into());
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn proteus_operating_point(
+    state: EditorState<'_>,
+    store: tauri::State<'_, Store>,
+    session: String,
+    models: Vec<String>,
+    dc_sources: Vec<super::DcAssignment>,
+    wipers: Vec<super::WiperAssignment>,
+) -> Result<Vec<f64>, String> {
+    // Check both sides of the calculation. An older solve can finish after a
+    // different library has been confirmed or the active tab has changed.
+    let (project, snapshots) =
+        with_session(&state, &store, &session, None, |opened, selections| {
+            confirmed(opened, selections, &models)?;
+            Ok((
+                Arc::clone(opened),
+                selections.selected.values().cloned().collect::<Vec<_>>(),
+            ))
+        })?;
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let drives = dc_sources
+            .into_iter()
+            .map(super::DcAssignment::binding)
+            .collect::<Vec<_>>();
+        let positions = wipers
+            .into_iter()
+            .map(|w| (w.device, w.basis_points))
+            .collect::<Vec<_>>();
+        let libraries = snapshots
+            .iter()
+            .map(|s| s.bytes.as_slice())
+            .collect::<Vec<_>>();
+        let projection = tiara_circuit::proteus::operating_point::reviewed_dc(
+            &project.source,
+            &drives,
+            &positions,
+            &libraries,
+        )?;
+        tiara_simulation::proteus::operating_point(&projection)
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    with_session(&state, &store, &session, None, |opened, selections| {
+        confirmed(opened, selections, &models)?;
+        result
     })
 }

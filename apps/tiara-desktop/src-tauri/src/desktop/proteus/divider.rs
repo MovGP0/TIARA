@@ -265,7 +265,7 @@ fn voltmeter(load: &str, reversed: bool, middle: u32, ground: u32) -> Part<'_> {
 enum Layout {
     Divider,
     Pot,
-    Diode,
+    Diode(bool),
 }
 
 /// `meter` adds the voltmeter with its load and direction to the battery divider.
@@ -307,14 +307,18 @@ fn schematic(
     } else {
         resistors(supply, middle, ground, meter.is_some())
     };
-    if layout == Layout::Diode {
+    if let Layout::Diode(reverse) = layout {
         parts[1] = Part {
             reference: "D1",
             value: "1N4001",
             device: "1N4001",
             position: [400, 0],
             index: 0x103,
-            pins: vec![(ground, "K", "K"), (middle, "A", "A")],
+            pins: if reverse {
+                vec![(ground, "A", "A"), (middle, "K", "K")]
+            } else {
+                vec![(ground, "K", "K"), (middle, "A", "A")]
+            },
             load: None,
         };
     }
@@ -418,8 +422,8 @@ pub(super) fn potentiometer(load: &str) -> io::Result<Vec<u8>> {
     pack(None, Some((load, false)), Layout::Pot)
 }
 
-pub(super) fn diode() -> io::Result<Vec<u8>> {
-    pack(None, None, Layout::Diode)
+pub(super) fn diode(reverse: bool) -> io::Result<Vec<u8>> {
+    pack(None, None, Layout::Diode(reverse))
 }
 
 fn pack(
@@ -428,7 +432,7 @@ fn pack(
     layout: Layout,
 ) -> io::Result<Vec<u8>> {
     let (dsn, cache) = schematic(source, meter, layout)?;
-    let project = if source.is_some() || meter.is_some() || layout == Layout::Diode {
+    let project = if source.is_some() || meter.is_some() || matches!(layout, Layout::Diode(_)) {
         PROJECT.replace("814", "830")
     } else {
         PROJECT.to_owned()

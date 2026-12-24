@@ -9,8 +9,9 @@ pub(super) fn verify(
     dir: &Path,
     invoke: impl Fn(&str, &Value) -> Result<Value, String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    verify_bias(state, picker, dir, &invoke)?;
     let path = dir.join("diode.pdsprj");
-    let bytes = divider::diode()?;
+    let bytes = divider::diode(false)?;
     fs::write(&path, &bytes)?;
     let owner = state
         .lock()
@@ -92,5 +93,81 @@ pub(super) fn verify(
             .interactive_owner(),
         owner
     );
+    Ok(())
+}
+
+fn verify_bias(
+    state: &Mutex<Workspace>,
+    picker: &Picker,
+    dir: &Path,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let owner = state
+        .lock()
+        .map_err(|_| "lock")?
+        .active_mut()
+        .interactive_owner();
+    let path = dir.join("bias.pdsprj");
+    let file = dir.join("DIODESINC.lib");
+    let pick = |p: &Path| -> Result<(), String> {
+        picker
+            .0
+            .lock()
+            .map_err(|_| "picker")?
+            .push(Some(p.to_owned()));
+        Ok(())
+    };
+    for reverse in [false, true] {
+        let bytes = divider::diode(reverse)?;
+        fs::write(&path, &bytes)?;
+        pick(&path)?;
+        let report = invoke("open_proteus", &json!({"owner":owner}))?;
+        let session = &report["session"];
+        let choose = |data: &str| -> Result<Value, String> {
+            fs::write(&file, data).map_err(|e| e.to_string())?;
+            pick(&file)?;
+            invoke(
+                "preview_proteus_model",
+                &json!({"session":session,"group":0}),
+            )
+        };
+        let apply = |p: &Value, action: &str| {
+            invoke(
+                "set_proteus_model",
+                &json!({"session":session,"group":0,"token":p["token"],"action":action}),
+            )
+        };
+        let solve = |p: &Value| {
+            invoke(
+                "proteus_operating_point",
+                &json!({"session":session,"models":[p["token"]],"dcSources":[],"wipers":[]}),
+            )
+        };
+        let good = choose(".model unused D(UNSUPPORTED=1)\n.model 1N4001 D(IS=10n N=1.5 RS=3)")?;
+        assert!(solve(&good).is_err());
+        apply(&good, "confirm")?;
+        let bad = choose(".model 1N4001 D(UNSUPPORTED=1)")?;
+        assert!(solve(&bad).is_err());
+        let v = solve(&good)?;
+        assert_eq!(v.as_array().map(Vec::len), Some(3));
+        assert_eq!(v[2], 0.0);
+        let supply = v[0].as_f64().ok_or("Missing supply")?;
+        let mid = v[1].as_f64().ok_or("Missing midpoint")?;
+        assert!((supply - 9.).abs() < 1e-9);
+        let current = (supply - mid) / 1000.;
+        if reverse {
+            assert!((current - 10e-9).abs() < 1e-11);
+        } else {
+            assert!((0.5..0.6).contains(&mid));
+        }
+        apply(&bad, "confirm")?;
+        assert!(solve(&good).is_err());
+        assert!(solve(&bad).is_err_and(|e| e.contains("Unsupported diode parameter")));
+        apply(&bad, "remove")?;
+        assert!(solve(&bad).is_err());
+        invoke("close_proteus", &json!({"session":session}))?;
+        assert!(solve(&good).is_err());
+        assert_eq!(fs::read(&path)?, bytes);
+    }
     Ok(())
 }

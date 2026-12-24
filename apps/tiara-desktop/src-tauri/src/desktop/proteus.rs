@@ -156,7 +156,12 @@ struct Opened {
     owner: String,
     source: Schematic,
     groups: usize,
+    dc_allowed: bool,
     models: Mutex<model_picker::Selections>,
+    conversion: Conversion,
+}
+
+struct Conversion {
     ready: bool,
     logic_available: bool,
     review_available: bool,
@@ -273,6 +278,7 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .collect(),
     };
     let groups = report.requirements.len();
+    let dc_allowed = report.issues.is_empty() && groups > 0 && report.gates.is_empty();
     let ready = report.issues.is_empty() && report.devices.iter().all(|d| d.issue.is_none());
     let logic_available = report.drawing.is_some();
     let pending = report.dc.len() + report.wipers.len();
@@ -286,10 +292,13 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             owner,
             source,
             groups,
+            dc_allowed,
             models: Mutex::default(),
-            ready,
-            logic_available,
-            review_available,
+            conversion: Conversion {
+                ready,
+                logic_available,
+                review_available,
+            },
         },
     ))
 }
@@ -382,9 +391,9 @@ pub async fn convert_proteus(
         .map(|w| (w.device, w.basis_points))
         .collect();
     let allowed = match (logic, drives.is_empty() && settings.is_empty()) {
-        (true, true) => opened.logic_available,
-        (false, true) => opened.ready,
-        (false, false) => opened.review_available,
+        (true, true) => opened.conversion.logic_available,
+        (false, true) => opened.conversion.ready,
+        (false, false) => opened.conversion.review_available,
         (true, false) => false,
     };
     if !allowed {

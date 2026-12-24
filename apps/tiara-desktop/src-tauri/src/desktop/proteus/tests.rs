@@ -40,6 +40,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
             super::open_proteus,
             super::model_picker::preview_proteus_model,
             super::model_picker::set_proteus_model,
+            super::model_picker::proteus_operating_point,
             super::convert_proteus,
             crate::desktop::analysis_run,
             crate::desktop::component_properties,
@@ -116,7 +117,7 @@ fn external_imports(
             .lock()
             .map_err(|_| "picker")?
             .push(Some(path.into()));
-        verify_clap_models(state, invoke)?;
+        verify_clap_models(state, picker, dir, invoke)?;
     }
     if let Some(path) = std::env::var_os("TIARA_PROTEUS_ADDER") {
         picker
@@ -229,7 +230,7 @@ fn unresolved_projects_are_inspectable_but_never_native() -> Result<(), Box<dyn 
     let changed = Project::from_package(Package::pack(&files, b"")?)?;
     std::fs::write(&path, changed.package().encode())?;
     let (report, session) = read(&path, "owner".into())?;
-    assert!(!session.ready);
+    assert!(!session.conversion.ready);
     assert!(report.issues.iter().any(|e| e.contains("scripts")));
     Ok(())
 }
@@ -270,7 +271,7 @@ fn external_project_review() -> Result<(), Box<dyn std::error::Error>> {
             );
         }
         if !source.generators.is_empty() {
-            assert!(!session.ready);
+            assert!(!session.conversion.ready);
         }
         if ["TIARA_PROTEUS_CLAP", "TIARA_PROTEUS_LDR"]
             .into_iter()
@@ -286,7 +287,7 @@ fn external_project_review() -> Result<(), Box<dyn std::error::Error>> {
                 report.devices[dc.device].value,
                 if dc.inline { "9" } else { "3.3" }
             );
-            assert!(!session.review_available);
+            assert!(!session.conversion.review_available);
             assert_eq!(report.wipers.len(), if dc.inline { 3 } else { 0 });
             if dc.inline {
                 let meter = report
@@ -316,7 +317,7 @@ fn external_logic_gate_project() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     };
     let (report, session) = read(Path::new(&path), "owner".into())?;
-    assert!(session.ready, "{:?}", report.issues);
+    assert!(session.conversion.ready, "{:?}", report.issues);
     run_gate_vectors(&session.source)?;
     assert_eq!(report.gates.len(), 3);
     assert_eq!(report.nets.len(), 9);
@@ -500,7 +501,7 @@ fn external_adder_native_arithmetic() -> Result<(), Box<dyn std::error::Error>> 
         return Ok(());
     };
     let (_, session) = read(Path::new(&path), "owner".into())?;
-    assert!(!session.ready);
+    assert!(!session.conversion.ready);
     let mut symbols = SymbolLibrary::default();
     let mut sheet = Sheet::holding(tiara_circuit::proteus::to_logic_drawing(
         &session.source,
@@ -610,6 +611,8 @@ fn import_adder(
 
 fn verify_clap_models(
     state: &Mutex<Workspace>,
+    picker: &Picker,
+    dir: &Path,
     invoke: impl Fn(&str, &Value) -> Result<Value, String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let owner = state
@@ -645,6 +648,7 @@ fn verify_clap_models(
         assert_eq!(unit["package"], "TO18");
         assert_eq!(unit["pins"][0]["role"], "B");
     }
+    bind_clap_diodes(&report, picker, dir, &invoke)?;
     for unit in units("1N4001", "library", "DIODESINC", 2)? {
         assert_eq!(unit["pins"][1]["role"], "K");
         assert_eq!(unit["package"], "DO41");
@@ -694,6 +698,44 @@ fn verify_clap_models(
             .active_mut()
             .interactive_owner(),
         owner
+    );
+    Ok(())
+}
+
+/// Verify the real package contacts against a synthetic public card. The
+/// other devices still need models, so a partial bias must not be returned.
+fn bind_clap_diodes(
+    report: &Value,
+    picker: &Picker,
+    dir: &Path,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let session = &report["session"];
+    let groups = report["requirements"].as_array().ok_or("groups")?;
+    let group = groups
+        .iter()
+        .position(|g| g["name"] == "1N4001")
+        .ok_or("diode group")?;
+    let file = dir.join("DIODESINC.lib");
+    std::fs::write(&file, ".model 1N4001 D(IS=10n N=1.5 RS=3)")?;
+    picker.0.lock().map_err(|_| "picker")?.push(Some(file));
+    let preview = invoke(
+        "preview_proteus_model",
+        &json!({"session":session,"group":group}),
+    )?;
+    assert_eq!(preview["terminals"], json!([["A", "A"], ["K", "K"]]));
+    assert_eq!(preview["differentLibrary"], false);
+    let token = &preview["token"];
+    invoke(
+        "set_proteus_model",
+        &json!({"session":session,"group":group,"token":token,"action":"confirm"}),
+    )?;
+    assert!(
+        invoke(
+            "proteus_operating_point",
+            &json!({"session":session,"models":[token],"dcSources":[],"wipers":[]})
+        )
+        .is_err()
     );
     Ok(())
 }

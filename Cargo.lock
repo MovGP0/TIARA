@@ -751,6 +751,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "cfb"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e248fafff4fe4ec504973c4f6789f29f1b5d5131f2999949abba8e661275d197"
+dependencies = [
+ "fnv",
+ "uuid",
+ "web-time",
+]
+
+[[package]]
 name = "cfg-expr"
 version = "0.15.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3301,7 +3312,7 @@ version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a588916bfdfd92e71cacef98a63d9b1f0d74d6599980d11894290e7ddefffcf7"
 dependencies = [
- "cfb",
+ "cfb 0.7.3",
 ]
 
 [[package]]
@@ -6988,6 +6999,7 @@ dependencies = [
  "roxmltree",
  "serde",
  "serde_json",
+ "tiara-format-altium-schematic",
  "tiara-format-analysis-parameters",
  "tiara-format-asc",
  "tiara-format-ddb",
@@ -6998,6 +7010,7 @@ dependencies = [
  "tiara-format-ports",
  "tiara-format-pwl",
  "tiara-format-qsc",
+ "tiara-format-schematic-xml",
  "tiara-format-spice",
  "tiara-format-tcr",
  "tiara-format-tld",
@@ -7137,6 +7150,7 @@ dependencies = [
 name = "tiara-format-altium-schematic"
 version = "0.1.0"
 dependencies = [
+ "cfb 0.17.0",
  "tiara-format-ports",
 ]
 
@@ -7465,6 +7479,7 @@ dependencies = [
 name = "tiara-format-schematic-xml"
 version = "0.1.0"
 dependencies = [
+ "roxmltree",
  "tiara-format-ports",
 ]
 

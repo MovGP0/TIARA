@@ -3,6 +3,7 @@
 use tiara_formats::atomic_file;
 use tiara_text::equation_text;
 
+pub mod altium_schematic;
 mod automatic_symbol;
 pub mod component_catalogue;
 pub mod component_categories;
@@ -39,6 +40,7 @@ pub mod schematic_document;
 pub mod schematic_drawing;
 pub mod schematic_file;
 pub mod schematic_workspace;
+pub mod schematic_xml;
 pub mod spice_commands;
 pub mod spice_macro_index;
 pub mod spice_netlist;

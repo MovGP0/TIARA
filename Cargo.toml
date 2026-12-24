@@ -57,6 +57,9 @@ unwrap_used = "warn"
 expect_used = "warn"
 
 [workspace.dependencies]
+tiara-format-schematic-xml = { path = "crates/formats/schematic-xml" }
+cfb = "0.17.0"
+tiara-format-altium-schematic = { path = "crates/formats/altium-schematic" }
 glam = "0.25.0"
 openskp = "1.11.0"
 gcode = "0.7.0"

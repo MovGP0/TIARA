@@ -8,6 +8,8 @@ repository.workspace = true
 description = "Circuit documents, native circuit files, connectivity and symbol libraries"
 
 [dependencies]
+tiara-format-schematic-xml.workspace = true
+tiara-format-altium-schematic.workspace = true
 tiara-format-tlr.workspace = true
 tiara-format-tld.workspace = true
 tiara-format-tcr.workspace = true

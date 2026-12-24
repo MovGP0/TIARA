@@ -353,3 +353,37 @@ fn repeat_operating_point_tabs_and_file_loads_keep_their_document_lifecycle() ->
     assert!(none.transient.is_none() && none.dc_transfer.is_none() && none.ac_transfer.is_none());
     Ok(())
 }
+
+#[test]
+fn explicit_ceiling_survives_export_and_clearing_it_invalidates_the_prepared_deck()
+-> Result<(), String> {
+    let mut editor = editor();
+    let mut settings = transient();
+    settings.max_step = Some("500p".into());
+    editor.prepare_analysis(AnalysisRequest::Transient {
+        settings: settings.clone(),
+    })?;
+    let selected = selection(&[AnalysisKind::Transient]);
+    let prepared = editor.prepare_export_analyses(selected)?;
+    let directive = prepared
+        .transient
+        .as_ref()
+        .ok_or("missing transient")?
+        .directive();
+    let fields = directive.split_whitespace().collect::<Vec<_>>();
+    assert_eq!(fields[0], ".TRAN");
+    assert_eq!(&fields[2..4], &["5u", "1u"]);
+    assert!(
+        (expression::evaluate(fields[4]).map_err(|why| why.to_string())? - 500e-12).abs() < 1e-22
+    );
+    assert!(directive.ends_with("UIC"), "{directive}");
+    settings.max_step = None;
+    editor.prepare_analysis(AnalysisRequest::Transient { settings })?;
+    assert!(editor.validate_export_analyses(&prepared).is_err());
+    let cleared = editor.prepare_export_analyses(selected)?;
+    assert!(matches!(
+        cleared.transient,
+        Some(Analysis::TransientConfigured { max_step: None, .. })
+    ));
+    Ok(())
+}

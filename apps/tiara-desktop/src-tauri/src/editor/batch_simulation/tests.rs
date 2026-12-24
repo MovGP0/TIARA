@@ -62,6 +62,33 @@ fn numeric_parser_stops_later_collectors_and_leaves_includes_unchanged() -> Resu
 }
 
 #[test]
+fn invalid_ceiling_keeps_the_batch_editable_and_the_previous_timing_intact() -> Result<(), String> {
+    let mut editor = Editor::default();
+    editor.example();
+    let dialog = editor.open_batch_simulation()?;
+    let old = editor.analysis_settings.transient.clone();
+    let mut draft = dialog.settings;
+    draft.included.transient = true;
+    draft.transient.max_step = Some("0".into());
+    let issues = editor.accept_batch_simulation(&dialog.session, draft.clone())?;
+    assert_eq!(issues.len(), 1);
+    assert_eq!(issues[0].analysis, BatchAnalysis::Transient);
+    assert!(issues[0].message.contains("Maximum time step"));
+    assert_eq!(editor.analysis_settings.transient, old);
+    draft.transient.max_step = Some("500p".into());
+    assert!(
+        editor
+            .accept_batch_simulation(&dialog.session, draft)?
+            .is_empty()
+    );
+    assert_eq!(
+        editor.analysis_settings.transient.max_step.as_deref(),
+        Some("500p")
+    );
+    Ok(())
+}
+
+#[test]
 fn acceptance_freezes_settings_in_order_and_is_consumed_once() -> Result<(), String> {
     let mut editor = Editor::default();
     editor.example();
@@ -76,6 +103,7 @@ fn acceptance_freezes_settings_in_order_and_is_consumed_once() -> Result<(), Str
         noise: true,
     };
     draft.transient.end_display = "2m".into();
+    draft.transient.max_step = Some("1u".into());
     draft.noise.signal_amplitude = "4".into();
     assert!(
         editor
@@ -99,7 +127,7 @@ fn acceptance_freezes_settings_in_order_and_is_consumed_once() -> Result<(), Str
         ]
     );
     assert!(matches!(&batch.requests[0].1,
-        AnalysisRequest::Transient { settings } if settings.end_display == "2m"));
+        AnalysisRequest::Transient { settings } if settings.end_display == "2m" && settings.max_step.as_deref() == Some("1u")));
     assert!(matches!(&batch.requests[3].1,
         AnalysisRequest::Noise { settings } if settings.signal_amplitude == "4"));
     assert!(editor.take_batch_simulation(&dialog.session).is_err());

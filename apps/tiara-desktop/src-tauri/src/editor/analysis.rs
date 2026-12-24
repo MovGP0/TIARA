@@ -530,7 +530,12 @@ impl Editor {
             selection,
             transient: selection
                 .contains(AnalysisKind::Transient)
-                .then(|| self.analysis_settings.transient.request())
+                .then(|| {
+                    spice_netlist::draft_transient_request(
+                        self.sheet.document(),
+                        self.analysis_settings.transient.request()?,
+                    )
+                })
                 .transpose()?,
             dc_transfer: selection
                 .contains(AnalysisKind::DcTransfer)

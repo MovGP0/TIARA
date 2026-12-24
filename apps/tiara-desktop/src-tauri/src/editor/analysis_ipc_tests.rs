@@ -165,5 +165,21 @@ fn ipc_linear_analysis_uses_the_built_in_rc_network_and_repeats() -> Result<(), 
     assert!((sample(&transient, "V(2)")? - expected).abs() < 1e-10);
     let repeat = invoke(json!({"type":"repeat"}))?;
     assert_eq!(repeat["table"], transient["table"]);
+
+    // Five hidden backward Euler steps per output interval, without
+    // changing table length or the previous settings on failed validation.
+    let mut limited = settings;
+    limited.max_step = Some("100n".into());
+    let fine = invoke(json!({"type":"transient", "settings":limited}))?;
+    assert_eq!(
+        fine["table"]["rows"].as_array().ok_or("no rows")?.len(),
+        1001
+    );
+    let expected = 5.0 * (1.0 - (1.0_f64 + 1.0 / 5000.0).powi(-5000));
+    assert!((sample(&fine, "V(2)")? - expected).abs() < 1e-10);
+    limited.max_step = Some("-1p".into());
+    assert!(invoke(json!({"type":"transient", "settings":limited})).is_err());
+    let repeated = invoke(json!({"type":"repeat"}))?;
+    assert_eq!(repeated["table"], fine["table"]);
     Ok(())
 }

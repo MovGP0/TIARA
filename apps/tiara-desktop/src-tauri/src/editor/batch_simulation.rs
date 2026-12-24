@@ -276,6 +276,8 @@ fn collect_settings(
             transient,
             "End display must follow a nonnegative start time.",
         ));
+    } else if let Err(message) = draft.transient.timing() {
+        issues.push(BatchIssue::new(transient, message));
     } else {
         retained.transient = draft.transient;
     }

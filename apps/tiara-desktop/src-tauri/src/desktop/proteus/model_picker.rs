@@ -1,0 +1,207 @@
+//! Keep selected files and declaration bodies inside the project session.
+//! The webview can confirm a preview token, never submit a path or a model.
+use super::{EditorState, NEXT, Opened, STALE, Store, choose, inspect, library_files, with_editor};
+use serde::Serialize;
+use std::{
+    collections::BTreeMap,
+    path::PathBuf,
+    sync::{Arc, atomic::Ordering},
+};
+use tiara_circuit::proteus::{ModelSource, match_model};
+use tiara_format_spice_library::{FORMAT, MAX_BYTES, index::index};
+
+const CHANGED: &str = "The model preview has changed. Choose the library again.";
+
+#[derive(Default)]
+pub(super) struct Selections {
+    pending: BTreeMap<usize, Arc<Snapshot>>,
+    selected: BTreeMap<usize, Arc<Snapshot>>,
+}
+
+struct Snapshot {
+    path: PathBuf,
+    bytes: Vec<u8>,
+    preview: Preview,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Preview {
+    token: String,
+    file: String,
+    line: usize,
+    name: String,
+    family: String,
+    terminals: Vec<(String, String)>,
+    positional: bool,
+    different_library: bool,
+}
+
+fn with_session<T>(
+    state: &EditorState<'_>,
+    store: &Store,
+    token: &str,
+    group: usize,
+    action: impl FnOnce(&Arc<Opened>, &mut Selections) -> Result<T, String>,
+) -> Result<T, String> {
+    with_editor(state, |editor| {
+        let guard = store.0.lock().map_err(|_| STALE)?;
+        let opened = guard
+            .as_ref()
+            .filter(|o| o.token == token && o.owner == editor.interactive_owner())
+            .ok_or(STALE)?;
+        if group >= opened.groups {
+            return Err("Unknown model group.".into());
+        }
+        let mut selections = opened.models.lock().map_err(|_| STALE)?;
+        let result = action(opened, &mut selections);
+        drop(selections);
+        drop(guard);
+        result
+    })
+}
+
+fn preview(opened: &Opened, group: usize, path: PathBuf) -> Result<Snapshot, String> {
+    if !path.extension().is_some_and(|ext| {
+        FORMAT
+            .extensions
+            .iter()
+            .any(|e| ext.eq_ignore_ascii_case(e))
+    }) {
+        return Err("Choose a SPICE .lib or .mod file.".into());
+    }
+    let bytes = library_files::read(&path, MAX_BYTES)?;
+    let records = index(&bytes).map_err(|e| e.to_string())?;
+    let inspection = inspect(&opened.source).map_err(|e| e.to_string())?;
+    let model = match_model(&inspection, group, &records)?;
+    let different_library = match inspection.requirements[group].source {
+        ModelSource::Spice { library, .. } => !path
+            .file_stem()
+            .is_some_and(|s| s.eq_ignore_ascii_case(library)),
+        ModelSource::Proteus { .. } => false,
+    };
+    let preview = Preview {
+        token: format!("model-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+        file: path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned(),
+        line: model.line,
+        name: model.name,
+        family: model.family,
+        terminals: model.terminals,
+        positional: model.positional,
+        different_library,
+    };
+    Ok(Snapshot {
+        path,
+        bytes,
+        preview,
+    })
+}
+
+#[tauri::command]
+pub async fn preview_proteus_model<R: tauri::Runtime>(
+    window: tauri::Window<R>,
+    state: EditorState<'_>,
+    store: tauri::State<'_, Store>,
+    session: String,
+    group: usize,
+) -> Result<Option<Preview>, String> {
+    let opened = with_session(&state, &store, &session, group, |opened, _| {
+        Ok(Arc::clone(opened))
+    })?;
+    let Some(path) = choose(
+        &window,
+        FORMAT.name,
+        FORMAT.extensions,
+        "Choose a SPICE model library",
+    )
+    .await
+    else {
+        return Ok(None);
+    };
+    let candidate = tauri::async_runtime::spawn_blocking(move || preview(&opened, group, path))
+        .await
+        .map_err(|e| e.to_string())??;
+    with_session(&state, &store, &session, group, |_, models| {
+        let used: usize = models
+            .selected
+            .values()
+            .chain(
+                models
+                    .pending
+                    .iter()
+                    .filter_map(|(&k, v)| (k != group).then_some(v)),
+            )
+            .map(|s| s.bytes.len())
+            .sum();
+        if used + candidate.bytes.len() > 32 * 1024 * 1024 {
+            return Err(
+                "Selected libraries and previews exceed 32 MiB. Remove a selection first.".into(),
+            );
+        }
+        let result = candidate.preview.clone();
+        models.pending.insert(group, Arc::new(candidate));
+        Ok(Some(result))
+    })
+}
+
+#[derive(serde::Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub enum Action {
+    Confirm,
+    Discard,
+    Remove,
+}
+
+#[tauri::command]
+pub async fn set_proteus_model(
+    state: EditorState<'_>,
+    store: tauri::State<'_, Store>,
+    session: String,
+    group: usize,
+    token: String,
+    action: Action,
+) -> Result<(), String> {
+    let pending = with_session(&state, &store, &session, group, |_, models| {
+        let entries = if action == Action::Remove {
+            &mut models.selected
+        } else {
+            &mut models.pending
+        };
+        let candidate = entries
+            .get(&group)
+            .filter(|s| s.preview.token == token)
+            .ok_or(CHANGED)?;
+        if action == Action::Confirm {
+            return Ok(Some(Arc::clone(candidate)));
+        }
+        entries.remove(&group);
+        Ok(None)
+    })?;
+    let Some(candidate) = pending else {
+        return Ok(());
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        if library_files::read(&candidate.path, MAX_BYTES)? != candidate.bytes {
+            return Err("The library changed after preview. Choose it again.".to_owned());
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    with_session(&state, &store, &session, group, |_, models| {
+        if models
+            .pending
+            .get(&group)
+            .is_none_or(|s| s.preview.token != token)
+        {
+            return Err(CHANGED.into());
+        }
+        let snapshot = models.pending.remove(&group).ok_or(CHANGED)?;
+        models.selected.insert(group, snapshot);
+        Ok(())
+    })
+}

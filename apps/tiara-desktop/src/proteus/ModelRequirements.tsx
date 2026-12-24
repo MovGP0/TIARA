@@ -1,3 +1,4 @@
+import { ModelPicker, type Preview } from "./ModelPicker";
 import type { Report } from "./Proteus";
 
 interface ModelUnit
@@ -29,11 +30,13 @@ export function modelFields(groups: ModelGroup[])
 interface Props
 {
   report: Report;
+  selections: Record<number, Preview | undefined>;
+  onSelect: (index: number, candidate?: Preview) => void;
   net: number | null;
   trace: (net: number) => void;
 }
 
-export function ModelRequirements({ report, net, trace }: Props)
+export function ModelRequirements({ report, net, trace, selections, onSelect }: Props)
 {
   const groups = report.requirements;
   if (!groups?.length) { return null; }
@@ -41,13 +44,15 @@ export function ModelRequirements({ report, net, trace }: Props)
   return <section className="proteus-logic proteus-models" aria-label="External models">
     <strong>External models · {groups.length}</strong>
     <p>{count === 1 ? "One device needs" : count + " devices need"} a model before conversion. Expand a model to trace its pins.
-      TIARA does not load files named by the project.</p>
+      Selections last until you close this dialog. Simulation of these models is unavailable.</p>
     {groups.map((group, i) => <details key={i}>
       <summary>
         <span>{group.name}</span>
         <span>{group.source === "spice" ? "SPICE library · " + group.library : "Proteus type · " + group.kind}</span>
         <span>{group.units.map(unit => report.devices[unit.device].reference || "—").join(", ")}</span>
       </summary>
+      <ModelPicker session={report.session} group={group} index={i} selected={selections[i]}
+        onSelect={candidate => onSelect(i, candidate)} />
       {group.units.map(unit =>
       {
         const part = report.devices[unit.device];

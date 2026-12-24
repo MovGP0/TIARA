@@ -38,6 +38,8 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
         ])))
         .invoke_handler(tauri::generate_handler![
             super::open_proteus,
+            super::model_picker::preview_proteus_model,
+            super::model_picker::set_proteus_model,
             super::convert_proteus,
             crate::desktop::analysis_run,
             crate::desktop::component_properties,
@@ -98,6 +100,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     super::dc_tests::verify_sources(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     super::meter_tests::verify(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     super::pot_tests::verify(&state, &app.state::<Picker>(), dir.path(), invoke)?;
+    super::model_picker_tests::verify(&state, &app.state::<Picker>(), dir.path(), invoke)?;
     external_imports(&state, &app.state::<Picker>(), dir.path(), invoke)
 }
 

@@ -606,6 +606,16 @@ export function openProteus(owner: string): Promise<import("./proteus/Proteus").
 {
   return requireNative("open_proteus", { owner });
 }
+export function previewProteusModel(session: string, group: number): Promise<import("./proteus/ModelPicker").Preview | null>
+{
+  return requireNative("preview_proteus_model", { session, group });
+}
+
+export function setProteusModel(session: string, group: number, token: string, action: "confirm" | "discard" | "remove"): Promise<void>
+{
+  return requireNative("set_proteus_model", { session, group, token, action });
+}
+
 export function convertProteus(session: string, logicOnly = false, dcSources: import("./proteus/Proteus").DcAssignment[] = [],
   wipers: import("./proteus/Potentiometers").WiperAssignment[] = []): Promise<Snapshot>
 {

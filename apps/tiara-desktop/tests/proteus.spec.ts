@@ -87,6 +87,7 @@ async function openReport(page: Page, report: Report)
   {
     const calls: unknown[] = [];
     let conversions = 0;
+    let choices = 0;
     Object.assign(window, { isTauri: true, proteusCalls: calls, __TAURI_INTERNALS__: {
       invoke: async (command: string, args: Record<string, unknown> = {}) =>
       {
@@ -94,7 +95,15 @@ async function openReport(page: Page, report: Report)
         if (command === "analysis_status") { return analysis; }
         if (command === "interactive_status") { return { owner: snapshot.interactiveOwner, epoch: "1", mode: "dc", running: false, busy: false, analysis }; }
         if (command === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
-        if (command.endsWith("_proteus")) { calls.push({ command, args }); }
+        if (command.endsWith("_proteus") || command.endsWith("_proteus_model")) { calls.push({ command, args }); }
+        if (command === "preview_proteus_model")
+        {
+          if (args.group !== 1) { throw new Error("No public declaration named 2N2222."); }
+          if (++choices === 2) { return null; }
+          return { token: "choice-" + choices, file: "Local.lib", line: 7, name: "LM358/NS", family: "SUBCKT",
+            positional: true, differentLibrary: true, terminals: [["+IP", "1"], ["-IP", "2"], ["V+", "99"], ["V-", "50"], ["OP", "28"]] };
+        }
+        if (command === "set_proteus_model" && args.token === "choice-4") { throw new Error("Library changed."); }
         if (command === "open_proteus") { return report; }
         if (command === "convert_proteus")
         {
@@ -359,7 +368,7 @@ test("trace shared supply pins and find unbound devices by library, model or pac
   await panel.getByText("LM358/NS").click();
   await expect(panel.getByText("SPICE pin order")).toHaveCount(2);
   await expect(panel.getByText("Shared", { exact: true })).toHaveCount(4);
-  const buttons = panel.getByRole("button");
+  const buttons = panel.locator(".proteus-model-unit").getByRole("button");
   await expect(buttons.nth(2)).toHaveAccessibleName("U2:A V+ (8) on #4 VCC shared");
   await expect(buttons.nth(4)).toHaveAccessibleName("U2:A OP (1) on #3 Stage 1");
   await buttons.nth(4).click();
@@ -390,7 +399,53 @@ test("show unmatched and open model contacts without fabricating a net", async (
   await panel.getByText("LM358/NS").click();
   await expect(panel.getByText("OP · Unresolved")).toBeVisible();
   await expect(panel.getByText("+IP (3) · Unconnected")).toBeVisible();
-  await expect(panel.getByRole("button")).toHaveCount(8);
+  await expect(panel.locator(".proteus-model-unit").getByRole("button")).toHaveCount(8);
   await expect(dialog.getByText("Missing or ambiguous model terminals")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+});
+
+test("confirm named SPICE positions for one group without sending file data or enabling conversion", async ({ page }) =>
+{
+  const dialog = await openReport(page, externalModels());
+  const panel = dialog.getByRole("region", { name: "External models" });
+  await panel.getByText("LM358/NS", { exact: true }).click();
+  const choose = panel.getByRole("button", { name: "Choose SPICE library…" });
+  const confirm = panel.getByRole("button", { name: "Confirm model and pin order" });
+  await choose.click();
+  await expect(panel.getByText(/The project names NATOA/)).toBeVisible();
+  await expect(panel.getByText(/Numeric terminals/)).toBeVisible();
+  await expect(panel.getByRole("listitem")).toHaveText(["+IP → 1", "-IP → 2", "V+ → 99", "V- → 50", "OP → 28"]);
+  await confirm.click();
+  await expect(panel.getByText("Selected · Local.lib · line 7 · LM358/NS")).toBeVisible();
+  await dialog.getByRole("searchbox").fill("local.lib");
+  await expect(dialog.getByRole("row")).toHaveCount(3);
+  await expect(dialog.getByText("Local.lib selected · simulation unavailable")).toHaveCount(2);
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+  await expect.poll(() => calls(page)).toEqual([
+    { command: "open_proteus", args: { owner: "active" } },
+    { command: "preview_proteus_model", args: { session: "p1", group: 1 } },
+    { command: "set_proteus_model", args: { session: "p1", group: 1, token: "choice-1", action: "confirm" } },
+  ]);
+  await choose.click();
+  await expect(confirm).toHaveCount(0);
+  await choose.click();
+  await panel.getByRole("button", { name: "Discard preview" }).click();
+  await expect(panel.getByText(/Selected · Local.lib/)).toBeVisible();
+  await choose.click();
+  await confirm.click();
+  await expect(panel.getByRole("alert")).toContainText("Library changed");
+  await expect(panel.getByText(/Selected · Local.lib/)).toBeVisible();
+  await panel.getByRole("button", { name: "Remove selection" }).click();
+  await expect(panel.getByText(/Selected · Local.lib/)).toHaveCount(0);
+  await expect(dialog.getByText("No matching devices")).toBeVisible();
+});
+
+test("show a missing library model on the affected group", async ({ page }) =>
+{
+  const dialog = await openReport(page, externalModels());
+  const panel = dialog.getByRole("region", { name: "External models" });
+  await panel.getByText("LX_NPN_SSHF").click();
+  await panel.getByRole("button", { name: "Choose SPICE library…" }).click();
+  await expect(panel.getByRole("alert")).toContainText("No public declaration named 2N2222");
   await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
 });

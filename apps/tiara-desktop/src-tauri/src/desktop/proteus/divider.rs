@@ -118,6 +118,11 @@ impl Bytes {
                 "{PRIMITIVE=ANALOG}\n{PRIMTYPE=RESISTOR}\n\n{PACKAGE=RES40}\n",
                 false,
             ),
+            ("1N4001", _) => (
+                "1N4001",
+                "{PRIMITIVE=ANALOG,DIODE}\n{SPICELIB=DIODESINC}\n{PACKAGE=DO41}\n{SPICEMODEL=1N4001}\n",
+                false,
+            ),
             (POT, _) => (POT, POT_PROPERTIES, true),
             (_, Some(block)) => (part.device, block.as_str(), false),
             _ => ("", "", false),
@@ -256,12 +261,19 @@ fn voltmeter(load: &str, reversed: bool, middle: u32, ground: u32) -> Part<'_> {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Layout {
+    Divider,
+    Pot,
+    Diode,
+}
+
 /// `meter` adds the voltmeter with its load and direction to the battery divider.
 /// `potentiometer` replaces R1 and R2 with RV1, whose wiper drives the middle net.
 fn schematic(
     source: Option<(&str, bool)>,
     meter: Option<(&str, bool)>,
-    potentiometer: bool,
+    layout: Layout,
 ) -> io::Result<(Vec<u8>, Vec<u8>)> {
     let mut dsn = Bytes(b"ISIS SCHEMATIC FILE\x1a".to_vec());
     let pointer = dsn.0.len();
@@ -282,7 +294,7 @@ fn schematic(
     let branch = dsn.wire(-200, [0, 200])?;
     dsn.junction([0, -100], [ground, branch, 0, 0]);
     dsn.ground([200, -200], branch)?;
-    let mut parts = if potentiometer {
+    let mut parts = if layout == Layout::Pot {
         vec![Part {
             reference: "RV1",
             value: "10K",
@@ -295,6 +307,17 @@ fn schematic(
     } else {
         resistors(supply, middle, ground, meter.is_some())
     };
+    if layout == Layout::Diode {
+        parts[1] = Part {
+            reference: "D1",
+            value: "1N4001",
+            device: "1N4001",
+            position: [400, 0],
+            index: 0x103,
+            pins: vec![(ground, "K", "K"), (middle, "A", "A")],
+            load: None,
+        };
+    }
     if inline {
         // R3 loads the second generator lead so its net shows a visible attachment.
         parts.push(Part {
@@ -366,11 +389,11 @@ fn file(path: &str, contents: Vec<u8>) -> File {
 /// Fails when a string is not Latin-1, a length overflows its field or the
 /// package cannot be packed.
 pub(super) fn divider() -> io::Result<Vec<u8>> {
-    pack(None, None, false)
+    pack(None, None, Layout::Divider)
 }
 
 pub(super) fn generated_divider(value: &str, inline: bool) -> io::Result<Vec<u8>> {
-    pack(Some((value, inline)), None, false)
+    pack(Some((value, inline)), None, Layout::Divider)
 }
 
 /// The battery divider with R1 and R2 at 100M and a DC voltmeter across R2.
@@ -381,7 +404,7 @@ pub(super) fn generated_divider(value: &str, inline: bool) -> io::Result<Vec<u8>
 ///
 /// Fails as [`divider`] does.
 pub(super) fn metered_divider(load: &str, reversed: bool) -> io::Result<Vec<u8>> {
-    pack(None, Some((load, reversed)), false)
+    pack(None, Some((load, reversed)), Layout::Divider)
 }
 
 /// The battery across RV1, a 10K linear potentiometer, in a version 830
@@ -392,16 +415,20 @@ pub(super) fn metered_divider(load: &str, reversed: bool) -> io::Result<Vec<u8>>
 ///
 /// Fails as [`divider`] does.
 pub(super) fn potentiometer(load: &str) -> io::Result<Vec<u8>> {
-    pack(None, Some((load, false)), true)
+    pack(None, Some((load, false)), Layout::Pot)
+}
+
+pub(super) fn diode() -> io::Result<Vec<u8>> {
+    pack(None, None, Layout::Diode)
 }
 
 fn pack(
     source: Option<(&str, bool)>,
     meter: Option<(&str, bool)>,
-    potentiometer: bool,
+    layout: Layout,
 ) -> io::Result<Vec<u8>> {
-    let (dsn, cache) = schematic(source, meter, potentiometer)?;
-    let project = if source.is_some() || meter.is_some() {
+    let (dsn, cache) = schematic(source, meter, layout)?;
+    let project = if source.is_some() || meter.is_some() || layout == Layout::Diode {
         PROJECT.replace("814", "830")
     } else {
         PROJECT.to_owned()

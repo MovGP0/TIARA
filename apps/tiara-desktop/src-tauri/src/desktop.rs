@@ -3090,6 +3090,8 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     parts::check_part_subcircuit,
     parts::place_library_part,
     proteus::open_proteus,
+    proteus::model_picker::preview_proteus_model,
+    proteus::model_picker::set_proteus_model,
     proteus::convert_proteus,
     proteus::close_proteus,
     msjs::open_msjs,

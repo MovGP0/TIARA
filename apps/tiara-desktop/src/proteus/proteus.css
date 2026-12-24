@@ -67,3 +67,12 @@
 @media (max-width: 680px) {
   .proteus-models summary span:nth-child(n) { width: auto; margin-right: 10px; }
 }
+
+.proteus-picker .proteus-drive { padding-top: 0; border-top: 0; }
+.proteus-picker .proteus-drive button { padding: 6px 10px; white-space: normal; }
+.proteus-picker .proteus-drive button:disabled { opacity: .6; cursor: wait; }
+.proteus-candidate { margin-top: 10px; background: var(--sheet); padding: 12px; border: 1px solid var(--accent); border-radius: 6px; }
+.proteus-candidate ol { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 8px 0; list-style-position: inside; }
+.proteus-candidate li { padding: 5px 8px; background: var(--raised); border-radius: 4px; }
+.proteus-candidate li::marker { color: var(--muted); }
+.proteus-candidate .proteus-drive button:first-child { color: var(--accent-bright); border-color: var(--accent); }

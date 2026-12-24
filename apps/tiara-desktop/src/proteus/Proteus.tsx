@@ -4,6 +4,7 @@ import { Dialog } from "../shared/Dialog";
 import { GateTables, type GatePreview } from "./GateTables";
 import { Potentiometers, assignments as wiperAssignments, type Wiper, type WiperAssignment } from "./Potentiometers";
 import { ModelRequirements, modelFields, type ModelGroup } from "./ModelRequirements";
+import type { Preview } from "./ModelPicker";
 import "./proteus.css";
 
 type DcDrive = "voltage" | "inject" | "sink";
@@ -79,6 +80,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const [error, setError] = useState("");
   const [logicOnly, setLogicOnly] = useState(false);
   const [choices, setChoices] = useState<Record<number, DcDrive | "">>({});
+  const [selections, setSelections] = useState<Record<number, Preview | undefined>>({});
   const [positions, setPositions] = useState<Record<number, string>>({});
   const wipers = report.wipers ?? [];
   const settings = wiperAssignments(wipers, positions);
@@ -92,8 +94,16 @@ export function Proteus({ report, onClose, onConvert }: Props)
   });
   const plan = report.issues.length === 0 && report.drawing?.length ? report.drawing : null;
   const models = new Map(plan?.map(part => [part.device, part]));
+  const selectedModels = new Map<number, string>();
+  report.requirements?.forEach((group, i) =>
+  {
+    const candidate = selections[i];
+    if (candidate) { group.units.forEach(unit => selectedModels.set(unit.device, candidate.file)); }
+  });
   const devices = report.devices.map((item, index) =>
   {
+    const selected = selectedModels.get(index);
+    if (selected) { return { ...item, issue: selected + " selected · simulation unavailable" }; }
     if (confirmed.has(index)) { return { ...item, model: fixed.get(index)!, issue: null }; }
     const drive = choices[index];
     if (drive)
@@ -115,7 +125,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
   const matches = devices.filter((item, index) =>
     (!unresolved || item.issue) && (net === null || item.pins.some(pin => pin.net === net)) &&
     [item.reference, item.device, item.value, fixed.get(index) ?? "", item.meter?.name ?? "", ...(item.meter?.shunt ?? []),
-      ...(fields.get(index) ?? [])].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
+      selectedModels.get(index) ?? "", ...(fields.get(index) ?? [])].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
 
   function trace(index: number | null)
   {
@@ -178,7 +188,8 @@ export function Proteus({ report, onClose, onConvert }: Props)
     </section>}
     {wipers.length > 0 && <Potentiometers report={report} entries={positions} net={net} trace={trace}
       update={next => { setPositions(next); setUnresolved(false); }} />}
-    <ModelRequirements report={report} net={net} trace={trace} />
+    <ModelRequirements report={report} net={net} trace={trace} selections={selections}
+      onSelect={(index, candidate) => setSelections(current => ({ ...current, [index]: candidate }))} />
     <div className="proteus-filters">
       <input type="search" aria-label="Find device" placeholder={fields.size ? "Device, model, library or pin" : "Reference, device or value"} value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Trace net" value={net ?? ""} onChange={event => setNet(event.target.value === "" ? null : Number(event.target.value))}>
@@ -204,7 +215,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
       Edit a switch in Properties to save its level. Digital Step-by-Step changes are temporary. Timing uses the TIARA gate models.</p>}
     {plan && <p>The table shows the original connections. Use Properties in the new circuit to change saved switch levels.</p>}
     {!plan && report.gates.length === 0 && <p>{pending ? "Choose a source for every DC generator to continue." : incomplete ?
-      "Enter a fixed position for every potentiometer to continue." : blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
+      "Enter a fixed position for every potentiometer to continue." : selectedModels.size ? "The model selections are for review. Conversion requires native simulation support." : blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
       "Opens a new, editable circuit using stock symbols and automatic wiring. The original layout, artwork and firmware stay in the Proteus file."}</p>}
   </Dialog>;
 }

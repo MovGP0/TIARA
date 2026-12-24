@@ -2,6 +2,9 @@
 //! converted. Never run project scripts or follow paths from a project.
 use super::{EditorState, LibraryState, library_files, with_editor, with_library, with_workspace};
 use serde::Serialize;
+pub(super) mod model_picker;
+#[cfg(all(test, feature = "ipc-tests"))]
+mod model_picker_tests;
 mod models;
 use std::{
     path::{Path, PathBuf},
@@ -152,6 +155,8 @@ struct Opened {
     token: String,
     owner: String,
     source: Schematic,
+    groups: usize,
+    models: Mutex<model_picker::Selections>,
     ready: bool,
     logic_available: bool,
     review_available: bool,
@@ -267,6 +272,7 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             .map(|(index, d)| part_report(d, inspected.meters.get(&index)))
             .collect(),
     };
+    let groups = report.requirements.len();
     let ready = report.issues.is_empty() && report.devices.iter().all(|d| d.issue.is_none());
     let logic_available = report.drawing.is_some();
     let pending = report.dc.len() + report.wipers.len();
@@ -279,6 +285,8 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
             token,
             owner,
             source,
+            groups,
+            models: Mutex::default(),
             ready,
             logic_available,
             review_available,
@@ -286,7 +294,12 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
     ))
 }
 
-async fn choose<R: tauri::Runtime>(window: &tauri::Window<R>) -> Option<PathBuf> {
+async fn choose<R: tauri::Runtime>(
+    window: &tauri::Window<R>,
+    name: &str,
+    extensions: &[&str],
+    title: &str,
+) -> Option<PathBuf> {
     #[cfg(all(test, feature = "ipc-tests"))]
     {
         use tauri::Manager;
@@ -296,8 +309,8 @@ async fn choose<R: tauri::Runtime>(window: &tauri::Window<R>) -> Option<PathBuf>
     }
     rfd::AsyncFileDialog::new()
         .set_parent(window)
-        .add_filter(FORMAT.name, FORMAT.extensions)
-        .set_title("Import Proteus project")
+        .add_filter(name, extensions)
+        .set_title(title)
         .pick_file()
         .await
         .map(|f| f.path().to_owned())
@@ -317,7 +330,14 @@ pub async fn open_proteus<R: tauri::Runtime>(
             Err(STALE.into())
         }
     })?;
-    let Some(path) = choose(&window).await else {
+    let Some(path) = choose(
+        &window,
+        FORMAT.name,
+        FORMAT.extensions,
+        "Import Proteus project",
+    )
+    .await
+    else {
         return Ok(None);
     };
     let (report, opened) = tauri::async_runtime::spawn_blocking(move || read(&path, owner))

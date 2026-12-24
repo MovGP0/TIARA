@@ -285,6 +285,86 @@ pub async fn proteus_ac_sweep(
     .await
 }
 
+use tiara_simulation::proteus::{Excitation, Integration, TransientRequest};
+
+#[derive(serde::Deserialize)]
+#[serde(
+    remote = "Excitation",
+    tag = "kind",
+    rename_all = "camelCase",
+    deny_unknown_fields
+)]
+enum Wave {
+    Constant {
+        value: f64,
+    },
+    Sine {
+        offset: f64,
+        peak: f64,
+        frequency: f64,
+    },
+    Pulse {
+        low: f64,
+        high: f64,
+        delay: f64,
+        rise: f64,
+        width: f64,
+        fall: f64,
+        period: f64,
+    },
+}
+
+#[derive(serde::Deserialize)]
+#[serde(remote = "Integration", rename_all = "camelCase")]
+enum Method {
+    BackwardEuler,
+    Trapezoidal,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(
+    remote = "TransientRequest",
+    rename_all = "camelCase",
+    deny_unknown_fields
+)]
+struct Trace {
+    source: usize,
+    output: usize,
+    stop: f64,
+    intervals: u32,
+    #[serde(with = "Wave")]
+    waveform: Excitation,
+    #[serde(with = "Method")]
+    method: Integration,
+    zero_storage: bool,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(transparent)]
+pub struct Timing(#[serde(with = "Trace")] TransientRequest);
+
+#[tauri::command]
+pub async fn proteus_transient(
+    state: EditorState<'_>,
+    store: tauri::State<'_, Store>,
+    session: String,
+    models: Vec<String>,
+    dc_sources: Vec<super::DcAssignment>,
+    wipers: Vec<super::WiperAssignment>,
+    timing: Timing,
+) -> Result<Vec<[f64; 3]>, String> {
+    solve(
+        state,
+        store,
+        session,
+        models,
+        dc_sources,
+        wipers,
+        move |projection| tiara_simulation::proteus::transient(projection, timing.0),
+    )
+    .await
+}
+
 async fn solve<T: Send + 'static>(
     state: EditorState<'_>,
     store: tauri::State<'_, Store>,

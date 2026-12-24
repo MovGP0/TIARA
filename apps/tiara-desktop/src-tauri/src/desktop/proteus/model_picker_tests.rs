@@ -254,11 +254,34 @@ fn verify_transistor(
     tokens.reverse();
     assert!(solve(&tokens).is_err());
     verify_ac_replacement(&invoke, session, &tokens, token)?;
+    verify_time_replacement(&invoke, session, &tokens, token)?;
     tokens[0] = token.clone();
     check_transistor_bias(&solve(&tokens)?, true)?;
     assert!(invoke("convert_proteus", &json!({"session":session})).is_err());
     invoke("close_proteus", &json!({"session":session}))?;
     assert_eq!(fs::read(path)?, bytes);
+    Ok(())
+}
+
+fn verify_time_replacement(
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+    session: &Value,
+    old: &[Value],
+    token: &Value,
+) -> Result<(), String> {
+    let mut args = json!({"session":session,"models":old,"dcSources":[],"wipers":[],
+        "timing":{"source":0,"output":1,"stop":1e-6,"intervals":100,"zeroStorage":false,
+        "method":"trapezoidal","waveform":{"kind":"sine","offset":9.,"peak":0.1,"frequency":1e6}}});
+    assert!(invoke("proteus_transient", &args).is_err());
+    args["models"][0] = token.clone();
+    let rows = invoke("proteus_transient", &args)?;
+    let op = invoke("proteus_operating_point", &args)?;
+    assert_eq!(rows.as_array().ok_or("time rows")?.len(), 101);
+    let dc = op[1].as_f64().ok_or("collector bias")?;
+    assert!((rows[0][2].as_f64().ok_or("initial point")? - dc).abs() < 1e-9);
+    assert!((rows[25][1].as_f64().ok_or("peak")? - 9.1).abs() < 1e-9);
+    // Junction charge causes a phase shift at the next source zero crossing.
+    assert!((rows[50][2].as_f64().ok_or("collector")? - dc).abs() > 1e-5);
     Ok(())
 }
 

@@ -42,6 +42,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
             super::model_picker::set_proteus_model,
             super::model_picker::proteus_operating_point,
             super::model_picker::proteus_ac_sweep,
+            super::model_picker::proteus_transient,
             super::convert_proteus,
             crate::desktop::analysis_run,
             crate::desktop::component_properties,
@@ -61,6 +62,7 @@ fn ipc_proteus_divider() -> Result<(), Box<dyn std::error::Error>> {
     let report = invoke("open_proteus", &args)?;
     check_divider_report(&report);
     check_divider_ac(&report, invoke)?;
+    check_divider_transient(&report, invoke)?;
     let token = json!({"session":report["session"]});
     let state = app.state::<Mutex<Workspace>>();
     assert_eq!(
@@ -137,6 +139,46 @@ fn external_imports(
             .push(Some(logic.into()));
         edit_saved_switch(state, &dir.join("gates.tsc"), invoke)?;
     }
+    Ok(())
+}
+
+fn check_divider_transient(
+    report: &Value,
+    invoke: impl Fn(&str, &Value) -> Result<Value, String>,
+) -> Result<(), String> {
+    let mut args = json!({"session":report["session"],"models":[],"dcSources":[],"wipers":[],
+        "timing":{"source":0,"output":1,"stop":0.003,"intervals":12,"zeroStorage":false,
+        "method":"trapezoidal","waveform":{"kind":"pulse","low":3.0,"high":6.0,
+        "delay":0.0001,"rise":0.0001,"width":0.0005,"fall":0.0001,"period":0.001}}});
+    let run = |request: &Value| invoke("proteus_transient", request);
+    let rows = run(&args)?;
+    assert_eq!(rows.as_array().ok_or("time rows")?.len(), 25);
+    for row in rows.as_array().ok_or("trace")? {
+        let v = row[2].as_f64().ok_or("output")?;
+        assert!((v - row[1].as_f64().ok_or("input")? * 2. / 3.).abs() < 1e-10);
+    }
+    assert_eq!(rows[0][1], 3.);
+    assert_eq!(rows[2][1], 6.);
+    args["timing"]["method"] = json!("backwardEuler");
+    args["timing"]["zeroStorage"] = json!(true);
+    args["timing"]["waveform"] = json!({"kind":"constant","value":-3.});
+    let flat = run(&args)?;
+    assert!(flat[0][0].as_f64().ok_or("first time")? > 0.);
+    assert!((flat[0][2].as_f64().ok_or("negative output")? + 2.).abs() < 1e-10);
+    for (field, value) in [
+        ("method", json!("invalid")),
+        ("source", json!(2)),
+        ("output", json!(2)),
+        ("intervals", json!(10001)),
+        ("branch", json!(0)),
+        ("waveform", json!({"kind":"constant","value":2,"extra":1})),
+    ] {
+        let mut bad = args.clone();
+        bad["timing"][field] = value;
+        assert!(run(&bad).is_err());
+    }
+    args["session"] = json!("closed");
+    assert!(run(&args).is_err());
     Ok(())
 }
 

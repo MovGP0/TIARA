@@ -1750,6 +1750,18 @@ fn stage_result_archive_axis(
 }
 
 #[tauri::command]
+fn stage_result_archive_text(
+    state: EditorState<'_>,
+    page_id: String,
+    plot: usize,
+    action: crate::ArchiveTextAction,
+) -> Result<u32, String> {
+    with_editor(&state, |editor| {
+        editor.stage_result_archive_text(&page_id, plot, &action)
+    })
+}
+
+#[tauri::command]
 fn stage_result_archive_pens(
     state: EditorState<'_>,
     page_id: String,
@@ -3065,6 +3077,7 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     stage_result_archive_axis,
     stage_result_archive_layout,
     stage_result_archive_pens,
+    stage_result_archive_text,
     save_result_archive,
     analysis_run,
     analysis_result_wav,

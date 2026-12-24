@@ -211,6 +211,7 @@ fn computed_table_plot(run: &AnalysisRun) -> crate::ComputedArchivePlot {
     let time = run.domain == "time";
     let extent = if time { [0.0, 1e-6] } else { [0.0, 4.0] };
     crate::ComputedArchivePlot {
+        text: vec![],
         rows: vec![],
         x: computed_axis(&run.table.columns[0], extent, false),
         y: computed_axis("Response", [-1.0, 10.0], false),
@@ -337,6 +338,7 @@ fn computed_fourier_series_reopens_every_native_representation() -> TestResult {
         let presentation = plots
             .iter()
             .map(|plot| crate::ComputedArchivePlot {
+                text: vec![],
                 rows: vec![],
                 x: computed_axis(x_label, [0.5, 3.0], false),
                 y: computed_axis(plot.y_label, [-60.0, 60.0], false),
@@ -431,6 +433,7 @@ fn computed_noise_views_save_and_open_with_both_output_channels() -> TestResult 
         assert_eq!(plot.curves.len(), 2);
         let names = ["Divider", "Source"];
         let presentation = crate::ComputedArchivePlot {
+            text: vec![],
             rows: vec![],
             x: computed_axis(plot.x_label, [20.0, 200.0], true),
             y: computed_axis(plot.y_label, [-120.0, 120.0], false),
@@ -718,6 +721,7 @@ fn computed_transient_and_dc_save_round_trip_through_tauri() -> TestResult {
             })?;
         let mut plot = computed_table_plot(&run);
         plot.curves[0].title = "Saved output".into();
+        plot.text.push(free_label("ΔV"));
         let range = plot.unzoomed_x;
         let prepared =
             workspace
@@ -744,6 +748,10 @@ fn computed_transient_and_dc_save_round_trip_through_tauri() -> TestResult {
         let plot = &archive.plots[0];
         assert_eq!(plot.axes.x_range, Some(range));
         assert_eq!(plot.curves[0].data.name, "Saved output");
+        assert_eq!(plot.saved_text.len(), 1);
+        let labels = tdr::decode(&archive.bytes)?.chart_text()?;
+        assert_eq!(labels[0].lines[0].text, "ΔV");
+        assert_eq!(labels[0].page, Some(archive.native_page));
         assert_eq!(
             plot.curves[0].data.points,
             run.table
@@ -887,21 +895,7 @@ fn computed_ac_shares_a_raw_provider_across_gain_and_phase() -> TestResult {
         },
     )?;
     let plans = run.plots.as_ref().ok_or("Missing computed plots")?;
-    let plots = plans
-        .iter()
-        .map(|plot| crate::ComputedArchivePlot {
-            rows: vec![],
-            x: computed_axis(plot.x_label, [10.0, 1000.0], true),
-            y: computed_axis(plot.y_label, [-20.0, 30.0], false),
-            unzoomed_x: [10.0, 1000.0],
-            unzoomed_y: [-30.0, 40.0],
-            curves: plot
-                .curves
-                .iter()
-                .map(|curve| computed_curve(&curve.name))
-                .collect(),
-        })
-        .collect();
+    let plots = computed_bode_plots(&run)?;
     let prepared = workspace
         .active_mut()
         .prepare_computed_archive_save(&run.id, None, plots)?;
@@ -1326,4 +1320,171 @@ fn saves_digital_pens_and_refuses_an_alias_of_an_open_circuit() -> TestResult {
     assert_eq!(saved.pen.line_width, 5);
     assert_eq!(saved.events, lane.events);
     Ok(())
+}
+
+fn free_label(body: &str) -> ArchiveLabel {
+    ArchiveLabel {
+        row: 0,
+        position: [0.25, 0.5],
+        draft: crate::ResultTextDraft {
+            body: body.into(),
+            format: tiara_text::equation_text::TextFormat::Plain,
+            font: computed_axis("", [0., 1.], false).axis_font,
+            background: Some("#123456".into()),
+            border: true,
+        },
+    }
+}
+
+#[test]
+fn text_edits_invalidate_old_save_and_belong_to_the_shared_archive() -> TestResult {
+    use ArchiveTextAction::{Delete, Edit, Insert, Move};
+    let input = TestFile::new("tdr");
+    let output = TestFile::new("tdr");
+    let original = fs::read(fixture(
+        "MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr",
+    ))?;
+    fs::write(&input.0, &original)?;
+    let mut workspace = Workspace::default();
+    let loaded = open(&mut workspace, &input.0)?;
+    let first = &loaded.pages[0].id;
+    let second = &loaded.pages[1].id;
+    let old = workspace.active_mut().prepare_result_archive_save(second)?;
+    let id = workspace.active_mut().stage_result_archive_text(
+        first,
+        0,
+        &Insert {
+            label: free_label("new"),
+        },
+    )?;
+    assert!(
+        workspace
+            .finish_result_archive_save(&old, &output.0)
+            .is_err()
+    );
+    assert!(!output.0.exists());
+    let editor = workspace.active_mut();
+    let remove = Delete { id };
+    assert!(
+        editor
+            .stage_result_archive_text(second, 0, &remove)
+            .is_err()
+    );
+    let mut secondary = free_label("wrong owner");
+    secondary.row = 1;
+    assert!(
+        editor
+            .stage_result_archive_text(first, 0, &Insert { label: secondary })
+            .is_err()
+    );
+    editor.stage_result_archive_text(
+        first,
+        0,
+        &Move {
+            id,
+            position: [0.5, 0.75],
+        },
+    )?;
+    let mut draft = free_label("Voltage Δ\nB").draft;
+    draft.font.size_points = 17;
+    draft.font.italic = true;
+    draft.background = None;
+    draft.border = false;
+    editor.stage_result_archive_text(first, 0, &Edit { id, draft })?;
+    let pending = editor.prepare_result_archive_save(second)?;
+    workspace.finish_result_archive_save(&pending, &output.0)?;
+    assert_eq!(fs::read(&input.0)?, original);
+    let bytes = fs::read(&output.0)?;
+    let labels = tdr::decode(&bytes)?.chart_text()?;
+    let last = labels.last().ok_or("missing label")?;
+    assert_eq!(last.id, id);
+    assert_eq!(last.lines[0].text, "Voltage Δ");
+    assert_eq!(last.lines[1].text, "B");
+    assert_eq!(
+        last.position.map(f64::to_bits),
+        [0.5f64, 0.75].map(f64::to_bits)
+    );
+    assert_eq!((last.font.size_points, last.font.style_flags), (17, 3));
+    assert_eq!((last.border, last.background_mode), (0, 0));
+    assert_eq!(last.background_color, 0x0056_3412);
+    assert_eq!(
+        &labels[..labels.len() - 1],
+        tdr::decode(&original)?.chart_text()?
+    );
+    workspace
+        .active_mut()
+        .stage_result_archive_text(first, 0, &remove)?;
+    let save = workspace.active_mut().prepare_result_archive_save(first)?;
+    workspace.finish_result_archive_save(&save, &output.0)?;
+    assert_eq!(fs::read(&output.0)?, original);
+    Ok(())
+}
+
+#[test]
+fn linked_text_keeps_its_anchor_and_only_the_owning_plot_can_edit_it() -> TestResult {
+    let mut workspace = Workspace::default();
+    let input = fixture("IBIS/Impedance matching of TMS320C6748.tdr");
+    let run = open(&mut workspace, &input)?.result.ok_or("Missing page")?;
+    let plot = run
+        .archive
+        .as_ref()
+        .ok_or("Missing archive")?
+        .plots
+        .iter()
+        .position(|p| p.saved_text.iter().any(|label| label.id == 24))
+        .ok_or("Missing linked label")?;
+    let editor = workspace.active_mut();
+    let action = ArchiveTextAction::Edit {
+        id: 24,
+        draft: free_label("Load Ω").draft,
+    };
+    assert!(
+        editor
+            .stage_result_archive_text(&run.id, plot + 1, &action)
+            .is_err()
+    );
+    editor.stage_result_archive_text(&run.id, plot, &action)?;
+    editor.stage_result_archive_text(
+        &run.id,
+        plot,
+        &ArchiveTextAction::Move {
+            id: 24,
+            position: [1.5, -4.],
+        },
+    )?;
+    let destination = TestFile::new("tdr");
+    let save = editor.prepare_result_archive_save(&run.id)?;
+    workspace.finish_result_archive_save(&save, &destination.0)?;
+    let before = fs::read(input)?;
+    let after = fs::read(&destination.0)?;
+    let old = tdr::decode(&before)?.chart_text()?;
+    let new = tdr::decode(&after)?.chart_text()?;
+    assert_eq!(new[0].curve, Some(18));
+    assert_eq!(
+        new[0].point_to.map(f64::to_bits),
+        old[0].point_to.map(f64::to_bits)
+    );
+    assert_eq!(new[0].lines[0].text, "Load Ω");
+    assert_eq!(new[1], old[1]);
+    Ok(())
+}
+
+fn computed_bode_plots(run: &AnalysisRun) -> Result<Vec<crate::ComputedArchivePlot>, String> {
+    let plans = run.plots.as_ref().ok_or("Missing computed plots")?;
+    Ok(plans
+        .iter()
+        .map(|plot| crate::ComputedArchivePlot {
+            text: vec![],
+            rows: vec![],
+            x: computed_axis(plot.x_label, [10.0, 1000.0], true),
+            y: computed_axis(plot.y_label, [-20.0, 30.0], false),
+            unzoomed_x: [10.0, 1000.0],
+            unzoomed_y: [-30.0, 40.0],
+            curves: plot
+                .curves
+                .iter()
+                .map(|curve| computed_curve(&curve.name))
+                .collect(),
+        })
+        .collect())
 }

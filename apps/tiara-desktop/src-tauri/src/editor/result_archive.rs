@@ -26,8 +26,8 @@ mod text;
 #[cfg(any(feature = "desktop", test))]
 mod timing;
 pub use save::{
-    ArchiveAxis, ArchiveLayout, ComputedArchivePlot, EncodedComputedArchiveSave,
-    PreparedComputedArchiveSave, PreparedResultArchiveSave,
+    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ComputedArchivePlot,
+    EncodedComputedArchiveSave, PreparedComputedArchiveSave, PreparedResultArchiveSave,
 };
 
 #[derive(Debug, Clone, Serialize)]

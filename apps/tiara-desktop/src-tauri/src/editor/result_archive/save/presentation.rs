@@ -92,7 +92,7 @@ const fn number_format(value: AxisNumberFormat) -> Result<u8, &'static str> {
     }
 }
 
-struct NativeFont {
+pub(super) struct NativeFont {
     family: Vec<u8>,
     color: u32,
     size_points: i32,
@@ -100,7 +100,7 @@ struct NativeFont {
 }
 
 impl NativeFont {
-    fn changed(
+    pub(super) fn changed(
         native: ChartFont<'_>,
         previous: &AxisFont,
         accepted: &AxisFont,
@@ -146,7 +146,7 @@ impl NativeFont {
         }))
     }
 
-    fn as_font(&self) -> ChartFont<'_> {
+    pub(super) fn as_font(&self) -> ChartFont<'_> {
         ChartFont {
             family: &self.family,
             color: self.color,
@@ -257,7 +257,7 @@ impl ComputedAxis {
 }
 
 impl NativeFont {
-    fn from_view(font: &AxisFont) -> Result<Self, String> {
+    pub(super) fn from_view(font: &AxisFont) -> Result<Self, String> {
         let styles = [font.bold, font.italic, font.underline, font.strikeout];
         Ok(Self {
             family: legacy_bytes(&font.family)?,
@@ -271,7 +271,7 @@ impl NativeFont {
     }
 }
 
-fn native_color(color: Option<&str>) -> Result<u32, String> {
+pub(super) fn native_color(color: Option<&str>) -> Result<u32, String> {
     let Some(color) = color else {
         // Delphi clDefault is also the adapter's theme-color placeholder.
         return Ok(0x2000_0000);

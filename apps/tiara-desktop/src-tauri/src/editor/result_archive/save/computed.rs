@@ -29,6 +29,8 @@ pub struct ComputedArchivePlot {
     pub curves: Vec<CurvePresentation>,
     #[serde(default)]
     pub rows: Vec<ComputedArchiveRow>,
+    #[serde(default)]
+    pub text: Vec<super::ArchiveLabel>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -64,7 +66,15 @@ impl PreparedComputedArchiveSave {
     /// # Errors
     /// Refuses unrepresentable sample data, names and presentation.
     pub fn encode(mut self) -> Result<EncodedComputedArchiveSave, String> {
+        let mut labels = Vec::new();
+        for (index, plot) in self.plots.iter_mut().enumerate() {
+            for label in plot.text.drain(..) {
+                label.check_owner(index)?;
+                labels.push(label);
+            }
+        }
         let bytes = encode_run(&self.run, &self.title, std::mem::take(&mut self.plots))?;
+        let bytes = super::labels::on_computed(bytes, &labels)?;
         Ok(EncodedComputedArchiveSave {
             prepared: self,
             bytes,

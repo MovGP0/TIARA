@@ -10,7 +10,9 @@ use crate::editor::output_path::same_destination;
 use crate::{AnalysisStatus, AxisPresentation, CurvePresentation, Editor, Workspace};
 
 mod computed;
+mod labels;
 mod layout;
+pub use labels::{ArchiveLabel, ArchiveTextAction};
 mod presentation;
 pub use computed::{ComputedArchivePlot, EncodedComputedArchiveSave, PreparedComputedArchiveSave};
 pub use layout::ArchiveLayout;

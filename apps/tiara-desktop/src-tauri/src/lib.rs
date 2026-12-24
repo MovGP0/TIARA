@@ -68,8 +68,9 @@ pub use editor::{
     SymbolicRoot, SymbolicTerm, Workspace,
 };
 pub use editor::{
-    ArchiveAxis, ArchiveLayout, ArchivedResult, ComputedArchivePlot, EncodedComputedArchiveSave,
-    PreparedComputedArchiveSave, PreparedResultArchive, PreparedResultArchiveSave, Tdr,
+    ArchiveAxis, ArchiveLabel, ArchiveLayout, ArchiveTextAction, ArchivedResult,
+    ComputedArchivePlot, EncodedComputedArchiveSave, PreparedComputedArchiveSave,
+    PreparedResultArchive, PreparedResultArchiveSave, Tdr,
 };
 pub use editor::{BackAnnotationReply, PreparedBackAnnotation};
 pub use editor::{

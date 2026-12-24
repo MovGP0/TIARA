@@ -6,7 +6,7 @@ use tiara_text::equation_text::{self, EquationText, TextFormat};
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct SavedText {
-    id: u32,
+    pub(super) id: u32,
     body: String,
     format: TextFormat,
     content: EquationText,
@@ -27,22 +27,33 @@ pub(super) fn restore(
     plots: &mut [ArchivedPlot],
     labels: Vec<tdr::ChartText<'_>>,
 ) -> Result<(), String> {
+    let all = project(plots, labels)?;
+    for (plot, items) in plots.iter_mut().zip(all) {
+        plot.saved_text = items;
+    }
+    Ok(())
+}
+
+pub(super) fn project(
+    plots: &[ArchivedPlot],
+    labels: Vec<tdr::ChartText<'_>>,
+) -> Result<Vec<Vec<SavedText>>, String> {
+    let mut result = vec![Vec::new(); plots.len()];
     for label in labels {
         // FUN_01a5eef0 projects free labels against the page rectangle.
         // Curve labels use the owner's data transform, even after zooming.
-        let (plot, anchor) = match label.curve {
-            None => (
-                plots.first_mut().ok_or("Missing plot for TDR page text.")?,
-                None,
-            ),
+        let (owner, anchor) = match label.curve {
+            None => (0, None),
             Some(curve) => plots
-                .iter_mut()
-                .find_map(|plot| {
+                .iter()
+                .enumerate()
+                .find_map(|(i, plot)| {
                     let index = plot.curves.iter().position(|c| c.native_curve == curve)?;
-                    Some((plot, Some(index)))
+                    Some((i, Some(index)))
                 })
                 .ok_or_else(|| format!("Unsupported diagram for TDR text on curve {curve}."))?,
         };
+        let plot = plots.get(owner).ok_or("Missing plot for TDR page text.")?;
         let row = anchor
             .and_then(|index| {
                 plot.saved_rows
@@ -56,23 +67,10 @@ pub(super) fn restore(
             .map(|line| line.text)
             .collect::<Vec<_>>()
             .join("\n");
-        // Preserve interpreter text as literal content. Never execute it.
-        let (format, content) = if label.content_type == 0
-            && body.contains('\\')
-            && let Ok(parsed) = equation_text::interpret(&body, TextFormat::Tina)
-            && crate::symbol_font::validate(&parsed).is_ok()
-        {
-            (TextFormat::Tina, parsed)
-        } else {
-            (
-                TextFormat::Plain,
-                equation_text::interpret(&body, TextFormat::Plain)
-                    .map_err(|why| why.to_string())?,
-            )
-        };
+        let (format, content) = interpret(&body, label.content_type)?;
         let point_to = (anchor.is_some() && label.point_to.iter().all(|n| *n < 1e30))
             .then_some(label.point_to);
-        plot.saved_text.push(SavedText {
+        result[owner].push(SavedText {
             id: label.id,
             body,
             format,
@@ -93,5 +91,25 @@ pub(super) fn restore(
             point_to,
         });
     }
-    Ok(())
+    Ok(result)
+}
+
+pub(super) fn interpret(
+    body: &str,
+    content_type: u8,
+) -> Result<(TextFormat, EquationText), String> {
+    // Preserve interpreter text as literal content. Never execute it.
+    let (format, content) = if content_type == 0
+        && body.contains('\\')
+        && let Ok(parsed) = equation_text::interpret(body, TextFormat::Tina)
+        && crate::symbol_font::validate(&parsed).is_ok()
+    {
+        (TextFormat::Tina, parsed)
+    } else {
+        (
+            TextFormat::Plain,
+            equation_text::interpret(body, TextFormat::Plain).map_err(|why| why.to_string())?,
+        )
+    };
+    Ok((format, content))
 }

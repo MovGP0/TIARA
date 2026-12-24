@@ -15,6 +15,15 @@ pub mod transient;
 /// Lower bound applied by the resistive device model, in ohms.
 pub const MIN_RESISTANCE: f64 = 1e-12;
 
+/// One trial change to an immutable DC circuit.
+#[derive(Clone, Copy, Debug)]
+pub enum DcOverride<'a> {
+    /// Independent voltage or current, in volts or amperes.
+    Source(&'a str, f64),
+    /// Effective terminal resistance in ohms, after any model corrections.
+    Resistance(&'a str, f64),
+}
+
 #[derive(Default)]
 struct Drive<'a> {
     switches: Option<&'a crate::SwitchStates>,
@@ -26,9 +35,17 @@ struct Drive<'a> {
     jfet: BTreeMap<&'a str, [f64; 2]>,
     history: BTreeMap<&'a str, C>,
     sources: BTreeMap<&'a str, C>,
+    resistances: BTreeMap<&'a str, f64>,
 }
 
 impl Drive<'_> {
+    fn resistance(&self, name: &str, nominal: f64) -> f64 {
+        self.resistances
+            .get(name)
+            .copied()
+            .unwrap_or_else(|| nominal.max(MIN_RESISTANCE))
+    }
+
     fn history(&self, name: &str) -> C {
         self.history.get(name).copied().unwrap_or_default()
     }
@@ -47,7 +64,7 @@ impl<'a> Circuit<'a> {
     /// # Errors
     /// Reports singular, oversized or nonfinite equations.
     pub fn op(&self) -> Result<Point<'a, f64>, Error> {
-        self.bias(BTreeMap::new(), None)
+        self.op_with(&[])
     }
 
     /// Evaluate a DC point with simultaneous overrides of independent sources.
@@ -56,7 +73,7 @@ impl<'a> Circuit<'a> {
     /// # Errors
     /// Reports duplicate, unknown or invalid drives and any bias solve error.
     pub fn op_with(&self, drives: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
-        self.bias(self.excitations(drives)?, None)
+        self.op_at(drives.iter().map(|&(n, v)| DcOverride::Source(n, v)), None)
     }
 
     /// Solve a trial DC point from the last accepted switch memory. Advance
@@ -69,8 +86,55 @@ impl<'a> Circuit<'a> {
         drives: &[(&str, f64)],
         accepted: &crate::SwitchStates,
     ) -> Result<Point<'a, f64>, Error> {
-        self.initial_switches.check(accepted)?;
-        self.bias(self.excitations(drives)?, Some(accepted))
+        self.op_at(
+            drives.iter().map(|&(n, v)| DcOverride::Source(n, v)),
+            Some(accepted),
+        )
+    }
+
+    /// Solve a trial DC point with simultaneous source and resistor changes.
+    /// Pass `None` for the instance switch hints, or reuse `point.switches()`
+    /// from the last accepted point. Neither input is modified.
+    ///
+    /// # Errors
+    /// Rejects unknown, mismatched or duplicate targets, nonfinite values,
+    /// resistances below [`MIN_RESISTANCE`], invalid switch memory and solve errors.
+    pub fn op_at<'s>(
+        &self,
+        changes: impl IntoIterator<Item = DcOverride<'s>>,
+        accepted: Option<&crate::SwitchStates>,
+    ) -> Result<Point<'a, f64>, Error> {
+        if let Some(states) = accepted {
+            self.initial_switches.check(states)?;
+        }
+        let mut drive = Drive {
+            switches: accepted,
+            ..Drive::default()
+        };
+        for change in changes {
+            match change {
+                DcOverride::Source(name, value) => {
+                    self.insert_source(&mut drive.sources, name, value.into())?;
+                }
+                DcOverride::Resistance(name, ohms) => {
+                    let device = self
+                        .devices
+                        .iter()
+                        .find(|d| d.name == name)
+                        .ok_or_else(|| Error::Unknown(name.into()))?;
+                    if !matches!(device.element, Element::Resistor(_)) {
+                        return Err(Error::NotResistor(name.into()));
+                    }
+                    if !ohms.is_finite() || ohms < MIN_RESISTANCE {
+                        return Err(Error::InvalidValue(name.into()));
+                    }
+                    if drive.resistances.insert(name, ohms).is_some() {
+                        return Err(Error::Duplicate(name.into()));
+                    }
+                }
+            }
+        }
+        self.solve(&drive).map(Self::real)
     }
 
     fn excitations<'s, T: Copy + Into<C>>(
@@ -79,35 +143,25 @@ impl<'a> Circuit<'a> {
     ) -> Result<BTreeMap<&'s str, C>, Error> {
         let mut sources = BTreeMap::new();
         for &(name, value) in drives {
-            self.check_source(name)?;
-            let value = value.into();
-            if !value.is_finite() {
-                return Err(Error::InvalidValue(name.into()));
-            }
-            if sources.insert(name, value).is_some() {
-                return Err(Error::Duplicate(name.into()));
-            }
+            self.insert_source(&mut sources, name, value.into())?;
         }
         Ok(sources)
     }
 
-    fn bias(
+    fn insert_source<'s>(
         &self,
-        sources: BTreeMap<&str, C>,
-        switches: Option<&crate::SwitchStates>,
-    ) -> Result<Point<'a, f64>, Error> {
-        let solution = self.solve(&Drive {
-            switches,
-            waves: BTreeMap::new(),
-            s: C::ZERO,
-            ac: false,
-            bipolar: BTreeMap::new(),
-            mos1: BTreeMap::new(),
-            jfet: BTreeMap::new(),
-            history: BTreeMap::new(),
-            sources,
-        })?;
-        Ok(Self::real(solution))
+        sources: &mut BTreeMap<&'s str, C>,
+        name: &'s str,
+        value: C,
+    ) -> Result<(), Error> {
+        self.check_source(name)?;
+        if !value.is_finite() {
+            return Err(Error::InvalidValue(name.into()));
+        }
+        if sources.insert(name, value).is_some() {
+            return Err(Error::Duplicate(name.into()));
+        }
+        Ok(())
     }
 
     fn real(solution: Point<'a, C>) -> Point<'a, f64> {
@@ -172,7 +226,13 @@ impl<'a> Circuit<'a> {
         self.check_source(source)?;
         let mut accepted = self.initial_switches.clone();
         Ok(sweep.map(move |value| {
-            let point = self.bias(BTreeMap::from([(source, C::from(value))]), Some(&accepted))?;
+            let point = self
+                .solve(&Drive {
+                    sources: BTreeMap::from([(source, C::from(value))]),
+                    switches: Some(&accepted),
+                    ..Drive::default()
+                })
+                .map(Self::real)?;
             accepted.clone_from(point.switches());
             Ok((value, point))
         }))
@@ -190,15 +250,10 @@ impl<'a> Circuit<'a> {
         }
         let sources = self.excitations(drives)?;
         self.solve(&Drive {
-            switches: None,
-            waves: BTreeMap::new(),
             s: C::new(0.0, omega),
             ac: true,
-            bipolar: BTreeMap::new(),
-            mos1: BTreeMap::new(),
-            jfet: BTreeMap::new(),
-            history: BTreeMap::new(),
             sources,
+            ..Drive::default()
         })
     }
 
@@ -252,7 +307,9 @@ impl<'a> Circuit<'a> {
                 n,
                 sw.model.resistance(switches.0[name]).recip().into(),
             ),
-            Resistor(r) => m.transconductance(p, n, p, n, C::from(1.0 / r.max(MIN_RESISTANCE))),
+            Resistor(r) => {
+                m.transconductance(p, n, p, n, C::from(drive.resistance(name, r).recip()));
+            }
             Capacitor(c) => {
                 m.transconductance(p, n, p, n, drive.s * c);
                 let history = drive.history(name);
@@ -422,7 +479,7 @@ impl<'a> Circuit<'a> {
                 }
                 Element::Diode(_) => stamps.diodes[name].current(x[p] - x[n]),
                 Element::Switch(sw) => (x[p] - x[n]) / sw.model.resistance(stamps.switches.0[name]),
-                Resistor(r) => (x[p] - x[n]) / r.max(MIN_RESISTANCE),
+                Resistor(r) => (x[p] - x[n]) / drive.resistance(name, r),
                 Capacitor(c) => drive.s * c * (x[p] - x[n]) + drive.history(name),
                 Current(dc) => drive.source(name, dc),
                 Vccs(a, b, gain) => (x[self.nodes[a]] - x[self.nodes[b]]) * gain,

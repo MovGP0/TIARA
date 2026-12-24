@@ -41,13 +41,13 @@ pub use line::{LineHistory, TransmissionLine};
 mod coupling;
 pub use coupling::Couplings;
 mod diode;
-pub use analysis::MIN_RESISTANCE;
 pub use analysis::noise::{
     NoiseAnalysis, NoiseContribution, NoiseKind, NoisePoint, NoiseReference,
 };
 pub use analysis::transient::{
     BipolarState, BipolarStep, Integration, Mos1Step, Transient, TrialPoint,
 };
+pub use analysis::{DcOverride, MIN_RESISTANCE};
 pub use bipolar::{BipolarDynamics, BipolarModel, BipolarSubstrate, Polarity};
 pub use diode::{DiodeModel, Junction};
 /// Maximum simultaneous equations, excluding the reference node.
@@ -104,6 +104,7 @@ pub enum Error {
     InvalidControl(String),
     NonPassiveCoupling(String),
     InvalidExcitation(String),
+    NotResistor(String),
     UnsupportedNoise(String, &'static str),
     InvalidSweep,
     TooLarge(usize),
@@ -127,6 +128,7 @@ impl fmt::Display for Error {
             Self::UnsupportedNoise(s, reason) => {
                 write!(f, "Unsupported noise model for {s} ({reason})")
             }
+            Self::NotResistor(s) => write!(f, "{s} is not a resistor"),
             Self::InvalidExcitation(s) => write!(f, "{s} is not an independent source"),
             Self::InvalidSweep => f.write_str("Invalid sweep limits or spacing"),
             Self::TooLarge(n) => write!(f, "{n} unknowns exceed the dense solver limit"),

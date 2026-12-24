@@ -3,6 +3,7 @@ use crate::{Circuit, Complex64 as C, Device, Element, Error, Point, Sweep};
 use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
+mod bipolar;
 mod nonlinear;
 pub mod transient;
 
@@ -77,6 +78,11 @@ impl<'a> Circuit<'a> {
 
     fn real(solution: Point<'a, C>) -> Point<'a, f64> {
         Point {
+            bipolar: solution
+                .bipolar
+                .into_iter()
+                .map(|(name, values)| (name, values.map(|v| v.re)))
+                .collect(),
             voltages: solution
                 .voltages
                 .into_iter()
@@ -155,7 +161,7 @@ impl<'a> Circuit<'a> {
         m: &mut Matrix,
         device: &Device<'a>,
         drive: &Drive<'_>,
-        diodes: &nonlinear::Stamps<'_>,
+        stamps: &nonlinear::Stamps<'_>,
     ) {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
         let Device {
@@ -165,8 +171,9 @@ impl<'a> Circuit<'a> {
             element,
         } = *device;
         match element {
+            Element::Bipolar(base, _) => stamps.bipolar[name].load(m, [p, self.nodes[base], n]),
             Element::Diode(_) => {
-                let d = &diodes[name];
+                let d = &stamps.diodes[name];
                 m.transconductance(p, n, p, n, d.admittance);
                 m.source(p, -d.offset);
                 m.source(n, d.offset);
@@ -226,7 +233,8 @@ impl<'a> Circuit<'a> {
         if let Some(name) = issue {
             return Err(Error::Singular(name.into()));
         }
-        let (x, diodes) = self.iterate(drive)?;
+        let (x, stamps) = self.iterate(drive)?;
+        let mut bipolar = BTreeMap::new();
         let voltages = self.nodes.iter().map(|(&name, &i)| (name, x[i])).collect();
         let mut currents = BTreeMap::new();
         for &Device {
@@ -237,7 +245,16 @@ impl<'a> Circuit<'a> {
         } in &self.devices
         {
             let current = match element {
-                Element::Diode(_) => diodes[name].current(x[p] - x[n]),
+                Element::Bipolar(base, _) => {
+                    let b = x[self.nodes[base]];
+                    let values = stamps.bipolar[name].currents([b - x[n], b - x[p]]);
+                    if !values.iter().all(|v| v.is_finite()) {
+                        return Err(Error::NonFinite);
+                    }
+                    bipolar.insert(name, values);
+                    values[0]
+                }
+                Element::Diode(_) => stamps.diodes[name].current(x[p] - x[n]),
                 Resistor(r) => (x[p] - x[n]) / r.max(MIN_RESISTANCE),
                 Capacitor(c) => drive.s * c * (x[p] - x[n]) + drive.history(name),
                 Current(dc) => drive.source(name, dc),
@@ -250,6 +267,10 @@ impl<'a> Circuit<'a> {
             }
             currents.insert(name, current);
         }
-        Ok(Point { voltages, currents })
+        Ok(Point {
+            voltages,
+            currents,
+            bipolar,
+        })
     }
 }

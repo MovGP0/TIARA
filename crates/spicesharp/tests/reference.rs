@@ -146,7 +146,10 @@ fn compare_with_spicesharp() -> Result<(), Box<dyn std::error::Error>> {
     for row in diode_samples()? {
         compare(row)?;
     }
-    assert_eq!(checked, 1729);
+    for row in bipolar_samples()? {
+        compare(row)?;
+    }
+    assert_eq!(checked, 1749);
     assert_eq!(lines.next(), None);
     Ok(())
 }
@@ -195,4 +198,51 @@ fn diode_samples() -> Result<Vec<[f64; 5]>, Error> {
         }
     }
     Ok(samples)
+}
+
+fn bipolar_samples() -> Result<Vec<[f64; 5]>, Error> {
+    use spicesharp::{BipolarModel, Polarity};
+    let mut rows = Vec::new();
+    for (polarity, sign) in [(Polarity::Npn, 1.), (Polarity::Pnp, -1.)] {
+        let model = BipolarModel {
+            polarity,
+            saturation_current: 2e-15,
+            forward_beta: 125.,
+            reverse_beta: 3.,
+            forward_emission: 1.02,
+            reverse_emission: 1.05,
+            forward_early: Some(80.),
+            reverse_early: Some(30.),
+            forward_knee: Some(0.003),
+            reverse_knee: Some(0.001),
+            emitter_leakage: 2e-13,
+            collector_leakage: 5e-14,
+            emitter_leak_emission: 1.55,
+            collector_leak_emission: 1.8,
+        };
+        for (be, bc) in [
+            (-1., -3.),
+            (0.65, -2.),
+            (-1., 0.64),
+            (0.71, 0.64),
+            (0.78, -4.),
+        ] {
+            let emitter = 1.25;
+            let base = f64::mul_add(sign, be, emitter);
+            let collector = (-sign).mul_add(bc, base);
+            let circuit = Circuit::new([
+                ("VC", "c", "0", Voltage(collector)),
+                ("VB", "b", "0", Voltage(base)),
+                ("VE", "e", "0", Voltage(emitter)),
+                ("Q", "c", "e", Bipolar("b", model)),
+            ])?;
+            let [ic, ib, ie] = circuit.op()?.bipolar_currents("Q")?;
+            rows.push([base, collector, ic, ib, ie]);
+            let [ic, ib, _] = circuit
+                .ac(1000., &[("VB", C::ONE)])?
+                .bipolar_currents("Q")?;
+            rows.push([1000., ic.re, ic.im, ib.re, ib.im]);
+        }
+    }
+    Ok(rows)
 }

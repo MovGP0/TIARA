@@ -4,8 +4,8 @@
 use crate::Error;
 
 // Use the upstream physical constants and default biasing parameters.
-const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
-const GMIN: f64 = 1e-12;
+pub const VT: f64 = 1.380_622_6e-23 * 300.15 / 1.602_191_8e-19;
+pub const GMIN: f64 = 1e-12;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DiodeModel {

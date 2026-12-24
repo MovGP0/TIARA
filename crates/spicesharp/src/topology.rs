@@ -21,7 +21,12 @@ impl Groups {
     }
 }
 
-pub fn problem<'a>(devices: &[Device<'a>], nodes: &[&'a str], dynamic: bool) -> Option<&'a str> {
+pub fn problem<'a>(
+    devices: &[Device<'a>],
+    indices: &std::collections::BTreeMap<&str, usize>,
+    nodes: &[&'a str],
+    dynamic: bool,
+) -> Option<&'a str> {
     use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
     let mut paths = Groups((0..nodes.len()).collect());
     let mut constraints = Groups((0..nodes.len()).collect());
@@ -30,6 +35,10 @@ pub fn problem<'a>(devices: &[Device<'a>], nodes: &[&'a str], dynamic: bool) -> 
             Voltage(_) | Vcvs(..) | Ccvs(..) => true,
             Inductor(l) => !dynamic || l == 0.0,
             Resistor(_) | Element::Diode(_) => false,
+            Element::Bipolar(base, _) => {
+                paths.join(indices[base], d.n);
+                false
+            }
             Capacitor(c) if dynamic && c > 0.0 => false,
             // Sensing the output terminals makes this source a conductance.
             // A remote control voltage does not constrain the output voltage.

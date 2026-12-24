@@ -3,7 +3,11 @@
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
 use crate::DiodeModel;
 
-pub(super) type Stamps<'a> = BTreeMap<&'a str, Stamp>;
+#[derive(Default)]
+pub(super) struct Stamps<'a> {
+    pub diodes: BTreeMap<&'a str, Stamp>,
+    pub bipolar: BTreeMap<&'a str, super::bipolar::Stamp>,
+}
 pub(super) struct Stamp {
     pub admittance: C,
     pub offset: C,
@@ -79,9 +83,23 @@ impl<'a> Circuit<'a> {
             })
             .collect();
         let mut bias = vec![0.; junctions.len()];
-        if drive.ac && !junctions.is_empty() {
+        let transistors: Vec<_> = self
+            .devices
+            .iter()
+            .filter_map(|d| match &d.element {
+                Element::Bipolar(base, model) => Some((d, *base, model)),
+                _ => None,
+            })
+            .collect();
+        let mut biases = vec![[0.; 2]; transistors.len()];
+        let linear = junctions.is_empty() && transistors.is_empty();
+        if drive.ac && !linear {
             // The AC excitation never changes the DC operating point.
             let point = self.op()?;
+            for ((d, base, model), v) in transistors.iter().zip(&mut biases) {
+                let b = point.voltages[base];
+                *v = [d.n, d.p].map(|i| model.sign() * (b - point.voltages[self.labels[i]]));
+            }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
                 let terminal = point.voltages[self.labels[d.p]] - point.voltages[self.labels[d.n]];
                 *v = (-model.resistance).mul_add(point.currents[d.name], terminal);
@@ -90,21 +108,38 @@ impl<'a> Circuit<'a> {
         let mut last = "";
         for _ in 0..150 {
             let mut matrix = Matrix::new(self.labels.len())?;
-            let mut diodes = Stamps::new();
+            let mut stamps = Stamps::default();
+            for ((d, _, model), &v) in transistors.iter().zip(&biases) {
+                stamps
+                    .bipolar
+                    .insert(d.name, super::bipolar::Stamp::new(model, v, drive.ac)?);
+            }
             for ((d, model), &v) in junctions.iter().zip(&bias) {
-                diodes.insert(d.name, Stamp::new(model, v, drive, d.name)?);
+                stamps
+                    .diodes
+                    .insert(d.name, Stamp::new(model, v, drive, d.name)?);
             }
             for d in &self.devices {
-                self.stamp(&mut matrix, d, drive, &diodes);
+                self.stamp(&mut matrix, d, drive, &stamps);
             }
             let x = matrix.solve(&self.labels)?;
-            if drive.ac || junctions.is_empty() {
-                return Ok((x, diodes));
+            if drive.ac || linear {
+                return Ok((x, stamps));
             }
             let mut converged = true;
+            for ((d, base, model), v) in transistors.iter().zip(&mut biases) {
+                let b = x[self.nodes[base]];
+                let (next, done) =
+                    stamps.bipolar[d.name].update(model, [b - x[d.n], b - x[d.p]])?;
+                *v = next;
+                if !done {
+                    converged = false;
+                    last = d.name;
+                }
+            }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
                 let terminal = x[d.p].re - x[d.n].re;
-                let (next, done) = diodes[d.name].update(model, terminal, drive, d.name)?;
+                let (next, done) = stamps.diodes[d.name].update(model, terminal, drive, d.name)?;
                 *v = next;
                 if !done {
                     converged = false;
@@ -112,7 +147,7 @@ impl<'a> Circuit<'a> {
                 }
             }
             if converged {
-                return Ok((x, diodes));
+                return Ok((x, stamps));
             }
         }
         Err(Error::NoConvergence(last.into()))

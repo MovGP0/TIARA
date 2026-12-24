@@ -102,3 +102,41 @@ foreach (double rail in new[] { -7.0, -1.0, 0.3, 5.0 })
         writer.WriteLine($"{response.Frequency:R} {v.Real:R} {v.Imaginary:R} {i.Real:R} {i.Imaginary:R}");
     }
 }
+
+// The ideal supplies measure all three terminal currents independently.
+// Bias the emitter above ground to catch accidental substrate connections.
+foreach (double sign in new[] { 1.0, -1.0 })
+foreach ((double be, double bc) in new[] { (-1.0, -3.0), (0.65, -2.0), (-1.0, 0.64), (0.71, 0.64), (0.78, -4.0) })
+{
+    double emitter = 1.25;
+    double basis = emitter + sign * be;
+    double collector = basis - sign * bc;
+    var model = new BipolarJunctionTransistorModel("Local").SetParameter("pnp", sign < 0)
+        .SetParameter("is", 2e-15).SetParameter("bf", 125.0).SetParameter("br", 3.0)
+        .SetParameter("nf", 1.02).SetParameter("nr", 1.05)
+        .SetParameter("vaf", 80.0).SetParameter("var", 30.0)
+        .SetParameter("ikf", 0.003).SetParameter("ikr", 0.001)
+        .SetParameter("ise", 2e-13).SetParameter("isc", 5e-14)
+        .SetParameter("ne", 1.55).SetParameter("nc", 1.8);
+    var circuit = new Circuit(
+        new VoltageSource("VC", "c", "0", collector),
+        new VoltageSource("VB", "b", "0", basis).SetParameter("acmag", 1.0),
+        new VoltageSource("VE", "e", "0", emitter),
+        new BipolarJunctionTransistor("Q", "c", "b", "e", "0", "Local"), model);
+    var bias = new OP("bjt-op");
+    var response = new AC("bjt-ac", new[] { 1000.0 });
+    foreach (var parameters in new[] { bias.BiasingParameters, response.BiasingParameters })
+    {
+        parameters.RelativeTolerance = 1e-11;
+        parameters.AbsoluteTolerance = 1e-16;
+        parameters.VoltageTolerance = 1e-13;
+    }
+    foreach (int _ in bias.Run(circuit))
+        writer.WriteLine($"{basis:R} {collector:R} {-bias.GetCurrent("VC"):R} {-bias.GetCurrent("VB"):R} {-bias.GetCurrent("VE"):R}");
+    foreach (int _ in response.Run(circuit, AC.ExportSmallSignal))
+    {
+        var c = -response.GetComplexCurrent("VC");
+        var b = -response.GetComplexCurrent("VB");
+        writer.WriteLine($"{response.Frequency:R} {c.Real:R} {c.Imaginary:R} {b.Real:R} {b.Imaginary:R}");
+    }
+}

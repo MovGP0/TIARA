@@ -22,9 +22,11 @@ use std::fmt;
 pub use sweep::Sweep;
 
 mod analysis;
+mod bipolar;
 mod diode;
 pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{Integration, Transient};
+pub use bipolar::{BipolarModel, Polarity};
 pub use diode::{DiodeModel, Junction};
 /// Maximum simultaneous equations, excluding the reference node.
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;
@@ -42,6 +44,9 @@ pub enum Element<'a> {
     Resistor(f64),
     /// A unit-area junction with optional series resistance.
     Diode(DiodeModel),
+    /// Intrinsic BJT. Supply collector and emitter as the two output
+    /// terminals and the base node as the first argument here.
+    Bipolar(&'a str, BipolarModel),
     Capacitor(f64),
     Inductor(f64),
     Voltage(f64),
@@ -147,6 +152,10 @@ impl<'a> Circuit<'a> {
             }
             let valid = match element {
                 Element::Diode(model) => model.valid(),
+                Element::Bipolar(base, model) => {
+                    node(base)?;
+                    model.valid()
+                }
                 Resistor(v) | Capacitor(v) | Inductor(v) => v.is_finite() && v >= 0.0,
                 Voltage(v) | Current(v) | Ccvs(_, v) | Cccs(_, v) => v.is_finite(),
                 Vcvs(a, b, v) | Vccs(a, b, v) => {
@@ -185,8 +194,8 @@ impl<'a> Circuit<'a> {
                 return Err(Error::InvalidControl(control.into()));
             }
         }
-        let dc_issue = topology::problem(&devices, &labels[..nodes.len()], false);
-        let dynamic_issue = topology::problem(&devices, &labels[..nodes.len()], true);
+        let dc_issue = topology::problem(&devices, &nodes, &labels[..nodes.len()], false);
+        let dynamic_issue = topology::problem(&devices, &nodes, &labels[..nodes.len()], true);
         Ok(Self {
             devices,
             nodes,
@@ -203,6 +212,7 @@ impl<'a> Circuit<'a> {
 pub struct Point<'a, T> {
     voltages: BTreeMap<&'a str, T>,
     currents: BTreeMap<&'a str, T>,
+    bipolar: BTreeMap<&'a str, [T; 3]>,
 }
 
 impl<T: Copy> Point<'_, T> {
@@ -217,8 +227,20 @@ impl<T: Copy> Point<'_, T> {
 
     /// # Errors
     /// Returns an error when the component is absent.
+    /// For bipolar transistors this returns the collector current.
     pub fn current(&self, name: &str) -> Result<T, Error> {
         self.currents
+            .get(name)
+            .copied()
+            .ok_or_else(|| Error::Unknown(name.into()))
+    }
+
+    /// Currents entering a bipolar transistor in collector, base, emitter order.
+    ///
+    /// # Errors
+    /// Returns an error for an unknown name or a non-bipolar device.
+    pub fn bipolar_currents(&self, name: &str) -> Result<[T; 3], Error> {
+        self.bipolar
             .get(name)
             .copied()
             .ok_or_else(|| Error::Unknown(name.into()))

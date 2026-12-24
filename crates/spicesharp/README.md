@@ -1,6 +1,6 @@
 # SpiceSharp in Rust
 
-This crate ports linear circuit analyses and the diode model of
+This crate ports linear circuit analyses, diodes and intrinsic bipolar transistors from
 [SpiceSharp v3.2.3](https://github.com/SpiceSharp/SpiceSharp/tree/34484fa6c66d636f6983626a0a770f75c0484553)
 to Rust. It has no dependency on TIARA or a .NET runtime. The upstream MIT
 copyright and permission notice is included in [LICENSE](LICENSE).
@@ -55,13 +55,28 @@ equations. The comparison runner also evaluates selected circuits in C#.
 | Independent and controlled sources | [Amplifier tests](tests/reference.rs) check all four controlled source types, forward references, signs and gain. | Current controls require a branch with a current unknown, such as a zero-volt sensor. |
 | DC, AC and sweeps | [Sweep tests](tests/linear.rs) cover direction, partial intervals, linear, octave and decade spacing, and AC superposition. | One independent source per DC sweep. AC uses complex peak phasors around the DC bias. |
 | Diodes | [Junction tests](tests/diode.rs) check bias, reverse breakdown, AC admittance, series resistance, transient charge and convergence failures. | Unit area at 27 °C. Supports IS, N, RS, CJO, VJ, M, TT, BV and IBV with a fixed parallel conductance of 1 pS. |
+| Bipolar transistors | [BJT checks](tests/bipolar.rs) verify all terminal currents, loaded stages, small-signal gain and transient current balance. | Intrinsic NPN and PNP at 27 °C, with unit area. No substrate, series resistances, transit delay or stored charge. |
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
 
-Other upstream families outside this implementation include BJTs, JFETs
+Other upstream families outside this implementation include JFETs
 and MOSFETs, switches, coupled inductors,
 transmission lines, noise, subcircuits, custom behaviors, parallel groups
 and sampler events.
+
+## Bipolar transistors
+
+Use `("Q1", "collector", "emitter", Bipolar("base", model))` in
+`Circuit::new`. Set `model.polarity` to `Polarity::Npn` or `Polarity::Pnp`.
+`point.bipolar_currents("Q1")` returns the three currents entering the
+collector, base and emitter, in that order. `point.current("Q1")` returns
+collector current.
+
+The intrinsic Gummel-Poon model includes IS, BF, BR, NF, NR, VAF, VAR,
+IKF, IKR, ISE, ISC, NE and NC. The two junctions participate in the same
+nonlinear solve as diodes. AC uses derivatives at the DC operating point.
+Transient steps recompute the static transistor currents and include the
+history of surrounding capacitors and inductors.
 
 ## TIARA integration
 
@@ -110,4 +125,5 @@ extra rows. The tolerance per field is `1e-13 + 1e-10 * abs(reference)`.
 | Sine, pulse, piecewise-linear, AM and SFFM at common sample times | 128 |
 | Diode with series resistance and charge at four DC bias points | 4 |
 | Diode small-signal response at three frequencies per bias | 12 |
-| **Total** | **1,729** |
+| NPN and PNP at five bias points each, with low-frequency response | 20 |
+| **Total** | **1,749** |

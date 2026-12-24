@@ -1,0 +1,197 @@
+//! Intrinsic Gummel-Poon DC equations at 300.15 K, following the MIT
+//! `SpiceSharp` 3.2.3 Bipolars/Biasing and `ModelParameters` behaviors.
+use crate::{
+    Error,
+    diode::{GMIN, VT},
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Polarity {
+    Npn,
+    Pnp,
+}
+
+/// Unit-area, three-terminal intrinsic transistor. Optional Early voltages
+/// and roll-off currents are disabled when absent. No series resistance,
+/// charge storage, excess phase or substrate branch.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BipolarModel {
+    pub polarity: Polarity,
+    /// IS in amperes.
+    pub saturation_current: f64,
+    /// BF, BR.
+    pub forward_beta: f64,
+    pub reverse_beta: f64,
+    /// NF, NR.
+    pub forward_emission: f64,
+    pub reverse_emission: f64,
+    /// VAF, VAR in volts.
+    pub forward_early: Option<f64>,
+    pub reverse_early: Option<f64>,
+    /// IKF, IKR in amperes.
+    pub forward_knee: Option<f64>,
+    pub reverse_knee: Option<f64>,
+    /// ISE, ISC in amperes.
+    pub emitter_leakage: f64,
+    pub collector_leakage: f64,
+    /// NE, NC.
+    pub emitter_leak_emission: f64,
+    pub collector_leak_emission: f64,
+}
+impl Default for BipolarModel {
+    fn default() -> Self {
+        Self {
+            polarity: Polarity::Npn,
+            saturation_current: 1e-16,
+            forward_beta: 100.,
+            reverse_beta: 1.,
+            forward_emission: 1.,
+            reverse_emission: 1.,
+            forward_early: None,
+            reverse_early: None,
+            forward_knee: None,
+            reverse_knee: None,
+            emitter_leakage: 0.,
+            collector_leakage: 0.,
+            emitter_leak_emission: 1.5,
+            collector_leak_emission: 2.,
+        }
+    }
+}
+
+/// A terminal current and its partials with respect to Vbe and Vbc.
+#[derive(Clone, Copy)]
+pub struct Terminal {
+    pub current: f64,
+    pub be: f64,
+    pub bc: f64,
+}
+
+struct Junction {
+    transport: f64,
+    slope: f64,
+    base: f64,
+    base_slope: f64,
+}
+
+impl BipolarModel {
+    #[must_use]
+    pub fn valid(&self) -> bool {
+        let positive = |x: f64| x.is_finite() && x > 0. && x.recip().is_finite();
+        [
+            self.saturation_current,
+            self.forward_beta,
+            self.reverse_beta,
+            VT * self.forward_emission,
+            VT * self.reverse_emission,
+            VT * self.emitter_leak_emission,
+            VT * self.collector_leak_emission,
+        ]
+        .into_iter()
+        .all(positive)
+            && [self.emitter_leakage, self.collector_leakage]
+                .into_iter()
+                .all(|x| x >= 0. && x.is_finite())
+            && [
+                self.forward_early,
+                self.reverse_early,
+                self.forward_knee,
+                self.reverse_knee,
+            ]
+            .into_iter()
+            .flatten()
+            .all(positive)
+    }
+
+    pub(super) const fn sign(&self) -> f64 {
+        match self.polarity {
+            Polarity::Npn => 1.,
+            Polarity::Pnp => -1.,
+        }
+    }
+
+    fn junction(
+        &self,
+        v: f64,
+        emission: f64,
+        beta: f64,
+        leak: f64,
+        leak_emission: f64,
+    ) -> Junction {
+        let thermal = VT * emission;
+        // SpiceSharp uses a secant conductance in the reverse tail.
+        let pair = |saturation: f64, scale: f64| {
+            if saturation == 0. {
+                (0., 0.)
+            } else if v <= -5. * thermal {
+                (-saturation, -saturation / v)
+            } else {
+                let z = v / scale;
+                (saturation * z.exp_m1(), saturation * z.exp() / scale)
+            }
+        };
+        let (i, g) = pair(self.saturation_current, thermal);
+        let (extra, extra_slope) = pair(leak, leak_emission * VT);
+        let transport = GMIN.mul_add(v, i);
+        let slope = g + GMIN;
+        Junction {
+            transport,
+            slope,
+            base: transport / beta + extra,
+            base_slope: slope / beta + extra_slope,
+        }
+    }
+
+    // Work in polarity-normalized voltages. The chain rule cancels the
+    // polarity sign for both voltage derivatives of the physical currents.
+    pub(super) fn evaluate(&self, [be, bc]: [f64; 2]) -> Result<[Terminal; 2], Error> {
+        let f = self.junction(
+            be,
+            self.forward_emission,
+            self.forward_beta,
+            self.emitter_leakage,
+            self.emitter_leak_emission,
+        );
+        let r = self.junction(
+            bc,
+            self.reverse_emission,
+            self.reverse_beta,
+            self.collector_leakage,
+            self.collector_leak_emission,
+        );
+        let inv = |v: Option<f64>| v.map_or(0., f64::recip);
+        let (va, vb) = (inv(self.forward_early), inv(self.reverse_early));
+        let (ikf, ikr) = (inv(self.forward_knee), inv(self.reverse_knee));
+        let early = (-va).mul_add(bc, (-vb).mul_add(be, 1.));
+        let injection = ikf.mul_add(f.transport, ikr * r.transport);
+        let arg = injection.mul_add(4., 1.);
+        if early <= 0. || !early.is_finite() || !arg.is_finite() {
+            return Err(Error::NonFinite);
+        }
+        let root = if arg > 0. { arg.sqrt() } else { 1. };
+        let charge = 1_f64.midpoint(root) / early;
+        let transport = (f.transport - r.transport) / charge;
+        let derivative = |slope: f64, conductance: f64, knee: f64, modulation: f64| {
+            let dq = modulation.mul_add(charge, knee * conductance / root) / early;
+            (-transport).mul_add(dq, slope) / charge
+        };
+        let collector = Terminal {
+            current: self.sign() * (transport - r.base),
+            be: derivative(f.slope, f.slope, ikf, vb),
+            bc: derivative(-r.slope, r.slope, ikr, va) - r.base_slope,
+        };
+        let base = Terminal {
+            current: self.sign() * (f.base + r.base),
+            be: f.base_slope,
+            bc: r.base_slope,
+        };
+        let result = [collector, base];
+        if !result
+            .iter()
+            .all(|t| t.current.is_finite() && t.be.is_finite() && t.bc.is_finite())
+        {
+            return Err(Error::NonFinite);
+        }
+        Ok(result)
+    }
+}

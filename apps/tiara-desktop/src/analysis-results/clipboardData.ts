@@ -20,7 +20,8 @@ export function selectionPlots(run: AnalysisRun, plots: AnalysisPlot[], states: 
     const state = states[index] ?? initialPlot(plot, run.curveWidth);
     const indexes = (plot.digital ?? plot.curves).flatMap((_, trace) => all || state.selected.has(trace) ? [trace] : []);
     if (!indexes.length) { return []; }
-    return [{ plot, state, indexes, groups: state.groups ?? run.curveGroups, annotations: all ? session.getText()[index] : undefined }];
+    const copied = !all && plot.savedFigures ? { ...plot, savedFigures: undefined } : plot;
+    return [{ plot: copied, state, indexes, groups: state.groups ?? run.curveGroups, annotations: all ? session.getText()[index] : undefined }];
   });
 }
 

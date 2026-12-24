@@ -43,10 +43,14 @@ export interface DiagramView
   showGrid: boolean;
   adjust: [boolean, boolean];
 }
+export type SavedFigure = import("./analysis-results/phasorGeometry").PhasorDrawing & {
+  objectIndex: number; anchor?: number;
+};
 export interface AnalysisPlot extends PlotAxesData
 {
   title: string; harmonicStems?: boolean; transientTime?: boolean; frequencyTicks?: boolean;
   savedView?: DiagramView;
+  savedFigures?: SavedFigure[];
   savedHidden?: number[];
   savedText?: import("./analysis-results/resultText").ResultTextAnnotation[];
   savedRows?: (PlotAxesData & { indexes: number[] })[];

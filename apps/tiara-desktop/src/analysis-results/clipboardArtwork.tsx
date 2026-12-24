@@ -175,7 +175,7 @@ function prepare(item: ClipboardPlot, palette: (index: number) => string): { dia
   const base: PlotState = { ...state, visible: new Set(chosen), selected: new Set(), a: null, b: null };
   const styleOf = (index: number) => state.styles[index] ?? curveStyle(plot.curves[index].name, state.birthWidth);
   const legend = chosen.map((index) => { const style = styleOf(index); return { style, color: style.color ?? palette(index) }; });
-  const canvas = (view: PlotState, text: readonly ResultTextAnnotation[]) => <ResultCanvas plot={plot} state={view} tool="select"
+  const canvas = (view: PlotState, text: readonly ResultTextAnnotation[], row = 0) => <ResultCanvas plot={plot} row={row} state={view} tool="select"
     axes={state.showAxes} grid={state.showGrid} onPick={ignore} onZoom={ignore} onCancelZoom={ignore} onProperties={ignore}
     onAxisProperties={ignore} onRow={ignore} text={text.length ? { annotations: text } : undefined} />;
   const groups = item.groups && item.groups.length > 1 ? item.groups : undefined;
@@ -192,14 +192,14 @@ function prepare(item: ClipboardPlot, palette: (index: number) => string): { dia
       const shown = members.filter((index) => chosen.includes(index));
       for (const index of members) { placed.add(index); }
       if (!shown.length) { return; }
-      drawings.push(canvas(curveRow(base, members, row), annotations.filter((text) => (text.row ?? 0) === row)));
+      drawings.push(canvas(curveRow(base, members, row), annotations.filter((text) => (text.row ?? 0) === row), row));
       blocks.push({ heading: shown.map((index) => styleOf(index).title).join(", "), height: plotHeight });
     });
     // A selected trace outside the layout keeps the diagram's shared axes.
     const rest = chosen.filter((index) => !placed.has(index));
     if (rest.length)
     {
-      drawings.push(canvas({ ...base, visible: new Set(rest) }, []));
+      drawings.push(canvas({ ...base, visible: new Set(rest) }, [], groups.length));
       blocks.push({ heading: rest.map((index) => styleOf(index).title).join(", "), height: plotHeight });
     }
   }

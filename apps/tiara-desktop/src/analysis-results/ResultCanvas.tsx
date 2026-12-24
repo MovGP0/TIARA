@@ -10,6 +10,7 @@ import { segments } from "./AcPlots";
 import { curveStyle, dashes } from "./presentation";
 import { HarmonicStems, stemBaseline } from "./HarmonicStems";
 import { ResultPointer } from "./ResultPointer";
+import { SavedFigures } from "./SavedFigures";
 import { ResultTextLayer } from "./ResultTextLayer";
 import type { DiagramText } from "./resultText";
 
@@ -58,8 +59,10 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
   const range = plotRange(plot, state);
   if (!range)
   {
-    return text?.annotations.length ? <svg className="result-canvas" data-result-canvas tabIndex={0} viewBox="0 0 880 400" role="img" aria-label={`${plot.title} interactive plot`}>
-      <ResultTextLayer {...text} width={880} height={400} />
+    const freeFigures = row === 0 && plot.savedFigures?.some(figure => figure.anchor === undefined);
+    return text?.annotations.length || freeFigures ? <svg className="result-canvas" data-result-canvas tabIndex={0} viewBox="0 0 880 400" role="img" aria-label={`${plot.title} interactive plot`}>
+      <SavedFigures figures={plot.savedFigures} row={row} />
+      {text && <ResultTextLayer {...text} width={880} height={400} />}
     </svg> : <p className="result-no-data">No visible values are available in the supported plot range. Use the table.</p>;
   }
   const [minX, maxX, minY, maxY] = range;
@@ -151,6 +154,7 @@ function PlotCanvas({ plot, state, tool, axes, grid, onPick, onZoom, onCancelZoo
       })}
       {playbackTime !== undefined && <PlaybackMarker x={x(playbackTime)} />}
     </g>
+    <SavedFigures figures={plot.savedFigures} row={row} projection={{ x, y, visible: state.visible }} />
     {rectangle && <rect className="result-zoom-box" x={Math.min(rectangle[0][0], rectangle[1][0])} y={Math.min(rectangle[0][1], rectangle[1][1])} width={Math.abs(rectangle[1][0] - rectangle[0][0])} height={Math.abs(rectangle[1][1] - rectangle[0][1])} />}
     {text && <ResultTextLayer {...text} width={880} height={400} projection={{ x, y, dataAt }}
       tools={tools && { ...tools, place: point => tools.place(

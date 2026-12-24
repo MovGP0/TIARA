@@ -5,6 +5,7 @@ import { axisTicks, defaultAxes, digitalDomain, fontStyle, forward, inverse } fr
 import { curveStyle, dashes } from "./presentation";
 import type { CurveStyle } from "./presentation";
 import type { PlotState } from "./resultPlot";
+import { SavedFigures } from "./SavedFigures";
 import { ResultTextLayer } from "./ResultTextLayer";
 import type { DiagramText } from "./resultText";
 
@@ -142,6 +143,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, focusable =
         return <g key={kind}><line className="digital-cursor" x1={x(time)} x2={x(time)} y1={top} y2={bottom} />
           <text x={x(time) + 4} y={top + 8}>{kind.toUpperCase()}</text></g>;
       })}
+      <SavedFigures figures={plot.savedFigures} width={width} height={bottom + 44} />
       {text && <ResultTextLayer {...text} width={width} height={bottom + 44} />}
     </svg>
     {cursors && <div className="result-cursors" aria-label="Cursor controls">{(["a", "b"] as const).map((kind) =>

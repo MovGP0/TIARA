@@ -105,6 +105,10 @@ test.beforeEach(async ({ page }) =>
           const saved = buildPage("Saved labels", [{
             title: "Response", xLabel: "Frequency", yLabel: "Voltage", logarithmic: true, xRange: [1, 100], yRange: [0, 10],
             curves: [{ name: "V(load)", points: [[1, 0], [10, 5], [100, 10]] }],
+            savedFigures: [
+              { kind: "line", objectIndex: 37, points: [[0.125, 0.125], [0.25, 0.5], [0.75, 0.75]], pen: { color: "#123456", lineStyle: "dash", lineWidth: 3 } },
+              { kind: "circle", objectIndex: 38, first: [1, 3], second: [100, 7], anchor: 0, pen: { color: "#885533", lineStyle: "solid", lineWidth: 2 } },
+            ],
             savedText: [
               { ...label("Bias <A> & B\nMeasurement"), id: 8, position: [0.125, 0.25] },
               { ...label("Reference"), id: 9, position: [10, 6], anchor: 0, curvePosition: true, pointTo: [10, 5], dotted: true },
@@ -118,6 +122,10 @@ test.beforeEach(async ({ page }) =>
         {
           const axes = { xLabel: "Input", yLabel: "Top", logarithmic: false, xRange: [1, 3] as [number, number] };
           const saved = buildPage("Saved rows", [{ title: "Voltage", ...axes,
+            savedFigures: [
+              { kind: "line", objectIndex: 41, points: [[1, 0], [3, 6]], anchor: 0, pen: { color: "#567123", lineStyle: "dash", lineWidth: 1 } },
+              { kind: "circle", objectIndex: 42, first: [0.1, 0.1], second: [0.3, 0.25], pen: { color: "#885533", lineStyle: "dot", lineWidth: 2 } },
+            ],
             savedText: [{ ...label("Lower trace"), id: 21, row: 1, position: [2, 4], curvePosition: true, anchor: 0 }],
             savedRows: [{ ...axes, indexes: [1], yRange: [0, 3] }, { ...axes, indexes: [0], yLabel: "Bottom", yRange: [0, 6] }],
             curves: [{ name: "V(1)", points: [[1, 1], [3, 3]] }, { name: "V(2)", points: [[1, 0.5], [3, 1.5]] }],
@@ -2254,4 +2262,62 @@ test("hidden computed rows retain the limits of their own data when saved", asyn
       { indexes: [0, 2], y: { lower: 100, upper: 600 }, unzoomedY: [100, 600] },
     ] }],
   });
+});
+
+
+test("TDR drawings retain their pens across print and SVG copy and follow logarithmic zoom", async ({ page }) =>
+{
+  const dialog = await open(page);
+  const tools = dialog.getByRole("toolbar", { name: "Results tools" });
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "labels" }));
+  await tools.getByRole("button", { name: "Open", exact: true }).click();
+  const canvas = dialog.getByRole("img", { name: "Response interactive plot" });
+  const line = canvas.locator("[data-result-figure='37'] polyline");
+  const ellipse = canvas.locator("[data-result-figure='38'] ellipse");
+  await expect(line).toHaveAttribute("points", "110,50 220,200 660,300");
+  await expect(line).toHaveCSS("stroke", "rgb(18, 52, 86)");
+  await expect(line).toHaveAttribute("stroke-dasharray", "8 4");
+  await expect(line).toHaveAttribute("stroke-width", "3");
+  await expect(ellipse).toHaveAttribute("cx", "448");
+  await expect(ellipse).toHaveAttribute("rx", "370");
+  await expect(ellipse).toHaveAttribute("ry", "62");
+  await page.emulateMedia({ media: "print" });
+  await expect(ellipse).toBeVisible();
+  await expect(line).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  const [{ image }] = await copiedSelections(page);
+  expect(image?.svg).toContain("110,50 220,200 660,300");
+  expect(image?.svg).toContain('rx="370"');
+  await tools.getByRole("button", { name: "Zoom in", exact: true }).click();
+  const start = await screenPoint(canvas, 263, 107.5); const end = await screenPoint(canvas, 633, 262.5);
+  await page.mouse.move(start.x, start.y); await page.mouse.down(); await page.mouse.move(end.x, end.y); await page.mouse.up();
+  await expect.poll(async () => Number(await ellipse.getAttribute("rx"))).toBeCloseTo(740, -1);
+  await expect(line).toHaveAttribute("points", "110,50 220,200 660,300");
+  await dialog.getByLabel("Show V(load)", { exact: true }).uncheck();
+  await expect(ellipse).toHaveCount(0);
+  await expect(line).toBeVisible();
+});
+
+test("saved figures follow the correct stacked trace while free figures appear once", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "rows" }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const upper = dialog.locator('[data-curve-row="0"]');
+  const lower = dialog.locator('[data-curve-row="1"]');
+  await expect(upper.locator("[data-result-figure='42']")).toHaveCount(1);
+  await expect(lower.locator("[data-result-figure='41'] polyline")).toHaveAttribute("points", "78,340 818,30");
+  await expect(dialog.locator("[data-result-figure]")).toHaveCount(2);
+  await editCommand(dialog, COPY_ALL);
+  await expect.poll(() => copyCount(page)).toBe(1);
+  const [{ image }] = await copiedSelections(page);
+  expect(image?.svg?.match(/<ellipse\b/g)).toHaveLength(1);
+  await viewCommand(dialog, "Collect curves");
+  await expect(dialog.locator("[data-result-figure]")).toHaveCount(2);
+  await expect(lower).toHaveCount(0);
+  await dialog.getByLabel("Show V(1)", { exact: true }).uncheck();
+  await expect(dialog.locator("[data-result-figure='41']")).toHaveCount(0);
+  await expect(dialog.locator("[data-result-figure='42']")).toHaveCount(1);
 });

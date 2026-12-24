@@ -401,7 +401,36 @@ fn native_refusals_and_failed_saves_preserve_selection_history_and_checkpoint() 
 }
 
 #[test]
-fn missing_native_placement_library_is_named_and_does_not_create_a_part() -> Result<(), String> {
+fn native_current_source_round_trips_without_an_installed_library() -> Result<(), String> {
+    let path = native_file("native-current-fallback.tsc")?;
+    let offline = || Editor {
+        symbols: tiara_circuit::symbol_library::SymbolLibrary::at(None),
+        ..Editor::default()
+    };
+    let mut editor = offline();
+    let original = editor.open(&path)?;
+    let placed = editor.edit(Edit::Place {
+        kind: "I".into(),
+        at: Point::new(20, 20),
+    })?;
+    assert_eq!(placed.parts.len(), original.parts.len() + 1);
+    let source = placed.parts.last().unwrap();
+    assert_eq!(source.pins.len(), 2);
+    editor.save(&path)?;
+    let mut reader = offline();
+    let reopened = reader.open(&path)?;
+    let saved = reopened.parts.last().unwrap();
+    assert_eq!(
+        reader.sheet.document().native_component_class(saved.id),
+        Some(0x20e)
+    );
+    assert_eq!(saved.pins, source.pins);
+    std::fs::remove_file(path).map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+#[test]
+fn missing_native_generator_drawing_leaves_the_sheet_unchanged() -> Result<(), String> {
     let path = native_file("native-missing-library.tsc")?;
     let mut editor = Editor {
         symbols: tiara_circuit::symbol_library::SymbolLibrary::at(None),
@@ -409,16 +438,16 @@ fn missing_native_placement_library_is_named_and_does_not_create_a_part() -> Res
     };
     editor.open(&path)?;
     let before = serde_json::to_value(editor.snapshot()).unwrap();
-    let error = editor
-        .edit(Edit::Place {
-            kind: "I".into(),
-            at: Point::new(20, 20),
-        })
-        .unwrap_err();
-    assert!(
-        error.contains("Installed native IS symbol unavailable"),
-        "{error}"
-    );
+    // The waveform generator (IG) still requires a library drawing.
+    let error = tiara_circuit::schematic_file::place_stock(
+        &mut editor.sheet,
+        &mut editor.symbols,
+        "IG",
+        Point::new(20, 20),
+        "0",
+    )
+    .unwrap_err();
+    assert_eq!(error.to_string(), "Installed native IG symbol unavailable");
     assert_eq!(serde_json::to_value(editor.snapshot()).unwrap(), before);
     std::fs::remove_file(path).map_err(|error| error.to_string())?;
     Ok(())

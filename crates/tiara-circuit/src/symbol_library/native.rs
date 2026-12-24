@@ -106,6 +106,21 @@ fn source(generator: bool) -> SymbolDrawing {
     horizontal(if generator { "VG" } else { "VS" }, body, ["+", "-"])
 }
 
+// Native class 0x020e drives from pin 1 to pin 2.
+fn current_source() -> SymbolDrawing {
+    horizontal(
+        "IS",
+        vec![
+            line(0, 0, 10, 0),
+            circle(20, 0, 10),
+            line(30, 0, SPAN, 0),
+            line(14, 0, 26, 0),
+            path(&[(21, -4), (26, 0), (21, 4)]),
+        ],
+        ["1", "2"],
+    )
+}
+
 /// A fallback for a verified native class only. Numbered library devices
 /// and user catalogue entries retain their own identities and pin mappings.
 #[must_use]
@@ -150,6 +165,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         }
         horizontal("L", body, ["1", "2"])
     });
+    static CURRENT: LazyLock<SymbolDrawing> = LazyLock::new(current_source);
     static DC: LazyLock<SymbolDrawing> = LazyLock::new(|| source(false));
     static GENERATOR: LazyLock<SymbolDrawing> = LazyLock::new(|| source(true));
     static GROUND: LazyLock<SymbolDrawing> = LazyLock::new(|| {
@@ -195,6 +211,7 @@ pub fn native_fallback(tag: u16) -> Option<&'static SymbolDrawing> {
         "L" => &INDUCTOR,
         "VG" => &GENERATOR,
         "VS" => &DC,
+        "IS" => &CURRENT,
         "GND" => &GROUND,
         "Output" => &OUTPUT,
         "Voltmeter" => &METER,

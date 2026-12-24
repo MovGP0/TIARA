@@ -390,3 +390,24 @@ fn installed_symbols_keep_non_pin_geometry() {
             .any(|figure| !matches!(figure, crate::ddb_device::Figure::Pin { .. }))
     );
 }
+
+#[test]
+fn native_dc_current_source_pin_order() {
+    use crate::schematic_document::Point;
+    let fallback = super::native_fallback(0x020e).unwrap();
+    let pins = &fallback.pins;
+    assert_eq!(pins.len(), 2);
+    assert_eq!(
+        (pins[0].name.as_str(), pins[0].offset),
+        ("1", Point::new(0, 0))
+    );
+    assert_eq!(
+        (pins[1].name.as_str(), pins[1].offset),
+        ("2", Point::new(5, 0))
+    );
+    if let Some(root) = installed() {
+        let mut library = SymbolLibrary::at(Some(root));
+        let original = library.drawing_of(&Symbol::Default("13".into())).unwrap();
+        assert_eq!(&original.pins, pins);
+    }
+}

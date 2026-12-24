@@ -175,3 +175,41 @@ fn incomplete_topology_never_returns_partial_voltages() -> Result<(), String> {
     assert!(operating_point(&net).is_err());
     Ok(())
 }
+
+#[test]
+fn npn_cards_check_aliases_parameter_ranges_and_family() -> Result<(), String> {
+    let card = ".model 2n2222 NpN(IS=2f BF=125 BR=3 NF=1.02 NR=1.05 VA=80 VB=30 IK=3M IKR=1m ISE=2e-13 ISC=5e-14 NE=1.55 NC=1.8)";
+    let super::Selected::Npn(model) = super::selected(card)? else {
+        return Err("NPN expected".into());
+    };
+    assert_eq!(model.forward_knee, Some(0.003));
+    assert_eq!(model.forward_early, Some(80.));
+    assert_eq!(model.reverse_early, Some(30.));
+    for args in [
+        "VA=10 VAF=20",
+        "IK=1m IKF=1m",
+        "bf=2 BF=3",
+        "BF=0",
+        "IS=-1p",
+        "NR=NaN",
+        "IS=1p CJE=1p",
+        "RB=5",
+        "TF=1n",
+        "IKR=-1",
+        "ISC=-1p",
+    ] {
+        assert!(
+            super::selected(&format!(".model 2N2222 NPN({args})")).is_err(),
+            "{args}"
+        );
+    }
+    let mut net = fixture([1, 2])?;
+    net.cards[0] = card.into();
+    assert!(operating_point(&net).is_err());
+    net.branches[2].kind = Kind::Npn { group: 0, base: 3 };
+    assert!(operating_point(&net).is_err());
+    net.cards[0] = ".model D1 D".into();
+    net.branches[2].kind = Kind::Npn { group: 0, base: 1 };
+    assert!(operating_point(&net).is_err());
+    Ok(())
+}

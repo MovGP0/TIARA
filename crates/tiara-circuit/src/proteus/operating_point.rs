@@ -17,7 +17,7 @@ pub struct Network {
 }
 
 pub struct Branch {
-    /// Positive to negative, current from first to second, or anode to cathode.
+    /// Positive to negative, current from first to second, anode to cathode or collector to emitter.
     pub ends: [usize; 2],
     pub kind: Kind,
 }
@@ -30,6 +30,7 @@ pub enum Kind {
     Voltage(f64),
     Current(f64),
     Diode(usize),
+    Npn { group: usize, base: usize },
 }
 
 fn contact(d: &Device<'_>, role: &str) -> Result<usize, String> {
@@ -69,26 +70,40 @@ fn primitive(d: &Device<'_>) -> Result<Branch, String> {
     branch(d, ["1", "2"], kind)
 }
 
-fn diode_card(report: &Inspection<'_>, group: usize, bytes: &[u8]) -> Result<String, String> {
+#[derive(Clone, Copy)]
+enum Family {
+    Diode,
+    Npn,
+}
+
+fn model_card(
+    report: &Inspection<'_>,
+    group: usize,
+    bytes: &[u8],
+) -> Result<(Family, String), String> {
     let declarations = index(bytes).map_err(|e| e.to_string())?;
     let candidate = match_model(report, group, &declarations)?;
-    if candidate.family != "D" {
-        return Err(format!(
-            "{} needs a {} model. Only diode models can run here.",
-            candidate.name, candidate.family
-        ));
-    }
+    let family = match candidate.family.as_str() {
+        "D" => Family::Diode,
+        "NPN" => Family::Npn,
+        _ => {
+            return Err(format!(
+                "{} needs a {} model. Only diodes and NPN transistors can run here.",
+                candidate.name, candidate.family
+            ));
+        }
+    };
     let source = String::from_utf8_lossy(bytes);
     let cards = select(
         [source.trim_start_matches('\u{feff}')],
         [candidate.name.as_str()],
     )
-    .map_err(|_| "Cannot isolate the selected diode model.")?
-    .ok_or("The selected diode requires external library context.")?;
+    .map_err(|_| "Cannot isolate the selected model.")?
+    .ok_or("The selected model requires external library context.")?;
     let [card] = cards
         .try_into()
-        .map_err(|_| "Expected one diode declaration.")?;
-    Ok(card)
+        .map_err(|_| "Expected one model declaration.")?;
+    Ok((family, card))
 }
 
 /// Project the entire schematic using one confirmed library per group.
@@ -112,12 +127,13 @@ pub fn reviewed_dc(
         return Err("Confirm one library for each model group.".into());
     }
     let mut cards = Vec::new();
-    let mut diodes = BTreeMap::new();
+    let mut bindings = BTreeMap::new();
     for (group, bytes) in libraries.iter().enumerate() {
-        cards.push(diode_card(&report, group, bytes)?);
+        let (family, card) = model_card(&report, group, bytes)?;
+        cards.push(card);
         for unit in &report.requirements[group].units {
-            if diodes.insert(unit.device, group).is_some() {
-                return Err("Ambiguous diode binding.".into());
+            if bindings.insert(unit.device, (group, family)).is_some() {
+                return Err("Ambiguous model binding.".into());
             }
         }
     }
@@ -129,8 +145,18 @@ pub fn reviewed_dc(
             if ground.replace(net).is_some_and(|old| old != net) {
                 return Err("Conflicting ground nets.".into());
             }
-        } else if let Some(&group) = diodes.get(&i) {
-            branches.push(branch(d, ["A", "K"], Kind::Diode(group))?);
+        } else if let Some(&(group, family)) = bindings.get(&i) {
+            branches.push(match family {
+                Family::Diode => branch(d, ["A", "K"], Kind::Diode(group))?,
+                Family::Npn => branch(
+                    d,
+                    ["C", "E"],
+                    Kind::Npn {
+                        group,
+                        base: contact(d, "B")?,
+                    },
+                )?,
+            });
         } else if let Some(&(w, bps)) = positions.get(&i) {
             w.resistors(bps, |arm| {
                 branches.push(primitive(arm)?);
@@ -200,6 +226,35 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn transistor_cache_order_and_nearby_part_names_are_not_substituted() -> Result<(), String> {
+        let mut s = divider();
+        let q = &mut s.components[1];
+        q.device = "2N2222".into();
+        q.subcircuit.text.clone_from(&q.device);
+        q.value.text.clone_from(&q.device);
+        q.properties.text.clear();
+        q.property_block =
+            Some("{PRIMITIVE=ANALOGUE,NPN}\n{MODEL=LX_NPN_SSHF,BIPOLAR}\n{PACKAGE=TO18}\n".into());
+        q.reference.text = "Q1".into();
+        for (pin, (name, wire)) in q.pins.iter_mut().zip([("B", 70), ("E", 20), ("C", 10)]) {
+            pin.name = Some(name.into());
+            pin.number = Some(name.into());
+            pin.wire = wire;
+        }
+        let drive = [(3, DcDrive::Voltage)];
+        for bad in [
+            b".model 2N2222A NPN".as_slice(),
+            b".model 2N2222 PNP",
+            b".model LX_NPN_SSHF NPN",
+        ] {
+            assert!(reviewed_dc(&s, &drive, &[], &[bad]).is_err());
+        }
+        let net = reviewed_dc(&s, &drive, &[], &[b".model 2n2222 NPN(IS=2f BF=125)"])?;
+        assert_eq!(net.branches[1].ends, [0, 1]);
+        assert_eq!(net.branches[1].kind, Kind::Npn { group: 0, base: 2 });
+        Ok(())
+    }
     #[test]
     fn si_load_and_signed_current_follow_contact_direction() -> Result<(), String> {
         let s = with_meter();

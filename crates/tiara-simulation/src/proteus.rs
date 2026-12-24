@@ -3,6 +3,65 @@
 use spicesharp::{Circuit, Element, MIN_RESISTANCE};
 use tiara_circuit::proteus::operating_point::{Kind, Network};
 
+enum Selected {
+    Diode(spicesharp::DiodeModel),
+    Npn(spicesharp::BipolarModel),
+}
+
+// Each input is an isolated logical card. Reserve the first physical line
+// for the SPICE title and refuse extraneous records or unsupported effects.
+fn selected(card: &str) -> Result<Selected, String> {
+    let deck = format!("Selected model\n{card}\n");
+    let source = tiara_format_spice::source::scan(&deck).map_err(|_| "Invalid model card.")?;
+    let [record] = source.records.as_slice() else {
+        return Err("Expected one model declaration.".into());
+    };
+    let declaration =
+        tiara_format_spice::model::parse(record).map_err(|_| "Invalid SPICE model.")?;
+    if declaration.family.text.eq_ignore_ascii_case("D") {
+        return crate::editable_netlist::selected_diode(record).map(Selected::Diode);
+    }
+    if !declaration.family.text.eq_ignore_ascii_case("NPN") {
+        return Err("Expected a diode or NPN model.".into());
+    }
+    let mut model = spicesharp::BipolarModel::default();
+    let mut seen = std::collections::BTreeSet::new();
+    for (key, token) in declaration.assignments {
+        let name = key.text.to_ascii_uppercase();
+        let name = match name.as_str() {
+            "VA" => "VAF",
+            "VB" => "VAR",
+            "IK" => "IKF",
+            name => name,
+        };
+        if !seen.insert(name.to_owned()) {
+            return Err("Duplicate NPN parameter.".into());
+        }
+        let value = crate::spice_commands::parse_number(token.text)
+            .map_err(|_| "Invalid NPN parameter value.")?;
+        match name {
+            "IS" => model.saturation_current = value,
+            "BF" => model.forward_beta = value,
+            "BR" => model.reverse_beta = value,
+            "NF" => model.forward_emission = value,
+            "NR" => model.reverse_emission = value,
+            "VAF" => model.forward_early = (value != 0.).then_some(value),
+            "VAR" => model.reverse_early = (value != 0.).then_some(value),
+            "IKF" => model.forward_knee = (value != 0.).then_some(value),
+            "IKR" => model.reverse_knee = (value != 0.).then_some(value),
+            "ISE" => model.emitter_leakage = value,
+            "ISC" => model.collector_leakage = value,
+            "NE" => model.emitter_leak_emission = value,
+            "NC" => model.collector_leak_emission = value,
+            _ => return Err("Unsupported NPN parameter.".into()),
+        }
+    }
+    if !model.valid() {
+        return Err("NPN parameter outside the supported range.".into());
+    }
+    Ok(Selected::Npn(model))
+}
+
 /// Return one potential per inspected net, including ground.
 ///
 /// # Errors
@@ -14,7 +73,7 @@ pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
     let models = network
         .cards
         .iter()
-        .map(|card| crate::editable_netlist::selected_diode(card))
+        .map(|card| selected(card))
         .collect::<Result<Vec<_>, _>>()?;
     let nodes: Vec<_> = (0..network.nets)
         .map(|i| {
@@ -44,7 +103,18 @@ pub fn operating_point(network: &Network) -> Result<Vec<f64>, String> {
             Kind::Inductance(l) => Element::Inductor(l),
             Kind::Voltage(v) => Element::Voltage(v),
             Kind::Current(i) => Element::Current(i),
-            Kind::Diode(group) => Element::Diode(*models.get(group).ok_or("Missing diode model.")?),
+            Kind::Diode(group) => {
+                let Some(Selected::Diode(diode)) = models.get(group) else {
+                    return Err("Missing diode model.".into());
+                };
+                Element::Diode(*diode)
+            }
+            Kind::Npn { group, base } => {
+                let Some(Selected::Npn(model)) = models.get(group) else {
+                    return Err("Missing NPN model.".into());
+                };
+                Element::Bipolar(node(base)?, *model)
+            }
         };
         parts.push((name.as_str(), node(a)?, node(b)?, element));
     }

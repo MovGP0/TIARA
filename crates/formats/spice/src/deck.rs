@@ -107,7 +107,7 @@ pub struct Deck<D = Spice> {
     pub body: Vec<Line>,
 }
 
-fn read_line<'a>(input: &mut &'a str) -> Option<(&'a str, Ending)> {
+pub fn read_line<'a>(input: &mut &'a str) -> Option<(&'a str, Ending)> {
     if input.is_empty() {
         return None;
     }

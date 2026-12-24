@@ -12,8 +12,10 @@ pub const FORMAT: Format = Format {
 use std::io;
 
 mod deck;
+pub mod model;
 mod request;
 mod sections;
+pub mod source;
 
 pub use deck::{Card, Deck, Ending, Line, Statement};
 pub use request::{Analysis, DcRange, Scale, Startup};

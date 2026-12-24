@@ -5,8 +5,8 @@ use super::{
     NetlistEditorState, Ordering,
     compilation::{Frequency, Transfer, Voltage},
 };
-use tiara_core::analysis_request::{DcTransferSettings, ac_nodal_frequency};
-use tiara_core::editable_netlist::{DcTransfer, Diagnostic};
+use tiara_core::analysis_request::{AcTransferSettings, DcTransferSettings, ac_nodal_frequency};
+use tiara_core::editable_netlist::{AcTransfer, DcTransfer, Diagnostic};
 use tiara_core::netlist_editor::{AnalysisCommand, AnalysisRun};
 
 #[derive(Debug)]
@@ -14,6 +14,7 @@ enum RunKind {
     Dc,
     Ac(Frequency),
     Transfer(Option<Box<DcTransferSettings>>),
+    Sweep(Option<Box<AcTransferSettings>>),
 }
 
 #[derive(Debug)]
@@ -65,6 +66,7 @@ impl RunTicket {
                     ac: Some(f.clone()),
                     transfer: None,
                 }),
+            RunKind::Sweep(settings) => self.run.ac_transfer(settings.as_deref()).map(ac_report),
             RunKind::Transfer(settings) => self
                 .run
                 .dc_transfer(settings.as_deref())
@@ -74,6 +76,29 @@ impl RunTicket {
             ticket: self,
             result,
         }
+    }
+}
+
+fn ac_report(response: AcTransfer) -> NetlistCompilation {
+    let (message, transfer) = match response {
+        AcTransfer::Settings => (
+            "Choose the AC frequency range and diagrams.".into(),
+            Transfer::AcSettings,
+        ),
+        AcTransfer::Results { voltages, currents } => (
+            format!("AC transfer at {} frequencies.", voltages.table.rows.len()),
+            Transfer::AcResults {
+                voltage: Box::new(voltages.into()),
+                current: currents.map(|c| Box::new(c.into())),
+            },
+        ),
+    };
+    NetlistCompilation {
+        success: true,
+        message,
+        voltages: None,
+        ac: None,
+        transfer: Some(transfer),
     }
 }
 
@@ -108,6 +133,11 @@ impl NetlistEditorState {
         command: NetlistEditorCommand,
     ) -> Result<RunTicket, String> {
         let (text, generation, kind) = match command {
+            NetlistEditorCommand::AcTransfer {
+                text,
+                generation,
+                settings,
+            } => (text, generation, RunKind::Sweep(settings)),
             NetlistEditorCommand::DcTransfer {
                 text,
                 generation,
@@ -171,6 +201,7 @@ impl NetlistEditorState {
             RunKind::Dc => AnalysisCommand::DcNodalVoltages,
             RunKind::Ac(_) => AnalysisCommand::AcNodalVoltages,
             RunKind::Transfer(_) => AnalysisCommand::DcTransferCharacteristic,
+            RunKind::Sweep(_) => AnalysisCommand::AcTransferCharacteristic,
         };
         let run = AnalysisRun::capture(&self.document, command, generation, text)?;
         let id = NEXT_OPERATION.fetch_add(1, Ordering::Relaxed);

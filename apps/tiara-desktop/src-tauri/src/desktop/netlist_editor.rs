@@ -28,7 +28,8 @@ pub async fn netlist_editor_dialog(
         session,
         revision,
         command:
-            command @ (NetlistEditorCommand::DcTransfer { .. }
+            command @ (NetlistEditorCommand::AcTransfer { .. }
+            | NetlistEditorCommand::DcTransfer { .. }
             | NetlistEditorCommand::DcNodalVoltages { .. }
             | NetlistEditorCommand::AcNodalVoltages { .. }),
     } = action

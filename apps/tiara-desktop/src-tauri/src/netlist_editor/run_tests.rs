@@ -427,3 +427,92 @@ fn transfer_settings_use_only_draft_sources_and_never_publish_partial_results() 
     assert!(!report.success && report.transfer.is_none());
     assert!(bad.text[failure.selection.start..failure.selection.end].starts_with(".dc"));
 }
+
+fn sweep(
+    state: &mut NetlistEditorState,
+    info: &NetlistEditorInfo,
+    settings: Option<&AcTransferSettings>,
+) -> CompletedRun {
+    let command = serde_json::from_value(serde_json::json!({
+        "type":"acTransfer","text":info.text,"generation":info.generation,"settings":settings
+    }))
+    .unwrap();
+    state
+        .prepare_analysis_command(&info.session, info.revision, command)
+        .unwrap()
+        .solve()
+}
+
+#[test]
+fn ac_sweep_reports_the_edited_source_and_rejects_late_results() {
+    let mut state = NetlistEditorState::default();
+    let original = open(&mut state, SOURCE);
+    let text = "Edited\nVrail In 0 AC 2 45\nR1 In Out 1k\nR2 Out 0 3k\n.ac DEC 2 10 1k\n.end";
+    let draft = change(
+        &mut state,
+        &original,
+        Command::Text {
+            text: text.into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let old = sweep(&mut state, &draft, None);
+    let fresh = sweep(&mut state, &draft, None);
+    assert!(state.finish_run(old).is_err());
+    let done = state.finish_run(fresh).unwrap().unwrap();
+    assert!(done.modified && done.can_undo);
+    assert_eq!(done.text, text);
+    let json = serde_json::to_value(&done).unwrap();
+    let result = &json["compilation"]["transfer"];
+    assert_eq!(result["type"], "acResults");
+    let row = &result["voltage"]["rows"][1];
+    assert!((row[0].as_f64().unwrap() - 100.).abs() < 1e-10);
+    assert!((row[3].as_f64().unwrap() - 1.5).abs() < 1e-12);
+    assert!((row[4].as_f64().unwrap() - 45.).abs() < 1e-12);
+    assert_eq!(
+        result["current"]["plots"][1]["curves"][0]["name"],
+        "I(Vrail)"
+    );
+    let late = sweep(&mut state, &done, None);
+    change(&mut state, &done, Command::Undo).unwrap();
+    assert!(state.finish_run(late).is_err());
+}
+
+#[test]
+fn ac_sweep_dialog_retries_and_diagnostics_are_bound_to_the_source() {
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, SOURCE);
+    let ask = sweep(&mut state, &info, None);
+    let setup = state.finish_run(ask).unwrap().unwrap();
+    assert_eq!(
+        serde_json::to_value(&setup).unwrap()["compilation"]["transfer"]["type"],
+        "acSettings"
+    );
+    let mut fields = AcTransferSettings {
+        points: "0".into(),
+        ..Default::default()
+    };
+    let failed = sweep(&mut state, &setup, Some(&fields));
+    let retry = state.finish_run(failed).unwrap().unwrap();
+    assert!(!retry.compilation.as_ref().unwrap().success);
+    fields.points = "7".into();
+    let done = sweep(&mut state, &retry, Some(&fields));
+    let reply = state.finish_run(done).unwrap().unwrap();
+    assert_eq!(
+        serde_json::to_value(&reply).unwrap()["compilation"]["transfer"]["voltage"]["rows"]
+            .as_array()
+            .unwrap()
+            .len(),
+        7
+    );
+    let late = sweep(&mut state, &reply, Some(&fields));
+    let bad = open(&mut state, "Bad\nVx a 0 1\n.ac LIN 65536 1 4\n.end");
+    assert!(state.finish_run(late).is_err());
+    let done = sweep(&mut state, &bad, None);
+    let failure = state.finish_run(done).unwrap().unwrap();
+    let report = failure.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert!(bad.text[failure.selection.start..failure.selection.end].starts_with(".ac"));
+}

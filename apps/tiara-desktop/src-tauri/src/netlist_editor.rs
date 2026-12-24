@@ -121,6 +121,11 @@ pub enum NetlistEditorCommand {
     Delete {
         source: NetlistSelectionSource,
     },
+    AcTransfer {
+        text: String,
+        generation: u64,
+        settings: Option<Box<tiara_core::analysis_request::AcTransferSettings>>,
+    },
     DcTransfer {
         text: String,
         generation: u64,
@@ -412,7 +417,8 @@ impl NetlistEditorState {
                 NetlistEditorCommand::CancelQuestion | NetlistEditorCommand::DiscardQuestion => {
                     return Err("There is no unsaved netlist question to resolve.".into());
                 }
-                NetlistEditorCommand::DcTransfer { .. }
+                NetlistEditorCommand::AcTransfer { .. }
+                | NetlistEditorCommand::DcTransfer { .. }
                 | NetlistEditorCommand::AcNodalVoltages { .. }
                 | NetlistEditorCommand::DcNodalVoltages { .. }
                 | NetlistEditorCommand::SaveAs

@@ -19,6 +19,12 @@ pub struct NetlistCompilation {
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Transfer {
+    AcSettings,
+    AcResults {
+        voltage: Box<FrequencyResponse>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        current: Option<Box<FrequencyResponse>>,
+    },
     Settings {
         sources: Vec<String>,
     },
@@ -26,6 +32,23 @@ pub enum Transfer {
         columns: Vec<String>,
         rows: Vec<Vec<f64>>,
     },
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct FrequencyResponse {
+    pub columns: Vec<String>,
+    pub rows: Vec<Vec<f64>>,
+    pub plots: Vec<tiara_core::ac_response::Plot>,
+}
+
+impl From<tiara_core::editable_netlist::AcResponse> for FrequencyResponse {
+    fn from(data: tiara_core::editable_netlist::AcResponse) -> Self {
+        Self {
+            columns: data.table.columns,
+            rows: data.table.rows,
+            plots: data.plots,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]

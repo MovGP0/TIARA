@@ -100,6 +100,25 @@ impl AnalysisRun {
         self.compile()?.dc_transfer(settings)
     }
 
+    /// Execute an authored AC sweep or request settings for this exact input.
+    ///
+    /// # Errors
+    /// Reject mismatched commands, invalid settings and incomplete sweeps.
+    pub fn ac_transfer(
+        &self,
+        settings: Option<&crate::analysis_request::AcTransferSettings>,
+    ) -> Result<editable_netlist::AcTransfer, Diagnostic> {
+        if self.request.command != AnalysisCommand::AcTransferCharacteristic
+            || self.request.result_route != super::AnalysisResultRoute::AcResults
+        {
+            return Err(Diagnostic {
+                bytes: 0..0,
+                message: "Expected a AC transfer request.".into(),
+            });
+        }
+        self.compile()?.ac_transfer(settings)
+    }
+
     /// Compile inside the worker using only the captured editor input.
     ///
     /// # Errors

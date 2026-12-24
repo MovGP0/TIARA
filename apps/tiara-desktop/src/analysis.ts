@@ -16,7 +16,7 @@ export interface SweepSettings { start: string; end: string; points: string; inp
 export interface DcTransferSettings { main: SweepSettings; nested: SweepSettings; hysteresis: boolean; fineDc: boolean }
 export interface TransientSettings
 {
-  startDisplay: string; endDisplay: string;
+  startDisplay: string; endDisplay: string; maxStep?: string;
   startingPoint: "calculateOperatingPoint" | "useInitialConditions" | "zeroInitialValues";
   drawExcitation: boolean; useSwitchModel: boolean;
   integration?: { method: "trapezoidal" | "gear"; order: number };

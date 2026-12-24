@@ -18,8 +18,9 @@ test.beforeEach(async ({ page }) =>
       if (command === "analysis_status") { return { sources: ["I1", "V1"], canRepeat, result, helpAvailable: true }; }
       if (command === "analysis_run")
       {
-        const request = args.request as { type: string; settings?: { main?: { points: string }; useSwitchModel?: boolean } };
+        const request = args.request as { type: string; settings?: { main?: { points: string }; useSwitchModel?: boolean; maxStep?: string } };
         if (request.settings?.main?.points === "1") { throw new Error("Main sweep Number of points must be an integer between 2 and 100000"); }
+        if (request.settings?.maxStep === "0") { throw new Error("Maximum time step must be positive."); }
         if (request.settings?.useSwitchModel) { throw new Error("Use switch model is not supported by the simulation adapter"); }
         canRepeat = true;
         const prepared = { title: request.type === "transient" ? "Transient Analysis" : "DC Transfer Characteristic", engine: "Built-in solver", summary: "2 curves over 2 points",
@@ -146,6 +147,33 @@ test("transient accepts saved initial conditions after an invalid switch model r
   const calls = await page.evaluate(() => (window as unknown as { __calls: unknown[] }).__calls);
   expect(calls).toContainEqual({ command: "analysis_run", args: { request: { type: "transient", settings: { startDisplay: "0", endDisplay: "2m", startingPoint: "useInitialConditions", drawExcitation: false, useSwitchModel: false, integration: { method: "gear", order: 1 } } } } });
   expect(calls).toContainEqual({ command: "analysis_run", args: { request: { type: "repeat" } } });
+});
+
+test("transient keeps a corrected maximum step and allows clearing it to automatic", async ({ page }) =>
+{
+  await openTransient(page);
+  const dialog = page.getByRole("dialog");
+  const limit = dialog.getByLabel("Maximum time step [s]");
+  await expect(limit).toHaveAttribute("placeholder", "Automatic");
+  await dialog.getByLabel("End display [s]").fill("50n");
+  await limit.fill("0");
+  await limit.press("Enter");
+  await expect(dialog.getByRole("alert")).toContainText("Maximum time step must be positive");
+  await limit.fill("5p");
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
+  await dialog.getByLabel("Integration method").selectOption("trapezoidal");
+  await limit.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  await openTransient(page);
+  await expect(limit).toHaveValue("5p");
+  await limit.clear();
+  await limit.press("Enter");
+  await expect(dialog).toHaveCount(0);
+  const requests = await page.evaluate(() => (window as unknown as { __calls: { command: string; args: { request: { settings: { maxStep?: string } } } }[] }).__calls
+    .filter((call) => call.command === "analysis_run").map((call) => call.args.request.settings));
+  expect(requests[1]).toMatchObject({ maxStep: "5p", endDisplay: "50n", integration: { method: "trapezoidal", order: 2 } });
+  expect(requests[2]).toMatchObject({ endDisplay: "50n" });
+  expect(requests[2].maxStep).toBeUndefined();
 });
 
 test("a busy analysis blocks duplicate submit and Escape until the native job completes", async ({ page }) =>

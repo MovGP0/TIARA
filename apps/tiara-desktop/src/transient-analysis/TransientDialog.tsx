@@ -25,6 +25,9 @@ export function TransientFields({ draft, change }: { draft: TransientSettings; c
   return <>
     <label className="dialog-field">Start display [s]<input value={draft.startDisplay} maxLength={256} onChange={(event) => change({ startDisplay: event.target.value })} /></label>
     <label className="dialog-field">End display [s]<input value={draft.endDisplay} maxLength={256} onChange={(event) => change({ endDisplay: event.target.value })} /></label>
+    <label className="dialog-field">Maximum time step [s]<input value={draft.maxStep ?? ""} maxLength={256} placeholder="Automatic"
+      title="Leave blank to use the circuit setting. A smaller step refines the calculation between displayed samples."
+      onChange={(event) => change({ maxStep: event.target.value || undefined })} /></label>
     <fieldset className="dialog-options"><legend>Starting point</legend>
       {([['calculateOperatingPoint', 'Calculate operating point'], ['useInitialConditions', 'Use initial conditions'], ['zeroInitialValues', 'Zero initial values']] as const).map(([value, name]) => <label key={value}><input type="radio" name="starting-point" checked={draft.startingPoint === value} onChange={() => change({ startingPoint: value })} />{name}</label>)}
     </fieldset>

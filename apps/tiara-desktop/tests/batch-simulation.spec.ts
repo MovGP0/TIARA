@@ -62,6 +62,7 @@ test("Batch Simulation opens by menu and shortcut, then validates and closes bef
 
   await page.keyboard.press("Control+Alt+b");
   await dialog.getByLabel("Add Transient to batch").check();
+  await dialog.getByLabel("Maximum time step [s]").fill("5p");
   await dialog.getByRole("tab", { name: "AC Transfer", exact: true }).click();
   await dialog.getByLabel("Start frequency [Hz]").fill("1k");
   await dialog.getByRole("tab", { name: "DC Transfer", exact: true }).click();
@@ -91,7 +92,7 @@ test("Batch Simulation opens by menu and shortcut, then validates and closes bef
     "open_batch_simulation", "cancel_batch_simulation", "open_batch_simulation", "accept_batch_simulation", "accept_batch_simulation", "run_batch_simulation",
   ]);
   expect(calls[4].args).toMatchObject({ session: "batch-2", settings: {
-    acTransfer: { startFrequency: "1k" }, nestedEnabled: true,
+    transient: { maxStep: "5p" }, acTransfer: { startFrequency: "1k" }, nestedEnabled: true,
     included: { transient: true, acTransfer: false, dcTransfer: false, noise: true },
     noise: { points: "80" },
   } });

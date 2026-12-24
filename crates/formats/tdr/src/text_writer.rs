@@ -214,6 +214,7 @@ pub fn encode_text(
     let used: BTreeSet<_> = archive
         .objects
         .iter()
+        .filter(|obj| obj.kind != ObjectKind::Figure)
         .filter_map(|obj| {
             obj.kind.id().or_else(|| {
                 let word = obj.records.first()?.payload.first_chunk::<2>()?;

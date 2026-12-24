@@ -79,10 +79,11 @@ fn plan(
     for object in &archive.objects {
         let Some(id) = object.kind.id() else {
             // Unrecognized registered classes may also own an ID in the first word.
-            if let Some(word) = object
-                .records
-                .first()
-                .and_then(|r| r.payload.first_chunk::<4>())
+            if object.kind == ObjectKind::Opaque
+                && let Some(word) = object
+                    .records
+                    .first()
+                    .and_then(|r| r.payload.first_chunk::<4>())
             {
                 used.insert(u32::from_le_bytes(*word));
             }

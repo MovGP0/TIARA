@@ -9,6 +9,7 @@ mod analog_writer;
 mod auxiliary;
 mod chart_writer;
 mod digital_writer;
+mod figures;
 mod fourier;
 mod noise;
 mod presentation;

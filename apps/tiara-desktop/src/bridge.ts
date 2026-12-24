@@ -455,6 +455,14 @@ export async function stageResultArchiveText(pageId: string, plot: number, actio
 {
   return requireNative("stage_result_archive_text", { pageId, plot, action });
 }
+export async function stageResultArchiveView(pageId: string, view: import("./analysis").DiagramView): Promise<void>
+{
+  return requireNative("stage_result_archive_view", { pageId, view });
+}
+export async function stageResultArchiveVisibility(pageId: string, plot: number, curve: number, visible: boolean): Promise<void>
+{
+  return requireNative("stage_result_archive_visibility", { pageId, plot, curve, visible });
+}
 export async function stageResultArchivePens(pageId: string, plot: number, curves: number[], previous: CurvePresentation, presentation: CurvePresentation): Promise<void>
 {
   return requireNative("stage_result_archive_pens", { pageId, plot, curves, previous, presentation });

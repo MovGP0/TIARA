@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } fro
 import * as bridge from "../bridge";
 import { MenuBar } from "../MenuBar";
 import type { Menu, MenuItem } from "../MenuBar";
-import type { AnalysisRun, AnalysisStatus, ResultPageAction, ResultPageInfo } from "../analysis";
+import type { AnalysisRun, AnalysisStatus, DiagramView, ResultPageAction, ResultPageInfo } from "../analysis";
 import { FourierSeriesDialog } from "../fourier-series/FourierSeriesDialog";
 import type { SeriesSource } from "../fourier-series/types";
 import { FrequencySpectrumDialog } from "../fourier-spectrum/FrequencySpectrumDialog";
@@ -168,6 +168,40 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       catch (reason) { setError(String(reason)); return; }
     }
     session.update(plotIndex, next); setError("");
+  }
+  async function changeView(change: Partial<DiagramView>)
+  {
+    if (!state || !run || pageBusy) { return; }
+    if (comparing) { update(change); return; }
+    const view = { showAxes: state.showAxes, showGrid: state.showGrid, adjust: state.adjust, ...change };
+    try
+    {
+      if (run.archive && run.id)
+      {
+        setPageBusy(true);
+        await bridge.stageResultArchiveView(run.id, view);
+      }
+      session.setPageView(original, run.curveWidth ?? 0, view);
+      setError("");
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { setPageBusy(false); }
+  }
+  async function showTrace(curve: number, visible: boolean)
+  {
+    if (!state || pageBusy) { return; }
+    try
+    {
+      if (run?.archive && run.id && !comparing)
+      {
+        setPageBusy(true);
+        await bridge.stageResultArchiveVisibility(run.id, plotIndex, curve, visible);
+      }
+      session.setVisible(plotIndex, state, curve, visible);
+      setError("");
+    }
+    catch (reason) { setError(String(reason)); }
+    finally { setPageBusy(false); }
   }
   function style(index: number) { return state!.styles[index] ?? curveStyle(traces[index].name, state!.birthWidth); }
   const firstSelected = state?.selected.values().next().value;
@@ -408,11 +442,16 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
       { label: "Separate curves", disabled: !canArrange, run: () => arrangeRows("curves") },
       { label: "Separate outputs", disabled: !canArrange, run: () => arrangeRows("outputs") },
       { label: "Collect curves", disabled: !canCollect, run: () => arrangeRows("collect") },
-      { label: "Display axes", checked: axes, disabled: !plot && !phasor, run: () =>
+      { label: "Display axes", checked: axes, disabled: pageBusy || (!plot && !phasor), run: () =>
       {
         if (phasor) { session.updatePhasor({ ...phasorPresentation, showAxes: !axes }); }
-        else { update({ showAxes: !axes }); }
-      } }, { label: "Display grid", checked: grid, disabled: !plot, run: () => update({ showGrid: !grid }) },
+        else { void changeView({ showAxes: !axes }); }
+      } },
+      { label: "Display grid", checked: grid, disabled: pageBusy || !plot, run: () => void changeView({ showGrid: !grid }) },
+      { label: "Round X axis scale", checked: state?.adjust[0] ?? false, disabled: pageBusy || !plot,
+        run: () => state && void changeView({ adjust: [!state.adjust[0], state.adjust[1]] }) },
+      { label: "Round Y axis scale", checked: state?.adjust[1] ?? false, disabled: pageBusy || !plot || digital,
+        run: () => state && void changeView({ adjust: [state.adjust[0], !state.adjust[1]] }) },
     ] },
     { id: "results-process", label: "Process", accelerator: 0, items: [pending("Add curves..."), pending("Evaluate..."), { label: "Fourier...", children: [
       { label: "Fourier Series...", disabled: !fourierSource, reason: "Select a time-domain curve for Fourier Series.", run: () => setSeries(true) },
@@ -562,10 +601,7 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
           else { update({ selected: new Set(position ? [position.curve] : []) }); }
         }} />}</div>
       {list && plot && state && <aside className="results-curve-list" aria-label="Result curves"><h3>Curves</h3><p>Selection and visibility are independent.</p><button disabled={firstSelected === undefined} onClick={properties}>Properties...</button>{traces.map((_, index) => <div key={index} className={`color-${index % 8}`} style={{ color: style(index).color ?? undefined }}>
-        <label><input type="checkbox" aria-label={`Show ${style(index).title}`} checked={state.visible.has(index)} onChange={(event) =>
-        {
-          session.setVisible(plotIndex, state, index, event.target.checked);
-        }} />{style(index).title}</label>
+        <label><input type="checkbox" aria-label={`Show ${style(index).title}`} checked={state.visible.has(index)} disabled={pageBusy} onChange={(event) => void showTrace(index, event.target.checked)} />{style(index).title}</label>
         <label><input type="checkbox" aria-label={`Select ${style(index).title}`} checked={state.selected.has(index)} onChange={(event) =>
         {
           const selected = new Set(state.selected); if (event.target.checked) { selected.add(index); } else { selected.delete(index); } update({ selected });

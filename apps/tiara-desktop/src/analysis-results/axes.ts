@@ -33,7 +33,30 @@ export function validPoint(point: [number, number] | null, axes: AxisPair): poin
 {
   return !!point && Number.isFinite(forward(point[0], axes.x)) && Number.isFinite(forward(point[1], axes.y));
 }
-export function digitalDomain(plot: AnalysisPlot, axis: AxisPresentation): [number, number]
+/** Round automatic limits outwards in plot coordinates. Log axes use decades. */
+export function roundLimits(low: number, high: number, axis: AxisPresentation): [number, number]
+{
+  const step = (high - low) / axis.divisions;
+  const unit = 10 ** Math.floor(Math.log10(step));
+  const interval = axis.scale === "logarithmic" ? 1 : unit * ([1, 2, 5, 10].find(value => value * unit >= step) ?? 10);
+  const min = Math.floor(low / interval) * interval;
+  const max = Math.ceil(high / interval) * interval;
+  const lower = inverse(min, axis);
+  const upper = inverse(max, axis);
+  if (!Number.isFinite(max - min) || !Number.isFinite(upper - lower) || min > low || max < high
+    || lower >= upper || (axis.scale === "logarithmic" && lower <= 0)) { return [low, high]; }
+  return [min, max];
+}
+
+export function digitalDomain(plot: AnalysisPlot, axis: AxisPresentation, adjust = false): [number, number]
+{
+  const limits = digitalLimits(plot, axis);
+  if (!adjust || axis.manualScale) { return limits; }
+  const [low, high] = roundLimits(forward(limits[0], axis), forward(limits[1], axis), axis);
+  return [inverse(low, axis), inverse(high, axis)];
+}
+
+function digitalLimits(plot: AnalysisPlot, axis: AxisPresentation): [number, number]
 {
   if (axis.manualScale) { return [axis.lower, axis.upper]; }
   let low = Infinity;

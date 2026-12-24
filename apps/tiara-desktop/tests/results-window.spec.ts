@@ -155,9 +155,20 @@ test.beforeEach(async ({ page }) =>
             { name: "Probe", members: [], events: [{ time: 0, value: "X" }, { time: 0.25, value: "Z" }, { time: 0.25, value: "?" }, { time: 0.5, value: "1" }] },
             { name: "Bus", members: ["MSB", "LSB"], events: [{ time: 0, value: "10" }, { time: 0.25, value: "ZX" }, { time: 0.25, value: "?1" }] },
           ] }]);
+        if (Reflect.get(window, "__hiddenClock"))
+        {
+          digital.archive.plots[0].savedView = { showAxes: true, showGrid: false, adjust: [true, false] };
+          digital.archive.plots[0].savedHidden = [0];
+        }
         stored.push({ name: analog.title, run: analog }, { name: digital.title, run: digital });
         active = digital.id;
         return structuredClone(status());
+      }
+      if (command === "stage_result_archive_visibility" || command === "stage_result_archive_view")
+      {
+        if (Reflect.get(window, "__rejectView")) { throw new Error("Cannot change this diagram."); }
+        if (args.pageId !== active) { throw new Error("Missing archive owner."); }
+        return;
       }
       if (command === "stage_result_archive_layout")
       {
@@ -2180,4 +2191,67 @@ test("a lower row preserves the selected curve identity on placement and collect
     position: [expect.closeTo(1.5, 2), expect.closeTo(3, 1)] } } });
   await viewCommand(dialog, "Collect curves");
   await expect(dialog.locator('svg.result-canvas [aria-label="Text annotation"] text')).toHaveText(["Lower trace", "Slope"]);
+});
+
+
+test("archive view settings restore, stage separately from pens and reject stale edits", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await page.evaluate(() => Object.assign(window, { __archiveChoice: "fixture", __hiddenClock: true }));
+  await dialog.getByRole("toolbar").getByRole("button", { name: "Open", exact: true }).click();
+  const clock = dialog.getByLabel("Show Clock", { exact: true });
+  await expect(clock).toBeVisible();
+  await expect(clock).not.toBeChecked();
+  const view = dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true });
+  await view.click();
+  await expect(dialog.getByRole("menuitemcheckbox", { name: "Round X axis scale" })).toHaveAttribute("aria-checked", "true");
+  await expect(dialog.getByRole("menuitemcheckbox", { name: "Round Y axis scale" })).toBeDisabled();
+  const grid = dialog.getByRole("menuitemcheckbox", { name: "Display grid" });
+  await expect(grid).toHaveAttribute("aria-checked", "false");
+  await grid.click();
+  await clock.check();
+  const edits = () => page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.filter(call => call.command.startsWith("stage_result_archive_")));
+  await expect.poll(edits).toMatchObject([
+    { command: "stage_result_archive_view", args: { view: { showGrid: true, showAxes: true, adjust: [true, false] } } },
+    { command: "stage_result_archive_visibility", args: { plot: 0, curve: 0, visible: true } },
+  ]);
+  await page.evaluate(() => Object.assign(window, { __rejectView: true }));
+  await clock.click();
+  await expect(dialog.getByText(/Cannot change this diagram/)).toBeVisible();
+  await expect(clock).toBeChecked();
+  await dialog.getByRole("tab", { name: "Saved transfer" }).click();
+  await view.click();
+  await expect(dialog.getByRole("menuitemcheckbox", { name: "Round X axis scale" })).toHaveAttribute("aria-checked", "false");
+});
+
+test("computed archive saves each rounding switch and curve checkbox independently", async ({ page }) =>
+{
+  const dialog = await open(page);
+  await dialog.getByLabel("Show I(out)", { exact: true }).uncheck();
+  for (const name of ["Round Y axis scale", "Display axes"])
+  {
+    await dialog.getByRole("menubar").getByRole("menuitem", { name: "View", exact: true }).click();
+    await dialog.getByRole("menuitemcheckbox", { name, exact: true }).click();
+  }
+  await page.keyboard.press("Control+s");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.find(call => call.command === "save_result_archive")?.args)).toMatchObject({
+    plots: [{ view: { showAxes: false, showGrid: true, adjust: [false, true] }, curves: [{ visible: true }, { visible: false }] }],
+  });
+});
+
+
+test("hidden computed rows retain the limits of their own data when saved", async ({ page }) =>
+{
+  const dialog = await open(page, "indexed");
+  for (const step of [1, 2]) { await dialog.getByLabel("Show Low::1 [I1=" + step + "]", { exact: true }).uncheck(); }
+  await page.keyboard.press("Control+s");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __calls: { command: string; args: unknown }[] })
+    .__calls.find(call => call.command === "save_result_archive")?.args)).toMatchObject({
+    plots: [{ rows: [
+      { indexes: [1, 3], y: { lower: 1, upper: 6 }, unzoomedY: [1, 6] },
+      { indexes: [0, 2], y: { lower: 100, upper: 600 }, unzoomedY: [100, 600] },
+    ] }],
+  });
 });

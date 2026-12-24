@@ -149,7 +149,7 @@ function prepare(item: ClipboardPlot, palette: (index: number) => string): { dia
     const lanes = plot.digital;
     const axis = state.axes.x;
     // Keep the screen's time span even though fewer lanes are drawn.
-    const [lower, upper] = digitalDomain(plot, axis);
+    const [lower, upper] = digitalDomain(plot, axis, state.adjust[0]);
     const styles: Record<number, CurveStyle> = {};
     chosen.forEach((index, at) =>
     {

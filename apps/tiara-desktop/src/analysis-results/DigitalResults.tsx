@@ -77,7 +77,7 @@ export function DigitalResults({ plot, mode, state, cursors = false, focusable =
   const grid = state?.showGrid ?? true;
   const styleAt = (index: number) => state?.styles[index] ?? curveStyle(lanes[index].name, state?.birthWidth ?? 1, lanes[index].pen);
   const axis = state?.axes.x ?? defaultAxes(plot).x;
-  const [lower, upper] = digitalDomain(plot, axis);
+  const [lower, upper] = digitalDomain(plot, axis, state?.adjust[0]);
   const first = forward(lower, axis);
   const span = forward(upper, axis) - first;
   const [cursor, setCursor] = useState<Cursor>("a");

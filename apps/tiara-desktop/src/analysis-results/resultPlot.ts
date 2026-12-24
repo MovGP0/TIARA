@@ -1,7 +1,7 @@
-import type { AnalysisPlot, AnalysisRun } from "../analysis";
+import type { AnalysisPlot, AnalysisRun, DiagramView } from "../analysis";
 import type { CurveStyle } from "./presentation";
 import { curveStyle } from "./presentation";
-import { defaultAxes, digitalDomain, forward, inverse, validPoint } from "./axes";
+import { defaultAxes, digitalDomain, forward, inverse, roundLimits, validPoint } from "./axes";
 import type { AxisKey, AxisPair, AxisPresentation } from "./axes";
 import { independentSamples, reconcileLiveStates, reconcileLiveText } from "./livePresentation";
 import { initialPhasor } from "./phasorGeometry";
@@ -12,7 +12,7 @@ export type Range = [number, number, number, number];
 export interface Cursor { curve: number; sample: number }
 export type ResultTool = "select" | "pointer" | "zoom" | "a" | "b";
 export type CurveLayout = "curves" | "outputs" | "collect";
-export interface PlotState
+export interface PlotState extends DiagramView
 {
   visible: Set<number>; selected: Set<number>; range: Range | null;
   a: Cursor | null; b: Cursor | null;
@@ -23,7 +23,6 @@ export interface PlotState
   originalRows?: number[][];
   rows?: Record<number, Pick<PlotState, "axes" | "range">>;
   savedViews?: Record<string, Pick<PlotState, "axes" | "range">>;
-  showAxes: boolean; showGrid: boolean;
 }
 
 interface ArchiveAxes
@@ -38,13 +37,16 @@ export interface ArchiveLayout
 }
 export interface ComputedArchivePlot extends ArchiveAxes
 {
+  view: DiagramView;
   text?: ArchiveLabel[];
   rows?: (ArchiveAxes & { indexes: number[] })[];
   curves: (CurveStyle & { visible: boolean })[];
 }
 
-function archiveAxes(plot: AnalysisPlot, state: PlotState): ArchiveAxes
+function archiveAxes(plot: AnalysisPlot, source: PlotState, indexes?: number[]): ArchiveAxes
 {
+  // A hidden row still needs meaningful limits when it is shown after reopening.
+  const state = source.visible.size ? source : { ...source, visible: new Set(indexes ?? plot.curves.keys()) };
   const unzoomed = { ...state, range: null };
   const x = stagedAxis(plot, unzoomed, "x");
   const y = stagedAxis(plot, unzoomed, "y");
@@ -61,8 +63,9 @@ export function archivePlot(plot: AnalysisPlot, state: PlotState, automatic?: nu
   const groups = state.groups ?? automatic;
   return {
     ...archiveAxes(plot, state),
+    view: { showAxes: state.showAxes, showGrid: state.showGrid, adjust: state.adjust },
     rows: groups && groups.length > 1 ? groups.map((indexes, row) => ({
-      indexes, ...archiveAxes(plot, curveRow(state, indexes, row)),
+      indexes, ...archiveAxes(plot, curveRow(state, indexes, row), indexes),
     })) : undefined,
     curves: plot.curves.map((curve, index) => ({
       ...(state.styles[index] ?? curveStyle(curve.name, state.birthWidth, curve.pen)),
@@ -186,7 +189,7 @@ export class ResultSession
       {
         const bindings = groups.length ? groups : [plot.curves.map((_, i) => i)];
         layouts.push({ plot: index, rows: bindings.map((indexes, i) => ({
-          indexes, ...archiveAxes(plot, curveRow(next, indexes, i)),
+          indexes, ...archiveAxes(plot, curveRow(next, indexes, i), indexes),
         })) });
       }
     });
@@ -263,10 +266,25 @@ export class ResultSession
     }
     const previous = this._states[index];
     this._states = { ...this._states, [index]: state };
-    if (!previous || previous.styles !== state.styles || previous.visible !== state.visible || previous.range !== state.range || previous.birthWidth !== state.birthWidth || previous.axes !== state.axes || previous.rows !== state.rows || previous.showAxes !== state.showAxes || previous.showGrid !== state.showGrid)
+    if (!previous || previous.styles !== state.styles || previous.visible !== state.visible || previous.range !== state.range || previous.birthWidth !== state.birthWidth || previous.axes !== state.axes || previous.rows !== state.rows || previous.showAxes !== state.showAxes || previous.showGrid !== state.showGrid || previous.adjust !== state.adjust)
     {
       this._presentation = { ...this._presentation, [index]: state };
     }
+    for (const listener of this._listeners) { listener(); }
+  }
+  setPageView(plots: AnalysisPlot[], width: number, view: DiagramView)
+  {
+    const states = { ...this._states };
+    const comparisons = { ...this._comparisons };
+    plots.forEach((plot, index) =>
+    {
+      states[index] = { ...(states[index] ?? initialPlot(plot, width)), ...view };
+      const comparison = comparisons[index];
+      if (comparison) { comparisons[index] = { ...comparison, state: { ...comparison.state, ...view } }; }
+    });
+    this._states = states;
+    this._presentation = { ...states };
+    this._comparisons = comparisons;
     for (const listener of this._listeners) { listener(); }
   }
   setVisible(index: number, initial: PlotState, curve: number, shown: boolean)
@@ -321,7 +339,9 @@ export function initialPlot(plot: AnalysisPlot, width = 0): PlotState
   const axes = defaultAxes(plot);
   const saved = plot.savedRows;
   if (saved) { axes.x.manualScale = false; axes.y.manualScale = false; }
-  return { visible: new Set(traces.map((_, index) => index)), selected: new Set(), range: null, a: null, b: null, birthWidth: width, styles, axes, showAxes: true, showGrid: true,
+  const visible = new Set(traces.map((_, index) => index));
+  for (const index of plot.savedHidden ?? []) { visible.delete(index); }
+  return { visible, selected: new Set(), range: null, a: null, b: null, birthWidth: width, styles, axes, showAxes: true, showGrid: true, adjust: [false, false], ...plot.savedView,
     groups: saved?.map(row => row.indexes),
     originalRows: saved?.map(row => row.indexes),
     rows: saved && Object.fromEntries(saved.map((row, i) => [i, { axes: defaultAxes(row), range: null }])),
@@ -362,6 +382,10 @@ export function plotRange(plot: AnalysisPlot, state: PlotState): Range | null
   {
     const axis = state.axes[key]; const offset = key === "x" ? 0 : 2;
     if (axis.manualScale) { range[offset] = forward(axis.lower, axis); range[offset + 1] = forward(axis.upper, axis); }
+    else if (state.adjust[key === "x" ? 0 : 1])
+    {
+      [range[offset], range[offset + 1]] = roundLimits(range[offset], range[offset + 1], axis);
+    }
   }
   return range;
 }
@@ -371,7 +395,7 @@ export function stagedAxis(plot: AnalysisPlot, state: PlotState, key: AxisKey): 
   if (axis.manualScale && !state.range) { return { ...axis }; }
   if (plot.digital && key === "x")
   {
-    const [lower, upper] = digitalDomain(plot, axis);
+    const [lower, upper] = digitalDomain(plot, axis, state.adjust[0]);
     return { ...axis, lower, upper };
   }
   const range = plotRange(plot, state); const offset = key === "x" ? 0 : 2;
@@ -401,7 +425,7 @@ export function resetAxis(plot: AnalysisPlot, state: PlotState, key: AxisKey): P
   const next = { ...state, axes: { ...state.axes, [key]: { ...state.axes[key], manualScale: false } } };
   if (next.range)
   {
-    const automatic = extent(plot, next.visible, next.axes); const offset = key === "x" ? 0 : 2;
+    const automatic = plotRange(plot, { ...next, range: null }); const offset = key === "x" ? 0 : 2;
     if (automatic) { next.range = [...next.range]; next.range[offset] = automatic[offset]; next.range[offset + 1] = automatic[offset + 1]; }
   }
   return next;

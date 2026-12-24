@@ -37,9 +37,17 @@ export interface PlotAxesData
   xFormatting?: AxisFormatting; yFormatting?: AxisFormatting;
   xAxis?: number; yAxis?: number;
 }
+export interface DiagramView
+{
+  showAxes: boolean;
+  showGrid: boolean;
+  adjust: [boolean, boolean];
+}
 export interface AnalysisPlot extends PlotAxesData
 {
   title: string; harmonicStems?: boolean; transientTime?: boolean; frequencyTicks?: boolean;
+  savedView?: DiagramView;
+  savedHidden?: number[];
   savedText?: import("./analysis-results/resultText").ResultTextAnnotation[];
   savedRows?: (PlotAxesData & { indexes: number[] })[];
   digital?: DigitalLane[];

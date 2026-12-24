@@ -601,6 +601,18 @@ export async function openDocument(): Promise<Snapshot>
 {
   return requireNative("open_document");
 }
+export function openMultisimLive(): Promise<import("./multisim-live/MultisimLive").Report | null>
+{
+  return requireNative("open_msjs");
+}
+export function saveMultisimCopy(session: string, edits: [string, string][]): Promise<string | null>
+{
+  return requireNative("save_msjs_copy", { session, edits });
+}
+export function closeMultisimLive(session: string): Promise<void>
+{
+  return requireNative("close_msjs", { session });
+}
 /** Open selected layers, a job or an archive in a native preview session. */
 export async function openGerberLayers(): Promise<import("./gerber/types").GerberPreview | null>
 {

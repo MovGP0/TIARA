@@ -1,0 +1,30 @@
+.workbench-dialog.msjs-viewer { width: min(840px, calc(100vw - 32px)); font-size: 13px; }
+.msjs-viewer .dialog-fields { min-width: 0; max-height: calc(100vh - 180px); overflow: auto; overflow-wrap: anywhere; }
+.msjs-viewer p, .msjs-viewer small, .msjs-summary span { color: var(--muted); line-height: 1.5; }
+.msjs-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.msjs-summary strong { font-size: 16px; }
+.msjs-warning { background: var(--raised); border-left: 3px solid #d59a4a; padding: 9px 12px; }
+.msjs-warning summary { cursor: pointer; }
+.msjs-grid { display: grid; grid-template-columns: minmax(160px, 30%) 1fr; gap: 12px; height: clamp(270px, 50vh, 550px); margin: 12px 0; }
+.msjs-grid input, .msjs-grid button, .msjs-grid select {
+  color: var(--text); font: inherit; background: var(--raised); border: 1px solid var(--line); padding: 7px 10px; border-radius: 5px;
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+.msjs-grid nav, .msjs-grid section { min-width: 0; overflow: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+.msjs-index { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
+.msjs-index nav { flex: 1; padding: 5px; }
+.msjs-index button { display: block; width: 100%; background: transparent; text-align: left; border-color: transparent; white-space: normal; }
+.msjs-grid button:hover, .msjs-grid button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-bright); }
+.msjs-grid section { padding: 15px; }
+.msjs-grid h3 { margin: 0 0 4px; font-size: 16px; }
+.msjs-grid label { margin: 14px 0 4px; display: grid; align-items: center; grid-template-columns: 90px minmax(0, 1fr); }
+.msjs-grid dl div { display: flex; align-items: baseline; gap: 12px; }
+.msjs-grid dd { margin: 0; font-weight: 600; }
+.msjs-grid table { width: 100%; text-align: left; border-collapse: collapse; margin: 15px 0; }
+.msjs-grid th, .msjs-grid td { padding: 6px; border-bottom: 1px solid var(--line); }
+.msjs-grid th { color: var(--muted); }
+.msjs-members { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+@media (max-width: 620px) {
+  .msjs-grid { grid-template-columns: 1fr; height: auto; }
+  .msjs-index nav { max-height: 120px; flex: auto; }
+}

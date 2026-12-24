@@ -16,6 +16,8 @@ desktop = [
     "dep:tauri-plugin-clipboard-manager",
     "dep:tiara-parts",
     "dep:tiara-format-fpl",
+    "dep:tiara-format-msjs",
+    "dep:tempfile",
     "dep:tiara-format-kicad-footprint",
     "dep:tiara-format-kicad-symbol",
     "dep:tiara-format-kicad-library-table",
@@ -81,6 +83,8 @@ tiara-format-tbt.workspace = true
 tiara-format-pdb.workspace = true
 tiara-format-wmf = { workspace = true, optional = true }
 tiara-format-ports.workspace = true
+tiara-format-msjs = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
 tiara-formats.workspace = true
 tiara-instrument-electronic-load = { workspace = true, optional = true }
 tiara-instrument-impedance-meter.workspace = true

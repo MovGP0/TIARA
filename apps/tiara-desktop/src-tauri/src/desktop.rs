@@ -19,6 +19,7 @@ pub mod instruments;
 mod interactive;
 mod library_files;
 mod macro_wizard;
+mod msjs;
 mod netlist_clipboard;
 mod netlist_editor;
 mod netlist_print;
@@ -2924,6 +2925,7 @@ pub fn run() -> tauri::Result<()> {
         .manage(Mutex::new(crate::InteractiveOptionsState::default()))
         .manage(parts::Store::default())
         .manage(gerber::Store::default())
+        .manage(msjs::Store::default())
         .manage(ExitPending::default())
         .manage(Mutex::new(ComponentLibrary::from_environment()))
         .invoke_handler(COMMAND_HANDLER)
@@ -3074,6 +3076,9 @@ const COMMAND_HANDLER: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::gener
     parts::preview_footprint_model,
     parts::check_part_subcircuit,
     parts::place_library_part,
+    msjs::open_msjs,
+    msjs::save_msjs_copy,
+    msjs::close_msjs,
     gerber::open_gerber_layers,
     gerber::close_gerber_layers,
     gerber::export_gerber_layer,

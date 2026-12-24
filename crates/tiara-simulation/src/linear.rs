@@ -146,8 +146,8 @@ mod tests {
         Netlist {
             title: "Linear network".into(),
             lines: lines.iter().map(ToString::to_string).collect(),
-            wanting: Vec::new(),
             asking: None,
+            ..Netlist::default()
         }
     }
 

@@ -191,13 +191,17 @@ impl TryFrom<wire::Analysis> for Analysis {
 }
 
 pub(super) fn deck(netlist: &Netlist) -> Deck {
+    deck_with_lines(netlist, &[], &netlist.lines)
+}
+
+pub(super) fn deck_with_lines(netlist: &Netlist, models: &[String], lines: &[String]) -> Deck {
     let directive = netlist.asking.as_ref().map(Analysis::directive);
     Deck::assemble(
         wire::Spice,
         &netlist.title,
-        netlist
-            .lines
+        models
             .iter()
+            .chain(lines)
             .map(String::as_str)
             .chain(directive.as_deref()),
         &[],

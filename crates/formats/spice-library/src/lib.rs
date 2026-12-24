@@ -11,6 +11,7 @@ use tiara_format_ports::{Format, Import, ImportMapper};
 pub mod body;
 pub mod codec;
 pub mod mapper;
+pub mod selection;
 
 pub const FORMAT: Format = Format {
     id: "spice-library",

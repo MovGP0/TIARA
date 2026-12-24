@@ -1,15 +1,58 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use crate::device_catalogue::{self, Entry, Identity, Kind, Symbol};
 use crate::model_library::{self, Declaration, Declarations};
 use crate::netlist::Net;
 use crate::schematic_document::Part;
 
+struct Library {
+    declarations: Declarations,
+    source: String,
+}
+
+/// Run-only cards from the same library snapshot used for pin binding.
+/// Keep vendor data out of exported decks and debug output.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub struct CatalogueBindings(Option<Arc<Selection>>);
+
+#[derive(PartialEq, Eq)]
+struct Selection {
+    includes: Vec<String>,
+    cards: Result<Vec<String>, String>,
+}
+
+impl std::fmt::Debug for CatalogueBindings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CatalogueBindings")
+            .field("includes", &self.0.as_ref().map(|s| &s.includes))
+            .finish_non_exhaustive()
+    }
+}
+
+impl super::Netlist {
+    /// Render a temporary external simulation request. Only replace the
+    /// compiler's own include prefix, never a user-supplied include.
+    ///
+    /// # Errors
+    /// Reports an invalid dependency of a selected catalogue model.
+    pub fn simulator_text(&self) -> Result<String, String> {
+        let Some(selection) = &self.catalogue.0 else {
+            return Ok(self.to_text());
+        };
+        let Some(rest) = self.lines.strip_prefix(selection.includes.as_slice()) else {
+            return Ok(self.to_text());
+        };
+        let cards = selection.cards.as_ref().map_err(Clone::clone)?;
+        Ok(super::file::deck_with_lines(self, cards, rest).render())
+    }
+}
+
 pub(super) struct Models {
     folders: Vec<PathBuf>,
     catalogues: BTreeMap<String, Vec<Entry>>,
-    libraries: BTreeMap<PathBuf, Declarations>,
+    libraries: BTreeMap<PathBuf, Library>,
     used_libraries: BTreeMap<PathBuf, String>,
     model_origins: BTreeMap<String, PathBuf>,
 }
@@ -125,11 +168,17 @@ impl Models {
             if model_library::is_encrypted(&library) {
                 return Err("its installed SPICE library is encrypted".into());
             }
-            let cards = model_library::declarations(&library)
+            let bytes = std::fs::read(&library)
                 .map_err(|error| format!("could not read its installed SPICE library: {error}"))?;
-            slot.insert(cards);
+            let source = device_catalogue::decode(&bytes);
+            slot.insert(Library {
+                declarations: model_library::declarations_from(&source),
+                source,
+            });
         }
-        let declarations = self.libraries[&library].get(&identity.name.to_ascii_lowercase());
+        let declarations = self.libraries[&library]
+            .declarations
+            .get(&identity.name.to_ascii_lowercase());
         match declarations.map(Vec::as_slice) {
             Some([declaration]) => Ok((library, declaration)),
             Some(_) => Err("its name has multiple declarations in the SPICE library".into()),
@@ -141,7 +190,7 @@ impl Models {
         let key = model.to_ascii_lowercase();
         if !self.used_libraries.contains_key(library)
             && let Some((name, _)) = self.model_origins.iter().find(|(name, original)| {
-                *original != library && self.libraries[library].contains_key(*name)
+                *original != library && self.libraries[library].declarations.contains_key(*name)
             })
         {
             return Err(format!("the SPICE libraries both define {name}"));
@@ -149,7 +198,7 @@ impl Models {
         if self
             .used_libraries
             .keys()
-            .any(|other| other != library && self.libraries[other].contains_key(&key))
+            .any(|other| other != library && self.libraries[other].declarations.contains_key(&key))
         {
             return Err(format!("the SPICE libraries both define {model}"));
         }
@@ -162,8 +211,21 @@ impl Models {
         Ok(())
     }
 
-    pub(super) fn prepend_includes(self, lines: &mut Vec<String>) {
-        lines.splice(0..0, self.used_libraries.into_values());
+    pub(super) fn prepend_includes(self, lines: &mut Vec<String>) -> CatalogueBindings {
+        if self.used_libraries.is_empty() {
+            return CatalogueBindings::default();
+        }
+        let selection = tiara_format_spice_library::selection::select(
+            self.used_libraries
+                .keys()
+                .map(|path| self.libraries[path].source.as_str()),
+            self.model_origins.keys().map(String::as_str),
+        )
+        .map_err(|error| error.to_string())
+        .transpose();
+        let includes: Vec<_> = self.used_libraries.into_values().collect();
+        lines.splice(0..0, includes.iter().cloned());
+        CatalogueBindings(selection.map(|cards| Arc::new(Selection { includes, cards })))
     }
 }
 

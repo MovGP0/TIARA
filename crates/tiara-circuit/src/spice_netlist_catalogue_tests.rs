@@ -140,6 +140,75 @@ fn subcircuit_formals_override_symbol_order_and_keep_catalogue_aliases() {
 }
 
 #[test]
+fn temporary_deck_isolates_the_selected_diode_and_preserves_export_includes() {
+    let fixture = Fixture::new(
+        "mixed-diode",
+        "TIARA fixture\nMODEL SAMPLE <D> [D]\n",
+        Some(".SUBCKT OTHER a b\nXbad a b UNAVAILABLE\n.ENDS\n.model Sample D(IS=1p)\n"),
+    );
+    let mut sheet = Sheet::default();
+    let nodes = place(&mut sheet, fixture.identity("SAMPLE"), &["A", "C"], 10);
+    let mut deck = fixture.compile(&sheet);
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    deck.lines.push(format!("Vbias {} 0 0.6", nodes[0]));
+    deck.lines.push(format!("Vref {} 0 0", nodes[1]));
+    deck.asking = Some(super::super::Analysis::OperatingPoint);
+    let export = deck.to_text();
+    assert!(export.contains(".INCLUDE"));
+    assert!(!export.contains("IS=1p"));
+    let run = deck.simulator_text().unwrap();
+    assert!(run.contains(".OP"));
+    assert!(run.contains(".model Sample D(IS=1p)"));
+    assert!(run.contains(&deck.lines[1]));
+    assert!(!run.contains(".INCLUDE"));
+    assert!(!run.contains("OTHER"));
+    assert_eq!(deck.to_text(), export);
+    deck.lines[0] = ".INCLUDE \"custom.lib\"".into();
+    assert_eq!(deck.simulator_text().unwrap(), deck.to_text());
+}
+
+#[test]
+fn temporary_deck_follows_subcircuit_calls_and_preserves_local_models() {
+    let fixture = Fixture::new(
+        "mixed-amp",
+        "TIARA fixture\nSUBCKT AMP IN OUT <AutoShape> [Misc]\n",
+        Some(
+            ".SUBCKT AMP IN OUT\nX1 IN OUT buffer\n.ENDS AMP\n\
+              .SUBCKT BUFFER a b\nD1 a b local\n.model local D(IS=1p)\n.ENDS\n\
+              .model LOCAL D(IS=9p)\n.SUBCKT OTHER p n\nXbad p n UNKNOWN\n.ENDS\n",
+        ),
+    );
+    let mut sheet = Sheet::default();
+    let nodes = place(&mut sheet, fixture.identity("AMP"), &["IN", "OUT"], 10);
+    let mut deck = fixture.compile(&sheet);
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    deck.lines.push(format!("Vbias {} 0 0.6", nodes[0]));
+    deck.lines.push(format!("Vref {} 0 0", nodes[1]));
+    deck.asking = Some(super::super::Analysis::OperatingPoint);
+    let run = deck.simulator_text().unwrap();
+    assert!(run.contains("X1 IN OUT buffer"));
+    assert!(run.contains(".SUBCKT BUFFER"));
+    assert!(run.contains(".model local D(IS=1p)"));
+    assert!(!run.contains("9p"));
+    assert!(!run.contains("OTHER"));
+}
+
+#[test]
+fn temporary_deck_reports_a_required_missing_declaration() {
+    let fixture = Fixture::new(
+        "missing-child",
+        "TIARA fixture\nSUBCKT AMP IN OUT <AutoShape> [Misc]\n",
+        Some(".SUBCKT AMP IN OUT\nX1 IN OUT absent\n.ENDS\n"),
+    );
+    let mut sheet = Sheet::default();
+    place(&mut sheet, fixture.identity("AMP"), &["IN", "OUT"], 10);
+    let deck = fixture.compile(&sheet);
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    assert!(deck.simulator_text().unwrap_err().contains("ABSENT"));
+    assert!(deck.to_text().contains(".INCLUDE"));
+}
+
+#[test]
 fn primitive_models_use_electrical_terminal_roles() {
     let fixture = Fixture::new(
         "roles",

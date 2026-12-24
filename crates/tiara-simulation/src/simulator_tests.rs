@@ -21,8 +21,8 @@ fn a_netlist() -> Netlist {
     Netlist {
         title: "Divider".to_owned(),
         lines: vec!["R1 1 0 1k".to_owned()],
-        wanting: Vec::new(),
         asking: Some(crate::spice_netlist::Analysis::OperatingPoint),
+        ..Netlist::default()
     }
 }
 

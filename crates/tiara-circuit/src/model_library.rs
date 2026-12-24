@@ -169,7 +169,7 @@ pub(crate) fn declarations(library: &Path) -> io::Result<Declarations> {
     Ok(declarations_from(&crate::device_catalogue::decode(&bytes)))
 }
 
-fn declarations_from(text: &str) -> Declarations {
+pub(crate) fn declarations_from(text: &str) -> Declarations {
     let mut result = Declarations::new();
     let mut lines = text.lines().peekable();
     let mut depth = 0_usize;

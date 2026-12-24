@@ -853,8 +853,8 @@ fn a_netlist(lines: &[&str]) -> Netlist {
     Netlist {
         title: "Test".to_owned(),
         lines: lines.iter().map(|it| (*it).to_owned()).collect(),
-        wanting: Vec::new(),
         asking: Some(crate::spice_netlist::Analysis::OperatingPoint),
+        ..Netlist::default()
     }
 }
 

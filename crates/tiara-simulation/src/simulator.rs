@@ -654,8 +654,11 @@ fn write_to_directory(directory: &Path, netlist: &Netlist) -> Result<RequestFile
             Err(error) => return Err(Error::Io(error.to_string())),
         }
     };
-    std::fs::write(&written.circuit, netlist.to_text())
-        .map_err(|error| Error::Io(error.to_string()))?;
+    std::fs::write(
+        &written.circuit,
+        netlist.simulator_text().map_err(Error::Refused)?,
+    )
+    .map_err(|error| Error::Io(error.to_string()))?;
     Ok(written)
 }
 

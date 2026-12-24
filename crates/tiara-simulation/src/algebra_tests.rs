@@ -7,8 +7,8 @@ fn a_netlist(lines: &[&str]) -> Netlist {
     Netlist {
         title: "Test".to_owned(),
         lines: lines.iter().map(|it| (*it).to_owned()).collect(),
-        wanting: Vec::new(),
         asking: Some(Analysis::OperatingPoint),
+        ..Netlist::default()
     }
 }
 
@@ -190,8 +190,8 @@ fn a_circuit_too_big_to_answer_this_way_says_so_rather_than_trying() {
     let circuit = Netlist {
         title: "Big".to_owned(),
         lines,
-        wanting: Vec::new(),
         asking: None,
+        ..Netlist::default()
     };
 
     match transfer(&circuit, "2") {

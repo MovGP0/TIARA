@@ -6,8 +6,8 @@ fn circuit(lines: &[&str]) -> Netlist {
     Netlist {
         title: "AC test".into(),
         lines: lines.iter().map(|line| (*line).into()).collect(),
-        wanting: Vec::new(),
         asking: None,
+        ..Netlist::default()
     }
 }
 

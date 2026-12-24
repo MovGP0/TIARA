@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Dialog } from "../shared/Dialog";
+import { GateTables, type GatePreview } from "./GateTables";
 import "./proteus.css";
 
 interface Device
@@ -21,6 +22,7 @@ export interface Report
   issues: string[];
   devices: Device[];
   nets: string[];
+  gates: GatePreview[];
 }
 
 interface Props
@@ -44,6 +46,13 @@ export function Proteus({ report, onClose, onConvert }: Props)
     (!unresolved || item.issue) && (net === null || item.pins.some(pin => pin.net === net)) &&
     [item.reference, item.device, item.value].some(text => text.toLowerCase().includes(query.trim().toLowerCase())));
 
+  function trace(index: number | null)
+  {
+    setNet(net === index ? null : index);
+    setQuery("");
+    setUnresolved(false);
+  }
+
   async function convert()
   {
     setError(""); setBusy(true);
@@ -57,6 +66,7 @@ export function Proteus({ report, onClose, onConvert }: Props)
     onKeyDown={event => { if (event.key === "Enter" && event.target instanceof HTMLInputElement) { event.preventDefault(); } }}>
     <div className="proteus-file"><strong>{report.name}</strong>
       <span>{report.sheet} · File version {report.version} · {report.nets.length} {report.nets.length === 1 ? "net" : "nets"}</span></div>
+    {report.gates.length > 0 && <GateTables gates={report.gates} devices={report.devices} trace={trace} />}
     <div className="proteus-filters">
       <input type="search" aria-label="Find device" placeholder="Reference, device or value" value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Trace net" value={net ?? ""} onChange={event => setNet(event.target.value === "" ? null : Number(event.target.value))}>
@@ -72,16 +82,13 @@ export function Proteus({ report, onClose, onConvert }: Props)
         <td>{item.pins.map((pin, i) => <div key={i}>
           <span>{pin.name || "Pin " + (i + 1)}{pin.number && pin.number !== pin.name ? " (" + pin.number + ")" : ""}</span>
           {pin.net === null ? <small>Unconnected</small> :
-            <button type="button" aria-pressed={net === pin.net} onClick={() =>
-            {
-              setNet(net === pin.net ? null : pin.net); setQuery(""); setUnresolved(false);
-            }}>{netName(pin.net)}</button>}
+            <button type="button" aria-pressed={net === pin.net} onClick={() => trace(pin.net)}>{netName(pin.net)}</button>}
         </div>)}</td>
         <td>{item.issue ? <span className="proteus-gap">{item.issue}</span> : item.model}</td>
       </tr>)}</tbody>
     </table>{!matches.length && <p>No matching devices</p>}</div>
     {report.issues.map(issue => <div className="proteus-gap" key={issue}>{issue}</div>)}
-    <p>{blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
-      "Opens a new, editable circuit using stock symbols and automatic wiring. The original layout, artwork and firmware stay in the Proteus file."}</p>
+    {report.gates.length === 0 && <p>{blocked ? "Resolve the listed issues in Proteus and reopen the project to convert it." :
+      "Opens a new, editable circuit using stock symbols and automatic wiring. The original layout, artwork and firmware stay in the Proteus file."}</p>}
   </Dialog>;
 }

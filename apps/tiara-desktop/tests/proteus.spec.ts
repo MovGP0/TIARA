@@ -4,10 +4,10 @@ import { emptySnapshot } from "../src/types";
 import { emptyAnalysis } from "../src/analysis";
 import type { Report } from "../src/proteus/Proteus";
 
-async function start(page: Page, missing = false)
+async function start(page: Page, missing = false, gates: Report["gates"] = [])
 {
   const report: Report = {
-    session: "p1", name: "Divider.pdsprj", sheet: "CCT000", version: 814, issues: [], nets: ["", "", "GND"],
+    gates, session: "p1", name: "Divider.pdsprj", sheet: "CCT000", version: 814, issues: [], nets: ["", "", "GND"],
     devices: [
       { reference: "BAT1", device: "BATTERY", value: "9V", model: "VS", issue: null,
         pins: [{ name: "-", number: "2", net: 2 }, { name: "+", number: "1", net: 0 }] },
@@ -19,6 +19,18 @@ async function start(page: Page, missing = false)
         pins: [{ name: "port", number: "", net: 2 }] },
     ],
   };
+  if (gates.length)
+  {
+    report.name = "Gates.pdsprj";
+    report.issues = ["Digital gates can be inspected here. Native TSC conversion is unavailable."];
+    report.nets = ["", "", ""];
+    const gate = { model: null, issue: "Digital preview only" };
+    report.devices = [
+      { ...gate, reference: "U1", device: "XOR", value: "XOR", pins: ["D0", "D1", "Q"].map((name, net) => ({ name, net, number: "" })) },
+      ...["LOGICSTATE", "LOGICSTATE", "LOGICPROBE"].map((device, net) => ({ ...gate, reference: "", device, value: "",
+        pins: [{ name: net === 2 ? "D0" : "Q0", number: "", net }] })),
+    ];
+  }
   await mockTauri(page, ({ report, snapshot, analysis }) =>
   {
     const calls: unknown[] = [];
@@ -88,4 +100,27 @@ test("convert only the inspected session and preserve review after missing symbo
     { command: "open_proteus", args: { owner: "active" } },
     ...Array(2).fill({ command: "convert_proteus", args: { session: "p1" } }),
   ]);
+});
+
+test("trace computed Q and distinguish a saved probe mismatch", async ({ page }) =>
+{
+  const dialog = await start(page, false, [
+    { device: 0, inputs: [true, false], nets: [0, 1, 2], table: [false, true, true, false], probe: false },
+  ]);
+  const table = dialog.getByRole("table", { name: "Gate truth tables" });
+  await expect(table.getByRole("rowheader")).toHaveText("U1 · XOR");
+  await expect(table.getByText("Saved probe differs from Q 1")).toBeVisible();
+  await expect(table.locator("td[aria-current]")).toHaveText("1");
+  await expect(table.locator("td").nth(6)).toHaveAttribute("aria-current", "true");
+  await expect(dialog.getByRole("button", { name: "Open as TSC" })).toBeDisabled();
+  await dialog.getByRole("searchbox").fill("LOGICSTATE");
+  const button = table.getByRole("button", { name: "Trace U1 Q net 3" });
+  await expect(button).toHaveText("#3 · 1");
+  await button.click();
+  const connections = dialog.getByRole("table", { name: "Proteus connections" });
+  await expect(connections.getByRole("row")).toHaveCount(3);
+  await expect(connections.getByText("LOGICPROBE")).toBeVisible();
+  await table.getByRole("button", { name: "Trace U1 D0 net 1" }).click();
+  await expect(connections.getByText("LOGICSTATE")).toBeVisible();
+  await expect(connections.getByText("LOGICPROBE")).toHaveCount(0);
 });

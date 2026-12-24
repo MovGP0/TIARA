@@ -22,6 +22,16 @@ pub struct Report {
     issues: Vec<String>,
     devices: Vec<PartReport>,
     nets: Vec<String>,
+    gates: Vec<GateReport>,
+}
+
+#[derive(Serialize)]
+struct GateReport {
+    device: usize,
+    nets: [usize; 3],
+    inputs: [bool; 2],
+    probe: bool,
+    table: [bool; 4],
 }
 
 #[derive(Serialize)]
@@ -78,6 +88,17 @@ fn read(path: &Path, owner: String) -> Result<(Report, Opened), String> {
         sheet: source.sheet.clone(),
         version: manifest.file_version,
         issues,
+        gates: inspected
+            .gates
+            .into_iter()
+            .map(|gate| GateReport {
+                device: gate.device,
+                nets: gate.nets,
+                inputs: gate.inputs,
+                probe: gate.probe,
+                table: gate.table,
+            })
+            .collect(),
         nets: inspected.nets.into_iter().map(str::to_owned).collect(),
         devices: inspected
             .devices

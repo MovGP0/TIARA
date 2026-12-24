@@ -21,3 +21,9 @@
 .proteus-table td:last-child { max-width: 200px; }
 .proteus-table p { text-align: center; }
 .proteus-gap { display: block; padding: 5px 8px; border-left: 3px solid #d59a4a; background: var(--raised); }
+
+.proteus-import details { margin-top: 12px; }
+.proteus-import summary { padding: 8px 12px; font-weight: 600; cursor: pointer; }
+.proteus-import caption { padding: 0 12px 8px; text-align: left; color: var(--muted); }
+.proteus-import td[aria-current] { color: var(--accent-bright); background: var(--accent-soft); }
+.proteus-import details button { white-space: nowrap; }

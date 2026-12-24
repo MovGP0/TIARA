@@ -247,3 +247,26 @@ fn external_project_review() -> Result<(), Box<dyn std::error::Error>> {
     assert!(count > 0);
     Ok(())
 }
+
+#[test]
+fn external_logic_gate_project() -> Result<(), Box<dyn std::error::Error>> {
+    let Some(path) = std::env::var_os("TIARA_PROTEUS_LOGIC") else {
+        return Ok(());
+    };
+    let (report, session) = read(Path::new(&path), "owner".into())?;
+    assert!(!session.ready);
+    assert_eq!(report.gates.len(), 3);
+    assert_eq!(report.nets.len(), 9);
+    for (gate, (reference, nets, table)) in report.gates.iter().zip([
+        ("U1", [0, 1, 2], [false, false, false, true]),
+        ("U2", [8, 5, 3], [false, true, true, true]),
+        ("U3", [6, 7, 4], [false, true, true, false]),
+    ]) {
+        assert_eq!(report.devices[gate.device].reference, reference);
+        assert_eq!(gate.inputs, [false, true]);
+        assert_eq!(gate.nets, nets);
+        assert_eq!(gate.table, table);
+        assert_eq!(gate.probe, table[1]);
+    }
+    Ok(())
+}

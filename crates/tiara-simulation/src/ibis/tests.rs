@@ -123,6 +123,7 @@ fn repository_receivers_solve_within_the_measured_domain() -> io::Result<()> {
                     }
                     for corner in [Typical, Minimum, Maximum] {
                         let rx = lib.receiver(&c.name, &pin.name, choice, corner)?;
+                        check_receiver_deck(&rx, name)?;
                         let volts = f64::midpoint(rx.ground_reference, rx.power_reference);
                         let bias = at_pin_voltage(&rx, volts)?;
                         close(
@@ -163,5 +164,67 @@ fn roundoff_near_measured_boundaries_does_not_duplicate_a_root() -> io::Result<(
             .receiver("Demo", "1", None, Typical)
             .is_err_and(|e| e.to_string().contains("common voltage"))
     );
+    Ok(())
+}
+
+#[test]
+fn subcircuit_exposes_only_the_required_rails_and_no_vendor_syntax() -> io::Result<()> {
+    use tiara_format_ports::Import;
+    use tiara_format_spice_library::Subcircuits;
+
+    let source = DeviceLibrary::read(INPUT.replace("Demo", "untrusted;*").as_bytes())?;
+    let rx = source.receiver("untrusted;*", "1", None, Typical)?;
+    for invalid in [
+        "",
+        "9invalid",
+        "M 1",
+        ".end",
+        "A\n.include bad",
+        "m;bad",
+        "a\tb",
+        &"x".repeat(65),
+    ] {
+        assert!(receiver_deck(&rx, invalid).is_err());
+    }
+    let deck = receiver_deck(&rx, "Load_1")?;
+    let bytes = deck.encode()?;
+    let interfaces = Subcircuits.import(&bytes)?;
+    assert_eq!(interfaces.len(), 1);
+    let entry = &interfaces[0];
+    assert_eq!(entry.name, "Load_1");
+    assert_eq!(entry.terminals, ["SIG", "LO", "HI"]);
+    assert!(entry.optional_terminals.is_empty());
+    assert!(entry.defaults.is_empty());
+    let text = deck.render();
+    assert!(!text.contains("untrusted"));
+    assert!(text.contains("Rpin SIG NR 2e0"));
+    assert!(text.contains("Lpin NR NL 4e-9"));
+    assert!(text.contains("Cpin SIG LO 2e-12"));
+    assert!(text.contains("Cdie NL LO 4e-12"));
+    assert!(text.contains("Bgnd NL LO I=pwl(v(NL,LO)"));
+    assert!(text.contains("Bpwr NL HI I=pwl(v(HI,NL)"));
+    assert_eq!(tiara_format_spice::decode(&bytes)?.render(), text);
+
+    let ideal = source.receiver("untrusted;*", "3", None, Typical)?;
+    let ideal_deck = receiver_deck(&ideal, "Ideal")?.render();
+    assert!(!ideal_deck.contains("pin "));
+    assert!(ideal_deck.contains("Cdie SIG LO"));
+    assert!(ideal_deck.contains("Bpwr SIG HI I=pwl(v(HI,SIG)"));
+    Ok(())
+}
+
+fn check_receiver_deck(rx: &Receiver<'_>, library: &str) -> io::Result<()> {
+    use tiara_format_ports::Import;
+    use tiara_format_spice_library::Subcircuits;
+    let deck = receiver_deck(rx, "Receiver")?;
+    let bytes = deck.encode()?;
+    let interfaces = Subcircuits.import(&bytes)?;
+    assert_eq!(interfaces.len(), 1);
+    let pins = &interfaces[0].terminals;
+    if library == "sn74ls240" {
+        assert_eq!(pins, &["SIG", "LO"]);
+    } else {
+        assert_eq!(pins, &["SIG", "LO", "HI"]);
+    }
     Ok(())
 }

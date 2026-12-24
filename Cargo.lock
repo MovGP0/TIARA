@@ -7978,6 +7978,7 @@ dependencies = [
  "tiara-format-simetrix",
  "tiara-format-simplis",
  "tiara-format-spice",
+ "tiara-format-spice-library",
  "tiara-format-tina-spice",
  "tiara-format-xyce",
  "tiara-formats",

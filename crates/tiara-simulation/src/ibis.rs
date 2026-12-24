@@ -1,6 +1,9 @@
 //! DC loading of one IBIS input buffer. Pin inductance is a short and both
 //! capacitances are open at DC. The clamp tables were translated to absolute
 //! die voltages by the IBIS mapper.
+mod subcircuit;
+pub use subcircuit::receiver_deck;
+
 use std::io;
 use tiara_formats::ibis::{Receiver, Sample};
 

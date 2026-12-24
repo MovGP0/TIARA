@@ -23,6 +23,7 @@ pub(super) fn inactive(version: u16, header: &[u8]) -> bool {
 struct Header<'a> {
     remaining: &'a [u8],
     inactive: bool,
+    package_start: usize,
     package: &'a [u8],
     unit: u32,
     swaps: &'a [u8],
@@ -49,6 +50,51 @@ pub(super) fn package(version: u16, body: &[u8]) -> Option<crate::package::Packa
     Some(selection)
 }
 
+/// Preserve the complete property envelope including opaque swap row trailers.
+pub(super) fn write_package(
+    record: &mut super::NativeRecord,
+    part: &super::Part,
+) -> Result<(), Error> {
+    let Some(selection) = part.native_package_selection() else {
+        return Ok(());
+    };
+    let (_, at) = super::component_label(record.version, &record.data)
+        .ok_or(Error::NativeWriteUnsupported)?;
+    let body = &record.data[at..];
+    let old = package(record.version, body);
+    if old.as_ref() == Some(selection) {
+        return Ok(());
+    }
+    let layout = property_header(record.version, body).ok_or(Error::NativeWriteUnsupported)?;
+    let owner = if let Some(ref previous) = old {
+        &previous.id.component
+    } else {
+        if record.version != super::stock::VERSION
+            || !super::stock::is_owned(record.tag, record.version, body)
+            || layout.unit != 1
+        {
+            return Err(Error::NativeWriteUnsupported);
+        }
+        super::stock::passive_owner(record.tag).ok_or(Error::NativeWriteUnsupported)?
+    };
+    let id = &selection.id;
+    if owner != id.component
+        || layout.unit != id.unit
+        || !layout.swaps.is_empty()
+        || !selection.permutations.is_empty()
+        || selection.validate().is_err()
+    {
+        return Err(Error::NativeWriteUnsupported);
+    }
+    let start = at + layout.package_start;
+    let end = start + layout.package.len() + 2;
+    let text = format!("{} ({})", id.footprint, id.component);
+    record
+        .data
+        .splice(start..end, super::encode_obss_string(&text));
+    Ok(())
+}
+
 // FUN_00eaa4b0 reads comma-terminated destination:source pairs. Each
 // table row transforms the result of the preceding row. The name-index
 // trailer is separate from the pad identifiers.
@@ -72,10 +118,12 @@ fn permutations(mut data: &[u8]) -> Option<Vec<crate::package::PadPermutation>> 
 }
 
 fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
+    let length = remaining.len();
     remaining = remaining.get(if version < 0x36 { 3 } else { 6 }..)?;
     if version >= 0x34 {
         remaining = after_short_string(remaining)?;
     }
+    let package_start = length - remaining.len();
     let (package, tail) = short_string(remaining)?;
     remaining = tail;
     if version >= 0x35 {
@@ -138,6 +186,7 @@ fn property_header(version: u16, mut remaining: &[u8]) -> Option<Header<'_>> {
     Some(Header {
         remaining: remaining.get(usize::from(version >= 0x35)..)?,
         inactive,
+        package_start,
         package,
         unit,
         swaps,

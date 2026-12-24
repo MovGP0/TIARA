@@ -22,6 +22,16 @@ pub(super) const fn footprint(tag: u16) -> Option<&'static str> {
     }
 }
 
+// Only the common passive classes have a known default package owner.
+pub const fn passive_owner(tag: u16) -> Option<&'static str> {
+    match tag {
+        0x020a => Some("R"),
+        0x020b => Some("C"),
+        0x020c => Some("L"),
+        _ => None,
+    }
+}
+
 pub(super) fn is_legacy(tag: u16, version: u16, body: &[u8]) -> bool {
     // Earlier TIARA writers put a bare nominal string into the padded body
     // instead of writing a native property envelope.
@@ -30,7 +40,16 @@ pub(super) fn is_legacy(tag: u16, version: u16, body: &[u8]) -> bool {
 }
 
 pub(super) fn is_owned(tag: u16, version: u16, body: &[u8]) -> bool {
-    matches!(version, LEGACY_VERSION | VERSION) && owned_header_end(tag, body).is_some()
+    matches!(version, LEGACY_VERSION | VERSION)
+        && (owned_header_end(tag, body).is_some()
+            || (version == VERSION
+                && body
+                    .get(6..)
+                    .is_some_and(|s| s.starts_with(b"\x19T_TIARA_"))
+                && passive_owner(tag).is_some_and(|owner| {
+                    properties::package(version, body)
+                        .is_some_and(|p| p.id.component == owner && p.id.unit == 1)
+                })))
 }
 
 fn owned_header_end(tag: u16, body: &[u8]) -> Option<usize> {

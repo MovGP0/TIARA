@@ -1103,6 +1103,79 @@ fn tolerance_annotations_do_not_affect_simulation_or_storage_startup() {
 }
 
 #[test]
+fn footprint_edit_only_replaces_the_counted_name_and_round_trips_with_other_edits() {
+    use crate::{schematic_document::FootprintChange, schematic_file::encode_obss_string};
+    let source = example("1st Steps/RLC_1.TSC");
+    let mut sheet = Sheet::holding(decode(&source).unwrap());
+    let row = sheet
+        .document()
+        .footprints()
+        .find(|r| r.component == "R")
+        .unwrap();
+    let id = row.id;
+    let original = row.footprint;
+    let change = |previous: &str, name: &str| FootprintChange {
+        id,
+        previous: previous.into(),
+        footprint: name.into(),
+    };
+    let longer = "Special custom axial footprint";
+    sheet.set_footprints(&[change(&original, longer)]).unwrap();
+    let (encoded, _) = checked::encode(sheet.document()).unwrap();
+    let mut before = decode_container(&source).unwrap();
+    let after = decode_container(&encoded).unwrap();
+    let r = before.records.iter_mut().find(|r| r.tag == 0x020a).unwrap();
+    let old = encode_obss_string(&format!("{original} (R)"));
+    let at = r.data.windows(old.len()).position(|w| w == old).unwrap();
+    r.data.splice(
+        at..at + old.len(),
+        encode_obss_string(&format!("{longer} (R)")),
+    );
+    assert_eq!(before.records, after.records);
+    assert!(checked::validate(sheet.document(), &decode(&source).unwrap(), &[]).is_err());
+    sheet.undo();
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, source);
+    sheet.redo();
+    assert_eq!(checked::encode(sheet.document()).unwrap().0, encoded);
+    let mut saved = Sheet::holding(decode(&encoded).unwrap());
+    saved.set_footprints(&[change(longer, "S")]).unwrap();
+    assert!(saved.rename(id, "R123"));
+    saved.set_value(id, "2200");
+    let reopened = decode(&checked::encode(saved.document()).unwrap().0).unwrap();
+    let resistor = reopened.parts().iter().find(|p| p.label == "R123").unwrap();
+    assert_eq!(resistor.value, "2200");
+    assert_eq!(resistor.native_package().unwrap().footprint, "S");
+}
+
+#[test]
+fn stock_footprint_assignment_preserves_empty_nominal_and_stock_write_checks() {
+    use crate::schematic_document::{FootprintChange, Point};
+    let mut sheet = Sheet::holding(crate::schematic_file::new_document().unwrap());
+    let id = sheet.place("R", Point::new(1, 2));
+    sheet.load_native_identity(id, 0x20a, vec![], true);
+    sheet.load_stock_footprint(id, 0x20a);
+    let change = FootprintChange {
+        id,
+        previous: String::new(),
+        footprint: "R_0603".into(),
+    };
+    let unassigned = checked::encode(sheet.document()).unwrap().0;
+    sheet.set_footprints(std::slice::from_ref(&change)).unwrap();
+    let first = checked::encode(sheet.document()).unwrap().0;
+    let mut reopened = Sheet::holding(decode(&unassigned).unwrap());
+    reopened.set_footprints(&[change]).unwrap();
+    assert_eq!(checked::encode(reopened.document()).unwrap().0, first);
+    let mut assigned = Sheet::holding(decode(&first).unwrap());
+    assert_eq!(
+        assigned.document().footprints().next().unwrap().footprint,
+        "R_0603"
+    );
+    assert!(assigned.document().parts()[0].value.is_empty());
+    assigned.set_value(id, "12345678901234567");
+    assert!(validate_write(&assigned).is_err());
+}
+
+#[test]
 fn native_package_selection_survives_nominal_edit_and_reopen() {
     let source = example("1st Steps/RLC_1.TSC");
     let mut sheet = Sheet::holding(decode(&source).unwrap());

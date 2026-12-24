@@ -137,6 +137,47 @@ fn rejects_stale_owners_duplicate_locations_and_invalid_swaps()
 }
 
 #[test]
+fn footprint_edits_keep_other_macro_instances_and_swaps_intact()
+-> Result<(), Box<dyn std::error::Error>> {
+    use tiara_circuit::schematic_document::FootprintChange;
+    let mut model = Tsm.import(&serde_json::to_vec(&fixture()?)?)?;
+    let id = model.circuit.parts()[0].id;
+    let scope = model.circuit.parts()[1].id;
+    let edit = |previous: &str| FootprintChange {
+        id,
+        previous: previous.into(),
+        footprint: "SMD".into(),
+    };
+    let mut sheet = Sheet::holding(model.circuit);
+    sheet.set_footprints(&[edit("Case1")])?;
+    model.circuit = sheet.project_document();
+    let mut bytes = vec![];
+    Tsm.export(&model, &mut bytes)?;
+    let saved = Tsm.import(&bytes)?.circuit;
+    assert_eq!(saved.footprints().next().ok_or("row")?.footprint, "SMD");
+    let mut nested = Sheet::holding(saved.macro_body(scope).ok_or("body")?.clone());
+    assert!(nested.set_footprints(&[edit("Case2")]).is_err());
+    assert_eq!(
+        nested
+            .document()
+            .footprints()
+            .next()
+            .ok_or("nested")?
+            .footprint,
+        "Case2"
+    );
+    assert_eq!(
+        nested.document().parts()[0]
+            .native_package_selection()
+            .ok_or("selection")?
+            .permutations
+            .len(),
+        2
+    );
+    Ok(())
+}
+
+#[test]
 fn native_resistor_without_package_still_exports_version_four()
 -> Result<(), Box<dyn std::error::Error>> {
     let mut sheet = Sheet::default();

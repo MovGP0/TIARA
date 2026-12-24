@@ -489,6 +489,7 @@ pub fn place_stock(
         sheet.place_pinned_with_designator(kind, at, drawing.pins.clone(), value, designator)
     };
     sheet.load_native_identity(id, tag, drawing.pins, true);
+    sheet.load_stock_footprint(id, tag);
     if let Some((model, fields)) = properties {
         sheet.load_native_properties(id, Ok(model), fields);
     }
@@ -688,6 +689,10 @@ fn load_component_record(
     sheet.load_native_identity(id, record.tag, pins, native_point_on_grid(&record.data, 0));
     if let Some(package) = body.and_then(|bytes| properties::package(record.version, bytes)) {
         sheet.load_native_package(id, package);
+    } else if record.version == stock::VERSION
+        && body.is_some_and(|bytes| stock::is_owned(record.tag, record.version, bytes))
+    {
+        sheet.load_stock_footprint(id, record.tag);
     }
     if digital::symbol_code(record.tag).is_some() {
         sheet.load_native_digital(id, digital::decode(record));
@@ -854,6 +859,8 @@ fn component_label(version: u16, data: &[u8]) -> Option<(String, usize)> {
         Some((latin1(encoded).trim_end_matches('\0').to_owned(), end))
     }
 }
+
+pub(crate) use stock::passive_owner;
 
 /// Ground has no package header. For digital and other label-derived kinds
 /// the class itself is authoritative, even after a caption change.
@@ -1528,6 +1535,7 @@ fn encode_preserved_component(
         changed.data[range.start - 4..range.start].copy_from_slice(&size.to_le_bytes());
         changed.data.splice(range, source);
     }
+    properties::write_package(&mut changed, part)?;
     Ok(changed)
 }
 
@@ -1810,6 +1818,7 @@ fn encode_new_component(part: &Part, document: &Document) -> Result<NativeRecord
         data,
     };
     encode_storage_startup(&mut record, part)?;
+    properties::write_package(&mut record, part)?;
     Ok(record)
 }
 

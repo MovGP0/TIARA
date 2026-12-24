@@ -31,6 +31,7 @@ mod digital_bindings;
 #[path = "schematic_packages.rs"]
 mod packages;
 pub use digital_bindings::{DigitalBinding, DigitalModel};
+pub use packages::{FootprintChange, FootprintRow};
 
 #[path = "schematic_block.rs"]
 pub mod block;
@@ -217,7 +218,10 @@ pub struct Part {
         skip_serializing_if = "Option::is_none"
     )]
     native_tolerance: Option<crate::schematic_file::passives::Tolerance>,
-    /// Source-derived selection only. Physical assignments come from the user's library.
+    /// A TIARA stock header whose placeholder can be replaced on first assignment.
+    #[serde(skip)]
+    stock_footprint: Option<&'static str>,
+    /// User-selected or source-derived package. Physical assignments come from the user's library.
     #[serde(skip)]
     native_package: Option<Arc<crate::package::PackageSelection>>,
     /// Saved capacitor voltage or inductor current from the native property record.
@@ -290,6 +294,7 @@ impl Part {
             native_linear_model: None,
             native_startup_field: None,
             native_tolerance: None,
+            stock_footprint: None,
             native_package: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,
@@ -2056,6 +2061,7 @@ impl Sheet {
             native_linear_model: None,
             native_startup_field: None,
             native_tolerance: None,
+            stock_footprint: None,
             native_package: None,
             native_digital: None,
             native_origin: NativeOrigin::Unverified,

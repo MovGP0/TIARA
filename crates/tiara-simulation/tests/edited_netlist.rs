@@ -130,3 +130,55 @@ fn unicode_continuation_points_to_the_edited_divider_and_solver_obeys_kcl() {
     assert_eq!(invalid[..err.bytes.start].encode_utf16().count(), 54);
     assert_eq!(invalid[..err.bytes.end].encode_utf16().count(), 56);
 }
+
+#[test]
+fn edited_nodal_dc_preserves_labels_and_uses_the_bias_even_with_other_analyses() {
+    let text = "Bridge\nVbias Top 0 DC 12 AC 2\nVneg return 0 -3\nR1 TOP mid 1k\nR2 MID return 2k\nR3 Top 007 1k\nR4 007 return 1k\nR5 007 MID 4k\n.ac DEC 2 10 1k\n.dc Vbias 0 1 .1\n.end";
+    let rows = compile(text).unwrap().dc_nodal_voltages().unwrap();
+    assert_eq!(rows.len(), 4);
+    let at = |name: &str| rows.iter().find(|r| r.node == name).unwrap().volts;
+    let (a, b) = (at("mid"), at("007"));
+    assert!((at("Top") - 12.).abs() < 1e-12 && (at("return") + 3.).abs() < 1e-12);
+    assert!(((a - 12.) / 1000. + (a + 3.) / 2000. + (a - b) / 4000.).abs() < 1e-12);
+    assert!(((b - 12.) / 1000. + (b + 3.) / 1000. + (b - a) / 4000.).abs() < 1e-12);
+}
+
+#[test]
+fn no_partial_dc_voltages_for_invalid_circuits_or_missing_model_support() {
+    for cards in [
+        "R1 x y 1k",
+        "V9 a 0 1\nV3 a 0 2",
+        "Ionly a 0 1m",
+        "V1 node 0 1\nR1 x y 1k",
+    ] {
+        let text = format!("T\n{cards}\n.end");
+        let err = compile(&text).unwrap().dc_nodal_voltages().unwrap_err();
+        assert!(!err.message.is_empty());
+    }
+    let text = "T\nV1 a 0 1\nD7 a 0 Local\n.model Local D(Is=3n)\n.end";
+    let error = compile(text).unwrap().dc_nodal_voltages().unwrap_err();
+    assert_eq!(&text[error.bytes], "Local");
+    assert!(error.message.contains("D7"));
+    let text = "T\nV1 a 0 -3m\n.model unused D(Is=3n)\n.end";
+    let rows = compile(text).unwrap().dc_nodal_voltages().unwrap();
+    assert_eq!(rows[0].node, "a");
+    assert!((rows[0].volts + 0.003).abs() < 1e-14);
+}
+
+#[test]
+fn dc_unknown_limit_applies_before_both_dense_solver_paths() {
+    use std::fmt::Write as _;
+    for value in ["1k", "1f"] {
+        let mut text = String::from("Large\nVbias rail 0 5\n");
+        for i in 1..spicesharp::MAX_DENSE_UNKNOWNS {
+            writeln!(text, "R{i} n{i} rail {value}").unwrap();
+        }
+        text.push_str(".END\n");
+        let error = compile(&text).unwrap().dc_nodal_voltages().unwrap_err();
+        assert_eq!(
+            &text[error.bytes],
+            format!("R{}", spicesharp::MAX_DENSE_UNKNOWNS - 1)
+        );
+        assert!(error.message.contains("dense solver limit"));
+    }
+}

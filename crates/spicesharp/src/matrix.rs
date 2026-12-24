@@ -10,7 +10,7 @@ pub struct Matrix {
 impl Matrix {
     pub fn new(size: usize) -> Result<Self, Error> {
         // Bound the allocation until sparse factorization is available.
-        if size > 2049 {
+        if size > crate::MAX_DENSE_UNKNOWNS + 1 {
             return Err(Error::TooLarge(size - 1));
         }
         Ok(Self {

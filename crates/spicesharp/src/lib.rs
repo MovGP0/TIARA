@@ -24,6 +24,9 @@ pub use sweep::Sweep;
 mod analysis;
 pub use analysis::MIN_RESISTANCE;
 pub use analysis::transient::{Integration, Transient};
+/// Maximum simultaneous equations, excluding the reference node.
+pub const MAX_DENSE_UNKNOWNS: usize = 2048;
+
 mod matrix;
 mod sweep;
 mod topology;

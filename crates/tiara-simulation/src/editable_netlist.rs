@@ -1,6 +1,8 @@
 //! Compile an immutable snapshot of an edited deck. No schematic, filesystem
 //! or solver state participates in name binding or validation.
 mod device;
+mod nodal;
+pub use nodal::NodeVoltage;
 mod model;
 pub use crate::spice_commands::strict::Diagnostic;
 use crate::spice_commands::{

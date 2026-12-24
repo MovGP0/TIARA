@@ -5,6 +5,7 @@ mod ac_transfer;
 pub use ac::AcNodeVoltage;
 pub use ac_transfer::{AcResponse, AcTransfer};
 mod bipolar;
+mod coupling;
 mod device;
 mod diode;
 mod jfet;
@@ -39,6 +40,7 @@ pub struct Program {
     pub elements: Vec<Element>,
     pub models: Vec<Model>,
     pub analyses: Analyses,
+    couplings: spicesharp::Couplings,
 }
 
 #[derive(Debug)]
@@ -189,12 +191,21 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
     };
     let mut elements = Vec::new();
     for card in &source.records {
-        if !card.head.text.starts_with('.') {
+        if card.head.text.starts_with(['K', 'k']) {
+            Name::read(&card.head)?;
+            if !symbols
+                .references
+                .insert(card.head.text.to_ascii_uppercase())
+            {
+                return Err(Diagnostic::at(&card.head, "Duplicate device."));
+            }
+        } else if !card.head.text.starts_with('.') {
             let (element, line) = symbols.device(card, &models)?;
             netlist.lines.push(line);
             elements.push(element);
         }
     }
+    let couplings = coupling::bind(&source.records, &mut netlist.lines)?;
     if elements.is_empty() {
         return Err(Diagnostic::at(&source.title, "No devices in the circuit."));
     }
@@ -209,5 +220,6 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
         elements,
         models,
         analyses,
+        couplings,
     })
 }

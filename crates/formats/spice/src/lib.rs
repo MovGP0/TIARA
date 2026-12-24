@@ -12,6 +12,7 @@ pub const FORMAT: Format = Format {
 use std::io;
 
 pub mod bipolar;
+pub mod coupling;
 mod deck;
 pub mod model;
 pub mod mosfet;

@@ -56,7 +56,7 @@ impl Program {
     /// byte zero). Never return partial, missing or nonfinite readings.
     pub fn dc_nodal_voltages(mut self) -> Result<Vec<NodeVoltage>, Diagnostic> {
         let mut nodes = Self::checked_nodes(&self.elements, false)?;
-        if self.elements.iter().any(|e| e.model.is_some()) {
+        if self.requires_binding() {
             return self.model_bias(&nodes);
         }
         // Unused declarations follow the devices and do not participate in DC.

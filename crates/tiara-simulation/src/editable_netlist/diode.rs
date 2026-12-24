@@ -201,13 +201,17 @@ impl Program {
             let part = basic.next().ok_or_else(invalid)?;
             let element = match (part, model) {
                 (Part::Diode { .. }, Some(m)) => Element::Diode(m.diode()?),
-                (_, None) => linear::element(part, bias).ok_or_else(invalid)?,
+                (_, None) => {
+                    linear::element(part, bias && self.couplings.is_empty()).ok_or_else(invalid)?
+                }
                 _ => return Err(invalid()),
             };
             let [from, to] = dc_solver::ends_of(part);
             devices.push((label, from, to, element));
         }
-        let mut circuit = Circuit::new(devices).map_err(|e| self.solve_error(&e))?;
+        let mut circuit = Circuit::new(devices)
+            .and_then(|c| c.with_couplings(&self.couplings))
+            .map_err(|e| self.solve_error(&e))?;
         for q in self.elements.iter().filter_map(|e| e.bipolar.as_ref()) {
             circuit = q.bind(circuit).map_err(|e| self.solve_error(&e))?;
         }

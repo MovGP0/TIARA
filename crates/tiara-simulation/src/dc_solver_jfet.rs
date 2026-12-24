@@ -22,7 +22,8 @@ pub struct BoundJfet {
 
 impl Circuit {
     pub(super) fn has_models(&self) -> bool {
-        !self.diode_models.is_empty()
+        !self.couplings.is_empty()
+            || !self.diode_models.is_empty()
             || !self.jfets.is_empty()
             || !self.mosfets.is_empty()
             || !self.bipolars.is_empty()

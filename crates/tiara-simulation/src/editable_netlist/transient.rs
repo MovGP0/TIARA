@@ -85,11 +85,14 @@ impl Program {
         let mut table = dc_solver::edited_transient(
             &self.netlist,
             &request,
-            diodes,
-            jfets,
-            mosfets,
-            bipolars,
-            switches,
+            dc_solver::EditedModels {
+                diodes,
+                jfets,
+                mosfets,
+                bipolars,
+                switches,
+                couplings: self.couplings,
+            },
         )
         .map_err(|why| problem(why.to_string()))?;
         let sources = self

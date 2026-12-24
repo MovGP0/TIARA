@@ -42,6 +42,8 @@ use crate::transient_timing::{MAX_TRANSIENT_STEPS, TransientOutput, TransientTim
 
 #[path = "dc_solver_bound.rs"]
 mod bound;
+#[path = "dc_solver_coupling.rs"]
+mod coupling;
 #[path = "dc_solver_jfet.rs"]
 mod jfet;
 pub(crate) use jfet::BoundJfet;
@@ -312,6 +314,7 @@ struct Circuit {
     mosfets: Vec<BoundMosfet>,
     bipolars: Vec<BoundBipolar>,
     switches: Vec<BoundSwitch>,
+    couplings: spicesharp::Couplings,
     clamps: Vec<pwl::Branch>,
     parts: Vec<Part>,
     drives: Vec<(usize, Waveform)>,
@@ -455,6 +458,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         mosfets: Vec::new(),
         bipolars: Vec::new(),
         switches: Vec::new(),
+        couplings: spicesharp::Couplings::default(),
         clamps: Vec::new(),
         parts,
         drives,
@@ -1253,14 +1257,19 @@ pub fn transient_with_ceiling(
     timed_run(&pwl::read(netlist)?, timing, interval, initial_state, rule)
 }
 
+pub(crate) struct EditedModels {
+    pub diodes: BTreeMap<usize, spicesharp::DiodeModel>,
+    pub jfets: Vec<BoundJfet>,
+    pub mosfets: Vec<BoundMosfet>,
+    pub bipolars: Vec<BoundBipolar>,
+    pub switches: Vec<BoundSwitch>,
+    pub couplings: spicesharp::Couplings,
+}
+
 pub(crate) fn edited_transient(
     netlist: &crate::spice_netlist::Netlist,
     request: &crate::spice_netlist::Analysis,
-    models: BTreeMap<usize, spicesharp::DiodeModel>,
-    jfets: Vec<BoundJfet>,
-    mosfets: Vec<BoundMosfet>,
-    bipolars: Vec<BoundBipolar>,
-    switches: Vec<BoundSwitch>,
+    bindings: EditedModels,
 ) -> Result<Table, Error> {
     let crate::spice_netlist::Analysis::TransientConfigured {
         step,
@@ -1286,7 +1295,16 @@ pub(crate) fn edited_transient(
             .unwrap_or(interval),
     )
     .map_err(Error::Beyond)?;
+    let EditedModels {
+        diodes: models,
+        jfets,
+        mosfets,
+        bipolars,
+        switches,
+        couplings,
+    } = bindings;
     let mut circuit = Circuit::read(netlist)?;
+    circuit.couplings = couplings;
     for (i, p) in circuit.parts.iter().enumerate() {
         if matches!(p, Part::Diode { .. }) != models.contains_key(&i) {
             return Err(Error::Unreadable(
@@ -1734,7 +1752,7 @@ fn integrate(
     } else {
         pwl::transient(circuit, devices, &mut history.segments, next)?
     };
-    remember(&circuit.parts, &table, integration, history)?;
+    remember(circuit, &table, integration, history)?;
     if matches!(history.rule, TransientRule::Gear(_)) {
         history.gear.record_interval(elapsed);
     }
@@ -2203,6 +2221,7 @@ fn companion(
                     amps: carried,
                 });
             }
+            Part::Inductor { .. } if !circuit.couplings.is_empty() => standing.push(part.clone()),
             Part::Inductor { from, to, henries } => {
                 let (conductance, carried) =
                     integration.inductor(*henries, integration.held(history, which));
@@ -2233,7 +2252,7 @@ fn set_source_value(part: &mut Part, value: f64) {
 
 /// Keeps the voltage and current computed using the same companions as the solve.
 fn remember(
-    parts: &[Part],
+    circuit: &Circuit,
     table: &Table,
     integration: IntegrationStep,
     history: &mut TransientHistory,
@@ -2248,6 +2267,8 @@ fn remember(
             .unwrap_or_default()
     };
 
+    let parts = &circuit.parts;
+    let mut winding = 0;
     let keep_conjugate = matches!(history.rule, TransientRule::Trapezoidal);
     for (which, part) in parts.iter().enumerate() {
         let stored = match part {
@@ -2266,6 +2287,17 @@ fn remember(
                     0.0
                 };
                 StoredEnergy { value, conjugate }
+            }
+            Part::Inductor { from, to, .. } if !circuit.couplings.is_empty() => {
+                winding += 1;
+                let value = table
+                    .column(&format!("I(L{winding})"))
+                    .and_then(|v| v.first().copied())
+                    .ok_or(Error::DoesNotSettle)?;
+                StoredEnergy {
+                    value,
+                    conjugate: voltage(from) - voltage(to),
+                }
             }
             Part::Inductor { from, to, henries } => {
                 let across = voltage(from) - voltage(to);

@@ -136,7 +136,7 @@ impl Program {
         let tiny = parts.iter().any(
             |p| matches!(p, Part::Resistor { ohms, .. } if *ohms < spicesharp::MIN_RESISTANCE),
         );
-        let circuit = if tiny && !self.elements.iter().any(|e| e.model.is_some()) {
+        let circuit = if tiny && !self.requires_binding() {
             None
         } else {
             Some(self.bound_circuit(&parts, true)?)

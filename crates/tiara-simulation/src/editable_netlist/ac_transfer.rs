@@ -107,7 +107,7 @@ impl Program {
         {
             return Err(problem("AC result exceeds the table or diagram size limit. Reduce the sweep or diagram choices.".into()));
         }
-        let (table, current) = if self.elements.iter().any(|e| e.model.is_some()) {
+        let (table, current) = if self.requires_binding() {
             self.biased_grid(
                 &grid,
                 &nodes.values().copied().collect::<Vec<_>>(),

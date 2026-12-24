@@ -37,7 +37,7 @@ pub(super) fn solve(
     let labels = linear::labels(parts);
     let extra = diode_labels(circuit);
     let mut devices = Vec::with_capacity(parts.len());
-    let mut offsets = Vec::new();
+    let mut offsets = circuit.winding_offsets(parts, &labels, history, mode)?;
     let mut junctions = Vec::new();
     let mut models = circuit.diode_models.iter().zip(&extra);
     for (part, label) in parts.iter().zip(&labels) {
@@ -108,7 +108,7 @@ pub(super) fn solve(
         q.load(&mut devices);
     }
     circuit.load_switches(parts, &labels, &mut devices)?;
-    let model = spicesharp::Circuit::new(devices)?;
+    let model = circuit.bind_windings(spicesharp::Circuit::new(devices)?, mode)?;
     let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
         fet.remember(index, history, mode, &point, previous)?;

@@ -1112,3 +1112,73 @@ Vsense drive 0 0
         "Vmissing"
     );
 }
+
+#[test]
+fn coupling_draft_solves_sweeps_and_current_ramps_and_selects_missing_winding() {
+    let source = r"Mutual inductance
+Ip 0 primary DC 0 AC 1 PWL(0 0 10m 10)
+Lp primary 0 1m
+Ls secondary 0 4m
+K1 Lp Ls -.5
+.op
+.ac lin 2 100 300
+.tran 1m 5m 0 100u
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = dispatch(&mut state, &info);
+    let bias = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&bias).unwrap();
+    let nodes = json["compilation"]["voltages"].as_array().unwrap();
+    assert_eq!(nodes.len(), 2);
+    assert!(
+        nodes
+            .iter()
+            .all(|n| n["volts"].as_f64().unwrap().abs() < 1e-12)
+    );
+    let task = sweep(&mut state, &bias, None);
+    let ac = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&ac).unwrap();
+    let table = &json["compilation"]["transfer"]["voltage"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(secondary)")
+        .unwrap();
+    let value = table["rows"][0][col].as_f64().unwrap();
+    assert!(std::f64::consts::TAU.mul_add(-0.1, value).abs() < 1e-10);
+    let task = transient(&mut state, &ac, None);
+    let tr = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&tr).unwrap();
+    let table = &json["compilation"]["transfer"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(secondary)")
+        .unwrap();
+    let rows = table["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 6);
+    for row in rows.iter().skip(1) {
+        assert!((row[col].as_f64().unwrap() + 1.).abs() < 1e-10);
+    }
+    let bad = change(
+        &mut state,
+        &tr,
+        Command::Text {
+            text: source.replace("Lp Ls", "Lp Lmissing"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = dispatch(&mut state, &bad);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "Lmissing"
+    );
+}

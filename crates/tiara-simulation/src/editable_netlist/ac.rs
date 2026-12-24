@@ -72,7 +72,7 @@ impl Program {
         }
         self.prepare_ac();
         let nodes = Self::checked_nodes(&self.elements, true)?;
-        if self.elements.iter().any(|e| e.model.is_some()) {
+        if self.requires_binding() {
             let parts = self.device_parts()?;
             let circuit = self.bound_circuit(&parts, false)?;
             let sources =

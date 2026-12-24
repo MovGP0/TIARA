@@ -36,7 +36,9 @@ impl Symbols {
         if matches!(kind, b'V' | b'I') {
             words.extend(source(args)?);
         } else {
-            if let Some(extra) = args.get(1) {
+            if let Some(extra) = args.get(1)
+                && !matches!(kind, b'C' | b'L')
+            {
                 return Err(Diagnostic::at(extra, "Unexpected device field."));
             }
             let arg = &args[0];
@@ -53,6 +55,19 @@ impl Symbols {
                     return Err(Diagnostic::at(arg, "Expected a positive component value."));
                 }
                 words.push(format!("{value:e}"));
+                if let Some(extra) = args.get(1) {
+                    let fields = args[1..].iter().flat_map(parts).collect::<Vec<_>>();
+                    let [key, equals, preset] = fields.as_slice() else {
+                        return Err(Diagnostic::at(
+                            fields.get(3).unwrap_or(extra),
+                            "Expected one IC=value assignment.",
+                        ));
+                    };
+                    if !key.text.eq_ignore_ascii_case("IC") || equals.text != "=" {
+                        return Err(Diagnostic::at(key, "Expected IC=value."));
+                    }
+                    words.push(format!("IC={:e}", number(preset)?));
+                }
             }
         }
         let line = words.join(" ");

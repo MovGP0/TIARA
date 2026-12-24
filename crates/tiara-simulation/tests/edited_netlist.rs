@@ -291,3 +291,21 @@ fn ac_errors_reject_the_whole_draft() {
         assert!(compile(&text).unwrap().ac_nodal_voltages(1e3).is_err());
     }
 }
+
+#[test]
+fn storage_assignment_keeps_signed_values_and_original_diagnostic_ranges() {
+    let p = compile("Storage\nC1 a 0 1u Ic=-2.5\nL1 b 0 1m\n+ IC = 3m\n.end").unwrap();
+    assert!(p.netlist.lines[0].ends_with(" IC=-2.5e0"));
+    assert!(p.netlist.lines[1].ends_with(" IC=3e-3"));
+    for (device, token) in [
+        ("R1 a 0 5 IC=0", "IC=0"),
+        ("C1 a 0 1u ic=3e+", "3e+"),
+        ("L1 a 0 1m IC=3m IC=2m", "IC"),
+        ("C1 a 0 1u IC=", "IC="),
+        ("C1 a 0 1u R=5", "R"),
+    ] {
+        let text = format!("Storage\n{device}\n.end");
+        let d = compile(&text).unwrap_err();
+        assert_eq!(&text[d.bytes], token);
+    }
+}

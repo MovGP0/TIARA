@@ -188,7 +188,7 @@ fn ac_report(response: AcTransfer) -> NetlistCompilation {
 fn transfer_report(response: DcTransfer) -> NetlistCompilation {
     let (message, transfer) = match response {
         DcTransfer::ChooseSources(sources) => (
-            "Choose the DC sweep source and range.".into(),
+            "Choose the DC sweep input and range.".into(),
             Transfer::Settings { sources },
         ),
         DcTransfer::Results(table) => (

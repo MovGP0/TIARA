@@ -503,7 +503,7 @@ export class NetlistEditorController
         if (command.type === "dcTransfer" && !failed)
         {
           if (!transfer || voltages || ac || (transfer.type === "settings"
-            ? command.settings || !transfer.sources.length || transfer.sources.some(name => !/^[IV]/i.test(name))
+            ? command.settings || !transfer.sources.length || transfer.sources.some(name => !/^[IVR]/i.test(name))
             : transfer.type !== "results" || transfer.columns.length < 2 || !transfer.rows.length
               || transfer.columns.some(name => !name) || new Set(transfer.columns).size !== transfer.columns.length
               || transfer.rows.some(row => row.length !== transfer.columns.length || row.some(value => !Number.isFinite(value)))))

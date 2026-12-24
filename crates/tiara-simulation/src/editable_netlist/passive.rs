@@ -19,12 +19,28 @@ fn scalar(option: Option<&passive::Assignment<'_>>, default: f64) -> Result<f64,
     option.map_or(Ok(default), |a| number(&a.value))
 }
 
+// Preserve the evaluation order of the static card. Inferring a ratio
+// from the rounded effective value loses precision and can overflow.
+#[derive(Debug)]
+pub(super) struct Resistance {
+    scale: f64,
+    factor: f64,
+    multiplier: f64,
+}
+
+impl Resistance {
+    pub(super) fn effective(&self, nominal: f64) -> Option<f64> {
+        let ohms = nominal * self.scale * self.factor / self.multiplier;
+        (ohms > 0. && ohms.recip().is_finite() && ohms.is_finite()).then_some(ohms)
+    }
+}
+
 fn at_temperature(
     nominal: f64,
     model: &Parameters,
     options: &passive::Options<'_>,
     at: &Token<'_>,
-) -> Result<(f64, f64), Diagnostic> {
+) -> Result<(f64, f64, f64, f64), Diagnostic> {
     let scale = scalar(options.scale.as_ref(), 1.)?;
     if let Some(s) = &options.scale
         && scale <= 0.
@@ -68,7 +84,7 @@ fn at_temperature(
             "Scaled passive value at this temperature must be finite and positive.",
         ));
     }
-    Ok((adjusted, kelvin))
+    Ok((adjusted, kelvin, scale, factor))
 }
 
 impl Symbols {
@@ -106,7 +122,7 @@ impl Symbols {
             ));
         }
         let options = card.options;
-        let (value, kelvin) = at_temperature(value, model, &options, &args[0])?;
+        let (value, kelvin, scale, factor) = at_temperature(value, model, &options, &args[0])?;
         if kind == b'R' && (options.temp.is_some() || options.dtemp.is_some()) {
             self.resistor_temperatures
                 .insert(head.text.to_owned(), kelvin);
@@ -130,6 +146,16 @@ impl Symbols {
         } else {
             (value, 1.)
         };
+        if kind == b'R' {
+            self.resistors.insert(
+                head.text.to_owned(),
+                Resistance {
+                    scale,
+                    factor,
+                    multiplier,
+                },
+            );
+        }
         words.push(format!("{effective:e}"));
         if let Some(ic) = options.initial {
             if kind == b'R' {

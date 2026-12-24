@@ -139,9 +139,7 @@ impl SweepSettings {
             .filter(|source| source.eq_ignore_ascii_case(self.input.trim()))
             .collect();
         if matching.len() != 1 {
-            return Err(format!(
-                "{name} input must name one available voltage or current source"
-            ));
+            return Err(format!("{name} input must name one available sweep target"));
         }
         let from = number(&format!("{name} Start value"), &self.start)?;
         let to = number(&format!("{name} End value"), &self.end)?;

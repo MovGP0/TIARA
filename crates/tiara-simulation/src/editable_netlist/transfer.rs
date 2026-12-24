@@ -6,9 +6,10 @@ use crate::{
     dc_sweep::{self, CommandRequest, SourceGrid},
     simulator::Table,
 };
+use spicesharp::DcOverride;
 use std::ops::Range;
 
-/// The source dialog is needed only if no DC directive was authored.
+/// The sweep dialog is needed only if no DC directive was authored.
 #[derive(Debug)]
 pub enum DcTransfer {
     ChooseSources(Vec<String>),
@@ -16,19 +17,32 @@ pub enum DcTransfer {
 }
 
 impl Program {
-    fn independent_sources(&self) -> Vec<String> {
-        self.elements
-            .iter()
-            .map(|e| &e.reference.text)
+    fn sweep_targets(&self) -> Vec<String> {
+        // Keep a source as the default even if a resistor appears first.
+        let names = self.elements.iter().map(|e| &e.reference.text);
+        names
+            .clone()
             .filter(|s| s.starts_with(['V', 'v', 'I', 'i']))
+            .chain(names.filter(|s| s.starts_with(['R', 'r'])))
             .cloned()
             .collect()
+    }
+
+    fn change<'s>(&self, name: &'s str, value: f64) -> Result<DcOverride<'s>, String> {
+        if let Some(resistor) = self.resistors.get(name) {
+            let ohms = resistor
+                .effective(value)
+                .ok_or_else(|| format!("Invalid effective resistance for {name}={value}."))?;
+            Ok(DcOverride::Resistance(name, ohms))
+        } else {
+            Ok(DcOverride::Source(name, value))
+        }
     }
 
     /// Run a local DC command or configure a sweep for a draft without one.
     ///
     /// # Errors
-    /// Invalid sources, conflicting settings and failed points prevent publication.
+    /// Invalid targets, conflicting settings and failed points prevent publication.
     pub fn dc_transfer(
         mut self,
         settings: Option<&DcTransferSettings>,
@@ -43,11 +57,10 @@ impl Program {
             bytes: location.clone(),
             message,
         };
-        let sources = self.independent_sources();
+        let sources = self.sweep_targets();
         if sources.is_empty() {
             return Err(problem(
-                "DC Transfer Characteristic requires an independent voltage or current source."
-                    .into(),
+                "DC Transfer Characteristic requires an independent source or resistor.".into(),
             ));
         }
         let mut grid = match (self.analyses.requests.dc.take(), settings) {
@@ -69,7 +82,7 @@ impl Program {
             let name = sources
                 .iter()
                 .find(|s| s.eq_ignore_ascii_case(&axis.name))
-                .ok_or_else(|| problem(format!("Unknown DC source {}.", axis.name)))?;
+                .ok_or_else(|| problem(format!("Unknown DC sweep target {}.", axis.name)))?;
             axis.name.clone_from(name);
         }
         self.transfer_grid(&grid, location).map(DcTransfer::Results)
@@ -136,7 +149,15 @@ impl Program {
         let tiny = parts.iter().any(
             |p| matches!(p, Part::Resistor { ohms, .. } if *ohms < spicesharp::MIN_RESISTANCE),
         );
-        let circuit = if tiny && !self.requires_binding() {
+        let tiny_sweep = std::iter::once(&grid.main).chain(&grid.nested).any(|axis| {
+            self.resistors.get(&axis.name).is_some_and(|r| {
+                axis.values.iter().any(|&value| {
+                    r.effective(value)
+                        .is_some_and(|ohms| ohms < spicesharp::MIN_RESISTANCE)
+                })
+            })
+        });
+        let circuit = if (tiny || tiny_sweep) && !self.requires_binding() {
             None
         } else {
             Some(self.bound_circuit(&parts, true)?)
@@ -144,17 +165,18 @@ impl Program {
         let axis = &grid.main;
         let family = |outer: Option<(&str, f64)>| -> Result<Table, String> {
             // Every outer value starts a fresh sweep with the instance hints.
+            let outer = outer
+                .map(|(name, value)| self.change(name, value))
+                .transpose()?;
             let mut accepted = None;
-            let mut solve = |drives: &[(&str, f64)]| -> Result<Vec<f64>, String> {
+            let mut solve = |value| -> Result<Vec<f64>, String> {
+                let main = self.change(&axis.name, value)?;
+                let changes = std::iter::once(main).chain(outer);
                 let Some(circuit) = &circuit else {
-                    return self.linear_point(&parts, drives);
+                    return self.linear_point(&parts, changes);
                 };
-                let point = accepted
-                    .as_ref()
-                    .map_or_else(
-                        || circuit.op_with(drives),
-                        |states| circuit.op_with_switches(drives, states),
-                    )
+                let point = circuit
+                    .op_at(changes, accepted.as_ref())
                     .map_err(|why| why.to_string())?;
                 accepted = Some(point.switches().clone());
                 ordered
@@ -166,12 +188,7 @@ impl Program {
             };
             let mut rows = Vec::with_capacity(axis.values.len());
             for &value in &axis.values {
-                let main = (axis.name.as_str(), value);
-                let result = if let Some(other) = outer {
-                    solve(&[main, other])
-                } else {
-                    solve(&[main])
-                };
+                let result = solve(value);
                 let mut row = Vec::with_capacity(width);
                 row.push(value);
                 row.extend(result.map_err(|why| format!("DC sweep {}={value}: {why}", axis.name))?);
@@ -202,18 +219,24 @@ impl Program {
             .map_err(problem)
     }
 
-    fn linear_point(&self, parts: &[Part], drives: &[(&str, f64)]) -> Result<Vec<f64>, String> {
+    fn linear_point<'a>(
+        &self,
+        parts: &[Part],
+        changes: impl Iterator<Item = DcOverride<'a>>,
+    ) -> Result<Vec<f64>, String> {
         let mut point = parts.to_vec();
-        for &(name, value) in drives {
+        for change in changes {
+            let (DcOverride::Source(name, value) | DcOverride::Resistance(name, value)) = change;
             let at = self
                 .elements
                 .iter()
                 .position(|e| e.reference.text == name)
-                .ok_or_else(|| format!("Unknown DC source {name}."))?;
+                .ok_or_else(|| format!("Unknown DC target {name}."))?;
             match &mut point[at] {
+                Part::Resistor { ohms, .. } => *ohms = value,
                 Part::Voltage { volts, .. } => *volts = value,
                 Part::Current { amps, .. } => *amps = value,
-                _ => return Err(format!("Invalid DC source {name}.")),
+                _ => return Err(format!("Invalid DC target {name}.")),
             }
         }
         dc_solver::solve(&point)

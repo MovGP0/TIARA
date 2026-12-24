@@ -395,6 +395,48 @@ fn authored_transfer_runs_the_dirty_draft_and_rejects_late_replies() {
 }
 
 #[test]
+fn resistor_sweeps_publish_the_nominal_grid_and_clear_results_on_failure() {
+    let mut state = NetlistEditorState::default();
+    let text = "Resistance and supply sweep
+V1 in 0 6
+R1 in out 2k film M=2 SCALE=1.5 TEMP=77
+R2 out 0 1k
+.model film R(TC1=1m TNOM=27)
+.dc r1 1k 3k 1k V1 LIST 6 3 6
+.end";
+    let info = open(&mut state, text);
+    let command = transfer(&mut state, &info, None);
+    let reply = state.finish_run(command).unwrap().unwrap();
+    let data = &serde_json::to_value(&reply).unwrap()["compilation"]["transfer"];
+    assert_eq!(data["columns"][0], "R1");
+    assert_eq!(data["columns"][9], "I(V1) [V1=6 #2]");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (row, r) in rows.iter().zip([1000., 2000., 3000.]) {
+        assert!((row[0].as_f64().unwrap() - r).abs() < 1e-10);
+        let current = 6. / (1000. + r * 1.5 * 1.05 / 2.);
+        assert!(f64::mul_add(current, -1000., row[2].as_f64().unwrap()).abs() < 1e-10);
+        assert!((row[6].as_f64().unwrap() + current / 2.).abs() < 1e-14);
+        assert!((row[9].as_f64().unwrap() + current).abs() < 1e-14);
+    }
+    let draft = change(
+        &mut state,
+        &reply,
+        Command::Text {
+            text: text.replace("1k 3k 1k", "2k 0 -1k"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let bad = transfer(&mut state, &draft, None);
+    let failure = state.finish_run(bad).unwrap().unwrap();
+    let report = failure.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert!(draft.text[failure.selection.start..failure.selection.end].starts_with(".dc"));
+}
+
+#[test]
 fn transfer_settings_use_only_draft_sources_and_never_publish_partial_results() {
     let mut state = NetlistEditorState::default();
     let info = open(&mut state, SOURCE);
@@ -403,7 +445,7 @@ fn transfer_settings_use_only_draft_sources_and_never_publish_partial_results() 
     let json = serde_json::to_value(&setup).unwrap();
     assert_eq!(
         json["compilation"]["transfer"],
-        serde_json::json!({"type":"settings","sources":["Vref"]})
+        serde_json::json!({"type":"settings","sources":["Vref","R7"]})
     );
     let mut settings = DcTransferSettings::default();
     settings.main.input = "Vref".into();

@@ -37,7 +37,7 @@ export function DcSweepFields({ sweep, nested, sources, change, batch = false }:
       {([['Start value', 'start'], ['End value', 'end'], ['Number of points', 'points']] as const).map(([label, key]) => <label className="dialog-field" key={key}>{label}<input value={sweep[key]} maxLength={256} onChange={(event) => change({ [key]: event.target.value })} /></label>)}
       <fieldset className="dialog-options"><legend>Sweep type</legend>{(["linear", "logarithmic"] as const).map((type) => <label key={type}><input type="radio" name="dc-spacing" checked={sweep.sweepType === type} onChange={() => change({ sweepType: type })} />{type === "linear" ? "Linear" : "Logarithmic"}</label>)}</fieldset>
       <label className="dialog-field">Input<select aria-label="Input" value={sweep.input} onChange={(event) => change({ input: event.target.value })}>
-        <option value="">{nested && !batch ? "(No nested sweep)" : "Select a source"}</option>
+        <option value="">{nested && !batch ? "(No nested sweep)" : "Select an input"}</option>
         {sweep.input && !sources.includes(sweep.input) && <option value={sweep.input}>{sweep.input} (unavailable)</option>}
         {sources.map((source) => <option key={source} value={source}>{source}</option>)}
       </select></label>

@@ -94,9 +94,15 @@ test.beforeEach(async ({ page }) =>
         }
         if (command.type === "dcTransfer")
         {
+          if (info.text.includes(".dc R1 1k 2k 1k R2 LIST 1k 2k"))
+          {
+            const columns = ["R1", "V(Out) [R2=1000]", "V(Out) [R2=2000]"];
+            const rows = [1000, 2000].map(r => [r, 3000 / (r + 1000), 6000 / (r + 2000)]);
+            return { ...info, compilation: { success: true, transfer: { type: "results", columns, rows } } };
+          }
           if (!info.text.includes(".dc"))
           {
-            if (!command.settings) { return { ...info, compilation: { success: true, transfer: { type: "settings", sources: ["Vref", "Iload"] } } }; }
+            if (!command.settings) { return { ...info, compilation: { success: true, transfer: { type: "settings", sources: ["Vref", "Iload", "R1", "R2"] } } }; }
             if (command.settings.main.points !== "51") { return { ...info, compilation: { success: false, message: "Invalid point count" } }; }
             if (command.settings.main.input !== "Vref" || command.settings.nested.input !== "Iload") { throw new Error("Missing sweep settings"); }
           }
@@ -254,6 +260,7 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
   await source.fill(divider + ".end");
   await run();
   await expect(result.getByLabel("Input")).toHaveValue("Vref");
+  await expect(result.getByLabel("Input").locator("option[value=R1]")).toHaveCount(1);
   await result.getByLabel("Number of points").fill("1");
   await result.getByRole("button", { name: "OK", exact: true }).click();
   await expect(result.getByRole("alert")).toHaveText("Invalid point count");
@@ -267,6 +274,13 @@ test("DC transfer selects diagnostics, runs nested draft sweeps and switches cur
   await page.keyboard.press("Escape");
   await expect(result).toHaveCount(0);
   await expect(source).toHaveValue(divider + ".end");
+  await source.fill(divider + ".dc R1 1k 2k 1k R2 LIST 1k 2k\n.end");
+  await run();
+  await expect(result.getByText("R1 (Ω)", { exact: true })).toBeVisible();
+  await expect(result.locator("polyline.curve-line")).toHaveCount(2);
+  await result.getByRole("button", { name: "Table", exact: true }).click();
+  await expect(values.getByRole("columnheader", { name: "R1 (Ω)" })).toBeVisible();
+  await expect(values.getByRole("columnheader", { name: "V(Out) [R2 = 2 kΩ]" })).toBeVisible();
 });
 
 test("AC transfer plots a draft, pages signed current phasors and retries dialog settings", async ({ page }) =>

@@ -45,6 +45,7 @@ pub struct Program {
     pub models: Vec<Model>,
     pub analyses: Analyses,
     couplings: spicesharp::Couplings,
+    resistors: BTreeMap<String, passive::Resistance>,
     resistor_temperatures: BTreeMap<String, f64>,
 }
 
@@ -107,6 +108,7 @@ fn problem(e: Problem) -> Diagnostic {
 
 #[derive(Default)]
 struct Symbols {
+    resistors: BTreeMap<String, passive::Resistance>,
     resistor_temperatures: BTreeMap<String, f64>,
     windings: Vec<passive::Winding>,
     passives: BTreeMap<String, passive::Parameters>,
@@ -117,9 +119,16 @@ struct Symbols {
 }
 
 impl Symbols {
-    fn excitation(&self, card: &Record<'_>, name: &str) -> Result<(), Diagnostic> {
+    fn validate_input(
+        &self,
+        card: &Record<'_>,
+        name: &str,
+        allow_resistor: bool,
+    ) -> Result<(), Diagnostic> {
         let key = name.to_ascii_uppercase();
-        if key.starts_with(['V', 'I']) && self.references.contains(&key) {
+        if (key.starts_with(['V', 'I']) || (allow_resistor && key.starts_with('R')))
+            && self.references.contains(&key)
+        {
             return Ok(());
         }
         let field = card
@@ -129,7 +138,11 @@ impl Symbols {
             .unwrap_or(&card.head);
         Err(Diagnostic::at(
             field,
-            format!("Expected an independent source, found {name}."),
+            if allow_resistor {
+                format!("Expected an independent source or resistor, found {name}.")
+            } else {
+                format!("Expected an independent source, found {name}.")
+            },
         ))
     }
 
@@ -142,14 +155,14 @@ impl Symbols {
                 let Target::Named(name) = &sweep.target else {
                     return Err(Diagnostic::at(
                         &card.head,
-                        "Only independent source sweeps are supported.",
+                        "Choose an independent source or resistor for the DC sweep.",
                     ));
                 };
-                self.excitation(card, name)?;
+                self.validate_input(card, name, true)?;
                 if first.is_some_and(|s| s.eq_ignore_ascii_case(name)) {
                     return Err(Diagnostic::at(
                         &card.head,
-                        "Nested sweeps require different sources.",
+                        "Nested sweeps require different targets.",
                     ));
                 }
                 first = Some(name);
@@ -158,7 +171,7 @@ impl Symbols {
         if card.head.text.eq_ignore_ascii_case(".NOISE")
             && let Some(noise) = &analyses.requests.noise
         {
-            self.excitation(card, &noise.source)?;
+            self.validate_input(card, &noise.source, false)?;
             for node in std::iter::once(&noise.node).chain(&noise.reference) {
                 if !self.nodes.contains_key(&node.to_ascii_uppercase()) {
                     return Err(Diagnostic::at(
@@ -252,6 +265,7 @@ pub fn compile(text: &str) -> Result<Program, Diagnostic> {
         models,
         analyses,
         couplings,
+        resistors: symbols.resistors,
         resistor_temperatures: symbols.resistor_temperatures,
     })
 }

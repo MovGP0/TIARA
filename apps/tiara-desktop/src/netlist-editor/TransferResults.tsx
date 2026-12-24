@@ -8,12 +8,12 @@ import type { TransferReply } from "./types";
 type Data = Extract<TransferReply, { type: "results" }>;
 const PAGE = 8;
 
-function unit(name: string) { return /^i/i.test(name) ? "A" : "V"; }
+function unit(name: string) { return /^i/i.test(name) ? "A" : /^r/i.test(name) ? "Ω" : "V"; }
 
-function curveLabel(name: string)
+function curveLabel(name: string, exact = false)
 {
   return name.replace(/\[([^=\]]+)=([^ \]]+)/, (_, source: string, value: string) =>
-    "[" + source + " = " + engineeringReading(Number(value), unit(source)));
+    "[" + source + " = " + (exact ? value + " " + unit(source) : engineeringReading(Number(value), unit(source))));
 }
 
 function outputs(columns: string[])
@@ -44,10 +44,11 @@ export function TransferResults({ data, close }: { data: Data; close: () => void
   {
     const keys = [0, ...family.slice(start, start + PAGE)];
     const columns = keys.map(i => data.columns[i]);
-    const labels = columns.map(curveLabel);
+    if (/^r/i.test(columns[0])) { columns[0] += " (Ω)"; }
+    const labels = columns.map(name => curveLabel(name));
     // Keep distinct setpoints distinguishable when six digits round alike.
     return { title: "DC Transfer Characteristic", engine: "TIARA", domain: "sweep", summary: output,
-      table: { columns: new Set(labels).size === labels.length ? labels : columns, rows: data.rows.map(row => keys.map(i => row[i])) } };
+      table: { columns: new Set(labels).size === labels.length ? labels : columns.map(name => curveLabel(name, true)), rows: data.rows.map(row => keys.map(i => row[i])) } };
   }, [data, output, family, start]);
   return <dialog ref={ref} className="workbench-dialog netlist-transfer" aria-labelledby={id}
     onCancel={event => { event.preventDefault(); close(); }}

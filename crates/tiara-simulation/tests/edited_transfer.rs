@@ -46,7 +46,7 @@ fn dialog_uses_draft_sources_and_nested_logarithmic_grid() {
     else {
         panic!("missing source selection")
     };
-    assert_eq!(sources, ["Vref", "Iload"]);
+    assert_eq!(sources, ["Vref", "Iload", "R1", "R2"]);
     let mut fields = DcTransferSettings::default();
     fields.main.input = "VREF".into();
     fields.main.points = "3".into();
@@ -135,7 +135,7 @@ fn invalid_or_oversized_grids_and_late_numerical_failures_are_atomic() {
         assert!(deck[err.bytes].starts_with(".dc"));
     }
     assert!(
-        compile("Empty\nR1 a 0 1k\n.end")
+        compile("Empty\nC1 a 0 1u\n.end")
             .unwrap()
             .dc_transfer(None)
             .is_err()

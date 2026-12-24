@@ -286,7 +286,7 @@ test("DC transfer waits for queued edits and rejects mixed or incomplete matrice
   const result = { type: "results", columns: ["V1", "V(out)"], rows: [[0, 0], [1, 0.5]] };
   for (const change of [null, { session: "other" }, { generation: 2 }, { text: "earlier" }, { revision: 1 },
     { compilation: null }, ...[{}, { ...result, rows: [] }, { ...result, rows: [[1]] }, { ...result, rows: [[1, NaN]] },
-      { ...result, columns: ["V1", "V1"] }, { type: "settings", sources: ["R1"] }]
+      { ...result, columns: ["V1", "V1"] }, { type: "settings", sources: ["C1"] }]
       .map(transfer => ({ compilation: { success: true, transfer } }))])
   {
     let info = initial();
@@ -313,10 +313,10 @@ test("a stale sweep dialog cannot apply settings to a different source", async (
   const info = initial();
   const controller = new NetlistEditorController(info, async ({ command, revision }) => ({
     ...info, revision: revision + 1, text: command.text,
-    compilation: { success: true, transfer: { type: "settings", sources: ["Va", "Ib"] } }
+    compilation: { success: true, transfer: { type: "settings", sources: ["Va", "Ib", "rLoad"] } }
   }));
   await controller.dcTransfer();
-  assert.deepEqual(controller.getSnapshot().transfer.sources, ["Va", "Ib"]);
+  assert.deepEqual(controller.getSnapshot().transfer.sources, ["Va", "Ib", "rLoad"]);
   controller.edit("Changed");
   await tick();
   assert.match(await controller.dcTransfer({ main: { input: "Va" } }), /expired/);

@@ -12,7 +12,15 @@ export interface NetlistFindInfo { open: boolean; replaceOpen: boolean; againEna
 export interface FrequencyResponse { columns: string[]; rows: number[][]; plots: import("../analysis").AnalysisPlot[] }
 export type AcTransferReply = { type: "acSettings" } | { type: "acResults"; voltage: FrequencyResponse; current?: FrequencyResponse };
 export type TransientReply = { type: "transientSettings" } | { type: "transientResults"; columns: string[]; rows: number[][] };
-export type TransferReply = TransientReply | AcTransferReply | { type: "settings"; sources: string[] } | { type: "results"; columns: string[]; rows: number[][] };
+export interface NoiseReply
+{
+  type: "noiseResults";
+  probe: string;
+  source: string;
+  columns: string[];
+  rows: [number, number, number | null, number, number, ...number[]][];
+}
+export type TransferReply = NoiseReply | TransientReply | AcTransferReply | { type: "settings"; sources: string[] } | { type: "results"; columns: string[]; rows: number[][] };
 export interface NetlistVoltage { node: string; volts: number; phaseDegrees?: number }
 export interface AcFrequency { input: string; hertz: number }
 export interface NetlistEditorInfo
@@ -41,7 +49,7 @@ export interface NetlistEditorInfo
   printAvailable?: boolean;
   warningsVisible: boolean;
 }
-export type NetlistEditorCommand = { type: "text"; text: string; selection?: NetlistSelection } | { type: "transient"; text: string; generation: number; settings?: import("../analysis").TransientSettings } | { type: "acTransfer"; text: string; generation: number; settings?: import("../analysis").AcTransferSettings } | { type: "dcTransfer"; text: string; generation: number; settings?: import("../analysis").DcTransferSettings } | { type: "acNodalVoltages"; text: string; generation: number; frequency: string } | { type: "selectAll" | "compile" | "erc" | "dcNodalVoltages"; text: string; generation: number } | { type: "find"; source: NetlistSelectionSource; options: NetlistFindOptions } | { type: "findReplacement"; source: NetlistSelectionSource; options: NetlistReplaceOptions } | { type: "replace"; source: NetlistSelectionSource; options: NetlistReplaceOptions; mode: "one" | "all" } | { type: "cut" | "copy" | "paste" | "delete" | "searchAgain"; source: NetlistSelectionSource } | { type: "requestClose" | "cancelQuestion" | "discardQuestion" | "saveAs" | "save" | "new" | "openFile" | "readOpen" | "undo" | "openFind" | "openReplace" | "closeFind" | "beginOptions" | "beginMode" | "beginPrinterSetup" | "beginPrint" | "help" | "toggleWarnings" };
+export type NetlistEditorCommand = { type: "text"; text: string; selection?: NetlistSelection } | { type: "transient"; text: string; generation: number; settings?: import("../analysis").TransientSettings } | { type: "acTransfer"; text: string; generation: number; settings?: import("../analysis").AcTransferSettings } | { type: "dcTransfer"; text: string; generation: number; settings?: import("../analysis").DcTransferSettings } | { type: "acNodalVoltages"; text: string; generation: number; frequency: string } | { type: "selectAll" | "compile" | "erc" | "noise" | "dcNodalVoltages"; text: string; generation: number } | { type: "find"; source: NetlistSelectionSource; options: NetlistFindOptions } | { type: "findReplacement"; source: NetlistSelectionSource; options: NetlistReplaceOptions } | { type: "replace"; source: NetlistSelectionSource; options: NetlistReplaceOptions; mode: "one" | "all" } | { type: "cut" | "copy" | "paste" | "delete" | "searchAgain"; source: NetlistSelectionSource } | { type: "requestClose" | "cancelQuestion" | "discardQuestion" | "saveAs" | "save" | "new" | "openFile" | "readOpen" | "undo" | "openFind" | "openReplace" | "closeFind" | "beginOptions" | "beginMode" | "beginPrinterSetup" | "beginPrint" | "help" | "toggleWarnings" };
 export type NetlistEditorAction = { type: "open" } | { type: "finishOptions"; session: string; revision: number; request: string } | { type: "finishModal"; session: string; revision: number; generation: number; kind: NetlistModalKind; request: string } | { type: "clipboardStatus"; session: string; revision: number } | { type: "change"; session: string; revision: number; command: NetlistEditorCommand };
 
 export interface ErcFinding {

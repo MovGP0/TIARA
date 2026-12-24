@@ -1250,3 +1250,44 @@ RL b ref 50
         "TD"
     );
 }
+
+#[test]
+fn noise_run_binds_draft_serializes_null_and_rejects_late_answers() {
+    let mut state = NetlistEditorState::default();
+    let info = open(
+        &mut state,
+        "Isolated\nV1 a 0 1\nR1 b 0 1k\n.noise V(b) V1 lin 2 10 100\n.end",
+    );
+    let run = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
+        let command = serde_json::from_value(
+            serde_json::json!({"type":"noise","text":info.text,"generation":info.generation}),
+        )
+        .unwrap();
+        state
+            .prepare_analysis_command(&info.session, info.revision, command, None)
+            .unwrap()
+            .solve()
+    };
+    let superseded = run(&mut state, &info);
+    let fresh = run(&mut state, &info);
+    assert!(state.finish_run(superseded).is_err());
+    let report = state
+        .finish_run(fresh)
+        .unwrap()
+        .unwrap()
+        .compilation
+        .unwrap();
+    let data = serde_json::to_value(report.transfer.unwrap()).unwrap();
+    assert_eq!(data["type"], "noiseResults");
+    assert_eq!(data["probe"], "V(b,0)");
+    assert!(data["rows"][0][2].is_null());
+    assert!(data["rows"][1][3].as_f64().unwrap() > 0.);
+    let bad = open(
+        &mut state,
+        "Error\nV1 a 0 1\n.noise V(a) V2 lin 2 10 100\n.end",
+    );
+    let failed = run(&mut state, &bad);
+    let error = state.finish_run(failed).unwrap().unwrap();
+    assert!(!error.compilation.unwrap().success);
+    assert_eq!(&bad.text[error.selection.start..error.selection.end], "V2");
+}

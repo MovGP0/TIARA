@@ -100,6 +100,22 @@ impl AnalysisRun {
         self.compile()?.dc_transfer(settings)
     }
 
+    /// Evaluate the bound noise request on this exact editor draft.
+    ///
+    /// # Errors
+    /// Return a located deck or solver diagnostic, or reject a mismatched request.
+    pub fn noise(&self) -> Result<editable_netlist::NoiseRun, Diagnostic> {
+        if self.request.command != AnalysisCommand::Noise
+            || self.request.result_route != super::AnalysisResultRoute::Noise
+        {
+            return Err(Diagnostic {
+                bytes: 0..0,
+                message: "Expected a noise analysis request.".into(),
+            });
+        }
+        self.compile()?.noise()
+    }
+
     /// Execute an authored AC sweep or request settings for this exact input.
     ///
     /// # Errors

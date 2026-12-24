@@ -4,6 +4,7 @@ import { ercSummary } from "./erc";
 import { NodalVoltages } from "./NodalVoltages";
 import { DcTransferDialog } from "../dc-transfer-analysis/DcTransferDialog";
 import { AcTransferDialog } from "../ac-transfer-analysis/AcTransferDialog";
+import { NoiseResults } from "./NoiseResults";
 import { AcTransferResults } from "./AcTransferResults";
 import { TransientDialog } from "../transient-analysis/TransientDialog";
 import { TransientResults } from "./TransientResults";
@@ -304,6 +305,8 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
         return error;
       }}
       onCancel={() => controller.dismissTransfer()} />}
+    {!question && state.transfer?.type === "noiseResults" && <NoiseResults
+      data={state.transfer} close={() => controller.dismissTransfer()} />}
     {!question && state.transfer?.type === "acResults" && <AcTransferResults
       data={state.transfer} close={() => controller.dismissTransfer()} />}
     {!question && state.transfer?.type === "settings" && <DcTransferDialog

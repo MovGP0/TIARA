@@ -74,6 +74,10 @@ export class NetlistEditorController
   {
     return !this.state.busy && !this.state.closed && !this.state.info.pendingAction && !this.state.info.openReady && !this.modalPending;
   }
+  noise()
+  {
+    this.command({ type: "noise", text: this.state.body, generation: this.state.info.generation });
+  }
   async transient(settings?: TransientSettings): Promise<string | null>
   {
     if (!this.canSelectAll || (settings && this.state.transfer?.type !== "transientSettings"))
@@ -395,7 +399,7 @@ export class NetlistEditorController
     if (command.type === "toggleWarnings" && !this.canSelectAll) { return; }
     if (command.type === "undo" && (this.state.info.pendingAction || this.state.info.openReady
       || (!this.state.info.canUndo && this.state.pendingEdits === 0 && this.state.body === this.state.info.text))) { return; }
-    if ((command.type === "selectAll" || command.type === "erc" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
+    if ((command.type === "selectAll" || command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "transient" || command.type === "acTransfer" || command.type === "dcTransfer" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages") && !this.canSelectAll) { return; }
     if ((command.type === "openFind" || command.type === "openReplace" || command.type === "closeFind" || command.type === "find" || command.type === "findReplacement") && !this.canSelectAll) { return; }
     if (command.type === "find" && !this.state.info.search.open) { return; }
     if (command.type === "findReplacement" && !this.state.info.search.replaceOpen) { return; }
@@ -405,7 +409,7 @@ export class NetlistEditorController
       || (command.type !== "paste" && command.source.selection.start === command.source.selection.end))) { return; }
     const configured = command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     this.publish({ busy: true, error: "", restoredSelection: null,
-      ...(command.type === "erc" || command.type === "compile" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || configured
+      ...(command.type === "noise" || command.type === "erc" || command.type === "compile" || command.type === "dcNodalVoltages" || command.type === "acNodalVoltages" || configured
         ? { findings: null, voltages: null, ac: null, transfer: configured && command.settings ? this.state.transfer : null } : {}) });
     this.enqueue(command, true);
   }
@@ -427,7 +431,7 @@ export class NetlistEditorController
     const sequence = ++this.sequence;
     const analysis = command.type === "dcNodalVoltages" || command.type === "acNodalVoltages";
     const mode = command.type === "acNodalVoltages" ? "AC" : "DC";
-    const sweep = command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
+    const sweep = command.type === "noise" || command.type === "dcTransfer" || command.type === "acTransfer" || command.type === "transient";
     const validatesSource = analysis || sweep || command.type === "compile" || command.type === "erc";
     const keepsSelection = validatesSource || command.type === "help" || command.type === "toggleWarnings";
     const preservedSource = keepsSelection ? this.state.selected : null;
@@ -474,6 +478,17 @@ export class NetlistEditorController
                 || row[0] < 0 || (i > 0 && row[0] <= transfer.rows[i - 1][0]))))
           {
             throw new Error("The transient result is incomplete.");
+          }
+        }
+        if (command.type === "noise" && !failed)
+        {
+          if (transfer?.type !== "noiseResults" || voltages || ac || !transfer.probe || !transfer.source
+            || transfer.columns.length < 5 || !transfer.rows.length || transfer.columns.some(name => !name)
+            || transfer.rows.some((row, i) => row.length !== transfer.columns.length || row[0] <= 0
+              || (i > 0 && row[0] <= transfer.rows[i - 1][0]) || (row[2] === null) !== (row[4] === 0)
+              || row.some((value, j) => value === null ? j !== 2 : !Number.isFinite(value) || value < 0)))
+          {
+            throw new Error("The noise analysis result is incomplete.");
           }
         }
         if (command.type === "acTransfer" && !failed)

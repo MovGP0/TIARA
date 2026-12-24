@@ -21,6 +21,12 @@ pub struct NetlistCompilation {
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Transfer {
+    NoiseResults {
+        source: String,
+        probe: String,
+        columns: Vec<String>,
+        rows: Vec<Vec<Option<f64>>>,
+    },
     TransientSettings,
     TransientResults {
         columns: Vec<String>,

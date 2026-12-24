@@ -62,6 +62,7 @@ export function netlistMenus(bindings: NetlistMenuBindings): Menu[]
       reason: () => controller.getSnapshot().info.pasteAvailable === false ? "The clipboard does not contain text." : "Paste requires available text and editable source." },
     MIDelete: { enabled: () => controller.canDelete, run: () => controller.deleteSelection() },
     MIACCalculateNodalVoltages: { enabled: available, run: bindings.acNodal },
+    MINoiseAnalysis: { enabled: available, run: () => controller.noise() },
     MITransient: { enabled: available, run: () => { void controller.transient(); } },
     MIACTransferCharacteristic: { enabled: available, run: () => { void controller.acTransfer(); } },
     MIDCTransferCharacteristic: { enabled: available, run: () => { void controller.dcTransfer(); } },

@@ -30,6 +30,7 @@ pub async fn netlist_editor_dialog(
         command:
             command @ (NetlistEditorCommand::Erc { .. }
             | NetlistEditorCommand::Transient { .. }
+            | NetlistEditorCommand::Noise { .. }
             | NetlistEditorCommand::AcTransfer { .. }
             | NetlistEditorCommand::DcTransfer { .. }
             | NetlistEditorCommand::DcNodalVoltages { .. }

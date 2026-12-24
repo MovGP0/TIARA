@@ -130,6 +130,10 @@ pub enum NetlistEditorCommand {
         generation: u64,
         settings: Option<Box<tiara_core::analysis_request::TransientSettings>>,
     },
+    Noise {
+        text: String,
+        generation: u64,
+    },
     AcTransfer {
         text: String,
         generation: u64,
@@ -428,6 +432,7 @@ impl NetlistEditorState {
                 }
                 NetlistEditorCommand::Erc { .. }
                 | NetlistEditorCommand::Transient { .. }
+                | NetlistEditorCommand::Noise { .. }
                 | NetlistEditorCommand::AcTransfer { .. }
                 | NetlistEditorCommand::DcTransfer { .. }
                 | NetlistEditorCommand::AcNodalVoltages { .. }

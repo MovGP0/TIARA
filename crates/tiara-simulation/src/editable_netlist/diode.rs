@@ -70,7 +70,9 @@ impl Model {
 impl Program {
     pub(super) fn solve_error(&self, error: &Error) -> Diagnostic {
         let bytes = match error {
-            Error::NoConvergence(name) | Error::InvalidValue(name) => self
+            Error::NoConvergence(name)
+            | Error::InvalidValue(name)
+            | Error::UnsupportedNoise(name, _) => self
                 .elements
                 .iter()
                 .find(|e| e.reference.text == *name)

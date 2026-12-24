@@ -13,6 +13,8 @@ mod line;
 mod mosfet;
 pub(crate) use diode::selected_diode;
 mod nodal;
+mod noise;
+pub use noise::NoiseRun;
 mod switch;
 mod transfer;
 mod transient;

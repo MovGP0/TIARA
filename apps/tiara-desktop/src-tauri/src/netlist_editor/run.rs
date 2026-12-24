@@ -18,6 +18,7 @@ use tiara_core::netlist_editor::{
 #[derive(Debug)]
 enum RunKind {
     Dc,
+    Noise,
     Ac(Frequency),
     Transfer(Option<Box<DcTransferSettings>>),
     Sweep(Option<Box<AcTransferSettings>>),
@@ -83,6 +84,19 @@ impl RunTicket {
 
 fn solve_analysis(run: &AnalysisRun, kind: &RunKind) -> Result<NetlistCompilation, Diagnostic> {
     match kind {
+        RunKind::Noise => run.noise().map(|response| NetlistCompilation {
+            success: true,
+            findings: None,
+            message: format!("Noise analysis at {} frequencies.", response.rows.len()),
+            voltages: None,
+            ac: None,
+            transfer: Some(Transfer::NoiseResults {
+                source: response.source,
+                probe: response.probe,
+                columns: response.columns,
+                rows: response.rows,
+            }),
+        }),
         RunKind::Dc => run.dc_nodal_voltages().map(|rows| NetlistCompilation {
             success: true,
             findings: None,
@@ -226,6 +240,7 @@ impl NetlistEditorState {
                 generation,
                 settings,
             } => (text, generation, RunKind::Transient(settings)),
+            NetlistEditorCommand::Noise { text, generation } => (text, generation, RunKind::Noise),
             NetlistEditorCommand::AcTransfer {
                 text,
                 generation,
@@ -288,6 +303,7 @@ impl NetlistEditorState {
     ) -> Result<RunTicket, String> {
         self.validate_run(session, revision)?;
         let command = match &kind {
+            RunKind::Noise => AnalysisCommand::Noise,
             RunKind::Dc => AnalysisCommand::DcNodalVoltages,
             RunKind::Ac(_) => AnalysisCommand::AcNodalVoltages,
             RunKind::Transfer(_) => AnalysisCommand::DcTransferCharacteristic,

@@ -24,10 +24,16 @@ test.beforeEach(async ({ page }) =>
         if (command.type === "acNodalVoltages" && command.frequency === "0") { throw new Error("Frequency must be greater than zero"); }
         info.revision++;
         if (command.type === "text") { info.text = command.text; info.modified = true; return { ...info }; }
-        if (!["compile", "erc", "dcNodalVoltages", "acNodalVoltages", "dcTransfer", "acTransfer", "transient"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
+        if (!["compile", "erc", "dcNodalVoltages", "acNodalVoltages", "dcTransfer", "acTransfer", "transient", "noise"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
         if (info.text.includes("+ 3e"))
         {
           return { ...info, selection: { start: 57, end: 59 }, compilation: { success: false, message: "Line 6 invalid number" } };
+        }
+        if (command.type === "noise")
+        {
+          const columns = ["Frequency [Hz]", "Output [V/√Hz]", "Input [A/√Hz]", "Output RMS [V]", "Transimpedance [Ω]", "R2 thermal [V/√Hz]"];
+          const rows = [[10, 4e-9, null, 0, 0, 4e-9], [20, 4e-9, null, 4e-9 * Math.sqrt(10), 0, 4e-9]];
+          return { ...info, compilation: { success: true, message: "2 samples", transfer: { type: "noiseResults", source: "I1", probe: "V(out,0)", columns, rows } } };
         }
         if (command.type === "erc")
         {
@@ -379,5 +385,29 @@ test("ERC navigates source tokens and clears results on edits and recheck", asyn
   await expect(result).toHaveCount(0);
   await run();
   await expect(page.getByText("Electrical rules check complete: 0 errors, 0 warnings")).toBeVisible();
+  await expect(result).toHaveCount(0);
+});
+
+test("Noise Analysis retries a draft, keeps output noise and shows undefined input at zero gain", async ({ page }) =>
+{
+  const result = page.getByRole("dialog", { name: "Noise Analysis", exact: true });
+  async function run()
+  {
+    await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
+    await page.locator('[data-command-id="MINoiseAnalysis"]').click();
+  }
+  await run();
+  await expect(page.getByText("Line 6 invalid number")).toBeVisible();
+  await page.getByLabel("Netlist source", { exact: true }).fill("Isolated\nI1 0 a 1m\nR1 a 0 1k\nR2 out 0 1k\n.noise V(out) I1 lin 2 10 20\n.end");
+  await run();
+  await expect(result.getByRole("img", { name: "Output" })).toBeVisible();
+  await expect(result.getByText("Input noise is undefined at zero gain.")).toBeVisible();
+  await result.getByRole("combobox").selectOption("2");
+  await expect(result.getByText("No input-referred spectrum at zero gain.")).toBeVisible();
+  await result.getByRole("button", { name: "Table" }).click();
+  await expect(result.getByText("Undefined", { exact: true })).toHaveCount(2);
+  await result.getByRole("combobox").selectOption("5");
+  await expect(result.getByText("4 nV/√Hz")).toHaveCount(2);
+  await result.getByRole("button", { name: "Close", exact: true }).click();
   await expect(result).toHaveCount(0);
 });

@@ -30,6 +30,8 @@ pub struct Location {
 #[derive(Debug, Default)]
 pub struct Analyses {
     pub operating_point: bool,
+    /// Optional SPICE sweep on the noise card, independent of the TINA .AC sweep.
+    pub noise_sweep: Option<ac::Arguments>,
     pub requests: Directives,
     pub locations: Vec<Location>,
 }
@@ -67,6 +69,69 @@ fn invalid_argument<'a>(name: &str, record: &'a Record<'_>) -> Option<&'a Token<
         }),
         _ => None,
     }
+}
+
+fn noise_request(
+    args: &str,
+    record: &Record<'_>,
+) -> Result<(noise::Arguments, Option<ac::Arguments>), Diagnostic> {
+    use crate::spice_netlist::Sweep;
+    let input = args
+        .split_once(')')
+        .map_or("", |(_, tail)| tail.trim_start());
+    let suffix = input
+        .split_once(char::is_whitespace)
+        .map_or("", |(_, tail)| tail);
+    let probe = noise::parse(&args[..args.len() - suffix.len()])
+        .map_err(|why| Diagnostic::at(&record.head, why))?;
+    if suffix.is_empty() {
+        return Ok((probe, None));
+    }
+    let fields = suffix.split_ascii_whitespace().collect::<Vec<_>>();
+    let token = |i: usize| {
+        record
+            .fields
+            .get(record.fields.len() - fields.len() + i)
+            .unwrap_or(&record.head)
+    };
+    let [mode, count, start, end] = fields.as_slice() else {
+        return Err(Diagnostic::at(
+            token(0),
+            ".NOISE requires LIN, DEC or OCT followed by count, start and stop.",
+        ));
+    };
+    let sweep = match mode.to_ascii_uppercase().as_str() {
+        "LIN" => Sweep::Linear,
+        "DEC" => Sweep::Decade,
+        "OCT" => Sweep::Octave,
+        _ => {
+            return Err(Diagnostic::at(
+                token(0),
+                "Unknown .NOISE sweep. Use LIN, DEC or OCT.",
+            ));
+        }
+    };
+    let points = super::positive_count(count).map_err(|why| Diagnostic::at(token(1), why))?;
+    let start_hz = super::parse_number(start).map_err(|why| Diagnostic::at(token(2), why))?;
+    let end_hz = super::parse_number(end).map_err(|why| Diagnostic::at(token(3), why))?;
+    if start_hz <= 0.
+        || end_hz < start_hz
+        || (sweep == Sweep::Linear && points > 1 && end_hz <= start_hz)
+    {
+        return Err(Diagnostic::at(
+            token(if start_hz <= 0. { 2 } else { 3 }),
+            "Invalid .NOISE frequency range.",
+        ));
+    }
+    Ok((
+        probe,
+        Some(ac::Arguments {
+            sweep,
+            points,
+            start_hz,
+            end_hz,
+        }),
+    ))
 }
 
 /// Capture all top-level analysis requests and their source positions.
@@ -117,7 +182,12 @@ pub fn parse(source: &Source<'_>) -> Result<Analyses, Diagnostic> {
             ".AC" => ac::parse(&args).map(|a| result.requests.ac = Some(a)),
             ".DC" => dc::parse(&args).map(|a| result.requests.dc = Some(a)),
             ".TRAN" => transient::parse(&args).map(|a| result.requests.transient = Some(a)),
-            ".NOISE" => noise::parse(&args).map(|a| result.requests.noise = Some(a)),
+            ".NOISE" => {
+                let (probe, sweep) = noise_request(&args, record)?;
+                result.requests.noise = Some(probe);
+                result.noise_sweep = sweep;
+                Ok(())
+            }
             _ => {
                 return Err(Diagnostic::at(
                     head,

@@ -163,6 +163,7 @@ fn insert_and_remove_restore_original_bytes_and_reject_bad_edits() -> TestResult
     let archive = decode(&bytes)?;
     let new = |body, position| {
         TextEdit::Insert(NewChartText {
+            anchor: None,
             body,
             position,
             font: ChartFont {
@@ -205,5 +206,63 @@ fn insert_and_remove_restore_original_bytes_and_reject_bad_edits() -> TestResult
     assert!(encode_text(&archive, 18, &[TextEdit::Delete { id: 24 }]).is_err());
     assert!(encode_text(&archive, 3, &[new("abc\0", [0., 0.])]).is_err());
     assert!(encode_text(&archive, 3, &[new("abc", [f64::NAN, 0.])]).is_err());
+    Ok(())
+}
+
+#[test]
+fn anchor_without_pointer_and_retarget_use_curve_ids_and_data_units() -> TestResult {
+    let source = fixture(IBIS)?;
+    let archive = decode(&source)?;
+    let label = TextEdit::Insert(NewChartText {
+        anchor: Some(TextAnchor {
+            curve: 18,
+            point_to: None,
+        }),
+        body: "Peak",
+        font: archive.chart_text()?[0].font,
+        position: [-2., 15.],
+        background: None,
+        border: 0,
+    });
+    let (added, ids) = encode_text(&archive, 3, &[label])?;
+    let draft = decode(&added)?;
+    let labels = draft.chart_text()?;
+    assert_eq!(labels[2].curve, Some(18));
+    assert_eq!(
+        labels[2].position.map(f64::to_bits),
+        [-2f64, 15.].map(f64::to_bits)
+    );
+    assert_eq!(
+        labels[2].point_to.map(f64::to_bits),
+        [1e30f64; 2].map(f64::to_bits)
+    );
+    let point = |curve, position, point_to| TextEdit::Update {
+        id: ids[0],
+        patch: TextPatch {
+            anchor: Some(TextAnchor {
+                curve,
+                point_to: Some(point_to),
+            }),
+            position,
+            ..Default::default()
+        },
+    };
+    for bad in [
+        point(14, None, [1., 1.]),
+        point(3, Some([0., 0.]), [1., 2.]),
+        point(65535, Some([0., 0.]), [1., 1.]),
+        point(18, None, [1e30, 0.]),
+        point(18, None, [0., f64::NAN]),
+    ] {
+        assert!(encode_text(&draft, 3, &[bad]).is_err());
+    }
+    let (saved, _) = encode_text(&draft, 3, &[point(14, Some([3., 4.]), [1., 2.])])?;
+    let updated = decode(&saved)?.chart_text()?;
+    assert_eq!(updated[2].curve, Some(14));
+    assert_eq!(
+        updated[2].point_to.map(f64::to_bits),
+        [1f64, 2.].map(f64::to_bits)
+    );
+    assert_eq!(updated[..2], labels[..2]);
     Ok(())
 }

@@ -69,8 +69,18 @@ impl PreparedComputedArchiveSave {
         let mut labels = Vec::new();
         for (index, plot) in self.plots.iter_mut().enumerate() {
             for label in plot.text.drain(..) {
-                label.check_owner(index)?;
-                labels.push(label);
+                let row = label
+                    .anchor
+                    .filter(|&i| i < plot.curves.len())
+                    .and_then(|i| {
+                        if plot.rows.is_empty() {
+                            Some(0)
+                        } else {
+                            plot.rows.iter().position(|r| r.indexes.contains(&i))
+                        }
+                    });
+                label.check_owner(index, row)?;
+                labels.push((index, label));
             }
         }
         let bytes = encode_run(&self.run, &self.title, std::mem::take(&mut self.plots))?;

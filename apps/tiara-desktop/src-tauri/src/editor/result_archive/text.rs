@@ -17,7 +17,7 @@ pub(super) struct SavedText {
     position: [f64; 2],
     #[serde(skip_serializing_if = "Option::is_none")]
     anchor: Option<usize>,
-    row: usize,
+    pub(super) row: usize,
     curve_position: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     point_to: Option<[f64; 2]>,

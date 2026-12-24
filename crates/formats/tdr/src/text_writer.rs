@@ -10,7 +10,37 @@ use super::{
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 
+/// A label follows the owning curve's axes even without a visible pointer.
+#[derive(Clone, Copy)]
+pub struct TextAnchor {
+    pub curve: u32,
+    pub point_to: Option<[f64; 2]>,
+}
+
+// FUN_01a5daf0 draws a leader only when both values are below 1e30.
+fn attachment(anchor: Option<TextAnchor>) -> io::Result<[u8; 18]> {
+    let mut field = [0; 18];
+    let (id, point) = if let Some(link) = anchor {
+        let id = u16::try_from(link.curve).map_err(invalid)?;
+        if id == u16::MAX
+            || link
+                .point_to
+                .is_some_and(|p| p.iter().any(|v| !v.is_finite() || *v >= 1e30))
+        {
+            return Err(invalid("Invalid TDR text anchor or pointer endpoint."));
+        }
+        (id, link.point_to.unwrap_or([1e30; 2]))
+    } else {
+        (u16::MAX, [0.; 2])
+    };
+    field[..2].copy_from_slice(&id.to_le_bytes());
+    field[2..10].copy_from_slice(&point[0].to_le_bytes());
+    field[10..].copy_from_slice(&point[1].to_le_bytes());
+    Ok(field)
+}
+
 pub struct NewChartText<'a> {
+    pub anchor: Option<TextAnchor>,
     pub body: &'a str,
     pub position: [f64; 2],
     pub font: ChartFont<'a>,
@@ -20,6 +50,7 @@ pub struct NewChartText<'a> {
 
 #[derive(Default)]
 pub struct TextPatch<'a> {
+    pub anchor: Option<TextAnchor>,
     pub body: Option<&'a str>,
     pub position: Option<[f64; 2]>,
     pub font: Option<ChartFont<'a>>,
@@ -61,7 +92,14 @@ fn new_record(id: u32, page: u32, label: &NewChartText<'_>) -> io::Result<Vec<u8
     // free text from the fractions, independently of monitor DPI.
     let size = i16::try_from(label.font.size_points).map_err(invalid)?;
     let canvas = [880., 400.];
-    for (value, extent) in label.position.into_iter().zip(canvas) {
+    // A linked object's position is in data units. There is no stable
+    // pixel equivalent until the reader resolves the curve's axes.
+    let pixels = if label.anchor.is_some() {
+        [0.; 2]
+    } else {
+        label.position
+    };
+    for (value, extent) in pixels.into_iter().zip(canvas) {
         if !(0.0..=1.0).contains(&value) {
             return Err(invalid("TDR text must be on the page."));
         }
@@ -89,8 +127,8 @@ fn new_record(id: u32, page: u32, label: &NewChartText<'_>) -> io::Result<Vec<u8
             .flat_map(f64::to_le_bytes),
     );
     out.extend(2i16.to_le_bytes());
-    out.extend([0xff; 10]); // two reserved words and no linked curve
-    out.extend([0; 16]);
+    out.extend([0xff; 8]); // reserved words
+    out.extend(attachment(label.anchor)?);
     Ok(out)
 }
 
@@ -136,6 +174,14 @@ fn updated(
     if let Some((mode, color)) = patch.background {
         out[offset..offset + 4].copy_from_slice(&mode.to_le_bytes());
         out[offset + 4..offset + 8].copy_from_slice(&color.to_le_bytes());
+    }
+    if let Some(anchor) = patch.anchor {
+        if label.curve != Some(anchor.curve) && patch.position.is_none() {
+            return Err(invalid(
+                "Changing a TDR text owner requires coordinates on the new axes.",
+            ));
+        }
+        out[offset + 74..offset + 92].copy_from_slice(&attachment(Some(anchor))?);
     }
     if let Some(border) = patch.border {
         out[offset + 8..offset + 12].copy_from_slice(&border.to_le_bytes());

@@ -16,15 +16,35 @@ pub struct ArchiveLabel {
     pub draft: ResultTextDraft,
     pub position: [f64; 2],
     pub row: usize,
+    pub anchor: Option<usize>,
+    pub point_to: Option<[f64; 2]>,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum ArchiveTextAction {
-    Insert { label: ArchiveLabel },
-    Move { id: u32, position: [f64; 2] },
-    Edit { id: u32, draft: ResultTextDraft },
-    Delete { id: u32 },
+    Insert {
+        label: ArchiveLabel,
+    },
+    Move {
+        id: u32,
+        position: [f64; 2],
+    },
+    Edit {
+        id: u32,
+        draft: ResultTextDraft,
+    },
+    Point {
+        id: u32,
+        anchor: usize,
+        row: usize,
+        position: [f64; 2],
+        #[serde(rename = "pointTo")]
+        point_to: [f64; 2],
+    },
+    Delete {
+        id: u32,
+    },
 }
 
 fn validate(draft: &ResultTextDraft, content_type: u8) -> Result<(), String> {
@@ -39,8 +59,14 @@ fn validate(draft: &ResultTextDraft, content_type: u8) -> Result<(), String> {
 }
 
 impl ArchiveLabel {
-    pub(super) fn check_owner(&self, index: usize) -> Result<(), String> {
-        if index != 0 || self.row != 0 {
+    pub(super) fn check_owner(&self, index: usize, curve_row: Option<usize>) -> Result<(), String> {
+        if self.anchor.is_some() {
+            if curve_row != Some(self.row) {
+                return Err("The selected curve no longer belongs to this diagram row.".into());
+            }
+        } else if self.point_to.is_some() {
+            return Err("A diagram pointer requires a curve.".into());
+        } else if index != 0 || self.row != 0 {
             return Err(
                 "Free TDR text belongs to the page. Place it on the first diagram and first row."
                     .into(),
@@ -49,7 +75,11 @@ impl ArchiveLabel {
         Ok(())
     }
 
-    fn insert<'a>(&'a self, font: &'a NativeFont) -> Result<tdr::TextEdit<'a>, String> {
+    fn insert<'a>(
+        &'a self,
+        font: &'a NativeFont,
+        curve: Option<u32>,
+    ) -> Result<tdr::TextEdit<'a>, String> {
         validate(&self.draft, 0)?;
         let background = self
             .draft
@@ -58,6 +88,10 @@ impl ArchiveLabel {
             .map(|value| native_color(Some(value)))
             .transpose()?;
         Ok(tdr::TextEdit::Insert(tdr::NewChartText {
+            anchor: curve.map(|curve| tdr::TextAnchor {
+                curve,
+                point_to: self.point_to,
+            }),
             body: &self.draft.body,
             font: font.as_font(),
             position: self.position,
@@ -67,29 +101,42 @@ impl ArchiveLabel {
     }
 }
 
-pub(super) fn on_computed(bytes: Vec<u8>, labels: &[ArchiveLabel]) -> Result<Vec<u8>, String> {
+pub(super) fn on_computed(
+    bytes: Vec<u8>,
+    labels: &[(usize, ArchiveLabel)],
+) -> Result<Vec<u8>, String> {
     if labels.is_empty() {
         return Ok(bytes);
     }
     let archive = tdr::decode(&bytes).map_err(|error| error.to_string())?;
-    let page = archive
-        .objects
-        .iter()
-        .find_map(|object| match object.kind {
-            tdr::ObjectKind::Page { id } => Some(id),
-            _ => None,
-        })
-        .ok_or("Missing computed TDR page.")?;
+    // Chart generation preserves plot and curve order. A signal ID can be
+    // shared by multiple plots, so bind only after native object allocation.
+    let pages = archive.chart_pages().map_err(|error| error.to_string())?;
+    let [page] = pages.as_slice() else {
+        return Err("Expected one computed TDR page.".into());
+    };
     let fonts = labels
         .iter()
-        .map(|label| NativeFont::from_view(&label.draft.font))
+        .map(|(_, label)| NativeFont::from_view(&label.draft.font))
         .collect::<Result<Vec<_>, _>>()?;
     let edits = labels
         .iter()
         .zip(&fonts)
-        .map(|(label, font)| label.insert(font))
+        .map(|((index, label), font)| {
+            let curve = label
+                .anchor
+                .map(|i| {
+                    page.coordinates
+                        .get(*index)
+                        .and_then(|group| group.curves.get(i))
+                        .map(|c| c.id)
+                        .ok_or("Missing computed TDR curve.")
+                })
+                .transpose()?;
+            label.insert(font, curve)
+        })
         .collect::<Result<Vec<_>, _>>()?;
-    tdr::encode_text(&archive, page, &edits)
+    tdr::encode_text(&archive, page.id, &edits)
         .map(|(data, _)| data)
         .map_err(|error| error.to_string())
 }
@@ -140,10 +187,24 @@ fn patch(
         border,
         background,
         position: None,
+        anchor: None,
     };
     tdr::encode_text(archive, page, &[tdr::TextEdit::Update { id, patch }])
         .map(|(data, _)| data)
         .map_err(|error| error.to_string())
+}
+
+fn curve_owner(plot: &super::super::ArchivedPlot, index: usize) -> Result<(u32, usize), String> {
+    let curve = plot.curves.get(index).ok_or("Missing analog curve.")?;
+    let row = if plot.saved_rows.is_empty() {
+        0
+    } else {
+        plot.saved_rows
+            .iter()
+            .position(|row| row.indexes.contains(&index))
+            .ok_or("Missing diagram row.")?
+    };
+    Ok((curve.native_curve, row))
 }
 
 impl Editor {
@@ -164,17 +225,45 @@ impl Editor {
             |edit| tdr::encode_text(&archive, page, &[edit]).map_err(|error| error.to_string());
         let (bytes, id) = match action {
             ArchiveTextAction::Insert { label } => {
-                label.check_owner(index)?;
+                let owner = label.anchor.map(|i| curve_owner(plot, i)).transpose()?;
+                label.check_owner(index, owner.map(|(_, row)| row))?;
                 let font = NativeFont::from_view(&label.draft.font)?;
-                let (bytes, ids) = encode(label.insert(&font)?)?;
+                let (bytes, ids) = encode(label.insert(&font, owner.map(|(curve, _)| curve))?)?;
                 (bytes, ids[0])
             }
             ArchiveTextAction::Move { id, .. }
+            | ArchiveTextAction::Point { id, .. }
             | ArchiveTextAction::Edit { id, .. }
             | ArchiveTextAction::Delete { id }
                 if !plot.saved_text.iter().any(|label| label.id == *id) =>
             {
                 return Err("That text no longer belongs to this diagram.".into());
+            }
+            ArchiveTextAction::Point {
+                id,
+                anchor,
+                row,
+                position,
+                point_to,
+            } => {
+                let (curve, owner) = curve_owner(plot, *anchor)?;
+                if owner != *row
+                    || !plot
+                        .saved_text
+                        .iter()
+                        .any(|label| label.id == *id && label.row == owner)
+                {
+                    return Err("Select a curve in the same diagram row as the label.".into());
+                }
+                let patch = tdr::TextPatch {
+                    position: Some(*position),
+                    anchor: Some(tdr::TextAnchor {
+                        curve,
+                        point_to: Some(*point_to),
+                    }),
+                    ..Default::default()
+                };
+                (encode(tdr::TextEdit::Update { id: *id, patch })?.0, *id)
             }
             ArchiveTextAction::Move { id, position } => {
                 let patch = tdr::TextPatch {

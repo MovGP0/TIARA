@@ -528,6 +528,7 @@ fn separated_dc_rows_keep_grid_order_native_samples_and_independent_axes() -> Te
         },
     )?;
     let mut plot = computed_table_plot(&run);
+    plot.text.push(anchored_label(0, 1));
     let rest = (1..plot.curves.len()).collect::<Vec<_>>();
     assert!(!rest.is_empty());
     let row = |indexes: &[usize], label: &str, high: f64| {
@@ -593,6 +594,8 @@ fn separated_dc_rows_keep_grid_order_native_samples_and_independent_axes() -> Te
                 .collect::<Vec<_>>()
         );
     }
+    assert_eq!(diagram.saved_text[0].row, 1);
+    check_row_pointer(&mut reader, &reopened.id, diagram.saved_text[0].id)?;
     check_saved_row_edit(&mut reader, &reopened.id)?;
     check_layout_save(&mut reader, &reopened.id, &rest)
 }
@@ -635,6 +638,7 @@ fn check_layout_save(reader: &mut Workspace, id: &str, rest: &[usize]) -> TestRe
     let reopened = open(&mut copy, &output.0)?.result.ok_or("Missing page")?;
     let collected = reopened.archive.ok_or("Missing saved archive")?;
     assert!(collected.plots[0].saved_rows.is_empty());
+    assert_eq!(collected.plots[0].saved_text[0].row, 0);
     let split = layout(vec![row(rest, "Top"), row(&[0], "Updated bottom")])?;
     copy.active_mut()
         .stage_result_archive_layout(&reopened.id, split)?;
@@ -650,6 +654,14 @@ fn check_layout_save(reader: &mut Workspace, id: &str, rest: &[usize]) -> TestRe
     assert_eq!(diagram.saved_rows[0].indexes, rest);
     assert_eq!(diagram.saved_rows[1].indexes, [0]);
     assert_eq!(diagram.saved_rows[1].axes.y_label, "Updated bottom");
+    assert_eq!(diagram.saved_text[0].row, 1);
+    let native = tdr::decode(&split.bytes)?;
+    let labels = native.chart_text()?;
+    assert_eq!(labels[0].curve, Some(diagram.curves[0].native_curve));
+    assert_eq!(
+        labels[0].point_to.map(f64::to_bits),
+        [2f64, 3.].map(f64::to_bits)
+    );
     for (before, after) in collected.plots[0].curves.iter().zip(&diagram.curves) {
         assert_eq!(before.data.points, after.data.points);
         assert_eq!(before.native_curve, after.native_curve);
@@ -895,7 +907,8 @@ fn computed_ac_shares_a_raw_provider_across_gain_and_phase() -> TestResult {
         },
     )?;
     let plans = run.plots.as_ref().ok_or("Missing computed plots")?;
-    let plots = computed_bode_plots(&run)?;
+    let mut plots = computed_bode_plots(&run)?;
+    plots[1].text.push(anchored_label(0, 0));
     let prepared = workspace
         .active_mut()
         .prepare_computed_archive_save(&run.id, None, plots)?;
@@ -908,6 +921,9 @@ fn computed_ac_shares_a_raw_provider_across_gain_and_phase() -> TestResult {
     let [amplitude, phase] = groups.as_slice() else {
         return Err("Expected AC magnitude and phase".into());
     };
+    let labels = native.chart_text()?;
+    assert_eq!(labels[0].curve, Some(phase.curves[0].id));
+    assert_ne!(labels[0].curve, Some(amplitude.curves[0].id));
     assert!(amplitude.axes[1].decibels);
     assert_eq!(amplitude.axes[1].saved_range, AxisRange::new(-30.0, 40.0));
     let output = amplitude
@@ -1324,6 +1340,8 @@ fn saves_digital_pens_and_refuses_an_alias_of_an_open_circuit() -> TestResult {
 
 fn free_label(body: &str) -> ArchiveLabel {
     ArchiveLabel {
+        anchor: None,
+        point_to: None,
         row: 0,
         position: [0.25, 0.5],
         draft: crate::ResultTextDraft {
@@ -1487,4 +1505,89 @@ fn computed_bode_plots(run: &AnalysisRun) -> Result<Vec<crate::ComputedArchivePl
                 .collect(),
         })
         .collect())
+}
+
+fn anchored_label(index: usize, row: usize) -> ArchiveLabel {
+    ArchiveLabel {
+        anchor: Some(index),
+        row,
+        position: [2., 1.],
+        ..free_label("Peak")
+    }
+}
+
+fn check_row_pointer(workspace: &mut Workspace, page: &str, id: u32) -> TestResult {
+    let editor = workspace.active_mut();
+    let action = |anchor, row| {
+        serde_json::from_value::<ArchiveTextAction>(serde_json::json!({
+            "type":"point","id":id,"anchor":anchor,"row":row,"position":[1.25,4.0],"pointTo":[2.,3.]
+        }))
+    };
+    for (anchor, row) in [(0, 0), (1, 0), (1, 1), (999, 1)] {
+        assert!(
+            editor
+                .stage_result_archive_text(page, 0, &action(anchor, row)?)
+                .is_err()
+        );
+    }
+    assert_eq!(
+        editor.stage_result_archive_text(page, 0, &action(0, 1)?)?,
+        id
+    );
+    Ok(())
+}
+
+#[test]
+fn inserted_anchor_can_be_reassigned_without_editing_neighbours() -> TestResult {
+    let mut workspace = Workspace::default();
+    let input = fixture("IBIS/Impedance matching of TMS320C6748.tdr");
+    let run = open(&mut workspace, &input)?.result.ok_or("Missing page")?;
+    let plots = &run.archive.as_ref().ok_or("Missing archive")?.plots;
+    let (index, plot) = plots
+        .iter()
+        .enumerate()
+        .find(|(_, p)| p.saved_text.iter().any(|label| label.id == 24))
+        .ok_or("Missing label")?;
+    let from = plot
+        .curves
+        .iter()
+        .position(|curve| curve.native_curve == 18)
+        .ok_or("Missing first curve")?;
+    let to = plot
+        .curves
+        .iter()
+        .position(|curve| curve.native_curve == 14)
+        .ok_or("Missing second curve")?;
+    let editor = workspace.active_mut();
+    let id = editor.stage_result_archive_text(
+        &run.id,
+        index,
+        &ArchiveTextAction::Insert {
+            label: anchored_label(from, 0),
+        },
+    )?;
+    editor.stage_result_archive_text(
+        &run.id,
+        index,
+        &ArchiveTextAction::Point {
+            id,
+            anchor: to,
+            row: 0,
+            position: [0.5, 2.],
+            point_to: [1., 4.],
+        },
+    )?;
+    let save = editor.prepare_result_archive_save(&run.id)?;
+    let file = TestFile::new("tdr");
+    workspace.finish_result_archive_save(&save, &file.0)?;
+    let output = fs::read(&file.0)?;
+    let labels = tdr::decode(&output)?.chart_text()?;
+    assert_eq!(labels[2].id, id);
+    assert_eq!(labels[2].curve, Some(14));
+    assert_eq!(
+        labels[2].point_to.map(f64::to_bits),
+        [1f64, 4.].map(f64::to_bits)
+    );
+    assert_eq!(&labels[..2], tdr::decode(&fs::read(input)?)?.chart_text()?);
+    Ok(())
 }

@@ -10,7 +10,7 @@ fn take<'a>(input: &mut &'a [u8], len: usize) -> io::Result<&'a [u8]> {
         .ok_or_else(|| invalid("Truncated FPL data"))
 }
 
-fn fixed<const N: usize>(input: &mut &[u8]) -> io::Result<[u8; N]> {
+pub fn fixed<const N: usize>(input: &mut &[u8]) -> io::Result<[u8; N]> {
     let mut field = [0; N];
     input.read_exact(&mut field)?;
     Ok(field)

@@ -14,7 +14,7 @@ pub struct Entry {
 }
 
 impl Entry {
-    fn parse(record: &Record, wide: bool) -> io::Result<(Self, &[u8])> {
+    pub(crate) fn parse(record: &Record, wide: bool) -> io::Result<(Self, &[u8])> {
         let mut data = record.data.as_slice();
         let name = wire::text(&mut data, wide)?;
         let categories = wire::text(&mut data, wide)?;
@@ -52,6 +52,9 @@ impl Library {
         }
         let mut candidate = None;
         for record in &self.records {
+            if matches!(record.tag.as_slice(), b"TPad" | b"TSmdPad") {
+                continue;
+            }
             if Entry::parse(record, self.library.subtype != 1)
                 .is_ok_and(|(_, tail)| tail.is_empty())
             {

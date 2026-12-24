@@ -108,6 +108,24 @@ fn installed_libraries_preserve_every_byte() -> io::Result<()> {
         if p.extension().is_some_and(|s| s.eq_ignore_ascii_case("fpl")) {
             let original = fs::read(p)?;
             verify_catalogue_round_trip(&original)?;
+            let library = Fpl.import(&original)?;
+            let groups = library.footprints()?;
+            assert_eq!(groups.len(), library.entries(b"TFootPrint")?.len());
+            let pads = groups.iter().flat_map(|group| &group.pads).count();
+            let layers: usize = groups
+                .iter()
+                .flat_map(|group| &group.pads)
+                .map(|p| p.stack().layers.len())
+                .sum();
+            assert_eq!(
+                pads,
+                library
+                    .records
+                    .iter()
+                    .filter(|r| matches!(r.tag.as_slice(), b"TPad" | b"TSmdPad"))
+                    .count()
+            );
+            eprintln!("Verified {pads} pads and {layers} layer primitives");
         }
     }
     Ok(())

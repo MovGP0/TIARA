@@ -13,6 +13,10 @@ use std::io::{self, Write};
 use tiara_format_ports::{Export, Import};
 
 mod catalogue;
+#[cfg(test)]
+mod pad_tests;
+mod pads;
+pub use pads::{FootprintRecord, LayerShape, PadLayer, PadRecord, PadStack, TPad, TSmdPad};
 mod wire;
 pub use catalogue::{Entry, Mapper};
 

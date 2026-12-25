@@ -163,3 +163,64 @@ fn maximum_step_change_invalidates_old_results_and_resolves_rc_charging() {
         assert!((row[2].as_f64().unwrap() - expected).abs() < 0.01, "{row}");
     }
 }
+
+#[test]
+fn editor_tnom_rebinds_the_draft_and_unsupported_options_clear_voltages() {
+    let source = "Thermal divider Ω\nV1 in 0 11\nR1 in out 1k TC1=4m\nR2 out 0 1k\n.options TEMP=77\n.op\n.end\n";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let solve = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
+        let command = NetlistEditorCommand::DcNodalVoltages {
+            text: info.text.clone(),
+            generation: info.generation,
+        };
+        state
+            .prepare_analysis_command(&info.session, info.revision, command, None)
+            .unwrap()
+            .solve()
+    };
+    let volts = |info: &NetlistEditorInfo| {
+        info.compilation
+            .as_ref()
+            .unwrap()
+            .voltages
+            .as_ref()
+            .unwrap()
+            .iter()
+            .find(|v| v.node == "out")
+            .unwrap()
+            .volts
+    };
+    let initial = solve(&mut state, &info);
+    let first = state.finish_run(initial).unwrap().unwrap();
+    // 50 K above the default reference increases the upper resistor to 1.2 kΩ.
+    assert!((volts(&first) - 5.).abs() < 1e-12);
+    let late = solve(&mut state, &first);
+    let opened = begin(&mut state, &first).unwrap().unwrap();
+    let mut reply = submission(&opened);
+    reply["action"]["values"][0] = json!("77");
+    let edited = finish(&mut state, reply).unwrap().unwrap();
+    assert_eq!(edited.text, source.replace("TEMP=77", "TEMP=77 TNOM=77"));
+    assert!(edited.compilation.is_none() && state.finish_run(late).is_err());
+    let run = solve(&mut state, &edited);
+    let current = state.finish_run(run).unwrap().unwrap();
+    assert!((volts(&current) - 5.5).abs() < 1e-12);
+    let bad = change(
+        &mut state,
+        &current,
+        NetlistEditorCommand::Text {
+            text: current.text.replace("TNOM=77", "TNOM=77\n+ GMIN=1p"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let run = solve(&mut state, &bad);
+    let result = state.finish_run(run).unwrap().unwrap();
+    let report = result.compilation.unwrap();
+    assert!(!report.success && report.voltages.is_none());
+    assert_eq!(
+        &result.text[result.selection.start..result.selection.end],
+        "GMIN"
+    );
+}

@@ -93,7 +93,7 @@ export function AnalysisParametersDialog({ initial, onClose, onNetlistChange }: 
       ] }]} />
     </fieldset>}>
     {onNetlistChange && <small>These are editor settings. Only the first changed SPICE parameter updates an existing
-      .OPTIONS or .TRAN line. The simulator cannot run .OPTIONS yet.</small>}
+      .OPTIONS or .TRAN line. Simulation supports TEMP and TNOM on .OPTIONS.</small>}
     <div className="analysis-parameters-grid">
       {rows.map(({ row, index }) => <label key={row.slot} className="dialog-field">{row.caption}
         <ParameterInput row={row} value={values[index]} onChange={(value) =>

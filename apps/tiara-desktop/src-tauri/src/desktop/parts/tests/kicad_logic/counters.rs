@@ -1,0 +1,130 @@
+use super::{Drawing, Geometry};
+
+pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
+    let iec = body.style_name == "IEC 60617";
+    let pin = |n: &str| {
+        body.terminal(n)
+            .unwrap_or_else(|| panic!("{name} unit {unit} pin {n}"))
+    };
+    let label = |v: &str| {
+        body.artwork
+            .graphics
+            .iter()
+            .any(|g| matches!(&g.geometry, Geometry::Text { label } if label.value == v))
+    };
+    match name {
+        "4020" | "4040" => {
+            assert_eq!(pin("10").shape, "inverted_clock");
+            assert_eq!(pin("9").name, "Q1");
+            assert_eq!(pin("7").name, if name == "4020" { "Q4" } else { "Q2" });
+            assert_eq!(pin("3").name, if name == "4020" { "Q14" } else { "Q5" });
+        }
+        "4029" | "4510" => {
+            assert_eq!(pin("15").shape, "clock");
+            assert_eq!(pin("5").shape, "inverted");
+            assert_eq!(pin("7").shape, "inverted");
+            assert_eq!(pin("1").shape, "line");
+            assert!(!iec || label("C1"));
+        }
+        "4518" | "4520" if unit <= 2 => {
+            let (clock, enable) = if unit == 1 { ("1", "2") } else { ("9", "10") };
+            assert_eq!(pin(clock).shape, "clock");
+            assert_eq!(pin(enable).shape, "inverted_clock");
+            assert!(!iec || label(if name == "4518" { "CTR DIV10" } else { "CTR4" }));
+        }
+        "4060" | "74HC4060" => {
+            for n in ["9", "10"] {
+                assert_eq!(pin(n).electrical, "output");
+                assert_eq!(pin(n).shape == "inverted", n == "10");
+            }
+            assert_eq!(pin("11").electrical, "input");
+            assert_eq!(pin("11").shape, "inverted_clock");
+        }
+        "74HC4024" => assert_eq!(pin("1").shape, "inverted_clock"),
+        "74LS90" | "74LS92" | "74LS93" | "74LS290" | "74LS293" | "74LS390" | "74LS393"
+            if unit <= 2 =>
+        {
+            check_ripple(body, name, unit);
+        }
+        "74LVC1G99" | "74AUP1G99" => {
+            assert_eq!(pin("7").electrical, "tri_state");
+            assert_eq!(pin("6").name, "D");
+            assert_eq!(pin("6").electrical, "input");
+            assert_eq!(pin("1").shape == "inverted", iec);
+            if iec {
+                assert!(label_at(body, "EN", "1") && label("MUX") && label("=1"));
+                check_selector(body, ["2", "3", "5", "7"], *b"LHLHLLHH");
+            }
+        }
+        "74LVC1G57" | "74AUP1G57" if iec => {
+            check_selector(body, ["3", "1", "6", "4"], *b"HLHLLLHH");
+        }
+        "74LVC1G58" | "74AUP1G58" if iec => {
+            check_selector(body, ["3", "1", "6", "4"], *b"LHLHHHLL");
+        }
+        "74LVC1G97" | "74AUP1G97" if iec => {
+            check_selector(body, ["3", "1", "6", "4"], *b"LLHHLHLH");
+        }
+        "74LVC1G98" | "74AUP1G98" if iec => {
+            check_selector(body, ["3", "1", "6", "4"], *b"HHLLHLHL");
+        }
+        _ => {}
+    }
+}
+
+fn label_at(body: &Drawing, text: &str, pad: &str) -> bool {
+    let Some(pin) = body.terminal(pad) else {
+        return false;
+    };
+    body.artwork.graphics.iter().any(|g| match &g.geometry {
+        Geometry::Text { label } => label.value == text && label.at[1] == pin.position_nm[1],
+        _ => false,
+    })
+}
+
+// Read the two selector rows from the saved artwork. Rows in the manufacturer's
+// table count up in C,B,A order. For the 1G99 this checks the path with D low.
+fn check_selector(body: &Drawing, [a, b, c, y]: [&str; 4], expected: [u8; 8]) {
+    let inverted = |pad: &str| body.terminal(pad).is_some_and(|p| p.shape == "inverted");
+    assert!(label_at(body, "G0/1", c));
+    for (row, &level) in expected.iter().enumerate() {
+        let selection = if row & 4 == 0 { "0" } else { "1" };
+        let use_a = label_at(body, selection, a);
+        assert_ne!(use_a, label_at(body, selection, b));
+        let (pad, mask) = if use_a { (a, 1) } else { (b, 2) };
+        let high = (row & mask != 0) ^ inverted(pad) ^ inverted(y);
+        assert_eq!(high, level == b'H', "input {row:03b}");
+    }
+}
+
+fn check_ripple(body: &Drawing, name: &str, unit: u16) {
+    let pin = |n: &str| {
+        body.terminal(n)
+            .unwrap_or_else(|| panic!("{name} unit {unit} pin {n}"))
+    };
+    let (a, b, qa) = match (name, unit) {
+        ("74LS290" | "74LS293", _) => ("10", "11", "9"),
+        ("74LS390", 1) => ("1", "4", "3"),
+        ("74LS390", _) => ("15", "12", "13"),
+        ("74LS393", 1) => ("1", "", "3"),
+        ("74LS393", _) => ("13", "", "11"),
+        _ => ("14", "1", "12"),
+    };
+    assert_eq!(pin(a).name, "CKA");
+    assert_eq!(pin(a).shape, "inverted_clock");
+    assert_eq!(pin(qa).name, "QA");
+    if name == "74LS393" {
+        assert_eq!(body.pins.len(), 6);
+        return;
+    }
+    assert_eq!(pin(b).name, "CKB");
+    assert_eq!(pin(b).shape, "inverted_clock");
+    if body.style_name == "IEC 60617" {
+        let divisor = match name {
+            "74LS92" => "DIV6",
+            "74LS93" | "74LS293" => "DIV8",
+            _ => "DIV5",
+        };
+        assert!(label_at(body, "DIV2", a) && label_at(body, divisor, b));
+    }
+}

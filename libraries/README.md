@@ -238,6 +238,31 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad counters and configurable gates
+
+On 2026-12-25 we checked 26 entries, including eight inherited definitions. KiCad 10.0.9 exported 68 drawings for 34 units. The IEC alternatives follow DIN EN 60617-12 sections 36, 48 and 49. Counter stage numbers on IEC drawings give the binary exponent, starting at zero. For example, CD4020B Q1 is bit 0, Q4 is bit 3 and Q14 is bit 13.
+
+**Check existing wiring before replacing a 74LS293.** It previously inherited the 74LS290 set-to-nine inputs on pads 1 and 3. Both are NC on the 74LS293. Disconnect any wires to these pads. The new definition retains their physical pad numbers and marks them as hidden no-connects. Pads 2 and 6 are NC on both devices.
+
+| Device | Pin and function checks |
+| --- | --- |
+| [4020 and 4040](https://www.ti.com/lit/ds/symlink/cd4020b.pdf) and [74HC4024](https://assets.nexperia.com/documents/data-sheet/74HC4024.pdf#page=2) | The clock falls to advance the counter. TI labels the first stage Q1 on the CD parts. Nexperia labels the first stage Q0 on the HC part. The 4020 omits the second and third outputs. |
+| [4060](https://www.ti.com/lit/ds/symlink/cd4060b.pdf) and [74HC4060](https://www.ti.com/lit/ds/symlink/cd74hc4060.pdf) | Pins 9 and 10 drive the oscillator network. Pin 10 is inverted. Pin 11 accepts the external clock. Pin 12 resets high. |
+| [4029](https://www.ti.com/lit/ds/symlink/cd4029b.pdf) and [4510](https://www.ti.com/lit/ds/symlink/cd4510b.pdf) | Both count on rising edges at 15 with active-low carry input 5 and output 7. Pad 9 selects binary or decade mode on the 4029 and resets the 4510. |
+| [4518 and 4520](https://www.ti.com/lit/ds/symlink/cd4518b.pdf) | Count on a rising clock with enable high or on a falling enable with clock low. The falling edge on EN is a second way to clock the counter. The 4518 counts decades and the 4520 counts in binary. |
+| [74LS90, 92 and 93](https://www.ti.com/lit/ds/symlink/sn74ls90.pdf), [74LS290 and 293](https://www.ti.com/lit/ds/symlink/sn74ls293.pdf) | All use 14 pads. Connect QA to CKB for a full cycle. The second section divides by 5, 6 or 8. CKA and CKB move from 14 and 1 on the 90 series to 10 and 11 on the 290 series. |
+| [74LS390 and 393](https://www.ti.com/lit/ds/symlink/sn74ls393.pdf#page=2) | The 390 provides two independent divide-by-2 and divide-by-5 pairs. The 393 provides two 4-bit binary counters. Clock inputs count falling edges. |
+
+The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/counters.rs) read the IEC selector labels and polarity bubbles after a save and reload. The input combinations run in binary order from 000 to 111 on pads 6, 1 and 3. For the 1G99 the tests use pads 5, 3 and 2 with D low, and check the XOR marker, output type and enable polarity separately.
+
+| Configurable gate | Select low | Select high | Output |
+| --- | --- | --- | --- |
+| [LVC1G57](https://www.ti.com/lit/ds/symlink/sn74lvc1g57.pdf#page=8), [AUP1G57](https://www.ti.com/lit/ds/symlink/sn74aup1g57.pdf#page=10) | Inverted pad 3 | Pad 1 | Push-pull |
+| [LVC1G58](https://assets.nexperia.com/documents/data-sheet/74LVC1G58.pdf#page=3), [AUP1G58](https://www.ti.com/lit/ds/symlink/sn74aup1g58.pdf#page=2) | Pad 3 | Inverted pad 1 | Push-pull |
+| [LVC1G97](https://www.ti.com/lit/ds/symlink/sn74lvc1g97.pdf#page=10), [AUP1G97](https://www.ti.com/lit/ds/symlink/sn74aup1g97.pdf#page=2) | Pad 1 | Pad 3 | Push-pull |
+| [LVC1G98](https://www.ti.com/lit/ds/symlink/sn74lvc1g98.pdf#page=10), [AUP1G98](https://www.ti.com/lit/ds/symlink/sn74aup1g98.pdf#page=2) | Inverted pad 1 | Inverted pad 3 | Push-pull |
+| [LVC1G99](https://www.ti.com/lit/ds/symlink/sn74lvc1g99.pdf#page=2), [AUP1G99](https://www.ti.com/lit/ds/symlink/sn74aup1g99.pdf#page=2) | Pad 2 | Pad 3 | XOR with pad 6, high impedance when pad 1 is high |
+
 ### KiCad counters, monostables and code converters
 
 The 2026-12-25 review checked 27 entries in 4xxx, 74xx and 74xGxx. KiCad 10.0.9 exported 48 units in both Standard and IEC 60617 styles. Existing pad numbers, positions and directions remain fixed. The [timing](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/timing.rs) and [code converter](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/decoders.rs) tests check the saved drawings. The pulse and counter marks follow DIN EN 60617-12 sections 44–48. A 1 beside the pulse identifies a non-retriggerable one-shot.

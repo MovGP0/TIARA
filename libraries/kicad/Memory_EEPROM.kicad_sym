@@ -2473,7 +2473,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "24C02Cx-x-MNY"
-		(extends "AT24CS01-MAHM")
+		(extends "AT24CS02-MAHM")
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -2554,7 +2554,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "24C02Cx-x-SN"
-		(extends "AT24CS01-SSHM")
+		(extends "AT24CS02-SSHM")
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -13603,19 +13603,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "128 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -14208,19 +14216,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "128 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -14716,19 +14732,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "128 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -15224,19 +15248,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "128 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -15493,7 +15525,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS02-MAHM"
-		(extends "AT24CS01-MAHM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -15571,10 +15609,561 @@
 				)
 			)
 		)
+		(symbol "AT24CS02-MAHM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS02-MAHM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "256 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS02-SSHM"
-		(extends "AT24CS01-SSHM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -15652,10 +16241,523 @@
 				)
 			)
 		)
+		(symbol "AT24CS02-SSHM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS02-SSHM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "256 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS02-STUM"
-		(extends "AT24CS01-STUM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -15733,10 +16835,367 @@
 				)
 			)
 		)
+		(symbol "AT24CS02-STUM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS02-STUM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "256 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS02-XHM"
-		(extends "AT24CS01-XHM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -15811,6 +17270,513 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AT24CS02-XHM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS02-XHM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "256 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -16146,19 +18112,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "512 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -16737,19 +18711,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "512 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -16999,7 +18981,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS04-STUM"
-		(extends "AT24CS01-STUM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -17074,6 +19062,357 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AT24CS04-STUM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS04-STUM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "512 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -17390,19 +19729,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "512 × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -17974,19 +20321,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "1k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -18551,19 +20906,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "1k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -18806,7 +21169,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS08-STUM"
-		(extends "AT24CS01-STUM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -18881,6 +21250,357 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AT24CS08-STUM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS08-STUM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "1k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -19190,19 +21910,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "1k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -19760,19 +22488,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "2k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -20323,19 +23059,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "2k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -20571,7 +23315,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS16-STUM"
-		(extends "AT24CS01-STUM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -20646,6 +23396,357 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AT24CS16-STUM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS16-STUM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "2k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -20948,19 +24049,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "2k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -21196,7 +24305,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS32-MAHM"
-		(extends "AT24CS01-MAHM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -21271,6 +24386,551 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AT24CS32-MAHM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS32-MAHM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "4k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -21594,19 +25254,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "4k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -21863,7 +25531,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS32-STUM"
-		(extends "AT24CS01-STUM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -21938,6 +25612,357 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AT24CS32-STUM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS32-STUM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "4k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -22261,19 +26286,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "4k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -22530,7 +26563,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "AT24CS64-MAHM"
-		(extends "AT24CS01-MAHM")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 7.62 8.89 0)
 			(show_name no)
@@ -22605,6 +26644,551 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AT24CS64-MAHM_1_1"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT24CS64-MAHM_1_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PROM"
+				(at -0.57 1.03 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "8k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "I2C"
+				(at -0.57 -1.92 0)
+				(effects
+					(font
+						(size 0.71 0.71)
+					)
+				)
+			)
+			(text "A0"
+				(at -4.8288 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A1"
+				(at -4.8288 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "A2"
+				(at -4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "SDA"
+				(at 4.4382 2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.11 2.54)
+					(xy 2.09 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.51 3.02)
+					(xy -0.11 2.54)
+					(xy 0.51 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.47 3.02)
+					(xy 2.09 2.54)
+					(xy 1.47 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SCL"
+				(at 4.4382 0 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "WP"
+				(at 4.8288 -2.54 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.98 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.81)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.81)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 10.16 2.54 180)
+				(length 3.81)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.81)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.81)
+				(name "WP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -22928,19 +27512,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "8k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -23514,19 +28106,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -0.83 0.77 0)
+			(text "PROM"
+				(at -0.57 1.03 0)
 				(effects
 					(font
-						(size 0.77 0.77)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "8k × 8"
+				(at -0.57 -0.44 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
 			(text "I2C"
-				(at -0.83 -1.05 0)
+				(at -0.57 -1.92 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.71 0.71)
 					)
 				)
 			)
@@ -26925,19 +31525,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -2.03 2.54 0)
+			(text "PROM"
+				(at -2.35 2.54 0)
 				(effects
 					(font
 						(size 0.99 0.99)
 					)
 				)
 			)
-			(text "1-Wire"
-				(at -2.03 -2.54 0)
+			(text "128 × 8"
+				(at -2.87 0 0)
 				(effects
 					(font
-						(size 0.92 0.92)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "1-Wire"
+				(at -2.35 -2.15 0)
+				(effects
+					(font
+						(size 0.85 0.85)
 					)
 				)
 			)
@@ -27294,19 +31902,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -2.03 2.54 0)
+			(text "PROM"
+				(at -2.35 2.54 0)
 				(effects
 					(font
 						(size 0.99 0.99)
 					)
 				)
 			)
-			(text "1-Wire"
-				(at -2.03 -2.54 0)
+			(text "128 × 8"
+				(at -2.87 0 0)
 				(effects
 					(font
-						(size 0.92 0.92)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "1-Wire"
+				(at -2.35 -2.15 0)
+				(effects
+					(font
+						(size 0.85 0.85)
 					)
 				)
 			)
@@ -27739,19 +32355,27 @@
 					(type background)
 				)
 			)
-			(text "EEPROM"
-				(at -2.03 2.54 0)
+			(text "PROM"
+				(at -2.35 2.54 0)
 				(effects
 					(font
 						(size 0.99 0.99)
 					)
 				)
 			)
-			(text "1-Wire"
-				(at -2.03 -2.54 0)
+			(text "128 × 8"
+				(at -2.87 0 0)
 				(effects
 					(font
-						(size 0.92 0.92)
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "1-Wire"
+				(at -2.35 -2.15 0)
+				(effects
+					(font
+						(size 0.85 0.85)
 					)
 				)
 			)

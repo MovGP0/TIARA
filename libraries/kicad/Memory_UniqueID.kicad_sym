@@ -107,6 +107,14 @@
 					)
 				)
 			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
@@ -303,6 +311,14 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
 			(pin power_in line
@@ -525,6 +541,14 @@
 					)
 				)
 			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin bidirectional line
 				(at 7.62 0 180)
 				(length 3.175)
@@ -683,6 +707,14 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
 			(pin bidirectional line

@@ -130,6 +130,13 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     );
                     if body.style_name == "IEC 60617" {
                         verify_iec(body, &item.name);
+                        if lib.starts_with("Memory_") {
+                            memory::check_capacity(
+                                body,
+                                &item.name,
+                                component.field("Description"),
+                            );
+                        }
                     } else if body.style_name == "De Morgan" && item.name == "7400" && unit <= 4 {
                         assert_eq!(
                             body.pins.iter().filter(|p| p.shape == "inverted").count(),

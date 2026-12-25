@@ -84,7 +84,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "47C16"
-		(extends "47L04")
+		(extends "47L16")
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -262,10 +262,26 @@
 				)
 			)
 			(text "VCAP"
-				(at 2.54 3.62 0)
+				(at 2.9464 3.93 0)
 				(effects
 					(font
-						(size 0.7 0.7)
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -427,26 +443,26 @@
 				)
 			)
 			(text "RAM"
-				(at 0 1.48 0)
+				(at 0 1.33 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "512 × 8"
+				(at 0 -0.46 0)
+				(effects
+					(font
+						(size 0.76 0.76)
 					)
 				)
 			)
 			(text "I2C"
-				(at 0 -0.43 0)
+				(at 0 -2.21 0)
 				(effects
 					(font
-						(size 0.85 0.85)
-					)
-				)
-			)
-			(text "VCAP"
-				(at 2.54 3.62 0)
-				(effects
-					(font
-						(size 0.7 0.7)
+						(size 0.8 0.8)
 					)
 				)
 			)
@@ -487,6 +503,30 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VCAP"
+				(at 2.9464 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -638,7 +678,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "47L16"
-		(extends "47L04")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -713,6 +759,432 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "47L16_1_1"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "VCAP"
+				(at 2.9464 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "VCAP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "A1"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "A2"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "SDA"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "SCL"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "HS"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "47L16_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 0 1.33 0)
+				(effects
+					(font
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "2k × 8"
+				(at 0 -0.46 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "I2C"
+				(at 0 -2.21 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "A1"
+				(at 5.3801 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "A2"
+				(at 5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SDA"
+				(at -4.9477 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SCL"
+				(at -4.9477 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "HS"
+				(at -5.3801 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VCAP"
+				(at 2.9464 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "VCAP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "SDA"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "SCL"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "HS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -815,11 +1287,27 @@
 					(type background)
 				)
 			)
-			(text "VCAP"
-				(at -2.54 18.225 0)
+			(text "VSS"
+				(at 0 -18.535 0)
 				(effects
 					(font
-						(size 0.7 0.7)
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCAP"
+				(at -2.9464 18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -1722,23 +2210,15 @@
 				(at 0 -12.285 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "32Kx8"
+			(text "32k × 8"
 				(at 0 -14.375 0)
 				(effects
 					(font
-						(size 0.89 0.89)
-					)
-				)
-			)
-			(text "VCAP"
-				(at -2.54 18.225 0)
-				(effects
-					(font
-						(size 0.7 0.7)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -2325,6 +2805,30 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(text "VSS"
+				(at 0 -18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCAP"
+				(at -2.9464 18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
 			(pin power_in line
@@ -3552,11 +4056,27 @@
 					(type background)
 				)
 			)
-			(text "VCAP"
-				(at -2.54 18.225 0)
+			(text "VCC"
+				(at 0 18.535 0)
 				(effects
 					(font
-						(size 0.7 0.7)
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCAP"
+				(at -2.9464 18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -4383,15 +4903,15 @@
 				(at 0 -12.285 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "32Kx8"
+			(text "32k × 8"
 				(at 0 -14.375 0)
 				(effects
 					(font
-						(size 0.89 0.89)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -4727,14 +5247,6 @@
 					)
 				)
 			)
-			(text "VCAP"
-				(at -2.54 18.225 0)
-				(effects
-					(font
-						(size 0.7 0.7)
-					)
-				)
-			)
 			(text "DQ4"
 				(at 6.8527 7.62 0)
 				(effects
@@ -4986,6 +5498,30 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCAP"
+				(at -2.9464 18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
 			(pin power_in line
@@ -5894,27 +6430,35 @@
 					(type background)
 				)
 			)
-			(text "VCCQ"
-				(at 2.15 18.225 0)
+			(text "VCC"
+				(at 0 18.845 0)
 				(effects
 					(font
-						(size 0.7 0.7)
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
 			(text "VCCQ"
-				(at 2.15 18.225 0)
+				(at 2.9464 18.845 0)
 				(effects
 					(font
-						(size 0.7 0.7)
+						(size 0.6 0.6)
 					)
 				)
 			)
 			(text "VCAP"
-				(at -2.54 18.225 0)
+				(at -2.9464 18.845 0)
 				(effects
 					(font
-						(size 0.7 0.7)
+						(size 0.6 0.6)
 					)
 				)
 			)
@@ -6816,15 +7360,15 @@
 				(at 0 -12.285 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "32Kx8"
+			(text "32k × 8"
 				(at 0 -14.375 0)
 				(effects
 					(font
-						(size 0.89 0.89)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -7104,22 +7648,6 @@
 					(type none)
 				)
 			)
-			(text "VCCQ"
-				(at 2.15 18.225 0)
-				(effects
-					(font
-						(size 0.7 0.7)
-					)
-				)
-			)
-			(text "VCCQ"
-				(at 2.15 18.225 0)
-				(effects
-					(font
-						(size 0.7 0.7)
-					)
-				)
-			)
 			(text "DQ2"
 				(at 6.8527 12.7 0)
 				(effects
@@ -7167,14 +7695,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-			(text "VCAP"
-				(at -2.54 18.225 0)
-				(effects
-					(font
-						(size 0.7 0.7)
-					)
 				)
 			)
 			(text "DQ6"
@@ -7434,6 +7954,38 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 18.845 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -18.535 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCCQ"
+				(at 2.9464 18.845 0)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "VCAP"
+				(at -2.9464 18.845 0)
+				(effects
+					(font
+						(size 0.6 0.6)
 					)
 				)
 			)
@@ -8580,6 +9132,22 @@
 					(type background)
 				)
 			)
+			(text "VSS"
+				(at 0 -16.63 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 16.63 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin input line
 				(at -12.7 -15.24 0)
 				(length 3.81)
@@ -9103,15 +9671,15 @@
 				(at 0 -10.38 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "8Kx8"
+			(text "8k × 8"
 				(at 0 -12.47 0)
 				(effects
 					(font
-						(size 0.89 0.89)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -9632,6 +10200,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -16.63 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 16.63 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -10322,6 +10906,22 @@
 					(type background)
 				)
 			)
+			(text "VSS"
+				(at 0 -19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin input line
 				(at -12.7 -17.78 0)
 				(length 3.81)
@@ -10843,15 +11443,15 @@
 				(at 0 -12.92 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "32Kx8"
+			(text "32k × 8"
 				(at 0 -15.01 0)
 				(effects
 					(font
-						(size 0.89 0.89)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -11388,6 +11988,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -11995,6 +12611,22 @@
 					(type background)
 				)
 			)
+			(text "VSS"
+				(at 0 -3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 2.54 0)
 				(length 3.175)
@@ -12153,18 +12785,26 @@
 				)
 			)
 			(text "RAM"
-				(at 0 3.48 0)
+				(at 0 2.05 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "8k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
 					)
 				)
 			)
 			(text "I2C"
-				(at 0 1.57 0)
+				(at 0 -1.49 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.8 0.8)
 					)
 				)
 			)
@@ -12213,6 +12853,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -12541,6 +13197,22 @@
 					(type background)
 				)
 			)
+			(text "VSS"
+				(at 0 -3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin no_connect line
 				(at -7.62 2.54 0)
 				(length 0.635)
@@ -12702,18 +13374,26 @@
 				)
 			)
 			(text "RAM"
-				(at 0 3.48 0)
+				(at 0 2.05 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "2k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
 					)
 				)
 			)
 			(text "I2C"
-				(at 0 1.57 0)
+				(at 0 -1.49 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.8 0.8)
 					)
 				)
 			)
@@ -12738,6 +13418,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -12892,7 +13588,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "MB85RS128B"
-		(extends "MB85RS16")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -12967,6 +13669,439 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MB85RS128B_1_1"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MB85RS128B_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 0 2.05 0)
+				(effects
+					(font
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "16k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "SPI"
+				(at 0 -1.49 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "CS"
+				(at 5.3801 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SO"
+				(at 5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.8952 -2.11)
+					(xy 4.0952 -2.11)
+					(xy 3.4952 -3.06)
+					(xy 2.8952 -2.11)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "WP"
+				(at -5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SI"
+				(at 5.3801 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SCK"
+				(at 4.9477 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "HOLD"
+				(at -4.5152 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -13067,6 +14202,22 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
 			(pin input inverted
@@ -13227,18 +14378,26 @@
 				)
 			)
 			(text "RAM"
-				(at 0 3.48 0)
+				(at 0 2.05 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "2k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
 					)
 				)
 			)
 			(text "SPI"
-				(at 0 1.57 0)
+				(at 0 -1.49 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.8 0.8)
 					)
 				)
 			)
@@ -13302,6 +14461,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -13453,7 +14628,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "MB85RS1MT"
-		(extends "MB85RS16")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -13531,10 +14712,449 @@
 				)
 			)
 		)
+		(symbol "MB85RS1MT_1_1"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MB85RS1MT_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 0 2.05 0)
+				(effects
+					(font
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "128k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "SPI"
+				(at 0 -1.49 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "CS"
+				(at 5.3801 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SO"
+				(at 5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.8952 -2.11)
+					(xy 4.0952 -2.11)
+					(xy 3.4952 -3.06)
+					(xy 2.8952 -2.11)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "WP"
+				(at -5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SI"
+				(at 5.3801 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SCK"
+				(at 4.9477 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "HOLD"
+				(at -4.5152 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "MB85RS256B"
-		(extends "MB85RS16")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -13612,10 +15232,449 @@
 				)
 			)
 		)
+		(symbol "MB85RS256B_1_1"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MB85RS256B_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 0 2.05 0)
+				(effects
+					(font
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "32k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "SPI"
+				(at 0 -1.49 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "CS"
+				(at 5.3801 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SO"
+				(at 5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.8952 -2.11)
+					(xy 4.0952 -2.11)
+					(xy 3.4952 -3.06)
+					(xy 2.8952 -2.11)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "WP"
+				(at -5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SI"
+				(at 5.3801 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SCK"
+				(at 4.9477 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "HOLD"
+				(at -4.5152 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "MB85RS2MT"
-		(extends "MB85RS16")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -13693,10 +15752,443 @@
 				)
 			)
 		)
+		(symbol "MB85RS2MT_1_1"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MB85RS2MT_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 0 2.05 0)
+				(effects
+					(font
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "256k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "SPI"
+				(at 0 -1.49 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "CS"
+				(at 5.3801 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SO"
+				(at 5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.8952 -2.11)
+					(xy 4.0952 -2.11)
+					(xy 3.4952 -3.06)
+					(xy 2.8952 -2.11)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "WP"
+				(at -5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SI"
+				(at 5.3801 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SCK"
+				(at 4.9477 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "HOLD"
+				(at -4.5152 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "MB85RS2MTAPNF"
-		(extends "MB85RS16")
+		(extends "MB85RS2MT")
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -13777,7 +16269,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "MB85RS512T"
-		(extends "MB85RS16")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -13855,10 +16353,449 @@
 				)
 			)
 		)
+		(symbol "MB85RS512T_1_1"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MB85RS512T_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 0 2.05 0)
+				(effects
+					(font
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "64k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "SPI"
+				(at 0 -1.49 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "CS"
+				(at 5.3801 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SO"
+				(at 5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.8952 -2.11)
+					(xy 4.0952 -2.11)
+					(xy 3.4952 -3.06)
+					(xy 2.8952 -2.11)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "WP"
+				(at -5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SI"
+				(at 5.3801 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SCK"
+				(at 4.9477 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "HOLD"
+				(at -4.5152 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "MB85RS64"
-		(extends "MB85RS16")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 8.89 0)
 			(show_name no)
@@ -13933,6 +16870,439 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MB85RS64_1_1"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MB85RS64_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 0 2.05 0)
+				(effects
+					(font
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "8k × 8"
+				(at 0 0.26 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "SPI"
+				(at 0 -1.49 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "CS"
+				(at 5.3801 -5.08 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SO"
+				(at 5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.8952 -2.11)
+					(xy 4.0952 -2.11)
+					(xy 3.4952 -3.06)
+					(xy 2.8952 -2.11)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "WP"
+				(at -5.3801 -2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SI"
+				(at 5.3801 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "SCK"
+				(at 4.9477 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "HOLD"
+				(at -4.5152 2.54 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 3.93 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(pin input inverted
+				(at 10.16 -5.08 180)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin tri_state line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "SO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "SI"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -14040,6 +17410,22 @@
 				(effects
 					(font
 						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -14219,18 +17605,26 @@
 				)
 			)
 			(text "RAM"
-				(at 0 6.02 0)
+				(at 0 4.59 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.87 0.87)
+					)
+				)
+			)
+			(text "512k × 8"
+				(at 0 2.8 0)
+				(effects
+					(font
+						(size 0.76 0.76)
 					)
 				)
 			)
 			(text "SPI"
-				(at 0 4.11 0)
+				(at 0 1.05 0)
 				(effects
 					(font
-						(size 0.85 0.85)
+						(size 0.8 0.8)
 					)
 				)
 			)
@@ -14302,6 +17696,22 @@
 				(effects
 					(font
 						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 6.47 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -14648,11 +18058,27 @@
 					(type background)
 				)
 			)
-			(text "VCAP"
-				(at -2.54 18.86 0)
+			(text "VSS"
+				(at 0 -19.17 0)
 				(effects
 					(font
-						(size 0.7 0.7)
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCAP"
+				(at -2.9464 19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -15251,23 +18677,15 @@
 				(at 0 -12.92 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "32Kx8"
+			(text "32k × 8"
 				(at 0 -15.01 0)
 				(effects
 					(font
-						(size 0.89 0.89)
-					)
-				)
-			)
-			(text "VCAP"
-				(at -2.54 18.86 0)
-				(effects
-					(font
-						(size 0.7 0.7)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -15854,6 +19272,30 @@
 				)
 				(fill
 					(type none)
+				)
+			)
+			(text "VSS"
+				(at 0 -19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCAP"
+				(at -2.9464 19.17 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
 				)
 			)
 			(pin power_in line

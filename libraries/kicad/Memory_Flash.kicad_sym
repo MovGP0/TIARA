@@ -19590,19 +19590,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 5.405 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "SPI"
-				(at 5.405 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "512k × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -19874,7 +19890,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "AT25SF041B-SSHD-X"
-		(extends "AT25SF081-SSHD-X")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -19949,6 +19971,644 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "AT25SF041B-SSHD-X_1_1"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "~{CS}"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "~{WP}/IO2"
+				(at -4.0409 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "SI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "SCK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}/IO3"
+				(at -3.641 -5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "SO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}/IO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "SI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}/IO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "AT25SF041B-SSHD-X_1_2"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ROM"
+				(at 1.03 7.53 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(text "QSPI"
+				(at 4.68 7.53 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "512k × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "CS"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 0)
+					(xy 5.545 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 0.48)
+					(xy 3.345 0)
+					(xy 3.965 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 0.48)
+					(xy 5.545 0)
+					(xy 4.925 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "~{WP}/IO2"
+				(at -4.0409 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -2.54)
+					(xy 5.545 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -2.06)
+					(xy 3.345 -2.54)
+					(xy 3.965 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -2.06)
+					(xy 5.545 -2.54)
+					(xy 4.925 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "SI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 2.54)
+					(xy 5.545 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 3.02)
+					(xy 3.345 2.54)
+					(xy 3.965 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 3.02)
+					(xy 5.545 2.54)
+					(xy 4.925 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SCK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}/IO3"
+				(at -3.641 -5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -5.08)
+					(xy 5.545 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -4.6)
+					(xy 3.345 -5.08)
+					(xy 3.965 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -4.6)
+					(xy 5.545 -5.08)
+					(xy 4.925 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "SO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}/IO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "SI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "SCK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}/IO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -20272,19 +20932,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "1M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -21062,19 +21738,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "1M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -21852,19 +22544,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 5.405 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 5.405 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -31630,19 +32338,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -32679,19 +33403,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -33414,19 +34154,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -34123,19 +34879,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -34832,19 +35604,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -35541,19 +36329,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -36269,19 +37073,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -37016,19 +37836,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -37744,19 +38580,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "SPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "1M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -38330,19 +39182,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "8M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -45093,7 +45961,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "W25Q128JVE"
-		(extends "W25Q32JVZP")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -45171,10 +46045,700 @@
 				)
 			)
 		)
+		(symbol "W25Q128JVE_1_1"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "~{CS}"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "~{WP}/IO2"
+				(at -4.0409 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "DI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "CLK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}/~{RESET}/IO3"
+				(at -1.688 -5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "EP"
+				(at 2.54 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "DO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}/IO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}/~{RESET}/IO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "W25Q128JVE_1_2"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ROM"
+				(at 1.03 7.53 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(text "QSPI"
+				(at 4.68 7.53 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "16M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "CS"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 0)
+					(xy 5.545 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 0.48)
+					(xy 3.345 0)
+					(xy 3.965 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 0.48)
+					(xy 5.545 0)
+					(xy 4.925 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "~{WP}/IO2"
+				(at -4.0409 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -2.54)
+					(xy 5.545 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -2.06)
+					(xy 3.345 -2.54)
+					(xy 3.965 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -2.06)
+					(xy 5.545 -2.54)
+					(xy 4.925 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "DI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 2.54)
+					(xy 5.545 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 3.02)
+					(xy 3.345 2.54)
+					(xy 3.965 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 3.02)
+					(xy 5.545 2.54)
+					(xy 4.925 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CLK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}/~{RESET}/IO3"
+				(at -1.688 -5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -5.08)
+					(xy 5.545 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -4.6)
+					(xy 3.345 -5.08)
+					(xy 3.965 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -4.6)
+					(xy 5.545 -5.08)
+					(xy 4.925 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "EP"
+				(at 2.54 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "DO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}/IO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}/~{RESET}/IO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 2.54)
+				(name "EP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "W25Q128JVP"
-		(extends "W25Q32JVZP")
+		(extends "W25Q128JVE")
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -45255,7 +46819,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "W25Q128JVS"
-		(extends "W25Q32JVSS")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -45333,10 +46903,654 @@
 				)
 			)
 		)
+		(symbol "W25Q128JVS_1_1"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "~{CS}"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "~{WP}/IO2"
+				(at -4.0409 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "DI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "CLK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}/~{RESET}/IO3"
+				(at -1.688 -5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "DO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}/IO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}/~{RESET}/IO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "W25Q128JVS_1_2"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ROM"
+				(at 1.03 7.53 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(text "QSPI"
+				(at 4.68 7.53 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "16M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "CS"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 0)
+					(xy 5.545 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 0.48)
+					(xy 3.345 0)
+					(xy 3.965 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 0.48)
+					(xy 5.545 0)
+					(xy 4.925 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "~{WP}/IO2"
+				(at -4.0409 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -2.54)
+					(xy 5.545 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -2.06)
+					(xy 3.345 -2.54)
+					(xy 3.965 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -2.06)
+					(xy 5.545 -2.54)
+					(xy 4.925 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "DI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 2.54)
+					(xy 5.545 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 3.02)
+					(xy 3.345 2.54)
+					(xy 3.965 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 3.02)
+					(xy 5.545 2.54)
+					(xy 4.925 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CLK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}/~{RESET}/IO3"
+				(at -1.688 -5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -5.08)
+					(xy 5.545 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -4.6)
+					(xy 3.345 -5.08)
+					(xy 3.965 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -4.6)
+					(xy 5.545 -5.08)
+					(xy 4.925 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "DO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}/IO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}/~{RESET}/IO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "W25Q16JVSS"
-		(extends "W25Q32JVSS")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -45411,6 +47625,644 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "W25Q16JVSS_1_1"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "~{CS}"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "~{WP}/IO2"
+				(at -4.0409 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "DI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "CLK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}/~{RESET}/IO3"
+				(at -1.688 -5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "DO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}/IO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}/~{RESET}/IO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "W25Q16JVSS_1_2"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ROM"
+				(at 1.03 7.53 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(text "QSPI"
+				(at 4.68 7.53 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "2M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "CS"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 0)
+					(xy 5.545 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 0.48)
+					(xy 3.345 0)
+					(xy 3.965 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 0.48)
+					(xy 5.545 0)
+					(xy 4.925 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "~{WP}/IO2"
+				(at -4.0409 -2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -2.54)
+					(xy 5.545 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -2.06)
+					(xy 3.345 -2.54)
+					(xy 3.965 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -2.06)
+					(xy 5.545 -2.54)
+					(xy 4.925 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "DI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 2.54)
+					(xy 5.545 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 3.02)
+					(xy 3.345 2.54)
+					(xy 3.965 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 3.02)
+					(xy 5.545 2.54)
+					(xy 4.925 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CLK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}/~{RESET}/IO3"
+				(at -1.688 -5.08 0)
+				(effects
+					(font
+						(size 0.7 0.7)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -5.08)
+					(xy 5.545 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -4.6)
+					(xy 3.345 -5.08)
+					(xy 3.965 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -4.6)
+					(xy 5.545 -5.08)
+					(xy 4.925 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "DO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}/IO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}/~{RESET}/IO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -45734,19 +48586,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -46469,19 +49337,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -46887,7 +49771,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "W25X20CLSN"
-		(extends "W25X40CLSN")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -46962,6 +49852,562 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "W25X20CLSN_1_1"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "~{CS}"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "~{WP}"
+				(at -5.3522 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "DI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "CLK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "~{HOLD}"
+				(at -4.7756 -5.08 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "DO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "W25X20CLSN_1_2"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ROM"
+				(at 1.03 7.53 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(text "SPI"
+				(at 4.68 7.53 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "256k × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
+					)
+				)
+			)
+			(text "CS"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DO/IO1"
+				(at -4.0409 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 0)
+					(xy 5.545 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 0.48)
+					(xy 3.345 0)
+					(xy 3.965 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 0.48)
+					(xy 5.545 0)
+					(xy 4.925 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "WP"
+				(at -5.3522 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "DI/IO0"
+				(at -4.0409 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 2.54)
+					(xy 5.545 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 3.02)
+					(xy 3.345 2.54)
+					(xy 3.965 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 3.02)
+					(xy 5.545 2.54)
+					(xy 4.925 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CLK"
+				(at -3.6558 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "HOLD"
+				(at -4.4594 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CS}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "DO/IO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "~{WP}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DI/IO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "~{HOLD}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -47311,19 +50757,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "SPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "256k × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)
@@ -47964,19 +51426,35 @@
 					(type background)
 				)
 			)
-			(text "FLASH"
-				(at 4.135 7.53 0)
+			(text "ROM"
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "SPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "512k × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "[FLASH]"
+				(at 2.75 -7.16 0)
+				(effects
+					(font
+						(size 0.81 0.81)
 					)
 				)
 			)

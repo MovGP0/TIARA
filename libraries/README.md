@@ -257,6 +257,8 @@ ST’s [ordering table and voltage limits](https://www.st.com/resource/en/datash
 
 The 35 EEPROM, 30 flash and 12 RAM entries in this review retain their existing wire endpoints. **Standard** is the default. **IEC 60617** adds the memory function, bus and data direction. An overbar on a shared data pin applies only to the named control function.
 
+Read the organization as address count × bits per word. Here k means 1,024 and M means 1,048,576. The [MX25L3233F](https://www.macronix.com/Lists/Datasheet/Attachments/8933/MX25L3233F%2C%25203V%2C%252032Mb%2C%2520v1.7.pdf#page=6) stores 4M × 8 even when four lines transfer data. For AT24CS devices the label counts user bytes only. The factory serial number is separate. A [DS2401](https://www.analog.com/media/en/technical-documentation/data-sheets/DS2401.pdf) returns a single fixed 64-bit identifier.
+
 | Package or interface | What to check before wiring |
 | --- | --- |
 | [AT24CS01/02](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-8815-SEEPROM-AT24CS01-02-Datasheet.pdf#page=2) and [AT24CS16](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-8859-SEEPROM-AT24CS16-Datasheet.pdf#page=2) | On SOT-23-5, pin 4 supplies VCC and pin 5 enables write protection. On eight-lead devices, the 04, 08 and 16 omit one, two and three address inputs respectively. |
@@ -280,6 +282,8 @@ When updating a board, check the package drawing before routing the tab or expos
 ### KiCad EPROM and nonvolatile memory
 
 Select **IEC 60617** to change the drawing without moving the wiring. EPROM data pins show their three-state read function. Check the programming table before connecting a programmer.
+
+The [XC18V01](https://docs.amd.com/api/khub/documents/6MAHUFe3JhpT1bdCspA7mQ/content#page=5) and [XCF08P](https://docs.amd.com/api/khub/documents/HQb82B8SnhXQKyaXRf2qMQ/content#page=3) show the same storage in serial and parallel modes. For example, 1M × 1 and 128k × 8 both describe the XC18V01. On the CY14U256LA and CY14V256LA packages, VCC supplies the core and VCCQ supplies the I/O. Both drawings give each rail its own label.
 
 | Devices | Connection checks |
 | --- | --- |

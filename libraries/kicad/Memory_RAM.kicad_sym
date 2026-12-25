@@ -402,18 +402,26 @@
 				)
 			)
 			(text "RAM"
-				(at 4.135 7.53 0)
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "256k × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
 					)
 				)
 			)
@@ -1354,18 +1362,26 @@
 				)
 			)
 			(text "RAM"
-				(at 4.135 7.53 0)
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "2M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
 					)
 				)
 			)
@@ -2089,18 +2105,26 @@
 				)
 			)
 			(text "RAM"
-				(at 4.135 7.53 0)
+				(at 1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at 4.135 5.12 0)
+				(at 4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "2M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
 					)
 				)
 			)
@@ -2506,7 +2530,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "APS6404L-3SQRx-SN"
-		(extends "APS1604M-SQRx-SN")
+		(extends "APS6404L-SQRx-SN")
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -2587,7 +2611,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "APS6404L-3SQRx-ZR"
-		(extends "APS1604M-SQRx-ZR")
+		(extends "APS6404L-SQRx-ZR")
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -2668,7 +2692,13 @@
 		(embedded_fonts no)
 	)
 	(symbol "APS6404L-SQRx-SN"
-		(extends "APS1604M-SQRx-SN")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -2746,10 +2776,646 @@
 				)
 			)
 		)
+		(symbol "APS6404L-SQRx-SN_1_1"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "~{CE}"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SO/SIO1"
+				(at -3.6735 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "SIO2"
+				(at -4.4594 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "SI/SIO0"
+				(at -3.6735 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "SCLK"
+				(at -3.2094 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SIO3"
+				(at -4.4594 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "SO/SIO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "SIO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "SI/SIO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "SCLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "SIO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "APS6404L-SQRx-SN_1_2"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 1.03 7.53 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(text "QSPI"
+				(at 4.68 7.53 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "8M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "CE"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SO/SIO1"
+				(at -3.6735 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 0)
+					(xy 5.545 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 0.48)
+					(xy 3.345 0)
+					(xy 3.965 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 0.48)
+					(xy 5.545 0)
+					(xy 4.925 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SIO2"
+				(at -4.4594 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -2.54)
+					(xy 5.545 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -2.06)
+					(xy 3.345 -2.54)
+					(xy 3.965 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -2.06)
+					(xy 5.545 -2.54)
+					(xy 4.925 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VSS"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "SI/SIO0"
+				(at -3.6735 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 2.54)
+					(xy 5.545 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 3.02)
+					(xy 3.345 2.54)
+					(xy 3.965 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 3.02)
+					(xy 5.545 2.54)
+					(xy 4.925 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SCLK"
+				(at -3.2094 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SIO3"
+				(at -4.4594 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -5.08)
+					(xy 5.545 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -4.6)
+					(xy 3.345 -5.08)
+					(xy 3.965 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -4.6)
+					(xy 5.545 -5.08)
+					(xy 4.925 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VDD"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "SO/SIO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "SIO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "SI/SIO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "SCLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "SIO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "APS6404L-SQRx-ZR"
-		(extends "APS1604M-SQRx-ZR")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 8.255 13.97 0)
 			(show_name no)
@@ -2824,6 +3490,688 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "APS6404L-SQRx-ZR_1_1"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "~{CE}"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SO/SIO1"
+				(at -3.6735 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "SIO2"
+				(at -4.4594 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "VSS"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "SI/SIO0"
+				(at -3.6735 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(text "SCLK"
+				(at -3.2094 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SIO3"
+				(at -4.4594 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "EP"
+				(at 2.54 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "SO/SIO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "SIO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "SI/SIO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "SCLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "SIO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 2.54)
+				(name "EPAD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "APS6404L-SQRx-ZR_1_2"
+			(rectangle
+				(start -6.985 10.16)
+				(end 6.985 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "RAM"
+				(at 1.03 7.53 0)
+				(effects
+					(font
+						(size 0.95 0.95)
+					)
+				)
+			)
+			(text "QSPI"
+				(at 4.68 7.53 0)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "8M × 8"
+				(at 3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "CE"
+				(at -5.3522 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SO/SIO1"
+				(at -3.6735 0 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 0)
+					(xy 5.545 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 0.48)
+					(xy 3.345 0)
+					(xy 3.965 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 0.48)
+					(xy 5.545 0)
+					(xy 4.925 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SIO2"
+				(at -4.4594 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -2.54)
+					(xy 5.545 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -2.06)
+					(xy 3.345 -2.54)
+					(xy 3.965 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -2.06)
+					(xy 5.545 -2.54)
+					(xy 4.925 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VSS"
+				(at 0 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "SI/SIO0"
+				(at -3.6735 2.54 0)
+				(effects
+					(font
+						(size 0.79 0.79)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 2.54)
+					(xy 5.545 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 3.02)
+					(xy 3.345 2.54)
+					(xy 3.965 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 3.02)
+					(xy 5.545 2.54)
+					(xy 4.925 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SCLK"
+				(at -3.2094 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "SIO3"
+				(at -4.4594 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.345 -5.08)
+					(xy 5.545 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.965 -4.6)
+					(xy 3.345 -5.08)
+					(xy 3.965 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.925 -4.6)
+					(xy 5.545 -5.08)
+					(xy 4.925 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VDD"
+				(at 0 9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(text "EP"
+				(at 2.54 -9.06 0)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "~{CE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "SO/SIO1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "SIO2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "SI/SIO0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "SCLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "SIO3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 2.54)
+				(name "EPAD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -26859,18 +28207,26 @@
 				)
 			)
 			(text "RAM"
-				(at -4.1 7.53 0)
+				(at -1.03 7.53 0)
 				(effects
 					(font
-						(size 1.01 1.01)
+						(size 0.95 0.95)
 					)
 				)
 			)
 			(text "QSPI"
-				(at -4.1 5.12 0)
+				(at -4.68 7.53 0)
 				(effects
 					(font
-						(size 0.87 0.87)
+						(size 0.76 0.76)
+					)
+				)
+			)
+			(text "4M × 8"
+				(at -3.18 5.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
 					)
 				)
 			)

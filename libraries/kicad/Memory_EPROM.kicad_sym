@@ -423,6 +423,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 26.79 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin power_in line
 				(at -10.16 -22.86 0)
 				(length 3.175)
@@ -1013,19 +1029,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "128Kx8"
+			(text "128k × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -1378,6 +1394,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 26.79 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -2058,6 +2090,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin power_in line
 				(at -10.16 -22.86 0)
 				(length 3.175)
@@ -2647,19 +2695,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "256Kx8"
+			(text "256k × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -3020,6 +3068,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -3699,6 +3763,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin power_in line
 				(at -10.16 -22.86 0)
 				(length 3.175)
@@ -4288,19 +4368,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "512Kx8"
+			(text "512k × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -4661,6 +4741,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -5340,6 +5436,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 -20.32 0)
 				(length 3.175)
@@ -5929,19 +6041,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "1024Kx8"
+			(text "1M × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -6302,6 +6414,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 29.33 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -6981,6 +7109,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin power_in line
 				(at -10.16 -17.78 0)
 				(length 3.175)
@@ -7498,19 +7642,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "16Kx8"
+			(text "16k × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -7839,6 +7983,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -8446,6 +8606,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin power_in line
 				(at -10.16 -17.78 0)
 				(length 3.175)
@@ -8963,19 +9139,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "32Kx8"
+			(text "32k × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -9304,6 +9480,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -9911,6 +10103,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 -15.24 0)
 				(length 3.175)
@@ -10428,19 +10636,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "64Kx8"
+			(text "64k × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -10769,6 +10977,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -11376,6 +11600,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -26.79 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin no_connect line
 				(at 7.62 -17.78 180)
 				(length 0.635)
@@ -11969,19 +12209,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "64Kx8"
+			(text "64k × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -12310,6 +12550,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -26.79 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)
@@ -12993,6 +13249,22 @@
 					(type background)
 				)
 			)
+			(text "GND"
+				(at 0 -24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 21.71 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(pin power_in line
 				(at -10.16 -17.78 0)
 				(length 3.175)
@@ -13511,19 +13783,19 @@
 					(type background)
 				)
 			)
-			(text "ROM"
+			(text "PROM"
 				(at 2 -1.6 0)
 				(effects
 					(font
-						(size 1.0 1.0)
+						(size 0.94 0.94)
 					)
 				)
 			)
-			(text "8Kx8"
+			(text "8k × 8"
 				(at 2 -3.66 0)
 				(effects
 					(font
-						(size 0.82 0.82)
+						(size 0.79 0.79)
 					)
 				)
 			)
@@ -13844,6 +14116,22 @@
 				(effects
 					(font
 						(size 0.93 0.93)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -24.25 0)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(text "VCC"
+				(at 0 21.71 0)
+				(effects
+					(font
+						(size 0.67 0.67)
 					)
 				)
 			)

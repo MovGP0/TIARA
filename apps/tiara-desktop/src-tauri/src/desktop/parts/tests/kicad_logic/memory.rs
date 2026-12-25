@@ -1,4 +1,64 @@
-use super::Drawing;
+use super::{Drawing, Geometry};
+
+/// Check the placed drawing against the part's own density, including when
+/// the library inherits its graphics from a different ordering code.
+pub(super) fn check_capacity(body: &Drawing, name: &str, description: &str) {
+    let labels: Vec<_> = body
+        .artwork
+        .graphics
+        .iter()
+        .filter_map(|graphic| {
+            if let Geometry::Text { label } = &graphic.geometry {
+                Some(label.value.as_str())
+            } else {
+                None
+            }
+        })
+        .collect();
+    if matches!(name, "DS2401P" | "DS2401Z") {
+        // A single fixed registration number has no array of addressable words.
+        assert!(labels.contains(&"64 bit"), "{name}");
+        return;
+    }
+    let density = description
+        .split_once([' ', '-'])
+        .and_then(|(count, unit)| {
+            let scale = match unit.split_whitespace().next()? {
+                "Mbit" => 1 << 20,
+                "Kbit" => 1 << 10,
+                "bit" => 1,
+                _ => return None,
+            };
+            count.parse::<u64>().ok()?.checked_mul(scale)
+        })
+        .unwrap_or_else(|| panic!("{name} missing memory density in {description}"));
+    let mut widths = Vec::new();
+    for (depth, width) in labels.iter().filter_map(|s| s.split_once(" × ")) {
+        let scale = match depth.as_bytes().last() {
+            Some(b'M') => 1 << 20,
+            Some(b'k') => 1 << 10,
+            _ => 1,
+        };
+        let words = depth.trim_end_matches(['k', 'M']);
+        let count = words
+            .parse::<u64>()
+            .unwrap_or_else(|_| panic!("{name} depth {depth}"));
+        let bits = width
+            .parse::<u64>()
+            .unwrap_or_else(|_| panic!("{name} width {width}"));
+        assert_eq!(count * scale * bits, density, "{name} {depth} × {width}");
+        widths.push(bits);
+    }
+    widths.sort_unstable();
+    let expected: &[u64] = match name {
+        "XC18V01SO20" | "XCF08P" => &[1, 8],
+        "AM29PDL128G" => &[16, 32],
+        "AS6C1616" => &[16],
+        _ if name == "28F400" || name.starts_with("AM29F400") => &[8, 16],
+        _ => &[8],
+    };
+    assert_eq!(widths, expected, "{name}");
+}
 
 pub(super) fn check(body: &Drawing, lib: &str, name: &str) {
     if !lib.starts_with("Memory_") {
@@ -90,6 +150,9 @@ pub(super) fn check(body: &Drawing, lib: &str, name: &str) {
                     _ => ("1", "31"),
                 };
                 signal(cap, "VCAP", "passive");
+                if cap == "E3" {
+                    check_rails(body, name);
+                }
                 active_low(hsb, "HSB");
                 assert_eq!(pin(hsb).electrical, "bidirectional");
             }
@@ -106,6 +169,22 @@ fn check_data_bus(body: &Drawing, name: &str) {
                 .iter()
                 .any(|p| p.name == label && p.electrical == "bidirectional"),
             "{name} {label}"
+        );
+    }
+}
+
+fn check_rails(body: &Drawing, name: &str) {
+    for rail in ["VCAP", "VCC", "VCCQ", "VSS"] {
+        assert_eq!(
+            body.artwork
+                .graphics
+                .iter()
+                .filter(|g| matches!(
+                    &g.geometry, Geometry::Text { label } if label.value == rail
+                ))
+                .count(),
+            1,
+            "{name} {rail}"
         );
     }
 }

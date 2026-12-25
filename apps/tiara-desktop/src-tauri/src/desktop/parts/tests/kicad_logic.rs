@@ -1,4 +1,5 @@
 mod arithmetic;
+mod buffers;
 mod counters;
 mod decoders;
 mod flip_flops;
@@ -21,7 +22,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
         ("74xx", 204),
-        ("74xx_IEEE", 80),
+        ("74xx_IEEE", 84),
         ("74xGxx", 174),
         ("4xxx", 50),
         ("4xxx_IEEE", 54),
@@ -127,6 +128,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
         counters::check_presettable(body, name);
         arithmetic::check(body, name);
         multiplexers::check(body, name, unit);
+        buffers::check(body, name, unit);
     }
     shift::check(body, name, unit);
 }

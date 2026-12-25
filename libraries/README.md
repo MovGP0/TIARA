@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad IEEE octal bus drivers
+
+**Review existing 74LS468 wiring before replacing a symbol or generating a board.** The previous 74xx_IEEE entry used incorrect pad numbers in both banks. Saved TSM files keep their embedded symbols. Check the net at each pad against the [TI package drawing](https://www.tedss.com/DataSheets/2028/2028022129.pdf#page=1) and [logic diagrams](https://www.tedss.com/DataSheets/2028/2028022129.pdf#page=2).
+
+| 74LS468 group | Previous pads in drawing order | Correct pads in drawing order |
+| --- | --- | --- |
+| Unit 1 inputs | 2, 4, 6, 8 | 2, 4, 6, 8 |
+| Unit 1 outputs | 18, 16, 14, 12 | 3, 5, 7, 9 |
+| Unit 2 inputs | 11, 13, 15, 17 | 12, 14, 16, 18 |
+| Unit 2 outputs | 9, 7, 5, 3 | 11, 13, 15, 17 |
+
+On the 74LS467 and 74LS468, pin 1 enables the first four channels and pin 19 enables the other four. On the 74LS465 and 74LS466 both controls must be low to drive any output. These last two entries incorrectly classified all eight A inputs as three-state drivers. Only the Y pins can drive the bus. The 466 and 468 invert their data.
+
 ### KiCad multiplexers and select gates
 
 Both drawing styles preserve wire endpoints on 22 entries in 4xxx_IEEE, 74xx and 74xx_IEEE. The IEC select bracket starts with bit 0, the least significant address bit. Input numbers refer to the selected address. A bubble marks inversion and a small downward triangle marks a three-state driver.

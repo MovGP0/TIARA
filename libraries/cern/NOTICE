@@ -47,4 +47,8 @@ in Operational Amplifiers. Both layouts of TLV2761xDBV have corrected
 descriptions. THS4631DGN pad 9 is passive in both layouts. OPA544 has
 an explicit TIARA_Bonds connection between the tab and negative supply.
 The default artwork and pad coordinates are preserved.
+On 2026-12-25 TIARA added eight more amplifier alternatives and corrected
+control, feedback and trim labels. OPA858 and OPA859 now include an explicit
+output-to-feedback bond, updated FB roles and label clearance. The OPA859
+description identifies the CMOS inputs. Pin numbers and positions remain.
 See ../README.md for the source revision and attribution.

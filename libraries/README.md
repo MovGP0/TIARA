@@ -40,6 +40,14 @@ On 2026-12-25 TIARA added S01782 alternatives for both input orders of four CERN
 | [OPA544](https://www.ti.com/lit/ds/symlink/opa544.pdf#page=1) | The tab is internally connected to V−. CERN numbers it 6. TIARA records the connection to pad 3 with `TIARA_Bonds` and shows it with a dashed line. |
 | Operational Amplifier Type1 + Exposed Pad | The generic pad remains separate. Check the actual package before wiring. |
 
+On 2026-12-25 TIARA added S01782 alternatives for eight CERN amplifier entries with control, feedback or trim terminals. All terminals keep their original numbers and positions. The shared fields moved right. On the original OPA858 and OPA859 triangles, TIARA adjusted the feedback, power-down and pad text to clear the pins.
+
+| Device | Pin evidence and changes |
+| --- | --- |
+| [ADA4897-1](https://www.analog.com/media/en/technical-documentation/data-sheets/ada4896-2_4897-1_4897-2.pdf#page=9) | These entries use the six-lead SOT-23 pinout. The active-low bar covers the entire DIS label on pad 5. |
+| [LT1012S8](https://www.analog.com/media/en/technical-documentation/data-sheets/LT1012.pdf#page=2) | Pads 1 and 8 both trim the offset. Pad 5 controls overcompensation and uses the drawing's OVC label. |
+| [OPA858](https://www.ti.com/lit/ds/symlink/opa858.pdf#page=17) and [OPA859](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=17) | Table 5-1 identifies FB as an input on pad 1 and PD as active low on pad 8. Section 8.3.2 ties FB to OUT internally. Keep pad 2 floating and wire pad 9 to VS− externally. The OPA859 description follows the CMOS input classification in the [device comparison](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=2). |
+
 On 2026-12-25 TIARA added alternatives to ten more KiCad op amps. KiCad 10.0.9 exported 48 drawings across 24 units. The [desktop wiring test](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/amplifier.rs) checks which pads each wire reaches after save and reload.
 
 - The [L272](https://www.st.com/resource/en/datasheet/l272.pdf#page=1) has nine ground pads. The L272D has one. Their channel pinouts differ.
@@ -248,7 +256,7 @@ Two entries have no matching manufacturer row in the pinned CERN catalogue. `LED
 
 The optional hidden KiCad user property `TIARA_Bonds` belongs to TIARA. The ASMT-MYB9 uses `1,3`. Separate independent groups with a semicolon, as in `1,3;4,6`. Use the property only for a documented permanent connection. Other applications may preserve the property without applying its electrical meaning.
 
-Each group needs at least two distinct, visible, fixed pads with separate connection points in the same units and styles. All members must be passive pads or all must be power inputs so electrical checks see a single unambiguous role. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
+Each group needs at least two distinct, visible, fixed pads with separate connection points in the same units and styles. A group may contain only passive pads, only power inputs, or one output followed by its input taps. Put the output first so electrical checks retain the driver even when only a tap is wired. The OPA858 and OPA859 use `6,1` for OUT and FB. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
 
 The parts browser and Properties panel show the active groups. TSM 31 saves them with the placed drawing. Earlier placements keep their previous wiring. To adopt a new declaration, place the updated part and reconnect its wires.
 

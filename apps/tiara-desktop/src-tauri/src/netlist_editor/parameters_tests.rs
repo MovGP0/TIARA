@@ -164,33 +164,35 @@ fn maximum_step_change_invalidates_old_results_and_resolves_rc_charging() {
     }
 }
 
+fn solve(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> run::CompletedRun {
+    let command = NetlistEditorCommand::DcNodalVoltages {
+        text: info.text.clone(),
+        generation: info.generation,
+    };
+    state
+        .prepare_analysis_command(&info.session, info.revision, command, None)
+        .unwrap()
+        .solve()
+}
+
+fn volts(info: &NetlistEditorInfo) -> f64 {
+    info.compilation
+        .as_ref()
+        .unwrap()
+        .voltages
+        .as_ref()
+        .unwrap()
+        .iter()
+        .find(|v| v.node == "out")
+        .unwrap()
+        .volts
+}
+
 #[test]
 fn editor_tnom_rebinds_the_draft_and_unsupported_options_clear_voltages() {
     let source = "Thermal divider Ω\nV1 in 0 11\nR1 in out 1k TC1=4m\nR2 out 0 1k\n.options TEMP=77\n.op\n.end\n";
     let mut state = NetlistEditorState::default();
     let info = open(&mut state, source);
-    let solve = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
-        let command = NetlistEditorCommand::DcNodalVoltages {
-            text: info.text.clone(),
-            generation: info.generation,
-        };
-        state
-            .prepare_analysis_command(&info.session, info.revision, command, None)
-            .unwrap()
-            .solve()
-    };
-    let volts = |info: &NetlistEditorInfo| {
-        info.compilation
-            .as_ref()
-            .unwrap()
-            .voltages
-            .as_ref()
-            .unwrap()
-            .iter()
-            .find(|v| v.node == "out")
-            .unwrap()
-            .volts
-    };
     let initial = solve(&mut state, &info);
     let first = state.finish_run(initial).unwrap().unwrap();
     // 50 K above the default reference increases the upper resistor to 1.2 kΩ.
@@ -209,7 +211,7 @@ fn editor_tnom_rebinds_the_draft_and_unsupported_options_clear_voltages() {
         &mut state,
         &current,
         NetlistEditorCommand::Text {
-            text: current.text.replace("TNOM=77", "TNOM=77\n+ GMIN=1p"),
+            text: current.text.replace("TNOM=77", "TNOM=77\n+ ITL1=50"),
             selection: None,
         },
     )
@@ -221,6 +223,36 @@ fn editor_tnom_rebinds_the_draft_and_unsupported_options_clear_voltages() {
     assert!(!report.success && report.voltages.is_none());
     assert_eq!(
         &result.text[result.selection.start..result.selection.end],
-        "GMIN"
+        "ITL1"
     );
+}
+
+#[test]
+fn editor_gmin_changes_intrinsic_leakage_and_undo_restores_the_original_bias() {
+    let source = "Reverse bias\nV1 in 0 2\nR1 in out 900k\nD1 0 out rev\n.model rev D(IS=1p RS=100k)\n.options GMIN=0\n.op\n.end\n";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let initial = solve(&mut state, &info);
+    let first = state.finish_run(initial).unwrap().unwrap();
+    // Under deep reverse bias the transport current is -IS to machine precision.
+    let original = 900e3_f64.mul_add(-1e-12, 2.);
+    assert!((volts(&first) - original).abs() < 1e-11);
+    let late = solve(&mut state, &first);
+    let opened = begin(&mut state, &first).unwrap().unwrap();
+    let mut reply = submission(&opened);
+    reply["action"]["values"][5] = json!("1u");
+    let edited = finish(&mut state, reply).unwrap().unwrap();
+    assert!(edited.compilation.is_none() && state.finish_run(late).is_err());
+    let run = solve(&mut state, &edited);
+    let current = state.finish_run(run).unwrap().unwrap();
+    // The total series resistance is 1 MΩ. The 1 µS shunt is behind RS.
+    let junction = 1e6_f64.mul_add(-1e-12, 2.) / 2.;
+    let expected = 0.9_f64.mul_add(junction, 0.2);
+    assert!((volts(&current) - expected).abs() < 1e-11);
+    let undone = change(&mut state, &current, NetlistEditorCommand::Undo)
+        .unwrap()
+        .unwrap();
+    assert_eq!(undone.text, source);
+    let run = solve(&mut state, &undone);
+    assert!((volts(&state.finish_run(run).unwrap().unwrap()) - original).abs() < 1e-11);
 }

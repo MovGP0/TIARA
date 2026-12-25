@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516" height="132" viewBox="0 0 516 132" fill="none">
+  <title>TIARA</title>
+  <defs>
+    <linearGradient id="wire" gradientUnits="userSpaceOnUse" x1="16" y1="24" x2="500" y2="108">
+      <stop stop-color="#57ebc7"/>
+      <stop offset=".48" stop-color="#7bdafb"/>
+      <stop offset="1" stop-color="#b5a3ff"/>
+    </linearGradient>
+    <circle id="via" r="7.5" stroke="#ffc36d" stroke-width="6" fill="#191e38"/>
+  </defs>
+  <g stroke="url(#wire)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path id="T" d="M16 24H100M58 24V108"/>
+    <path id="I" d="M130 24H172M151 24V108M130 108H172"/>
+    <path id="A1" d="M198 108L236 24H246L284 108M212 78H270"/>
+    <path id="R" d="M313 108V24H365L382 41V57L365 74H313M353 74L387 108"/>
+    <path id="A2" d="M412 108L450 24H460L498 108M426 78H484"/>
+  </g>
+  <g id="vias">
+    <use href="#via" x="58" y="24"/>
+    <use href="#via" x="151" y="24"/>
+    <use href="#via" x="151" y="108"/>
+    <use href="#via" x="212" y="78"/>
+    <use href="#via" x="270" y="78"/>
+    <use href="#via" x="313" y="74"/>
+    <use href="#via" x="353" y="74"/>
+    <use href="#via" x="426" y="78"/>
+    <use href="#via" x="484" y="78"/>
+  </g>
+</svg>

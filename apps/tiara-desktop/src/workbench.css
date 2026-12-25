@@ -61,8 +61,8 @@ button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accen
 }
 .icon { width: 18px; height: 18px; display: block; flex: none; }
 .title-bar { height: 54px; padding: 0 16px 0 13px; display: flex; align-items: center; gap: 9px; flex: none; }
-.brand-mark { background: linear-gradient(135deg, #b3a5ff, #7470dd); width: 27px; height: 27px; border-radius: 8px; color: #202139; display: grid; place-items: center; font-size: 21px; font-weight: 700; }
-.brand { font-size: 14px; letter-spacing: 1.4px; margin-right: 16px; }
+.brand { width: 104px; flex: none; margin-right: 8px; }
+.workbench[data-theme="light"] .brand { filter: brightness(.52) saturate(1.7); }
 .title-divider, .status-separator { width: 1px; height: 16px; background: var(--line); margin: 0 7px; }
 .project-title { font-size: 12px; color: var(--muted); margin-left: 3px; }
 .draft-badge { font-size: 9px; letter-spacing: 1px; border: 1px solid var(--line); color: var(--muted); padding: 3px 5px; border-radius: 4px; margin-left: 7px; }

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import * as bridge from "./bridge";
+import wordmark from "./brand/tiara.svg";
 import { InstrumentProvider } from "./instruments/InstrumentProvider";
 import { Oscilloscope } from "./instruments/Oscilloscope";
 import { FunctionGenerator } from "./instruments/FunctionGenerator";
@@ -2237,7 +2238,7 @@ export function Workbench()
   return <InstrumentProvider port={bridge.instrumentPort} owner={document.interactiveOwner}>
     <div className="workbench" data-theme={theme}>
     <header className="title-bar">
-      <span className="brand-mark">T</span><strong className="brand">TIARA</strong>
+      <img className="brand" src={wordmark} alt="TIARA" />
       <MenuBar menus={menus} />
       <span className="title-divider" /><span className="project-title">Circuit workbench</span><span className="draft-badge">DRAFT</span>
       <div className="title-actions"><button aria-label="Toggle theme" title="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}><Icon name="sun" /></button></div>

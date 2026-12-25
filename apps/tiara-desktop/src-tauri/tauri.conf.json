@@ -12,7 +12,7 @@
   "app": {
     "windows": [{
       "label": "main",
-      "title": "TIARA · Circuit workbench draft",
+      "title": "TIARA · Circuit workbench",
       "width": 1440,
       "height": 960,
       "minWidth": 900,

@@ -1,0 +1,148 @@
+name: Desktop packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/desktop.yml
+      - apps/tiara-desktop/src-tauri/installer.conf.json
+      - apps/tiara-desktop/downloads/**
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish all six verified packages to GitHub Pages from main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.os }} / ${{ matrix.cpu }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows, cpu: x64, runner: windows-2025, host: x86_64-pc-windows-msvc, file: nsis/*-setup.exe }
+          - { os: windows, cpu: arm64, runner: windows-11-arm, host: aarch64-pc-windows-msvc, file: nsis/*-setup.exe }
+          - { os: linux, cpu: x64, runner: ubuntu-24.04, host: x86_64-unknown-linux-gnu, file: deb/*.deb }
+          - { os: linux, cpu: arm64, runner: ubuntu-24.04-arm, host: aarch64-unknown-linux-gnu, file: deb/*.deb }
+          - { os: macos, cpu: x64, runner: macos-15-intel, host: x86_64-apple-darwin, file: dmg/*.dmg }
+          - { os: macos, cpu: arm64, runner: macos-15, host: aarch64-apple-darwin, file: dmg/*.dmg }
+    defaults:
+      run:
+        shell: bash
+        working-directory: TIARA
+    env:
+      RUSTUP_TOOLCHAIN: stable-${{ matrix.host }}
+      CARGO_BUILD_JOBS: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: TIARA
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          architecture: ${{ matrix.cpu }}
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Resolve the desktop workspace without private fixtures
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustc -vV | grep -Fx 'host: ${{ matrix.host }}'
+          # Cargo resolves the workspace Iced patch even for Tauri. Its upstream
+          # manifest matches the patch. Never compile this substitute into TIARA.
+          renderer=../TIARA2/TIARA/vendor/iced_tiny_skia
+          mkdir -p "$renderer"
+          curl -fsSL --retry 3 https://static.crates.io/crates/iced_tiny_skia/iced_tiny_skia-0.13.0.crate -o ../renderer.crate
+          node -e "require('node:assert').equal(require('node:crypto').hash('sha256',require('node:fs').readFileSync('../renderer.crate')), 'c625d368284fcc43b0b36b176f76eff1abebe7959dd58bd8ce6897d641962a50')"
+          tar -xzf ../renderer.crate --strip-components=1 -C "$renderer"
+          cargo tree --locked -p tiara-desktop --features desktop,custom-protocol --prefix none > ../dependencies.txt
+          if grep '^iced_tiny_skia ' ../dependencies.txt; then
+            echo "Desktop now requires the patched Iced renderer." >&2
+            exit 1
+          fi
+      - name: Build the native installer
+        working-directory: TIARA/apps/tiara-desktop
+        run: |
+          npm ci --ignore-scripts
+          npm run desktop:package:${{ matrix.os }}
+      - name: Verify the Debian package
+        if: runner.os == 'Linux'
+        run: |
+          set -- target/release/bundle/deb/*.deb
+          test "$#" -eq 1
+          test "$(dpkg-deb -f "$1" Architecture)" = "$(dpkg --print-architecture)"
+          dpkg-deb -x "$1" ../unpacked
+          cmp target/release/tiara-desktop ../unpacked/usr/bin/tiara-desktop
+      - name: Verify the disk image and application
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil verify target/release/bundle/dmg/*.dmg
+          app=target/release/bundle/macos/TIARA.app/Contents
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = io.github.movgp0.tiara
+          lipo "$app/MacOS/tiara-desktop" -verify_arch "$(uname -m)"
+      - name: Install and uninstall on a fresh Windows runner
+        if: runner.os == 'Windows'
+        shell: pwsh -NoLogo -NoProfile -File {0}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = @(Get-ChildItem target/release/bundle/nsis/*-setup.exe)
+          $folder = Join-Path $env:LOCALAPPDATA TIARA
+          if ($package.Count -ne 1 -or (Test-Path $folder)) { throw 'Expected one installer and a clean profile' }
+          $install = Start-Process $package[0].FullName -ArgumentList /S -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode) { throw "Install failed ($($install.ExitCode))" }
+          $exe = Join-Path $folder tiara-desktop.exe
+          if ((Get-Item $exe).VersionInfo.ProductName -ne 'TIARA') { throw 'Product name mismatch' }
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash target/release/tiara-desktop.exe).Hash) { throw 'Installed binary mismatch' }
+          $remove = Start-Process (Join-Path $folder uninstall.exe) -ArgumentList /S -WindowStyle Hidden -Wait -PassThru
+          if ($remove.ExitCode -or (Test-Path $exe)) { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tiara-${{ matrix.os }}-${{ matrix.cpu }}
+          path: TIARA/target/release/bundle/${{ matrix.file }}
+          if-no-files-found: error
+          compression-level: 0
+
+  downloads:
+    runs-on: ubuntu-24.04
+    needs: package
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tiara-*
+          path: packages
+      - name: Assemble downloads and SHA-256 checksums
+        run: node apps/tiara-desktop/downloads/build.mjs packages site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (inputs.publish || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish preview]')))
+    needs: downloads
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

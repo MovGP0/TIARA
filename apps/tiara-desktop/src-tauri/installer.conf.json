@@ -1,0 +1,19 @@
+{
+  "productName": "TIARA",
+  "identifier": "io.github.movgp0.tiara",
+  "bundle": {
+    "active": true,
+    "publisher": "Johann Dirry",
+    "shortDescription": "TIARA circuit workbench",
+    "licenseFile": "../../../LICENSE",
+    "icon": ["icons/icon.ico", "icons/icon.png", "icons/icon.icns"],
+    "windows": {
+      "allowDowngrades": false,
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
+      }
+    }
+  }
+}

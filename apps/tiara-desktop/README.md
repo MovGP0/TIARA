@@ -330,6 +330,45 @@ The executable is `target/debug/tiara-desktop.exe` at the repository root.
 `npm run dev` supplies a read-only browser layout preview. Editing and solving
 require the desktop bridge; the preview does not simulate successful operations.
 
+## Desktop packages
+
+From `apps/tiara-desktop`, run `npm ci --ignore-scripts` and use the command
+for the host OS. Each command builds a release for the native Rust host,
+embeds the web interface and writes a package under `target/release/bundle`
+at the repository root.
+
+| Host | Command | Package |
+| --- | --- | --- |
+| Windows x64 or ARM64 | `npm run desktop:package:windows` | `nsis/*-setup.exe` |
+| Ubuntu 24.04 x64 or ARM64 | `npm run desktop:package:linux` | `deb/*.deb` |
+| macOS Intel or Apple silicon | `npm run desktop:package:macos` | `dmg/*.dmg` |
+
+These are unsigned preview builds. The Windows installer runs for the
+current user and downloads the WebView2 bootstrapper if necessary. The
+packaged app uses `io.github.movgp0.tiara` for its settings. Development
+builds keep their separate `.draft` profile. TINA data and external SPICE
+executables remain optional runtime integrations.
+
+The [Desktop packages workflow](../../.github/workflows/desktop.yml)
+uses native runners for all six combinations. Run it from Actions, or push
+changes to the workflow, installer configuration or download site on main.
+Each successful job uploads its package. The site build requires all six
+packages and includes `SHA256SUMS.txt`. To deploy, select **GitHub Actions**
+under **Settings → Pages**, run **Desktop packages** on main and select
+**Publish all six verified packages to GitHub Pages from main**. A packaging
+push to main also deploys if its last commit mentions `[publish preview]`.
+
+Cargo resolves the Iced workspace patch even when packaging only Tauri.
+On the isolated packaging runners, the checksum-pinned public renderer
+supplies the matching manifest. CI fails if the desktop dependency tree
+includes the renderer. Local workspace builds and tests still use TIARA2.
+
+The [wordmark](src/brand/tiara.svg) and [app icon](src/brand/icon.svg) are
+editable SVGs. The wordmark defines one via and places it at trace junctions.
+After editing the app icon, run
+`npm run tauri -- icon src/brand/icon.svg --output ../../.temp/icons`
+and copy only `icon.ico`, `icon.png` and `icon.icns` into `src-tauri/icons`.
+
 ## Try the implemented slice
 
 1. Select **File > Open voltage divider**. Select **Fit** to fit the circuit.

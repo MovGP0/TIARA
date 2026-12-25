@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>TIARA</title>
+  <defs>
+    <linearGradient id="board" x1="50" y1="0" x2="450" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#273251"/>
+      <stop offset="1" stop-color="#111129"/>
+    </linearGradient>
+    <linearGradient id="wire" x1="53" y1="256" x2="459" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#51efc2"/>
+      <stop offset=".5" stop-color="#7bdafb"/>
+      <stop offset="1" stop-color="#b5a3ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="504" height="504" rx="116" fill="url(#board)"/>
+  <g stroke-linecap="round" stroke-linejoin="round" stroke-width="44">
+    <path d="M68 376H116L238 108H274L396 376H444" stroke="url(#wire)"/>
+    <path d="M157 286H355" stroke="#ffc36d" stroke-width="30"/>
+  </g>
+  <g fill="#ffc36d">
+    <circle cx="157" cy="286" r="36"/>
+    <circle cx="355" cy="286" r="36"/>
+  </g>
+  <g fill="#191e38">
+    <circle cx="157" cy="286" r="13"/>
+    <circle cx="355" cy="286" r="13"/>
+  </g>
+</svg>

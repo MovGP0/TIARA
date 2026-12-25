@@ -1,6 +1,7 @@
 //! Map SPICE model tokens to the solver at the editor boundary.
 use super::{Diagnostic, Model, Name, Token, number, problem};
 use spicesharp::{Channel, JfetModel, JfetTemperature};
+use tiara_format_spice::jfet::{TiaraOptions, tiara_options};
 
 #[derive(Debug)]
 pub(super) struct Device {
@@ -105,6 +106,68 @@ impl Model {
     }
 }
 
+fn positive(field: &Token<'_>, key: &str) -> Result<f64, Diagnostic> {
+    let v = number(field)?;
+    if v <= 0. {
+        return Err(Diagnostic::at(field, format!("Invalid JFET {key} value.")));
+    }
+    Ok(v)
+}
+
+// W is the drawn width of one finger. NF scales the area of a single
+// junction, whereas M replicates independent devices and their noise.
+fn effective_area(fields: &TiaraOptions<'_>) -> Result<Option<f64>, Diagnostic> {
+    let area = fields
+        .options
+        .area
+        .as_ref()
+        .map(|t| positive(t, "AREA"))
+        .transpose()?;
+    let fingers = if let Some(token) = &fields.fingers {
+        let n = number(token)?;
+        if !(1. ..=1000.).contains(&n) || n.fract() != 0. {
+            return Err(Diagnostic::at(
+                token,
+                "JFET NF must be an integer from 1 to 1000.",
+            ));
+        }
+        n
+    } else {
+        1.
+    };
+    let (width, length) = match (&fields.width, &fields.length) {
+        (Some(w), Some(l)) => (w, l),
+        (Some(t), None) | (None, Some(t)) => {
+            return Err(Diagnostic::at(t, "JFET geometry requires both W and L."));
+        }
+        (None, None) => {
+            if let Some(t) = &fields.fingers {
+                return Err(Diagnostic::at(t, "JFET NF requires W and L."));
+            }
+            return Ok(area);
+        }
+    };
+    let w = positive(width, "W")?;
+    let l = positive(length, "L")?;
+    // Explicit AREA overrides the geometry, even if its ratio would overflow.
+    if area.is_some() {
+        return Ok(area);
+    }
+    let total_width = fingers * w;
+    let ratio = if total_width.is_finite() {
+        total_width / l
+    } else {
+        (w / l) * fingers
+    };
+    if !ratio.is_finite() || ratio <= 0. {
+        return Err(Diagnostic::at(
+            width,
+            "JFET NF × W / L exceeds the numeric range.",
+        ));
+    }
+    Ok(Some(ratio))
+}
+
 impl Device {
     pub(super) fn read(
         head: &Token<'_>,
@@ -112,34 +175,36 @@ impl Device {
         args: &[Token<'_>],
         words: &mut Vec<String>,
     ) -> Result<Self, Diagnostic> {
-        let fields = tiara_format_spice::jfet::options(args).map_err(problem)?;
+        let geometry = tiara_options(args).map_err(problem)?;
         let mut device = binding.jfet()?;
-        let mut area = 1.;
-        let mut multiplier = 1.;
-        for (key, t) in [
-            ("AREA", fields.area),
-            ("M", fields.multiplier),
-            ("TEMP", fields.temp),
-            ("DTEMP", fields.dtemp),
-        ] {
-            let Some(token) = t else { continue };
+        let area = effective_area(&geometry)?;
+        if let Some(value) = area {
+            words.push(format!("AREA={value:e}"));
+        }
+        let fields = geometry.options;
+        let multiplier = fields
+            .multiplier
+            .as_ref()
+            .map(|t| positive(t, "M"))
+            .transpose()?;
+        if let Some(value) = multiplier {
+            words.push(format!("M={value:e}"));
+        }
+        if let Some(token) = fields.temp {
             let v = number(&token)?;
-            match key {
-                "TEMP" if v <= -273.15 => {
-                    return Err(Diagnostic::at(
-                        &token,
-                        "JFET TEMP must be above absolute zero.",
-                    ));
-                }
-                "TEMP" => device.local = Some(v),
-                "DTEMP" => device.offset = v,
-                _ if v <= 0. => {
-                    return Err(Diagnostic::at(&token, format!("Invalid JFET {key} value.")));
-                }
-                "AREA" => area = v,
-                _ => multiplier = v,
+            if v <= -273.15 {
+                return Err(Diagnostic::at(
+                    &token,
+                    "JFET TEMP must be above absolute zero.",
+                ));
             }
-            words.push(format!("{key}={v:e}"));
+            device.local = Some(v);
+            words.push(format!("TEMP={v:e}"));
+        }
+        if let Some(token) = fields.dtemp {
+            let v = number(&token)?;
+            device.offset = v;
+            words.push(format!("DTEMP={v:e}"));
         }
         if let Some((drain, rest)) = fields.initial.split_first() {
             let vds = number(drain)?;
@@ -158,9 +223,24 @@ impl Device {
                 format!("IC={vds:e},{vgs:e}")
             });
         }
-        let m = &mut device.nominal;
+        let origin = fields
+            .area
+            .as_ref()
+            .or(geometry.width.as_ref())
+            .or(fields.multiplier.as_ref())
+            .unwrap_or(head);
+        device.scale(area.unwrap_or(1.), multiplier.unwrap_or(1.), origin)?;
+        Ok(device)
+    }
+
+    fn scale(&mut self, area: f64, multiplier: f64, origin: &Token<'_>) -> Result<(), Diagnostic> {
+        let m = &mut self.nominal;
         let scale = area * multiplier;
-        let invalid = || Diagnostic::at(head, "JFET geometry exceeds the solver's numeric range.");
+        let invalid =
+            || Diagnostic::at(origin, "JFET geometry exceeds the solver's numeric range.");
+        if !scale.is_finite() || scale <= 0. {
+            return Err(invalid());
+        }
         // Area enlarges one junction. M replicates independent noise sources.
         for value in [
             &mut m.beta,
@@ -192,7 +272,7 @@ impl Device {
         if !m.valid() {
             return Err(invalid());
         }
-        Ok(device)
+        Ok(())
     }
 
     pub(super) fn at(&self, name: &Name, ambient: f64) -> Result<JfetModel, Diagnostic> {

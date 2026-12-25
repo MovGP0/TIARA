@@ -62,6 +62,16 @@ struct Section {
     history: History,
 }
 
+/// Outgoing constant-impedance waves and the finite measurements at an
+/// accepted edge. Singular jumps carry no instantaneous measurement.
+#[derive(Debug)]
+pub struct LineLaunch<'a> {
+    /// Pairs for the caller's separate constant-impedance queues.
+    pub waves: Vec<(&'a str, [f64; 2])>,
+    /// Finite right limit, absent on a singular launch.
+    pub point: Option<Point<'a, f64>>,
+}
+
 /// Accepted state of dispersive and diffusive sections. Owns the node
 /// labels so a caller can rebuild its companion circuit for every trial.
 #[derive(Clone, Debug)]
@@ -300,6 +310,20 @@ impl DispersiveHistory {
         circuit: Circuit<'a>,
         drives: &[(&str, f64)],
     ) -> Result<Vec<(&'a str, [f64; 2])>, Error> {
+        Ok(self.launch_with_sample(circuit, drives)?.waves)
+    }
+
+    /// Commit the right limit as in [`Self::launch`]. Also return its
+    /// measurements if every port has a finite response. No additional
+    /// call to [`Self::accept`] is needed.
+    ///
+    /// # Errors
+    /// Returns the same errors as [`Self::launch`], leaving history intact.
+    pub fn launch_with_sample<'a>(
+        &mut self,
+        circuit: Circuit<'a>,
+        drives: &[(&str, f64)],
+    ) -> Result<LineLaunch<'a>, Error> {
         let mut bound = circuit.with_dispersive_inputs(self, self.time)?;
         let allow_jump = bound.devices.iter().all(|d| {
             !matches!(
@@ -321,7 +345,11 @@ impl DispersiveHistory {
         let point = bound.op_with(drives)?;
         let waves = bound.launches(&point, self.time)?;
         self.record(&point, true, allow_jump)?;
-        Ok(waves)
+        let singular = self.diffusion.values().any(diffusion::Line::singular);
+        Ok(LineLaunch {
+            waves,
+            point: (!singular).then_some(point),
+        })
     }
 
     /// Last accepted absolute time in seconds.

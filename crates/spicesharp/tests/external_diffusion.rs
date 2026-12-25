@@ -68,7 +68,8 @@ fn step_response_is_monotone_and_reaches_the_dc_divider() -> Result<(), Error> {
         let mut h = off
             .dispersive_history(Some(&off.op()?))?
             .ok_or(Error::NonFinite)?;
-        h.launch(on()?, &[("V", 1.)])?;
+        let launch = h.launch_with_sample(on()?, &[("V", 1.)])?;
+        assert!(launch.point.is_some());
         let mut last = 0.;
         let dt = TAU / 32.;
         for _ in 0..960 {
@@ -106,7 +107,8 @@ fn singular_rc_launch_hides_the_edge_sample() -> Result<(), Error> {
         matches!(edge.op(),Err(Error::InvalidValue(msg)) if msg.contains("singular diffusive step"))
     );
     assert!(edge.transient_point(1., &[]).is_err());
-    h.launch(on()?, &[("V", 1.)])?; // same right limit, no extra impulse
+    // Same right limit, no extra impulse or finite reading.
+    assert!(h.launch_with_sample(on()?, &[("V", 1.)])?.point.is_none());
     let p = step(&h, on()?, T / 4.)?;
     assert!((p.voltage("a")? - 1.).abs() < 1e-14); // prescribed terminal
     // Early-time semi-infinite RC current. Even the nearest remote

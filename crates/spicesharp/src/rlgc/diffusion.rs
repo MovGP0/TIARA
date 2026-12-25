@@ -456,6 +456,12 @@ impl Line {
         Ok(sample)
     }
 
+    pub(crate) fn singular(&self) -> bool {
+        self.samples
+            .last()
+            .is_some_and(|s| s.jump.iter().any(|&v| v != 0.))
+    }
+
     // A clamped step has a 1/sqrt(t) current (dual voltage). When
     // discrete storage integrates that current, equal intervals lose
     // O(sqrt(dt)) charge in the first step. Use a fourth-power time

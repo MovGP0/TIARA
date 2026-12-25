@@ -276,6 +276,14 @@ fn switch_noise_follows_dc_state_and_ideal_shorts_add_no_noise() -> Result<(), E
         close(n.gain.re, resistance);
         close(n.output_density.powi(2), 4. * KT * resistance);
         close(n.contributions[1].density, 0.);
+        let mut hot = c.noise("I", "out", "short")?;
+        hot.set_ambient_temperature(400.)?;
+        let point = hot.at(1e3)?;
+        close(
+            point.output_density.powi(2),
+            4. * 1.380_649e-23 * 400. * resistance,
+        );
+        close(point.gain.re, resistance);
     }
     Ok(())
 }

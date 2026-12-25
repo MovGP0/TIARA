@@ -14,6 +14,12 @@ use std::collections::BTreeMap;
 // SI Boltzmann constant and the solver's nominal 27 °C temperature.
 const THERMAL: f64 = 4. * KT;
 
+// Separate square roots avoid underflow for tiny nonzero temperatures.
+fn amplitude(kelvin: f64) -> Option<f64> {
+    (kelvin.is_finite() && kelvin > 0.)
+        .then(|| (4. * crate::thermal::BOLTZMANN).sqrt() * kelvin.sqrt())
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NoiseReference {
     Voltage,
@@ -65,7 +71,8 @@ pub struct NoiseAnalysis<'c, 'a> {
     input: &'c Device<'a>,
     output: [usize; 2],
     switches: SwitchStates,
-    resistor_amplitude: BTreeMap<&'a str, f64>,
+    ambient_amplitude: f64,
+    resistor_amplitude: BTreeMap<&'a str, Option<f64>>,
     diodes: BTreeMap<&'a str, DiodeNoise>,
     bipolars: BTreeMap<&'a str, BipolarNoise<'c>>,
     jfets: BTreeMap<&'a str, FetNoise<super::jfet::Bias<'a, 'c>>>,
@@ -153,12 +160,11 @@ impl<'a> Circuit<'a> {
             input,
             output,
             switches,
+            ambient_amplitude: THERMAL.sqrt(),
             resistor_amplitude: self
                 .devices
                 .iter()
-                .filter_map(|d| {
-                    matches!(d.element, Element::Resistor(_)).then_some((d.name, THERMAL.sqrt()))
-                })
+                .filter_map(|d| matches!(d.element, Element::Resistor(_)).then_some((d.name, None)))
                 .collect(),
             diodes,
             bipolars,
@@ -168,6 +174,19 @@ impl<'a> Circuit<'a> {
     }
 }
 impl<'a> NoiseAnalysis<'_, 'a> {
+    /// Set the ambient Johnson noise temperature in kelvin for resistors and
+    /// conducting switch paths. Explicit resistor temperatures take precedence.
+    /// The caller supplies resistances and semiconductor models at their working
+    /// temperatures when building the circuit.
+    ///
+    /// # Errors
+    /// Requires a positive, finite absolute temperature.
+    pub fn set_ambient_temperature(&mut self, kelvin: f64) -> Result<(), Error> {
+        self.ambient_amplitude =
+            amplitude(kelvin).ok_or_else(|| Error::InvalidValue("ambient temperature".into()))?;
+        Ok(())
+    }
+
     /// Set the physical temperature of a resistor's Johnson noise source,
     /// in kelvin, for this sweep only. The circuit must already contain the
     /// resistance at this temperature. Other elements keep their own bias.
@@ -180,13 +199,12 @@ impl<'a> NoiseAnalysis<'_, 'a> {
             .resistor_amplitude
             .get_mut(name)
             .ok_or_else(|| Error::Unknown(name.into()))?;
-        if !kelvin.is_finite() || kelvin <= 0. {
-            return Err(Error::InvalidValue(name.into()));
-        }
-        // Store sqrt(4 k T) so dividing by sqrt(R) does not lose very
-        // small but representable amplitudes to intermediate underflow.
-        *value = (4. * crate::thermal::BOLTZMANN).sqrt() * kelvin.sqrt();
+        *value = Some(amplitude(kelvin).ok_or_else(|| Error::InvalidValue(name.into()))?);
         Ok(())
+    }
+
+    fn resistor_noise(&self, name: &str) -> f64 {
+        self.resistor_amplitude[name].unwrap_or(self.ambient_amplitude)
     }
 
     /// Calculate one positive frequency with all other independent AC drives off.
@@ -256,13 +274,16 @@ impl<'a> NoiseAnalysis<'_, 'a> {
                     contributions.push(NoiseContribution {
                         name: d.name,
                         kind: NoiseKind::Thermal,
-                        density: sensitivity * (self.resistor_amplitude[d.name] * r.sqrt())
+                        density: sensitivity * (self.resistor_noise(d.name) * r.sqrt())
                             / super::MIN_RESISTANCE,
                     });
                     continue;
                 }
-                Element::Resistor(r) => (r, self.resistor_amplitude[d.name]),
-                Element::Switch(s) => (s.model.resistance(self.switches.0[d.name]), THERMAL.sqrt()),
+                Element::Resistor(r) => (r, self.resistor_noise(d.name)),
+                Element::Switch(s) => (
+                    s.model.resistance(self.switches.0[d.name]),
+                    self.ambient_amplitude,
+                ),
                 _ => continue,
             };
             contributions.push(NoiseContribution {

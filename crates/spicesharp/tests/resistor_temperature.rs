@@ -56,3 +56,27 @@ fn tiny_thermal_amplitudes_survive_power_underflow() -> Result<(), Error> {
     assert!((sweep.at(1.)?.output_density / expected - 1.).abs() < 1e-12);
     Ok(())
 }
+
+#[test]
+fn ambient_is_local_and_never_replaces_a_fixed_temperature() -> Result<(), Error> {
+    let c = Circuit::new([
+        ("I", "0", "out", Current(0.)),
+        ("R1", "out", "0", Resistor(1e3)),
+        ("R2", "out", "0", Resistor(1e3)),
+    ])?;
+    let mut sweep = c.noise("I", "out", "0")?;
+    sweep.set_resistor_temperature("R1", 250.)?;
+    for ambient in [400., 310.] {
+        sweep.set_ambient_temperature(ambient)?;
+        for invalid in [0., -1., f64::NAN, f64::INFINITY] {
+            assert!(sweep.set_ambient_temperature(invalid).is_err());
+        }
+        let point = sweep.at(50.)?;
+        let expected = 4. * 1.380_649e-23 * 500. * (250. + ambient) / 2.;
+        assert!((point.output_density.powi(2) / expected - 1.).abs() < 1e-12);
+    }
+    let fresh = c.noise("I", "out", "0")?.at(50.)?;
+    let expected = 4. * 1.380_649e-23 * 500. * 300.15;
+    assert!((fresh.output_density.powi(2) / expected - 1.).abs() < 1e-12);
+    Ok(())
+}

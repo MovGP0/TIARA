@@ -277,6 +277,36 @@ fn capacitive_load_holds_charge_at_the_dispersive_front() {
 }
 
 #[test]
+fn diode_series_drop_at_the_dispersive_front_preserves_junction_charge() {
+    // At 6 ns, the matched 1 V step reaches the far end. The junction
+    // stays at zero bias. Only the 25 ohm series resistor can change
+    // voltage, driven by exp(-0.1) V through the 50 ohm wave impedance.
+    let expected = (-0.1_f64).exp() * 25. / (50. + 25.);
+    for line in [
+        "O1 a 0 b 0 cab\n.model cab LTRA(R=10 L=250n C=100p LEN=1)",
+        "Y1 a 0 b 0 cab LEN=1\n.model cab TXL(R=10 L=250n C=100p LENGTH=1)",
+    ] {
+        for grid in [".5n 6.5n", "0 6.5n"] {
+            let text = format!(
+                "Junction\nVin in 0 PULSE(0 1 1n 0 0 10n 20n)\nRs in a 50\n{line}\nD1 b 0 pn\n.model pn D(IS=1p CJO=100p RS=25)\n.tran {grid} 0 .1n\n.end"
+            );
+            let t = run_transient(&text);
+            let b = t.column("V(b)").unwrap();
+            let k = t
+                .rows
+                .iter()
+                .position(|row| (row[0] - 6e-9).abs() < 1e-22)
+                .unwrap();
+            for &value in &b[..k] {
+                near(value, 0.);
+            }
+            near(b[k], expected);
+            assert!(b[k + 1] > b[k]);
+        }
+    }
+}
+
+#[test]
 fn switch_transition_launches_a_delayed_front() {
     let source = "Switch\nVin in 0 1\nVgate g 0 PWL(0 0 2n 2 10n 2)\nS1 in a g 0 key\n.model key SW(VT=1 VH=0 RON=50 ROFF=1Meg)\nO1 a 0 b 0 cab\n.model cab LTRA(R=10 L=250n C=100p LEN=1)\nRl b 0 50\n.tran .5n 7n 0 .125n\n.end";
     let t = run_transient(source);

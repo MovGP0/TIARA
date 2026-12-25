@@ -130,6 +130,15 @@ pub struct TrialPoint<'a> {
     pub bipolar: BTreeMap<&'a str, BipolarState>,
 }
 
+#[derive(Clone, Default)]
+struct Stored<'a> {
+    // Charge or flux and its derivative (capacitor current or inductor voltage).
+    memory: BTreeMap<&'a str, (f64, f64)>,
+    // Retain the voltage as well as Q. Inverting Q(V) after rounding can
+    // lose the entire reverse bias of a transit-time-only junction.
+    junctions: BTreeMap<&'a str, f64>,
+}
+
 /// Transient state. Call [`Self::step`] at each desired time and
 /// waveform breakpoint. The first interval always uses backward Euler.
 #[derive(Clone)]
@@ -144,8 +153,7 @@ pub struct Transient<'c, 'a> {
     uninitialized: bool,
     diffusive: Vec<crate::rlgc::diffusion::Line>,
     dispersive: Vec<crate::rlgc::dispersive::Line<'a>>,
-    // Charge or flux and its derivative (capacitor current or inductor voltage).
-    memory: BTreeMap<&'a str, (f64, f64)>,
+    stored: Stored<'a>,
     bipolar: BTreeMap<&'a str, bipolar::State>,
     mos1: BTreeMap<&'a str, mos1::State>,
     jfet: BTreeMap<&'a str, jfet::State>,
@@ -423,12 +431,12 @@ impl<'a> Circuit<'a> {
             uninitialized: false,
             diffusive: self.diffusive_lines(Some(&initial), 0.)?,
             dispersive: self.dispersive_lines(Some(&initial), 0.)?,
-            memory: BTreeMap::new(),
+            stored: Stored::default(),
             bipolar,
             mos1,
             jfet,
         };
-        simulation.memory = simulation.storage(&initial)?;
+        simulation.stored = simulation.storage(&initial)?;
         Ok(simulation)
     }
 
@@ -481,6 +489,7 @@ impl<'a> Circuit<'a> {
             return Err(Error::InvalidValue("time".into()));
         }
         let mut memory = BTreeMap::new();
+        let mut junctions = BTreeMap::new();
         let mut currents = BTreeMap::new();
         for (name, value, derivative) in values {
             let device = self
@@ -489,7 +498,12 @@ impl<'a> Circuit<'a> {
                 .find(|d| d.name == name)
                 .ok_or_else(|| Error::Unknown(name.into()))?;
             let quantity = match device.element {
-                Element::Diode(model) => model.junction(value)?.charge,
+                Element::Diode(model) => {
+                    if model.stores_charge() {
+                        junctions.insert(device.name, value);
+                    }
+                    model.junction(value)?.charge
+                }
                 Element::Capacitor(c) => c * value,
                 Element::DistributedLine(_, model) => {
                     model
@@ -522,7 +536,7 @@ impl<'a> Circuit<'a> {
             uninitialized: true,
             diffusive: self.diffusive_lines(None, time)?,
             dispersive: self.dispersive_lines(None, time)?,
-            memory,
+            stored: Stored { memory, junctions },
             bipolar: BTreeMap::new(),
             mos1: BTreeMap::new(),
             jfet: BTreeMap::new(),
@@ -553,8 +567,8 @@ impl<'a> Circuit<'a> {
 }
 
 impl<'a> Transient<'_, 'a> {
-    fn storage(&self, point: &Point<'a, f64>) -> Result<BTreeMap<&'a str, (f64, f64)>, Error> {
-        let mut next = BTreeMap::new();
+    fn storage(&self, point: &Point<'a, f64>) -> Result<Stored<'a>, Error> {
+        let mut next = Stored::default();
         for d in &self.circuit.devices {
             let voltage = || {
                 point.voltages[self.circuit.labels[d.p]] - point.voltages[self.circuit.labels[d.n]]
@@ -562,7 +576,11 @@ impl<'a> Transient<'_, 'a> {
             let i = point.currents[d.name];
             let state = match d.element {
                 Element::Diode(model) => {
-                    let junction = model.junction((-model.resistance).mul_add(i, voltage()))?;
+                    let intrinsic = (-model.resistance).mul_add(i, voltage());
+                    if model.stores_charge() {
+                        next.junctions.insert(d.name, intrinsic);
+                    }
+                    let junction = model.junction(intrinsic)?;
                     (junction.charge, i - junction.current)
                 }
                 Element::Capacitor(c) => (c * voltage(), i),
@@ -580,9 +598,10 @@ impl<'a> Transient<'_, 'a> {
             if !state.0.is_finite() || !state.1.is_finite() {
                 return Err(Error::NonFinite);
             }
-            next.insert(d.name, state);
+            next.memory.insert(d.name, state);
         }
-        self.circuit.add_mutual_flux(&mut next, &point.currents)?;
+        self.circuit
+            .add_mutual_flux(&mut next.memory, &point.currents)?;
         Ok(next)
     }
 
@@ -760,7 +779,7 @@ impl<'a> Transient<'_, 'a> {
 
     pub(crate) fn startup_limit(&self, limit: f64) -> f64 {
         if self.diffusive.is_empty()
-            || (self.memory.is_empty()
+            || (self.stored.memory.is_empty()
                 && !self.circuit.devices.iter().any(|d| match d.element {
                     Element::Capacitor(v) | Element::Inductor(v) => v > 0.,
                     Element::DistributedLine(_, model) => model.storage_factor().is_some(),
@@ -802,7 +821,8 @@ impl<'a> Transient<'_, 'a> {
     /// Record the right limit at the current time without advancing time.
     /// Include all active source overrides after the change. Linear storage
     /// keeps its accepted charge or flux. Delayed waves retain both limits.
-    /// Switches settle from their accepted hysteresis state on finite-speed lines.
+    /// On finite-speed lines, dynamic diodes retain their intrinsic voltage
+    /// and switches settle from their accepted hysteresis state.
     ///
     /// # Errors
     /// Rejects invalid overrides, unsupported nonlinear devices and singular
@@ -821,13 +841,22 @@ impl<'a> Transient<'_, 'a> {
         if let Some(device) = self.circuit.devices.iter().find(|d| {
             matches!(
                 d.element,
-                Element::Bipolar(..) | Element::Mos1(..) | Element::Jfet(..) | Element::Diode(_)
+                Element::Bipolar(..) | Element::Mos1(..) | Element::Jfet(..)
             )
         }) {
             return Err(Error::InvalidValue(format!(
                 "{} needs nonlinear storage at a line edge",
                 device.name
             )));
+        }
+        if !self.diffusive.is_empty()
+            && self
+                .circuit
+                .devices
+                .iter()
+                .any(|d| matches!(d.element, Element::Diode(_)))
+        {
+            return Err(Error::InvalidValue("diode at a diffusive line edge".into()));
         }
         if !self.diffusive.is_empty() && !self.switches.0.is_empty() {
             return Err(Error::InvalidValue(
@@ -838,8 +867,10 @@ impl<'a> Transient<'_, 'a> {
             .circuit
             .devices
             .iter()
-            .filter_map(|d| {
-                matches!(d.element, Element::Capacitor(c) if c > 0.).then_some((d.name, 0))
+            .filter_map(|d| match d.element {
+                Element::Capacitor(c) if c > 0. => Some((d.name, 0)),
+                Element::Diode(model) if model.stores_charge() => Some((d.name, 0)),
+                _ => None,
             })
             .collect::<BTreeMap<_, _>>();
         for (i, index) in extra_branches.values_mut().enumerate() {
@@ -855,9 +886,13 @@ impl<'a> Transient<'_, 'a> {
                 .collect::<Result<_, _>>()?,
             extra_branches,
             history: self
+                .stored
                 .memory
                 .iter()
-                .map(|(&name, &(stored, _))| (name, C::from(stored)))
+                .map(|(&name, &(stored, _))| {
+                    let held = self.stored.junctions.get(name).copied().unwrap_or(stored);
+                    (name, C::from(held))
+                })
                 .collect(),
             sources: self.source_values(values)?,
             waves: self
@@ -980,6 +1015,7 @@ impl<'a> Transient<'_, 'a> {
         }
         let sources = self.source_values(overrides)?;
         let history = self
+            .stored
             .memory
             .iter()
             .map(|(&name, &(value, derivative))| {
@@ -1039,12 +1075,12 @@ impl<'a> Transient<'_, 'a> {
         if changed && (trap || gear.is_some_and(|s| s.order() > 1)) {
             return self.advance(time, overrides, Integration::BackwardEuler, mode);
         }
-        let memory = self.storage(&point)?;
+        let stored = self.storage(&point)?;
         self.record_lines(time, &point, false)?;
         if changed {
             self.gear.intervals = [0.; GEAR_HISTORY];
         } else if matches!(self.method, Integration::Gear(2..)) {
-            self.gear.record(elapsed, &self.memory);
+            self.gear.record(elapsed, &self.stored.memory);
             for (&name, accepted) in &storage {
                 self.gear.mos1_changes.record(name, accepted.increment);
             }
@@ -1055,7 +1091,7 @@ impl<'a> Transient<'_, 'a> {
                 self.gear.jfet.record(name, old.charge);
             }
         }
-        self.memory = memory;
+        self.stored = stored;
         self.switches.clone_from(point.switches());
         self.bipolar = states;
         self.mos1 = storage;

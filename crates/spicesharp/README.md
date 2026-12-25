@@ -278,8 +278,13 @@ to separate successive crossings of each control. A manual `step` refuses
 an unresolved crossing. Use `settle_lines` at known jumps. The
 [switch tests](tests/dispersive_switch.rs) check both reflected fronts,
 signed sensing current, hysteresis, charge continuity and rollback.
-The solver rejects switches at diffusive edges, unsupported nonlinear
-storage, singular constraints and unrepresentable delays. If multiple launch times map to
+At a finite-speed front, a diode with depletion capacitance or transit
+time retains its intrinsic junction voltage. Its series resistor can still
+develop a voltage step. A diode without storage follows its static curve.
+The [diode tests](tests/dispersive_diode.rs) check both orientations, the
+reflected wave and charge balance on the following Euler step.
+The solver rejects transistor edge constraints, switches or diodes at
+diffusive edges, singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
 limit. It retains all intervals for the convolution. The adaptive scheduler
 takes a single step between adjacent floating-point timestamps because no

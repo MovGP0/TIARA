@@ -27,6 +27,7 @@ pub enum DcOverride<'a> {
 #[derive(Default)]
 struct Drive<'a> {
     // At a jump, history contains the accepted charges and fluxes.
+    // For a dynamic diode use its intrinsic voltage as the charge coordinate.
     hold_storage: bool,
     switches: Option<&'a crate::SwitchStates>,
     // A crossing probe solves only the accepted topology, even if the
@@ -334,12 +335,7 @@ impl<'a> Circuit<'a> {
                     self.bipolar_nodes[name],
                 );
             }
-            Element::Diode(_) => {
-                let d = &stamps.diodes[name];
-                m.transconductance(p, n, p, n, d.admittance);
-                m.source(p, -d.offset);
-                m.source(n, d.offset);
-            }
+            Element::Diode(model) => stamps.load_diode(m, device, model, drive),
             Element::Switch(sw) => m.transconductance(
                 p,
                 n,
@@ -544,6 +540,9 @@ impl<'a> Circuit<'a> {
                     }
                     bipolar.insert(name, values);
                     values[0]
+                }
+                Element::Diode(model) if drive.hold_storage && model.stores_charge() => {
+                    x[drive.extra_branches[name]]
                 }
                 Element::Diode(_) => stamps.diodes[name].current(x[p] - x[n]),
                 Element::Switch(sw) => (x[p] - x[n]) / sw.model.resistance(stamps.switches.0[name]),

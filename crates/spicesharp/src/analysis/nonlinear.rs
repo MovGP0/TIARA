@@ -11,6 +11,31 @@ pub(super) struct Stamps<'a> {
     pub jfet: BTreeMap<&'a str, super::jfet::Stamp>,
     pub bipolar: BTreeMap<&'a str, super::bipolar::Stamp>,
 }
+impl Stamps<'_> {
+    pub(super) fn load_diode(
+        &self,
+        matrix: &mut Matrix,
+        device: &crate::Device<'_>,
+        model: DiodeModel,
+        drive: &Drive<'_>,
+    ) {
+        let (p, n, name) = (device.p, device.n, device.name);
+        if drive.hold_storage && model.stores_charge() {
+            // Vterminal = Vjunction + Rs * I. The branch current includes
+            // displacement current and remains an unknown even at Rs=0.
+            let row = drive.extra_branches[name];
+            matrix.branch(p, n, row);
+            matrix.add(row, row, (-model.resistance).into());
+            matrix.source(row, drive.history(name));
+        } else {
+            let d = &self.diodes[name];
+            matrix.transconductance(p, n, p, n, d.admittance);
+            matrix.source(p, -d.offset);
+            matrix.source(n, d.offset);
+        }
+    }
+}
+
 pub(super) struct Stamp {
     pub admittance: C,
     pub offset: C,
@@ -106,11 +131,13 @@ impl<'a> Circuit<'a> {
             .collect()
     }
 
-    fn diode_devices(&self) -> Vec<(&crate::Device<'a>, &DiodeModel)> {
+    fn diode_devices(&self, drive: &Drive<'_>) -> Vec<(&crate::Device<'a>, &DiodeModel)> {
         self.devices
             .iter()
             .filter_map(|d| match &d.element {
-                Element::Diode(model) => Some((d, model)),
+                Element::Diode(model) if !drive.hold_storage || !model.stores_charge() => {
+                    Some((d, model))
+                }
                 _ => None,
             })
             .collect()
@@ -121,7 +148,7 @@ impl<'a> Circuit<'a> {
         drive: &Drive<'_>,
         switches: &crate::SwitchStates,
     ) -> Result<(Vec<C>, Stamps<'a>), Error> {
-        let junctions = self.diode_devices();
+        let junctions = self.diode_devices(drive);
         let mut bias = vec![0.; junctions.len()];
         let transistors = self.bipolar_devices(drive);
         let mut biases = vec![[0.; 4]; transistors.len()];

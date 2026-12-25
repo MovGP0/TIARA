@@ -67,6 +67,10 @@ pub struct Junction {
 }
 
 impl DiodeModel {
+    pub(super) const fn stores_charge(&self) -> bool {
+        self.capacitance > 0. || self.transit_time > 0.
+    }
+
     pub(crate) const fn thermal_voltage(&self) -> f64 {
         crate::thermal::voltage(self.kelvin)
     }

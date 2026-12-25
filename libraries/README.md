@@ -238,6 +238,17 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad EPROM and nonvolatile memory
+
+Select **IEC 60617** to change the drawing without moving the wiring. EPROM data pins show their three-state read function. Check the programming table before connecting a programmer.
+
+| Devices | Connection checks |
+| --- | --- |
+| [27C010](https://ww1.microchip.com/downloads/en/DeviceDoc/doc0321.pdf#page=2) and [27C080](https://ww1.microchip.com/downloads/en/devicedoc/doc0360.pdf#page=2) | The 27C010 uses pin 1 for VPP and leaves 30 unconnected. The 27C080 uses pin 1 for A19 and shares pin 24 between output enable and programming voltage. |
+| [XCF08P](https://docs.amd.com/api/khub/documents/HQb82B8SnhXQKyaXRf2qMQ/content#page=29) | Leave all eleven DNC balls open. H4 selects external revision control when low. |
+| [XC18V01SO20](https://docs.amd.com/api/khub/documents/6MAHUFe3JhpT1bdCspA7mQ/content#page=3) | Check the device ID before routing pad 20. It is VCCINT on 0502x093h and NC on 0503x093h. Pad 7 defaults to D4 and can carry the active-low CF pulse in serial mode. |
+| [47L04 family](https://ww1.microchip.com/downloads/en/DeviceDoc/20005371C.pdf#page=25) and [MR20H40](https://www.everspin.com/file/217/download#page=26) | VCAP on the 47L04 family connects to the storage capacitor. The MR20H40 exposed pad may float or connect to VSS. |
+
 ### KiCad programmable logic, PLLs and bus interfaces
 
 The programming view of `PAL16RP8A` applies **only to product terms 32 through 63**. The [MMI programming diagram, page 13](https://archive.org/download/bitsavers_mmidataShe_759302/PAL20AP_Data_Sheet.pdf#page=13) swaps the positions of CLOCK and OD for the other half of the array and reassigns pins 12 through 19. Use the regular symbol in normal operation.

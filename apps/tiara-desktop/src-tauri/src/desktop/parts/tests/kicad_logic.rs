@@ -8,6 +8,7 @@ mod flip_flops;
 mod gate_pinouts;
 mod gates;
 mod line_drivers;
+mod memory;
 mod multiplexers;
 mod programmable;
 mod registers;
@@ -25,22 +26,27 @@ use std::path::Path;
 use tiara_circuit::{library_symbol, schematic_document::Point};
 use tiara_parts::drawing::{Drawing, Geometry};
 
+const REVIEWED_LIBRARIES: &[(&str, usize)] = &[
+    ("74xx", 273),
+    ("74xx_IEEE", 179),
+    ("74xGxx", 174),
+    ("4xxx", 52),
+    ("Buffer", 2),
+    ("Timer", 69),
+    ("Logic_LevelTranslator", 61),
+    ("Logic_Programmable", 16),
+    ("Timer_PLL", 21),
+    ("Memory_EPROM", 13),
+    ("Memory_NVRAM", 32),
+    ("Memory_ROM", 2),
+    ("4xxx_IEEE", 99),
+];
+
 #[test]
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    for (lib, minimum) in [
-        ("74xx", 273),
-        ("74xx_IEEE", 179),
-        ("74xGxx", 174),
-        ("4xxx", 52),
-        ("Buffer", 2),
-        ("Timer", 69),
-        ("Logic_LevelTranslator", 61),
-        ("Logic_Programmable", 16),
-        ("Timer_PLL", 21),
-        ("4xxx_IEEE", 99),
-    ] {
+    for &(lib, minimum) in REVIEWED_LIBRARIES {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
@@ -133,6 +139,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     gates::check(body, lib, name, unit);
     clock_distribution::check(body, lib, name);
     programmable::check(body, lib, name);
+    memory::check(body, lib, name);
     timers_translators::check(body, lib, name, unit);
     switch_registers::check(body, lib, name, unit);
     verify_channel(body, lib, name, unit);
@@ -275,6 +282,8 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "t"
                         | "PLL"
                         | "PLD"
+                        | "ROM"
+                        | "RAM"
                         | "PAL"
                         | "PROG"
                         | "PLA"
@@ -556,6 +565,16 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "ICM7209" => (&["7"], 1, 1..=last),
         "NCN4555MN" => (&["4", "6", "12", "16"], 1, 1..=last),
         "FXMA108" => (&["21"], 1, 1..=last),
+        "27C010" => (&["30"], 1, 1..=last),
+        "FM16W08-SG" | "FM1608B-SG" => (&["1", "26"], 1, 1..=last),
+        "FM24CL16B" => (&["1", "2", "3"], 1, 1..=last),
+        "XCF08P" => (
+            &[
+                "A4", "C3", "C4", "D3", "D4", "E3", "E4", "F2", "F3", "F4", "G2",
+            ],
+            1,
+            1..=last,
+        ),
         _ if name.starts_with("Si5345") => (&["5", "20", "21", "55", "56"], 1, 1..=last),
         _ if name.starts_with("Si5342") || name.starts_with("Si5344") => (&["22"], 1, 1..=last),
         "AD9515" => (&["27", "28"], 1, 1..=last),

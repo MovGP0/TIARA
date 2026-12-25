@@ -24629,7 +24629,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "IN/OUT"
@@ -24650,7 +24650,7 @@
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "COUNTA"
+				(name "CONTA"
 					(effects
 						(font
 							(size 0 0)
@@ -24665,7 +24665,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "OUT/IN"
@@ -24828,7 +24828,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "OUT/IN"
@@ -24864,7 +24864,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "IN/OUT"
@@ -25027,7 +25027,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "IN/OUT"
@@ -25063,7 +25063,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "OUT/IN"
@@ -25226,7 +25226,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "IN/OUT"
@@ -25247,7 +25247,7 @@
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "COUNTD"
+				(name "CONTD"
 					(effects
 						(font
 							(size 0 0)
@@ -25262,7 +25262,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "OUT/IN"
@@ -32742,6 +32742,44 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "4050_1_0"
 			(polyline
@@ -35708,7 +35746,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Quad Bilateral Analog Switch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -35901,7 +35939,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -35937,7 +35975,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -36100,7 +36138,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -36136,7 +36174,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -36299,7 +36337,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -36335,7 +36373,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -36498,7 +36536,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -36534,7 +36572,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -36596,7 +36634,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "CMOS Quad Bilateral Analog Switch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -36789,7 +36827,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -36825,7 +36863,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -36988,7 +37026,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -37024,7 +37062,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -37187,7 +37225,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -37223,7 +37261,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -37386,7 +37424,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -37422,7 +37460,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -45775,7 +45813,7 @@
 			(pin output inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
-				(name "OU~{T}"
+				(name "~{OUT}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -45891,7 +45929,7 @@
 			(pin output inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
-				(name "OU~{T}"
+				(name "~{OUT}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -46007,7 +46045,7 @@
 			(pin output inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
-				(name "OU~{T}"
+				(name "~{OUT}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -46123,7 +46161,7 @@
 			(pin output inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
-				(name "OU~{T}"
+				(name "~{OUT}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -51280,7 +51318,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Hex Schmitt-Trigger"
+		(property "Description" "Hex Schmitt-Trigger Inverter"
 			(at 0 0 0)
 			(effects
 				(font
@@ -55275,7 +55313,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -55284,7 +55322,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -55358,27 +55396,16 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 -15.24 180)
-				(length 5.08)
-				(hide yes)
-				(name "EP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+		)
+		(symbol "7404BQ_1_0"
+			(text "EP"
+				(at 4.21 -10.04 0)
+				(effects
+					(font
+						(size 1.01 1.01)
 					)
 				)
 			)
-		)
-		(symbol "7404BQ_1_0"
 			(polyline
 				(pts
 					(xy 0 -1.27) (xy 7.62 -5.08)
@@ -55444,6 +55471,24 @@
 					)
 				)
 				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -55867,7 +55912,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Hex Inverters With Open-Collector Outputs"
+		(property "Description" "Hex Inverters with Open-Collector or Open-Drain Outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -55971,7 +56016,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56045,7 +56090,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56119,7 +56164,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56193,7 +56238,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56267,7 +56312,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56341,7 +56386,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56405,7 +56450,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Hex Inverter Buffers/Drivers With Open-Collector High-Voltage Output"
+		(property "Description" "Hex Inverting Buffers with Open-Collector or Open-Drain Outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -56509,7 +56554,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56583,7 +56628,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56657,7 +56702,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56731,7 +56776,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56805,7 +56850,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56879,7 +56924,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -56943,7 +56988,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Hex Buffers/Drivers With Open-Drain Outputs"
+		(property "Description" "Hex Non-Inverting Buffers with Open-Collector or Open-Drain Outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -57047,7 +57092,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -57121,7 +57166,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -57195,7 +57240,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -57269,7 +57314,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -57343,7 +57388,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -57417,7 +57462,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -58277,7 +58322,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -58393,7 +58438,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -58476,7 +58521,7 @@
 			(pin input line
 				(at -5.08 -1.27 0)
 				(length 5.08)
-				(name "A"
+				(name "B"
 					(effects
 						(font
 							(size 0 0)
@@ -58494,7 +58539,7 @@
 			(pin input line
 				(at -5.08 -6.35 0)
 				(length 5.08)
-				(name "B"
+				(name "A"
 					(effects
 						(font
 							(size 0 0)
@@ -58509,7 +58554,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -58592,7 +58637,7 @@
 			(pin input line
 				(at -5.08 -1.27 0)
 				(length 5.08)
-				(name "A"
+				(name "B"
 					(effects
 						(font
 							(size 0 0)
@@ -58610,7 +58655,7 @@
 			(pin input line
 				(at -5.08 -6.35 0)
 				(length 5.08)
-				(name "B"
+				(name "A"
 					(effects
 						(font
 							(size 0 0)
@@ -58625,7 +58670,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -59359,7 +59404,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -59433,7 +59478,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -59507,7 +59552,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -59581,7 +59626,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -59655,7 +59700,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -59729,7 +59774,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -59897,7 +59942,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -59971,7 +60016,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -60045,7 +60090,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -60119,7 +60164,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -60193,7 +60238,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -60267,7 +60312,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -66709,7 +66754,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -66718,7 +66763,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -66792,27 +66837,16 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 12.7 -15.24 180)
-				(length 5.08)
-				(hide yes)
-				(name "EP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+		)
+		(symbol "74125RGY_a_1_0"
+			(text "EP"
+				(at 4.21 -10.04 0)
+				(effects
+					(font
+						(size 1.01 1.01)
 					)
 				)
 			)
-		)
-		(symbol "74125RGY_a_1_0"
 			(polyline
 				(pts
 					(xy 0 -1.27) (xy 7.62 -5.08)
@@ -66896,6 +66930,24 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -73141,7 +73193,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -73150,7 +73202,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -73206,25 +73258,6 @@
 				)
 			)
 			(pin power_in line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(hide yes)
-				(name "EP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
 				(at 12.7 -10.16 180)
 				(length 5.08)
 				(hide yes)
@@ -73245,6 +73278,14 @@
 			)
 		)
 		(symbol "7414ABQ_1_0"
+			(text "EP"
+				(at 4.21 -10.04 0)
+				(effects
+					(font
+						(size 1.01 1.01)
+					)
+				)
+			)
 			(polyline
 				(pts
 					(xy 0 -1.27) (xy 7.62 -5.08)
@@ -73310,6 +73351,24 @@
 					)
 				)
 				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -135509,7 +135568,7 @@
 			(pin input line
 				(at -5.08 -1.27 0)
 				(length 5.08)
-				(name "A"
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -135527,7 +135586,7 @@
 			(pin input line
 				(at -5.08 -6.35 0)
 				(length 5.08)
-				(name "B"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -135625,7 +135684,7 @@
 			(pin input line
 				(at -5.08 -1.27 0)
 				(length 5.08)
-				(name "A"
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -135643,7 +135702,7 @@
 			(pin input line
 				(at -5.08 -6.35 0)
 				(length 5.08)
-				(name "B"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -159274,7 +159333,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0 -8.89 0)
+			(at 6.35 -8.89 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -159348,27 +159407,16 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at 20.828 -8.636 180)
-				(length 5.08)
-				(hide yes)
-				(name "EP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+		)
+		(symbol "7486ABQ_1_0"
+			(text "EP"
+				(at 4.21 -10.04 0)
+				(effects
+					(font
+						(size 1.01 1.01)
 					)
 				)
 			)
-		)
-		(symbol "7486ABQ_1_0"
 			(bezier
 				(pts
 					(xy -1.0477 -7.8254) (xy 0.0828 -6.9304) (xy 0.762 -5.4235) (xy 0.762 -3.81)
@@ -159443,7 +159491,7 @@
 			)
 			(bezier
 				(pts
-					(xy 4.826 -7.62) (xy 6.8642 -7.62) (xy 8.7675 -6.3891) (xy 9.8981 -4.3399)
+					(xy 4.826 -7.62) (xy 6.8642 -7.62) (xy 8.7675 -6.3891) (xy 10.16 -3.81)
 				)
 				(stroke
 					(width 0)
@@ -159455,7 +159503,7 @@
 			)
 			(bezier
 				(pts
-					(xy 9.8981 -3.28) (xy 8.7675 -1.2308) (xy 6.8642 0) (xy 4.826 0)
+					(xy 10.16 -3.81) (xy 8.7675 -1.2308) (xy 6.8642 0) (xy 4.826 0)
 				)
 				(stroke
 					(width 0)
@@ -159504,7 +159552,7 @@
 			(pin output line
 				(at 15.24 -3.81 180)
 				(length 5.08)
-				(name "~{O}"
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -159512,6 +159560,24 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -12.7 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -159595,7 +159661,7 @@
 			)
 			(bezier
 				(pts
-					(xy 4.826 -7.62) (xy 6.8642 -7.62) (xy 8.7675 -6.3891) (xy 9.8981 -4.3399)
+					(xy 4.826 -7.62) (xy 6.8642 -7.62) (xy 8.7675 -6.3891) (xy 10.16 -3.81)
 				)
 				(stroke
 					(width 0)
@@ -159607,7 +159673,7 @@
 			)
 			(bezier
 				(pts
-					(xy 9.8981 -3.28) (xy 8.7675 -1.2308) (xy 6.8642 0) (xy 4.826 0)
+					(xy 10.16 -3.81) (xy 8.7675 -1.2308) (xy 6.8642 0) (xy 4.826 0)
 				)
 				(stroke
 					(width 0)
@@ -159656,7 +159722,7 @@
 			(pin output line
 				(at 15.24 -3.81 180)
 				(length 5.08)
-				(name "~{O}"
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -159747,7 +159813,7 @@
 			)
 			(bezier
 				(pts
-					(xy 4.826 -7.62) (xy 6.8642 -7.62) (xy 8.7675 -6.3891) (xy 9.8981 -4.3399)
+					(xy 4.826 -7.62) (xy 6.8642 -7.62) (xy 8.7675 -6.3891) (xy 10.16 -3.81)
 				)
 				(stroke
 					(width 0)
@@ -159759,7 +159825,7 @@
 			)
 			(bezier
 				(pts
-					(xy 9.8981 -3.28) (xy 8.7675 -1.2308) (xy 6.8642 0) (xy 4.826 0)
+					(xy 10.16 -3.81) (xy 8.7675 -1.2308) (xy 6.8642 0) (xy 4.826 0)
 				)
 				(stroke
 					(width 0)
@@ -159808,7 +159874,7 @@
 			(pin output line
 				(at 15.24 -3.81 180)
 				(length 5.08)
-				(name "~{O}"
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -159899,7 +159965,7 @@
 			)
 			(bezier
 				(pts
-					(xy 4.826 -7.62) (xy 6.8642 -7.62) (xy 8.7675 -6.3891) (xy 9.8981 -4.3399)
+					(xy 4.826 -7.62) (xy 6.8642 -7.62) (xy 8.7675 -6.3891) (xy 10.16 -3.81)
 				)
 				(stroke
 					(width 0)
@@ -159911,7 +159977,7 @@
 			)
 			(bezier
 				(pts
-					(xy 9.8981 -3.28) (xy 8.7675 -1.2308) (xy 6.8642 0) (xy 4.826 0)
+					(xy 10.16 -3.81) (xy 8.7675 -1.2308) (xy 6.8642 0) (xy 4.826 0)
 				)
 				(stroke
 					(width 0)
@@ -159960,7 +160026,7 @@
 			(pin output line
 				(at 15.24 -3.81 180)
 				(length 5.08)
-				(name "~{O}"
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -166365,7 +166431,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -166481,7 +166547,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -166692,7 +166758,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -166808,7 +166874,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -167055,7 +167121,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -167207,7 +167273,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -167418,7 +167484,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -167534,7 +167600,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -167745,7 +167811,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -167861,7 +167927,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"

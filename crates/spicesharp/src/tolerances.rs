@@ -15,6 +15,15 @@ pub struct Tolerances {
 }
 
 impl Circuit<'_> {
+    /// Limit Newton matrix solves for each fixed switch configuration.
+    /// The first trial counts, including when it converges. The default is 150.
+    /// Linear solves and the number of switch configurations tried are unchanged.
+    #[must_use]
+    pub const fn with_iteration_limit(mut self, limit: std::num::NonZeroU32) -> Self {
+        self.iteration_limit = limit.get();
+        self
+    }
+
     /// Set the convergence limits for all nonlinear solves on this circuit.
     ///
     /// # Errors

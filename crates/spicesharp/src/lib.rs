@@ -153,6 +153,7 @@ struct Device<'a> {
 #[derive(Debug)]
 pub struct Circuit<'a> {
     tolerances: Tolerances,
+    iteration_limit: u32,
     devices: Vec<Device<'a>>,
     line_inputs: BTreeMap<&'a str, [f64; 2]>,
     mutual: Vec<coupling::Pair<'a>>,
@@ -320,6 +321,7 @@ impl<'a> Circuit<'a> {
             topology::problem(&devices, &nodes, &labels[..nodes.len()], Some(&dynamics));
         Ok(Self {
             tolerances: Tolerances::default(),
+            iteration_limit: 150,
             devices,
             line_inputs: BTreeMap::new(),
             mutual: Vec::new(),

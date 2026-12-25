@@ -149,7 +149,7 @@ impl<'a> Circuit<'a> {
         }
         let constraints = Constraints::new(&self.labels, &transistors);
         let mut last = "";
-        for _ in 0..150 {
+        for _ in 0..self.iteration_limit {
             let mut matrix = constraints.matrix()?;
             let mut stamps = Stamps::default();
             for m in &mos {

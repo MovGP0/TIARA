@@ -149,6 +149,25 @@ history. A single restored point starts Gear at order one. Tests check
 dynamics](tests/gear_networks.rs), [corner scheduling](tests/waveform_schedule.rs)
 and [error rejection](tests/adaptive.rs).
 
+For transistors, Gear differentiates accepted charge histories at their
+actual times. The [JFET tests](tests/gear_jfet.rs) check both gate junctions.
+The [bipolar tests](tests/gear_bipolar.rs) separate internal and external
+base charge, substrate charge and transport delay. Delay uses elapsed time
+even when the integration formula changes order.
+
+Level 1 MOSFETs retain intervals of charge change. Returning to the same
+bias can leave a nonzero sum of Meyer gate charge increments. The
+[closed bias loop](tests/gear_mos1.rs) checks the implied currents against
+backward differences of the increments. This tests the chosen capacitance
+model and does not establish charge conservation over arbitrary bias loops.
+
+The [adaptive discharge test](tests/gear_transistor_adaptive.rs) compares
+all three families with circuit equations after rejected trials. Two nodes
+follow ordinary exponential decay. For the JFET, with voltage normalized
+to a 1 V junction potential, `C(v) = C₀ / √(1 − v)`. Starting at −3 V,
+`z = exp(−t / (R C₀)) / 3` gives `v = 1 − ((1 + z) / (1 − z))²`.
+Reverse the signs for the opposite polarity.
+
 ## Lossless transmission lines
 
 `Element::Line(TransmissionLine { far: ["out", "return"], impedance: 50., delay: 2e-9 })`

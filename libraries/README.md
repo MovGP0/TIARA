@@ -238,6 +238,26 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad shift registers and octal storage
+
+On 2026-12-25 we checked 26 entries in 4xxx, 4xxx_IEEE and 74xx. KiCad 10.0.9 exported 54 Standard and IEC drawings across 27 units. All 58 package filters matched installed footprints. All 150 symbol and footprint pairs had identical pad numbers. This comparison checks numbering only. Confirm the package dimensions for the exact order code.
+
+The rectangular alternatives follow the shift register examples in DIN EN 60617-12 section 49. SRG gives the stage count. A number after D identifies the data bit. A number before D identifies a control dependency. Parallel outputs on the dual 4015 use zero-based indices in the drawing and retain the original one-based Q names in the pin list.
+
+| Device | Pin and function checks |
+| --- | --- |
+| [4006](https://www.ti.com/lit/ds/symlink/cd4006b-mil.pdf) | **Pad 2 was missing.** It supplies the delayed output of the first four stages. Pad 13 is the direct tap. Pads 10 and 11 are the four-stage taps of sections 3 and 2, respectively. Shifting occurs on falling edges. |
+| [4014](https://www.ti.com/lit/ds/symlink/cd4014b.pdf), [4021](https://www.ti.com/lit/ds/symlink/cd4021b.pdf), [4015](https://www.ti.com/lit/ds/symlink/cd4015b.pdf) | High on 9 selects synchronous load on the 4014 and asynchronous load on the 4021. The 4015 has separate clocks on 9 and 1 and active-high resets on 6 and 14. |
+| [40194](https://www.ti.com/lit/ds/symlink/cd40194b.pdf), [LS194](https://www.ti.com/lit/ds/symlink/sn74ls194a.pdf), [LS299](https://www.ti.com/lit/ds/symlink/sn74ls299.pdf) | Modes 0 through 3 select hold, right shift, left shift and parallel load. The LS299 has bidirectional data on pads 4–7 and 13–16. Serial outputs 8 and 17 remain outputs. |
+| [40373](https://www.mouser.com/datasheet/2/302/HEF40373B_CNV_3-188717.pdf), [40374](https://standby-shop.eu/media/products/34f72e55fa8c58962cb263b1c6303d17/attachments/de/40374-philips.PDF) | Pad 1 enables the three-state outputs when low. High on 11 opens the 373 latch. A rising edge on 11 clocks the 374. |
+| [LS91](https://www.ti.com/lit/ds/symlink/sn54ls91.pdf), [HC164](https://www.ti.com/lit/ds/symlink/sn74hc164.pdf), [HCT164](https://assets.nexperia.com/documents/data-sheet/74HC_HCT164.pdf) | Both serial inputs must be high to shift in a one. LS91 pins 1–4 and 6–8 are hidden no-connects. |
+| [LS165](https://www.ti.com/lit/ds/symlink/sn74ls165a.pdf), [HC165](https://www.ti.com/lit/ds/symlink/sn74hc165.pdf), [LS166](https://www.ti.com/lit/ds/symlink/sn74ls166a.pdf) | Low on 165 pad 1 loads immediately. Low on 166 pad 15 selects load at the next rising clock edge. A high level on the inhibit pin stops shifting. |
+| [LS95](https://makerselectronics.com/wp-content/uploads/2018/07/7495.pdf), [LS295](https://www.pulsar-cad.com/datasheets/44/03/00000000344.pdf), [LS195](https://www.ti.com/lit/ds/symlink/sn54ls195a.pdf) | The 95 uses falling edges on 9 for serial shift or 8 for parallel load. The 295 uses one falling-edge clock on 9 and an active-high output enable on 8. The 195 has J and inverted K inputs on 2 and 3. |
+| [HEF4094B](https://assets.nexperia.com/documents/data-sheet/HEF4094B.pdf), [HC594](https://www.ti.com/lit/ds/symlink/sn74hc594.pdf) | The 4094B storage latch is transparent while STR is high. Its two cascade outputs switch on opposite clock edges. The 594 has separate clears for the shift and storage registers. |
+| [HC595](https://www.ti.com/lit/ds/symlink/sn74hc595.pdf), [HCT595](https://www.ti.com/lit/ds/symlink/sn74hct595.pdf), [AHC595](https://www.ti.com/lit/ds/symlink/sn74ahc595.pdf), [AHCT595](https://www.ti.com/lit/ds/symlink/sn74ahct595.pdf), [LS595 and LS596](https://www.ti.com/lit/ds/symlink/sn74ls595.pdf) | The 595 parts have three-state parallel outputs. The LS596 has open-collector parallel outputs and its own definition. Both TTL parts have a conventional serial output on 9. |
+
+The 74HC596 and 74HCT596 remain unchanged. Their linked 595 datasheet does not establish those part numbers. The joint LS595 and LS596 sheet covers the TTL devices.
+
 ### KiCad counters and configurable gates
 
 On 2026-12-25 we checked 26 entries, including eight inherited definitions. KiCad 10.0.9 exported 68 drawings for 34 units. The IEC alternatives follow DIN EN 60617-12 sections 36, 48 and 49. Counter stage numbers on IEC drawings give the binary exponent, starting at zero. For example, CD4020B Q1 is bit 0, Q4 is bit 3 and Q14 is bit 13.

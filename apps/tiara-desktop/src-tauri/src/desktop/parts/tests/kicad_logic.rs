@@ -2,6 +2,7 @@ mod counters;
 mod decoders;
 mod flip_flops;
 mod selectors;
+mod shift;
 mod switches;
 mod timing;
 
@@ -14,7 +15,12 @@ use tiara_parts::drawing::{Drawing, Geometry};
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    for (lib, minimum) in [("74xx", 122), ("74xGxx", 174), ("4xxx", 48)] {
+    for (lib, minimum) in [
+        ("74xx", 140),
+        ("74xGxx", 174),
+        ("4xxx", 50),
+        ("4xxx_IEEE", 6),
+    ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
@@ -69,13 +75,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     let body = library_symbol::embedded(part).ok_or("missing drawing")?;
                     assert_eq!(body.style, style);
                     assert_eq!(body.style_name, names[usize::from(style - 1)]);
-                    verify_channel(body, &item.name, unit);
-                    selectors::check(body, &item.name, unit);
-                    switches::check(body, &item.name, unit);
-                    flip_flops::check(body, &item.name, unit);
-                    decoders::check(body, &item.name, unit);
-                    timing::check(body, &item.name, unit);
-                    counters::check(body, &item.name, unit);
+                    verify_logic(body, &item.name, unit);
                     let endpoints: std::collections::BTreeMap<_, _> = part
                         .pin_places()
                         .into_iter()
@@ -101,6 +101,17 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
         assert!(reviewed >= minimum, "{lib}");
     }
     Ok(())
+}
+
+fn verify_logic(body: &Drawing, name: &str, unit: u16) {
+    verify_channel(body, name, unit);
+    selectors::check(body, name, unit);
+    switches::check(body, name, unit);
+    flip_flops::check(body, name, unit);
+    decoders::check(body, name, unit);
+    timing::check(body, name, unit);
+    counters::check(body, name, unit);
+    shift::check(body, name, unit);
 }
 
 fn verify_iec(body: &Drawing, name: &str) {
@@ -165,52 +176,7 @@ fn verify_iec_mark(body: &Drawing, name: &str) {
         }
         assert!(mark.is_none());
     } else {
-        if matches!(name, "4016" | "4066") {
-            assert_eq!(mark, Some("X1"));
-        } else {
-            assert!(
-                matches!(
-                    mark,
-                    Some(
-                        "1" | "&"
-                            | "≥1"
-                            | "=1"
-                            | "2k+1"
-                            | "MDX"
-                            | "BCD/DEC"
-                            | "X1"
-                            | "X0/1"
-                            | "MUX"
-                            | "1D"
-                            | "1J"
-                            | "1K"
-                            | "S"
-                            | "R"
-                            | "C1"
-                            | "BIN/OCT"
-                            | "BIN/7-SEG"
-                            | "BCD/7-SEG"
-                            | "CTR DIV10"
-                            | "CTR DIV10/16"
-                            | "CTR4"
-                            | "CTR7"
-                            | "CTR12"
-                            | "CTR14"
-                            | "DIV2"
-                            | "CTR DIV8"
-                            | "CTR DIV1024"
-                            | "CX"
-                            | "RX/CX"
-                            | "G"
-                            | "PRI/BIN"
-                            | "PRI/BCD"
-                            | "X/Y"
-                            | "DX"
-                    )
-                ),
-                "{name} mark {mark:?}"
-            );
-        }
+        check_mark(name, mark);
         if matches!(name, "7400" | "4001" | "4077") {
             assert_eq!(
                 mark,
@@ -226,6 +192,59 @@ fn verify_iec_mark(body: &Drawing, name: &str) {
                     .any(|p| p.electrical == "output" && p.shape == "inverted")
             );
         }
+    }
+}
+
+fn check_mark(name: &str, mark: Option<&str>) {
+    if matches!(name, "4016" | "4066") {
+        assert_eq!(mark, Some("X1"));
+    } else {
+        assert!(
+            matches!(
+                mark,
+                Some(
+                    "1" | "&"
+                        | "≥1"
+                        | "=1"
+                        | "2k+1"
+                        | "MDX"
+                        | "BCD/DEC"
+                        | "X1"
+                        | "X0/1"
+                        | "MUX"
+                        | "1D"
+                        | "1J"
+                        | "1K"
+                        | "S"
+                        | "R"
+                        | "C1"
+                        | "BIN/OCT"
+                        | "BIN/7-SEG"
+                        | "BCD/7-SEG"
+                        | "CTR DIV10"
+                        | "CTR DIV10/16"
+                        | "SRG4"
+                        | "SRG8"
+                        | "C1/→"
+                        | "EN"
+                        | "CTR4"
+                        | "CTR7"
+                        | "CTR12"
+                        | "CTR14"
+                        | "DIV2"
+                        | "CTR DIV8"
+                        | "CTR DIV1024"
+                        | "CX"
+                        | "RX/CX"
+                        | "G"
+                        | "PRI/BIN"
+                        | "PRI/BCD"
+                        | "X/Y"
+                        | "DX"
+                )
+            ),
+            "{name} mark {mark:?}"
+        );
     }
 }
 
@@ -428,6 +447,7 @@ fn check_unused_pads(component: &tiara_parts::Component, name: &str, last: u16) 
     let (pads, unit, styles): (&[&str], _, _) = match name {
         "74LS13" | "74LS20" | "74LS22" | "74LS40" => (&["3", "11"], 3, 0..=0),
         "74LS90" => (&["4", "13"], 1, 1..=last),
+        "74LS91" => (&["1", "2", "3", "4", "6", "7", "8"], 1, 1..=last),
         "74LS92" => (&["2", "3", "4", "13"], 1, 1..=last),
         "74LS93" => (&["4", "6", "7", "13"], 1, 1..=last),
         "74LS290" => (&["2", "6"], 1, 1..=last),

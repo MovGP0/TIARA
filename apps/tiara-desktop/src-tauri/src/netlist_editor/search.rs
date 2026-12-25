@@ -98,7 +98,7 @@ impl NetlistEditorState {
             self.apply_find(source, options)
         } else {
             // Main search_again is a no-op before the first submitted search.
-            self.validate_find_source(source)?;
+            self.validate_source(source)?;
             Ok(())
         }
     }
@@ -128,7 +128,7 @@ impl NetlistEditorState {
         if self.document.editor.read_only {
             return Err("This netlist source is read-only.".into());
         }
-        self.validate_find_source(source)?;
+        self.validate_source(source)?;
         let mode = self.document.editor.selection_mode;
         self.document
             .editor
@@ -162,7 +162,7 @@ impl NetlistEditorState {
         Ok(())
     }
 
-    fn validate_find_source(&self, source: &NetlistSelectionSource) -> Result<(), String> {
+    pub(super) fn validate_source(&self, source: &NetlistSelectionSource) -> Result<(), String> {
         if source.generation != self.document.reset_generation
             || source.text != self.document.editor.text
         {
@@ -180,7 +180,7 @@ impl NetlistEditorState {
         source: &NetlistSelectionSource,
         options: NetlistFindOptions,
     ) -> Result<(), String> {
-        self.validate_find_source(source)?;
+        self.validate_source(source)?;
         let range = source.selection.start..source.selection.end;
         let mode = self.document.editor.selection_mode;
         self.document.editor.set_selection(range, mode);

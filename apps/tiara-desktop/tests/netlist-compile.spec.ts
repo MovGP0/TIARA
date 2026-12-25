@@ -18,11 +18,32 @@ test.beforeEach(async ({ page }) =>
         if (method === "library_snapshot") { return { installed: false, totalModels: 0, categories: [], groups: [] }; }
         if (method !== "netlist_editor_dialog") { return snapshot; }
         const action = args.action as { type: string; session: string; revision: number; command: { type: string; text: string; generation: number; frequency?: string; settings?: { start?: string; end?: string; endDisplay?: string; maxStep?: string; startingPoint?: string; drawExcitation?: boolean; integration?: { method: string; order: number }; points?: string; diagrams?: string[]; main: { input: string; points: string }; nested: { input: string } } } };
+        if (action.type === "finishParameters")
+        {
+          const message = args.action as { request: string; generation: number; action: { type: string; values: string[] } };
+          if (action.session !== info.session || action.revision !== info.revision || message.request !== "draft-settings"
+            || message.generation !== info.generation) { throw new Error("Wrong owner"); }
+          if (message.action.type === "accept")
+          {
+            if (message.action.values.length !== 45 || message.action.values[22] !== "100n") { throw new Error("Invalid maximum time step"); }
+            info.text = info.text.replace("1u 1m", "1u 1m 0 1e-7");
+          }
+          info.revision++;
+          return { ...info };
+        }
         if (action.type !== "change") { return { ...info }; }
         if (action.session !== info.session || action.revision !== info.revision) { throw new Error("Stale session"); }
         const command = action.command;
         if (command.type === "acNodalVoltages" && command.frequency === "0") { throw new Error("Frequency must be greater than zero"); }
         info.revision++;
+        if (command.type === "beginParameters")
+        {
+          const { source } = command as unknown as { source: { text: string; generation: number } };
+          if (source.text !== info.text || source.generation !== info.generation) { throw new Error("Wrong draft"); }
+          const rows = Array.from({ length: 45 }, (_, i) => ({ slot: i + 1, allPosition: i + 1, mainPosition: null,
+            caption: i === 22 ? ".TRAN · Maximum time step [s]" : "Parameter " + (i + 1), kind: "real", value: "1", defaultValue: "1" }));
+          return { ...info, parameters: { session: "draft-settings", rows, description: "", defaultDescription: "" } };
+        }
         if (command.type === "text") { info.text = command.text; info.modified = true; return { ...info }; }
         if (!["compile", "erc", "dcNodalVoltages", "acNodalVoltages", "temperature", "dcTransfer", "acTransfer", "transient", "noise"].includes(command.type) || command.text !== info.text || command.generation !== info.generation) { throw new Error("Wrong draft"); }
         if (info.text.includes("+ 3e"))
@@ -583,4 +604,34 @@ test("Noise Analysis retries a draft, keeps output noise and shows undefined inp
   await expect(result.getByText("4 nV/√Hz")).toHaveCount(2);
   await result.getByRole("button", { name: "Close", exact: true }).click();
   await expect(result).toHaveCount(0);
+});
+
+test("Set Parameters edits the active draft, allows validation retry and leaves cancelled edits alone", async ({ page }) =>
+{
+  const source = page.getByLabel("Netlist source", { exact: true });
+  const draft = "Test\nV1 a 0 1\nR1 a 0 1k\n.tran 1u 1m UIC\n.end\n";
+  await source.fill(draft);
+  const dialog = page.getByRole("dialog", { name: "Set Parameters", exact: true });
+  const open = async () =>
+  {
+    await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
+    await page.locator('[data-command-id="MISetParameters"]').click();
+    await expect(dialog.locator(".dialog-field")).toHaveCount(45);
+  };
+  await open();
+  const field = dialog.getByLabel(".TRAN · Maximum time step [s]");
+  await field.fill("-1");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Invalid maximum time step");
+  await expect(source).toHaveValue(draft);
+  await field.fill("100n");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await expect(dialog).toBeHidden();
+  const updated = draft.replace("1u 1m", "1u 1m 0 1e-7");
+  await expect(source).toHaveValue(updated);
+  await open();
+  await field.fill("2m");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(source).toHaveValue(updated);
 });

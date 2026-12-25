@@ -1,0 +1,165 @@
+use super::{
+    tests::{change, open},
+    *,
+};
+use serde_json::{Value, json};
+
+fn begin(
+    state: &mut NetlistEditorState,
+    info: &NetlistEditorInfo,
+) -> Result<Option<NetlistEditorInfo>, String> {
+    change(
+        state,
+        info,
+        serde_json::from_value(json!({
+            "type":"beginParameters", "source":{"text":info.text, "generation":info.generation,
+                "selection":{"start":info.text.len(), "end":info.text.len()}}
+        }))
+        .unwrap(),
+    )
+}
+
+fn submission(info: &NetlistEditorInfo) -> Value {
+    let params = serde_json::to_value(&info.parameters).unwrap();
+    let rows = params["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 45);
+    assert_eq!(rows[0]["caption"], "TNOM · Nominal model temperature [°C]");
+    assert_eq!(rows[4]["caption"], "RELTOL · Relative tolerance [fraction]");
+    assert_eq!(rows[22]["caption"], ".TRAN · Maximum time step [s]");
+    let values: Vec<_> = rows.iter().map(|row| &row["value"]).collect();
+    json!({"type":"finishParameters","session":info.session,"revision":info.revision,
+        "generation":info.generation,"request":params["session"],
+        "action":{"type":"accept","values":values,"description":"draft","restoreDefaults":false}})
+}
+
+fn finish(
+    state: &mut NetlistEditorState,
+    action: Value,
+) -> Result<Option<NetlistEditorInfo>, String> {
+    state.handle(serde_json::from_value(action).unwrap(), None)
+}
+
+#[test]
+fn edited_source_accepts_only_first_change_preserves_settings_and_undo() {
+    let mut state = NetlistEditorState::default();
+    let original = open(&mut state, "original");
+    let draft = "test Ω\n.options reltol=1m gmin=1p ; keep\n.end\n";
+    let edited = change(
+        &mut state,
+        &original,
+        NetlistEditorCommand::Text {
+            text: draft.into(),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let opened = begin(&mut state, &edited).unwrap().unwrap();
+    let mut reply = submission(&opened);
+    reply["action"]["values"][4] = json!("0.002");
+    reply["action"]["values"][5] = json!("0.5");
+    let result = finish(&mut state, reply).unwrap().unwrap();
+    assert_eq!(result.text, draft.replace("1m", "0.002"));
+    assert_eq!(result.selection.start, result.text.len());
+    assert!(result.parameters.is_none() && result.can_undo);
+    let undo = change(&mut state, &result, NetlistEditorCommand::Undo)
+        .unwrap()
+        .unwrap();
+    assert_eq!(undo.text, draft);
+    let reopened = begin(&mut state, &undo).unwrap().unwrap();
+    let params = serde_json::to_value(&reopened.parameters).unwrap();
+    assert_eq!(params["description"], "draft");
+    assert_eq!(params["rows"][5]["value"], "500m");
+}
+
+#[test]
+fn invalid_or_outdated_submissions_cannot_release_or_write_a_different_session() {
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, "test\n.tran 1u 1m UIC\n.end\n");
+    let opened = begin(&mut state, &info).unwrap().unwrap();
+    let mut submission = submission(&opened);
+    submission["action"]["values"][22] = json!("100n");
+    for (key, value) in [
+        ("session", json!("old")),
+        ("revision", json!(info.revision)),
+        ("generation", json!(info.generation + 1)),
+        ("request", json!("old")),
+    ] {
+        let mut outdated = submission.clone();
+        outdated[key] = value;
+        assert!(finish(&mut state, outdated).is_err());
+    }
+    assert!(
+        state
+            .handle(NetlistEditorAction::Open, Some("new circuit"))
+            .is_err()
+    );
+    assert!(change(&mut state, &opened, NetlistEditorCommand::New).is_err());
+    let mut invalid = submission.clone();
+    invalid["action"]["values"][22] = json!("-1");
+    assert!(finish(&mut state, invalid).is_err());
+    assert_eq!(state.document.editor.text, info.text);
+    assert!(!state.document.editor.can_undo());
+    let result = finish(&mut state, submission.clone()).unwrap().unwrap();
+    assert_eq!(result.text, info.text.replace(" UIC", " 0 1e-7 UIC"));
+    assert!(finish(&mut state, submission).is_err());
+}
+
+#[test]
+fn read_only_and_outdated_sources_are_refused_and_cancel_survives_writer_errors() {
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, "test\n.options reltol={expr}\n.end\n");
+    state.document.editor.read_only = true;
+    assert!(begin(&mut state, &info).is_err());
+    state.document.editor.read_only = false;
+    let mut outdated = info.clone();
+    outdated.text.push('x');
+    assert!(begin(&mut state, &outdated).is_err());
+    let opened = begin(&mut state, &info).unwrap().unwrap();
+    let mut reply = submission(&opened);
+    reply["action"]["values"][4] = json!("0.1");
+    assert!(finish(&mut state, reply.clone()).is_err());
+    reply["action"] = json!({"type":"cancel"});
+    let cancelled = finish(&mut state, reply).unwrap().unwrap();
+    assert!(cancelled.parameters.is_none() && !cancelled.modified && !cancelled.can_undo);
+    assert_eq!(cancelled.text, info.text);
+    assert!(begin(&mut state, &cancelled).is_ok());
+}
+
+#[test]
+fn maximum_step_change_invalidates_old_results_and_resolves_rc_charging() {
+    let source = "RC charging from zero\nVrail In 0 5\nR1 In Out 1k\nC1 Out 0 10n IC=0\n.tran 1u 20u UIC\n.end\n";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let transient = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
+        let command = NetlistEditorCommand::Transient {
+            text: info.text.clone(),
+            generation: info.generation,
+            settings: None,
+        };
+        state
+            .prepare_analysis_command(&info.session, info.revision, command, None)
+            .unwrap()
+            .solve()
+    };
+    let old = transient(&mut state, &info);
+    let opened = begin(&mut state, &info).unwrap().unwrap();
+    let mut reply = submission(&opened);
+    reply["action"]["values"][22] = json!("100n");
+    let edited = finish(&mut state, reply).unwrap().unwrap();
+    assert_eq!(edited.text, source.replace(" UIC", " 0 1e-7 UIC"));
+    assert!(state.finish_run(old).is_err());
+    let run = transient(&mut state, &edited);
+    let report = serde_json::to_value(state.finish_run(run).unwrap().unwrap()).unwrap();
+    let data = &report["compilation"]["transfer"];
+    assert_eq!(data["columns"][2], "V(Out)");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 21);
+    for (i, row) in rows.iter().enumerate() {
+        let time = f64::from(u32::try_from(i).unwrap()) * 1e-6;
+        let expected = 5. * (1. - (-time / (1_000. * 10e-9)).exp());
+        assert!((row[0].as_f64().unwrap() - time).abs() < 1e-15);
+        // Backward Euler with step / RC = 0.01 stays within 10 mV of the exact curve.
+        assert!((row[2].as_f64().unwrap() - expected).abs() < 0.01, "{row}");
+    }
+}

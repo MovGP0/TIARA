@@ -14,6 +14,7 @@ mod clipboard;
 #[cfg(any(feature = "desktop", test))]
 mod help;
 mod options;
+mod parameters;
 #[cfg(any(feature = "desktop", test))]
 pub use options::NetlistPrinterSetupRequest;
 #[cfg(any(feature = "desktop", test))]
@@ -91,6 +92,8 @@ pub struct NetlistEditorInfo {
     pub file_outcome: Option<FileOutcome>,
     pub file_error: Option<String>,
     pub search: NetlistFindInfo,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parameters: Option<Box<crate::AnalysisParametersInfo>>,
     pub options_request: Option<String>,
     pub modal_request: Option<Box<NetlistModalRequest>>,
     pub help_available: bool,
@@ -168,6 +171,9 @@ pub enum NetlistEditorCommand {
     },
     OpenFind,
     OpenReplace,
+    BeginParameters {
+        source: NetlistSelectionSource,
+    },
     BeginOptions,
     BeginMode,
     BeginPrinterSetup,
@@ -205,6 +211,13 @@ pub enum NetlistEditorCommand {
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
 pub enum NetlistEditorAction {
     Open,
+    FinishParameters {
+        session: String,
+        revision: u64,
+        generation: u64,
+        request: String,
+        action: crate::AnalysisParameterAction,
+    },
     FinishOptions {
         session: String,
         revision: u64,
@@ -243,6 +256,7 @@ pub struct NetlistEditorState {
     paste_available: Option<bool>,
     search: NetlistFindInfo,
     last_find: Option<NetlistFindOptions>,
+    parameters: parameters::Parameters,
     modal_operation: Option<options::ModalReservation>,
     help_available: bool,
     printers: options::PrinterCapabilities,
@@ -275,6 +289,16 @@ impl NetlistEditorState {
         action: NetlistEditorAction,
         circuit_source: Option<&str>,
     ) -> Result<Option<NetlistEditorInfo>, String> {
+        if let NetlistEditorAction::FinishParameters {
+            session,
+            revision,
+            generation,
+            request,
+            action,
+        } = action
+        {
+            return self.finish_parameters(&session, revision, generation, &request, action);
+        }
         if let NetlistEditorAction::FinishOptions {
             session,
             revision,
@@ -323,7 +347,9 @@ impl NetlistEditorState {
             NetlistEditorAction::ClipboardStatus { .. } => {
                 return Err("Use the Netlist Editor clipboard status service.".into());
             }
-            NetlistEditorAction::FinishOptions { .. } | NetlistEditorAction::FinishModal { .. } => {
+            NetlistEditorAction::FinishParameters { .. }
+            | NetlistEditorAction::FinishOptions { .. }
+            | NetlistEditorAction::FinishModal { .. } => {
                 return Err("Use the Netlist Editor Options completion service.".into());
             }
             NetlistEditorAction::Change {
@@ -377,6 +403,9 @@ impl NetlistEditorState {
                 NetlistEditorCommand::OpenReplace => {
                     self.close_search();
                     self.search.replace_open = true;
+                }
+                NetlistEditorCommand::BeginParameters { source } => {
+                    self.begin_parameters(&source)?;
                 }
                 NetlistEditorCommand::BeginOptions => self.begin_modal(NetlistModalKind::Options),
                 NetlistEditorCommand::BeginMode => self.begin_modal(NetlistModalKind::Mode),
@@ -540,6 +569,7 @@ impl NetlistEditorState {
             file_outcome: self.file_outcome,
             file_error: self.file_error.clone(),
             search: self.search.clone(),
+            parameters: self.parameters.info.clone(),
             options_request: self
                 .modal_request()
                 .filter(|modal| modal.kind == NetlistModalKind::Options)
@@ -558,6 +588,8 @@ impl NetlistEditorState {
 mod delete_tests;
 #[cfg(test)]
 mod new_tests;
+#[cfg(test)]
+mod parameters_tests;
 #[cfg(test)]
 mod select_all_tests;
 #[cfg(test)]

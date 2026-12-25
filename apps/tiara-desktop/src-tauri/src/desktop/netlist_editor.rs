@@ -352,7 +352,7 @@ async fn finish_file(
     workspace: EditorState<'_>,
 ) -> Result<Option<NetlistEditorInfo>, String> {
     let (prepared, destination) = match plan {
-        NetlistSavePlan::Done(info) => return Ok(info),
+        NetlistSavePlan::Done(info) => return Ok(info.map(|reply| *reply)),
         NetlistSavePlan::Write(prepared) => {
             let path = prepared.request.path.clone();
             (prepared, Some(path))

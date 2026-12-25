@@ -31,6 +31,7 @@ function setup(fields = {})
   return { controller, bindings, calls, info };
 }
 const active = {
+  MISetParameters: ["beginParameters"],
   MINoiseAnalysis: ["noise"], MITransient: ["transient"], MIACTransferCharacteristic: ["acTransfer"], MITemperatureAnalysis: ["temperature"], MIDCTransferCharacteristic: ["dcTransfer"], MIACCalculateNodalVoltages: ["ac-dialog"], MIDCCalculateNodalVoltages: ["dcNodalVoltages"], MICompile: ["compile"], MIERC: ["erc"],
   MINew: ["new"], MIOpen: ["openFile"], MISave: ["save"], MISaveAs: ["saveAs"], MIExit: ["requestClose"], MIUndo: ["undo"],
   MICut: ["cut"], MICopy: ["copy"], MIPaste: ["paste"], MIDelete: ["delete"], MISelectAll: ["selectAll"],
@@ -89,7 +90,7 @@ test("unimplemented commands have explicit unavailable reasons and cannot dispat
   const { bindings, calls } = setup(); const leaves = nodes(netlistMenus(bindings)).filter((entry) => !entry.items && !entry.children && !entry.separator);
   assert.equal(leaves.length, 45);
   assert.deepEqual(leaves.filter((entry) => entry.run).map((entry) => entry.id).sort(), Object.keys(active).sort());
-  const pending = leaves.filter((entry) => !entry.run); assert.equal(pending.length, 16);
+  const pending = leaves.filter((entry) => !entry.run); assert.equal(pending.length, 15);
   for (const entry of pending)
   {
     assert.equal(entry.disabled, true); assert.ok(entry.reason.length > 15, entry.id); assert.equal(entry.run, undefined);
@@ -107,7 +108,7 @@ test("resource accelerators, shortcuts, checked state and read-only capabilities
   assert.equal(item("MIMode").shortcut, undefined); assert.equal(item("MIMode").accelerator, 0);
   assert.equal(item("MICopy").disabled, false); assert.equal(item("MISelectAll").disabled, false);
   assert.equal(item("MIPrinterSetup").disabled, false);
-  for (const id of ["MIUndo", "MICut", "MIPaste", "MIDelete"]) { assert.equal(item(id).disabled, true, id); }
+  for (const id of ["MIUndo", "MICut", "MIPaste", "MIDelete", "MISetParameters"]) { assert.equal(item(id).disabled, true, id); }
   assert.equal(item("MIShowWarnings").checked, true); info.warningsVisible = false;
   assert.equal(nodes(netlistMenus(bindings)).find((entry) => entry.id === "MIShowWarnings").checked, false);
 });

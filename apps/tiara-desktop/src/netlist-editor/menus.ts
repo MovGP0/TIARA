@@ -28,11 +28,7 @@ export interface NetlistMenuBindings
 
 function unavailable(entry: NetlistMenuReference): string
 {
-  switch (entry.id)
-  {
-    case "MISetParameters": return "The parameter dialog and source-directive update are not available yet.";
-    default: return `${entry.label.replace(/\.\.\.$/, "")} is not available for netlist text yet.`;
-  }
+  return `${entry.label.replace(/\.\.\.$/, "")} is not available for netlist text yet.`;
 }
 
 /** The full reference menu; active entries share the controller's live guards. */
@@ -69,6 +65,8 @@ export function netlistMenus(bindings: NetlistMenuBindings): Menu[]
     MIDCTransferCharacteristic: { enabled: available, run: () => { void controller.dcTransfer(); } },
     MIDCCalculateNodalVoltages: { enabled: available, run: () => controller.calculateDcVoltages() },
     MIERC: { enabled: available, run: () => controller.checkRules() },
+    MISetParameters: { enabled: () => available() && !controller.getSnapshot().info.readOnly,
+      run: () => controller.openParameters(), reason: () => "Set Parameters requires editable source." },
     MICompile: { enabled: available, run: () => controller.compile() },
     MISelectAll: { enabled: available, run: () => controller.selectAll() },
     MIFind: { enabled: available, run: () => bindings.search("find") },

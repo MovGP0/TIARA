@@ -6,11 +6,10 @@ import type { Snapshot } from "../types";
 import type { AnalysisParameterAction, AnalysisParametersInfo, ParameterRow } from "./types";
 import "./analysis-parameters.css";
 
-interface Props
-{
-  initial: AnalysisParametersInfo;
-  onClose: (snapshot?: Snapshot) => void;
-}
+type Props = { initial: AnalysisParametersInfo } & (
+  | { onClose: (snapshot?: Snapshot) => void; onNetlistChange?: never }
+  | { onNetlistChange: (request: string, action: AnalysisParameterAction) => Promise<void>; onClose?: never }
+);
 
 const viewKey = "tiara.analysisParameters.viewAll";
 
@@ -35,11 +34,11 @@ function ParameterInput({ row, value, onChange }: { row: ParameterRow; value: st
     onChange={(event) => onChange(event.target.value)} />;
 }
 
-export function AnalysisParametersDialog({ initial, onClose }: Props)
+export function AnalysisParametersDialog({ initial, onClose, onNetlistChange }: Props)
 {
   const [values, setValues] = useState(() => initial.rows.map((row) => row.value));
   const [description, setDescription] = useState(initial.description);
-  const [viewAll, setViewAll] = useState(readViewPreference);
+  const [viewAll, setViewAll] = useState(() => !!onNetlistChange || readViewPreference());
   const [reset, setReset] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -68,27 +67,33 @@ export function AnalysisParametersDialog({ initial, onClose }: Props)
     running.current = true;
     setBusy(true);
     setError("");
-    try { onClose(await bridge.changeAnalysisParameters(initial.session, action)); }
+    try
+    {
+      if (onNetlistChange) { await onNetlistChange(initial.session, action); }
+      else { onClose(await bridge.changeAnalysisParameters(initial.session, action)); }
+    }
     catch (reason)
     {
-      if (action.type === "cancel") { onClose(); }
+      if (action.type === "cancel" && onClose) { onClose(); }
       else { setError(String(reason)); }
     }
     finally { running.current = false; setBusy(false); }
   }
 
-  return <Dialog title="Analysis Parameters" busy={busy} error={error}
+  return <Dialog title={onNetlistChange ? "Set Parameters" : "Analysis Parameters"} busy={busy} error={error}
     onSubmit={() => { void finish({ type: "accept", values, description, restoreDefaults: reset }); }}
     onCancel={() => { void finish({ type: "cancel" }); }} helpAvailable={false}
     helpUnavailableReason="Help is not available for Analysis Parameters."
     actions={<fieldset className="analysis-parameters-menu" disabled={busy}>
       <MenuBar label="Analysis parameter sets" menus={[{ id: "analysisParameterSets", label: "…", items: [
-        { id: "parameterCommand:viewAll", label: viewAll ? "Main Parameters" : "View All", run: toggleView },
+        ...(onNetlistChange ? [] : [{ id: "parameterCommand:viewAll", label: viewAll ? "Main Parameters" : "View All", run: toggleView }]),
         { id: "parameterCommand:tinaDefault", label: "TINA Default", run: restoreDefaults },
         ...["Open...", "Save", "Save As..."].map((label) => ({ id: `parameterCommand:${label}`, label, disabled: true,
           reason: "Parameter-set files are not available." })),
       ] }]} />
     </fieldset>}>
+    {onNetlistChange && <small>These are editor settings. Only the first changed SPICE parameter updates an existing
+      .OPTIONS or .TRAN line. The simulator cannot run .OPTIONS yet.</small>}
     <div className="analysis-parameters-grid">
       {rows.map(({ row, index }) => <label key={row.slot} className="dialog-field">{row.caption}
         <ParameterInput row={row} value={values[index]} onChange={(value) =>

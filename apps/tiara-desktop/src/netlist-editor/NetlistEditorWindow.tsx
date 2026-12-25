@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalSto
 import type { PointerEvent } from "react";
 import { ercSummary } from "./erc";
 import { NodalVoltages } from "./NodalVoltages";
+import { AnalysisParametersDialog } from "../analysis-parameters/AnalysisParametersDialog";
 import { TemperatureDialog } from "../temperature-analysis/TemperatureDialog";
 import { DcTransferDialog } from "../dc-transfer-analysis/DcTransferDialog";
 import { AcTransferDialog } from "../ac-transfer-analysis/AcTransferDialog";
@@ -284,9 +285,11 @@ export function NetlistEditorWindow({ controller, onClose, onOptions, onMode, on
         : state.info.search.outcome === "replaced" ? `Replaced ${state.info.search.replacementCount} match(es).`
         : state.info.search.outcome === "found" ? "Match selected in the netlist source." : "Netlist text is separate from the schematic."}</span></footer>
       {state.error && !state.info.warningsVisible && <p className="dialog-error" role="alert">{state.error}</p>}
-      {hasNetlistModal(state.info) && !state.busy && <button type="button" onClick={() => controller.finishModal()}>Return to Netlist Editor</button>}
+      {!state.info.parameters && hasNetlistModal(state.info) && !state.busy && <button type="button" onClick={() => controller.finishModal()}>Return to Netlist Editor</button>}
       {(state.info.search.open || state.info.search.replaceOpen) && <NetlistFindWindow controller={controller} focusRequest={findFocus} onOpen={openSearch} />}
     </section>
+    {state.info.parameters && <AnalysisParametersDialog initial={state.info.parameters}
+      onNetlistChange={(request, action) => controller.finishParameters(request, action)} />}
     {!question && state.transfer?.type === "transientSettings" && <TransientDialog
       settings={timing} busy={state.busy} helpAvailable={controller.canHelp} onHelp={() => controller.help()}
       onSubmit={async settings =>

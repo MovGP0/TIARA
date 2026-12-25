@@ -1,3 +1,4 @@
+import type { AnalysisParameterAction } from "../analysis-parameters/types.ts";
 import { locateFindings, type LocatedFinding } from "./erc.ts";
 import { hasNetlistModal, netlistModal } from "./modal.ts";
 import type { AcTransferSettings, DcTransferSettings, TemperatureSettings, TransientSettings } from "../analysis";
@@ -154,6 +155,32 @@ export class NetlistEditorController
     }
   }
   help() { if (this.canHelp) { this.command({ type: "help" }); } }
+  openParameters()
+  {
+    if (!this.canSelectAll || this.state.info.readOnly) { return; }
+    const { selected, info, body } = this.state;
+    const selection = body === info.text ? info.selection : { start: 0, end: 0 };
+    this.command({ type: "beginParameters", source: selected ?? { text: body, generation: info.generation, selection } });
+  }
+  async finishParameters(request: string, action: AnalysisParameterAction)
+  {
+    const { info, busy, closed } = this.state;
+    if (busy || closed || !request || info.parameters?.session !== request)
+    { throw new Error("This Set Parameters request has expired."); }
+    this.publish({ busy: true });
+    try
+    {
+      const reply = await this.port({ type: "finishParameters", session: info.session, revision: info.revision,
+        generation: info.generation, request, action });
+      if (!reply || hasNetlistModal(reply) || reply.session !== info.session || reply.revision !== info.revision + 1
+        || reply.generation !== info.generation || reply.fileName !== info.fileName || this.state.info !== info
+        || (action.type === "cancel" && reply.text !== info.text))
+      { throw new Error("The Set Parameters result does not belong to this editor revision."); }
+      this.publish({ info: reply, body: reply.text, restoredSelection: reply.selection, error: "",
+        selected: { text: reply.text, generation: reply.generation, selection: reply.selection } });
+    }
+    finally { this.publish({ busy: false }); this.continueExit(); }
+  }
   openOptions(open: () => Promise<void>)
   {
     this.openModal("options", open);
@@ -394,6 +421,7 @@ export class NetlistEditorController
   command(command: NetlistEditorCommand)
   {
     if (this.state.busy || this.state.closed || this.modalPending) { return; }
+    if (command.type === "beginParameters" && (!this.canSelectAll || this.state.info.readOnly)) { return; }
     if (command.type === "help" && !this.canHelp) { return; }
     if ((command.type === "beginMode" || command.type === "beginOptions") && !this.canSelectAll) { return; }
     if (command.type === "beginPrinterSetup" && !this.canPrinterSetup)
@@ -457,6 +485,10 @@ export class NetlistEditorController
         throw new Error("This netlist source is no longer current. Select the source again.");
       }
       const reply = await this.port({ type: "change", session: info.session, revision: info.revision, command });
+      if (command.type === "beginParameters" && (!reply?.parameters?.session || reply.parameters.rows?.length !== 45
+        || reply.fileName !== info.fileName || reply.session !== info.session || reply.revision !== info.revision + 1
+        || reply.text !== info.text || reply.generation !== info.generation || sequence !== this.sequence))
+      { throw new Error("The Set Parameters dialog does not belong to this editor revision."); }
       if (validatesSource && (!reply?.compilation || reply.fileName !== info.fileName || reply.session !== info.session || reply.revision !== info.revision + 1
         || reply.text !== command.text || reply.generation !== command.generation || sequence !== this.sequence))
       {

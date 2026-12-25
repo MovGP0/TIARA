@@ -20,7 +20,7 @@ pub struct PreparedNetlistSave {
 
 #[derive(Debug)]
 pub enum NetlistSavePlan {
-    Done(Option<NetlistEditorInfo>),
+    Done(Option<Box<NetlistEditorInfo>>),
     SelectPath(PreparedNetlistSave),
     Write(PreparedNetlistSave),
 }
@@ -61,7 +61,7 @@ impl NetlistEditorState {
                 }
                 self.file_outcome = None;
                 self.revision = self.revision.saturating_add(1);
-                NetlistSavePlan::Done(self.info())
+                NetlistSavePlan::Done(self.info().map(Box::new))
             }
             SavePlan::SelectPath => {
                 let request = self.document.plan_save_as(self.document.file_name.clone());

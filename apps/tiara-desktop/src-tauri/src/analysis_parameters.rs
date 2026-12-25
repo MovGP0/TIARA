@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use tiara_circuit::schematic_document::ScopeStep;
 use tiara_core::analysis_parameter_file::{
     ANALYSIS_PARAMETER_COUNT, NativeAnalysisParameterRecord,
-    settings::{Kind, SETTINGS, default_record},
+    settings::{Kind, SETTINGS, Setting, default_record},
 };
 use tiara_formats::numeric_format::{format_display_value, parse_engineering_number};
 
@@ -32,7 +32,7 @@ impl From<Kind> for InputKind {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct ParameterRow {
     slot: usize,
@@ -44,7 +44,7 @@ struct ParameterRow {
     value: String,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AnalysisParametersInfo {
     session: String,
@@ -70,6 +70,7 @@ struct Session {
     id: String,
     baseline: NativeAnalysisParameterRecord,
     scope: Vec<ScopeStep>,
+    settings: &'static [Setting; ANALYSIS_PARAMETER_COUNT],
 }
 
 #[derive(Debug, Default)]
@@ -85,13 +86,24 @@ impl AnalysisParametersState {
             &NativeAnalysisParameterRecord,
         ) -> Result<NativeAnalysisParameterRecord, String>,
     ) -> Result<AnalysisParametersInfo, String> {
+        self.open_with_settings(scope, &SETTINGS, read_baseline)
+    }
+
+    pub(crate) fn open_with_settings(
+        &mut self,
+        scope: Vec<ScopeStep>,
+        settings: &'static [Setting; ANALYSIS_PARAMETER_COUNT],
+        read_baseline: impl FnOnce(
+            &NativeAnalysisParameterRecord,
+        ) -> Result<NativeAnalysisParameterRecord, String>,
+    ) -> Result<AnalysisParametersInfo, String> {
         let defaults = default_record();
         let baseline = read_baseline(&defaults)?;
         let session = format!(
             "analysis-parameters-{}",
             NEXT_SESSION.fetch_add(1, Ordering::Relaxed)
         );
-        let rows = SETTINGS
+        let rows = settings
             .iter()
             .zip(baseline.configuration.as_chunks::<8>().0)
             .enumerate()
@@ -110,6 +122,7 @@ impl AnalysisParametersState {
             id: session.clone(),
             baseline,
             scope,
+            settings,
         });
         Ok(AnalysisParametersInfo {
             session,
@@ -158,7 +171,7 @@ impl AnalysisParametersState {
                 .as_chunks_mut::<8>()
                 .0
                 .iter_mut()
-                .zip(SETTINGS)
+                .zip(pending.settings)
                 .zip(values)
             {
                 if text == field_text(setting.kind, field_value(field)) {

@@ -520,3 +520,60 @@ test("ERC refuses stale ownership, absent findings and invalid source spans", as
     assert.equal(controller.getSnapshot().restoredSelection, null);
   }
 });
+
+test("Set Parameters queues behind typing and blocks replacement until a valid completion", async () =>
+{
+  const info = initial();
+  const calls = [];
+  const parameters = { session: "parameters-1", rows: Array.from({ length: 45 }, (_, i) => ({ slot: i + 1 })) };
+  const draft = "Test\n.options reltol=1m\n.end";
+  const updated = draft.replace("1m", "0.01");
+  const controller = new NetlistEditorController(info, async action =>
+  {
+    calls.push(action);
+    if (action.command?.type === "text") { return { ...info, revision: 2, text: draft }; }
+    if (action.command?.type === "beginParameters") { return { ...info, revision: 3, text: draft, parameters }; }
+    if (action.action.values[0] === "-999") { throw new Error("Temperature out of bounds"); }
+    return { ...info, revision: 4, text: updated, canUndo: true, selection: { start: 5, end: 6 } };
+  });
+  controller.edit(draft);
+  controller.select({ start: 5, end: 6 });
+  controller.openParameters();
+  await tick();
+  assert.deepEqual(calls[1].command.source, { text: draft, generation: 1, selection: { start: 5, end: 6 } });
+  assert.equal(controller.canSelectAll, false);
+  await assert.rejects(controller.suspend(), /Finish/);
+  controller.edit("blocked");
+  controller.command({ type: "new" });
+  await assert.rejects(controller.finishParameters("other", { type: "cancel" }), /expired/);
+  assert.equal(calls.length, 2);
+  const values = Array(45).fill("1");
+  const action = { type: "accept", values, description: "", restoreDefaults: false };
+  await assert.rejects(controller.finishParameters(parameters.session, { ...action, values: ["-999", ...values.slice(1)] }), /bounds/);
+  assert.equal(controller.getSnapshot().body, draft);
+  assert.equal(controller.getSnapshot().info.parameters, parameters);
+  await controller.finishParameters(parameters.session, action);
+  assert.deepEqual(calls[3], { session: info.session, revision: 3, generation: 1, type: "finishParameters", request: parameters.session, action });
+  assert.equal(controller.getSnapshot().body, updated);
+  assert.deepEqual(controller.getSnapshot().restoredSelection, { start: 5, end: 6 });
+  assert.ok(controller.canSelectAll);
+});
+
+test("Set Parameters rejects stale dialogs and mismatched cancellation results", async () =>
+{
+  const info = initial();
+  const parameters = { session: "p", rows: Array.from({ length: 45 }, (_, i) => ({ slot: i + 1 })) };
+  for (const change of [{ session: "other" }, { generation: 2 }, { revision: 11 }, { fileName: "other.cir" }, { text: "changed" }])
+  {
+    const controller = new NetlistEditorController(info, async () => ({ ...info, revision: 2, parameters, ...change }));
+    controller.openParameters();
+    await tick();
+    assert.match(controller.getSnapshot().error, /editor revision/);
+    assert.equal(controller.getSnapshot().info, info);
+    const pending = { ...info, parameters };
+    const dialog = new NetlistEditorController(pending, async () => ({ ...info, revision: 2, ...change }));
+    await assert.rejects(dialog.finishParameters("p", { type: "cancel" }), /editor revision/);
+    assert.equal(dialog.getSnapshot().info, pending);
+    assert.equal(dialog.getSnapshot().body, info.text);
+  }
+});

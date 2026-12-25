@@ -2,7 +2,7 @@ import type { NetlistEditorInfo, NetlistModalKind, NetlistModalRequest } from ".
 
 export function hasNetlistModal(info: NetlistEditorInfo): boolean
 {
-  return !!info.modalRequest || !!info.optionsRequest;
+  return !!info.parameters || !!info.modalRequest || !!info.optionsRequest;
 }
 
 export function netlistModal(info: NetlistEditorInfo, kind?: NetlistModalKind): NetlistModalRequest | null

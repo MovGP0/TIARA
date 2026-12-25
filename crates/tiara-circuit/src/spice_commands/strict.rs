@@ -78,6 +78,23 @@ pub struct NumericalOptions {
     /// PIVTOL in the units of the original matrix coefficient.
     pub pivot_absolute: Option<f64>,
     pub iterations: IterationLimits,
+    pub transient: TransientTolerances,
+}
+
+/// Optional local error controls, independent of the Newton stopping criteria.
+#[derive(Debug, Default, PartialEq, Clone, Copy)]
+pub struct TransientTolerances {
+    /// CHGTOL, in coulombs.
+    pub charge: Option<f64>,
+    /// TRTOL, a dimensionless multiplier.
+    pub truncation: Option<f64>,
+}
+
+impl TransientTolerances {
+    #[must_use]
+    pub const fn configured(self) -> bool {
+        self.charge.is_some() || self.truncation.is_some()
+    }
 }
 
 /// Newton trials per solve. The three analysis contexts are independent.
@@ -143,6 +160,8 @@ impl Analyses {
                 "RELTOL" => &mut self.numerical.relative,
                 "PIVREL" => &mut self.numerical.pivot_relative,
                 "PIVTOL" => &mut self.numerical.pivot_absolute,
+                "CHGTOL" => &mut self.numerical.transient.charge,
+                "TRTOL" => &mut self.numerical.transient.truncation,
                 _ => {
                     return Err(Diagnostic::at(
                         name,
@@ -165,7 +184,8 @@ impl Analyses {
                 "PIVREL" if number <= 0. || number > 1. => {
                     Some("must be greater than zero and at most one")
                 }
-                "PIVTOL" if number <= 0. => Some("must be positive"),
+                "PIVTOL" | "TRTOL" if number <= 0. => Some("must be positive"),
+                "CHGTOL" if number <= 0. => Some("must be positive (C)"),
                 "VNTOL" if number <= 0. => Some("must be positive (V)"),
                 "RELTOL" if number <= 0. || number >= 1. => {
                     Some("must be greater than zero and less than one")

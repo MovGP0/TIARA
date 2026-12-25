@@ -34,7 +34,7 @@ use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMe
 use crate::expression;
 use crate::independent_source::{self, Waveform};
 use crate::simulator::Table;
-use crate::spice_commands::strict::IterationLimits;
+use crate::spice_commands::strict::{IterationLimits, TransientTolerances};
 use crate::spice_netlist::{GROUND, NATIVE_INITIAL_VOLTAGE, NATIVE_NODESET};
 use crate::transient_storage::{
     check_parallel_presets, initial_condition, oriented_pair, preset_value,
@@ -347,6 +347,7 @@ struct Circuit {
     tolerances: spicesharp::Tolerances,
     pivoting: spicesharp::Pivoting,
     iterations: IterationLimits,
+    error_control: TransientTolerances,
     diode_models: BTreeMap<usize, (String, spicesharp::DiodeModel)>,
     jfets: Vec<BoundJfet>,
     mosfets: Vec<BoundMosfet>,
@@ -1291,6 +1292,7 @@ pub(crate) struct EditedModels {
     pub tolerances: spicesharp::Tolerances,
     pub pivoting: spicesharp::Pivoting,
     pub iterations: IterationLimits,
+    pub error_control: TransientTolerances,
     pub diodes: BTreeMap<usize, (String, spicesharp::DiodeModel)>,
     pub jfets: Vec<BoundJfet>,
     pub mosfets: Vec<BoundMosfet>,
@@ -1333,6 +1335,7 @@ pub(crate) fn edited_transient(
         tolerances,
         pivoting,
         iterations,
+        error_control,
         diodes: models,
         jfets,
         mosfets,
@@ -1345,6 +1348,7 @@ pub(crate) fn edited_transient(
     circuit.tolerances = tolerances;
     circuit.pivoting = pivoting;
     circuit.iterations = iterations;
+    circuit.error_control = error_control;
     circuit.couplings = couplings;
     circuit.lines = lines;
     for (i, p) in circuit.parts.iter().enumerate() {
@@ -1376,17 +1380,10 @@ fn timed_run(
     rule: TransientRule,
 ) -> Result<Table, Error> {
     let samples = match timing.output {
-        TransientOutput::AcceptedSteps { start, stop } => {
-            return transient_adaptive::run(
-                circuit,
-                initial_state,
-                rule,
-                start,
-                stop,
-                timing.max_step,
-            );
+        TransientOutput::FixedGrid(samples) if !circuit.error_control.configured() => samples,
+        ref grid => {
+            return transient_adaptive::run(circuit, initial_state, rule, grid, timing.max_step);
         }
-        TransientOutput::FixedGrid(samples) => samples,
     };
     let stop = *samples.last().ok_or(Error::DoesNotSettle)?;
     let integration_step = timing.max_step.min(interval);
@@ -1428,9 +1425,9 @@ impl TransientRule {
 
 #[derive(Debug, Default, Clone, Copy)]
 struct StoredEnergy {
-    /// Capacitor voltage or inductor current.
+    /// Capacitor voltage, inductor current or semiconductor charge.
     value: f64,
-    /// Capacitor current or inductor voltage.
+    /// Capacitor or junction current, or inductor voltage.
     conjugate: f64,
 }
 

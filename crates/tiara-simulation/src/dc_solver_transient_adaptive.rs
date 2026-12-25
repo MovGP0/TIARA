@@ -1,20 +1,80 @@
 use crate::run_results::MAX_TABLE_CELLS;
 use crate::simulator::Table;
 use crate::spice_netlist::TransientInitialState;
+use crate::transient_timing::TransientOutput;
 
 use super::{
-    Circuit, Error, TransientRule, transient_boundary, transient_columns, transient_row,
-    transient_start, transient_step,
+    Circuit, Error, Part, TransientHistory, TransientRule, transient_boundary, transient_columns,
+    transient_row, transient_start, transient_step,
 };
 
 const ABSOLUTE_TOLERANCE: f64 = 1e-9;
+
+// Accepted-step output exposes both accepted half steps. For a fixed
+// reporting grid, end an integration trial at the next requested time.
+// Never interpolate across a jump or emit intermediate trial points.
+struct Reports<'a> {
+    stop: f64,
+    start: f64,
+    remaining: Option<&'a [f64]>,
+}
+
+impl<'a> Reports<'a> {
+    fn new(grid: &'a TransientOutput, width: usize) -> Result<Self, Error> {
+        match grid {
+            TransientOutput::AcceptedSteps { start, stop } => Ok(Self {
+                start: *start,
+                stop: *stop,
+                remaining: None,
+            }),
+            TransientOutput::FixedGrid(times) => {
+                if times.len().saturating_mul(width) > MAX_TABLE_CELLS {
+                    return Err(Error::Beyond(
+                        "a transient that exceeds the result table size limit".into(),
+                    ));
+                }
+                Ok(Self {
+                    start: *times.first().ok_or(Error::DoesNotSettle)?,
+                    stop: *times.last().ok_or(Error::DoesNotSettle)?,
+                    remaining: Some(times),
+                })
+            }
+        }
+    }
+
+    fn due(&mut self, time: f64) -> bool {
+        let Some(points) = self.remaining else {
+            return time >= self.start;
+        };
+        if let Some((next, rest)) = points.split_first()
+            && time >= *next
+        {
+            self.remaining = Some(rest);
+            return true;
+        }
+        false
+    }
+
+    fn bound(&self, at: f64, proposed: f64) -> f64 {
+        // Snap the integration ceiling only. Keep source edges distinct.
+        let limit = self
+            .remaining
+            .and_then(|times| times.first())
+            .copied()
+            .unwrap_or(self.stop);
+        if limit - proposed <= 8. * f64::EPSILON * limit && proposed > at.midpoint(limit) {
+            limit
+        } else {
+            proposed
+        }
+    }
+}
 
 pub(super) fn run(
     circuit: &Circuit,
     initial_state: TransientInitialState,
     rule: TransientRule,
-    start: f64,
-    stop: f64,
+    grid: &TransientOutput,
     max_step: f64,
 ) -> Result<Table, Error> {
     let (mut history, initial) = transient_start(circuit, initial_state, rule)?;
@@ -22,7 +82,9 @@ pub(super) fn run(
         columns: transient_columns(circuit),
         rows: Vec::new(),
     };
-    if start == 0.0 {
+    let mut reports = Reports::new(grid, output.columns.len())?;
+    let stop = reports.stop;
+    if reports.due(0.) {
         output
             .rows
             .push(transient_row(&output.columns, &initial, 0.0)?);
@@ -36,24 +98,18 @@ pub(super) fn run(
     let mut trial_interval = max_step.min((stop / 128.0).max(f64::from_bits(1)));
     loop {
         if at >= stop {
+            if reports.remaining.is_some_and(|times| !times.is_empty()) {
+                return Err(Error::DoesNotSettle);
+            }
             return Ok(output);
         }
-        let drive_limit = circuit
-            .drives
-            .iter()
-            .map(|(_, wave)| wave.adaptive_step_limit(at))
-            .fold(max_step, f64::min);
         // Avoid a final half-step a few ulps wide after adding step limits.
         // Its companion conductance would amplify roundoff into a current.
         // Compensate repeated additions. Carry the rounding residual only
         // when this trial is accepted without snapping to a boundary.
-        let increment = trial_interval.min(drive_limit) - rounding;
+        let increment = trial_interval.min(drive_limit(circuit, at, max_step)) - rounding;
         let proposed = at + increment;
-        let bound = if stop - proposed <= 8. * f64::EPSILON * stop && proposed > at.midpoint(stop) {
-            stop
-        } else {
-            proposed
-        };
+        let bound = reports.bound(at, proposed);
         let (next, _) = transient_boundary(circuit, at, bound, 4. * f64::EPSILON * bound);
         let (next, _) = history.waves.limit(at, next, false);
         if next <= at {
@@ -63,7 +119,7 @@ pub(super) fn run(
         let elapsed = next - at;
         if middle <= at || middle >= next {
             let table = transient_step(circuit, &mut history, at, next, None, &mut steps)?;
-            emit(&mut output, &table, next, start)?;
+            emit(&mut output, &table, next, &mut reports)?;
             at = next;
             rounding = 0.;
             continue;
@@ -85,7 +141,7 @@ pub(super) fn run(
         })();
         let (first, coarse_row, fine_row) = match attempt {
             // Reducing dt lowers the capacitor companion resistance. If it
-            // falls below the stamping floor, report what forced the retry.
+            // underflows to zero, report what forced the retry.
             Err(Error::StepResistance) => return Err(rejected.unwrap_or(Error::StepResistance)),
             Err(why) if retryable(&why) => {
                 // Both trial histories are discarded. Keep the failing device
@@ -101,6 +157,7 @@ pub(super) fn run(
         };
         rejected = None;
         let error = trial_error(
+            circuit,
             &coarse_row,
             &fine_row,
             &history,
@@ -111,8 +168,8 @@ pub(super) fn run(
             trial_interval = elapsed * 0.5;
             continue;
         }
-        emit(&mut output, &first, middle, start)?;
-        if next >= start {
+        emit(&mut output, &first, middle, &mut reports)?;
+        if reports.due(next) {
             append(&mut output, fine_row)?;
         }
         history = fine_history;
@@ -130,6 +187,14 @@ pub(super) fn run(
     }
 }
 
+fn drive_limit(circuit: &Circuit, at: f64, max_step: f64) -> f64 {
+    circuit
+        .drives
+        .iter()
+        .map(|(_, wave)| wave.adaptive_step_limit(at))
+        .fold(max_step, f64::min)
+}
+
 const fn retryable(error: &Error) -> bool {
     matches!(
         error,
@@ -141,24 +206,28 @@ const fn retryable(error: &Error) -> bool {
     )
 }
 
-fn normalized_error(coarse: f64, fine: f64) -> f64 {
-    let tolerance = coarse
-        .abs()
-        .max(fine.abs())
-        .mul_add(1e-5, ABSOLUTE_TOLERANCE);
+fn normalized_error(coarse: f64, fine: f64, floor: f64) -> f64 {
+    if (coarse - fine).abs() == 0. {
+        return 0.;
+    }
+    let tolerance = coarse.abs().max(fine.abs()).mul_add(1e-5, floor);
     (coarse - fine).abs() / tolerance
 }
 
-fn storage_error(initial: f64, coarse: f64, fine: f64) -> f64 {
+fn change_limit(initial: f64, fine: f64, floor: f64) -> f64 {
     // Both trials can settle to the same value after stepping over a fast
     // transition. Limit the storage change even when their estimates agree.
-    let scale = initial.abs().max(fine.abs()).max(ABSOLUTE_TOLERANCE);
-    let change = (fine - initial).abs() / (0.875 * scale);
-    normalized_error(coarse, fine).max(change)
+    let scale = initial.abs().max(fine.abs()).max(floor);
+    (fine - initial).abs() / (0.875 * scale)
 }
 
-fn emit(output: &mut Table, table: &Table, at: f64, start: f64) -> Result<(), Error> {
-    if at >= start {
+fn emit(
+    output: &mut Table,
+    table: &Table,
+    at: f64,
+    reports: &mut Reports<'_>,
+) -> Result<(), Error> {
+    if reports.due(at) {
         append(output, transient_row(&output.columns, table, at)?)?;
     }
     Ok(())
@@ -174,28 +243,55 @@ fn append(output: &mut Table, row: Vec<f64>) -> Result<(), Error> {
     Ok(())
 }
 
+// Keep the pre-existing voltage and current error scales independent of
+// the Newton limits. An explicit TRTOL of 7 retains the usual step budget.
+const NOMINAL_TRTOL: f64 = 7.;
+const DEFAULT_CHGTOL: f64 = 1e-14;
+
 fn trial_error(
+    circuit: &Circuit,
     coarse_row: &[f64],
     fine_row: &[f64],
-    history: &super::TransientHistory,
-    coarse_history: &super::TransientHistory,
-    fine_history: &super::TransientHistory,
+    history: &TransientHistory,
+    coarse_history: &TransientHistory,
+    fine_history: &TransientHistory,
 ) -> f64 {
-    coarse_row[1..]
+    let controls = circuit.error_control;
+    let charge = controls.charge.unwrap_or(DEFAULT_CHGTOL);
+    let mut error = coarse_row[1..]
         .iter()
         .zip(&fine_row[1..])
-        .map(|(&coarse, &fine)| normalized_error(coarse, fine))
-        .chain(fine_history.held.iter().map(|(&part, fine)| {
-            let coarse = coarse_history.at(part).value;
-            // An ideal ramp fixes the capacitor voltage exactly. Its zero
-            // crossing is not an unresolved storage transient. Limiting
-            // relative change there forces attosecond steps and loses
-            // precision in the computed pin current.
-            if history.ramp_caps.contains(&part) {
-                normalized_error(coarse, fine.value)
-            } else {
-                storage_error(history.at(part).value, coarse, fine.value)
+        .map(|(&coarse, &fine)| normalized_error(coarse, fine, ABSOLUTE_TOLERANCE))
+        .fold(0.0_f64, f64::max);
+    let mut guard = 0_f64;
+    for (&part, fine) in &fine_history.held {
+        let coarse = coarse_history.at(part).value;
+        let fine = fine.value;
+        let mut floor = ABSOLUTE_TOLERANCE;
+        let mut change_floor = ABSOLUTE_TOLERANCE;
+        if controls.configured() {
+            match circuit.parts.get(part) {
+                // Charge = C V. Divide the entire charge comparison by C
+                // to avoid overflowing either Q or the difference of two Qs.
+                Some(Part::Capacitor { farads, .. }) => floor = charge / farads,
+                Some(Part::Inductor { .. }) => {}
+                // Diodes use their card index. JFET, MOS and bipolar slots
+                // follow the ordinary cards and already contain coulombs.
+                _ => {
+                    floor = charge;
+                    change_floor = charge;
+                }
             }
-        }))
-        .fold(0.0_f64, f64::max)
+        }
+        error = error.max(normalized_error(coarse, fine, floor));
+        // A forced ramp is exact even across a zero crossing. Keep the
+        // fast-transition guard independent of truncation tolerance.
+        if !history.ramp_caps.contains(&part) {
+            guard = guard.max(change_limit(history.at(part).value, fine, change_floor));
+        }
+    }
+    if let Some(trtol) = controls.truncation {
+        error = (error * NOMINAL_TRTOL) / trtol;
+    }
+    guard.max(error)
 }

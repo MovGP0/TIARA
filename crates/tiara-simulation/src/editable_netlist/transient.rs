@@ -156,6 +156,7 @@ impl Program {
             tolerances: self.tolerances(),
             pivoting: self.pivoting()?,
             iterations: self.analyses.numerical.iterations,
+            error_control: self.analyses.numerical.transient,
             diodes,
             jfets,
             mosfets,

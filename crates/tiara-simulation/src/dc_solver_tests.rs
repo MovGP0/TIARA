@@ -2480,3 +2480,34 @@ fn a_million_integration_steps_finish_without_extra_roundoff_steps() {
     let mut extra = super::StepSpan::new(at, Some(5e-12));
     assert!(extra.next(&circuit, at, stop * 2., &mut steps).is_err());
 }
+
+#[test]
+fn adaptive_trials_land_on_fixed_reports_even_across_hidden_edges() -> Result<(), Error> {
+    use super::{Circuit, TransientOutput, TransientRule, transient_adaptive};
+    let deck = a_netlist(&[
+        "V1 in 0 PULSE(0 1 250u 0 0 500u 2m)",
+        "R1 in out 1k",
+        "C1 out 0 1u",
+    ]);
+    let circuit = Circuit::read(&deck)?;
+    let times = vec![0.0001, 0.0005, 0.00075, 0.001, 0.002];
+    let table = transient_adaptive::run(
+        &circuit,
+        TransientInitialState::Saved,
+        TransientRule::BackwardEuler,
+        &TransientOutput::FixedGrid(times.clone()),
+        0.001,
+    )?;
+    assert_eq!(table.column("time").unwrap(), times);
+    let at_fall = -(-0.5_f64).exp_m1();
+    for (&at, v) in times.iter().zip(table.column("V(out)").unwrap()) {
+        let expected = if at <= 0.00075 {
+            -(-((at - 0.00025).max(0.)) / 0.001).exp_m1()
+        } else {
+            at_fall * (-(at - 0.00075) / 0.001).exp()
+        };
+        assert!((v - expected).abs() < 0.001, "{at} {v} vs {expected}");
+    }
+    assert_eq!(table.column("V(in)").unwrap(), [0., 1., 0., 0., 0.]);
+    Ok(())
+}

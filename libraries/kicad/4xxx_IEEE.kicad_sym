@@ -13138,7 +13138,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4019b.pdf"
 			(at 0 1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13149,7 +13149,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Quad AND-OR select gate, independent active-high A and B enables, both high selects bitwise OR"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS AND OR selector"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* SO?16_5.3x10.2mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13221,7 +13243,7 @@
 			(pin power_in line
 				(at 0 -17.78 90)
 				(length 3.81)
-				(name "Vss"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13239,7 +13261,7 @@
 			(pin power_in line
 				(at 0 17.78 270)
 				(length 3.81)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13259,7 +13281,7 @@
 			(pin input line
 				(at -10.16 -12.7 0)
 				(length 3.81)
-				(name "B3"
+				(name "B4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13277,7 +13299,7 @@
 			(pin input line
 				(at -10.16 -5.08 0)
 				(length 3.81)
-				(name "A2"
+				(name "A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13295,7 +13317,7 @@
 			(pin input line
 				(at -10.16 -7.62 0)
 				(length 3.81)
-				(name "B2"
+				(name "B3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13313,7 +13335,7 @@
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
-				(name "A1"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13331,7 +13353,7 @@
 			(pin input line
 				(at -10.16 -2.54 0)
 				(length 3.81)
-				(name "B1"
+				(name "B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13349,7 +13371,7 @@
 			(pin input line
 				(at -10.16 5.08 0)
 				(length 3.81)
-				(name "A0"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13367,7 +13389,7 @@
 			(pin input line
 				(at -10.16 2.54 0)
 				(length 3.81)
-				(name "B0"
+				(name "B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13385,7 +13407,7 @@
 			(pin input line
 				(at -10.16 12.7 0)
 				(length 3.81)
-				(name "SA"
+				(name "Ka"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13403,7 +13425,7 @@
 			(pin output line
 				(at 10.16 5.08 180)
 				(length 3.81)
-				(name "Q0"
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13421,7 +13443,7 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "Q1"
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13439,7 +13461,7 @@
 			(pin output line
 				(at 10.16 -5.08 180)
 				(length 3.81)
-				(name "Q2"
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13457,7 +13479,7 @@
 			(pin output line
 				(at 10.16 -10.16 180)
 				(length 3.81)
-				(name "Q3"
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13475,7 +13497,7 @@
 			(pin input line
 				(at -10.16 10.16 0)
 				(length 3.81)
-				(name "SB"
+				(name "Kb"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13493,7 +13515,7 @@
 			(pin input line
 				(at -10.16 -10.16 0)
 				(length 3.81)
-				(name "A3"
+				(name "A4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49477,7 +49499,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4512b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49488,7 +49510,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-to-1 multiplexer, inhibit forces low, three-state disable overrides inhibit"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS multiplexer MUX8 3State"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* SO?16_5.3x10.2mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49528,7 +49572,7 @@
 			(pin input line
 				(at -10.16 2.54 0)
 				(length 3.81)
-				(name "I0"
+				(name "D0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49546,7 +49590,7 @@
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
-				(name "I1"
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49564,7 +49608,7 @@
 			(pin input line
 				(at -10.16 -2.54 0)
 				(length 3.81)
-				(name "I2"
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49582,7 +49626,7 @@
 			(pin input line
 				(at -10.16 -5.08 0)
 				(length 3.81)
-				(name "I3"
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49600,7 +49644,7 @@
 			(pin input line
 				(at -10.16 -7.62 0)
 				(length 3.81)
-				(name "I4"
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49618,7 +49662,7 @@
 			(pin input line
 				(at -10.16 -10.16 0)
 				(length 3.81)
-				(name "I5"
+				(name "D5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49636,7 +49680,7 @@
 			(pin input line
 				(at -10.16 -12.7 0)
 				(length 3.81)
-				(name "I6"
+				(name "D6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49654,7 +49698,7 @@
 			(pin power_in line
 				(at 0 -20.32 90)
 				(length 2.54)
-				(name "Vss"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49672,7 +49716,7 @@
 			(pin input line
 				(at -10.16 -15.24 0)
 				(length 3.81)
-				(name "I7"
+				(name "D7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49690,7 +49734,7 @@
 			(pin input line
 				(at -10.16 12.7 0)
 				(length 3.81)
-				(name "~{E}"
+				(name "INH"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49708,7 +49752,7 @@
 			(pin input line
 				(at -10.16 10.16 0)
 				(length 3.81)
-				(name "S0"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49726,7 +49770,7 @@
 			(pin input line
 				(at -10.16 7.62 0)
 				(length 3.81)
-				(name "S1"
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49744,7 +49788,7 @@
 			(pin input line
 				(at -10.16 5.08 0)
 				(length 3.81)
-				(name "S2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49759,10 +49803,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "Q"
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49780,7 +49824,7 @@
 			(pin input line
 				(at -10.16 15.24 0)
 				(length 3.81)
-				(name "~{EN}"
+				(name "DIS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -49798,7 +49842,7 @@
 			(pin power_in line
 				(at 0 20.32 270)
 				(length 2.54)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53680,7 +53724,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://sm0vpo.com/_pdf/CD/CD_4539.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53691,7 +53735,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual 4-to-1 multiplexer, shared select inputs and independent active-low enables, disabled output low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS multiplexer MUX4"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16W_7.5x10.3mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53748,7 +53814,7 @@
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 2.54)
-				(name "Vss"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53784,7 +53850,7 @@
 			(pin power_in line
 				(at 0 15.24 270)
 				(length 3.81)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53801,10 +53867,10 @@
 			)
 		)
 		(symbol "4539_1_1"
-			(pin input line
+			(pin input inverted
 				(at -10.16 2.54 0)
 				(length 3.81)
-				(name "~{EN}"
+				(name "EA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53822,7 +53888,7 @@
 			(pin input line
 				(at -10.16 -7.62 0)
 				(length 3.81)
-				(name "I3"
+				(name "I3A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53840,7 +53906,7 @@
 			(pin input line
 				(at -10.16 -5.08 0)
 				(length 3.81)
-				(name "I2"
+				(name "I2A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53858,7 +53924,7 @@
 			(pin input line
 				(at -10.16 -2.54 0)
 				(length 3.81)
-				(name "I1"
+				(name "I1A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53876,7 +53942,7 @@
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
-				(name "I0"
+				(name "I0A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53894,7 +53960,7 @@
 			(pin output line
 				(at 10.16 -1.27 180)
 				(length 3.81)
-				(name "Q"
+				(name "OA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53914,7 +53980,7 @@
 			(pin output line
 				(at 10.16 -1.27 180)
 				(length 3.81)
-				(name "Q"
+				(name "OB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53932,7 +53998,7 @@
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
-				(name "I0"
+				(name "I0B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53950,7 +54016,7 @@
 			(pin input line
 				(at -10.16 -2.54 0)
 				(length 3.81)
-				(name "I1"
+				(name "I1B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53968,7 +54034,7 @@
 			(pin input line
 				(at -10.16 -5.08 0)
 				(length 3.81)
-				(name "I2"
+				(name "I2B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53986,7 +54052,7 @@
 			(pin input line
 				(at -10.16 -7.62 0)
 				(length 3.81)
-				(name "I3"
+				(name "I3B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54001,10 +54067,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 2.54 0)
 				(length 3.81)
-				(name "~{EN}"
+				(name "EB"
 					(effects
 						(font
 							(size 1.27 1.27)

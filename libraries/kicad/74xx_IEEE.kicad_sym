@@ -12269,7 +12269,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls151.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12280,7 +12280,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-to-1 multiplexer, complementary outputs, high strobe forces Y low and W high"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX8"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12352,7 +12374,7 @@
 			(pin input line
 				(at -20.32 -10.16 0)
 				(length 7.62)
-				(name "I3"
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12370,7 +12392,7 @@
 			(pin input line
 				(at -20.32 -5.08 0)
 				(length 7.62)
-				(name "I2"
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12388,7 +12410,7 @@
 			(pin input line
 				(at -20.32 0 0)
 				(length 7.62)
-				(name "I1"
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12406,7 +12428,7 @@
 			(pin input line
 				(at -20.32 5.08 0)
 				(length 7.62)
-				(name "I0"
+				(name "D0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12424,7 +12446,7 @@
 			(pin output line
 				(at 20.32 17.78 180)
 				(length 7.62)
-				(name "Q"
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12439,10 +12461,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 -17.78 180)
 				(length 7.62)
-				(name "~{Q}"
+				(name "W"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12457,10 +12479,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 27.94 0)
 				(length 7.62)
-				(name "~{E}"
+				(name "G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12478,7 +12500,7 @@
 			(pin input line
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "S2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12496,7 +12518,7 @@
 			(pin input line
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "S1"
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12514,7 +12536,7 @@
 			(pin input line
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "S0"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12532,7 +12554,7 @@
 			(pin input line
 				(at -20.32 -30.48 0)
 				(length 7.62)
-				(name "I7"
+				(name "D7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12550,7 +12572,7 @@
 			(pin input line
 				(at -20.32 -25.4 0)
 				(length 7.62)
-				(name "I6"
+				(name "D6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12568,7 +12590,7 @@
 			(pin input line
 				(at -20.32 -20.32 0)
 				(length 7.62)
-				(name "I5"
+				(name "D5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12586,7 +12608,7 @@
 			(pin input line
 				(at -20.32 -15.24 0)
 				(length 7.62)
-				(name "I4"
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12641,7 +12663,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls153.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12652,7 +12674,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual 4-to-1 multiplexer, independent active-low strobes, disabled output low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX4"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12745,10 +12789,10 @@
 			)
 		)
 		(symbol "74153_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "~{ENa}"
+				(name "1G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12784,7 +12828,7 @@
 			(pin input line
 				(at -20.32 -2.54 0)
 				(length 7.62)
-				(name "I3a"
+				(name "1C3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12802,7 +12846,7 @@
 			(pin input line
 				(at -20.32 2.54 0)
 				(length 7.62)
-				(name "I2a"
+				(name "1C2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12820,7 +12864,7 @@
 			(pin input line
 				(at -20.32 7.62 0)
 				(length 7.62)
-				(name "I1a"
+				(name "1C1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12838,7 +12882,7 @@
 			(pin input line
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "I0a"
+				(name "1C0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12856,7 +12900,7 @@
 			(pin output line
 				(at 20.32 7.62 180)
 				(length 7.62)
-				(name "Qa"
+				(name "1Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12874,7 +12918,7 @@
 			(pin output line
 				(at 20.32 -17.78 180)
 				(length 7.62)
-				(name "Qb"
+				(name "2Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12892,7 +12936,7 @@
 			(pin input line
 				(at -20.32 -12.7 0)
 				(length 7.62)
-				(name "I0b"
+				(name "2C0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12910,7 +12954,7 @@
 			(pin input line
 				(at -20.32 -17.78 0)
 				(length 7.62)
-				(name "I1b"
+				(name "2C1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12928,7 +12972,7 @@
 			(pin input line
 				(at -20.32 -22.86 0)
 				(length 7.62)
-				(name "I2b"
+				(name "2C2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12946,7 +12990,7 @@
 			(pin input line
 				(at -20.32 -27.94 0)
 				(length 7.62)
-				(name "I3b"
+				(name "2C3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12979,10 +13023,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 -7.62 0)
 				(length 7.62)
-				(name "~{ENb}"
+				(name "2G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14456,7 +14500,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls157.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14467,7 +14511,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Quad 2-to-1 multiplexer, common select, disabled outputs low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX2"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14585,7 +14651,7 @@
 			(pin input line
 				(at -20.32 15.24 0)
 				(length 7.62)
-				(name "A/B"
+				(name "S"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14603,7 +14669,7 @@
 			(pin input line
 				(at -20.32 7.62 0)
 				(length 7.62)
-				(name "I0a"
+				(name "1A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14621,7 +14687,7 @@
 			(pin input line
 				(at -20.32 2.54 0)
 				(length 7.62)
-				(name "I1a"
+				(name "1B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14639,7 +14705,7 @@
 			(pin output line
 				(at 20.32 5.08 180)
 				(length 7.62)
-				(name "Qa"
+				(name "1Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14657,7 +14723,7 @@
 			(pin input line
 				(at -20.32 -2.54 0)
 				(length 7.62)
-				(name "I0b"
+				(name "2A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14675,7 +14741,7 @@
 			(pin input line
 				(at -20.32 -7.62 0)
 				(length 7.62)
-				(name "I1b"
+				(name "2B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14693,7 +14759,7 @@
 			(pin output line
 				(at 20.32 -5.08 180)
 				(length 7.62)
-				(name "Qb"
+				(name "2Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14711,7 +14777,7 @@
 			(pin output line
 				(at 20.32 -25.4 180)
 				(length 7.62)
-				(name "Qd"
+				(name "3Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14729,7 +14795,7 @@
 			(pin input line
 				(at -20.32 -27.94 0)
 				(length 7.62)
-				(name "I1d"
+				(name "3B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14747,7 +14813,7 @@
 			(pin input line
 				(at -20.32 -22.86 0)
 				(length 7.62)
-				(name "I0d"
+				(name "3A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14765,7 +14831,7 @@
 			(pin output line
 				(at 20.32 -15.24 180)
 				(length 7.62)
-				(name "Qc"
+				(name "4Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14783,7 +14849,7 @@
 			(pin input line
 				(at -20.32 -17.78 0)
 				(length 7.62)
-				(name "I1c"
+				(name "4B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14801,7 +14867,7 @@
 			(pin input line
 				(at -20.32 -12.7 0)
 				(length 7.62)
-				(name "I0c"
+				(name "4A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14816,10 +14882,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 20.32 0)
 				(length 7.62)
-				(name "~{EN}"
+				(name "G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14874,7 +14940,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls158.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14885,7 +14951,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Quad 2-to-1 inverting multiplexer, common select, disabled outputs high"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX2 inverting"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15003,7 +15091,7 @@
 			(pin input line
 				(at -20.32 35.56 0)
 				(length 7.62)
-				(name "Sens"
+				(name "S"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15021,7 +15109,7 @@
 			(pin input line
 				(at -20.32 27.94 0)
 				(length 7.62)
-				(name "I0a"
+				(name "1A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15039,7 +15127,7 @@
 			(pin input line
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "I1a"
+				(name "1B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15054,10 +15142,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 25.4 180)
 				(length 7.62)
-				(name "~{Qa}"
+				(name "1Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15075,7 +15163,7 @@
 			(pin input line
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "I0b"
+				(name "2A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15093,7 +15181,7 @@
 			(pin input line
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "I1b"
+				(name "2B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15108,10 +15196,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 15.24 180)
 				(length 7.62)
-				(name "~{Qb}"
+				(name "2Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15126,10 +15214,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 -5.08 180)
 				(length 7.62)
-				(name "~{Qd}"
+				(name "3Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15147,7 +15235,7 @@
 			(pin input line
 				(at -20.32 -7.62 0)
 				(length 7.62)
-				(name "I1d"
+				(name "3B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15165,7 +15253,7 @@
 			(pin input line
 				(at -20.32 -2.54 0)
 				(length 7.62)
-				(name "I0d"
+				(name "3A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15180,10 +15268,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 5.08 180)
 				(length 7.62)
-				(name "~{Qc}"
+				(name "4Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15201,7 +15289,7 @@
 			(pin input line
 				(at -20.32 2.54 0)
 				(length 7.62)
-				(name "I1c"
+				(name "4B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15219,7 +15307,7 @@
 			(pin input line
 				(at -20.32 7.62 0)
 				(length 7.62)
-				(name "I0c"
+				(name "4A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15234,10 +15322,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 43.18 0)
 				(length 7.62)
-				(name "~{EN}"
+				(name "G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22950,7 +23038,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls251.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22961,7 +23049,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-to-1 multiplexer, complementary three-state outputs, active-low output enable"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX8 3State"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23057,7 +23167,7 @@
 			(pin input line
 				(at -20.32 -10.16 0)
 				(length 7.62)
-				(name "I3"
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23075,7 +23185,7 @@
 			(pin input line
 				(at -20.32 -5.08 0)
 				(length 7.62)
-				(name "I2"
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23093,7 +23203,7 @@
 			(pin input line
 				(at -20.32 0 0)
 				(length 7.62)
-				(name "I1"
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23111,7 +23221,7 @@
 			(pin input line
 				(at -20.32 5.08 0)
 				(length 7.62)
-				(name "I0"
+				(name "D0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23129,7 +23239,7 @@
 			(pin tri_state line
 				(at 20.32 17.78 180)
 				(length 7.62)
-				(name "Q"
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23144,10 +23254,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -17.78 180)
 				(length 7.62)
-				(name "~{Q}"
+				(name "W"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23162,10 +23272,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 27.94 0)
 				(length 7.62)
-				(name "~{E}"
+				(name "G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23183,7 +23293,7 @@
 			(pin input line
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "S2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23201,7 +23311,7 @@
 			(pin input line
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "S1"
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23219,7 +23329,7 @@
 			(pin input line
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "S0"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23237,7 +23347,7 @@
 			(pin input line
 				(at -20.32 -30.48 0)
 				(length 7.62)
-				(name "I7"
+				(name "D7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23255,7 +23365,7 @@
 			(pin input line
 				(at -20.32 -25.4 0)
 				(length 7.62)
-				(name "I6"
+				(name "D6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23273,7 +23383,7 @@
 			(pin input line
 				(at -20.32 -20.32 0)
 				(length 7.62)
-				(name "I5"
+				(name "D5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23291,7 +23401,7 @@
 			(pin input line
 				(at -20.32 -15.24 0)
 				(length 7.62)
-				(name "I4"
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23346,7 +23456,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls253.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23357,7 +23467,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual 4-to-1 multiplexer, independent active-low output enables, three-state outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX4 3State"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23474,10 +23606,10 @@
 			)
 		)
 		(symbol "74253_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "~{ENa}"
+				(name "1G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23513,7 +23645,7 @@
 			(pin input line
 				(at -20.32 -2.54 0)
 				(length 7.62)
-				(name "I3a"
+				(name "1C3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23531,7 +23663,7 @@
 			(pin input line
 				(at -20.32 2.54 0)
 				(length 7.62)
-				(name "I2a"
+				(name "1C2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23549,7 +23681,7 @@
 			(pin input line
 				(at -20.32 7.62 0)
 				(length 7.62)
-				(name "I1a"
+				(name "1C1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23567,7 +23699,7 @@
 			(pin input line
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "I0a"
+				(name "1C0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23585,7 +23717,7 @@
 			(pin tri_state line
 				(at 20.32 7.62 180)
 				(length 7.62)
-				(name "Qa"
+				(name "1Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23603,7 +23735,7 @@
 			(pin tri_state line
 				(at 20.32 -17.78 180)
 				(length 7.62)
-				(name "Qb"
+				(name "2Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23621,7 +23753,7 @@
 			(pin input line
 				(at -20.32 -12.7 0)
 				(length 7.62)
-				(name "I0b"
+				(name "2C0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23639,7 +23771,7 @@
 			(pin input line
 				(at -20.32 -17.78 0)
 				(length 7.62)
-				(name "I1b"
+				(name "2C1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23657,7 +23789,7 @@
 			(pin input line
 				(at -20.32 -22.86 0)
 				(length 7.62)
-				(name "I2b"
+				(name "2C2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23675,7 +23807,7 @@
 			(pin input line
 				(at -20.32 -27.94 0)
 				(length 7.62)
-				(name "I3b"
+				(name "2C3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23708,10 +23840,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 -7.62 0)
 				(length 7.62)
-				(name "~{ENb}"
+				(name "2G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -45257,7 +45389,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=280"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45268,7 +45400,18 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-to-1 inverting multiplexer without enable, 14-lead flatpack"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX8 inverting"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -45427,10 +45570,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 2.54 180)
 				(length 7.62)
-				(name "~{Q}"
+				(name "Z"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -61776,7 +61919,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=413"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61787,7 +61930,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Quad 2-to-1 multiplexer, common select, active-low output enable, three-state outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX2 3State"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -61975,7 +62140,7 @@
 			(pin tri_state line
 				(at 20.32 7.62 180)
 				(length 7.62)
-				(name "Qa"
+				(name "Za"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62029,7 +62194,7 @@
 			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 7.62)
-				(name "Qb"
+				(name "Zb"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62047,7 +62212,7 @@
 			(pin tri_state line
 				(at 20.32 -22.86 180)
 				(length 7.62)
-				(name "Qd"
+				(name "Zd"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62101,7 +62266,7 @@
 			(pin tri_state line
 				(at 20.32 -12.7 180)
 				(length 7.62)
-				(name "Qc"
+				(name "Zc"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62152,10 +62317,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "~{EN}"
+				(name "OE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62210,7 +62375,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=417"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62221,7 +62386,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Quad 2-to-1 inverting multiplexer, common select, active-low output enable, three-state outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX2 3State inverting"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62406,10 +62593,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 7.62 180)
 				(length 7.62)
-				(name "~{Qa}"
+				(name "Za"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62460,10 +62647,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -2.54 180)
 				(length 7.62)
-				(name "~{Qb}"
+				(name "Zb"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62478,10 +62665,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -22.86 180)
 				(length 7.62)
-				(name "~{Qd}"
+				(name "Zd"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62532,10 +62719,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -12.7 180)
 				(length 7.62)
-				(name "~{Qc}"
+				(name "Zc"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62586,10 +62773,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "~{EN}"
+				(name "OE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -69989,7 +70176,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=457"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70000,7 +70187,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual 4-to-1 inverting multiplexer, independent active-low strobes, disabled output high"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX4 inverting"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70093,10 +70302,10 @@
 			)
 		)
 		(symbol "74LS352_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "~{ENa}"
+				(name "Ea"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70114,7 +70323,7 @@
 			(pin input line
 				(at -20.32 27.94 0)
 				(length 7.62)
-				(name "B"
+				(name "S1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70201,10 +70410,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 7.62 180)
 				(length 7.62)
-				(name "~{Qa}"
+				(name "Za"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70219,10 +70428,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 -17.78 180)
 				(length 7.62)
-				(name "~{Qb}"
+				(name "Zb"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70312,7 +70521,7 @@
 			(pin input line
 				(at -20.32 33.02 0)
 				(length 7.62)
-				(name "A"
+				(name "S0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70327,10 +70536,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 -7.62 0)
 				(length 7.62)
-				(name "~{ENb}"
+				(name "Eb"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70385,7 +70594,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=460"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70396,7 +70605,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual 4-to-1 inverting multiplexer, independent active-low output enables, three-state outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL multiplexer MUX4 3State inverting"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -70513,10 +70744,10 @@
 			)
 		)
 		(symbol "74LS353_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "~{ENa}"
+				(name "OEa"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70534,7 +70765,7 @@
 			(pin input line
 				(at -20.32 27.94 0)
 				(length 7.62)
-				(name "B"
+				(name "S1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70621,10 +70852,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 7.62 180)
 				(length 7.62)
-				(name "~{Qa}"
+				(name "Za"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70639,10 +70870,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -17.78 180)
 				(length 7.62)
-				(name "~{Qb}"
+				(name "Zb"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70732,7 +70963,7 @@
 			(pin input line
 				(at -20.32 33.02 0)
 				(length 7.62)
-				(name "A"
+				(name "S0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -70747,10 +70978,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 -7.62 0)
 				(length 7.62)
-				(name "~{ENb}"
+				(name "OEb"
 					(effects
 						(font
 							(size 1.27 1.27)

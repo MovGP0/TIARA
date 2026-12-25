@@ -17,6 +17,7 @@ mod deck;
 pub mod diode;
 pub mod jfet;
 pub mod line;
+pub mod lossy_line;
 pub mod model;
 pub mod mosfet;
 pub mod options;

@@ -16,10 +16,14 @@ fn single_amplifiers_keep_nc_pads_out_of_the_netlist() -> Result<(), String> {
             .find(|item| item.name == name)
             .ok_or_else(|| format!("Missing {name}"))
     };
-    for (name, original, trim) in [
-        ("AD8655", "LM741", ["1", "5"]),
-        ("OPA134", "OP07", ["1", "8"]),
-    ] {
+    // The two eight-pad families also include a second level of inheritance
+    // through OPA196xD. Both styles must reach placement with only five leads.
+    let names = "AD8655 OPA134 MCP601-xP AD8001AN OPA333xxD AD8001AR ADA4077-1xR
+        ADA4077-1xRM ADA4522-1 ADA4610-1xR LM6171D LM6171xxN LMH6609MA LMH6702MA
+        MCP601-xSN OPA1655D OPA188xxD OPA196xD OPA189xD OPA197xD OPA330xxD OPA336Ux
+        OPA340P OPA340UA OPA356xxD OPA365xxD OPA376xxD OPA810xD OPA842xD OPA843xD
+        OPA846xD THS4631D TLV2371D TLV2371P TSV911IDT";
+    for name in names.split_whitespace() {
         let item = find(name)?;
         let Asset::Symbol(symbol) = &item.asset else {
             return Err("Expected symbol".into());
@@ -31,12 +35,19 @@ fn single_amplifiers_keep_nc_pads_out_of_the_netlist() -> Result<(), String> {
                 .iter()
                 .any(|f| f.name == "Value" && f.value == name)
         );
-        assert!(
-            symbol
-                .fields
-                .iter()
-                .any(|f| f.name == "Footprint" && f.value.is_empty())
-        );
+        let original = match name {
+            "AD8655" => Some(("LM741", ["1", "5"])),
+            "OPA134" => Some(("OP07", ["1", "8"])),
+            _ => None,
+        };
+        if original.is_some() {
+            assert!(
+                symbol
+                    .fields
+                    .iter()
+                    .any(|f| f.name == "Footprint" && f.value.is_empty())
+            );
+        }
         for style in [1, 2] {
             let pads: Vec<_> = symbol
                 .pins
@@ -50,8 +61,10 @@ fn single_amplifiers_keep_nc_pads_out_of_the_netlist() -> Result<(), String> {
                         .any(|p| p.number == number && p.hidden && p.electrical == "no_connect")
                 );
             }
-            let parent = placement(find(original)?, 1, style)?;
-            assert!(trim.iter().all(|n| parent.pins.iter().any(|p| p == n)));
+            if let Some((source, trim)) = original {
+                let parent = placement(find(source)?, 1, style)?;
+                assert!(trim.iter().all(|n| parent.pins.iter().any(|p| p == n)));
+            }
             let entry = placement(item, 1, style)?;
             assert_eq!(entry.pins, ["2", "3", "4", "6", "7"]);
             let mut editor = crate::Editor::default();

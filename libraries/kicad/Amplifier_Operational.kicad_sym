@@ -86,7 +86,7 @@
 	(symbol "AD8001AN"
 		(extends "MCP601-xP")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -97,7 +97,7 @@
 			)
 		)
 		(property "Value" "AD8001AN"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -168,7 +168,7 @@
 	(symbol "AD8001AR"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -179,7 +179,7 @@
 			)
 		)
 		(property "Value" "AD8001AR"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2423,7 +2423,7 @@
 	(symbol "ADA4077-1xR"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2434,7 +2434,7 @@
 			)
 		)
 		(property "Value" "ADA4077-1xR"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2505,7 +2505,7 @@
 	(symbol "ADA4077-1xRM"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2516,7 +2516,7 @@
 			)
 		)
 		(property "Value" "ADA4077-1xRM"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3357,7 +3357,7 @@
 	(symbol "ADA4522-1"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3368,7 +3368,7 @@
 			)
 		)
 		(property "Value" "ADA4522-1"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3909,7 +3909,7 @@
 	(symbol "ADA4610-1xR"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3920,7 +3920,7 @@
 			)
 		)
 		(property "Value" "ADA4610-1xR"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22913,7 +22913,7 @@
 	(symbol "LM6171D"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22924,7 +22924,7 @@
 			)
 		)
 		(property "Value" "LM6171D"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22995,7 +22995,7 @@
 	(symbol "LM6171xxN"
 		(extends "MCP601-xP")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23006,7 +23006,7 @@
 			)
 		)
 		(property "Value" "LM6171xxN"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26265,7 +26265,7 @@
 	(symbol "LMH6609MA"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26276,7 +26276,7 @@
 			)
 		)
 		(property "Value" "LMH6609MA"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26799,7 +26799,7 @@
 	(symbol "LMH6702MA"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26810,7 +26810,7 @@
 			)
 		)
 		(property "Value" "LMH6702MA"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41294,6 +41294,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "MCP601-xP"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -41303,7 +41304,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41314,7 +41315,7 @@
 			)
 		)
 		(property "Value" "MCP601-xP"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41394,7 +41395,202 @@
 				)
 			)
 		)
+		(symbol "MCP601-xP_0_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "MCP601-xP_1_1"
+			(pin no_connect line
+				(at -5.08 -2.54 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -2.54 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -2.54 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MCP601-xP_1_2"
 			(pin no_connect line
 				(at -5.08 -2.54 90)
 				(length 2.54)
@@ -41548,7 +41744,7 @@
 	(symbol "MCP601-xSN"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -41559,7 +41755,7 @@
 			)
 		)
 		(property "Value" "MCP601-xSN"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55810,7 +56006,7 @@
 	(symbol "OPA1655D"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -55821,7 +56017,7 @@
 			)
 		)
 		(property "Value" "OPA1655D"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56703,7 +56899,7 @@
 	(symbol "OPA188xxD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56714,7 +56910,7 @@
 			)
 		)
 		(property "Value" "OPA188xxD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56866,7 +57062,7 @@
 	(symbol "OPA189xD"
 		(extends "OPA196xD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56877,7 +57073,7 @@
 			)
 		)
 		(property "Value" "OPA189xD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -57111,7 +57307,7 @@
 	(symbol "OPA196xD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -57122,7 +57318,7 @@
 			)
 		)
 		(property "Value" "OPA196xD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -57356,7 +57552,7 @@
 	(symbol "OPA197xD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -57367,7 +57563,7 @@
 			)
 		)
 		(property "Value" "OPA197xD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63930,7 +64126,7 @@
 	(symbol "OPA330xxD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -63941,7 +64137,7 @@
 			)
 		)
 		(property "Value" "OPA330xxD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64508,6 +64704,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "OPA333xxD"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -64517,7 +64714,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64528,7 +64725,7 @@
 			)
 		)
 		(property "Value" "OPA333xxD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -64608,7 +64805,202 @@
 				)
 			)
 		)
+		(symbol "OPA333xxD_0_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
 		(symbol "OPA333xxD_1_1"
+			(pin no_connect line
+				(at -2.54 2.54 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 2.54 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -2.54 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "OPA333xxD_1_2"
 			(pin no_connect line
 				(at -2.54 2.54 270)
 				(length 2.54)
@@ -65008,7 +65400,7 @@
 	(symbol "OPA336Ux"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65019,7 +65411,7 @@
 			)
 		)
 		(property "Value" "OPA336Ux"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65172,7 +65564,7 @@
 	(symbol "OPA340P"
 		(extends "MCP601-xP")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65183,7 +65575,7 @@
 			)
 		)
 		(property "Value" "OPA340P"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65254,7 +65646,7 @@
 	(symbol "OPA340UA"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65265,7 +65657,7 @@
 			)
 		)
 		(property "Value" "OPA340UA"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65549,7 +65941,7 @@
 	(symbol "OPA356xxD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65560,7 +65952,7 @@
 			)
 		)
 		(property "Value" "OPA356xxD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65713,7 +66105,7 @@
 	(symbol "OPA365xxD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65724,7 +66116,7 @@
 			)
 		)
 		(property "Value" "OPA365xxD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65877,7 +66269,7 @@
 	(symbol "OPA376xxD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -65888,7 +66280,7 @@
 			)
 		)
 		(property "Value" "OPA376xxD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -69794,7 +70186,7 @@
 	(symbol "OPA810xD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -69805,7 +70197,7 @@
 			)
 		)
 		(property "Value" "OPA810xD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70321,7 +70713,7 @@
 	(symbol "OPA842xD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70332,7 +70724,7 @@
 			)
 		)
 		(property "Value" "OPA842xD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70485,7 +70877,7 @@
 	(symbol "OPA843xD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70496,7 +70888,7 @@
 			)
 		)
 		(property "Value" "OPA843xD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70649,7 +71041,7 @@
 	(symbol "OPA846xD"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -70660,7 +71052,7 @@
 			)
 		)
 		(property "Value" "OPA846xD"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -74752,7 +75144,7 @@
 	(symbol "THS4631D"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -74763,7 +75155,7 @@
 			)
 		)
 		(property "Value" "THS4631D"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -77920,7 +78312,7 @@
 	(symbol "TLV2371D"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -77931,7 +78323,7 @@
 			)
 		)
 		(property "Value" "TLV2371D"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -78084,7 +78476,7 @@
 	(symbol "TLV2371P"
 		(extends "MCP601-xP")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -78095,7 +78487,7 @@
 			)
 		)
 		(property "Value" "TLV2371P"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -82227,7 +82619,7 @@
 	(symbol "TSV911IDT"
 		(extends "OPA333xxD")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -82238,7 +82630,7 @@
 			)
 		)
 		(property "Value" "TSV911IDT"
-			(at 0 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

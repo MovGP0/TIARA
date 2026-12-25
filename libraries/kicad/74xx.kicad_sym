@@ -16811,7 +16811,7 @@
 				)
 			)
 		)
-		(property "Description" "7-stage binary ripple counter, SOIC-14"
+		(property "Description" "7-stage binary ripple counter, falling-edge clock, active-high reset, SOIC-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16833,7 +16833,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?14_3.9x8.7mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16858,10 +16858,10 @@
 			)
 		)
 		(symbol "74HC4024_1_0"
-			(pin input line
+			(pin input inverted_clock
 				(at -10.16 2.54 0)
 				(length 2.54)
-				(name "~{CP}"
+				(name "CP"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16988,7 +16988,7 @@
 				(at -7.62 7.62 0)
 				(length 2.54)
 				(hide yes)
-				(name ""
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17025,7 +17025,7 @@
 				(at -7.62 5.08 0)
 				(length 2.54)
 				(hide yes)
-				(name ""
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17080,7 +17080,7 @@
 				(at -7.62 -5.08 0)
 				(length 2.54)
 				(hide yes)
-				(name ""
+				(name "NC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17970,7 +17970,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/m74hc4060.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc4060.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17981,7 +17981,7 @@
 				)
 			)
 		)
-		(property "Description" "Binary counter (14-stages) and oscillator"
+		(property "Description" "High-speed CMOS 14-stage binary ripple counter and oscillator, clock input on pin 11"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18003,7 +18003,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*7.62* TSSOP*16*4.4x5* SOIC*16*3.9x9.9*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18144,7 +18144,7 @@
 			(pin power_in line
 				(at 0 -20.32 90)
 				(length 5.08)
-				(name "VSS"
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18159,10 +18159,10 @@
 					)
 				)
 			)
-			(pin input inverted_clock
+			(pin output line
 				(at -12.7 12.7 0)
 				(length 5.08)
-				(name "~{Φ0}"
+				(name "ΦO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18177,10 +18177,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin output inverted
 				(at -12.7 10.16 0)
 				(length 5.08)
-				(name "Φ0"
+				(name "ΦO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18198,7 +18198,7 @@
 			(pin input inverted_clock
 				(at -12.7 7.62 0)
 				(length 5.08)
-				(name "~{Φ1}"
+				(name "ΦI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18288,7 +18288,7 @@
 			(pin power_in line
 				(at 0 20.32 270)
 				(length 5.08)
-				(name "VDD"
+				(name "VCC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87814,7 +87814,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS290"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls293.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87825,7 +87825,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit BCD counter"
+		(property "Description" "Decade ripple counter with separate divide-by-2 and divide-by-5 sections, set-to-nine, VCC on pin 14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87857,7 +87857,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?12*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87869,10 +87869,48 @@
 			)
 		)
 		(symbol "74LS290_1_0"
+			(pin no_connect line
+				(at -2.54 -17.78 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 			(pin input line
 				(at -12.7 -2.54 0)
 				(length 5.08)
-				(name "Ms1"
+				(name "R9(1)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87890,7 +87928,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 5.08)
-				(name "Ms2"
+				(name "R9(2)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87908,7 +87946,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q2"
+				(name "QC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87926,7 +87964,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Q1"
+				(name "QB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87962,7 +88000,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q3"
+				(name "QD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87980,7 +88018,7 @@
 			(pin output line
 				(at 12.7 7.62 180)
 				(length 5.08)
-				(name "Q0"
+				(name "QA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87998,7 +88036,7 @@
 			(pin input inverted_clock
 				(at -12.7 7.62 0)
 				(length 5.08)
-				(name "Cp0"
+				(name "CKA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -88016,7 +88054,7 @@
 			(pin input inverted_clock
 				(at -12.7 5.08 0)
 				(length 5.08)
-				(name "Cp1"
+				(name "CKB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -88034,7 +88072,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "Mr1"
+				(name "R0(1)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -88052,7 +88090,7 @@
 			(pin input line
 				(at -12.7 -10.16 0)
 				(length 5.08)
-				(name "Mr2"
+				(name "R0(2)"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -88102,7 +88140,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LS293"
-		(extends "74LS290")
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at -7.62 11.43 0)
 			(show_name no)
@@ -88134,7 +88179,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS293"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls293.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88145,11 +88190,21 @@
 				)
 			)
 		)
-		(property "Description" "4-bit binary counter"
+		(property "Description" "4-bit binary ripple counter with separate divide-by-2 and divide-by-8 sections, VCC on pin 14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_locked" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -88167,7 +88222,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?12*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88175,6 +88230,277 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "74LS293_1_0"
+			(pin no_connect line
+				(at -2.54 -17.78 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 -2.54 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -12.7 0 0)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 2.54 180)
+				(length 5.08)
+				(name "QC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "QB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -17.78 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 5.08)
+				(name "QD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 7.62 180)
+				(length 5.08)
+				(name "QA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted_clock
+				(at -12.7 7.62 0)
+				(length 5.08)
+				(name "CKA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted_clock
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "CKB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 5.08)
+				(name "R0(1)"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -10.16 0)
+				(length 5.08)
+				(name "R0(2)"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS293_1_1"
+			(rectangle
+				(start -7.62 10.16)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 		)
@@ -101469,7 +101795,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS390"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls390.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101480,7 +101806,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual BCD 4-bit counter"
+		(property "Description" "Dual decade ripple counter with separate divide-by-2 and divide-by-5 clocks per counter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101512,7 +101838,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16* SOIC*3.9x9.9mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101524,10 +101850,10 @@
 			)
 		)
 		(symbol "74LS390_1_0"
-			(pin input clock
+			(pin input inverted_clock
 				(at -12.7 2.54 0)
 				(length 5.08)
-				(name "~{CP0}"
+				(name "CKA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101563,7 +101889,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q0"
+				(name "QA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101578,10 +101904,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -12.7 0 0)
 				(length 5.08)
-				(name "~{CP1}"
+				(name "CKB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101599,7 +101925,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q1"
+				(name "QB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101617,7 +101943,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q2"
+				(name "QC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101635,7 +101961,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "Q3"
+				(name "QD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101668,7 +101994,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "Q3"
+				(name "QD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101686,7 +102012,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q2"
+				(name "QC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101704,7 +102030,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q1"
+				(name "QB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101719,10 +102045,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -12.7 0 0)
 				(length 5.08)
-				(name "~{CP1}"
+				(name "CKB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101740,7 +102066,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q0"
+				(name "QA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101773,10 +102099,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -12.7 2.54 0)
 				(length 5.08)
-				(name "~{CP0}"
+				(name "CKA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101909,7 +102235,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual BCD 4-bit counter"
+		(property "Description" "Dual 4-bit binary ripple counter with falling-edge clocks and independent active-high clears"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101941,7 +102267,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101953,10 +102279,10 @@
 			)
 		)
 		(symbol "74LS393_1_0"
-			(pin input clock
+			(pin input inverted_clock
 				(at -12.7 2.54 0)
 				(length 5.08)
-				(name "CP"
+				(name "CKA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101992,7 +102318,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q0"
+				(name "QA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102010,7 +102336,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q1"
+				(name "QB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102028,7 +102354,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q2"
+				(name "QC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102046,7 +102372,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "Q3"
+				(name "QD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102079,7 +102405,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "Q3"
+				(name "QD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102097,7 +102423,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q2"
+				(name "QC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102115,7 +102441,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q1"
+				(name "QB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102133,7 +102459,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q0"
+				(name "QA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -102166,10 +102492,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -12.7 2.54 0)
 				(length 5.08)
-				(name "CP"
+				(name "CKA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117514,7 +117840,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS90"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls90.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117525,7 +117851,7 @@
 				)
 			)
 		)
-		(property "Description" "BCD Counter ( div 2 & div 5 )"
+		(property "Description" "Decade ripple counter with separate divide-by-2 and divide-by-5 sections, reset and set-to-nine"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117557,7 +117883,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?12*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117569,10 +117895,48 @@
 			)
 		)
 		(symbol "74LS90_1_0"
+			(pin no_connect line
+				(at -2.54 -17.78 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 			(pin input inverted_clock
 				(at -12.7 5.08 0)
 				(length 5.08)
-				(name "CP1..3"
+				(name "CKB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117680,7 +118044,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q2"
+				(name "QC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117698,7 +118062,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Q1"
+				(name "QB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117734,7 +118098,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q3"
+				(name "QD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117752,7 +118116,7 @@
 			(pin output line
 				(at 12.7 7.62 180)
 				(length 5.08)
-				(name "Q0"
+				(name "QA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117770,7 +118134,7 @@
 			(pin input inverted_clock
 				(at -12.7 7.62 0)
 				(length 5.08)
-				(name "CP0"
+				(name "CKA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118078,7 +118442,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS92"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls92.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118089,7 +118453,7 @@
 				)
 			)
 		)
-		(property "Description" "Divide by 12 counter"
+		(property "Description" "Divide-by-12 ripple counter with separate divide-by-2 and divide-by-6 sections"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118121,7 +118485,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118133,10 +118497,86 @@
 			)
 		)
 		(symbol "74LS92_1_0"
+			(pin no_connect line
+				(at 5.08 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 			(pin input inverted_clock
 				(at -12.7 2.54 0)
 				(length 5.08)
-				(name "CP1..3"
+				(name "CKB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118208,7 +118648,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q3"
+				(name "QD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118226,7 +118666,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q2"
+				(name "QC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118262,7 +118702,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q1"
+				(name "QB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118280,7 +118720,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Q0"
+				(name "QA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118298,7 +118738,7 @@
 			(pin input inverted_clock
 				(at -12.7 5.08 0)
 				(length 5.08)
-				(name "CP0"
+				(name "CKA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118369,7 +118809,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS93"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls93.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118380,7 +118820,7 @@
 				)
 			)
 		)
-		(property "Description" "Divide by 2 & 8 counter"
+		(property "Description" "4-bit binary ripple counter with separate divide-by-2 and divide-by-8 sections"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118412,7 +118852,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118424,10 +118864,86 @@
 			)
 		)
 		(symbol "74LS93_1_0"
+			(pin no_connect line
+				(at 5.08 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 			(pin input inverted_clock
 				(at -12.7 2.54 0)
 				(length 5.08)
-				(name "CP1..3"
+				(name "CKB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118499,7 +119015,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q2"
+				(name "QC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118517,7 +119033,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q1"
+				(name "QB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118553,7 +119069,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q3"
+				(name "QD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118571,7 +119087,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Q0"
+				(name "QA"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -118589,7 +119105,7 @@
 			(pin input inverted_clock
 				(at -12.7 5.08 0)
 				(length 5.08)
-				(name "CP0"
+				(name "CKA"
 					(effects
 						(font
 							(size 1.27 1.27)

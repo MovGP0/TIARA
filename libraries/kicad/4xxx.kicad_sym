@@ -12340,7 +12340,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/cd40/cd4020bms-24bms-40bms.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4020b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12351,7 +12351,7 @@
 				)
 			)
 		)
-		(property "Description" "Binary counter 14 stages (asynchronous)"
+		(property "Description" "14-stage binary ripple counter, falling-edge clock, stages 2 and 3 not brought out"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12383,7 +12383,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12398,7 +12398,7 @@
 			(pin output line
 				(at 12.7 -10.16 180)
 				(length 5.08)
-				(name "Q11"
+				(name "Q12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12416,7 +12416,7 @@
 			(pin output line
 				(at 12.7 -12.7 180)
 				(length 5.08)
-				(name "Q12"
+				(name "Q13"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12434,7 +12434,7 @@
 			(pin output line
 				(at 12.7 -15.24 180)
 				(length 5.08)
-				(name "Q13"
+				(name "Q14"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12452,7 +12452,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Q5"
+				(name "Q6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12470,7 +12470,7 @@
 			(pin output line
 				(at 12.7 7.62 180)
 				(length 5.08)
-				(name "Q4"
+				(name "Q5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12488,7 +12488,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q6"
+				(name "Q7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12506,7 +12506,7 @@
 			(pin output line
 				(at 12.7 10.16 180)
 				(length 5.08)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12542,7 +12542,7 @@
 			(pin output line
 				(at 12.7 12.7 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12596,7 +12596,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q8"
+				(name "Q9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12614,7 +12614,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q7"
+				(name "Q8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12632,7 +12632,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "Q9"
+				(name "Q10"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12650,7 +12650,7 @@
 			(pin output line
 				(at 12.7 -7.62 180)
 				(length 5.08)
-				(name "Q10"
+				(name "Q11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17898,7 +17898,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/cd40/cd4029bms.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4029b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17909,7 +17909,7 @@
 				)
 			)
 		)
-		(property "Description" "Up/Down Counter"
+		(property "Description" "Presettable binary or BCD up/down counter, rising-edge clock and active-low carry input and output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17941,7 +17941,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18025,10 +18025,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "Cin"
+				(name "CI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18061,10 +18061,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -7.62 180)
 				(length 5.08)
-				(name "Cout"
+				(name "CO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18100,7 +18100,7 @@
 			(pin input line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "B/D"
+				(name "B/~{D}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18118,7 +18118,7 @@
 			(pin input line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "U/D"
+				(name "U/~{D}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18205,7 +18205,7 @@
 					)
 				)
 			)
-			(pin input inverted_clock
+			(pin input clock
 				(at -12.7 12.7 0)
 				(length 5.08)
 				(name "CK"
@@ -18297,7 +18297,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/cd40/cd4020bms-24bms-40bms.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4040b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18308,7 +18308,7 @@
 				)
 			)
 		)
-		(property "Description" "Binary Counter 12 stages (Asynchronous)"
+		(property "Description" "12-stage binary ripple counter with falling-edge clock and active-high reset"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18340,7 +18340,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18355,7 +18355,7 @@
 			(pin output line
 				(at 12.7 -15.24 180)
 				(length 5.08)
-				(name "Q11"
+				(name "Q12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18373,7 +18373,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Q5"
+				(name "Q6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18391,7 +18391,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q4"
+				(name "Q5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18409,7 +18409,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q6"
+				(name "Q7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18427,7 +18427,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18445,7 +18445,7 @@
 			(pin output line
 				(at 12.7 7.62 180)
 				(length 5.08)
-				(name "Q2"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18463,7 +18463,7 @@
 			(pin output line
 				(at 12.7 10.16 180)
 				(length 5.08)
-				(name "Q1"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18499,7 +18499,7 @@
 			(pin output line
 				(at 12.7 12.7 180)
 				(length 5.08)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18553,7 +18553,7 @@
 			(pin output line
 				(at 12.7 -7.62 180)
 				(length 5.08)
-				(name "Q8"
+				(name "Q9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18571,7 +18571,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "Q7"
+				(name "Q8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18589,7 +18589,7 @@
 			(pin output line
 				(at 12.7 -10.16 180)
 				(length 5.08)
-				(name "Q9"
+				(name "Q10"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18607,7 +18607,7 @@
 			(pin output line
 				(at 12.7 -12.7 180)
 				(length 5.08)
-				(name "Q10"
+				(name "Q11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -24774,7 +24774,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/m74hc4060.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4060b.pdf"
 			(at 0 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24785,7 +24785,7 @@
 				)
 			)
 		)
-		(property "Description" "Binary counter (14-stages) and oscillator"
+		(property "Description" "CMOS 14-stage binary ripple counter and oscillator, clock input on pin 11"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24807,7 +24807,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*7.62* TSSOP*16*4.4x5* SOIC*16*3.9x9.9*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24963,10 +24963,10 @@
 					)
 				)
 			)
-			(pin input inverted_clock
+			(pin output line
 				(at -12.7 12.7 0)
 				(length 5.08)
-				(name "~{Φ0}"
+				(name "ΦO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -24981,10 +24981,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin output inverted
 				(at -12.7 10.16 0)
 				(length 5.08)
-				(name "Φ0"
+				(name "ΦO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -25002,7 +25002,7 @@
 			(pin input inverted_clock
 				(at -12.7 7.62 0)
 				(length 5.08)
-				(name "~{Φ1}"
+				(name "ΦI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35904,7 +35904,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://pdf.datasheetcatalog.com/datasheets/150/109581_DS.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4510b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35915,7 +35915,7 @@
 				)
 			)
 		)
-		(property "Description" "4 bits programmable counter"
+		(property "Description" "Presettable BCD up/down counter, rising-edge clock and active-low carry input and output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35947,7 +35947,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36124,7 +36124,7 @@
 			(pin input line
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "U/D"
+				(name "U/~{D}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36303,7 +36303,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/cd45/cd4518bms-20bms.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4518b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36314,7 +36314,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual BCD Up-Counter"
+		(property "Description" "Dual BCD up counter, counts on clock rising with enable high or enable falling with clock low"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36346,7 +36346,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36376,10 +36376,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted_clock
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "Enable"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36517,10 +36517,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted_clock
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "Enable"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36732,7 +36732,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/cd45/cd4518bms-20bms.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4520b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36743,7 +36743,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Binary Up-Counter"
+		(property "Description" "Dual 4-bit binary up counter, counts on clock rising with enable high or enable falling with clock low"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36775,7 +36775,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36805,10 +36805,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted_clock
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "Enable"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -36946,10 +36946,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted_clock
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "Enable"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)

@@ -3,6 +3,7 @@ mod decoders;
 mod flip_flops;
 mod selectors;
 mod shift;
+mod storage;
 mod switches;
 mod timing;
 
@@ -16,10 +17,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 140),
+        ("74xx", 163),
+        ("74xx_IEEE", 10),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 6),
+        ("4xxx_IEEE", 10),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -75,7 +77,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     let body = library_symbol::embedded(part).ok_or("missing drawing")?;
                     assert_eq!(body.style, style);
                     assert_eq!(body.style_name, names[usize::from(style - 1)]);
-                    verify_logic(body, &item.name, unit);
+                    verify_logic(body, lib, &item.name, unit);
                     let endpoints: std::collections::BTreeMap<_, _> = part
                         .pin_places()
                         .into_iter()
@@ -103,11 +105,14 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     Ok(())
 }
 
-fn verify_logic(body: &Drawing, name: &str, unit: u16) {
+fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     verify_channel(body, name, unit);
     selectors::check(body, name, unit);
     switches::check(body, name, unit);
-    flip_flops::check(body, name, unit);
+    if lib != "4xxx_IEEE" {
+        flip_flops::check(body, name, unit);
+    }
+    storage::check(body, lib, name, unit);
     decoders::check(body, name, unit);
     timing::check(body, name, unit);
     counters::check(body, name, unit);
@@ -447,7 +452,7 @@ fn check_unused_pads(component: &tiara_parts::Component, name: &str, last: u16) 
     let (pads, unit, styles): (&[&str], _, _) = match name {
         "74LS13" | "74LS20" | "74LS22" | "74LS40" => (&["3", "11"], 3, 0..=0),
         "74LS90" => (&["4", "13"], 1, 1..=last),
-        "74LS91" => (&["1", "2", "3", "4", "6", "7", "8"], 1, 1..=last),
+        "7491" | "74LS91" => (&["1", "2", "3", "4", "6", "7", "8"], 1, 1..=last),
         "74LS92" => (&["2", "3", "4", "13"], 1, 1..=last),
         "74LS93" => (&["4", "6", "7", "13"], 1, 1..=last),
         "74LS290" => (&["2", "6"], 1, 1..=last),

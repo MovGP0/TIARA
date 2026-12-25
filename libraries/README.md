@@ -238,6 +238,25 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad IEEE registers and 74xx storage
+
+On 2026-12-25 we checked 37 entries in 4xxx_IEEE, 74xx_IEEE and 74xx. KiCad 10.0.9 exported 76 drawings for 38 units. All 1,314 visible pin ends touch their symbol outlines. The 97 package filters matched 245 symbol and footprint pairs with identical pad numbers. Verify the case dimensions against the order code before layout.
+
+**Check existing connections to pad 7 of the IEEE 74LS194 and 74LS195.** Both definitions previously declared a power input there. The 194 uses it for left-shift data and the 195 uses it for the fourth parallel input. The pad coordinates are unchanged. Both devices take power on 16 and 8.
+
+| IEEE library entry | Manufacturer evidence and drawing convention |
+| --- | --- |
+| [4013](https://www.ti.com/lit/ds/symlink/cd4013b.pdf) | The second section drives 12 and 13. Both sections share 7 and 14. Set and reset are active high. |
+| [40174](https://www.ti.com/lit/ds/symlink/cd40174b.pdf), [40175](https://www.ti.com/lit/ds/symlink/cd40175b.pdf) | Both use active-low clear on 1 and rising-edge clock on 9. Signal numbers follow TI's one-based channel numbers. The 175 has complementary outputs on 3, 6, 11 and 14. |
+| [4021](https://www.ti.com/lit/ds/symlink/cd4021b.pdf) | Parallel load, clock and serial data on 9, 10 and 11 are inputs. High on 9 loads asynchronously. |
+| [74164](https://www.ti.com/lit/ds/symlink/sn74ls164.pdf), [7491](https://www.ti.com/lit/ds/symlink/sn54ls91.pdf) | Both AND the serial inputs. The 7491 drawing uses the SN7491A pinout, including no-connects on 1–4 and 6–8. |
+| [74165](https://www.ti.com/lit/ds/symlink/sn74ls165a.pdf), [74166](https://www.ti.com/lit/ds/symlink/sn74ls166a.pdf) | The 165 loads immediately and the 166 waits for the rising clock edge. Both drive QH continuously. |
+| [7495](https://sm0vpo.com/_pdf/SN/SN_7495a.pdf), [74LS295](https://www.pulsar-cad.com/datasheets/44/03/00000000344.pdf) | The SN7495A uses falling edges on separate shift and load clocks. The LS295B has one falling-edge clock and drives its four outputs when 8 is high. |
+| [74LS194](https://www.ti.com/lit/ds/symlink/sn74ls194a.pdf), [74LS195](https://www.ti.com/lit/ds/symlink/sn54ls195a.pdf) | Serial inputs SR and SL on the 194 use 2 and 7. The 195 receives P0–P3 on 4–7 and drives the complement of P3's stored bit on 11. |
+| [74LS299](https://www.ti.com/lit/ds/symlink/sn74ls299.pdf), [74LS323](https://www.ti.com/lit/ds/symlink/sn54ls323.pdf) | Ports 4–7 and 13–16 support both directions. The 299 clears immediately on a low level at 9. The 323 samples it at the clock edge, shown with the clock dependency 4R. |
+
+The 74xx library uses zero-based channel numbers. The [LS173](https://www.ti.com/lit/ds/symlink/sn74ls173a.pdf) and [HC/HCT173](https://www.ti.com/lit/ds/symlink/cd74hc173.pdf) separate the output enables from the data enables. The [LS174](https://www.ti.com/lit/ds/symlink/sn74ls174.pdf) and [LS175](https://www.ti.com/lit/ds/symlink/sn74ls175.pdf) clear with 1 low. The [273](https://www.ti.com/lit/ds/symlink/sn74ls273.pdf) has ordinary outputs. The [373](https://www.ti.com/lit/ds/symlink/sn74ls373.pdf) and [573](https://www.futurlec.com/Datasheet/74ls/74LS573.pdf) are transparent while 11 is high. The [374](https://www.ti.com/lit/ds/symlink/sn74ls374.pdf) and [574](https://www.sycelectronica.com.ar/semiconductores/74LS574.pdf) sample on its rising edge. The 573 and 574 place all eight data inputs together on 2–9. The other octal devices interleave inputs and outputs. The Datasheet field on every derivative links to its own family.
+
 ### KiCad shift registers and octal storage
 
 On 2026-12-25 we checked 26 entries in 4xxx, 4xxx_IEEE and 74xx. KiCad 10.0.9 exported 54 Standard and IEC drawings across 27 units. All 58 package filters matched installed footprints. All 150 symbol and footprint pairs had identical pad numbers. This comparison checks numbering only. Confirm the package dimensions for the exact order code.

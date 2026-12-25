@@ -44,7 +44,10 @@ const fn voltages([gate, drain, body]: [f64; 3]) -> [f64; 5] {
 #[derive(Clone, Copy)]
 pub(super) struct State {
     previous: Storage,
-    derivative: [f64; 5],
+    pub(super) derivative: [f64; 5],
+    // Normalized charge change for the just-completed interval, before
+    // derivative history or any polarity conversion is applied.
+    pub(super) increment: [f64; 5],
 }
 
 impl State {
@@ -53,6 +56,7 @@ impl State {
         Ok(Self {
             previous: model.storage(voltages(v), &model.evaluate(v))?,
             derivative: [0.; 5],
+            increment: [0.; 5],
         })
     }
     pub const fn history(mut self, trap: bool) -> Self {
@@ -73,14 +77,18 @@ impl State {
         state.derivative = carry.map(|v| model.sign() * v);
         Ok(state)
     }
-    fn companion(&self, now: &Storage, i: usize, slope: f64) -> (f64, f64) {
+    fn change(&self, now: &Storage, i: usize) -> (f64, f64) {
         let c = now.capacitance[i];
-        let (delta, cap) = if i < 3 {
+        if i < 3 {
             let avg = c.midpoint(self.previous.capacitance[i]);
             (avg * (now.voltage[i] - self.previous.voltage[i]), avg)
         } else {
             (now.charge[i - 3] - self.previous.charge[i - 3], c)
-        };
+        }
+    }
+
+    fn companion(&self, now: &Storage, i: usize, slope: f64) -> (f64, f64) {
+        let (delta, cap) = self.change(now, i);
         (slope.mul_add(delta, -self.derivative[i]), slope * cap)
     }
 }
@@ -114,7 +122,7 @@ impl Mos1Model {
         }
         let old = State::from_bias(self, from)?;
         let new = State::from_bias(self, to)?;
-        let delta = std::array::from_fn(|i| self.sign() * old.companion(&new.previous, i, 1.).0);
+        let delta = std::array::from_fn(|i| self.sign() * old.change(&new.previous, i).0);
         if !delta.into_iter().all(f64::is_finite) {
             return Err(Error::NonFinite);
         }
@@ -282,7 +290,9 @@ impl Stamp {
                 Some(h) => *h,
                 None => State::from_bias(model, [0.; 3])?,
             };
-            state.derivative = std::array::from_fn(|i| old.companion(&state.previous, i, slope).0);
+            state.increment = std::array::from_fn(|i| old.change(&state.previous, i).0);
+            state.derivative =
+                std::array::from_fn(|i| slope.mul_add(state.increment[i], -old.derivative[i]));
             if !state.derivative.into_iter().all(f64::is_finite) {
                 return Err(Error::NonFinite);
             }

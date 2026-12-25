@@ -32,12 +32,44 @@ impl<'a, const N: usize> ChargeHistory<'a, N> {
     }
 }
 
+impl Integration {
+    fn validate(self) -> Result<(), Error> {
+        if let Self::Gear(order) = self
+            && !(1..=6).contains(&order)
+        {
+            return Err(Error::InvalidValue("Gear order (1–6)".into()));
+        }
+        Ok(())
+    }
+}
+
+impl ChargeHistory<'_, 5> {
+    // Meyer gate charge depends on the path through the accepted biases.
+    // Use the latest point as zero and reconstruct only differences within
+    // this stencil. This avoids accumulating an absolute charge over a run.
+    fn mos1_carry(&self, name: &str, step: GearStep, slope: f64) -> [f64; 5] {
+        let Some(changes) = self.0.get(name) else {
+            return [0.; 5];
+        };
+        std::array::from_fn(|i| {
+            let mut relative = [0.; GEAR_HISTORY];
+            let mut old = 0.;
+            for (slot, &delta) in relative.iter_mut().zip(&changes[i]).take(step.order() - 1) {
+                old -= delta;
+                *slot = old;
+            }
+            slope * step.held(0., &relative)
+        })
+    }
+}
+
 #[derive(Clone, Default)]
 struct GearMemory<'a> {
     intervals: [f64; GEAR_HISTORY],
     earlier: BTreeMap<&'a str, [f64; GEAR_HISTORY]>,
     jfet: ChargeHistory<'a, 2>,
     bipolar: ChargeHistory<'a, 4>,
+    mos1_changes: ChargeHistory<'a, 5>,
 }
 
 impl<'a> GearMemory<'a> {
@@ -297,35 +329,13 @@ impl<'a> Circuit<'a> {
         Ok(bipolar::Stamp::new(ctx, bias)?.state)
     }
 
-    fn check_method(&self, method: Integration) -> Result<(), Error> {
-        if let Integration::Gear(order) = method {
-            if !(1..=6).contains(&order) {
-                return Err(Error::InvalidValue("Gear order (1–6)".into()));
-            }
-            // These devices keep coupled histories outside the scalar
-            // charge and flux map. Applying just the BDF slope is incorrect.
-            if order > 1
-                && let Some(device) = self
-                    .devices
-                    .iter()
-                    .find(|d| matches!(d.element, Element::Mos1(..)))
-            {
-                return Err(Error::InvalidValue(format!(
-                    "Gear order above 1 for {}",
-                    device.name
-                )));
-            }
-        }
-        Ok(())
-    }
-
     /// Start from the DC operating point.
     ///
     /// # Errors
     /// Returns errors from the operating point or an invalid integration
-    /// method. Gear orders above one do not yet support MOSFETs.
+    /// method.
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
-        self.check_method(method)?;
+        method.validate()?;
         let mut bipolar = BTreeMap::new();
         let mut mos1 = BTreeMap::new();
         let mut jfet = BTreeMap::new();
@@ -408,7 +418,7 @@ impl<'a> Circuit<'a> {
         time: f64,
         values: impl IntoIterator<Item = (&'s str, f64, f64)>,
     ) -> Result<Transient<'_, 'a>, Error> {
-        self.check_method(method)?;
+        method.validate()?;
         if !time.is_finite() || time < 0.0 {
             return Err(Error::InvalidValue("time".into()));
         }
@@ -615,6 +625,24 @@ impl<'a> Transient<'_, 'a> {
         Ok(sources)
     }
 
+    fn mos1_history(
+        &self,
+        gear: Option<GearStep>,
+        slope: f64,
+        trap: bool,
+    ) -> BTreeMap<&'a str, mos1::State> {
+        self.mos1
+            .iter()
+            .map(|(&name, &state)| {
+                let mut prior = state.history(trap);
+                if let Some(step) = gear {
+                    prior.derivative = self.gear.mos1_changes.mos1_carry(name, step, slope);
+                }
+                (name, prior)
+            })
+            .collect()
+    }
+
     fn bipolar_history(
         &self,
         gear: Option<GearStep>,
@@ -700,11 +728,7 @@ impl<'a> Transient<'_, 'a> {
                     .collect::<Result<_, Error>>()?,
                 s: slope.into(),
                 bipolar: self.bipolar_history(gear, elapsed, slope, trap),
-                mos1: self
-                    .mos1
-                    .iter()
-                    .map(|(&name, &state)| (name, state.history(trap)))
-                    .collect(),
+                mos1: self.mos1_history(gear, slope, trap),
                 jfet: self.jfet_history(gear, slope, trap),
                 ac: false,
                 sources,
@@ -734,6 +758,9 @@ impl<'a> Transient<'_, 'a> {
             self.gear.intervals = [0.; GEAR_HISTORY];
         } else if matches!(self.method, Integration::Gear(2..)) {
             self.gear.record(elapsed, &self.memory);
+            for (&name, accepted) in &storage {
+                self.gear.mos1_changes.record(name, accepted.increment);
+            }
             for (&name, old) in &self.bipolar {
                 self.gear.bipolar.record(name, old.storage().0);
             }

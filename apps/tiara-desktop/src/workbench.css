@@ -88,7 +88,6 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .activity-rail button, .right-rail button { width: 34px; height: 34px; display: grid; place-items: center; color: var(--muted); }
 .right-rail { width: 40px; }
 .rail-spacer, .toolbar-spacer { flex: 1; }
-.rail-monogram { border: 1px solid var(--line); color: var(--muted); width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; font-size: 12px; }
 .panel-grid
 {
   --left-gap: 7px;
@@ -401,7 +400,7 @@ kbd { font-family: inherit; color: var(--muted); font-size: 11px; white-space: n
 .annotation-properties { padding: 16px 15px; overflow-wrap: anywhere; font-size: 12px; }
 .annotation-properties dl { margin: 16px 0; }
 .canvas-hint { pointer-events: none; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; color: var(--muted); }
-.hint-mark { width: 48px; height: 48px; display: grid; place-items: center; font-size: 32px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 14px; margin-bottom: 12px; }
+.hint-mark { width: 48px; height: 48px; margin-bottom: 12px; }
 .canvas-hint h2 { font-size: 15px; font-weight: 500; color: var(--text); margin: 10px 0; }
 .canvas-hint p { font-size: 12px; line-height: 1.9; margin: 0; }
 .canvas-label { pointer-events: none; position: absolute; top: 14px; left: 17px; color: var(--muted); font-size: 8px; letter-spacing: 1.5px; }

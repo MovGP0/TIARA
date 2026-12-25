@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import * as bridge from "./bridge";
 import wordmark from "./brand/tiara.svg";
+import appIcon from "./brand/icon.svg";
 import { InstrumentProvider } from "./instruments/InstrumentProvider";
 import { Oscilloscope } from "./instruments/Oscilloscope";
 import { FunctionGenerator } from "./instruments/FunctionGenerator";
@@ -2248,7 +2249,7 @@ export function Workbench()
       <nav className="activity-rail" aria-label="Tool windows">
         <button aria-label="Component library" title="Component library" aria-pressed={library} onClick={() => changeLayout({ library: !library })}><Icon name="library" /></button>
         <button aria-label="Results panel" title="Results panel" aria-pressed={results} onClick={() => changeResultsVisibility(!results)}><Icon name="results" /></button>
-        <span className="rail-spacer" /><span className="rail-monogram">T</span>
+        <span className="rail-spacer" /><img src={appIcon} width="24" height="24" alt="" />
       </nav>
       <div className="panel-grid" data-library={library} data-properties={properties} data-results={results}>
         <ComponentBrowser editable={editable} tool={tool} onChoose={choose} visible={library} nativeDocument={document.format === "tsc"}

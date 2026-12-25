@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/desktop.yml
       - apps/tiara-desktop/src-tauri/installer.conf.json
+      - apps/tiara-desktop/src-tauri/icons/**
+      - apps/tiara-desktop/src/brand/**
       - apps/tiara-desktop/downloads/**
   workflow_dispatch:
     inputs:

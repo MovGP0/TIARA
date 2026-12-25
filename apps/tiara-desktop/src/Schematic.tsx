@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { PointerEvent, Ref } from "react";
+import appIcon from "./brand/icon.svg";
 import { fitCamera, fitPageWidth, fitWholePage, fitWindow, GRID, snap, worldPoint, zoomAt } from "./geometry";
 import type { PageInfo } from "./page-setup/types";
 import type { Camera, PartMeasurement } from "./geometry";
@@ -688,7 +689,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
         : [{ label: "Properties…", run: () => onTextProperties?.(objectMenu.id) }]} />}
     {!pendingMacro && !pendingPicture && !pendingSelection &&
       document.parts.length + document.wires.length + document.shapes.length + document.notes.length + (document.pictures?.length ?? 0) + (document.titleBlocks?.length ?? 0) === 0 && <div className="canvas-hint">
-      <span className="hint-mark">T</span><h2>A clear space for your next circuit</h2>
+      <img className="hint-mark" src={appIcon} alt="" /><h2>A clear space for your next circuit</h2>
       <p>Choose a component, then click the grid.<br />Or open the voltage divider from the File menu.</p>
     </div>}
     <div className="canvas-label">SCHEMATIC <span>1</span></div>

@@ -1,6 +1,6 @@
 use super::Drawing;
 
-fn signal(body: &Drawing, name: &str, number: &str, label: &str, role: &str) {
+pub(super) fn signal(body: &Drawing, name: &str, number: &str, label: &str, role: &str) {
     let pin = body
         .terminal(number)
         .unwrap_or_else(|| panic!("{name} pad {number}"));
@@ -33,7 +33,7 @@ pub(super) fn check(body: &Drawing, lib: &str, name: &str) {
             pin("4", "VCC", "power_in");
             pin("5", "WP", "input");
         }
-        "Memory_EEPROM" => {
+        "Memory_EEPROM" if name.starts_with("AT24CS") || name.starts_with("24C02C") => {
             let unused = match name.split('-').next() {
                 Some("AT24CS04") => 1,
                 Some("AT24CS08") => 2,
@@ -52,7 +52,9 @@ pub(super) fn check(body: &Drawing, lib: &str, name: &str) {
             pin("7", "WP", "input");
             pin("8", "VCC", "power_in");
         }
-        "Memory_RAM" => {
+        "Memory_RAM"
+            if name.starts_with("23AA") || name.starts_with("APS") || name == "ESP-PSRAM32" =>
+        {
             let sram = name.starts_with("23AA");
             pin("1", if sram { "~{CS}" } else { "~{CE}" }, "input");
             pin("2", "SO/SIO1", "bidirectional");

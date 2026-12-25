@@ -238,6 +238,21 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad EEPROM, parallel flash and asynchronous SRAM
+
+This review covers 35 EEPROM, 12 parallel flash and 44 SRAM symbols. **Standard** remains the default. The **IEC 60617** alternative shows the address count and word width following IEC 60617-12 section 50. The flash and RAM drawings use examples 12-51-04A and 12-51-05 as references. Arrows mark data lines that both receive and drive signals. Both drawings keep the existing wire endpoints.
+
+| Part | Wiring or package check |
+| --- | --- |
+| [24LC00](https://ww1.microchip.com/downloads/en/DeviceDoc/21178G.pdf#page=1) and [24LC16B](https://ww1.microchip.com/downloads/en/DeviceDoc/21703d.pdf#page=1) | Pins 1–3 have no internal connection. Pin 7 controls write protection on the 16B and has no connection on the 00. |
+| [24LC1025](https://ww1.microchip.com/downloads/en/DeviceDoc/21941B.pdf#page=5) | Tie pin 3 to VCC. Only A0 and A1 select the device. Match the 208 mil SOIC or 300 mil DIP package. |
+| [CY62256-70PC](https://media.digikey.com/pdf/Data%20Sheets/Cypress%20PDFs/CY62256%20%28Jul05%29.pdf#page=2) and [KM62256CLP](https://www.alldatasheet.jp/html-pdf/37297/SAMSUNG/KM62256C/499/2/KM62256C.html) | On the Cypress DIP, pad 1 is A5 and pad 21 is A0. The Samsung DIP puts A14 and A10 on those pads. A footprint match alone cannot establish compatibility. |
+| [AS6C1616](https://www.alliancememory.com/wp-content/uploads/pdf/AS6C1616-TSOPI.pdf#page=2) | Pin 45 is DQ15. It drives data during reads and receives it during writes. Pins 14 and 15 select the upper and lower bytes. |
+| [28F400BX](https://www.radiomag.com.de/datasheets/datasheet-intel.pdf#page=7) | Leave pin 2 disconnected. Pin 44 is active-low reset and power down. The 44-lead body measures 0.525 by 1.110 inches, about 13.3 by 28.2 mm. |
+| [Am29PDL128G](https://www1.futureelectronics.com/doc/SPANSION/AM29PDL128G70PEF.pdf#page=9) | The LAB080 package reserves balls A5, F4, F5, J4, K4 and K5. Supply VIO at D2, D8, G1 and G7. Select a verified 15 × 10 mm, 1 mm pitch footprint separately. |
+
+ST’s [ordering table and voltage limits](https://www.st.com/resource/en/datasheet/m24c01-w.pdf#page=34) list the F voltage option for the M24C02. The imported names `M24C01-FDW` and `M24C01-FMN` are retained for compatibility. Confirm those ordering codes with ST before procurement.
+
 ### KiCad serial memory
 
 The 35 EEPROM, 30 flash and 12 RAM entries in this review retain their existing wire endpoints. **Standard** is the default. **IEC 60617** adds the memory function, bus and data direction. An overbar on a shared data pin applies only to the named control function.

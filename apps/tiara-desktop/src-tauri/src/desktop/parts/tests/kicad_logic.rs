@@ -10,6 +10,7 @@ mod gates;
 mod line_drivers;
 mod memory;
 mod multiplexers;
+mod parallel_memory;
 mod programmable;
 mod registers;
 mod selectors;
@@ -42,9 +43,9 @@ const REVIEWED_LIBRARIES: &[(&str, usize)] = &[
     ("Memory_NVRAM", 32),
     ("Memory_ROM", 2),
     ("Memory_UniqueID", 2),
-    ("Memory_EEPROM", 35),
-    ("Memory_Flash", 30),
-    ("Memory_RAM", 12),
+    ("Memory_EEPROM", 70),
+    ("Memory_Flash", 42),
+    ("Memory_RAM", 56),
     ("Interface_CurrentLoop", 3),
     ("Timer_RTC", 49),
     ("4xxx_IEEE", 99),
@@ -149,6 +150,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     programmable::check(body, lib, name);
     memory::check(body, lib, name);
     serial_memory::check(body, lib, name);
+    parallel_memory::check(body, lib, name);
     timekeeping::check(body, lib, name);
     timers_translators::check(body, lib, name, unit);
     switch_registers::check(body, lib, name, unit);
@@ -298,6 +300,7 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "I"
                         | "ROM"
                         | "EEPROM"
+                        | "PROM"
                         | "FLASH"
                         | "RAM"
                         | "PAL"
@@ -643,6 +646,7 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "74LS280" => (&["3"], 1, 1..=last),
         "74LS686" | "74LS687" => (&["7", "19"], 1, 1..=last),
         "74LS147" => (&["15"], 1, 1..=last),
+        _ if lib.starts_with("Memory_") => (parallel_memory::unused_pads(name), 1, 1..=last),
         _ => return,
     };
     for style in styles {

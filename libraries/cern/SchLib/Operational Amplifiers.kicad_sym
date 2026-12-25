@@ -326835,7 +326835,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "500uA, 3MHz Rail-to-Rail Input/Output Operational Amplifier With Shutdown"
+		(property "Description" "500 kHz micropower rail-to-rail input/output operational amplifier, SOT-23-5"
 			(at 0 0 0)
 			(effects
 				(font
@@ -327096,7 +327096,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "500uA, 3MHz Rail-to-Rail Input/Output Operational Amplifier With Shutdown"
+		(property "Description" "500 kHz micropower rail-to-rail input/output operational amplifier, SOT-23-5"
 			(at 0 0 0)
 			(effects
 				(font

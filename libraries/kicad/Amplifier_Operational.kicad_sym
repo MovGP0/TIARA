@@ -56121,7 +56121,7 @@
 				)
 			)
 		)
-		(property "Description" "Operational Amplifier, TO-99"
+		(property "Description" "Operational amplifier, TO-99, pin 8 connected to substrate and case"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56338,7 +56338,7 @@
 			)
 		)
 		(symbol "OPA121KU_1_1"
-			(pin input line
+			(pin passive line
 				(at 0 -7.62 90)
 				(length 5.08)
 				(name "NULL"
@@ -56410,7 +56410,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 2.54 -7.62 90)
 				(length 6.35)
 				(name "NULL"

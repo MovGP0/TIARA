@@ -320316,7 +320316,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "EP"
@@ -320628,7 +320628,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "EP"

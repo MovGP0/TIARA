@@ -390,3 +390,25 @@ fn trapezoidal_gate_current_tracks_the_new_slope_after_a_drain_ramp() {
         }
     }
 }
+
+// TIARA-klgf.31.7.7.6.17
+#[test]
+fn hidden_mosfet_source_steps_have_the_same_constraints_as_reported_steps() {
+    for (family, sign) in [("NMOS", 1.), ("PMOS", -1.)] {
+        for delay in ["1.25n", "1.5n", "1.75n"] {
+            let deck = |end| {
+                meyer_drain(family, sign, end, "0", "1n")
+                    .replace("1n 0 0 1u", &format!("{delay} 0 0 1u"))
+            };
+            let incompatible = deck(0.);
+            let Err(error) = compile(&incompatible).unwrap().transient(None) else {
+                panic!("missed the charge step at {delay}");
+            };
+            assert_eq!(&incompatible[error.bytes], "Medge");
+            let table = run(&deck(2.));
+            let drain = table.columns.iter().position(|v| v == "V(d)").unwrap();
+            close(table.rows[1][drain], 3. * sign, 1e-12);
+            close(table.rows[2][drain], 2. * sign, 1e-12);
+        }
+    }
+}

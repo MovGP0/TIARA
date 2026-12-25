@@ -1760,7 +1760,10 @@ fn general_step(
             // drive changes immediately, while stored voltages and currents
             // carry over into the new integration history.
             history.restart();
+            // MOS1 needs the new intrinsic bias and a charge continuity
+            // check even when no report coincides with the source jump.
             if next >= to
+                || !circuit.mosfets.is_empty()
                 || !circuit.clamps.is_empty()
                 || !circuit.switches.is_empty()
                 || !circuit.lines.is_empty()

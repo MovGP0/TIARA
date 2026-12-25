@@ -180,7 +180,11 @@ fn failed_trial_never_commits_a_crossing_or_changes_reactive_history() -> Result
         ("C", "out", "0", Element::Capacitor(1e-6)),
         ("RL", "out", "0", Resistor(999.)),
     ])?;
-    for method in [Integration::BackwardEuler, Integration::Trapezoidal] {
+    for method in [
+        Integration::BackwardEuler,
+        Integration::Trapezoidal,
+        Integration::Gear(3),
+    ] {
         let mut run = circuit.transient(method)?;
         run.step(1e-6, &[])?;
         let mut untouched = run.clone();

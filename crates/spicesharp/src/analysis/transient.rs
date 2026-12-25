@@ -1,11 +1,40 @@
 //! Companion models for capacitor charge and inductor flux, following
 //! the RLC Time behaviors in `SpiceSharp`.
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, Point, bipolar, jfet, mos1};
+use crate::{GEAR_HISTORY, GearStep};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Integration {
     BackwardEuler,
     Trapezoidal,
+    /// Maximum backward differentiation order, 1 through 6. Startup and
+    /// rapid step growth can lower the effective order.
+    Gear(u8),
+}
+
+#[derive(Clone, Default)]
+struct GearMemory<'a> {
+    intervals: [f64; GEAR_HISTORY],
+    earlier: BTreeMap<&'a str, [f64; GEAR_HISTORY]>,
+}
+
+impl<'a> GearMemory<'a> {
+    fn record(&mut self, elapsed: f64, memory: &BTreeMap<&'a str, (f64, f64)>) {
+        self.intervals.rotate_right(1);
+        self.intervals[0] = elapsed;
+        for (&name, &(value, _)) in memory {
+            let buffer = self.earlier.entry(name).or_default();
+            buffer.rotate_right(1);
+            buffer[0] = value;
+        }
+    }
+
+    fn held(&self, step: Option<GearStep>, name: &str, value: f64) -> f64 {
+        // Unspecified initial conditions have zero charge or flux.
+        step.map_or(value, |coefficients| {
+            coefficients.held(value, self.earlier.get(name).unwrap_or(&[0.; GEAR_HISTORY]))
+        })
+    }
 }
 
 /// One accepted intrinsic bias and its integration history. The caller
@@ -45,6 +74,7 @@ pub struct Transient<'c, 'a> {
     method: Integration,
     time: f64,
     restart: bool,
+    gear: GearMemory<'a>,
     switches: crate::SwitchStates,
     lines: BTreeMap<&'a str, crate::LineHistory>,
     // Charge or flux and its derivative (capacitor current or inductor voltage).
@@ -245,11 +275,37 @@ impl<'a> Circuit<'a> {
         Ok(bipolar::Stamp::new(ctx, bias)?.state)
     }
 
+    fn check_method(&self, method: Integration) -> Result<(), Error> {
+        if let Integration::Gear(order) = method {
+            if !(1..=6).contains(&order) {
+                return Err(Error::InvalidValue("Gear order (1–6)".into()));
+            }
+            // These devices keep coupled histories outside the scalar
+            // charge and flux map. Applying just the BDF slope is incorrect.
+            if order > 1
+                && let Some(device) = self.devices.iter().find(|d| {
+                    matches!(
+                        d.element,
+                        Element::Bipolar(..) | Element::Mos1(..) | Element::Jfet(..)
+                    )
+                })
+            {
+                return Err(Error::InvalidValue(format!(
+                    "Gear order above 1 for {}",
+                    device.name
+                )));
+            }
+        }
+        Ok(())
+    }
+
     /// Start from the DC operating point.
     ///
     /// # Errors
-    /// Returns any error from [`Self::op`].
+    /// Returns errors from the operating point or an invalid integration
+    /// method. Gear orders above one do not yet support BJTs, JFETs or MOSFETs.
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
+        self.check_method(method)?;
         let mut bipolar = BTreeMap::new();
         let mut mos1 = BTreeMap::new();
         let mut jfet = BTreeMap::new();
@@ -283,6 +339,7 @@ impl<'a> Circuit<'a> {
             method,
             time: 0.0,
             restart: true,
+            gear: GearMemory::default(),
             switches: initial.switches.clone(),
             lines: self.line_history(Some(&initial), 0.)?,
             memory: BTreeMap::new(),
@@ -290,7 +347,7 @@ impl<'a> Circuit<'a> {
             mos1,
             jfet,
         };
-        simulation.remember(&initial)?;
+        simulation.memory = simulation.storage(&initial)?;
         Ok(simulation)
     }
 
@@ -317,6 +374,7 @@ impl<'a> Circuit<'a> {
     /// Unspecified storage, including BJT history, starts at zero. Clone
     /// the transient to retain coupled BJT history across a checkpoint.
     /// Line history at positive time also requires cloning the transient.
+    /// Gear starts at order one after restoring a single point.
     /// At time zero the
     /// first step always uses backward Euler. Call [`Transient::restart`] if
     /// the circuit changed since the point was accepted.
@@ -330,6 +388,7 @@ impl<'a> Circuit<'a> {
         time: f64,
         values: impl IntoIterator<Item = (&'s str, f64, f64)>,
     ) -> Result<Transient<'_, 'a>, Error> {
+        self.check_method(method)?;
         if !time.is_finite() || time < 0.0 {
             return Err(Error::InvalidValue("time".into()));
         }
@@ -363,6 +422,7 @@ impl<'a> Circuit<'a> {
             method,
             time,
             restart: time == 0.0,
+            gear: GearMemory::default(),
             switches: self.initial_switches.clone(),
             lines: self.line_history(None, time)?,
             memory,
@@ -396,7 +456,7 @@ impl<'a> Circuit<'a> {
 }
 
 impl<'a> Transient<'_, 'a> {
-    fn remember(&mut self, point: &Point<'a, f64>) -> Result<(), Error> {
+    fn storage(&self, point: &Point<'a, f64>) -> Result<BTreeMap<&'a str, (f64, f64)>, Error> {
         let mut next = BTreeMap::new();
         for d in &self.circuit.devices {
             let voltage = || {
@@ -418,8 +478,7 @@ impl<'a> Transient<'_, 'a> {
             next.insert(d.name, state);
         }
         self.circuit.add_mutual_flux(&mut next, &point.currents)?;
-        self.memory = next;
-        Ok(())
+        Ok(next)
     }
 
     /// Set signed intrinsic gate, drain and bulk voltages relative to source.
@@ -489,10 +548,17 @@ impl<'a> Transient<'_, 'a> {
         Ok(())
     }
 
+    /// Absolute time of the last accepted point, in seconds.
+    #[must_use]
+    pub const fn time(&self) -> f64 {
+        self.time
+    }
+
     /// Discard derivative history at a discontinuity. Stored charge, flux and
     /// absolute time are preserved. The next accepted step uses backward Euler.
     pub const fn restart(&mut self) {
         self.restart = true;
+        self.gear.intervals = [0.; GEAR_HISTORY];
     }
 
     /// Advance to an absolute time in seconds. Overrides are instantaneous
@@ -504,20 +570,18 @@ impl<'a> Transient<'_, 'a> {
     /// Rejects nonincreasing or nonfinite times, invalid source overrides
     /// and unsolvable steps. An unsuccessful step leaves history unchanged.
     pub fn step(&mut self, time: f64, overrides: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
-        let trap = !self.restart && self.method == Integration::Trapezoidal;
-        self.advance(time, overrides, trap)
+        let method = if self.restart {
+            Integration::BackwardEuler
+        } else {
+            self.method
+        };
+        self.advance(time, overrides, method)
     }
 
-    fn advance(
-        &mut self,
-        time: f64,
-        overrides: &[(&str, f64)],
-        trap: bool,
-    ) -> Result<Point<'a, f64>, Error> {
-        let slope = if trap { 2.0 } else { 1.0 } / (time - self.time);
-        if !time.is_finite() || time <= self.time || !slope.is_finite() {
-            return Err(Error::InvalidValue("time".into()));
-        }
+    fn source_values<'s>(
+        &self,
+        overrides: &[(&'s str, f64)],
+    ) -> Result<BTreeMap<&'s str, C>, Error> {
         let mut sources = BTreeMap::new();
         for &(name, value) in overrides {
             self.circuit.check_source(name)?;
@@ -528,12 +592,33 @@ impl<'a> Transient<'_, 'a> {
                 return Err(Error::Duplicate(name.into()));
             }
         }
+        Ok(sources)
+    }
+
+    fn advance(
+        &mut self,
+        time: f64,
+        overrides: &[(&str, f64)],
+        method: Integration,
+    ) -> Result<Point<'a, f64>, Error> {
+        let elapsed = time - self.time;
+        let trap = method == Integration::Trapezoidal;
+        let gear = match method {
+            Integration::Gear(order) => Some(GearStep::new(elapsed, &self.gear.intervals, order)?),
+            _ => None,
+        };
+        let slope = if trap { 2.0 } else { 1.0 } / gear.map_or(elapsed, GearStep::interval);
+        if !time.is_finite() || time <= self.time || !slope.is_finite() {
+            return Err(Error::InvalidValue("time".into()));
+        }
+        let sources = self.source_values(overrides)?;
         let history = self
             .memory
             .iter()
-            .map(|(&name, &(q, derivative))| {
+            .map(|(&name, &(value, derivative))| {
                 let previous = if trap { derivative } else { 0.0 };
-                (name, C::from(-slope.mul_add(q, previous)))
+                let held = self.gear.held(gear, name, value);
+                (name, C::from(-slope.mul_add(held, previous)))
             })
             .collect();
         let bipolar = self
@@ -586,21 +671,26 @@ impl<'a> Transient<'_, 'a> {
             &mut gates,
         )?;
         let point = Circuit::real(solution);
-        // Discontinuous topology changes must not use a trapezoidal
-        // derivative from the other side. Neither attempt mutates history
-        // until every component has accepted the point.
+        // Discontinuous topology changes invalidate derivative history.
+        // Retry with Euler before committing any charge or flux.
         let changed = self.switches != point.switches;
-        if trap && changed {
-            return self.advance(time, overrides, false);
+        if changed && (trap || gear.is_some_and(|s| s.order() > 1)) {
+            return self.advance(time, overrides, Integration::BackwardEuler);
         }
         let launches = self.circuit.launches(&point, time)?;
-        self.remember(&point)?;
+        let memory = self.storage(&point)?;
         for (name, waves) in launches {
             self.lines
                 .get_mut(name)
                 .ok_or_else(|| Error::Unknown(name.into()))?
                 .record(time, waves, false)?;
         }
+        if changed {
+            self.gear.intervals = [0.; GEAR_HISTORY];
+        } else if matches!(self.method, Integration::Gear(2..)) {
+            self.gear.record(elapsed, &self.memory);
+        }
+        self.memory = memory;
         self.switches.clone_from(point.switches());
         self.bipolar = states;
         self.mos1 = storage;

@@ -848,6 +848,7 @@ impl<'a> Transient<'_, 'a> {
     /// On finite-speed lines, dynamic diodes retain their intrinsic voltage
     /// and switches settle from their accepted hysteresis state. Bipolar
     /// junctions retain charge and the delayed forward current is frozen.
+    /// Each capacitive JFET junction retains its intrinsic voltage.
     ///
     /// # Errors
     /// Rejects invalid overrides, unsupported nonlinear devices and singular
@@ -867,7 +868,7 @@ impl<'a> Transient<'_, 'a> {
             .circuit
             .devices
             .iter()
-            .find(|d| matches!(d.element, Element::Mos1(..) | Element::Jfet(..)))
+            .find(|d| matches!(d.element, Element::Mos1(..)))
         {
             return Err(Error::InvalidValue(format!(
                 "{} needs nonlinear storage at a line edge",
@@ -875,14 +876,15 @@ impl<'a> Transient<'_, 'a> {
             )));
         }
         if !self.diffusive.is_empty()
-            && self
-                .circuit
-                .devices
-                .iter()
-                .any(|d| matches!(d.element, Element::Diode(_) | Element::Bipolar(..)))
+            && self.circuit.devices.iter().any(|d| {
+                matches!(
+                    d.element,
+                    Element::Diode(_) | Element::Bipolar(..) | Element::Jfet(..)
+                )
+            })
         {
             return Err(Error::InvalidValue(
-                "diode or bipolar transistor at a diffusive line edge".into(),
+                "diode, bipolar transistor or JFET at a diffusive line edge".into(),
             ));
         }
         if !self.diffusive.is_empty() && !self.switches.0.is_empty() {
@@ -906,6 +908,7 @@ impl<'a> Transient<'_, 'a> {
         let drive = Drive {
             hold_storage: true,
             bipolar: self.bipolar_edge(),
+            jfet_edge: Some(&self.jfet),
             switches: Some(&self.switches),
             diffusion: self
                 .diffusive

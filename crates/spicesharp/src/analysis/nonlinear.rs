@@ -177,7 +177,7 @@ impl<'a> Circuit<'a> {
                 *v = (-model.resistance).mul_add(current.re, terminal.re);
             }
         }
-        let constraints = Constraints::new(&self.labels, &drive.extra_branches, &transistors);
+        let constraints = Constraints::new(&self.labels, drive, &transistors, &fets)?;
         let mut last = "";
         for _ in 0..self.iteration_limit {
             let mut stamps = Stamps::default();
@@ -252,12 +252,16 @@ impl<'a> Circuit<'a> {
     }
 }
 
+enum Terminal {
+    Bipolar { collector: usize, junction: usize },
+    Jfet { weights: [f64; 2] },
+}
+
 struct Hold {
     p: usize,
     n: usize,
-    collector: usize,
+    terminal: Terminal,
     row: usize,
-    junction: usize,
     voltage: f64,
 }
 
@@ -269,13 +273,14 @@ struct Constraints<'s, 'a> {
 impl<'s, 'a> Constraints<'s, 'a> {
     fn new(
         labels: &'s [&'a str],
-        extra_branches: &BTreeMap<&'a str, usize>,
+        drive: &Drive<'a>,
         transistors: &[(&'a str, [usize; 5], super::bipolar::Context<'_>)],
-    ) -> Self {
+        fets: &[super::jfet::Bias<'a, '_>],
+    ) -> Result<Self, Error> {
         // Zero-time holds use the actual intrinsic nodes, even behind
         // bias-dependent base resistance. Allocate one KVL row per independent hold.
         let mut labels = std::borrow::Cow::Borrowed(labels);
-        for (&name, &index) in extra_branches {
+        for (&name, &index) in &drive.extra_branches {
             debug_assert_eq!(index, labels.len());
             labels.to_mut().push(name);
         }
@@ -293,9 +298,11 @@ impl<'s, 'a> Constraints<'s, 'a> {
                     holds.push(Hold {
                         p,
                         n,
-                        collector: c,
+                        terminal: Terminal::Bipolar {
+                            collector: c,
+                            junction,
+                        },
                         row: labels.len(),
-                        junction,
                         voltage,
                     });
                     labels.to_mut().push(name);
@@ -303,17 +310,68 @@ impl<'s, 'a> Constraints<'s, 'a> {
             }
         }
 
-        Self { labels, holds }
+        let mut constraints = Self { labels, holds };
+        if let Some(history) = drive.jfet_edge {
+            for fet in fets {
+                let state = history.get(fet.name).copied().unwrap_or_default();
+                constraints.hold_gate(fet, state.voltage)?;
+            }
+        }
+        Ok(constraints)
     }
+
+    fn hold_gate(&mut self, fet: &super::jfet::Bias<'a, '_>, volts: [f64; 2]) -> Result<(), Error> {
+        let [d, g, s] = fet.nodes;
+        let caps = [fet.model.cgs, fet.model.cgd];
+        let parallel = d == s && caps.into_iter().all(|c| c > 0.);
+        for (i, n) in [s, d].into_iter().enumerate() {
+            if caps[i] == 0. || (parallel && i == 1) {
+                continue;
+            }
+            let voltage = volts[i];
+            if (g == n && voltage != 0.) || (parallel && volts[0] - volts[1] != 0.) {
+                return Err(Error::InvalidValue(format!(
+                    "{}: inconsistent JFET junction voltages",
+                    fet.name
+                )));
+            }
+            if g == n {
+                continue;
+            }
+            // With shorted D and S, both junctions have the same depletion
+            // law and dV/dt. Split the single KVL row's current in C0 ratio.
+            let weights = if parallel {
+                let scaled = caps.map(|c| c / caps[0].max(caps[1]));
+                scaled.map(|c| c / (scaled[0] + scaled[1]))
+            } else {
+                let mut w = [0.; 2];
+                w[i] = 1.;
+                w
+            };
+            self.holds.push(Hold {
+                p: g,
+                n,
+                voltage,
+                row: self.labels.len(),
+                terminal: Terminal::Jfet { weights },
+            });
+            self.labels.to_mut().push(fet.name);
+        }
+        Ok(())
+    }
+
     fn matrix(&self, stamps: &Stamps<'_>) -> Result<Matrix, Error> {
         let mut matrix = Matrix::new(self.labels.len())?;
         for h in &self.holds {
             matrix.branch(h.p, h.n, h.row);
-            if h.junction == 0
+            if let Terminal::Bipolar {
+                collector,
+                junction: 0,
+            } = h.terminal
                 && let Some((gain, rhs)) = stamps.bipolar[self.labels[h.row]].forward_constraint()
             {
                 matrix.add(h.row, h.p, gain.into());
-                matrix.add(h.row, h.collector, (-gain).into());
+                matrix.add(h.row, collector, (-gain).into());
                 matrix.source(h.row, rhs.into());
             } else {
                 matrix.source(h.row, h.voltage.into());
@@ -327,11 +385,24 @@ impl<'s, 'a> Constraints<'s, 'a> {
     fn currents(&self, x: &[C], stamps: &mut Stamps<'_>) -> Result<(), Error> {
         for h in &self.holds {
             let name = self.labels[h.row];
-            let stamp = stamps
-                .bipolar
-                .get_mut(name)
-                .ok_or_else(|| Error::Unknown(name.into()))?;
-            stamp.held_currents[h.junction] = x[h.row];
+            match h.terminal {
+                Terminal::Bipolar { junction, .. } => {
+                    let stamp = stamps
+                        .bipolar
+                        .get_mut(name)
+                        .ok_or_else(|| Error::Unknown(name.into()))?;
+                    stamp.held_currents[junction] = x[h.row];
+                }
+                Terminal::Jfet { weights } => {
+                    let stamp = stamps
+                        .jfet
+                        .get_mut(name)
+                        .ok_or_else(|| Error::Unknown(name.into()))?;
+                    for (current, weight) in stamp.held.iter_mut().zip(weights) {
+                        *current += x[h.row] * weight;
+                    }
+                }
+            }
         }
         Ok(())
     }

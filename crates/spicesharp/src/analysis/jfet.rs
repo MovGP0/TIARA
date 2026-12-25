@@ -76,6 +76,7 @@ impl Bias<'_, '_> {
             gds: channel.gds,
             offset: offset.into(),
             gates,
+            held: [C::ZERO; 2],
         })
     }
 
@@ -116,6 +117,8 @@ impl Bias<'_, '_> {
 /// Normalized gate-source and gate-drain charges and their time derivatives.
 #[derive(Clone, Copy, Default)]
 pub(super) struct State {
+    // Physical intrinsic VGS and VGD are monotone coordinates of depletion charge.
+    pub voltage: [f64; 2],
     pub(super) charge: [f64; 2],
     derivative: [f64; 2],
 }
@@ -129,6 +132,7 @@ impl State {
         ];
         Ok(Self {
             charge,
+            voltage: [gs, gd],
             derivative: [0.; 2],
         })
     }
@@ -147,6 +151,7 @@ pub(super) struct Stamp {
     gds: f64,
     offset: C,
     gates: [[C; 2]; 2],
+    pub held: [C; 2],
 }
 
 impl Stamp {
@@ -188,8 +193,8 @@ impl Stamp {
         let [d, _, s] = self.nodes;
         let [gs, gd] = voltages(self.nodes, x);
         let [[ygs, igs], [ygd, igd]] = self.gates;
-        let source_gate = ygs * gs + igs;
-        let drain_gate = ygd * gd + igd;
+        let source_gate = ygs * gs + igs + self.held[0];
+        let drain_gate = ygd * gd + igd + self.held[1];
         let channel = gs * self.gm + (x[d] - x[s]) * self.gds + self.offset;
         [
             channel - drain_gate,

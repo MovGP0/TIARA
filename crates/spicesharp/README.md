@@ -286,9 +286,14 @@ reflected wave and charge balance on the following Euler step.
 The [bipolar tests](tests/dispersive_bipolar.rs) check terminal currents
 against independent resistor readings, including current through held
 junctions. At a front the solver conserves charge and preserves the
-accepted delayed transport current. The solver rejects JFET and MOS1
-edge constraints, switches, diodes or bipolar devices at diffusive edges,
-singular constraints and unrepresentable delays. If multiple launch times map to
+accepted delayed transport current.
+A JFET retains each capacitive gate junction's intrinsic voltage behind
+RD and RS. With the internal drain and source shorted, both junctions
+share one constraint and divide the displacement current in proportion
+to CGS and CGD. The [JFET tests](tests/dispersive_jfet.rs) check both
+channel polarities, terminal currents, reflections and charge after restart.
+The solver rejects MOS1 edge constraints, switches and nonlinear devices
+at diffusive edges, singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
 limit. It retains all intervals for the convolution. The adaptive scheduler
 takes a single step between adjacent floating-point timestamps because no

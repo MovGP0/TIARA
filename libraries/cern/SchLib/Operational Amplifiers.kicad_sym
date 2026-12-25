@@ -166299,118 +166299,6 @@
 			)
 		)
 		(symbol "LM139_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -7.62) (xy 2.54 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -1.778) (xy 1.778 -3.302)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "VCC"
-				(at 4.3 -0.12 900)
-				(effects
-					(font
-						(size 0.74 0.74)
-					)
-				)
-			)
-			(text "GND"
-				(at 4.3 -10.04 900)
-				(effects
-					(font
-						(size 0.74 0.74)
-					)
-				)
-			)
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -166466,7 +166354,7 @@
 				)
 			)
 		)
-		(symbol "LM139_2_0"
+		(symbol "LM139_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -166579,6 +166467,130 @@
 					)
 				)
 			)
+		)
+		(symbol "LM139_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.44 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.69 -4.36) (xy 9.41 -5.08) (xy 8.69 -5.8) (xy 7.97 -5.08) (xy 8.69 -4.36)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.92 -5.8) (xy 9.46 -5.8)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "LM139_2_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -166634,7 +166646,7 @@
 				)
 			)
 		)
-		(symbol "LM139_3_0"
+		(symbol "LM139_2_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -166747,6 +166759,130 @@
 					)
 				)
 			)
+		)
+		(symbol "LM139_2_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.44 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.69 -4.36) (xy 9.41 -5.08) (xy 8.69 -5.8) (xy 7.97 -5.08) (xy 8.69 -4.36)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.92 -5.8) (xy 9.46 -5.8)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "LM139_3_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -166802,7 +166938,7 @@
 				)
 			)
 		)
-		(symbol "LM139_4_0"
+		(symbol "LM139_3_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -166915,6 +167051,130 @@
 					)
 				)
 			)
+		)
+		(symbol "LM139_3_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.44 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.69 -4.36) (xy 9.41 -5.08) (xy 8.69 -5.8) (xy 7.97 -5.08) (xy 8.69 -4.36)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.92 -5.8) (xy 9.46 -5.8)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "LM139_4_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -166967,6 +167227,242 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "LM139_4_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -1.778) (xy 1.778 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 4.3 -0.12 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "GND"
+				(at 4.3 -10.04 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+		)
+		(symbol "LM139_4_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.44 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.69 -4.36) (xy 9.41 -5.08) (xy 8.69 -5.8) (xy 7.97 -5.08) (xy 8.69 -4.36)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.92 -5.8) (xy 9.46 -5.8)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -167064,118 +167560,6 @@
 			)
 		)
 		(symbol "LM139 [alt]_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -7.62) (xy 2.54 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -6.858) (xy 1.778 -8.382)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "VCC"
-				(at 4.3 -0.12 900)
-				(effects
-					(font
-						(size 0.74 0.74)
-					)
-				)
-			)
-			(text "GND"
-				(at 4.3 -10.04 900)
-				(effects
-					(font
-						(size 0.74 0.74)
-					)
-				)
-			)
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -167231,7 +167615,7 @@
 				)
 			)
 		)
-		(symbol "LM139 [alt]_2_0"
+		(symbol "LM139 [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -167344,6 +167728,130 @@
 					)
 				)
 			)
+		)
+		(symbol "LM139 [alt]_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Y"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "X"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.44 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.69 -4.36) (xy 9.41 -5.08) (xy 8.69 -5.8) (xy 7.97 -5.08) (xy 8.69 -4.36)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.92 -5.8) (xy 9.46 -5.8)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "LM139 [alt]_2_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -167399,7 +167907,7 @@
 				)
 			)
 		)
-		(symbol "LM139 [alt]_3_0"
+		(symbol "LM139 [alt]_2_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -167512,6 +168020,130 @@
 					)
 				)
 			)
+		)
+		(symbol "LM139 [alt]_2_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Y"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "X"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.44 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.69 -4.36) (xy 9.41 -5.08) (xy 8.69 -5.8) (xy 7.97 -5.08) (xy 8.69 -4.36)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.92 -5.8) (xy 9.46 -5.8)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "LM139 [alt]_3_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -167567,7 +168199,7 @@
 				)
 			)
 		)
-		(symbol "LM139 [alt]_4_0"
+		(symbol "LM139 [alt]_3_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -167680,6 +168312,130 @@
 					)
 				)
 			)
+		)
+		(symbol "LM139 [alt]_3_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Y"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "X"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.44 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.69 -4.36) (xy 9.41 -5.08) (xy 8.69 -5.8) (xy 7.97 -5.08) (xy 8.69 -4.36)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.92 -5.8) (xy 9.46 -5.8)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "LM139 [alt]_4_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
@@ -167732,6 +168488,242 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+		)
+		(symbol "LM139 [alt]_4_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 4.3 -0.12 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "GND"
+				(at 4.3 -10.04 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+		)
+		(symbol "LM139 [alt]_4_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Y"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "X"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "X > Y"
+				(at 5.44 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.69 -4.36) (xy 9.41 -5.08) (xy 8.69 -5.8) (xy 7.97 -5.08) (xy 8.69 -4.36)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.92 -5.8) (xy 9.46 -5.8)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -183905,6 +184897,116 @@
 			)
 		)
 		(symbol "LMH7220_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 5.08 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 -15.24 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(name "VOUTQ"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -7.62 180)
+				(length 5.08)
+				(name "VOUT~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMH7220_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -184052,111 +185154,109 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LMH7220_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "Y"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "VCC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -2.54 180)
-				(length 5.08)
-				(name "VOUTQ"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -7.62 180)
-				(length 5.08)
-				(name "VOUT~{Q}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "X > Y"
+				(at 7.62 -2.8 0)
+				(effects
+					(font
+						(size 0.82 0.82)
 					)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "X < Y"
+				(at 7.62 -7.36 0)
+				(effects
+					(font
+						(size 0.82 0.82)
 					)
 				)
 			)
@@ -184217,6 +185317,116 @@
 			)
 		)
 		(symbol "LMH7220 [alt]_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 5.08 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 -15.24 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(name "VOUT~{Q}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -7.62 180)
+				(length 5.08)
+				(name "VOUTQ"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMH7220 [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -184364,111 +185574,109 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LMH7220 [alt]_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Y"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "X"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "VCC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "VCC"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "GND"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -2.54 180)
-				(length 5.08)
-				(name "VOUT~{Q}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "UCOMP"
+				(at 5.08 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -7.62 180)
-				(length 5.08)
-				(name "VOUTQ"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "X < Y"
+				(at 7.62 -2.8 0)
+				(effects
+					(font
+						(size 0.82 0.82)
 					)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "X > Y"
+				(at 7.62 -7.36 0)
+				(effects
+					(font
+						(size 0.82 0.82)
 					)
 				)
 			)
@@ -190329,6 +191537,116 @@
 			)
 		)
 		(symbol "LMV761MF_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 -15.24 90)
+				(length 5.08)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 5.08 270)
+				(length 5.08)
+				(name "~{SD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMV761MF_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -190473,17 +191791,192 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "LMV761MF_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "Y"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "V-"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
+					)
+				)
+			)
+			(text "SD"
+				(at 7.62 -1.14 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.91 -0.52) (xy 8.33 -0.52)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X > Y"
+				(at 7.05 -5.08 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "LMV761MF [alt]"
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "IC"
+			(at 11.43 1.27 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 11.43 -10.16 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Low-voltage precision comparator with push-pull output and shutdown, SOT-23-6"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "LMV761MF [alt]_1_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IN+"
+				(name "IN-"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190494,14 +191987,14 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN-"
+				(name "IN+"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190582,62 +192075,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "LMV761MF [alt]"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "IC"
-			(at 11.43 1.27 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 11.43 -10.16 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Low-voltage precision comparator with push-pull output and shutdown, SOT-23-6"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "LMV761MF [alt]_1_0"
+		(symbol "LMV761MF [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -190782,111 +192220,121 @@
 					(type none)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LMV761MF [alt]_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Y"
+				(at 1.25 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "X"
+				(at 1.25 -7.62 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "V+"
+				(at 5.08 -1.03 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "V-"
+				(at 5.08 -9.13 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
-			(pin input line
-				(at 7.62 5.08 270)
-				(length 5.08)
-				(name "~{SD}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "UCOMP"
+				(at 5.08 -3.12 0)
+				(effects
+					(font
+						(size 0.86 0.86)
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SD"
+				(at 7.62 -1.14 0)
+				(effects
+					(font
+						(size 0.74 0.74)
 					)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(polyline
+				(pts
+					(xy 6.91 -0.52) (xy 8.33 -0.52)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "X > Y"
+				(at 7.05 -5.08 0)
+				(effects
+					(font
+						(size 0.94 0.94)
 					)
 				)
 			)
@@ -333277,6 +334725,116 @@
 			)
 		)
 		(symbol "TLV3501AIDBV_1_0"
+			(pin input line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "-IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "+IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "SHDN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -2.54 180)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -7.62 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 20.32 -15.24 180)
+				(length 5.08)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLV3501AIDBV_1_1"
 			(polyline
 				(pts
 					(xy 0 -5.08) (xy 6.35 -5.08)
@@ -333398,111 +334956,57 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "-IN"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+		)
+		(symbol "TLV3501AIDBV_1_2"
+			(rectangle
+				(start 15.24 0)
+				(end 0 -17.78)
+				(stroke
+					(width 0.254)
+					(type solid)
+					(color 128 0 0 1)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(text "UCOMP"
+				(at 5.08 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -10.16 0)
-				(length 5.08)
-				(name "+IN"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "Y"
+				(at 1.55 -5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -15.24 0)
-				(length 5.08)
-				(name "SHDN"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "X"
+				(at 1.55 -10.16 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
-			(pin power_in line
-				(at 20.32 -2.54 180)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "X > Y"
+				(at 11.35 -7.62 0)
+				(effects
+					(font
+						(size 1.1 1.1)
 					)
 				)
 			)
-			(pin output line
-				(at 20.32 -7.62 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 20.32 -15.24 180)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SHDN"
+				(at 3.3 -15.24 0)
+				(effects
+					(font
+						(size 1.02 1.02)
 					)
 				)
 			)
@@ -334301,6 +335805,80 @@
 			)
 		)
 		(symbol "TLV9002SIRUG_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN1-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN1+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "~{SHDN1}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLV9002SIRUG_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -334445,17 +336023,173 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TLV9002SIRUG_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.14 0)
+				(effects
+					(font
+						(size 0.83 0.83)
+					)
+				)
+			)
+			(text "V-"
+				(at 4.35 -9.12 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "SHDN1"
+				(at 7.8 -9.12 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.03 -8.51) (xy 9.57 -8.51)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TLV9002SIRUG_2_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IN1-"
+				(name "IN2-"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "9"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -334466,14 +336200,14 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN1+"
+				(name "IN2+"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "10"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -334484,14 +336218,14 @@
 			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "~{SHDN1}"
+				(name "~{SHDN2}"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -334502,14 +336236,14 @@
 			(pin output line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "OUT1"
+				(name "OUT2"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "8"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -334518,7 +336252,7 @@
 				)
 			)
 		)
-		(symbol "TLV9002SIRUG_2_0"
+		(symbol "TLV9002SIRUG_2_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -334663,76 +336397,158 @@
 					(type none)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN2-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "TLV9002SIRUG_2_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.14 0)
+				(effects
+					(font
+						(size 0.83 0.83)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN2+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "V-"
+				(at 4.35 -9.12 0)
+				(effects
+					(font
+						(size 0.8 0.8)
 					)
 				)
 			)
-			(pin input line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "~{SHDN2}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SHDN2"
+				(at 7.8 -9.12 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "OUT2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 6.03 -8.51) (xy 9.57 -8.51)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -334830,6 +336646,80 @@
 			)
 		)
 		(symbol "TLV9002SIRUG [alt]_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN1+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN1-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "~{SHDN1}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLV9002SIRUG [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -334974,17 +336864,173 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "TLV9002SIRUG [alt]_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -1.778) (xy 1.778 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.14 0)
+				(effects
+					(font
+						(size 0.83 0.83)
+					)
+				)
+			)
+			(text "V-"
+				(at 4.35 -9.12 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "SHDN1"
+				(at 7.8 -9.12 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.03 -8.51) (xy 9.57 -8.51)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TLV9002SIRUG [alt]_2_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IN1+"
+				(name "IN2+"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "10"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -334995,14 +337041,14 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN1-"
+				(name "IN2-"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "9"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -335013,14 +337059,14 @@
 			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "~{SHDN1}"
+				(name "~{SHDN2}"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -335031,14 +337077,14 @@
 			(pin output line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "OUT1"
+				(name "OUT2"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "8"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -335047,7 +337093,7 @@
 				)
 			)
 		)
-		(symbol "TLV9002SIRUG [alt]_2_0"
+		(symbol "TLV9002SIRUG [alt]_2_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -335192,76 +337238,158 @@
 					(type none)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN2+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "TLV9002SIRUG [alt]_2_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -1.778) (xy 1.778 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.14 0)
+				(effects
+					(font
+						(size 0.83 0.83)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN2-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "V-"
+				(at 4.35 -9.12 0)
+				(effects
+					(font
+						(size 0.8 0.8)
 					)
 				)
 			)
-			(pin input line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "~{SHDN2}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SHDN2"
+				(at 7.8 -9.12 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "OUT2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 6.03 -8.51) (xy 9.57 -8.51)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

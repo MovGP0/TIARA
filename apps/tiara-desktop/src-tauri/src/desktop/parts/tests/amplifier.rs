@@ -335,3 +335,85 @@ fn check_amplifier_wires(
     assert_eq!(isolated, nc);
     Ok(())
 }
+
+// Columns follow the package diagrams. Each row lists the positive and
+// negative inputs, the two rails, the output and any extra control or output.
+// Unit zero supplies must appear in every placed channel.
+#[test]
+fn comparator_and_dual_amp_channels_retain_their_package_maps() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (model, rows) in [
+        ("LM139", "7 6 3 12 1;5 4 3 12 2;9 8 3 12 14;11 10 3 12 13"),
+        ("LMH7220", "6 1 5 2 4 3"),
+        ("LMV761MF", "1 3 6 2 4 5"),
+        ("TLV3501AIDBV", "3 1 4 2 5 6"),
+        ("TLV9002SIRUG", "10 9 7 1 8 2;4 5 7 1 6 3"),
+    ] {
+        for suffix in ["", " [alt]"] {
+            if model == "TLV3501AIDBV" && !suffix.is_empty() {
+                continue;
+            }
+            let name = format!("{model}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            for style in [1, 2] {
+                for (index, row) in rows.split(';').enumerate() {
+                    let unit = index + 1;
+                    let entry = placement(item, unit.try_into().map_err(|_| "unit")?, style)?;
+                    let mut editor = crate::Editor::default();
+                    let state = editor.place_model(&entry, Point::new(100, 100))?;
+                    let part = &state.parts[0];
+                    let body = library_symbol::embedded(part).ok_or(&name)?;
+                    let pads = row.split_whitespace().collect::<Vec<_>>();
+                    assert_eq!(body.pins.len(), pads.len(), "{name} unit {unit}");
+                    let mut pins = Vec::new();
+                    for pad in pads {
+                        let pin = body
+                            .terminal(pad)
+                            .ok_or_else(|| format!("{name} missing {pad}"))?;
+                        assert!(!pin.hidden);
+                        pins.push(pin);
+                    }
+                    let (positive, negative) = (pins[0], pins[1]);
+                    assert!(positive.name.contains('+') && negative.name.contains('-'));
+                    assert_eq!(positive.electrical, "input");
+                    assert_eq!(negative.electrical, "input");
+                    let plus_above = positive.position_nm[1] > negative.position_nm[1];
+                    assert_eq!(
+                        plus_above,
+                        suffix.is_empty() != matches!(model, "TLV3501AIDBV" | "TLV9002SIRUG")
+                    );
+                    assert!(matches!(pins[2].name.as_str(), "VCC" | "V+"));
+                    assert!(matches!(pins[3].name.as_str(), "GND" | "V-"));
+                    assert_eq!(pins[2].electrical, "power_in");
+                    assert_eq!(pins[3].electrical, "power_in");
+                    if model == "LM139" {
+                        assert_eq!(pins[4].electrical, "open_collector");
+                        assert_eq!(pins[4].name, format!("OUT{unit}"));
+                    } else {
+                        assert_eq!(pins[4].electrical, "output");
+                        if model == "LMH7220" {
+                            assert_eq!(pins[4].name, "VOUTQ");
+                            assert_eq!(pins[5].name, "VOUT~{Q}");
+                            assert_eq!(pins[5].electrical, "output");
+                            assert_eq!(pins[4].position_nm[1], positive.position_nm[1]);
+                            assert_eq!(pins[5].position_nm[1], negative.position_nm[1]);
+                        } else {
+                            let shutdown = match model {
+                                "TLV3501AIDBV" => "SHDN".to_string(),
+                                "LMV761MF" => "~{SD}".to_string(),
+                                _ => format!("~{{SHDN{unit}}}"),
+                            };
+                            assert_eq!(pins[5].electrical, "input");
+                            assert_eq!(pins[5].name, shutdown);
+                        }
+                    }
+                    check_amplifier_wires(&fixture, &mut editor, part, &[], 0)?;
+                }
+            }
+        }
+    }
+    Ok(())
+}

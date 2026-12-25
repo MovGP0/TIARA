@@ -48,6 +48,20 @@ On 2026-12-25 TIARA added S01782 alternatives for eight CERN amplifier entries w
 | [LT1012S8](https://www.analog.com/media/en/technical-documentation/data-sheets/LT1012.pdf#page=2) | Pads 1 and 8 both trim the offset. Pad 5 controls overcompensation and uses the drawing's OVC label. |
 | [OPA858](https://www.ti.com/lit/ds/symlink/opa858.pdf#page=17) and [OPA859](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=17) | Table 5-1 identifies FB as an input on pad 1 and PD as active low on pad 8. Section 8.3.2 ties FB to OUT internally. Keep pad 2 floating and wire pad 9 to VS− externally. The OPA859 description follows the CMOS input classification in the [device comparison](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=2). |
 
+### Voltage comparators and dual amplifiers
+
+On 2026-12-25 TIARA added rectangular alternatives for nine CERN entries across 17 units. The comparator drawings use the voltage comparator examples in DIN EN 60617-13 (13-15-01 and 13-15-02). X is the noninverting input and Y is the inverting input. The output condition follows the pin when its position changes. The TLV9002S uses the S01782 op amp symbol. Both drawing styles share the same pins.
+
+**Check wiring before replacing an existing LM139, LMV761MF or TLV9002SIRUG `[alt]` instance.** The previous layouts had incompatible package maps. Saved circuits keep their embedded symbols. Place the replacement separately and check the supplies and every channel against the package drawing.
+
+| CERN part | Package and wiring checks |
+| --- | --- |
+| [LM139](https://www.ti.com/lit/ds/symlink/lm139.pdf#page=4) | CERN uses LM139AD in SOIC-14. Both layouts have four comparators sharing VCC 3 and GND 12. The input pairs (+, −) 7/6, 5/4, 9/8 and 11/10 drive 1, 2, 14 and 13 respectively. The [open-collector outputs](https://www.ti.com/lit/ds/symlink/lm139.pdf#page=19) use the underlined diamond and require an external pull-up for a logic high. |
+| [LMH7220](https://www.ti.com/lit/ds/symlink/lmh7220.pdf#page=2) | The LVDS outputs swap positions in the second layout. Pad 4 remains Q and pad 3 remains its complement. Both pad maps and the original inversion bubbles are correct. |
+| [LMV761MF](https://www.ti.com/lit/ds/symlink/lmv761.pdf#page=3) | On SOT-23-6, input 1 is positive and 3 is negative. Active-low shutdown 5 is an input. The positive supply is 6. The prior five-pin alternate incorrectly used 5 for the supply. |
+| [TLV3501AIDBV](https://www.ti.com/lit/ds/symlink/tlv3501.pdf#page=3) | The six-pin device is a 4.5 ns comparator with active-high shutdown on 6. Its default drawing keeps the internal triangle. The IEC drawing uses the same enclosure and external lead positions. |
+| [TLV9002SIRUG](https://www.ti.com/lit/ds/symlink/tlv9002.pdf#page=9) | The 1 MHz dual op amp uses the X2QFN-10 column in table 6-4. Shared supplies are 7 and 1. Active-low shutdown pads 2 and 3 control channels 1 and 2, with outputs 8 and 6. The previous alternate described one six-pin channel. |
+
 ### Amplifier packages with shutdown, feedback or flag pins
 
 On 2026-12-25 TIARA added rectangular alternatives to the two CERN layouts of each package below. The LT1210 uses the general amplifier symbol (13-08-01) without an infinite-gain qualifier. The others use S01782. Switching drawing style leaves all terminals in place.

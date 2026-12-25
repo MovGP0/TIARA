@@ -171,3 +171,20 @@ fn pulse_energy_is_stored_in_the_line_or_absorbed_by_the_terminations() {
         }
     }
 }
+
+#[test]
+fn integral_sample_count_does_not_move_reports_ahead_of_a_pulse() {
+    // At 1 ns the simultaneous edge must be visible. An explicitly later
+    // edge, even by one representable step, must not appear prematurely.
+    for (delay, first) in [("1n", 1.), ("1.0000000000000003n", 0.)] {
+        let wave = run(&format!(
+            "Edge\nV1 a 0 PULSE(0 1 {delay} 0 0 3n 20n)\nR1 a 0 50\n.tran .5n 9n\n.end"
+        ));
+        assert_eq!(wave.rows.len(), 19);
+        assert_eq!(wave.rows[2][0].to_bits(), 1e-9_f64.to_bits());
+        let volts = wave.column("V(a)").unwrap();
+        near(volts[2], first);
+        near(volts[3], 1.);
+        assert_eq!(wave.rows[18][0].to_bits(), 9e-9_f64.to_bits());
+    }
+}

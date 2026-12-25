@@ -405,7 +405,20 @@ pub fn spice_transient_request(
     // The .TRAN handler restores the built-in ceiling when no TMAX was supplied.
     let ceiling = arguments.step_ceiling.unwrap_or(1e10);
     let (interval, integration_step) = if intervals > 2.0 {
-        let interval = duration / intervals;
+        let normalized = duration / intervals;
+        // An integral number of requested steps can round differently when
+        // reconstructed from the stop time (9 ns / 18 is just below 0.5 ns).
+        // Keep the authored cadence in that case, so reports land on the
+        // right side of source edges. Never move an actual discontinuity.
+        let interval = if normalized
+            .to_bits()
+            .abs_diff(arguments.print_step.to_bits())
+            <= 1
+        {
+            arguments.print_step
+        } else {
+            normalized
+        };
         (interval, interval.min(ceiling))
     } else {
         (0.0, ceiling)

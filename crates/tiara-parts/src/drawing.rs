@@ -176,6 +176,7 @@ impl Drawing {
     fn valid_bonds(&self) -> bool {
         let mut used = BTreeSet::new();
         self.bonds.iter().all(|group| {
+            let mut role = None;
             group.len() >= 2
                 && group.iter().all(|number| {
                     used.insert(number)
@@ -184,7 +185,7 @@ impl Drawing {
                             .iter()
                             .find(|p| p.number == *number)
                             .is_some_and(|p| {
-                                p.can_bond()
+                                p.can_bond(role.get_or_insert(p.electrical.as_str()))
                                     && self
                                         .pins
                                         .iter()

@@ -15,6 +15,8 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
     for list in value.split(';') {
         let mut group = Vec::new();
         let mut scope = None;
+        // ERC treats the whole group as one endpoint in every representation.
+        let mut role = None;
         for id in list.split(',').map(str::trim) {
             let bad = || {
                 invalid(format!(
@@ -23,7 +25,12 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
                 ))
             };
             let pins = pads.get(id).ok_or_else(bad)?;
-            if id.is_empty() || !seen.insert(id) || pins.iter().any(|pin| !pin.can_bond()) {
+            if id.is_empty()
+                || !seen.insert(id)
+                || pins
+                    .iter()
+                    .any(|pin| !pin.can_bond(role.get_or_insert(pin.electrical.as_str())))
+            {
                 return Err(bad());
             }
             // Every alternate representation must expose the same whole group.
@@ -58,12 +65,25 @@ mod tests {
                     (pin passive line (at 0 0 0) (length 1) (name "A") (number "1"))
                     (pin passive line (at 0 1 0) (length 1) (name "A") (number "2"))
                     (pin passive line (at 0 2 0) (length 1) (name "Slug") (number "3"))
+                    (pin power_in line (at 0 5 0) (length 1) (name "V-") (number "6"))
+                    (pin power_in line (at 0 6 0) (length 1) (name "TAB") (number "7"))
+                    (pin power_out line (at 0 7 0) (length 1) (name "OUT") (number "8"))
+                    (pin power_in line (at 0 8 0) (length 1) (hide yes) (name "V-") (number "10"))
                     (pin no_connect line (at 0 3 0) (length 1) (name "NC") (number "4")))
                 (symbol "LED_2_0"
                     (pin passive line (at 0 4 0) (length 1) (name "A") (number "5")))))"#
             )
             .as_bytes(),
         )
+    }
+
+    #[test]
+    fn supply_bonds_require_matching_visible_inputs() -> Result<()> {
+        assert_eq!(sample("6,7")?[0].bonds, [["6", "7"]]);
+        for bad in ["6,1", "3,7", "6,8", "6,10"] {
+            assert!(sample(bad).is_err(), "{bad}");
+        }
+        Ok(())
     }
 
     #[test]

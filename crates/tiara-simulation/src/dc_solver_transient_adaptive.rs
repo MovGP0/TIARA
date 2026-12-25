@@ -55,6 +55,32 @@ impl<'a> Reports<'a> {
         false
     }
 
+    fn record(
+        &mut self,
+        circuit: &Circuit,
+        history: &TransientHistory,
+        output: &mut Table,
+        row: Vec<f64>,
+        steps: &mut u32,
+    ) -> Result<(), Error> {
+        if self.due(row[0]) {
+            let row = if let Some(rest) = self.remaining {
+                super::fixed_grid::report_row(
+                    circuit,
+                    history,
+                    &output.columns,
+                    row,
+                    rest.first().copied(),
+                    steps,
+                )?
+            } else {
+                row
+            };
+            append(output, row)?;
+        }
+        Ok(())
+    }
+
     fn bound(&self, at: f64, proposed: f64) -> f64 {
         // Snap the integration ceiling only. Keep source edges distinct.
         let limit = self
@@ -132,7 +158,8 @@ fn run_counted(
         let elapsed = next - at;
         if middle <= at || middle >= next {
             let table = transient_step(circuit, &mut history, at, next, None, &mut steps)?;
-            emit(&mut output, &table, next, &mut reports)?;
+            let row = transient_row(&output.columns, &table, next)?;
+            reports.record(circuit, &history, &mut output, row, &mut steps)?;
             at = next;
             rounding = 0.;
             continue;
@@ -183,9 +210,7 @@ fn run_counted(
             continue;
         }
         emit(&mut output, &first, middle, &mut reports)?;
-        if reports.due(next) {
-            append(&mut output, fine_row)?;
-        }
+        reports.record(circuit, &fine_history, &mut output, fine_row, &mut steps)?;
         history = fine_history;
         rounding = if next.to_bits() == proposed.to_bits() {
             elapsed - increment

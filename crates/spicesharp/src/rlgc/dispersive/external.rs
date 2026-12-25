@@ -224,6 +224,31 @@ impl DispersiveHistory {
         let jump = corner && self.sections.values().any(|s| s.history.jump(stop));
         (stop, corner, jump)
     }
+    /// Return the next jump only if it lies within the given time
+    /// tolerance and no distinct corner lies that close on either side
+    /// of the current time. Used for rounded reports, never integration.
+    #[must_use]
+    pub fn isolated_jump(&self, tolerance: f64) -> Option<f64> {
+        let start = self.time - tolerance;
+        let end = self.time + tolerance;
+        if tolerance <= 0. || !end.is_finite() || start < 0. {
+            return None;
+        }
+        let (arrival, _, jump) = self.boundary(end);
+        if !jump
+            || self.sections.values().any(|sec| {
+                let history = &sec.history;
+                let (first, corner) = history.limit(start, end, false);
+                sec.model.delay <= end - start
+                    || (corner && first < arrival)
+                    || history.limit(arrival, end, false).1
+            })
+        {
+            return None;
+        }
+        Some(arrival)
+    }
+
     fn validate_time(&self, time: f64) -> Result<(), Error> {
         if !time.is_finite()
             || time.is_sign_negative()

@@ -33,6 +33,36 @@ pub(super) fn run(
     grid.collect(columns, 0.0, samples, Some(&table))
 }
 
+/// A decimal report can round a few ulps before a mathematically
+/// simultaneous arrival. Sample the right limit on a private copy. Keep
+/// the exact time grid for integration, error estimates and narrow pulses.
+pub(super) fn report_row(
+    circuit: &Circuit,
+    history: &TransientHistory,
+    columns: &[String],
+    row: Vec<f64>,
+    following: Option<f64>,
+    steps: &mut u32,
+) -> Result<Vec<f64>, Error> {
+    let at = row[0];
+    let Some(arrival) = history.waves.report_arrival(circuit, at) else {
+        return Ok(row);
+    };
+    if following.is_some_and(|t| t <= arrival) {
+        return Ok(row);
+    }
+    let table = general_step(
+        circuit,
+        &mut history.clone(),
+        at,
+        arrival,
+        None,
+        steps,
+        || false,
+    )?;
+    transient_row(columns, &table, at)
+}
+
 pub(super) struct Grid<'a> {
     pub circuit: &'a Circuit,
     pub max_step: Option<f64>,
@@ -97,7 +127,8 @@ impl Grid<'_> {
             .transpose()?;
 
         let mut rows = Vec::with_capacity(samples.size_hint().0);
-        for next in samples {
+        let mut samples = samples.peekable();
+        while let Some(next) = samples.next() {
             if rows.len() >= crate::run_results::MAX_TABLE_CELLS / columns.len() {
                 return Err(Error::Beyond(
                     "a transient that exceeds the result table size limit".into(),
@@ -117,7 +148,19 @@ impl Grid<'_> {
                     self.steps,
                     self.cancelled,
                 )?;
-                transient_row(&columns, &table, next)?
+                let row = transient_row(&columns, &table, next)?;
+                if initial.is_some() {
+                    report_row(
+                        circuit,
+                        self.history,
+                        &columns,
+                        row,
+                        samples.peek().copied(),
+                        self.steps,
+                    )?
+                } else {
+                    row
+                }
             };
             rows.push(row);
             at = next;

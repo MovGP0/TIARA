@@ -317,3 +317,25 @@ fn ideal_and_dispersive_delays_add_on_both_reporting_grids() {
         }
     }
 }
+
+#[test]
+fn report_samples_the_rounded_front_without_advancing_the_source() {
+    // Decimal arithmetic: 1 ps + 3 * sqrt(250 pH * 0.1 pF) = 16 ps.
+    // In binary the sum can round just above the 16 ps report.
+    let base = "Rounded\nVin in 0 PULSE(0 1 1p 0 0 120p 200p)\nRs in a 50\nO1 a 0 b 0 cab\n.model cab LTRA(R=10 L=250p C=.1p LEN=3)\nRl b 0 50\n.tran 1p 18p\n.end";
+    let front = 0.5 * (-0.3_f64).exp();
+    for options in ["", ".options TRTOL=7\n"] {
+        let deck = base.replace(".tran", &format!("{options}.tran"));
+        let wave = run_transient(&deck);
+        let b = wave.column("V(b)").unwrap();
+        near(b[15], 0.);
+        near(b[16], front);
+        assert!(b[17] > 0.);
+        let shifted = run_transient(&deck.replace("1p 0 0", "1.000000001p 0 0"));
+        near(shifted.column("V(b)").unwrap()[16], 0.);
+        // A distinct following edge within the same rounding window
+        // prevents treating this report as an isolated step.
+        let pulse = run_transient(&deck.replace("120p", "8e-27"));
+        near(pulse.column("V(b)").unwrap()[16], 0.);
+    }
+}

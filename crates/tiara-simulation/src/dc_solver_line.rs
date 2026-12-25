@@ -229,6 +229,29 @@ impl Waves {
         }
         (bound, jump)
     }
+    // A report time and a flight time are computed independently. Look
+    // only as far as the first rounded jump, never across another event.
+    pub(super) fn report_arrival(&self, circuit: &Circuit, at: f64) -> Option<f64> {
+        let h = self.dispersion.as_ref()?;
+        if self.corner || at <= 0. {
+            return None;
+        }
+        let ceiling = 4.0_f64.mul_add(f64::EPSILON * at, at);
+        let arrival = h.isolated_jump(ceiling - at)?;
+        if arrival <= at
+            || self
+                .queues
+                .iter()
+                .any(|q| q.next_event(at).is_some_and(|(t, _)| t <= ceiling))
+            || circuit
+                .drives
+                .iter()
+                .any(|(_, w)| w.next_breakpoint(at).is_some_and(|t| t <= ceiling))
+        {
+            return None;
+        }
+        Some(arrival)
+    }
     pub(super) fn hold_until(&mut self, time: f64) -> Result<(), Error> {
         if let Some(history) = &mut self.dispersion {
             history.hold_until(time)?;

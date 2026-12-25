@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import type { AnalysisRun } from "../analysis";
 import { engineeringReading } from "../analysis-results/axes";
+import { resultPlots } from "../analysis-results/resultPlot";
 import { RunResults } from "../analysis-results/RunResults";
 import { trapFocus, useModal } from "../shared/modal";
 import type { TransientReply } from "./types";
@@ -36,8 +37,31 @@ export function TransientResults({ data, close }: { data: Data; close: () => voi
   {
     const keys = [0, ...family.slice(start, start + PAGE)];
     const columns = keys.map(i => data.columns[i].replace(/^Excitation (.+)$/, "$1 · excitation"));
-    return { title: "Transient Analysis", engine: "TIARA", domain: "time", summary: output,
+    const analysis: AnalysisRun = { title: "Transient Analysis", engine: "TIARA", domain: "time", summary: output,
       table: { columns, rows: data.rows.map(row => keys.map(i => row[i])) } };
+    const omitted = data.omitted;
+    if (omitted?.length)
+    {
+      // A gap belongs to the plot only. Never interpolate a current
+      // or voltage through an unbounded edge or invent a table row.
+      analysis.plots = resultPlots(analysis);
+      for (const curve of analysis.plots[0].curves)
+      {
+        const points: typeof curve.points = [];
+        let cursor = 0;
+        for (const point of curve.points)
+        {
+          if (point && cursor < omitted.length && omitted[cursor] < point[0])
+          {
+            if (points.length) { points.push(null); }
+            while (cursor < omitted.length && omitted[cursor] < point[0]) { cursor++; }
+          }
+          points.push(point);
+        }
+        curve.points = points;
+      }
+    }
+    return analysis;
   }, [data, output, family, start]);
   const { rows } = run.table;
   return <dialog ref={ref} className="workbench-dialog netlist-transfer" aria-labelledby={id}
@@ -57,6 +81,11 @@ export function TransientResults({ data, close }: { data: Data; close: () => voi
       {(["Curves", "Table"] as const).map(item => <button key={item} type="button"
         aria-pressed={mode === item} onClick={() => setMode(item)}>{item}</button>)}
     </div>
+    {data.omitted?.length ? <div role="status" className="transfer-controls">
+      Line response unbounded at {data.omitted.slice(0, 3).map(time => engineeringReading(time, "s")).join(", ")}
+      {data.omitted.length > 3 ? ` and ${data.omitted.length - 3} more times` : ""}.
+      {" "}Use a finite rise or fall time to include these samples.
+    </div> : null}
     <RunResults key={output + start} run={run} mode={mode}
       axisLabels={{ xLabel: "Time [s]", yLabel: output + " [" + unit + "]" }} />
     <footer>

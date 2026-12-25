@@ -11,7 +11,7 @@ export interface NetlistFindInfo { open: boolean; replaceOpen: boolean; againEna
 
 export interface FrequencyResponse { columns: string[]; rows: number[][]; plots: import("../analysis").AnalysisPlot[] }
 export type AcTransferReply = { type: "acSettings" } | { type: "acResults"; voltage: FrequencyResponse; current?: FrequencyResponse };
-export type TransientReply = { type: "transientSettings" } | { type: "transientResults"; columns: string[]; rows: number[][] };
+export type TransientReply = { type: "transientSettings" } | { type: "transientResults"; columns: string[]; rows: number[][]; omitted?: number[] };
 export interface NoiseReply
 {
   type: "noiseResults";

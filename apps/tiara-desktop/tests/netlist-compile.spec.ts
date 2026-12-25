@@ -68,6 +68,13 @@ test.beforeEach(async ({ page }) =>
         }
         if (command.type === "transient")
         {
+          if (info.text.startsWith("Diffusive cable"))
+          {
+            return { ...info, compilation: { success: true, transfer: {
+              type: "transientResults", columns: ["time", "V(a)", "I(Vin)"], omitted: [2e-6],
+              rows: [[0, 0, 0], [1e-6, 0, 0], [3e-6, 1, -0.02], [4e-6, 1, -0.01]]
+            } } };
+          }
           if (!info.text.includes(".tran"))
           {
             const settings = command.settings;
@@ -635,4 +642,21 @@ test("Set Parameters edits the active draft, allows validation retry and leaves 
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
   await expect(source).toHaveValue(updated);
+});
+
+test("Transient marks unbounded samples and leaves a gap in both curve families", async ({ page }) =>
+{
+  const result = page.getByRole("dialog", { name: "Transient Analysis", exact: true });
+  await page.getByLabel("Netlist source", { exact: true }).fill("Diffusive cable\nVin a 0 PULSE(0 1 2u 0 0 5u 10u)\nO1 a 0 b 0 cab\n.model cab LTRA(R=50 C=20n LEN=1)\n.tran 1u 4u\n.end");
+  await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
+  await page.locator('[data-command-id="MITransient"]').click();
+  await expect(result.getByRole("status")).toContainText(/unbounded at 2\s*[µμu]s/);
+  const curves = result.locator("polyline.curve-line");
+  await expect(curves).toHaveCount(2);
+  await result.getByRole("combobox").selectOption("Currents");
+  await expect(curves).toHaveCount(2);
+  await result.getByRole("button", { name: "Table", exact: true }).click();
+  const rows = result.getByRole("table", { name: "Analysis values" }).locator("tbody tr");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(2).locator("td").first()).toHaveAttribute("title", "0.000003");
 });

@@ -7,6 +7,22 @@ import type { NetlistEditorAction, NetlistEditorCommand, NetlistEditorInfo, Netl
 
 type Port = (action: NetlistEditorAction) => Promise<NetlistEditorInfo | null>;
 export const NETLIST_CLIPBOARD_IDLE_MS = 250;
+function validOmissions(rows: number[][], omitted: number[] | undefined)
+{
+  if (omitted === undefined) { return true; }
+  if (!Array.isArray(omitted)) { return false; }
+  let index = 0;
+  let previous = -1;
+  for (const time of omitted)
+  {
+    if (!Number.isFinite(time) || time < 0 || time <= previous) { return false; }
+    while (index < rows.length && rows[index][0] < time) { index++; }
+    if (rows[index]?.[0] === time) { return false; }
+    previous = time;
+  }
+  return true;
+}
+
 function validResponse(data: FrequencyResponse, kind: "V" | "I", reference?: FrequencyResponse)
 {
   const { columns, rows, plots } = data;
@@ -511,7 +527,7 @@ export class NetlistEditorController
         if (command.type === "transient" && !failed)
         {
           if (!transfer || voltages || ac || (transfer.type === "transientSettings" ? command.settings
-            : transfer.type !== "transientResults" || transfer.columns[0] !== "time" || transfer.columns.length < 2
+            : transfer.type !== "transientResults" || !validOmissions(transfer.rows, transfer.omitted) || transfer.columns[0] !== "time" || transfer.columns.length < 2
               || transfer.columns.slice(1).some(name => !/^(?:Excitation )?[VI]\(.+\)$/.test(name))
               || new Set(transfer.columns).size !== transfer.columns.length || !transfer.rows.length
               || transfer.rows.some((row, i) => row.length !== transfer.columns.length || row.some(value => !Number.isFinite(value))

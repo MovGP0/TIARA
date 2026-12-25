@@ -85,4 +85,7 @@ name. Pin endpoints remain fixed across the two styles.
 On 2026-12-25 TIARA added IEC alternatives to 26 CERN single-gate
 entries. The changes restore eight NC pads and correct signal names,
 control polarity, output types, switch contacts and descriptions.
+On 2026-12-25 TIARA added IEC alternatives covering 43 units in 24
+translator, switch and logic entries. The changes restore two NC pads
+and correct buffer and switch roles, enable names and descriptions.
 See ../README.md for the source revision and attribution.

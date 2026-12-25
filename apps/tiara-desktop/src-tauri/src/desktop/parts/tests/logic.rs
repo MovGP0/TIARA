@@ -239,6 +239,90 @@ fn single_gate_packages_retain_pin_identity_and_polarity() -> Result<(), String>
     ])
 }
 
+#[test]
+fn translators_switches_and_multi_gate_packages_keep_channel_assignments() -> Result<(), String> {
+    let single = "NC IN GND OUT VCC";
+    let dual = "IN GND IN OUT VCC OUT";
+    let triple = "IN OUT IN GND OUT IN OUT VCC";
+    let hex = "IN OUT IN OUT IN OUT GND OUT IN OUT IN OUT IN VCC";
+    check_logic_packages(&[
+        ("741T125", "~{G} IN GND OUT VCC", "tri_state", "1"),
+        ("741T34_a", "VCCA A GND B VCCB", "output", ""),
+        ("741T45", "VCCA GND A B DIR VCCB", "", ""),
+        ("741T87", "A B GND Y VCC", "output", "4"),
+        ("742G04", dual, "output", "46"),
+        ("742G07", dual, "open_collector", ""),
+        ("742G126", "1OE 1A 2Y GND 2A 1Y 2OE VCC", "tri_state", ""),
+        ("742G157", "A B ~{Y} GND Y ~{A}/B ~{G} VCC", "output", "37"),
+        ("742G17", dual, "output", ""),
+        ("742G241", "~{OE} A Y GND A Y OE VCC", "tri_state", "1"),
+        ("742G38", "A B Y GND A B Y VCC", "open_collector", "37"),
+        (
+            "742G80",
+            "1CLK 1D 2~{Q} GND 2CLK 2D 1~{Q} VCC",
+            "output",
+            "37",
+        ),
+        ("743G14", triple, "output", "257"),
+        ("743G17", triple, "output", ""),
+        ("746G17", hex, "output", ""),
+        (
+            "746G17_a",
+            "1A 1Y 2A 2Y 3A 3Y GND 4Y 4A 5Y 5A 6Y 6A VCC",
+            "output",
+            "",
+        ),
+        ("74CB3T1G125", "~{OE} A GND B VCC", "", "1"),
+        ("BU4S584G2", single, "output", "4"),
+        (
+            "NL27WZ125",
+            "~{OE} A Y GND A Y ~{OE} VCC",
+            "tri_state",
+            "17",
+        ),
+        ("NL27WZ17", dual, "output", ""),
+        ("TC4S66F", "IN/OUT OUT/IN VSS CONT VDD", "", ""),
+        ("TC7S04F", single, "output", "4"),
+        ("V1G66", "Y Z GND E VCC", "passive", ""),
+        ("V2G66", "Z Y E GND Z Y E VCC", "passive", ""),
+    ])
+}
+
+// Each row lists the exposed package pads for one independently placeable unit.
+fn channel_pads(model: &str) -> &'static [&'static [&'static str]] {
+    match model {
+        "NC7W07" | "NC7W14" | "742G04" | "742G07" | "742G17" | "NL27WZ17" => {
+            &[&["1", "6"], &["3", "4"]]
+        }
+        "NC7WZ125" | "742G126" | "742G241" | "NL27WZ125" => &[&["1", "2", "6"], &["3", "5", "7"]],
+        "742G38" | "742G80" | "V2G66" => &[&["1", "2", "7"], &["3", "5", "6"]],
+        "743G14" | "743G17" => &[&["1", "7"], &["3", "5"], &["2", "6"]],
+        "746G17" => &[
+            &["1", "2"],
+            &["3", "4"],
+            &["5", "6"],
+            &["8", "9"],
+            &["10", "11"],
+            &["12", "13"],
+        ],
+        _ => &[],
+    }
+}
+
+fn package_role<'a>(model: &str, label: &str, outputs: &'a str) -> &'a str {
+    match label {
+        "VCC" | "GND" | "VDD" | "VSS" | "VCCA" | "VCCB" => "power_in",
+        "NC" => "no_connect",
+        "A" | "B" if matches!(model, "NC7SZ66P5X" | "741G66" | "74CB3T1G125") => "passive",
+        "A" | "B" if model == "741T45" => "bidirectional",
+        "B" if model == "741T34_a" => outputs,
+        "CX" | "CX/RX" | "IN/OUT" | "OUT/IN" => "passive",
+        "1Y" | "2Y" | "3Y" | "4Y" | "5Y" | "6Y" | "~{Y0}" | "~{Y1}" | "~{Y2}" | "~{Y3}" | "Y"
+        | "~{Y}" | "Z" | "OUT" | "Q" | "~{Q}" | "1~{Q}" | "2~{Q}" => outputs,
+        _ => "input",
+    }
+}
+
 fn check_logic_packages(cases: &[(&str, &str, &str, &str)]) -> Result<(), String> {
     let f = Fixture::new()?;
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -258,12 +342,18 @@ fn check_logic_packages(cases: &[(&str, &str, &str, &str)]) -> Result<(), String
                 | "741G97"
                 | "741G98"
                 | "741G99"
+                | "741T34_a"
+                | "741T45"
+                | "742G157"
+                | "746G17_a"
+                | "74CB3T1G125"
         );
         let item = items.iter().find(|p| p.name == model).ok_or(model)?;
         let super::Asset::Symbol(symbol) = &item.asset else {
             return Err(model.into());
         };
-        let units = if model.starts_with("NC7W") { 2 } else { 1 };
+        let channels = channel_pads(model);
+        let units = u16::try_from(channels.len().max(1)).map_err(|e| e.to_string())?;
         for unit in 1..=units {
             let mut original = None;
             for style in [1, 2] {
@@ -277,19 +367,11 @@ fn check_logic_packages(cases: &[(&str, &str, &str, &str)]) -> Result<(), String
                     let pad = (idx + 1).to_string();
                     let p = pins.iter().find(|p| p.number == pad).ok_or(model)?;
                     assert_eq!(p.name, label, "{model} pad {pad}");
-                    let role = match label {
-                        "VCC" | "GND" => "power_in",
-                        "NC" => "no_connect",
-                        "A" | "B" if matches!(model, "NC7SZ66P5X" | "741G66") => "passive",
-                        "CX" | "CX/RX" => "passive",
-                        "1Y" | "2Y" | "~{Y0}" | "~{Y1}" | "~{Y2}" | "~{Y3}" | "Y" | "Z" | "OUT"
-                        | "Q" | "~{Q}" => outputs,
-                        _ => "input",
-                    };
+                    let role = package_role(model, label, outputs);
                     assert_eq!(p.electrical, role, "{model} pad {pad}");
                     assert_eq!(
                         p.hidden,
-                        label == "NC" || hidden_rails && matches!(label, "VCC" | "GND")
+                        label == "NC" || hidden_rails && role == "power_in"
                     );
                     if style == 2 {
                         assert_eq!(
@@ -297,7 +379,10 @@ fn check_logic_packages(cases: &[(&str, &str, &str, &str)]) -> Result<(), String
                             bubbles.contains(&pad),
                             "{model} {pad}"
                         );
-                        assert_eq!(p.shape == "clock", matches!(label, "CP" | "CK" | "CLK"));
+                        assert_eq!(
+                            p.shape == "clock",
+                            matches!(label, "CP" | "CK" | "CLK" | "1CLK" | "2CLK")
+                        );
                     }
                 }
                 let mut editor = crate::Editor::default();
@@ -319,15 +404,12 @@ fn check_logic_packages(cases: &[(&str, &str, &str, &str)]) -> Result<(), String
                     .into_iter()
                     .map(|(n, at)| (n.to_owned(), at))
                     .collect::<Vec<_>>();
-                if units == 2 {
-                    let channels = if model == "NC7WZ125" {
-                        ["126", "357"]
-                    } else {
-                        ["16", "34"]
-                    };
-                    let selected = channels[usize::from(unit - 1)];
-                    assert_eq!(pads.len(), selected.len());
-                    assert!(pads.iter().all(|(n, _)| selected.contains(n)));
+                if let Some(selected) = channels.get(usize::from(unit - 1)) {
+                    assert_eq!(pads.len(), selected.len(), "{model} channel {unit}");
+                    assert!(
+                        pads.iter().all(|(n, _)| selected.contains(&n.as_str())),
+                        "{model} channel {unit}"
+                    );
                 }
                 assert_eq!(original.get_or_insert_with(|| pads.clone()), &pads);
             }

@@ -24,6 +24,7 @@ impl Model {
         };
         let mut model = JfetModel {
             kelvin: self.default_nominal_kelvin,
+            junction_shunt: self.junction_shunt,
             channel,
             ..JfetModel::default()
         };

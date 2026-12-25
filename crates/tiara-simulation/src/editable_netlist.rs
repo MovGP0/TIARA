@@ -232,7 +232,7 @@ fn bind_cards(
             );
         }
         if card.head.text.eq_ignore_ascii_case(".MODEL") {
-            let model = Model::read_case(card, changes, analyses.temperatures)?;
+            let model = Model::read_case(card, changes, &analyses)?;
             if symbols
                 .models
                 .insert(model.name.text.to_ascii_uppercase(), models.len())

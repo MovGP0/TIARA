@@ -6,6 +6,7 @@ use super::{Analyses, BTreeMap, Diagnostic, Program, Target, bind_cards, source}
 pub(super) struct Axes {
     text: Option<String>,
     temperatures: super::Temperatures,
+    numerical: super::strict::NumericalOptions,
     slots: BTreeMap<String, usize>,
 }
 
@@ -102,6 +103,7 @@ impl Axes {
         if !axes.slots.is_empty() {
             axes.text = Some(text.to_owned());
             axes.temperatures = program.analyses.temperatures;
+            axes.numerical = program.analyses.numerical;
         }
         Ok(axes)
     }
@@ -136,6 +138,7 @@ impl Axes {
             cards,
             Analyses {
                 temperatures: self.temperatures,
+                numerical: self.numerical,
                 ..Analyses::default()
             },
             &overrides,

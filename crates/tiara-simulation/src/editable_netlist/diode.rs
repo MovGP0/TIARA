@@ -84,6 +84,7 @@ impl Model {
         let mut law = DiodeTemperature::default();
         let model = &mut law.nominal;
         model.kelvin = self.default_nominal_kelvin;
+        model.junction_shunt = self.junction_shunt;
         let mut requires_bv = None;
         for param in &self.parameters {
             let value = param.value;

@@ -30,6 +30,7 @@ pub struct Location {
 #[derive(Debug, Default)]
 pub struct Analyses {
     pub temperatures: Temperatures,
+    pub numerical: NumericalOptions,
     pub operating_point: bool,
     /// Optional SPICE sweep on the noise card, independent of the TINA .AC sweep.
     pub noise_sweep: Option<ac::Arguments>,
@@ -55,8 +56,18 @@ impl Temperatures {
     pub fn nominal(self) -> f64 {
         self.nominal.unwrap_or(27.)
     }
+}
 
-    fn read(&mut self, record: &Record<'_>) -> Result<(), Diagnostic> {
+/// Numerical controls are local to the deck. An absent value preserves the
+/// solver default, including when a sweep rebuilds the model declarations.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct NumericalOptions {
+    /// GMIN in siemens, with zero explicitly disabling the junction shunt.
+    pub junction_shunt: Option<f64>,
+}
+
+impl Analyses {
+    fn read_options(&mut self, record: &Record<'_>) -> Result<(), Diagnostic> {
         let entries = tiara_format_spice::options::parse(record).map_err(|why| Diagnostic {
             bytes: why.bytes,
             message: format!(".OPTIONS: {}", why.message),
@@ -65,8 +76,9 @@ impl Temperatures {
             let name = &entry.name;
             let key = name.text.to_ascii_uppercase();
             let slot = match key.as_str() {
-                "TEMP" => &mut self.ambient,
-                "TNOM" => &mut self.nominal,
+                "TEMP" => &mut self.temperatures.ambient,
+                "TNOM" => &mut self.temperatures.nominal,
+                "GMIN" => &mut self.numerical.junction_shunt,
                 _ => {
                     return Err(Diagnostic::at(
                         name,
@@ -78,17 +90,24 @@ impl Temperatures {
                 return Err(Diagnostic::at(name, format!("Duplicate .OPTIONS {key}.")));
             }
             let value = entry.value.ok_or_else(|| {
-                Diagnostic::at(name, format!(".OPTIONS {key} needs a temperature in °C."))
+                Diagnostic::at(name, format!(".OPTIONS {key} needs a numeric value."))
             })?;
-            let celsius = super::parse_number(value.text)
+            let number = super::parse_number(value.text)
                 .map_err(|e| Diagnostic::at(&value, format!(".OPTIONS {key}: {e}")))?;
-            if celsius <= -273.15 {
+            if key == "GMIN" {
+                if number < 0. {
+                    return Err(Diagnostic::at(
+                        &value,
+                        ".OPTIONS GMIN must be nonnegative (S).",
+                    ));
+                }
+            } else if number <= -273.15 {
                 return Err(Diagnostic::at(
                     &value,
                     format!(".OPTIONS {key} must be above absolute zero."),
                 ));
             }
-            *slot = Some(celsius);
+            *slot = Some(number);
         }
         Ok(())
     }
@@ -216,7 +235,7 @@ pub fn parse(source: &Source<'_>) -> Result<Analyses, Diagnostic> {
             return Err(Diagnostic::at(extra, format!("{name} takes no arguments.")));
         }
         if name == ".OPTIONS" {
-            result.temperatures.read(record)?;
+            result.read_options(record)?;
             continue;
         }
         if name == ".END" {

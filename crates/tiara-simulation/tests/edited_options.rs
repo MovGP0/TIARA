@@ -128,7 +128,7 @@ fn temperature_errors_select_the_offending_utf8_token_without_ignoring_other_con
         ("TEMP", "TEMP"),
         ("TEMP=1\n+ Temp=20", "Temp"),
         ("TNOM=1\n.options tnom=12", "tnom"),
-        ("TEMP=27 ITL1=50", "ITL1"),
+        ("TEMP=27 ITL3=50", "ITL3"),
         ("TEMP=27 trtol=7", "trtol"),
         ("TEMP=27 LIST", "LIST"),
     ] {

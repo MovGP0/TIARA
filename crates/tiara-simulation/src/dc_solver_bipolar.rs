@@ -173,19 +173,27 @@ impl Circuit {
             }
         }
         let trial = match mode {
-            Mode::Step(step) => model
-                .transient_trial(step.elapsed, step.interval.recip(), offsets, mos, &steps)
-                .map_err(|why| match why {
-                    spicesharp::Error::NoConvergence(ref name)
-                        if self.switches.iter().any(|sw| sw.matches(name)) =>
-                    {
-                        Error::Beyond(why.to_string())
-                    }
-                    spicesharp::Error::NoConvergence(_) => Error::DoesNotSettle,
-                    other => Error::from(other),
-                })?,
-            Mode::Bias | Mode::Edge => model.bipolar_bias(&holds)?,
-        };
+            Mode::Step(step) => {
+                model.transient_trial(step.elapsed, step.interval.recip(), offsets, mos, &steps)
+            }
+            Mode::Bias | Mode::Edge => model.bipolar_bias(&holds),
+        }
+        .map_err(|why| match why {
+            spicesharp::Error::NoConvergence(ref name)
+                if self.switches.iter().any(|sw| sw.matches(name)) =>
+            {
+                Error::Beyond(why.to_string())
+            }
+            spicesharp::Error::NoConvergence(device) => Error::Newton {
+                device,
+                phase: match mode {
+                    Mode::Bias => super::NewtonPhase::Bias,
+                    Mode::Step(_) => super::NewtonPhase::Step,
+                    Mode::Edge => super::NewtonPhase::Edge,
+                },
+            },
+            other => Error::from(other),
+        })?;
         if !self.switches.is_empty() {
             history.switches = Some(trial.point.switches().clone());
         }

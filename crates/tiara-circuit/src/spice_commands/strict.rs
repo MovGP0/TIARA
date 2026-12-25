@@ -1,6 +1,7 @@
 //! Strict validation of executable cards. Editor table placeholders are
 //! handled separately by the command entry UI.
 use super::{Directives, ac, dc, noise, transient};
+use std::num::NonZeroU32;
 use std::ops::Range;
 use tiara_format_spice::source::{Record, Source, Token};
 
@@ -70,6 +71,41 @@ pub struct NumericalOptions {
     pub absolute_voltage: Option<f64>,
     /// RELTOL as a fraction of the comparison scale.
     pub relative: Option<f64>,
+    pub iterations: IterationLimits,
+}
+
+/// Newton trials per solve. The three analysis contexts are independent.
+#[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
+pub struct IterationLimits {
+    pub bias: Option<NonZeroU32>,
+    pub sweep: Option<NonZeroU32>,
+    pub step: Option<NonZeroU32>,
+}
+
+fn read_limit(
+    key: &str,
+    slot: &mut Option<NonZeroU32>,
+    name: &Token<'_>,
+    value: Option<&Token<'_>>,
+) -> Result<(), Diagnostic> {
+    if slot.is_some() {
+        return Err(Diagnostic::at(name, format!("Duplicate .OPTIONS {key}.")));
+    }
+    let invalid = || {
+        Diagnostic::at(
+            value.unwrap_or(name),
+            format!(".OPTIONS {key} must be an integer from 1 to 10000."),
+        )
+    };
+    let count = value
+        .and_then(|v| super::parse_number(v.text).ok())
+        .filter(|n| (1.0..=10_000.).contains(n) && n.fract() == 0.)
+        .ok_or_else(invalid)?;
+    // Integral and in the Netlist Editor's bounds above, including scaled values.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let limit = NonZeroU32::new(count as u32);
+    *slot = limit;
+    Ok(())
 }
 
 impl Analyses {
@@ -81,6 +117,17 @@ impl Analyses {
         for entry in entries {
             let name = &entry.name;
             let key = name.text.to_ascii_uppercase();
+            let limits = &mut self.numerical.iterations;
+            let limit = match key.as_str() {
+                "ITL1" => Some(&mut limits.bias),
+                "ITL2" => Some(&mut limits.sweep),
+                "ITL4" => Some(&mut limits.step),
+                _ => None,
+            };
+            if let Some(slot) = limit {
+                read_limit(&key, slot, name, entry.value.as_ref())?;
+                continue;
+            }
             let slot = match key.as_str() {
                 "TEMP" => &mut self.temperatures.ambient,
                 "TNOM" => &mut self.temperatures.nominal,

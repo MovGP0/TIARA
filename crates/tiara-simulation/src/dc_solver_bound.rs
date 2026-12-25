@@ -27,6 +27,13 @@ fn diode_labels(circuit: &Circuit) -> Vec<String> {
         .collect()
 }
 
+fn linear_element(part: &Part) -> Result<Element<'_>, Error> {
+    linear::element(part, false).ok_or_else(|| match part {
+        Part::Resistor { ohms, .. } if *ohms < spicesharp::MIN_RESISTANCE => Error::StepResistance,
+        _ => Error::Beyond("unsupported transient device with local models".into()),
+    })
+}
+
 pub(super) fn solve(
     circuit: &Circuit,
     parts: &[Part],
@@ -42,9 +49,12 @@ pub(super) fn solve(
     let mut models = circuit.diode_models.iter().zip(&extra);
     for (part, label) in parts.iter().zip(&labels) {
         let [a, b] = ends_of(part);
-        let name = label.as_str();
+        let mut name = label.as_str();
         let kind = if matches!(part, Part::Diode { .. }) {
-            let ((&k, &model), aux) = models.next().ok_or(Error::DoesNotSettle)?;
+            // Storage companions can shift every subsequent numeric label.
+            let ((&k, (reference, model)), aux) = models.next().ok_or(Error::DoesNotSettle)?;
+            name = reference;
+            let model = *model;
             if stores_charge(model) {
                 match mode {
                     Mode::Edge => {
@@ -82,9 +92,7 @@ pub(super) fn solve(
             }
             Element::Diode(model)
         } else {
-            linear::element(part, false).ok_or_else(|| {
-                Error::Beyond("unsupported transient device with local models".into())
-            })?
+            linear_element(part)?
         };
         devices.push((name, a, b, kind));
     }
@@ -97,7 +105,14 @@ pub(super) fn solve(
     }
     circuit.load_switches(parts, &labels, &mut devices)?;
     devices.extend(circuit.lines.iter().map(super::BoundLine::device));
-    let model = spicesharp::Circuit::new(devices)?.with_tolerances(circuit.tolerances)?;
+    let mut model = spicesharp::Circuit::new(devices)?.with_tolerances(circuit.tolerances)?;
+    let limit = match mode {
+        Mode::Bias => circuit.iterations.bias,
+        Mode::Step(_) | Mode::Edge => circuit.iterations.step,
+    };
+    if let Some(limit) = limit {
+        model = model.with_iteration_limit(limit);
+    }
     let model = circuit.bind_windings(model, mode)?;
     let model = history.waves.bind(circuit, model, mode)?;
     let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;

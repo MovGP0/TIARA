@@ -34,6 +34,7 @@ use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMe
 use crate::expression;
 use crate::independent_source::{self, Waveform};
 use crate::simulator::Table;
+use crate::spice_commands::strict::IterationLimits;
 use crate::spice_netlist::{GROUND, NATIVE_INITIAL_VOLTAGE, NATIVE_NODESET};
 use crate::transient_storage::{
     check_parallel_presets, initial_condition, oriented_pair, preset_value,
@@ -167,6 +168,15 @@ pub mod transistor {
     }
 }
 
+/// Only an integration trial can be retried on a smaller interval.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NewtonPhase {
+    Bias,
+    Initial,
+    Step,
+    Edge,
+}
+
 /// What can go wrong working a circuit out.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
@@ -182,6 +192,10 @@ pub enum Error {
     ConflictingPresets(String),
     /// The circuit has no ground, so nothing is measured against anything.
     NoGround,
+    /// A transient resistor (possibly a storage companion) is too small to stamp.
+    StepResistance,
+    /// A named nonlinear device exhausted the iterations for this phase.
+    Newton { device: String, phase: NewtonPhase },
     /// The circuit does not settle anywhere - two sources fighting, or a
     /// node joined to nothing.
     DoesNotSettle,
@@ -195,6 +209,19 @@ impl std::fmt::Display for Error {
             Self::Unreadable(line) => write!(f, "this cannot be read: {line}"),
             Self::PwlDomain(what) | Self::ConflictingPresets(what) => f.write_str(what),
             Self::NoGround => write!(f, "the circuit has no ground"),
+            Self::StepResistance => write!(f, "transient resistance below the solver minimum"),
+            Self::Newton { device, phase } => {
+                let context = match phase {
+                    NewtonPhase::Bias => "transient bias (ITL1)",
+                    NewtonPhase::Initial => "initial conditions (ITL4)",
+                    NewtonPhase::Step => "transient step (ITL4)",
+                    NewtonPhase::Edge => "source edge (ITL4)",
+                };
+                write!(
+                    f,
+                    "Nonlinear iteration did not converge at {device} during {context}"
+                )
+            }
             Self::DoesNotSettle => write!(f, "the circuit does not settle"),
         }
     }
@@ -315,7 +342,8 @@ pub(crate) fn read_devices(lines: &[String]) -> Result<Vec<Part>, Error> {
 #[derive(Debug, Clone, PartialEq)]
 struct Circuit {
     tolerances: spicesharp::Tolerances,
-    diode_models: BTreeMap<usize, spicesharp::DiodeModel>,
+    iterations: IterationLimits,
+    diode_models: BTreeMap<usize, (String, spicesharp::DiodeModel)>,
     jfets: Vec<BoundJfet>,
     mosfets: Vec<BoundMosfet>,
     bipolars: Vec<BoundBipolar>,
@@ -461,6 +489,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
     }
     Ok(Circuit {
         tolerances: spicesharp::Tolerances::default(),
+        iterations: IterationLimits::default(),
         diode_models: BTreeMap::new(),
         jfets: Vec::new(),
         mosfets: Vec::new(),
@@ -1268,7 +1297,8 @@ pub fn transient_with_ceiling(
 
 pub(crate) struct EditedModels {
     pub tolerances: spicesharp::Tolerances,
-    pub diodes: BTreeMap<usize, spicesharp::DiodeModel>,
+    pub iterations: IterationLimits,
+    pub diodes: BTreeMap<usize, (String, spicesharp::DiodeModel)>,
     pub jfets: Vec<BoundJfet>,
     pub mosfets: Vec<BoundMosfet>,
     pub bipolars: Vec<BoundBipolar>,
@@ -1308,6 +1338,7 @@ pub(crate) fn edited_transient(
     .map_err(Error::Beyond)?;
     let EditedModels {
         tolerances,
+        iterations,
         diodes: models,
         jfets,
         mosfets,
@@ -1318,6 +1349,7 @@ pub(crate) fn edited_transient(
     } = bindings;
     let mut circuit = Circuit::read(netlist)?;
     circuit.tolerances = tolerances;
+    circuit.iterations = iterations;
     circuit.couplings = couplings;
     circuit.lines = lines;
     for (i, p) in circuit.parts.iter().enumerate() {
@@ -1771,7 +1803,7 @@ fn integrate(
     let table = if circuit.has_models() {
         bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(|why| {
             match why {
-                Error::DoesNotSettle => why,
+                Error::DoesNotSettle | Error::Newton { .. } | Error::StepResistance => why,
                 _ => Error::Unreadable(format!("At {next:e} s: {why}")),
             }
         })?
@@ -2170,7 +2202,15 @@ fn solve_at_fixed_storage(
         return Ok(table);
     }
     if circuit.has_models() {
-        return bound::solve(circuit, &devices, history, bound::Mode::Edge);
+        return bound::solve(circuit, &devices, history, bound::Mode::Edge).map_err(
+            |why| match why {
+                Error::Newton { device, .. } if at == 0. => Error::Newton {
+                    device,
+                    phase: NewtonPhase::Initial,
+                },
+                other => other,
+            },
+        );
     }
     pwl::transient(circuit, devices, &mut history.segments, at)
 }

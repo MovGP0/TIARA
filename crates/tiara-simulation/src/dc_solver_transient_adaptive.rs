@@ -30,6 +30,7 @@ pub(super) fn run(
 
     let mut at = 0.0;
     let mut rounding = 0.0;
+    let mut rejected = None;
     let mut steps = 0;
     let max_step = circuit.line_limit(Some(max_step)).unwrap_or(max_step);
     let mut trial_interval = max_step.min((stop / 128.0).max(f64::from_bits(1)));
@@ -56,7 +57,7 @@ pub(super) fn run(
         let (next, _) = transient_boundary(circuit, at, bound, 4. * f64::EPSILON * bound);
         let (next, _) = history.waves.limit(at, next, false);
         if next <= at {
-            return Err(Error::DoesNotSettle);
+            return Err(rejected.unwrap_or(Error::DoesNotSettle));
         }
         let middle = at.midpoint(next);
         let elapsed = next - at;
@@ -83,29 +84,29 @@ pub(super) fn run(
             ))
         })();
         let (first, coarse_row, fine_row) = match attempt {
-            Err(Error::DoesNotSettle) => {
+            // Reducing dt lowers the capacitor companion resistance. If it
+            // falls below the stamping floor, report what forced the retry.
+            Err(Error::StepResistance) => return Err(rejected.unwrap_or(Error::StepResistance)),
+            Err(why) if retryable(&why) => {
+                // Both trial histories are discarded. Keep the failing device
+                // if the next halving can no longer yield a usable interval.
+                if !(elapsed * 0.25).recip().is_finite() {
+                    return Err(why);
+                }
+                rejected = Some(why);
                 trial_interval = elapsed * 0.5;
                 continue;
             }
             other => other?,
         };
-        let error = coarse_row[1..]
-            .iter()
-            .zip(&fine_row[1..])
-            .map(|(&coarse, &fine)| normalized_error(coarse, fine))
-            .chain(fine_history.held.iter().map(|(&part, fine)| {
-                let coarse = coarse_history.at(part).value;
-                // An ideal ramp fixes the capacitor voltage exactly. Its zero
-                // crossing is not an unresolved storage transient. Limiting
-                // relative change there forces attosecond steps and loses
-                // precision in the computed pin current.
-                if history.ramp_caps.contains(&part) {
-                    normalized_error(coarse, fine.value)
-                } else {
-                    storage_error(history.at(part).value, coarse, fine.value)
-                }
-            }))
-            .fold(0.0_f64, f64::max);
+        rejected = None;
+        let error = trial_error(
+            &coarse_row,
+            &fine_row,
+            &history,
+            &coarse_history,
+            &fine_history,
+        );
         if error > 1.0 {
             trial_interval = elapsed * 0.5;
             continue;
@@ -127,6 +128,17 @@ pub(super) fn run(
             elapsed
         };
     }
+}
+
+const fn retryable(error: &Error) -> bool {
+    matches!(
+        error,
+        Error::DoesNotSettle
+            | Error::Newton {
+                phase: super::NewtonPhase::Step,
+                ..
+            }
+    )
 }
 
 fn normalized_error(coarse: f64, fine: f64) -> f64 {
@@ -160,4 +172,30 @@ fn append(output: &mut Table, row: Vec<f64>) -> Result<(), Error> {
     }
     output.rows.push(row);
     Ok(())
+}
+
+fn trial_error(
+    coarse_row: &[f64],
+    fine_row: &[f64],
+    history: &super::TransientHistory,
+    coarse_history: &super::TransientHistory,
+    fine_history: &super::TransientHistory,
+) -> f64 {
+    coarse_row[1..]
+        .iter()
+        .zip(&fine_row[1..])
+        .map(|(&coarse, &fine)| normalized_error(coarse, fine))
+        .chain(fine_history.held.iter().map(|(&part, fine)| {
+            let coarse = coarse_history.at(part).value;
+            // An ideal ramp fixes the capacitor voltage exactly. Its zero
+            // crossing is not an unresolved storage transient. Limiting
+            // relative change there forces attosecond steps and loses
+            // precision in the computed pin current.
+            if history.ramp_caps.contains(&part) {
+                normalized_error(coarse, fine.value)
+            } else {
+                storage_error(history.at(part).value, coarse, fine.value)
+            }
+        }))
+        .fold(0.0_f64, f64::max)
 }

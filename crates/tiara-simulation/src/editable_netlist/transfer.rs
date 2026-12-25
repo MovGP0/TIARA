@@ -254,7 +254,8 @@ impl Program {
             None
         };
         let axis = &grid.main;
-        let family = |outer: Option<(&str, f64)>| -> Result<Table, String> {
+        let mut failure = None;
+        let mut family = |outer: Option<(&str, f64)>| -> Result<Table, String> {
             // Every outer value starts a fresh sweep with the instance hints.
             let mut changes = Vec::with_capacity(2);
             let mut accepted = None;
@@ -279,8 +280,15 @@ impl Program {
                 } else {
                     &circuit
                 };
-                let Some(point) =
-                    program.bias_trial(circuit.as_ref(), changes, accepted.as_ref())?
+                let Some(point) = program
+                    .bias_trial(circuit.as_ref(), changes, accepted.as_ref())
+                    .map_err(|why| {
+                        if matches!(why, spicesharp::Error::NoConvergence(_)) {
+                            // Use the original deck, even when a model sweep rebuilt its cards.
+                            failure = Some(self.solve_error(&why).bytes);
+                        }
+                        why.to_string()
+                    })?
                 else {
                     return program.linear_point(parts, changes.iter().copied());
                 };
@@ -294,21 +302,21 @@ impl Program {
             };
             rows(&columns, &axis.values, solve)
         };
-        grid.nested
-            .as_ref()
-            .map_or_else(
-                || family(None),
-                |outer| {
-                    dc_sweep::run_nested_grid(
-                        &axis.name,
-                        &axis.values,
-                        &outer.name,
-                        &outer.values,
-                        |value| family(Some((&outer.name, value))),
-                    )
-                },
+        let result = if let Some(outer) = &grid.nested {
+            dc_sweep::run_nested_grid(
+                &axis.name,
+                &axis.values,
+                &outer.name,
+                &outer.values,
+                |value| family(Some((&outer.name, value))),
             )
-            .map_err(problem)
+        } else {
+            family(None)
+        };
+        result.map_err(|message| Diagnostic {
+            bytes: failure.unwrap_or(location),
+            message,
+        })
     }
 
     // None selects the exact linear fallback for tiny resistances.
@@ -317,14 +325,11 @@ impl Program {
         circuit: Option<&spicesharp::Circuit<'s>>,
         changes: &[DcOverride<'_>],
         accepted: Option<&spicesharp::SwitchStates>,
-    ) -> Result<Option<spicesharp::Point<'s, f64>>, String> {
+    ) -> Result<Option<spicesharp::Point<'s, f64>>, spicesharp::Error> {
         let tiny = changes.iter().any(|change| matches!(change, DcOverride::Resistance(_, r) if *r < spicesharp::MIN_RESISTANCE));
         circuit
             .filter(|_| !tiny || self.requires_binding())
-            .map(|c| {
-                c.op_at(changes.iter().copied(), accepted)
-                    .map_err(|why| why.to_string())
-            })
+            .map(|c| c.op_at(changes.iter().copied(), accepted))
             .transpose()
     }
 
@@ -339,7 +344,11 @@ impl Program {
         if tiny && !self.requires_binding() {
             Ok(None)
         } else {
-            self.bound_circuit_at(parts, true, ambient).map(Some)
+            let mut circuit = self.bound_circuit_at(parts, true, ambient)?;
+            if let Some(limit) = self.analyses.numerical.iterations.sweep {
+                circuit = circuit.with_iteration_limit(limit);
+            }
+            Ok(Some(circuit))
         }
     }
 

@@ -51,8 +51,16 @@ impl Program {
         self.netlist
             .lines
             .retain(|line| !line.starts_with(super::DIRECT));
-        let mut table = dc_solver::edited_transient(&self.netlist, &request, bindings)
-            .map_err(|why| problem(why.to_string()))?;
+        let mut table =
+            dc_solver::edited_transient(&self.netlist, &request, bindings).map_err(|why| {
+                let mut diagnostic = problem(why.to_string());
+                if let dc_solver::Error::Newton { device, .. } = why
+                    && let Some(part) = self.elements.iter().find(|e| e.reference.text == device)
+                {
+                    diagnostic.bytes.clone_from(&part.reference.bytes);
+                }
+                diagnostic
+            })?;
         let sources = self
             .elements
             .iter()
@@ -133,11 +141,15 @@ impl Program {
                 );
             } else {
                 // Model indices follow the remaining two-terminal cards.
-                diodes.insert(ordinal, e.diode_at(model, ambient)?);
+                diodes.insert(
+                    ordinal,
+                    (e.reference.text.clone(), e.diode_at(model, ambient)?),
+                );
             }
         }
         Ok(dc_solver::EditedModels {
             tolerances: self.tolerances(),
+            iterations: self.analyses.numerical.iterations,
             diodes,
             jfets,
             mosfets,

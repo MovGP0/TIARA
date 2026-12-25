@@ -234,7 +234,12 @@ impl Program {
         parts: &'a [Part],
         bias: bool,
     ) -> Result<Circuit<'a>, Diagnostic> {
-        self.bound_circuit_at(parts, bias, self.analyses.temperatures.ambient())
+        let mut circuit =
+            self.bound_circuit_at(parts, bias, self.analyses.temperatures.ambient())?;
+        if let Some(limit) = self.analyses.numerical.iterations.bias {
+            circuit = circuit.with_iteration_limit(limit);
+        }
+        Ok(circuit)
     }
 
     pub(super) fn bound_circuit_at<'a>(

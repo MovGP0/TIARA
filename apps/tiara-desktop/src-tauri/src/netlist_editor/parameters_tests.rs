@@ -211,7 +211,7 @@ fn editor_tnom_rebinds_the_draft_and_unsupported_options_clear_voltages() {
         &mut state,
         &current,
         NetlistEditorCommand::Text {
-            text: current.text.replace("TNOM=77", "TNOM=77\n+ ITL1=50"),
+            text: current.text.replace("TNOM=77", "TNOM=77\n+ ITL3=50"),
             selection: None,
         },
     )
@@ -223,7 +223,7 @@ fn editor_tnom_rebinds_the_draft_and_unsupported_options_clear_voltages() {
     assert!(!report.success && report.voltages.is_none());
     assert_eq!(
         &result.text[result.selection.start..result.selection.end],
-        "ITL1"
+        "ITL3"
     );
 }
 
@@ -285,4 +285,47 @@ fn editor_validates_relative_tolerance_and_applies_voltage_limit_to_the_next_sol
     assert!((volts(&current) - tangent).abs() < 1e-15);
     assert!(residual(volts(&current)).abs() < 2e-9);
     assert!((volts(&current) - volts(&first)).abs() > 1e-7);
+}
+
+#[test]
+fn editor_iteration_limits_write_the_selected_card_and_invalidate_previous_bias() {
+    let source =
+        "Clamped µ\nV1 out 0 1m\nDload out 0 pn\n.model pn D(IS=1u)\n.options GMIN=0\n.op\n.end\n";
+    for (slot, key) in [(10, "ITL1"), (11, "ITL2"), (15, "ITL4")] {
+        let mut state = NetlistEditorState::default();
+        let info = open(&mut state, source);
+        let initial = solve(&mut state, &info);
+        let first = state.finish_run(initial).unwrap().unwrap();
+        assert!((volts(&first) - 1e-3).abs() < 1e-15);
+        let late = solve(&mut state, &first);
+        let opened = begin(&mut state, &first).unwrap().unwrap();
+        let mut invalid = submission(&opened);
+        invalid["action"]["values"][slot] = json!("1.5");
+        assert!(finish(&mut state, invalid).unwrap_err().contains(key));
+        assert_eq!(state.document.editor.text, source);
+        let mut retry = submission(&opened);
+        retry["action"]["values"][slot] = json!("1");
+        let edited = finish(&mut state, retry).unwrap().unwrap();
+        assert!(edited.text.contains(&format!("GMIN=0 {key}=1")));
+        assert!(edited.compilation.is_none() && state.finish_run(late).is_err());
+        let run = solve(&mut state, &edited);
+        let current = state.finish_run(run).unwrap().unwrap();
+        if key == "ITL1" {
+            let report = current.compilation.as_ref().unwrap();
+            assert!(!report.success && report.voltages.is_none());
+            assert_eq!(
+                &current.text[current.selection.start..current.selection.end],
+                "Dload"
+            );
+        } else {
+            assert!((volts(&current) - 1e-3).abs() < 1e-15);
+        }
+        let undone = change(&mut state, &current, NetlistEditorCommand::Undo)
+            .unwrap()
+            .unwrap();
+        assert_eq!(undone.text, source);
+        let run = solve(&mut state, &undone);
+        let restored = state.finish_run(run).unwrap().unwrap();
+        assert!((volts(&restored) - 1e-3).abs() < 1e-15);
+    }
 }

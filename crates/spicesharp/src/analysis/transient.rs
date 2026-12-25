@@ -37,6 +37,7 @@ struct GearMemory<'a> {
     intervals: [f64; GEAR_HISTORY],
     earlier: BTreeMap<&'a str, [f64; GEAR_HISTORY]>,
     jfet: ChargeHistory<'a, 2>,
+    bipolar: ChargeHistory<'a, 4>,
 }
 
 impl<'a> GearMemory<'a> {
@@ -307,7 +308,7 @@ impl<'a> Circuit<'a> {
                 && let Some(device) = self
                     .devices
                     .iter()
-                    .find(|d| matches!(d.element, Element::Bipolar(..) | Element::Mos1(..)))
+                    .find(|d| matches!(d.element, Element::Mos1(..)))
             {
                 return Err(Error::InvalidValue(format!(
                     "Gear order above 1 for {}",
@@ -322,7 +323,7 @@ impl<'a> Circuit<'a> {
     ///
     /// # Errors
     /// Returns errors from the operating point or an invalid integration
-    /// method. Gear orders above one do not yet support BJTs or MOSFETs.
+    /// method. Gear orders above one do not yet support MOSFETs.
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
         self.check_method(method)?;
         let mut bipolar = BTreeMap::new();
@@ -614,6 +615,32 @@ impl<'a> Transient<'_, 'a> {
         Ok(sources)
     }
 
+    fn bipolar_history(
+        &self,
+        gear: Option<GearStep>,
+        elapsed: f64,
+        slope: f64,
+        trap: bool,
+    ) -> BTreeMap<&'a str, bipolar::History> {
+        self.circuit
+            .dynamics
+            .iter()
+            .map(|(&name, params)| {
+                let state = self.bipolar.get(name).copied().unwrap_or_default();
+                // The transport delay follows physical time. Only the four
+                // displacement currents use the effective Gear interval.
+                let mut history = state.history(params.delay(), elapsed, slope, trap);
+                if let Some(step) = gear {
+                    history.offset =
+                        self.gear
+                            .bipolar
+                            .offsets(name, step, slope, state.storage().0);
+                }
+                (name, history)
+            })
+            .collect()
+    }
+
     fn jfet_history(
         &self,
         gear: Option<GearStep>,
@@ -660,18 +687,6 @@ impl<'a> Transient<'_, 'a> {
                 (name, C::from(-slope.mul_add(held, previous)))
             })
             .collect();
-        let bipolar = self
-            .circuit
-            .dynamics
-            .iter()
-            .map(|(&name, params)| {
-                let state = self.bipolar.get(name).copied().unwrap_or_default();
-                (
-                    name,
-                    state.history(params.delay(), time - self.time, slope, trap),
-                )
-            })
-            .collect();
         let mut storage = BTreeMap::new();
         let mut gates = BTreeMap::new();
         let mut states = BTreeMap::new();
@@ -684,7 +699,7 @@ impl<'a> Transient<'_, 'a> {
                     .map(|(&name, line)| Ok((name, line.incoming(time, true)?)))
                     .collect::<Result<_, Error>>()?,
                 s: slope.into(),
-                bipolar,
+                bipolar: self.bipolar_history(gear, elapsed, slope, trap),
                 mos1: self
                     .mos1
                     .iter()
@@ -719,6 +734,9 @@ impl<'a> Transient<'_, 'a> {
             self.gear.intervals = [0.; GEAR_HISTORY];
         } else if matches!(self.method, Integration::Gear(2..)) {
             self.gear.record(elapsed, &self.memory);
+            for (&name, old) in &self.bipolar {
+                self.gear.bipolar.record(name, old.storage().0);
+            }
             for (&name, old) in &self.jfet {
                 self.gear.jfet.record(name, old.charge);
             }

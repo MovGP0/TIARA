@@ -3,29 +3,33 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "CDCV304"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -6.35 8.89 0)
+			(at 8.255 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "CDCV304"
-			(at 6.35 8.89 0)
+			(at 8.255 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:TSSOP-8_4.4x3mm_P0.65mm"
@@ -52,7 +56,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "0-200 MHz 1:4 Clock Buffer, PCI-X Compliant, TSSOP-8"
+		(property "Description" "1-to-4 LVCMOS clock buffer, low OE forces all outputs low, TSSOP-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74,7 +78,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSSOP*4.4x3mm*P0.65mm*"
+		(property "ki_fp_filters" "TSSOP?8_4.4x3mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85,10 +89,10 @@
 				)
 			)
 		)
-		(symbol "CDCV304_0_1"
+		(symbol "CDCV304_1_1"
 			(rectangle
-				(start -7.62 7.62)
-				(end 7.62 -5.08)
+				(start -6.985 7.62)
+				(end 6.985 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -97,58 +101,72 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "CDCV304_1_1"
+			(text "GND"
+				(at 0 -4.22 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 6.81 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
 			(pin input line
 				(at -10.16 0 0)
-				(length 2.54)
+				(length 3.175)
 				(name "CLKIN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -10.16 5.08 0)
-				(length 2.54)
+				(length 3.175)
 				(name "OE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 5.08 180)
-				(length 2.54)
+				(length 3.175)
 				(name "1Y0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -159,32 +177,32 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 2.54 180)
-				(length 2.54)
+				(length 3.175)
 				(name "1Y1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -192,53 +210,282 @@
 			(pin power_in line
 				(at 0 10.16 270)
 				(length 2.54)
-				(name "V_{DD}"
+				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 0 180)
-				(length 2.54)
+				(length 3.175)
 				(name "1Y2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 -2.54 180)
-				(length 2.54)
+				(length 3.175)
 				(name "1Y3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "CDCV304_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at 0 4.95 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "CLK"
+				(at -5.037 0 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "EN"
+				(at -5.2626 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1Y0"
+				(at 4.8114 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1Y1"
+				(at 4.8114 2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1Y2"
+				(at 4.8114 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "1Y3"
+				(at 4.8114 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -4.22 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 6.81 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "CLKIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "OE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 5.08 180)
+				(length 3.175)
+				(name "1Y0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 2.54 180)
+				(length 3.175)
+				(name "1Y1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "1Y2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 -2.54 180)
+				(length 3.175)
+				(name "1Y3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -247,29 +494,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "PI6C5946002ZH"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 8.89 11.43 0)
+			(at 10.16 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "PI6C5946002ZH"
-			(at -8.89 11.43 0)
+			(at 10.16 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm"
@@ -294,7 +545,7 @@
 				)
 			)
 		)
-		(property "Description" "6 GHz / 12 Gbps Clock / Data 1:2 Fanout Buffer with Internal Termination, TQFN-16"
+		(property "Description" "1-to-2 differential CML clock and data buffer with input termination and synchronous enable, TQFN-16"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -316,7 +567,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TQFN*1EP*3x3mm*P0.5mm*"
+		(property "ki_fp_filters" "TQFN?16-1EP_3x3mm_P0.5mm_EP1.6x1.6mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -327,10 +578,10 @@
 				)
 			)
 		)
-		(symbol "PI6C5946002ZH_0_1"
+		(symbol "PI6C5946002ZH_1_1"
 			(rectangle
-				(start -10.16 10.16)
-				(end 10.16 -10.16)
+				(start -8.89 10.16)
+				(end 8.89 -10.16)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -339,114 +590,128 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "PI6C5946002ZH_1_1"
+			(text "VDD"
+				(at 0 9.35 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.3 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
 			(pin output line
 				(at 12.7 5.08 180)
-				(length 2.54)
+				(length 3.81)
 				(name "Q0+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 12.7 2.54 180)
-				(length 2.54)
+				(length 3.81)
 				(name "Q0-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 12.7 -2.54 180)
-				(length 2.54)
+				(length 3.81)
 				(name "Q1+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 12.7 -5.08 180)
-				(length 2.54)
+				(length 3.81)
 				(name "Q1-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at -10.16 5.08 0)
-				(length 2.54)
+				(length 1.27)
 				(hide yes)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at -10.16 -5.08 0)
-				(length 2.54)
+				(length 1.27)
 				(hide yes)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -457,104 +722,104 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -12.7 -7.62 0)
-				(length 2.54)
+				(length 3.81)
 				(name "EN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -12.7 -2.54 0)
-				(length 2.54)
+				(length 3.81)
 				(name "REF_IN-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin power_out line
 				(at -12.7 7.62 0)
-				(length 2.54)
+				(length 3.81)
 				(name "VREF-AC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -12.7 0 0)
-				(length 2.54)
+				(length 3.81)
 				(name "VTH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -12.7 2.54 0)
-				(length 2.54)
+				(length 3.81)
 				(name "REF_IN+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -565,14 +830,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -584,52 +849,52 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at 10.16 -7.62 180)
-				(length 2.54)
+				(length 1.27)
 				(hide yes)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at 10.16 7.62 180)
-				(length 2.54)
+				(length 1.27)
 				(hide yes)
 				(name "DNC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -641,14 +906,435 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "PI6C5946002ZH_1_2"
+			(rectangle
+				(start -8.89 10.16)
+				(end 8.89 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at 0 7.49 0)
+				(effects
+					(font
+						(size 1.12 1.12)
+					)
+				)
+			)
+			(text "Q0+"
+				(at 6.7164 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "Q0-"
+				(at 6.7164 2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "Q1+"
+				(at 6.7164 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "Q1-"
+				(at 6.7164 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "EN"
+				(at -7.1676 -7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "REF_IN-"
+				(at -5.438 -2.54 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "VREF-AC"
+				(at -5.438 7.62 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "VTH"
+				(at -6.7164 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "REF_IN+"
+				(at -5.438 2.54 0)
+				(effects
+					(font
+						(size 0.8 0.8)
+					)
+				)
+			)
+			(text "VDD"
+				(at 0 9.35 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(text "GND"
+				(at 0 -9.3 0)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 3.81)
+				(name "Q0+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 2.54 180)
+				(length 3.81)
+				(name "Q0-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 -2.54 180)
+				(length 3.81)
+				(name "Q1+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 -5.08 180)
+				(length 3.81)
+				(name "Q1-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 5.08 0)
+				(length 1.27)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 -5.08 0)
+				(length 1.27)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 3.81)
+				(name "EN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 3.81)
+				(name "REF_IN-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_out line
+				(at -12.7 7.62 0)
+				(length 3.81)
+				(name "VREF-AC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 3.81)
+				(name "VTH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 3.81)
+				(name "REF_IN+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 12.7 270)
+				(length 2.54)
+				(hide yes)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 -7.62 180)
+				(length 1.27)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 10.16 7.62 180)
+				(length 1.27)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)

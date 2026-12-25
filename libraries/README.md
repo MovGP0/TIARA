@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad clock distribution and bus translators
+
+**Check existing boards using LTC6994xDCB-1 or -2.** The DFN footprint has seven pads. The [DCB package drawing](https://media.digikey.com/PDF/Data%20Sheets/Linear%20Technology%20PDFs/LTC6994%28-1%2C-2%29.pdf#page=2) identifies pad 7 as internally grounded and allows its PCB connection to be omitted. Both drawings stack passive pad 7 on ground pad 5. The S6 package has six pads and ground on pad 2.
+
+| Devices | Connection checks |
+| --- | --- |
+| [LTC6993](https://media.digikey.com/PDF/Data%20Sheets/Linear%20Technology%20PDFs/LTC6993%28-1%2C-2%2C-3%2C-4%29.pdf) | The -1 and -2 trigger on rising edges, the -3 and -4 on falling edges. Only -2 and -4 retrigger. |
+| [ICM7209](https://archive.org/download/bitsavers_intersildaDataBook_92107455/1981_Intersil_Data_Book.pdf#page=752) | Intersil page 6-22 shows NC on 7. Driving DISABLE on 3 low holds output 5 high and output 6 low. |
+| [MN3101](https://www.experimentalistsanonymous.com/diy/Datasheets/MN3101.pdf) and [MN3102](https://www.experimentalistsanonymous.com/diy/Datasheets/MN3102.pdf) | The negative-supply MN3101 has ground on 1 and VDD on 3. The positive-supply MN3102 reverses those assignments. |
+| [CDCV304](https://www.ti.com/lit/ds/symlink/cdcv304.pdf) and [PI6C5946002](https://www.diodes.com/assets/Datasheets/PI6C5946002.pdf#page=2) | Low OE forces all four CDCV304 outputs low. The differential PI6C5946002 has a reference output on 10 and a termination input on 11. |
+| [TXB0304 and TXBN0304](https://www.ti.com/lit/ds/symlink/txb0304.pdf) | Pad 12 enables TXB when high and TXBN when low. Both translate in either direction. |
+| [TXU0304](https://www.ti.com/lit/ds/symlink/txu0304.pdf) and [TXS02612](https://www.ti.com/lit/ds/symlink/txs02612.pdf) | TXU channels 1 through 3 drive B, channel 4 drives A. The SDIO switch routes data and commands both ways. Its clocks travel from A to B. |
+
 ### KiCad timers and level translators
 
 **Check existing boards using Timer:TLC555xPS.** The previous footprint used 0.65 mm pitch. The [TI PS package drawing](https://www.ti.com/lit/ds/symlink/tlc555.pdf#page=39) specifies a 1.27 mm pitch and a nominal 5.3 × 6.2 mm body. The symbol now selects `Package_SO:SOIC-8_5.3x6.2mm_P1.27mm`. Check the land pattern on the PCB separately. Updating a symbol leaves previously placed footprints in place.

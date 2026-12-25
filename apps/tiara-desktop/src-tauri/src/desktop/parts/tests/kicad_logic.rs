@@ -1,5 +1,6 @@
 mod arithmetic;
 mod buffers;
+mod clock_distribution;
 mod counters;
 mod decoder_pinouts;
 mod decoders;
@@ -32,8 +33,9 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
         ("74xx_IEEE", 179),
         ("74xGxx", 174),
         ("4xxx", 52),
-        ("Timer", 43),
-        ("Logic_LevelTranslator", 16),
+        ("Buffer", 2),
+        ("Timer", 69),
+        ("Logic_LevelTranslator", 54),
         ("4xxx_IEEE", 99),
     ] {
         let mut reviewed = 0;
@@ -126,6 +128,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
 
 fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     gates::check(body, lib, name, unit);
+    clock_distribution::check(body, lib, name);
     timers_translators::check(body, lib, name, unit);
     switch_registers::check(body, lib, name, unit);
     verify_channel(body, lib, name, unit);
@@ -262,6 +265,10 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "\u{03a3}"
                         | "COMP"
                         | "VCO"
+                        | "OSC"
+                        | "DIV"
+                        | "CTR16"
+                        | "t"
                         | "PLL"
                         | "TIMER"
                         | "WDT"
@@ -537,6 +544,10 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         _ if lib == "74xx" && name.contains("16210") => (&["1"], 1, 1..=last),
         "SN74LV1T34DCK" | "SN74LV1T34DBV" => (&["1"], 1, 1..=last),
         "CD40109BPW" => (&["12"], 1, 1..=last),
+        "PI6C5946002ZH" => (&["5", "6", "15", "16"], 1, 1..=last),
+        "ICM7209" => (&["7"], 1, 1..=last),
+        "AD9515" => (&["27", "28"], 1, 1..=last),
+        "82C54_PLCC" => (&["1", "11", "15", "25"], 1, 1..=last),
         "TLC555xPW" => (&["2", "4", "6", "9", "11", "13"], 1, 1..=last),
         _ if lib == "Timer" && name.contains("4541") => (&["4", "11"], 1, 1..=last),
         "74147" if lib == "74xx_IEEE" => (&["15"], 1, 1..=last),

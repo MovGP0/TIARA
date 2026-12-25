@@ -238,6 +238,23 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad decoders and display drivers
+
+On 2026-12-25 TIARA added IEC alternatives to 19 base symbols. Eight derived entries inherit the drawings. KiCad 10.0.9 exported 62 drawings across 31 units. [Desktop regression tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/decoders.rs) check enable polarity, latch controls, blanking and segment output roles after reload. The code converter and demultiplexer markings follow DIN EN 60617-12 sections 33 and 36. A triangle pointing down marks a three-state output. An underlined diamond identifies a sinking open collector.
+
+| Device | Drawing and pin checks |
+| --- | --- |
+| [4056](https://www.ti.com/lit/ds/symlink/cd4056b.pdf#page=2) and [4543](https://www.ti.com/lit/ds/symlink/cd4543b.pdf#page=5) | Pad 1 high lets the BCD data through and low retains the previous code. On the 4056, 6 is the display-frequency input and 7 is VEE. On the 4543, 6 controls phase and 7 blanks the display when high. |
+| [CD4033B](https://www.ti.com/lit/ds/symlink/cd4033b.pdf) | The decade counter advances on a rising clock with inhibit low. Low RBI suppresses a leading zero. RBO carries the blanking signal to the next digit. |
+| [74LVC1G18](https://www.ti.com/lit/ds/symlink/sn74lvc1g18.pdf) and [74LVC1G19](https://www.ti.com/lit/ds/symlink/sn74lvc1g19.pdf) | Pad 6 is Y0 and 4 is Y1. The 18 passes A to the selected output and releases the other. The 19 and [74AUC1G19](https://www.ti.com/lit/ds/symlink/sn74auc1g19.pdf) pull the selected output low when enabled. |
+| [74LVC1G29](https://www.ti.com/lit/ds/symlink/sn74lvc1g29.pdf) and [74LVC1G139](https://www.ti.com/lit/ds/symlink/sn74lvc1g139.pdf) | The 29 selects Y0 for either 00 or 01 on A1 and A0. Codes 10 and 11 select Y1 and Y2. Pad 3 is A0. The 139 decodes all four combinations. |
+| [137 and 237](https://www.ti.com/lit/ds/symlink/cd74hc137.pdf#page=2) and [74LS137](https://www.ti.com/lit/ds/symlink/sn54ls137.pdf) | Pad 4 low lets the address through. A high level holds the previous address. Pads 5 and 6 enable decoding when low and high respectively. The 137 selects low and the 237 selects high. |
+| [138 and 238](https://www.ti.com/lit/ds/symlink/cd74hc138.pdf), [74LS138](https://www.ti.com/lit/ds/symlink/sn74ls138.pdf) and [CD74AC238](https://www.ti.com/lit/ds/symlink/cd74ac238.pdf) | Enable with 4 and 5 low and 6 high. The 138 selects low and the 238 selects high. Each half of the [74LS139](https://www.ti.com/lit/ds/symlink/sn74ls139a.pdf) has one active-low enable. |
+| [74LS42](https://www.ti.com/lit/ds/symlink/sn74ls42.pdf) and [74LS145](https://www.ti.com/lit/ds/symlink/sn74ls145.pdf) | Both have ten active-low decimal outputs. The LS42 uses push-pull outputs. The LS145 uses open collectors. |
+| [74LS47, 74LS48 and 74LS49](https://www.ti.com/lit/ds/symlink/sn74ls47.pdf#page=2) | The LS47 uses active-low 15 V open collectors. The LS48 has active-high outputs with internal 2 kΩ pull-ups. Both share the blanking input and ripple-blanking output on pad 4. The LS49 instead uses an input on 3 and active-high open-collector segments. |
+
+TIARA verified 25 entries against the listed manufacturer documents and compared the numbered pad sets of 126 footprint matches. Two inherited variants still lack part-specific evidence. The 74AUC1G18 inherits the 74LVC1G18 signal labels and the 74LS46 inherits the 74LS47 blanking pin. These entries remain outside the verified count. The TI table for the 7446A does not establish a rating for a 74LS46.
+
 ### KiCad edge-triggered flip-flops
 
 On 2026-12-25 TIARA added IEC alternatives to 26 KiCad flip-flops across 58 units. KiCad 10.0.9 exported 116 drawings. [Desktop regression tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/flip_flops.rs) check pad assignments, clock edges, negative inputs and outputs, and pin locations after reload. The IEC control marks follow DIN EN 60617-12 examples 12-42-03 and 12-42-07. The clock labelled C1 controls the inputs labelled 1D or 1J and 1K. S and R act independently of the clock. An inversion circle at the clock identifies a falling edge.

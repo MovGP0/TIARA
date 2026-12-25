@@ -1,3 +1,4 @@
+mod decoders;
 mod flip_flops;
 mod selectors;
 mod switches;
@@ -11,7 +12,7 @@ use tiara_parts::drawing::{Drawing, Geometry};
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    for (lib, minimum) in [("74xx", 79), ("74xGxx", 154), ("4xxx", 30)] {
+    for (lib, minimum) in [("74xx", 97), ("74xGxx", 160), ("4xxx", 33)] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
@@ -81,6 +82,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     selectors::check(body, &item.name, unit);
                     switches::check(body, &item.name, unit);
                     flip_flops::check(body, &item.name, unit);
+                    decoders::check(body, &item.name, unit);
                     let endpoints: std::collections::BTreeMap<_, _> = part
                         .pin_places()
                         .into_iter()
@@ -116,6 +118,25 @@ fn verify_iec(body: &Drawing, name: &str) {
     }) else {
         panic!("missing {name} rectangle")
     };
+    verify_iec_mark(body, name);
+    let top = start[1].max(end[1]);
+    let bottom = start[1].min(end[1]);
+    for pin in &body.pins {
+        let [x, y] = pin.position_nm;
+        let length = pin.length_nm;
+        let connected = match pin.angle {
+            0 => x + length == start[0] && (bottom..top).contains(&y),
+            180 => x - length == end[0] && (bottom..top).contains(&y),
+            90 => y + length == bottom && (start[0]..end[0]).contains(&x),
+            270 => y - length == top && (start[0]..end[0]).contains(&x),
+            _ => false,
+        };
+        assert!(connected, "{name} pin {}", pin.number);
+    }
+}
+
+fn verify_iec_mark(body: &Drawing, name: &str) {
+    let graphics = &body.artwork.graphics;
     let mark = graphics.iter().find_map(|g| match &g.geometry {
         Geometry::Text { label } => Some(label.value.as_str()),
         _ => None,
@@ -173,6 +194,12 @@ fn verify_iec(body: &Drawing, name: &str) {
                             | "S"
                             | "R"
                             | "C1"
+                            | "BIN/OCT"
+                            | "BIN/7-SEG"
+                            | "BCD/7-SEG"
+                            | "CTR DIV10"
+                            | "X/Y"
+                            | "DX"
                     )
                 ),
                 "{name} mark {mark:?}"
@@ -193,20 +220,6 @@ fn verify_iec(body: &Drawing, name: &str) {
                     .any(|p| p.electrical == "output" && p.shape == "inverted")
             );
         }
-    }
-    let top = start[1].max(end[1]);
-    let bottom = start[1].min(end[1]);
-    for pin in &body.pins {
-        let [x, y] = pin.position_nm;
-        let length = pin.length_nm;
-        let connected = match pin.angle {
-            0 => x + length == start[0] && (bottom..top).contains(&y),
-            180 => x - length == end[0] && (bottom..top).contains(&y),
-            90 => y + length == bottom && (start[0]..end[0]).contains(&x),
-            270 => y - length == top && (start[0]..end[0]).contains(&x),
-            _ => false,
-        };
-        assert!(connected, "{name} pin {}", pin.number);
     }
 }
 

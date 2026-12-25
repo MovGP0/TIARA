@@ -3227,7 +3227,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc1g74.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3238,7 +3238,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, active-low preset and clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3260,7 +3260,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "VSSOP?8*2.3x2mm*P0.5mm* SSOP?8*2.95x2.8mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3465,7 +3465,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc1g79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3476,7 +3476,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, non-inverted output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3498,7 +3498,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SG*"
+		(property "ki_fp_filters" "SOT-23-5* SOT-353*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3544,7 +3544,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc1g80.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3555,7 +3555,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Inverted Output, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, inverted output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3577,7 +3577,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SG*"
+		(property "ki_fp_filters" "SOT-23-5* SOT-353*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4919,7 +4919,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc2g79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4930,7 +4930,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual D Flip-Flop, Low-Voltage CMOS"
+		(property "Description" "Dual rising-edge D flip-flop, non-inverted outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4952,7 +4952,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "VSSOP?8*2.3x2mm*P0.5mm* SSOP?8*2.95x2.8mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4998,7 +4998,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc2g80.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5009,7 +5009,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual D Flip-Flop, Negative Output, Low-Voltage CMOS"
+		(property "Description" "Dual rising-edge D flip-flop, inverted outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5031,7 +5031,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "VSSOP?8*2.3x2mm*P0.5mm* SSOP?8*2.95x2.8mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6452,7 +6452,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74aup1g74.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6463,7 +6463,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, active-low preset and clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6485,7 +6485,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "VSSOP?8*2.3x2mm*P0.5mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6531,7 +6531,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74aup1g79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6542,7 +6542,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, non-inverted output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6564,7 +6564,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SG*"
+		(property "ki_fp_filters" "SOT-23-5* SOT-353*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6610,7 +6610,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74aup1g80.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6621,7 +6621,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Inverted Output, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, inverted output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6643,7 +6643,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SG*"
+		(property "ki_fp_filters" "SOT-23-5* SOT-353*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13104,7 +13104,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g175.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13115,7 +13115,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Asynchronous Clear, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, asynchronous active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13137,7 +13137,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SC*"
+		(property "ki_fp_filters" "SOT-23-6* SOT-363*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18702,7 +18702,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18713,7 +18713,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, non-inverted output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18735,7 +18735,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SG*"
+		(property "ki_fp_filters" "SOT-23-5* SOT-353*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18893,7 +18893,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g80.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18904,7 +18904,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop, Inverted Output, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, inverted output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18926,7 +18926,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SG*"
+		(property "ki_fp_filters" "SOT-23-5* SOT-353*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28664,7 +28664,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc2g74.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28675,7 +28675,7 @@
 				)
 			)
 		)
-		(property "Description" "74AUC1G74, Single D Flip-Flop, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop, active-low preset and clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28697,7 +28697,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "VSSOP?8*2.3x2mm*P0.5mm* SSOP?8*2.95x2.8mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28909,7 +28909,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc2g79.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28920,7 +28920,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual D Flip-Flop, Low-Voltage CMOS"
+		(property "Description" "Dual rising-edge D flip-flop, non-inverted outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -28942,7 +28942,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "VSSOP?8*2.3x2mm*P0.5mm* SSOP?8*2.95x2.8mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29180,7 +29180,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc2g80.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29191,7 +29191,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual D Flip-Flop, Negative Output, Low-Voltage CMOS"
+		(property "Description" "Dual rising-edge D flip-flop, inverted outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29213,7 +29213,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "VSSOP?8*2.3x2mm*P0.5mm* SSOP?8*2.95x2.8mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

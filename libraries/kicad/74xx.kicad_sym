@@ -19434,7 +19434,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual D Flip-flop, Set & Reset"
+		(property "Description" "Dual rising-edge D flip-flop, active-low preset and clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19445,7 +19445,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL DFF"
+		(property "ki_keywords" "CMOS DFF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19456,7 +19456,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm* TSSOP?14_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21429,7 +21429,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual D Flip-flop, Set & Reset"
+		(property "Description" "Dual rising-edge D flip-flop, active-low preset and clear, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21440,7 +21440,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL DFF"
+		(property "ki_keywords" "CMOS DFF TTL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21451,7 +21451,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SO*3.9x8.65mm_P1.27mm* TSSOP*4.4x5mm_P0.65mm* DHVQFN*2.5x3mm_P0.5mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm* TSSOP?14_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33782,7 +33782,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS107"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls107a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33793,7 +33793,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual JK Flip-Flop, reset"
+		(property "Description" "Dual falling-edge JK flip-flop, active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33825,7 +33825,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33909,7 +33909,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -34014,7 +34014,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -34175,7 +34175,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS109"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls109a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34186,7 +34186,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual JK Flip-Flop, Set & Reset"
+		(property "Description" "Dual rising-edge JK flip-flop, inverted K inputs, active-low preset and clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -34218,7 +34218,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35769,7 +35769,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS112"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls112a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35780,7 +35780,7 @@
 				)
 			)
 		)
-		(property "Description" "dual JK Flip-Flop, Set & Reset"
+		(property "Description" "Dual falling-edge JK flip-flop, active-low preset and clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35812,7 +35812,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35824,7 +35824,7 @@
 			)
 		)
 		(symbol "74LS112_1_0"
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -36055,7 +36055,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -36198,7 +36198,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS113"
+		(property "Datasheet" "https://pulsar-cad.com/datasheets/16/01/000000116.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36209,7 +36209,7 @@
 				)
 			)
 		)
-		(property "Description" "dual JK flip-flop, Set"
+		(property "Description" "Dual falling-edge JK flip-flop, active-low preset"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36241,7 +36241,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36253,7 +36253,7 @@
 			)
 		)
 		(symbol "74LS113_1_0"
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -36466,7 +36466,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -36591,7 +36591,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS114"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hd74ls114-non-210"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36602,7 +36602,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual JK flip-flop, common Clock & Reset, Set"
+		(property "Description" "Dual falling-edge JK flip-flop, individual active-low presets, shared clock and active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36634,7 +36634,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36754,7 +36754,7 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -98007,7 +98007,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS73"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls73a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98018,7 +98018,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual JK Flip-Flop, reset"
+		(property "Description" "Dual falling-edge JK flip-flop, active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98050,7 +98050,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98062,7 +98062,7 @@
 			)
 		)
 		(symbol "74LS73_1_0"
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -98185,7 +98185,7 @@
 			)
 		)
 		(symbol "74LS73_2_0"
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -98411,7 +98411,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual D Flip-flop, Set & Reset"
+		(property "Description" "Dual rising-edge D flip-flop, active-low preset and clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98443,7 +98443,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99192,7 +99192,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS76"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn5476.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99203,7 +99203,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual JK Flip-flop, Set & Reset"
+		(property "Description" "Dual falling-edge JK flip-flop, active-low preset and clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99235,7 +99235,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99247,7 +99247,7 @@
 			)
 		)
 		(symbol "74LS76_1_0"
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"
@@ -99388,7 +99388,7 @@
 			)
 		)
 		(symbol "74LS76_2_0"
-			(pin input clock
+			(pin input inverted_clock
 				(at -7.62 0 0)
 				(length 2.54)
 				(name "C"

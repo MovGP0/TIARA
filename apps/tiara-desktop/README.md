@@ -225,30 +225,15 @@ generators retain their own signal controls.
 
 ### Placing and recording instruments
 
-In a TIARA draft (`.tsm`), expand **Instruments** in the left component
-browser. Choose an instrument and click the sheet. The original IEC-style
-symbols put inputs on the left and outputs on the right before rotation.
-The ammeter sits in series. For differential channels, connect both the
-signal and its reference. An open reference does not imply ground.
+The [virtual instrument guides](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments)
+show how to [place and wire a device](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments#place-an-instrument)
+and [record each device independently](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments#record-independently).
+Choose a guide for [meters](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments#meters),
+[power supplies and loads](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments#power),
+[generators and timing](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments#waveforms-and-timing)
+or [RF and frequency analysis](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments#rf-and-frequency-analysis).
 
-Select a device and choose **Open** beside its reference in **Properties**.
-Quick meters open directly. Placed instruments follow the schematic pins.
-The bench multimeter uses a separate series ammeter for current readings.
-Digital pattern outputs must connect to editable pulse inputs.
-
-Start acquisition on the instrument, then press **Log data**. Each device
-has its own log. Close the panel to leave it recording and open another
-device. In **Properties**, use **Stop log**, **CSV** or **Clear log** on the
-individual recording. For example, two oscilloscopes can capture different
-nodes on the same simulation clock. Instruments that need different solver
-modes still require separate runs.
-
-Each log keeps its latest 65,536 values. CSV rows include the capture index,
-axis, position, channel, value and unit. Signal sources log their programmed
-settings. Use a measuring instrument to record the actual output.
-Changing sheets stops acquisition and keeps the samples in memory. Editing
-the circuit stops unattended logs. Export before deleting the instrument or
-closing the document. Circuit files store the wiring and device placements.
+### Using the simulated oscilloscope
 
 The [illustrated oscilloscope guide](https://github.com/MovGP0/TIARA/wiki/Oscilloscope)
 walks through each feature in the Tauri workbench. Start by
@@ -284,91 +269,19 @@ labels use TSM version 33. Native TSC sheets do not support this feature.
 
 ### Quick voltage and current readings
 
-TIARA recognizes the native open-circuit voltage tap and current arrow
-when their symbol pins are available. The tap reads the difference between
-**+** and **−** without drawing current. The arrow measures series current,
-positive from terminal 1 to terminal 2 in the direction of the arrow.
-Select either probe to see its quick meter. A reading requires a circuit
-the simulator can solve.
-
-Select **Voltmeter** or **Ammeter** from **Instruments** to place one in a
-draft. Selecting a schematic meter opens its panel in Properties. You can
-also tab to its symbol and press **Enter** or **Space**. Use **Tab** to move
-between controls and **Enter** or **Space** to activate a key.
-
-- Connect **V+** to the positive node and **COM** to the reference.
-  The simulated input resistance is 10 MΩ on DC and 5 MΩ on AC. It loads
-  the circuit while the panel or its log is active and leaves the saved wiring intact.
-- Connect an ammeter in series. Positive current flows from **A** to **COM**
-  through the indicated branch. The meter adds zero series resistance.
-  Include a resistor in series to simulate shunt or lead resistance.
-  Correct a parallel ammeter connection before starting any quick reading.
-
-Open several meters to compare branches on one simulation clock. Each
-numbered slot remembers **DC** or **AC** independently. The virtual meters
-choose an SI prefix from each measurement and show up to six significant
-digits. For example, a current of `0.000025 A` appears as **25 µA**.
-**Hold** freezes this panel while sampling continues. Press it again to
-resume. Changing mode, editing the circuit or closing the panel releases
-Hold. Switching documents closes the panels.
-
-Quick meters and the oscilloscope can run together. During a sweep the
-meters use the scope's sample window, counting the periodic boundary once.
-Stopping the sweep leaves the meters running. With only quick meters active,
-the solver supplies 128 equally spaced samples over one cycle of the slowest
-undamped sine source, or 1 ms without one. **DC** shows the signed mean.
-**AC RMS** removes the mean before computing RMS. Pulses and signals that do not complete
-whole cycles can give different readings between windows. Close or stop
-impedance and LCR panels before measuring voltage or current. Close all
-voltage and current panels to run a passive impedance test.
+See the [voltmeter](https://github.com/MovGP0/TIARA/wiki/Voltmeter),
+[ammeter](https://github.com/MovGP0/TIARA/wiki/Ammeter) and
+[bench multimeter](https://github.com/MovGP0/TIARA/wiki/Bench-multimeter)
+guides for wiring, AC and DC readings, Hold and logging.
 
 ### Impedance and LCR readings
 
-To measure a passive network, open `examples/IMPPLOT.TSC` and select **ZM1**.
-In a draft without an installed library, choose **Impedance meter** or
-**Ohmmeter** from **Instruments** and wire both terminals across
-the network. Placing or selecting the meter opens its panel in Properties,
-even when the inspector is hidden. To use the keyboard, tab to the symbol
-and press **Enter** or **Space**. Selecting it again returns to the last
-open view. The compact panel shows
-magnitude and phase. Enter a frequency such as `2 kHz` or press **Freq** to
-step through the presets. **Hold** freezes the reading, **Stop** ends live
-updates and **Run** resumes them. **DC Ω** is available on ohmmeters.
+Use the [ohmmeter](https://github.com/MovGP0/TIARA/wiki/Ohmmeter) for DC resistance,
+the [impedance meter](https://github.com/MovGP0/TIARA/wiki/Impedance-meter)
+for magnitude and phase, or the [LCR meter](https://github.com/MovGP0/TIARA/wiki/LCR-meter)
+for component identification, calibration and sorting.
 
-Each numbered panel remembers its controls. An unused slot starts at the
-schematic setting. **Use schematic** restores the component's setting and
-**Reset** selects the panel default of 1 kHz. Changing the panel leaves
-the circuit file untouched. Select another meter to open a second panel.
-Use electrically isolated test paths to avoid interference. Closing
-Properties or changing documents closes the panels.
-
-Choose **Open LCR meter** on the same component for a U1733C-style
-handheld panel. **Ai** identifies the component by phase. Set the threshold
-under **Ai threshold**. **ZLCR** cycles through impedance, inductance,
-capacitance and resistance. Hold the key for over one second or press
-**S/P** to switch between series and parallel. **D/Q/θ** selects the
-secondary reading. **DCR** requires a DC-capable ohmmeter. Both panels can
-watch a single meter when their test frequency and AC/DC mode match.
-Use **Show impedance meter** or **Show LCR meter** to switch between
-open views. Stop one view before changing the test in the other.
-
-Choose **LCR** under **Readout** for the measured component, **R + jX**
-for the real and imaginary parts of impedance, or **|Z| ∠ φ** for magnitude
-and phase. **Angle** switches between degrees, radians and gon. On **Hold**
-these changes redisplay the same sample. DC, relative and aggregate readings
-have no corresponding AC coordinates. The Ai threshold is stored to the
-nearest degree regardless of the selected unit.
-
-Each coordinate uses its own SI prefix, so a milliohm resistance and
-a megohm reactance can both be read directly. **Hold** freezes the
-reading and **Next** captures the next stable sample.
-**Rec** cycles through maximum, minimum,
-average and current readings. **Null** subtracts a reference. **Tol** uses
-the current measurement as a reference. **Limit** offers 16 factory and 16 user
-sets. Confirm with **Hold** or wait three seconds. Once a reading is available,
-**Cal** applies ideal open and short standards to virtual leads. This is
-a simulation of fixture calibration. **Stop** ends acquisition and clears
-live memory. **Reset** restores defaults, then **Run** starts the meter again.
+### Workbench controls
 
 The native title bar remains available for window movement, size, and close.
 The web menu has repeat-click, outside-click, Escape, arrow-key, and Tab handling.

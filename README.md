@@ -12,8 +12,10 @@ cargo run
 ```
 
 See the [simulation guide](crates/spicesharp/README.md) for supported analyses.
-The [oscilloscope guide](https://github.com/MovGP0/TIARA/wiki/Oscilloscope)
-shows how to capture, measure and export simulated signals.
+The [virtual instrument guides](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments)
+cover all 17 devices, from taking a voltage reading to
+[capturing a waveform](https://github.com/MovGP0/TIARA/wiki/Oscilloscope)
+and [measuring network response](https://github.com/MovGP0/TIARA/wiki/Network-analyzer).
 
 ## Build and test
 

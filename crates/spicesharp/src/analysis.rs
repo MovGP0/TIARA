@@ -300,7 +300,7 @@ impl<'a> Circuit<'a> {
         drive: &Drive<'_>,
         stamps: &nonlinear::Stamps<'_>,
         switches: &crate::SwitchStates,
-    ) {
+    ) -> Result<(), Error> {
         use Element::{Capacitor, Cccs, Ccvs, Current, Inductor, Resistor, Vccs, Vcvs, Voltage};
         let Device {
             name,
@@ -309,6 +309,21 @@ impl<'a> Circuit<'a> {
             element,
         } = *device;
         match element {
+            Element::DistributedLine(far, model) => {
+                let ports = [[p, n], far.map(|node| self.nodes[node])];
+                let first = self.branches[name];
+                for (i, [positive, negative]) in ports.into_iter().enumerate() {
+                    m.add(positive, first + i, C::ONE);
+                    m.add(negative, first + i, -C::ONE);
+                }
+                for (i, row) in model.rows(drive.s.im)?.into_iter().enumerate() {
+                    for (j, [positive, negative]) in ports.into_iter().enumerate() {
+                        m.add(first + i, positive, row[2 * j]);
+                        m.add(first + i, negative, -row[2 * j]);
+                        m.add(first + i, first + j, row[2 * j + 1]);
+                    }
+                }
+            }
             Element::Line(line) => self.stamp_line(m, device, line, drive),
             Element::Mos1(..) => stamps.mos1[name].load(m, p, n),
             Element::Jfet(..) => stamps.jfet[name].load(m, p, n),
@@ -383,6 +398,7 @@ impl<'a> Circuit<'a> {
                 m.add(branch, self.branches[control], (-gain).into());
             }
         }
+        Ok(())
     }
 
     fn solve(&self, drive: &Drive<'_>) -> Result<Point<'a, C>, Error> {
@@ -460,7 +476,7 @@ impl<'a> Circuit<'a> {
         } in &self.devices
         {
             let current = match element {
-                Element::Line(_) => {
+                Element::Line(_) | Element::DistributedLine(..) => {
                     let i = self.branches[name];
                     lines.insert(name, [x[i], x[i + 1]]);
                     x[i]

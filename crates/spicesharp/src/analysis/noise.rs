@@ -105,6 +105,15 @@ impl<'a> Circuit<'a> {
                 .ok_or_else(|| Error::Unknown(key.into()))
         };
         let output = [node(positive)?, node(negative)?];
+        if let Some(line) = self.devices.iter().find(|d| {
+            matches!(d.element,
+            Element::DistributedLine(_, model) if model.resistance > 0. || model.conductance > 0.)
+        }) {
+            return Err(Error::UnsupportedNoise(
+                line.name.into(),
+                "distributed line losses",
+            ));
+        }
         let biased = self.devices.iter().any(|d| {
             matches!(
                 d.element,
@@ -238,7 +247,7 @@ impl<'a> NoiseAnalysis<'_, 'a> {
             if let Some(diode) = self.diodes.get(d.name) {
                 matrix.transconductance(d.p, d.n, d.p, d.n, diode.terminal(omega).0);
             } else {
-                c.stamp(&mut matrix, d, &drive, &stamps, &self.switches);
+                c.stamp(&mut matrix, d, &drive, &stamps, &self.switches)?;
             }
         }
         c.stamp_mutual(&mut matrix, &drive);

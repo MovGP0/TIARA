@@ -65,10 +65,11 @@ When the two runtimes disagree, investigate the device equations first.
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five Level 1 MOSFET charge branches. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
+| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. Noise requires zero R and G. Transient analysis is unavailable. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 
 Other upstream families outside this implementation include higher MOS levels,
-lossy or coupled transmission lines, subcircuits, custom behaviors, parallel groups
+coupled transmission lines, subcircuits, custom behaviors, parallel groups
 and sampler events.
 
 ## Diode temperature and reverse breakdown
@@ -188,6 +189,30 @@ sides at the same time and use `next_event` to split later steps. Bind
 `incoming` waves with `Circuit::with_line_inputs` for each trial, then commit
 `Point::outgoing_waves` only on acceptance. The TIARA editor supplies this
 scheduler. It handles hidden wavefronts between displayed samples.
+
+## Distributed transmission lines
+
+`Element::DistributedLine(["out", "return"], model)` uses the same differential
+ports and current signs as the ideal line. Supply a positive length and
+nonnegative per-unit-length `Rlgc` coefficients in consistent units. At least
+one coefficient must be positive. For example, 5 Ω/m, 250 nH/m, 2 mS/m and
+100 pF/m give a 50 Ω distortionless line with delay 5 ns/m and attenuation
+0.1 Np/m. With a matched load, each metre multiplies voltage by exp(−0.1).
+
+For length ℓ, let z = (R + jωL)ℓ, y = (G + jωC)ℓ and θ = √(zy).
+At DC set ω to zero. The equations for both ports are equivalent to
+
+```text
+V₁ = cosh(θ) V₂ − z sinhc(θ) I₂
+I₁ = y sinhc(θ) V₂ − cosh(θ) I₂
+```
+
+Here sinhc(θ) = sinh(θ)/θ with limit 1 at zero. The solver uses sums
+and differences of the two ports for weak attenuation, including the
+pure series and shunt limits. Above one neper it uses attenuated traveling
+waves to avoid growing exponentials and preserve weak transmission.
+Both a transient request and a noise request with nonzero R or G report
+the line by name until the respective history or noise model is available.
 
 ## Magnetic coupling
 

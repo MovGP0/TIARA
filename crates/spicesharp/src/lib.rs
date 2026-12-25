@@ -36,7 +36,9 @@ mod mos1;
 pub use jfet::{Channel, JfetModel, JfetTemperature};
 pub use mos1::{Mos1Capacitances, Mos1Flicker, Mos1Geometry, Mos1Model};
 mod line;
+mod rlgc;
 pub use line::{LineHistory, TransmissionLine};
+pub use rlgc::Rlgc;
 mod coupling;
 pub use coupling::Couplings;
 mod diode;
@@ -86,6 +88,9 @@ pub enum Element<'a> {
     Inductor(f64),
     /// A lossless differential line. The first terminal pair forms port one.
     Line(TransmissionLine<'a>),
+    /// Uniform line with distributed series and shunt parameters. The
+    /// far port is [positive, negative]. Supports DC and AC analyses.
+    DistributedLine([&'a str; 2], Rlgc),
     Voltage(f64),
     Current(f64),
     /// Voltage-controlled voltage source (positive control, negative control, gain).
@@ -256,6 +261,11 @@ impl<'a> Circuit<'a> {
                 return Err(Error::Duplicate(name.into()));
             }
             let valid = match element {
+                Element::DistributedLine(far, model) => {
+                    node(far[0])?;
+                    node(far[1])?;
+                    model.is_valid()
+                }
                 Element::Line(line) => {
                     node(line.far[0])?;
                     node(line.far[1])?;
@@ -319,11 +329,19 @@ impl<'a> Circuit<'a> {
         for device in &devices {
             if matches!(
                 device.element,
-                Voltage(_) | Inductor(_) | Vcvs(..) | Ccvs(..) | Element::Line(_)
+                Voltage(_)
+                    | Inductor(_)
+                    | Vcvs(..)
+                    | Ccvs(..)
+                    | Element::Line(_)
+                    | Element::DistributedLine(..)
             ) {
                 branches.insert(device.name, labels.len());
                 labels.push(device.name);
-                if matches!(device.element, Element::Line(_)) {
+                if matches!(
+                    device.element,
+                    Element::Line(_) | Element::DistributedLine(..)
+                ) {
                     labels.push(device.name);
                 }
             } else if let Element::Mos1(gate, bulk, model) = &device.element {

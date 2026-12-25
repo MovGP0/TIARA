@@ -169,7 +169,7 @@ impl<'a> Circuit<'a> {
                     .insert(d.name, Stamp::new(model, v, drive, d.name)?);
             }
             for d in &self.devices {
-                self.stamp(&mut matrix, d, drive, &stamps, switches);
+                self.stamp(&mut matrix, d, drive, &stamps, switches)?;
             }
             self.stamp_mutual(&mut matrix, drive);
             let x = matrix.solve(&constraints.labels, self.pivoting)?;

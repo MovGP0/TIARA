@@ -185,6 +185,7 @@ impl<'a> Circuit<'a> {
         steps: &[(&str, Mos1Step)],
         bipolars: &[(&str, BipolarStep)],
     ) -> Result<TrialPoint<'a>, Error> {
+        self.check_line_dynamics()?;
         if !elapsed.is_finite() || elapsed <= 0. {
             return Err(Error::InvalidValue("elapsed time".into()));
         }
@@ -329,6 +330,20 @@ impl<'a> Circuit<'a> {
         Ok(bipolar::Stamp::new(ctx, bias)?.state)
     }
 
+    fn check_line_dynamics(&self) -> Result<(), Error> {
+        if let Some(line) = self
+            .devices
+            .iter()
+            .find(|d| matches!(d.element, Element::DistributedLine(..)))
+        {
+            return Err(Error::InvalidValue(format!(
+                "{} needs distributed line transient history",
+                line.name
+            )));
+        }
+        Ok(())
+    }
+
     /// Start from the DC operating point.
     ///
     /// # Errors
@@ -336,6 +351,7 @@ impl<'a> Circuit<'a> {
     /// method.
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
         method.validate()?;
+        self.check_line_dynamics()?;
         let mut bipolar = BTreeMap::new();
         let mut mos1 = BTreeMap::new();
         let mut jfet = BTreeMap::new();
@@ -419,6 +435,7 @@ impl<'a> Circuit<'a> {
         values: impl IntoIterator<Item = (&'s str, f64, f64)>,
     ) -> Result<Transient<'_, 'a>, Error> {
         method.validate()?;
+        self.check_line_dynamics()?;
         if !time.is_finite() || time < 0.0 {
             return Err(Error::InvalidValue("time".into()));
         }

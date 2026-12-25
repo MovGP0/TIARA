@@ -35,6 +35,10 @@ pub fn problem<'a>(
         let fixed = match d.element {
             Voltage(_) | Vcvs(..) | Ccvs(..) => true,
             Inductor(l) => !dynamic || l == 0.0,
+            Element::DistributedLine(far, _) => {
+                paths.join(indices[far[0]], indices[far[1]]);
+                false
+            }
             Element::Line(line) => {
                 // Both ports constrain differential voltage. Neither provides
                 // the other port with a common-mode reference.

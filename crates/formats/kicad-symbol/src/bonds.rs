@@ -73,6 +73,7 @@ mod tests {
                     (pin input line (at 0 10 0) (length 1) (name "FB") (number "12"))
                     (pin output line (at 0 11 0) (length 1) (name "OUT2") (number "13"))
                     (pin input line (at 0 12 0) (length 1) (name "IN") (number "14"))
+                    (pin bidirectional line (at 0 13 0) (length 1) (name "FB") (number "15"))
                     (pin no_connect line (at 0 3 0) (length 1) (name "NC") (number "4")))
                 (symbol "LED_2_0"
                     (pin passive line (at 0 4 0) (length 1) (name "A") (number "5")))))"#
@@ -84,7 +85,10 @@ mod tests {
     #[test]
     fn driver_must_be_first_and_unique_for_feedback_taps() -> Result<()> {
         assert_eq!(sample("11,12")?[0].bonds, [["11", "12"]]);
-        for bad in ["12,11", "11,13", "11,12,13", "11,6", "11,1", "12,14"] {
+        assert_eq!(sample("11,15;6,7")?[0].bonds, [["11", "15"], ["6", "7"]]);
+        for bad in [
+            "12,11", "11,13", "11,12,13", "11,6", "11,1", "12,14", "15,11", "6,15", "15,12",
+        ] {
             assert!(sample(bad).is_err(), "{bad}");
         }
         Ok(())

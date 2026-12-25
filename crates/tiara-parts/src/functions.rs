@@ -50,15 +50,19 @@ impl PinFunction {
 
 impl Terminal {
     /// ERC uses the first pad of a permanent connection as its logical endpoint.
-    /// An output may feed fixed input taps, but never a second driver.
+    /// A feedback tap may be classified as input or I/O in the pin table.
     #[must_use]
     pub fn can_bond_to(&self, first: &Self) -> bool {
-        let role = match first.electrical.as_str() {
-            "output" if self.number != first.number => "input",
-            role @ ("output" | "passive" | "power_in") => role,
-            _ => return false,
-        };
-        !self.hidden && self.functions.is_empty() && self.electrical == role
+        if self.hidden || !self.functions.is_empty() {
+            return false;
+        }
+        match first.electrical.as_str() {
+            "output" if self.number != first.number => {
+                matches!(self.electrical.as_str(), "input" | "bidirectional")
+            }
+            role @ ("output" | "passive" | "power_in") => self.electrical == role,
+            _ => false,
+        }
     }
 
     /// A saved selection must match the effective fields used by the renderer.

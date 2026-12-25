@@ -166216,7 +166216,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -166225,7 +166225,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -166251,7 +166251,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "High Speed Dual Comparators"
+		(property "Description" "Quad differential comparator with open-collector outputs, SOIC-14"
 			(at 0 0 0)
 			(effects
 				(font
@@ -166264,7 +166264,7 @@
 			(pin power_in line
 				(at 5.08 5.08 270)
 				(length 5.08)
-				(name "V+"
+				(name "VCC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -166337,6 +166337,30 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -166371,46 +166395,20 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "VCC"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND"
-				(at 5.08 -8.636 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -166449,7 +166447,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "OUT1"
@@ -166507,6 +166505,30 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -166541,46 +166563,20 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "VCC"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND"
-				(at 5.08 -8.636 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -166619,7 +166615,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "OUT2"
@@ -166677,6 +166673,30 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -166711,46 +166731,20 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "VCC"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND"
-				(at 5.08 -8.636 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -166789,7 +166783,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "OUT3"
@@ -166847,6 +166841,30 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -166881,46 +166899,20 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "VCC"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND"
-				(at 5.08 -8.636 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -166959,7 +166951,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "OUT4"
@@ -166989,7 +166981,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -166998,7 +166990,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -167024,7 +167016,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "High Speed Dual Comparators"
+		(property "Description" "Quad differential comparator with open-collector outputs, SOIC-14"
 			(at 0 0 0)
 			(effects
 				(font
@@ -167037,14 +167029,14 @@
 			(pin power_in line
 				(at 5.08 5.08 270)
 				(length 5.08)
-				(name "V+"
+				(name "VCC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "11"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -167055,14 +167047,14 @@
 			(pin power_in line
 				(at 5.08 -15.24 90)
 				(length 5.08)
-				(name "V-"
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "6"
+				(number "12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -167110,42 +167102,6 @@
 			)
 			(polyline
 				(pts
-					(xy 1.016 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -7.62) (xy 2.54 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -8.382) (xy 1.778 -6.858)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 5.08 0) (xy 5.08 -2.54)
 				)
 				(stroke
@@ -167170,7 +167126,7 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -167180,31 +167136,44 @@
 					(type none)
 				)
 			)
-			(text "V+"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "V-"
-				(at 5.08 -8.89 900)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "GND"
-				(at 7.62 -7.62 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -167217,7 +167186,7 @@
 						)
 					)
 				)
-				(number "5"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -167235,7 +167204,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -167243,25 +167212,7 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "GND1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "OUT1"
@@ -167271,7 +167222,7 @@
 						)
 					)
 				)
-				(number "12"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -167319,6 +167270,30 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -167343,7 +167318,115 @@
 			)
 			(polyline
 				(pts
-					(xy 1.778 -8.382) (xy 1.778 -6.858)
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 4.3 -0.12 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "GND"
+				(at 4.3 -10.04 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM139 [alt]_3_0"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -5.08)
 				)
 				(stroke
 					(width 0)
@@ -167379,7 +167462,7 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
 					(width 0)
@@ -167389,31 +167472,212 @@
 					(type none)
 				)
 			)
-			(text "V+"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "V-"
-				(at 5.08 -8.89 900)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "GND"
-				(at 7.62 -7.62 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM139 [alt]_4_0"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VCC"
+				(at 4.3 -0.12 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "GND"
+				(at 4.3 -10.04 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
 				)
 			)
 			(pin input line
@@ -167444,7 +167708,7 @@
 						)
 					)
 				)
-				(number "9"
+				(number "11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -167452,35 +167716,17 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "GND2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -5.08 180)
 				(length 5.08)
-				(name "OUT2"
+				(name "OUT4"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "7"
+				(number "13"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -183614,7 +183860,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -183623,7 +183869,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -10.16 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -183791,21 +184037,19 @@
 				)
 			)
 			(text "VCC"
-				(at 5.08 -1.524 900)
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND"
-				(at 5.08 -8.636 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -183928,7 +184172,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -183937,7 +184181,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 7.62 -10.16 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -184105,21 +184349,19 @@
 				)
 			)
 			(text "VCC"
-				(at 5.08 -1.524 900)
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND"
-				(at 5.08 -8.636 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -190042,7 +190284,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -190051,7 +190293,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -190077,7 +190319,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Single Voltage Comparator"
+		(property "Description" "Low-voltage precision comparator with push-pull output and shutdown, SOT-23-6"
 			(at 0 0 0)
 			(effects
 				(font
@@ -190125,6 +190367,42 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 0) (xy 7.62 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -190159,79 +190437,40 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.715 1.016) (xy 5.715 -1.27)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 0) (xy 7.62 -3.81)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.74 0.74)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "SD"
-				(at 7.62 -1.27 900)
+				(at 6.82 -0.73 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.16 -0.06) (xy 6.16 -1.4)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -190306,7 +190545,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 7.62 5.08 270)
 				(length 5.08)
 				(name "~{SD}"
@@ -190354,7 +190593,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -190363,7 +190602,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -190389,7 +190628,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Single Voltage Comparator"
+		(property "Description" "Low-voltage precision comparator with push-pull output and shutdown, SOT-23-6"
 			(at 0 0 0)
 			(effects
 				(font
@@ -190437,6 +190676,42 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 0) (xy 7.62 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -190461,31 +190736,7 @@
 			)
 			(polyline
 				(pts
-					(xy 1.778 -8.382) (xy 1.778 -6.858)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
 				)
 				(stroke
 					(width 0)
@@ -190496,21 +190747,39 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.74 0.74)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -10.04 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "SD"
+				(at 6.82 -0.73 900)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.16 -0.06) (xy 6.16 -1.4)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -190523,7 +190792,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190541,7 +190810,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190552,14 +190821,14 @@
 			(pin power_in line
 				(at 5.08 5.08 270)
 				(length 5.08)
-				(name "VS"
+				(name "V+"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "5"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190570,7 +190839,7 @@
 			(pin power_in line
 				(at 5.08 -15.24 90)
 				(length 5.08)
-				(name "GND"
+				(name "V-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190578,6 +190847,24 @@
 					)
 				)
 				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 5.08 270)
+				(length 5.08)
+				(name "~{SD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -332980,7 +333267,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Wideband, Fixed Gain, Video Buffer Amplifier With Disable"
+		(property "Description" "4.5 ns rail-to-rail high-speed comparator with shutdown, SOT-23-6"
 			(at 0 0 0)
 			(effects
 				(font
@@ -333931,7 +334218,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -333940,7 +334227,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -333966,7 +334253,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "500uA, 3MHz Rail-to-Rail Input/Output Operational Amplifier With Shutdown"
+		(property "Description" "Dual 1 MHz rail-to-rail input/output operational amplifier with independent shutdown, X2QFN-10"
 			(at 0 0 0)
 			(effects
 				(font
@@ -334052,6 +334339,42 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -6.35) (xy 7.62 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -334086,9 +334409,33 @@
 					(type none)
 				)
 			)
+			(text "V+"
+				(at 4.3 -0.12 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "V-"
+				(at 4.3 -10.04 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "SHDN1"
+				(at 6.82 -9.68 900)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
+					(xy 6.2 -8.06) (xy 6.2 -11.3)
 				)
 				(stroke
 					(width 0)
@@ -334096,69 +334443,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -7.874) (xy 5.842 -11.684)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "VDD"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "GND"
-				(at 5.08 -8.89 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "SHDN"
-				(at 7.366 -7.874 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -334273,6 +334557,42 @@
 			)
 			(polyline
 				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -6.35) (xy 7.62 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
 					(xy 1.016 -2.54) (xy 2.54 -2.54)
 				)
 				(stroke
@@ -334307,9 +334627,33 @@
 					(type none)
 				)
 			)
+			(text "V+"
+				(at 4.3 -0.12 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "V-"
+				(at 4.3 -10.04 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "SHDN2"
+				(at 6.82 -9.68 900)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
+					(xy 6.2 -8.06) (xy 6.2 -11.3)
 				)
 				(stroke
 					(width 0)
@@ -334317,69 +334661,6 @@
 				)
 				(fill
 					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.842 -7.874) (xy 5.842 -11.684)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "VDD"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "GND"
-				(at 5.08 -8.89 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "SHDN"
-				(at 7.366 -7.874 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -334466,7 +334747,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -334475,7 +334756,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -334501,13 +334782,51 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "500uA, 3MHz Rail-to-Rail Input/Output Operational Amplifier With Shutdown"
+		(property "Description" "Dual 1 MHz rail-to-rail input/output operational amplifier with independent shutdown, X2QFN-10"
 			(at 0 0 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 				(hide yes)
+			)
+		)
+		(symbol "TLV9002SIRUG [alt]_0_0"
+			(pin power_in line
+				(at 5.08 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 -15.24 90)
+				(length 5.08)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 		)
 		(symbol "TLV9002SIRUG [alt]_1_0"
@@ -334538,6 +334857,42 @@
 			(polyline
 				(pts
 					(xy 0 -10.16) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 0) (xy 5.08 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 5.08 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -6.35) (xy 7.62 -10.16)
 				)
 				(stroke
 					(width 0)
@@ -334583,6 +334938,152 @@
 					(type none)
 				)
 			)
+			(text "V+"
+				(at 4.3 -0.12 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "V-"
+				(at 4.3 -10.04 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "SHDN1"
+				(at 6.82 -9.68 900)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.2 -8.06) (xy 6.2 -11.3)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN1+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN1-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "~{SHDN1}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLV9002SIRUG [alt]_2_0"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(polyline
 				(pts
 					(xy 5.08 0) (xy 5.08 -2.54)
@@ -334609,18 +335110,6 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 -7.874) (xy 5.842 -11.684)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 -6.35) (xy 7.62 -10.16)
 				)
 				(stroke
@@ -334631,55 +335120,82 @@
 					(type none)
 				)
 			)
-			(text "VDD"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left bottom)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "GND"
-				(at 5.08 -8.89 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify right bottom)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "SHDN"
-				(at 7.366 -7.874 900)
+			(polyline
+				(pts
+					(xy 1.778 -1.778) (xy 1.778 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 4.3 -0.12 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.74 0.74)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "V-"
+				(at 4.3 -10.04 900)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(text "SHDN2"
+				(at 6.82 -9.68 900)
+				(effects
+					(font
+						(size 0.67 0.67)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.2 -8.06) (xy 6.2 -11.3)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN-"
+				(name "IN2+"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -334694,46 +335210,10 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "VDD"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 			(pin input line
-				(at 7.62 -15.24 90)
+				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "~{SHDN}"
+				(name "IN2-"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -334748,17 +335228,35 @@
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -5.08 180)
+			(pin input line
+				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "OUT"
+				(name "~{SHDN2}"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)

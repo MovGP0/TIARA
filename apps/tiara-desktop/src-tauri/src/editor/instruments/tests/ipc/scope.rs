@@ -129,6 +129,109 @@ fn placed_scopes_read_virtual_terminals_and_stop_independently() -> Result<(), S
 }
 
 #[test]
+fn ipc_scope_monitor_advances_on_stopped_sweep_without_replacing_capture() -> Result<(), String> {
+    let (client, start, channels) = signals("waveform")?;
+    let added = add(&client, &start, &channels)?;
+    let id = &added["added"];
+    let armed = press(&client, &added, id, &json!("single"))?;
+    let frozen = acquire(&client, &armed, id)?;
+    let enabled = press(
+        &client,
+        &frozen,
+        id,
+        &json!({"monitor":[true,false,false,true]}),
+    )?;
+    assert_eq!(panel(&enabled)["monitor"]["atPs"], json!([]));
+    let first = acquire(&client, &enabled, id)?;
+    let second = acquire(&client, &first, id)?;
+    assert_eq!(panel(&second)["mode"], "stop");
+    assert_eq!(panel(&second)["capture"], panel(&frozen)["capture"]);
+    let monitor = &panel(&second)["monitor"];
+    assert!(number(&monitor["atPs"][0])? > number(&panel(&first)["monitor"]["atPs"][0])?);
+    assert!(monitor["channels"][1].is_null());
+    let ticks = monitor["atPs"].as_array().ok_or("Missing ticks")?;
+    assert!(ticks.len() > 10);
+    for (i, tick) in ticks.iter().enumerate() {
+        let cosine = 3.0 * (std::f64::consts::TAU * 1e-9 * number(tick)?).cos();
+        assert!((number(&monitor["channels"][0][i])? - cosine).abs() < 1e-6);
+        assert!((number(&monitor["channels"][3][i])? + cosine).abs() < 1e-6);
+    }
+    let stopped = press(
+        &client,
+        &second,
+        id,
+        &json!({"monitor":[false,false,false,false]}),
+    )?;
+    assert!(panel(&stopped)["monitor"].is_null());
+    assert!(acquire(&client, &stopped, id).is_err());
+    Ok(())
+}
+
+#[test]
+fn ipc_scope_loaded_divider_counts_active_and_stopped_inputs_exactly_once() -> Result<(), String> {
+    let (mut workspace, v, _) = super::quick::divider("10", false);
+    let owner = workspace.active_mut().interactive_owner();
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(&owner, &json!({"type":"waveform"}))?;
+    let channels = json!([{"number":1,"port":{"type":"voltage","leads":[
+        {"type":"pin","value":{"part":v,"name":"-"}},{"type":"ground"}
+    ]}}]);
+    let first = add(&client, &start, &channels)?;
+    let second = add(&client, &first, &channels)?;
+    let a = &first["added"];
+    let b = &second["added"];
+    let mut reading = press(&client, &second, a, &json!("run"))?;
+    let mut settings = Settings::default();
+    settings.channels[0].loaded = true;
+    for (n, id) in [(0, None), (1, Some(b)), (2, Some(a))] {
+        if let Some(id) = id {
+            reading = press(&client, &reading, id, &json!({"settings":settings}))?;
+        }
+        reading = acquire(&client, &reading, a)?;
+        let mean = number(&panel(&reading)["capture"]["channels"][0]["measurements"]["meanVolts"])?;
+        let parallel = (1.0 / 1000.0 + f64::from(n) / 1e6).recip();
+        let expected = 10.0 * parallel / (1000.0 + parallel);
+        assert!(
+            (mean - expected).abs() < 1e-8,
+            "{n} inputs measured {mean} instead of {expected}"
+        );
+        assert_eq!(reading["status"]["devices"][1]["scope"]["mode"], "stop");
+    }
+    Ok(())
+}
+
+#[test]
+fn ipc_frame_archive_browses_historical_settings_and_samples_after_stop() -> Result<(), String> {
+    let (client, start, channels) = signals("waveform")?;
+    let added = add(&client, &start, &channels)?;
+    let id = &added["added"];
+    let mut s = Settings::default();
+    s.acquisition.frame_limit = 2;
+    s.channels[0].probe_ratio = 10.0;
+    let configured = press(&client, &added, id, &json!({"settings":s}))?;
+    let running = press(&client, &configured, id, &json!("recordFrames"))?;
+    let captured = acquire(&client, &running, id)?;
+    let stopped = press(&client, &captured, id, &json!("stop"))?;
+    assert_eq!(panel(&stopped)["frames"]["reason"], "Frame limit");
+    s.channels[0].probe_ratio = 1.0;
+    let live = press(&client, &stopped, id, &json!({"settings":s}))?;
+    let shown = press(&client, &live, id, &json!({"selectFrame":0}))?;
+    assert_eq!(panel(&shown)["mode"], "stop");
+    assert_eq!(
+        panel(&shown)["frames"]["settings"]["channels"][0]["probeRatio"],
+        10.0
+    );
+    assert_eq!(panel(&shown)["settings"]["channels"][0]["probeRatio"], 1.0);
+    let frame = &panel(&shown)["capture"];
+    assert_eq!(frame["triggerSeconds"], panel(&shown)["frames"]["times"][0]);
+    assert!(number(&frame["channels"][0]["measurements"]["peakToPeakVolts"])? > 59.0);
+    assert!(press(&client, &shown, id, &json!({"selectFrame":2})).is_err());
+    let restored = press(&client, &shown, id, &json!("liveFrame"))?;
+    assert_eq!(panel(&restored)["capture"], panel(&stopped)["capture"]);
+    Ok(())
+}
+
+#[test]
 fn ipc_scope_single_captures_sine_pulse_and_both_differential_polarities() -> Result<(), String> {
     let (client, start, channels) = signals("waveform")?;
     let added = add(&client, &start, &channels)?;

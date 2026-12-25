@@ -101,7 +101,7 @@ impl Editor {
         channels: &[InstrumentChannel],
         settings: Settings,
     ) -> Result<InstrumentId, String> {
-        self.bind_device(session, channels, Binding::AddGenerator(settings))
+        self.bind_device(session, channels, Binding::AddGenerator(Box::new(settings)))
     }
 
     #[cfg(feature = "desktop")]

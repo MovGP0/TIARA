@@ -1,4 +1,4 @@
-use crate::{Mode, Settings, Slope};
+use crate::{AcquisitionMode, Decoded, Mode, Row, Scope, Settings, Slope};
 use serde::Serialize;
 use tiara_simulation::instrument::picoseconds;
 
@@ -11,11 +11,21 @@ pub struct Capture {
     pub step_seconds: f64,
     pub trigger_seconds: Option<f64>,
     pub channels: [Option<Trace>; 4],
+    pub source_ranges: [Option<[f64; 2]>; 4],
+    pub forced: bool,
+    pub decoded: Vec<Decoded>,
+    pub averaged: u32,
+    pub source_step_seconds: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub times_seconds: Option<Vec<f64>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Trace {
     pub volts: Vec<f64>,
+    pub raw: Vec<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub peaks: Option<Vec<Option<[f64; 2]>>>,
     pub measurements: Measurements,
 }
 
@@ -32,97 +42,202 @@ pub struct Measurements {
 
 // The simulation clock only accepts integers exactly representable in binary64.
 #[allow(clippy::cast_precision_loss)]
-const fn seconds(ps: u64) -> f64 {
+pub const fn seconds(ps: u64) -> f64 {
     ps as f64 * 1e-12
 }
 
-impl Slope {
-    /// Fraction of a sample interval at which the signal meets the level.
-    fn crossing(self, before: f64, after: f64, level: f64) -> Option<f64> {
-        let crosses = match self {
-            Self::Rising => before < level && level <= after,
-            Self::Falling => before > level && level >= after,
+impl Settings {
+    pub(crate) fn interval(&self, step: Option<u64>) -> Result<Option<u64>, String> {
+        let span = picoseconds(self.seconds_per_div * 10.0)?;
+        let limit = u64::from(self.acquisition.max_intervals());
+        // At the requested rate avoid halving the depth due to 1 ps rounding.
+        let target = if self.acquisition.depth == 0 {
+            span.div_ceil(limit)
+        } else {
+            (span + limit / 2) / limit
         };
-        crosses.then(|| (level - before) / (after - before))
+        Ok(step.map(|dt| dt * target.max(1).div_ceil(dt)))
     }
 }
 
-impl Settings {
-    /// Scan complete windows only. The last width-1 samples are enough to
-    /// discover a trigger whose post-trigger data arrives in the next batch.
-    pub(crate) fn sweep(
-        &self,
-        rows: &[[f64; 4]],
-        active: [bool; 4],
-        last: u64,
-        step: u64,
-        mode: Mode,
-    ) -> Result<(usize, Option<Capture>), String> {
-        let intervals = picoseconds(self.seconds_per_div * 10.0)?.div_ceil(step);
-        let count = usize::try_from(intervals).map_err(|_| "Invalid waveform length")?;
-        if rows.len() <= count {
-            return Ok((count, None));
+impl Scope {
+    pub(crate) fn sweep(&mut self, active: [bool; 4], step: u64) -> Result<(), String> {
+        let settings = self.settings;
+        let span = picoseconds(settings.seconds_per_div * 10.0)?;
+        let count = usize::try_from(span.div_ceil(step))
+            .map_err(|_| "Invalid waveform length")?
+            .min(settings.acquisition.max_intervals() as usize);
+        if self.history.len() <= count {
+            return Ok(());
         }
-        // Keep both samples bracketing the crossing, even at either screen edge.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let index = (picoseconds((5.0 + self.position_div) * self.seconds_per_div)?.div_ceil(step)
-            as usize)
-            .clamp(1, count);
-        let trigger = self.trigger;
-        let edge = |(offset, window): (usize, &[[f64; 4]])| {
-            trigger
-                .slope
-                .crossing(
-                    window[index - 1][trigger.source],
-                    window[index][trigger.source],
-                    trigger.level_volts,
-                )
-                .map(|fraction| (offset, Some(fraction)))
-        };
-        let mut windows = rows.windows(count + 1).enumerate();
-        let event = if mode == Mode::Single {
-            windows.find_map(edge)
+        let index = usize::try_from(
+            picoseconds((5.0 + settings.position_div) * settings.seconds_per_div)?.div_ceil(step),
+        )
+        .unwrap_or(count)
+        .clamp(1, count);
+        let rows: Vec<_> = self.history.iter().map(|r| r.value).collect();
+        let last = self.history[self.history.len() - 1].tick;
+        let events = self.trigger_state.find_all(
+            &settings.trigger,
+            &rows,
+            active,
+            last,
+            step,
+            (index, count),
+        )?;
+        let auto = settings.trigger.auto
+            && self.mode != Mode::Single
+            && !matches!(
+                settings.acquisition.mode,
+                AcquisitionMode::Segments | AcquisitionMode::Average
+            );
+        let latest = self.history.len() - count - 1;
+        let mut windows = Vec::new();
+        if self.force_pending {
+            windows.push((latest, Some(1.0)));
+        } else if events.is_empty() && auto {
+            windows.push((latest, None));
+        } else if self.mode == Mode::Single {
+            windows.extend(events.first().map(|&(i, f)| (i, Some(f))));
+        } else if self.archive.running || settings.acquisition.mode == AcquisitionMode::Average {
+            windows.extend(events.into_iter().map(|(i, f)| (i, Some(f))));
         } else {
-            windows
-                .rev()
-                .find_map(edge)
-                .or_else(|| trigger.auto.then_some((rows.len() - count - 1, None)))
+            windows.extend(events.last().map(|&(i, f)| (i, Some(f))));
+        }
+        for (start, fraction) in windows {
+            let time = fraction
+                .map(|f| f.mul_add(seconds(step), seconds(self.history[start + index - 1].tick)));
+            let mut capture = self.make_capture(
+                &self.history[start..=start + count],
+                active,
+                seconds(step),
+                time,
+            )?;
+            capture.decoded = self.trigger_state.decode(
+                &settings.trigger,
+                &rows[start..=start + count],
+                active,
+                self.history[start].tick,
+                step,
+            )?;
+            self.force_pending = false;
+            if settings.acquisition.mode == AcquisitionMode::Average {
+                capture = self.accumulate(capture)?;
+            }
+            self.accept(capture);
+            if self.mode == Mode::Stop {
+                return Ok(());
+            }
+        }
+        self.history.drain(..self.history.len() - count);
+        Ok(())
+    }
+
+    fn accept(&mut self, capture: Capture) {
+        let stop = self.archive.accept(&self.settings, &capture);
+        self.capture = Some(capture);
+        if stop || self.mode == Mode::Single {
+            self.stop();
+        }
+    }
+
+    pub(crate) fn roll(&mut self, active: [bool; 4]) -> Result<(), String> {
+        let Some(last) = self.history.last().map(|r| r.tick) else {
+            return Ok(());
         };
-        let Some((start, fraction)) = event else {
-            return Ok((count, None));
-        };
-        let start_ps = last - (rows.len() - start - 1) as u64 * step;
-        let step_seconds = seconds(step);
-        let trigger_seconds = fraction
-            .map(|f| f.mul_add(step_seconds, seconds(start_ps + (index - 1) as u64 * step)));
+        let span = picoseconds(self.settings.seconds_per_div * 10.0)?;
+        let start = last.saturating_sub(span);
+        let keep = self.settings.acquisition.max_intervals() as usize + 1;
+        let remove = self
+            .history
+            .partition_point(|r| r.tick < start)
+            .max(self.history.len().saturating_sub(keep));
+        self.history.drain(..remove);
+        if self.history.len() < 2 {
+            return Ok(());
+        }
+        let dt = seconds(last - self.history[0].tick)
+            / f64::from(u32::try_from(self.history.len() - 1).map_err(|_| "Invalid roll length")?);
+        let mut capture = self.make_capture(&self.history, active, dt, None)?;
+        capture.times_seconds = Some(self.history.iter().map(|r| seconds(r.tick)).collect());
+        capture.start_seconds = seconds(last) - seconds(span);
+        self.accept(capture);
+        Ok(())
+    }
+
+    fn make_capture(
+        &self,
+        rows: &[Row],
+        active: [bool; 4],
+        step: f64,
+        trigger: Option<f64>,
+    ) -> Result<Capture, String> {
         let mut channels = [None, None, None, None];
-        for (i, channel) in channels.iter_mut().enumerate() {
-            if active[i] {
-                let volts: Vec<_> = rows[start..=start + count]
-                    .iter()
-                    .map(|row| row[i])
-                    .collect();
-                let measurements = Measurements::from_samples(&volts, step_seconds)?;
-                *channel = Some(Trace {
+        let mut source_ranges = [None; 4];
+        for (i, c) in self.settings.channels.iter().enumerate() {
+            if !active[i] {
+                continue;
+            }
+            let volts: Vec<_> = rows.iter().map(|r| r.value[i]).collect();
+            let ticks = (self.settings.acquisition.mode == AcquisitionMode::Roll).then_some(rows);
+            let measurements = Measurements::from_samples(&volts, step, ticks)?;
+            source_ranges[i] = Some([measurements.min_volts, measurements.max_volts]);
+            if c.enabled {
+                let peaks = (self.settings.acquisition.mode == AcquisitionMode::Peak).then(|| {
+                    // Keep empty display intervals explicitly empty on a sparse
+                    // shared clock. A peak is never interpolated into a gap.
+                    let bins = self.settings.acquisition.requested_intervals() as usize;
+                    let mut envelope = vec![None; bins + 1];
+                    let last = rows.len().saturating_sub(1).max(1);
+                    for (j, r) in rows.iter().enumerate() {
+                        let index = (j * bins + last / 2) / last;
+                        envelope[index] = Some([r.min[i], r.max[i]]);
+                    }
+                    envelope
+                });
+                channels[i] = Some(Trace {
                     volts,
                     measurements,
+                    raw: rows.iter().map(|r| r.raw[i]).collect(),
+                    peaks,
                 });
             }
         }
-        Ok((
-            count,
-            Some(Capture {
-                start_seconds: seconds(start_ps),
-                step_seconds,
-                trigger_seconds,
-                channels,
-            }),
-        ))
+        Ok(Capture {
+            start_seconds: seconds(rows[0].tick),
+            step_seconds: step,
+            trigger_seconds: trigger,
+            channels,
+            source_ranges,
+            forced: self.force_pending,
+            decoded: Vec::new(),
+            averaged: 1,
+            times_seconds: None,
+            source_step_seconds: self.step_ps.map_or(step, seconds),
+        })
+    }
+
+    fn accumulate(&mut self, mut next: Capture) -> Result<Capture, String> {
+        if let Some(previous) = &self.average
+            && previous.averaged < self.settings.acquisition.averages
+        {
+            next.averaged = previous.averaged + 1;
+            for (prior, current) in previous.channels.iter().zip(&mut next.channels) {
+                if let (Some(a), Some(b)) = (prior, current) {
+                    for (avg, sample) in a.volts.iter().zip(&mut b.volts) {
+                        *sample = (*sample - avg) / f64::from(next.averaged) + avg;
+                    }
+                    b.measurements = Measurements::from_samples(&b.volts, next.step_seconds, None)?;
+                }
+            }
+        }
+        self.average = Some(next.clone());
+        Ok(next)
     }
 }
 
 impl Measurements {
-    fn from_samples(volts: &[f64], step: f64) -> Result<Self, String> {
+    fn from_samples(volts: &[f64], step: f64, timed: Option<&[Row]>) -> Result<Self, String> {
         let min_volts = volts.iter().copied().fold(f64::INFINITY, f64::min);
         let max_volts = volts.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         let peak_to_peak_volts = max_volts - min_volts;
@@ -136,17 +251,19 @@ impl Measurements {
         let mut mean: f64 = 0.0;
         let mut square: f64 = 0.0;
         if scale > 0.0 {
-            let mut n = 0.0;
-            for pair in volts.windows(2) {
+            let mut duration = 0.0;
+            for (i, pair) in volts.windows(2).enumerate() {
                 let (a, b) = (pair[0] / scale, pair[1] / scale);
-                n += 1.0;
-                mean += (a.midpoint(b) - mean) / n;
-                square += ((a * a).midpoint(b * b) - square) / n;
+                let width = timed.map_or(1.0, |r| seconds(r[i + 1].tick - r[i].tick));
+                duration += width;
+                let weight = width / duration;
+                mean = (a.midpoint(b) - mean).mul_add(weight, mean);
+                square = ((a * a).midpoint(b * b) - square).mul_add(weight, square);
             }
         }
         let level = min_volts.midpoint(max_volts);
-        let frequency_hz = frequency(volts, level, step, Slope::Rising)
-            .or_else(|| frequency(volts, level, step, Slope::Falling));
+        let frequency_hz = frequency(volts, level, step, timed, Slope::Rising)
+            .or_else(|| frequency(volts, level, step, timed, Slope::Falling));
         Ok(Self {
             min_volts,
             max_volts,
@@ -159,13 +276,28 @@ impl Measurements {
 }
 
 /// Average complete periods between like-slope interpolated mid-level crossings.
-fn frequency(volts: &[f64], level: f64, step: f64, slope: Slope) -> Option<f64> {
+fn frequency(
+    volts: &[f64],
+    level: f64,
+    step: f64,
+    timed: Option<&[Row]>,
+    slope: Slope,
+) -> Option<f64> {
     let mut crossings = volts.windows(2).zip(0_u32..).filter_map(|(pair, i)| {
-        slope
-            .crossing(pair[0], pair[1], level)
-            .map(|ratio| f64::from(i) + ratio)
+        slope.crossing(pair[0], pair[1], level).map(|ratio| {
+            timed.map_or_else(
+                || (f64::from(i) + ratio) * step,
+                |r| {
+                    let j = i as usize;
+                    ratio.mul_add(
+                        seconds(r[j + 1].tick - r[j].tick),
+                        seconds(r[j].tick - r[0].tick),
+                    )
+                },
+            )
+        })
     });
     let first = crossings.next()?;
     let (last, periods) = crossings.zip(1_u32..).last()?;
-    Some(f64::from(periods) / ((last - first) * step))
+    Some(f64::from(periods) / (last - first))
 }

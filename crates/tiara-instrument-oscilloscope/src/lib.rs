@@ -7,15 +7,29 @@
 //!
 //! Like the [DHO800](https://www.rigol.com/dam/global/downloads/brochures/en/user-manual/oscilloscopes/DHO800_UserGuide_EN.pdf)
 //! the scope can sweep automatically, wait for an edge, or take one triggered
-//! record. Inputs are ideal probes. No physical ADC or bandwidth is modeled.
+//! record. Inputs default to ideal probes. Channel filters and an optional
+//! 1 MΩ shunt model the selected front-end settings.
 
+mod acquisition;
 mod capture;
+mod decode;
+mod frames;
+mod trigger;
+pub use acquisition::{Acquisition, AcquisitionMode, Coupling, Label, Unit};
+use acquisition::{FrontEnd, Row};
+pub use decode::{Bus, BusMatch, CanSignal, Decoded, Input, Parity};
+use frames::Archive;
+pub use frames::FrameStatus;
+use trigger::TriggerState;
+pub use trigger::{
+    Condition, PatternBit, Timing, TriggerCoupling, VideoStandard, VideoSync, WindowEvent,
+};
 mod settings;
 pub use capture::{Capture, Measurements, Trace};
 pub use settings::{Channel, Cursors, Settings, Slope, Trigger};
 
 use serde::Serialize;
-use tiara_simulation::instrument::{Connection, Frame, Port, Sample, picoseconds};
+use tiara_simulation::instrument::{Connection, DcDrive, DcElement, Frame, Port, Sample};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -33,7 +47,12 @@ pub struct Scope {
     last_ps: Option<u64>,
     sample_ps: Option<u64>,
     step_ps: Option<u64>,
-    history: Vec<[f64; 4]>,
+    history: Vec<Row>,
+    input: FrontEnd,
+    trigger_state: TriggerState,
+    force_pending: bool,
+    archive: Archive,
+    average: Option<Capture>,
     capture: Option<Capture>,
     stored: Option<Capture>,
 }
@@ -53,6 +72,11 @@ impl Scope {
             sample_ps: None,
             step_ps: None,
             history: Vec::new(),
+            input: FrontEnd::default(),
+            trigger_state: TriggerState::default(),
+            force_pending: false,
+            archive: Archive::default(),
+            average: None,
             capture: None,
             stored: None,
         })
@@ -98,17 +122,47 @@ impl Scope {
         self.settings
     }
 
+    /// One drive replaces the normal voltage probe on each loaded input.
+    /// The drive returns a terminal voltage and remains connected in Stop.
+    pub fn input_loads(&self) -> impl Iterator<Item = DcDrive> + '_ {
+        self.connections
+            .iter()
+            .zip(self.settings.channels)
+            .filter(|(c, channel)| {
+                channel.loaded && matches!(c.port(), Port::Terminals([Some(_), Some(_)]))
+            })
+            .map(|(c, _)| DcDrive {
+                connection: c.clone(),
+                element: DcElement::Ohms(1e6),
+            })
+    }
+
+    fn clear_history(&mut self) {
+        self.history.clear();
+        self.input = FrontEnd::default();
+        self.trigger_state = TriggerState::default();
+        self.average = None;
+        self.force_pending = false;
+        self.sample_ps = None;
+        self.step_ps = None;
+    }
+
     /// Adjust the controls without altering a frozen or stored waveform.
     ///
     /// # Errors
     /// Invalid settings leave the acquisition unchanged.
     pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
         settings.validate()?;
-        if settings.seconds_per_div.to_bits() != self.settings.seconds_per_div.to_bits()
-            || settings.trigger != self.settings.trigger
-            || settings.channels.map(|c| c.enabled) != self.settings.channels.map(|c| c.enabled)
-        {
-            self.history.clear();
+        let mut previous = self.settings;
+        previous.cursors = settings.cursors;
+        for (old, new) in previous.channels.iter_mut().zip(settings.channels) {
+            old.volts_per_div = new.volts_per_div;
+            old.offset_volts = new.offset_volts;
+            old.label = new.label;
+        }
+        if previous != settings {
+            self.clear_history();
+            self.archive.finish("Settings changed");
         }
         self.settings = settings;
         Ok(())
@@ -117,25 +171,40 @@ impl Scope {
     /// Start a new simulation timeline, preserving the controls and reference.
     pub fn reset(&mut self) {
         self.last_ps = None;
-        self.sample_ps = None;
-        self.step_ps = None;
-        self.history.clear();
+        self.clear_history();
+        self.archive.finish("Timeline reset");
+        self.archive.selected = None;
         self.capture = None;
     }
 
     pub const fn run(&mut self) {
+        self.archive.selected = None;
         self.mode = Mode::Run;
     }
 
     pub fn stop(&mut self) {
         self.mode = Mode::Stop;
-        self.history.clear();
+        self.archive.finish("Stopped");
+        if self.settings.acquisition.mode != AcquisitionMode::Roll {
+            self.clear_history();
+        }
     }
 
     /// Arm one acquisition. Only a new edge with complete history can stop it.
     pub fn single(&mut self) {
+        self.archive.selected = None;
         self.mode = Mode::Single;
-        self.history.clear();
+        self.clear_history();
+    }
+
+    /// # Errors
+    /// Requires an armed sweep. Force is consumed by the next complete window.
+    pub fn force(&mut self) -> Result<(), String> {
+        if self.mode == Mode::Stop || self.settings.acquisition.mode == AcquisitionMode::Roll {
+            return Err("Run or arm a triggered acquisition before forcing".into());
+        }
+        self.force_pending = true;
+        Ok(())
     }
 
     #[must_use]
@@ -144,8 +213,8 @@ impl Scope {
     }
 
     #[must_use]
-    pub const fn capture(&self) -> Option<&Capture> {
-        self.capture.as_ref()
+    pub fn capture(&self) -> Option<&Capture> {
+        self.archive.selection().or(self.capture.as_ref())
     }
 
     #[must_use]
@@ -156,7 +225,7 @@ impl Scope {
     /// # Errors
     /// A complete record must be available to replace the reference.
     pub fn store(&mut self) -> Result<(), String> {
-        self.stored = Some(self.capture.as_ref().ok_or("No waveform to store")?.clone());
+        self.stored = Some(self.capture().ok_or("No waveform to store")?.clone());
         Ok(())
     }
 
@@ -201,6 +270,7 @@ impl Scope {
             slope: Slope::Rising,
             level_volts: -settings.channels[i].offset_volts,
             auto: true,
+            ..Trigger::default()
         };
         if let Some(hz) = capture.channels[i]
             .as_ref()
@@ -211,85 +281,101 @@ impl Scope {
         self.configure(settings)
     }
 
-    /// Feed a uniform batch, possibly a single frame. A change of sample
-    /// interval starts new history. Stopped or unconnected scopes ignore data.
-    /// On a faster shared clock keep every Nth sample to bound history to
-    /// 4096 intervals per screen. Narrow pulses may fall between samples.
+    /// Feed an acquisition batch. Roll accepts irregular advancing timestamps.
     ///
     /// # Errors
-    /// Rejects missing voltages, stale or nonuniform frames and unrepresentable
-    /// measurements without consuming the batch.
+    /// Rejects missing voltages, stale or nonuniform sweeps and unrepresentable
+    /// measurements without consuming any part of the batch.
     pub fn update(&mut self, frames: &[Frame]) -> Result<(), String> {
-        let active = std::array::from_fn::<_, 4, _>(|i| {
-            self.settings.channels[i].enabled
-                && matches!(
-                    self.connections[i].port(),
-                    Port::Terminals([Some(_), Some(_)])
-                )
-        });
-        if self.mode == Mode::Stop || !active.contains(&true) {
+        if self.mode == Mode::Stop {
             return Ok(());
         }
+        let mut next = self.clone();
+        next.ingest(frames)?;
+        *self = next;
+        Ok(())
+    }
+
+    fn ingest(&mut self, frames: &[Frame]) -> Result<(), String> {
+        let roll = self.settings.acquisition.mode == AcquisitionMode::Roll;
         let first = frames
             .first()
             .ok_or("Missing oscilloscope samples")?
             .at_ps();
+        if roll && self.last_ps.is_some_and(|last| last > first) {
+            self.reset();
+        }
         let gap = self.last_ps.map(|last| first.saturating_sub(last));
         if gap == Some(0) {
             return Err("Stale oscilloscope samples".into());
         }
         let step = frames
             .get(1)
-            .map(|next| next.at_ps().saturating_sub(first))
+            .map(|f| f.at_ps().saturating_sub(first))
             .or(gap);
-        if step == Some(0)
-            || frames
-                .windows(2)
-                .any(|w| w[1].at_ps().checked_sub(w[0].at_ps()) != step)
-        {
+        if frames.windows(2).any(|p| {
+            p[1].at_ps() <= p[0].at_ps() || !roll && Some(p[1].at_ps() - p[0].at_ps()) != step
+        }) {
             return Err("Oscilloscope samples must advance uniformly".into());
         }
-        let span = picoseconds(self.settings.seconds_per_div * 10.0)?;
-        let interval = step.map(|dt| dt * span.div_ceil(dt).div_ceil(4096));
-        let mut rows = if gap == step && (self.step_ps.is_none() || self.step_ps == step) {
-            self.history.clone()
-        } else {
-            Vec::new()
-        };
-        let mut sample = self.sample_ps.filter(|_| !rows.is_empty());
+        let active = std::array::from_fn(|i| {
+            let probe = &self.connections[i];
+            matches!(probe.port(), Port::Terminals([Some(_), Some(_)]))
+                && (self.settings.channels[i].enabled
+                    || frames[0].sample(probe.channel()).is_some())
+        });
+        if !active.contains(&true) {
+            return Ok(());
+        }
+        if !roll && (gap != step || self.step_ps.is_some() && self.step_ps != step) {
+            let forced = self.force_pending;
+            self.clear_history();
+            self.force_pending = forced;
+        }
+        let interval = self.settings.interval(step)?;
+        self.archive.arm(&self.settings, first);
         for frame in frames {
-            let mut row = [0.0; 4];
+            let mut raw = [0.0; 4];
             for (i, probe) in self.connections.iter().enumerate() {
                 if active[i] {
-                    row[i] = match frame.sample(probe.channel()) {
+                    raw[i] = match frame.sample(probe.channel()) {
                         Some(Sample::Volts(value)) => value,
                         Some(Sample::Terminal(pair)) => pair.volts,
                         _ => return Err(format!("Missing voltage on oscilloscope CH{}", i + 1)),
                     };
                 }
             }
-            if sample.is_none_or(|ps| Some(frame.at_ps() - ps) == interval) {
-                rows.push(row);
-                sample = Some(frame.at_ps());
-            }
-        }
-        let last = frames[frames.len() - 1].at_ps();
-        if let (Some(dt), Some(at)) = (interval, sample) {
-            let (keep, capture) = self.settings.sweep(&rows, active, at, dt, self.mode)?;
-            if let Some(capture) = capture {
-                self.capture = Some(capture);
-                if self.mode == Mode::Single {
-                    self.stop();
+            if let Some(row) = self
+                .input
+                .push(&self.settings, active, frame.at_ps(), raw)?
+            {
+                if roll
+                    || self
+                        .sample_ps
+                        .is_none_or(|ps| Some(row.tick - ps) == interval)
+                {
+                    self.sample_ps = Some(row.tick);
+                    self.history.push(row);
+                } else if self.settings.acquisition.mode == AcquisitionMode::Peak
+                    && let Some(bin) = self.history.last_mut()
+                {
+                    bin.include(row.value);
                 }
             }
-            rows.drain(..rows.len().saturating_sub(keep));
         }
-        if self.mode != Mode::Stop {
-            self.history = rows;
-        }
-        self.last_ps = Some(last);
-        self.sample_ps = sample;
+        self.last_ps = frames.last().map(Frame::at_ps);
         self.step_ps = step;
+        if roll {
+            self.roll(active)?;
+        } else if let Some(dt) = interval {
+            self.sweep(active, dt)?;
+        }
+        if self.archive.timeout(
+            &self.settings,
+            capture::seconds(self.last_ps.unwrap_or(first)),
+        ) {
+            self.stop();
+        }
         Ok(())
     }
 }

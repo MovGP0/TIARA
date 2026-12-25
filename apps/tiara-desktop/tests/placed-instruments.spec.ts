@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { bench } from "./fixtures/bench";
 import { draftSymbols } from "../src/draftSymbols";
 import { Recording } from "../src/instruments/recording";
+import { DeviceRuntime } from "../src/instruments/deviceRuntime";
+import type { InstrumentStream } from "../src/instruments/stream";
 import type { View } from "../src/instruments/types";
 import type { ScopeSettings } from "../src/instruments/scopeTypes";
 import type { Part } from "../src/types";
@@ -13,6 +15,60 @@ const settings: ScopeSettings = {
   trigger: { source: 0, slope: "rising", levelVolts: 0, auto: true },
   cursors: { enabled: false, source: 0, timeDiv: [-1, 1], voltageDiv: [-1, 1] },
 };
+
+test("a hidden scope keeps its frame archive and shunt without a CSV logger", () =>
+{
+  const runtime = new DeviceRuntime(7, "Oscilloscope", "oscilloscope", 3, () => {});
+  let publish!: (value: View) => void;
+  let removed = 0;
+  const stream = {
+    set: (_key: symbol, _settings: unknown, receive: (value: View) => void) => { publish = receive; },
+    remove: () => { removed++; },
+  } as unknown as InstrumentStream;
+  runtime.attach(stream, { channels: [], mode: { type: "waveform" }, stepPs: 1, frames: 1 }, () => {});
+  const emit = (recording: boolean, times: number[], loaded = false) => publish({
+    state: "live", frames: [], measurements: [], ended: false, device: { instance: "7", channels: [], scope: {
+      mode: recording ? "run" : "stop", capture: null, stored: null,
+      settings: { ...settings, channels: settings.channels.map((c, i) => ({ ...c, loaded: loaded && i === 0 })) },
+      frames: { recording, segmented: false, selected: null, reason: null, settings: null, times,
+        previews: [], limit: 2, capacity: 16 },
+    } },
+  });
+  emit(true, []);
+  runtime.detach();
+  emit(false, [0.1, 0.2]);
+  expect(runtime.inRack).toBe(true);
+  expect(runtime.scopeStatus).toContain("2 frames");
+  expect(runtime.log.length).toBe(0);
+  expect(removed).toBe(0);
+  emit(false, [], true);
+  runtime.detach();
+  expect(runtime.scopeStatus).toContain("1 MΩ");
+  expect(removed).toBe(0);
+  runtime.disconnect();
+  expect(removed).toBe(1);
+});
+
+test("roll logs only new timestamps and replay leaves CSV history unchanged", () =>
+{
+  const log = new Recording();
+  const push = (times: number[], selected: number | null = null) => log.append({
+    state: "live", frames: [], measurements: [], ended: false, device: { instance: "1", channels: [], scope: {
+      settings: { ...settings, channels: settings.channels.map(c => ({ ...c, unit: "A" })) },
+      mode: "stop", stored: null, capture: { startSeconds: 0, timesSeconds: times, stepSeconds: 1, triggerSeconds: null,
+        channels: [{ volts: times.map(t => 2 * t), measurements: { minVolts: 0, maxVolts: 8, peakToPeakVolts: 8,
+          meanVolts: 4, rmsVolts: 5, frequencyHz: null } }] },
+      frames: { recording: false, segmented: false, selected, reason: null, settings: null, times: [1, 2],
+        previews: [], limit: 2, capacity: 16 },
+    } },
+  });
+  push([1, 2]); push([2, 4]);
+  expect(log.length).toBe(3);
+  const csv = log.csv();
+  expect(csv).toContain("seconds,4,1,8,A");
+  expect(push([0, 1], 0)).toBe(false);
+  expect(log.csv()).toBe(csv);
+});
 
 test("XY logs only new pairs, keeps time and starts over on a new acquisition", () =>
 {
@@ -96,6 +152,14 @@ test("two placed scopes keep separate logs when their panels close", async ({ pa
     const scope = page.getByRole("region", { name: "OSC" + id + " · Simulated oscilloscope" });
     await expect(scope).toContainText("CH1+ · Connected");
     await scope.getByRole("button", { name: "Run", exact: true }).click();
+    await scope.getByRole("button", { name: "Math", exact: true }).click();
+    await expect(scope.getByLabel("Trace label")).toHaveValue("Math1");
+    await scope.getByLabel("Trace label").fill("Unit " + id);
+    await scope.getByRole("button", { name: "Math1", exact: true }).click();
+    await expect(scope.locator(".scope-math")).toHaveCount(1);
+    await scope.getByRole("button", { name: "Display", exact: true }).click();
+    await expect(scope.getByRole("button", { name: "X/Y mode" })).toHaveAttribute("aria-pressed", "false");
+    if (id === 1) { await scope.getByRole("button", { name: "X/Y mode" }).click(); }
     await scope.getByRole("button", { name: "Log data" }).click();
     await expect(scope.locator(".vi-record span")).not.toHaveText("0");
     await scope.getByRole("button", { name: "Close oscilloscope" }).click();
@@ -108,6 +172,9 @@ test("two placed scopes keep separate logs when their panels close", async ({ pa
   await page.getByRole("button", { name: "Show OSC1" }).click();
   const reopened = page.getByRole("region", { name: "OSC1 · Simulated oscilloscope" });
   await expect(reopened.getByRole("button", { name: "Stop log" })).toBeVisible();
+  await reopened.getByRole("button", { name: "Math", exact: true }).click();
+  await expect(reopened.getByLabel("Trace label")).toHaveValue("Unit 1");
+  await expect(reopened.getByRole("img", { name: "X/Y voltage plot" })).toBeVisible();
   await expect(first).toHaveCount(1);
   const resumed = Number(await first.locator("span").textContent());
   await expect.poll(async () => Number(await first.locator("span").textContent())).toBeGreaterThan(resumed);

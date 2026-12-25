@@ -1,7 +1,8 @@
 use super::*;
+mod acquisition;
 use std::f64::consts::{FRAC_PI_2, TAU};
 use tiara_simulation::instrument::{
-    ChannelId, CircuitId, Clock, InstrumentId, LAST_TICK, MAX_BATCH_FRAMES,
+    ChannelId, CircuitId, Clock, InstrumentId, LAST_TICK, MAX_BATCH_FRAMES, picoseconds,
 };
 
 const CIRCUIT: CircuitId = CircuitId(7);
@@ -60,6 +61,7 @@ fn single_shot_keeps_history_and_first_eligible_falling_edge() -> Result<(), Str
             slope: Slope::Falling,
             level_volts: 1.0,
             auto: true,
+            ..Trigger::default()
         },
         ..Settings::default()
     };

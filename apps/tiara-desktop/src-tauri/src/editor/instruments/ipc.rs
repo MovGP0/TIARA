@@ -86,7 +86,7 @@ pub enum Action {
     AddScope {
         target: Target,
         channels: Vec<Channel>,
-        settings: tiara_instrument_oscilloscope::Settings,
+        settings: Box<tiara_instrument_oscilloscope::Settings>,
     },
     AddSupply {
         target: Target,
@@ -530,7 +530,10 @@ impl Rack {
                         .as_deref()
                         .map(|source| Box::new(super::rf::Panel::new(source, self.waveform_ps()))),
                     channels,
-                    scope: device.scope.as_deref().map(Panel::from).map(Box::new),
+                    scope: device
+                        .scope
+                        .as_deref()
+                        .map(|scope| Box::new(Panel::from((scope, device.monitor.as_deref())))),
                     meter: device.bench.as_ref().map(super::bench::Bench::panel),
                     pattern: device.pattern.clone(),
                     analyzer: device.analyzer.clone(),
@@ -652,7 +655,11 @@ impl Action {
                 target,
                 channels,
                 settings,
-            } => target.bind(workspace, channels, super::Binding::AddGenerator(settings)),
+            } => target.bind(
+                workspace,
+                channels,
+                super::Binding::AddGenerator(Box::new(settings)),
+            ),
             Self::AddSupply {
                 target,
                 channels,

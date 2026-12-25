@@ -2,6 +2,7 @@ import type { InstrumentStream } from "./stream";
 import type { Device } from "./preferenceTypes";
 import type { Settings, View } from "./types";
 import { Recording } from "./recording";
+import type { Scope } from "./scopeTypes";
 
 type Listener = () => void;
 
@@ -15,6 +16,7 @@ export class DeviceRuntime
   private stream?: InstrumentStream;
   private observer?: (value: View) => void;
   private visible = false;
+  scopeAnalysis?: { label: (scope: Scope) => string; consume: (scope: Scope) => boolean };
 
   constructor(readonly id: number, readonly kind: string, readonly device: Device,
     readonly slot: number, private readonly notify: Listener) {}
@@ -26,7 +28,22 @@ export class DeviceRuntime
     return () => { this.visible = false; this.notify(); };
   }
 
-  get inRack() { return !this.visible && (this.recording || this.log.length > 0); }
+  // The native scope owns the frame archive and the circuit owns each shunt.
+  // Closing a placed panel must leave both attached even without CSV logging.
+  get scopeStatus()
+  {
+    const scope = this.view.state === "live" ? this.view.device.scope : undefined;
+    const frames = scope?.frames;
+    const loads = scope?.settings.channels.filter(channel => channel.loaded).length ?? 0;
+    return [
+      frames?.recording ? "Recording " + frames.times.length + "/" + frames.limit :
+        frames?.times.length ? frames.times.length + " frames" : "",
+      loads ? loads + " × 1 MΩ" : "",
+      scope ? this.scopeAnalysis?.label(scope) : "",
+    ].filter(Boolean).join(" · ");
+  }
+
+  get inRack() { return !this.visible && (this.recording || this.log.length > 0 || !!this.scopeStatus); }
 
   attach(stream: InstrumentStream, settings: Settings, observer: (value: View) => void)
   {
@@ -39,9 +56,17 @@ export class DeviceRuntime
   {
     if (!this.stream) { return; }
     const previous = this.view.state;
+    const status = this.scopeStatus;
     this.view = view;
     this.observer?.(view);
-    if ((this.recording && view.state === "live" && this.log.append(view)) || previous !== view.state)
+    if (!this.observer && view.state === "live" && view.device.scope && this.scopeAnalysis?.consume(view.device.scope))
+    {
+      // The hidden mask requested stop on the first failure. The stream
+      // publishes command failures through the normal instrument error path.
+      void this.stream.scope(this.key, "stop").catch(() => this.disconnect());
+    }
+    if ((this.recording && view.state === "live" && this.log.append(view)) || previous !== view.state ||
+      status !== this.scopeStatus)
     {
       this.notify();
     }
@@ -50,7 +75,7 @@ export class DeviceRuntime
   detach()
   {
     this.observer = undefined;
-    if (!this.recording) { this.disconnect(); }
+    if (!this.recording && !this.scopeStatus) { this.disconnect(); }
     // A Stop button can unmount just the acquisition hook. Once React has
     // finished cleanup, distinguish this from closing the entire panel.
     else { queueMicrotask(() => { if (this.visible && !this.observer) { this.disconnect(); } }); }
@@ -72,7 +97,7 @@ export class DeviceRuntime
     {
       if (this.view.state === "live") { this.log.append(this.view); }
     }
-    else if (!this.observer) { this.disconnect(); }
+    else if (!this.observer && !this.scopeStatus) { this.disconnect(); }
     this.notify();
   }
 

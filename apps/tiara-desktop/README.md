@@ -250,6 +250,54 @@ Changing sheets stops acquisition and keeps the samples in memory. Editing
 the circuit stops unattended logs. Export before deleting the instrument or
 closing the document. Circuit files store the wiring and device placements.
 
+### Using the simulated oscilloscope
+
+Connect both terminals of each channel, open the scope and select **Run**.
+Choose **Channels** to set the timebase, move a trace or read the manual
+cursors. **Single** waits for one qualifying event. **Force trigger** on the
+**Trigger** tab captures a waiting sweep and marks it as forced.
+
+To compare two sine waves, connect them to CH1 and CH2, then open
+**Display** and select **X/Y mode**. Equal in-phase signals form a line.
+Equal amplitudes in quadrature form a circle in division coordinates when
+both scales match. The optional Z input blanks samples at or below zero.
+Turn X/Y off to return to the time trace. **Panes** can also show the X/Y
+plot and channel results alongside the main trace.
+
+| Task | Where to start |
+| --- | --- |
+| Find a short pulse | In **Trigger**, set pulse polarity, level and width. In **Analyze → Search**, step between matches on a stopped trace. |
+| Capture bus traffic | Choose a bus trigger, map the signal lines to channels and configure the sampling or framing options. Use the event table to inspect decoded values and export CSV. |
+| Compare filtered and raw signals | In **Math**, enable Math1, choose the input and select a filter. Set cutoff frequencies below half the sample rate. Use **Fit trace** for a new vertical range. |
+| Measure a spectrum | Select **FFT** in a math slot. Set the window and frequency range. Raise the peak count to activate the marker list. Select a row to move the marker. |
+| Record repeated events | In **Acquire**, select **Segments** for triggered bursts or **Record frames** for timed captures. Set the count and interval, then use the frame controls to review the recording. |
+| Compare with an earlier capture | In **Files**, select a reference slot and channel, then store the trace. Save a reference file to reuse it in another session. |
+
+**Acquire** changes the sampled signal. The optional 1 MΩ input changes
+the circuit load, including when a placed scope's panel closes. The default
+input is ideal. The 20 MHz channel limit needs sufficiently fast simulation
+samples. **Trigger** coupling filters the event detector independently.
+**Math** filters use a zero-phase frequency mask and assume a periodically
+repeated record. A discontinuity at the boundary can produce ringing.
+The FFT shows single-sided peak amplitudes corrected for window gain.
+
+The virtual scope derives events from sampled simulation voltages. Choose
+enough samples per bit and enough record depth to cover the full transaction.
+I²C uses seven-bit addresses. Classical CAN decodes up to eight payload bytes.
+Masked CAN data comparisons use the first four bytes in transmission order.
+The video trigger recognizes simulated sync pulse timing. The DVM reads the
+raw probe voltage independently of the displayed trace. The counter trades
+time for resolution using simulated gates of 1, 10, 100 or 1,000 ms.
+
+Each placed scope owns its controls and recording. A frame archive holds
+up to 1,024 frames within 32 MiB per device. The actual capacity depends
+on the record depth. Replay uses the captured settings. It does not advance
+the simulation or append samples to the separate **Log data** history.
+Use **Files** to save the current plot as SVG or export the visible interval
+or full record as CSV. TIARA setup JSON stores acquisition and display
+controls. Reference JSON stores an individual trace. Neither file changes
+wiring. Save data before closing the document.
+
 ### Virtual connections
 
 Select a wire or a component pin in a draft. In **Properties** under

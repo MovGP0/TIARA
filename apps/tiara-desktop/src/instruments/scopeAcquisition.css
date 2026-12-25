@@ -1,0 +1,17 @@
+.scope-acquisition {
+  display: grid;
+  gap: 7px;
+  max-height: min(58vh, 570px);
+  overflow-y: auto;
+  padding-right: 5px;
+  font-size: 12px;
+}
+.scope-acquisition legend { font-weight: 600; margin-bottom: 6px; }
+.scope-acquisition :is(select, input:not([type=checkbox])) { width: 100%; min-width: 0; box-sizing: border-box; }
+.scope-acquisition .scope-pair > label { display: grid; align-content: start; gap: 3px; min-width: 0; }
+.scope-acquisition .scope-bits { display: grid; gap: 2px; }
+.scope-acquisition .scope-bits label { display: flex; gap: 4px; align-items: center; }
+.scope-acquisition output { font: 12px Consolas, monospace; color: #b6e5f5; }
+.scope-acquisition :is(details, small) { color: #c1d9e3; font-size: 11px; }
+.scope-acquisition summary, .scope-acquisition polyline { cursor: pointer; }
+.scope-acquisition svg { width: 100%; background: #071016; }

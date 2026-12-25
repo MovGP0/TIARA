@@ -49,7 +49,7 @@ export function InstrumentRack({ sheet, open }: {
       const part = sheet.parts.find(p => p.id === entry.id && p.kind === entry.kind);
       if (!part) { return null; }
       return <div key={entry.device + entry.id}>
-        <strong>{part.label} · {entry.recording ? "Logging" : "Recorded"}</strong>
+        <strong>{part.label} · {entry.recording ? "Logging" : entry.scopeStatus || "Recorded"}</strong>
         {entry.view.state === "error" && <small role="alert">{entry.view.message}</small>}
         {probeDevice(part) && part !== picked && <button type="button" onClick={() => panel(part)}>Show {part.label}</button>}
         <LogControls bank={bank} runtime={entry} name={part.label} />

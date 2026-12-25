@@ -58,14 +58,26 @@ export class Recording
     const add = (value: number | boolean, unit: string, channel = 1, position = this.batch, axis = "sample") =>
       this.add(axis, position, channel, Number(value), unit);
     const fresh = (at: number) => this.cursor === undefined || at > this.cursor;
+    // Browsing stopped frames must never append replayed samples to CSV.
+    if (d.scope?.frames?.selected != null) { return false; }
     const scope = d.scope?.capture;
     const signal = d.signal?.capture;
     const logic = d.analyzer?.capture;
-    if (scope && scope.startSeconds !== this.cursor)
+    if (scope?.timesSeconds)
+    {
+      const times = scope.timesSeconds;
+      const end = times.at(-1);
+      if (end !== undefined && this.cursor !== undefined && end < this.cursor) { this.cursor = undefined; }
+      scope.channels.forEach((trace, ch) => trace?.volts.forEach((v, i) => {
+        if (fresh(times[i])) { add(v, d.scope?.settings.channels[ch].unit ?? "V", ch + 1, times[i], "seconds"); }
+      }));
+      this.cursor = end;
+    }
+    else if (scope && scope.startSeconds !== this.cursor)
     {
       this.cursor = scope.startSeconds;
       scope.channels.forEach((trace, ch) => trace?.volts.forEach((v, i) =>
-        add(v, "V", ch + 1, scope.startSeconds + i * scope.stepSeconds, "seconds")));
+        add(v, d.scope?.settings.channels[ch].unit ?? "V", ch + 1, scope.startSeconds + i * scope.stepSeconds, "seconds")));
     }
     if (signal && signal.startPs !== this.cursor)
     {

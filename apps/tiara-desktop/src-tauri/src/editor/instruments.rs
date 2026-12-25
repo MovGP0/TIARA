@@ -106,6 +106,7 @@ struct Device {
     bench: Option<bench::Bench>,
     generator: Option<Box<tiara_instrument_waveform_generator::Generator>>,
     scope: Option<Box<tiara_instrument_oscilloscope::Scope>>,
+    monitor: Option<Box<scope::Monitor>>,
     quick: Vec<quick::Meter>,
     displays: Vec<impedance::Display>,
     drives: Vec<DcDrive>,
@@ -133,8 +134,8 @@ enum Binding {
     #[cfg(feature = "desktop")]
     AddLoad(tiara_instrument_electronic_load::Settings),
     Add,
-    AddGenerator(tiara_instrument_waveform_generator::Settings),
-    AddScope(tiara_instrument_oscilloscope::Settings),
+    AddGenerator(Box<tiara_instrument_waveform_generator::Settings>),
+    AddScope(Box<tiara_instrument_oscilloscope::Settings>),
     Update(InstrumentId),
 }
 
@@ -225,7 +226,7 @@ impl Editor {
         channels: &[InstrumentChannel],
         settings: tiara_instrument_oscilloscope::Settings,
     ) -> Result<InstrumentId, String> {
-        self.bind_device(session, channels, Binding::AddScope(settings))
+        self.bind_device(session, channels, Binding::AddScope(Box::new(settings)))
     }
 
     /// Replace all connections for one instrument. An empty set disconnects it.
@@ -287,8 +288,8 @@ impl Editor {
             Binding::AddSupply(settings) => device.attach_supply(rack.mode, id, settings)?,
             #[cfg(feature = "desktop")]
             Binding::AddLoad(settings) => device.attach_load(rack.mode, id, settings)?,
-            Binding::AddScope(settings) => device.attach_scope(rack.mode, id, settings)?,
-            Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, settings)?,
+            Binding::AddScope(settings) => device.attach_scope(rack.mode, id, &settings)?,
+            Binding::AddGenerator(settings) => device.attach_generator(rack.mode, id, *settings)?,
             Binding::Update(_) => {
                 #[cfg(feature = "desktop")]
                 if let Some(previous) = &rack.devices[&id].xy {
@@ -328,6 +329,11 @@ impl Editor {
                 }
                 if let Some(scope) = &rack.devices[&id].scope {
                     device.reconnect_scope(id, scope)?;
+                    device.monitor = rack.devices[&id]
+                        .monitor
+                        .as_deref()
+                        .map(scope::Monitor::empty)
+                        .map(Box::new);
                 }
                 if let Some(generator) = &rack.devices[&id].generator {
                     device.reconnect_generator(id, generator)?;
@@ -483,7 +489,7 @@ impl Rack {
             if let Some(bench) = &device.bench {
                 bench.append(&mut probes, &mut drives);
             } else if device.generator.is_none() {
-                device.append_probes(&mut probes);
+                device.append_probes(&mut probes, &mut drives);
             }
             for meter in &device.quick {
                 match meter {

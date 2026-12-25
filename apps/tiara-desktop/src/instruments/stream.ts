@@ -317,7 +317,7 @@ export class InstrumentStream
     if (!prior && panel.scope?.mode === "run")
     {
       const { connected, triggered } = scopeInputs(panel.scope.settings, channels);
-      if (connected && (triggered || panel.scope.settings.trigger.auto))
+      if (connected && (triggered || panel.scope.settings.trigger.auto || panel.scope.settings.acquisition?.mode === "roll"))
       {
         await this.command({ type: "scope", instance, target: target(result.status), control: "run" });
       }
@@ -508,10 +508,13 @@ export class InstrumentStream
         }
         sampler = scopes.find(({ device }) =>
         {
-          if (!device.scope || device.scope.mode === "stop") { return false; }
+          if (!device.scope) { return false; }
+          const monitor = device.scope.monitor;
+          if (monitor && device.channels.some(c => monitor.sources[c.number - 1])) { return true; }
+          if (device.scope.mode === "stop") { return false; }
           const { settings, mode } = device.scope;
           const { connected, triggered } = scopeInputs(settings, device.channels);
-          return connected && (triggered || (mode === "run" && settings.trigger.auto));
+          return connected && (triggered || settings.acquisition?.mode === "roll" || (mode === "run" && settings.trigger.auto));
         }) ?? meter;
       }
       // Receivers and the scope share one circuit clock. Alternate requests

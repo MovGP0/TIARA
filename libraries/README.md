@@ -157,6 +157,24 @@ On 2026-12-23 TIARA added rectangular alternatives to another 49 CERN symbols in
 
 The [onsemi NC7WV16 datasheet](https://www.onsemi.com/pdf/datasheet/nc7wv16-d.pdf#page=1) specifies outputs that source and sink current. TIARA changed pins 6 and 4 from `open_collector` to `output` in both styles.
 
+### CERN single-gate logic
+
+On 2026-12-25 TIARA added an IEC alternative to 26 more entries in Standard Logic. The original drawing remains the default. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) check both styles against package order, pin roles, polarity, clock edges and saved wire endpoints. The [CERN catalogue](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/CERN.sqlite) supplies the part and footprint assignments.
+
+| CERN symbol | Package and function checks |
+| --- | --- |
+| 741G04, 05, 06, 07 | [04](https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf) drives both levels. [05](https://www.onsemi.com/pdf/datasheet/mc74vhc1g05-d.pdf#page=2) and [06](https://www.ti.com/lit/ds/symlink/sn74lvc1g06.pdf) invert with an open drain. [07](https://www.ti.com/lit/ds/symlink/sn74lvc1g07.pdf) preserves polarity with an open drain. All four restore hidden NC pad 1. |
+| 741G14, 17, 17_a | The [14](https://www.ti.com/lit/ds/symlink/sn74lvc1g14.pdf) inverts. Both [17](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) variants buffer with push-pull drive. All three have Schmitt inputs and restore NC 1. The [DRY package](https://www.ti.com/lit/ds/symlink/sn74aup1g17.pdf#page=3) also restores NC 5 and retains VCC on 6. |
+| 741G125, 126, 240 | Pad 1 enables [125](https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf) and [240](https://www.ti.com/lit/ds/symlink/sn74lvc1g240.pdf) when low. The [126](https://www.onsemi.com/download/application-notes/pdf/and8096-d.pdf#page=2) enables when high. Only 240 inverts the data. All three float when disabled. |
+| 741G132, 38 | Two NAND gates with different qualifiers. [132](https://www.ti.com/lit/ds/symlink/sn74lvc1g132.pdf) has Schmitt inputs. [38](https://www.ti.com/lit/ds/symlink/sn74lvc1g38.pdf) has an open drain on pad 4. |
+| 741G18, 19, 139 | On [18](https://assets.nexperia.com/documents/data-sheet/74LVC1G18.pdf#page=3), S selects 6 when low or 4 when high. The other output floats. [19](https://www.ti.com/lit/ds/symlink/sn74lvc1g19.pdf#page=3) drives the selected output low when enabled. [139](https://www.ti.com/lit/ds/symlink/sn74lvc1g139.pdf#page=3) selects pads 7, 6, 5 and 3 in ascending address order. Pad 1 is the low bit. |
+| 741G57, 97, 98, 99 | With selector C low or high respectively, [57](https://assets.nexperia.com/documents/data-sheet/74LVC1G57.pdf#page=3) selects inverted A or B. [97](https://www.ti.com/lit/ds/symlink/sn74lvc1g97.pdf#page=10) selects B or A, including the [AUP variant](https://www.ti.com/lit/ds/symlink/sn74aup1g97.pdf#page=2). [98](https://www.ti.com/lit/ds/symlink/sn74lvc1g98.pdf#page=10) complements that result. [99](https://www.ti.com/lit/ds/symlink/sn74lvc1g99.pdf#page=2) selects A or B, XORs the result with D and floats when OE is high. |
+| 741G66 | The [TI switch](https://www.ti.com/lit/ds/symlink/sn74lvc1g66.pdf) and [ST switch](https://www.st.com/resource/en/datasheet/74v1g66.pdf#page=2) connect pads 1 and 2 when 4 is high. TIARA models the switch contacts as passive for electrical rules checks. |
+| 741G74, 74_a, 80, 175, 373 | [74](https://assets.nexperia.com/documents/data-sheet/74LVC1G74.pdf) and [74_a](https://www.ti.com/lit/ds/symlink/sn74aup1g74.pdf) have active-low set and reset. [80](https://www.ti.com/lit/ds/symlink/sn74aup1g80.pdf) has only the complemented output. [175](https://www.ti.com/lit/ds/symlink/sn74lvc1g175.pdf) has clear only. All four sample on a rising edge. The [373 latch](https://www.ti.com/lit/ds/symlink/sn74lvc1g373.pdf) tracks D while LE is high and floats while OE is high. |
+| 741G123 | The [retriggerable one-shot](https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf#page=3) triggers on a falling A with B high, a rising B with A low, or release of clear with A low and B high. Clear overrides the other inputs. Pads 6 and 7 connect the timing components. |
+
+IEC 60617-12 examples include 12-37-04 for address selection, 12-42-07 for edge-triggered storage and 12-45-01 for the retriggerable one-shot. Selection numbers identify the address that activates a path. A triangle pointing down marks a three-state output and an underlined diamond marks an open-drain output.
+
 ### TinyLogic parts in the CERN catalogue
 
 On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen units. Match the symbol to the manufacturer part number in the [CERN Standard Logic table](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/CERN.sqlite). Some CERN names omit a family letter. TIARA retains those library identifiers for compatibility.

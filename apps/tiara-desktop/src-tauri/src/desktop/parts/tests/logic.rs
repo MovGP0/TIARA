@@ -167,14 +167,9 @@ fn verify_output(path: &Path, pad: &str) -> Result<(), String> {
 // terminals in package order, including hidden rails and no-connects.
 #[test]
 fn tinylogic_packages_retain_pin_identity_and_polarity() -> Result<(), String> {
-    let f = Fixture::new()?;
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../libraries/cern/SchLib/Standard Logic.kicad_sym");
-    let items = files::load(&path, None)?;
-    let saved = f.0.join("tinylogic.tsm");
     let single = "NC IN GND OUT VCC";
     let dual = "IN GND IN OUT VCC OUT";
-    for (model, pinout, outputs, bubbles) in [
+    check_logic_packages(&[
         ("NC7S04", single, "output", "4"),
         ("NC7S05", single, "open_collector", "4"),
         ("NC7S14", single, "output", "4"),
@@ -193,7 +188,77 @@ fn tinylogic_packages_retain_pin_identity_and_polarity() -> Result<(), String> {
         ("NC7W07", dual, "open_collector", ""),
         ("NC7W14", dual, "output", "46"),
         ("NC7WZ125", "~{OE} A Y GND A Y ~{OE} VCC", "tri_state", "17"),
-    ] {
+    ])
+}
+
+#[test]
+fn single_gate_packages_retain_pin_identity_and_polarity() -> Result<(), String> {
+    let single = "NC IN GND OUT VCC";
+    check_logic_packages(&[
+        ("741G04", single, "output", "4"),
+        ("741G05", single, "open_collector", "4"),
+        ("741G06", single, "open_collector", "4"),
+        ("741G07", single, "open_collector", ""),
+        (
+            "741G123",
+            "~{A} B ~{CLR} GND Q CX CX/RX VCC",
+            "output",
+            "13",
+        ),
+        ("741G125", "~{G} IN GND OUT VCC", "tri_state", "1"),
+        ("741G126", "G IN GND OUT VCC", "tri_state", ""),
+        ("741G132", "A B GND Y VCC", "output", "4"),
+        (
+            "741G139",
+            "A B ~{Y3} GND ~{Y2} ~{Y1} ~{Y0} VCC",
+            "output",
+            "3567",
+        ),
+        ("741G14", single, "output", "4"),
+        ("741G17", single, "output", ""),
+        ("741G175", "CLK GND D Q VCC ~{CLR}", "output", "6"),
+        ("741G17_a", "NC IN GND OUT NC VCC", "output", ""),
+        ("741G18", "S GND A 2Y VCC 1Y", "tri_state", ""),
+        ("741G19", "A GND ~{E} ~{Y1} VCC ~{Y0}", "output", "346"),
+        ("741G240", "~{OE} A GND Y VCC", "tri_state", "14"),
+        ("741G373", "LE GND D Q VCC ~{OE}", "tri_state", "6"),
+        ("741G38", "A B GND Y VCC", "open_collector", "4"),
+        ("741G57", "B GND A Y VCC C", "output", "3"),
+        ("741G66", "A B GND C VCC", "", ""),
+        ("741G74", "CP D ~{Q} GND Q ~{RD} ~{SD} VCC", "output", "367"),
+        (
+            "741G74_a",
+            "CLK D ~{Q} GND Q ~{CLR} ~{PRE} VCC",
+            "output",
+            "367",
+        ),
+        ("741G80", "D CLK GND ~{Q} VCC", "output", "4"),
+        ("741G97", "IN1 GND IN0 Y VCC IN2", "output", ""),
+        ("741G98", "IN1 GND IN0 Y VCC IN2", "output", "4"),
+        ("741G99", "~{OE} A B GND C D Y VCC", "tri_state", "1"),
+    ])
+}
+
+fn check_logic_packages(cases: &[(&str, &str, &str, &str)]) -> Result<(), String> {
+    let f = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Standard Logic.kicad_sym");
+    let items = files::load(&path, None)?;
+    let saved = f.0.join("tinylogic.tsm");
+    for &(model, pinout, outputs, bubbles) in cases {
+        let hidden_rails = !matches!(
+            model,
+            "741G123"
+                | "741G175"
+                | "741G18"
+                | "741G19"
+                | "741G373"
+                | "741G57"
+                | "741G66"
+                | "741G97"
+                | "741G98"
+                | "741G99"
+        );
         let item = items.iter().find(|p| p.name == model).ok_or(model)?;
         let super::Asset::Symbol(symbol) = &item.asset else {
             return Err(model.into());
@@ -215,19 +280,24 @@ fn tinylogic_packages_retain_pin_identity_and_polarity() -> Result<(), String> {
                     let role = match label {
                         "VCC" | "GND" => "power_in",
                         "NC" => "no_connect",
-                        "A" | "B" if model == "NC7SZ66P5X" => "passive",
-                        "Y" | "Z" | "OUT" | "Q" | "~{Q}" => outputs,
+                        "A" | "B" if matches!(model, "NC7SZ66P5X" | "741G66") => "passive",
+                        "CX" | "CX/RX" => "passive",
+                        "1Y" | "2Y" | "~{Y0}" | "~{Y1}" | "~{Y2}" | "~{Y3}" | "Y" | "Z" | "OUT"
+                        | "Q" | "~{Q}" => outputs,
                         _ => "input",
                     };
                     assert_eq!(p.electrical, role, "{model} pad {pad}");
-                    assert_eq!(p.hidden, matches!(label, "VCC" | "GND" | "NC"));
+                    assert_eq!(
+                        p.hidden,
+                        label == "NC" || hidden_rails && matches!(label, "VCC" | "GND")
+                    );
                     if style == 2 {
                         assert_eq!(
                             p.shape == "inverted",
                             bubbles.contains(&pad),
                             "{model} {pad}"
                         );
-                        assert_eq!(p.shape == "clock", matches!(label, "CP" | "CK"));
+                        assert_eq!(p.shape == "clock", matches!(label, "CP" | "CK" | "CLK"));
                     }
                 }
                 let mut editor = crate::Editor::default();
@@ -239,7 +309,11 @@ fn tinylogic_packages_retain_pin_identity_and_polarity() -> Result<(), String> {
                 let part = &restored.parts[0];
                 let body = library_symbol::embedded(part).ok_or(model)?;
                 assert_eq!(body.style, style);
-                assert_eq!(body.supplies.len(), 2);
+                assert_eq!(
+                    body.supplies.len(),
+                    if hidden_rails { 2 } else { 0 },
+                    "{model}"
+                );
                 let pads = part
                     .pin_places()
                     .into_iter()

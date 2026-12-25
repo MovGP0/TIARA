@@ -314,6 +314,7 @@ pub(crate) fn read_devices(lines: &[String]) -> Result<Vec<Part>, Error> {
 
 #[derive(Debug, Clone, PartialEq)]
 struct Circuit {
+    tolerances: spicesharp::Tolerances,
     diode_models: BTreeMap<usize, spicesharp::DiodeModel>,
     jfets: Vec<BoundJfet>,
     mosfets: Vec<BoundMosfet>,
@@ -459,6 +460,7 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         });
     }
     Ok(Circuit {
+        tolerances: spicesharp::Tolerances::default(),
         diode_models: BTreeMap::new(),
         jfets: Vec::new(),
         mosfets: Vec::new(),
@@ -1265,6 +1267,7 @@ pub fn transient_with_ceiling(
 }
 
 pub(crate) struct EditedModels {
+    pub tolerances: spicesharp::Tolerances,
     pub diodes: BTreeMap<usize, spicesharp::DiodeModel>,
     pub jfets: Vec<BoundJfet>,
     pub mosfets: Vec<BoundMosfet>,
@@ -1304,6 +1307,7 @@ pub(crate) fn edited_transient(
     )
     .map_err(Error::Beyond)?;
     let EditedModels {
+        tolerances,
         diodes: models,
         jfets,
         mosfets,
@@ -1313,6 +1317,7 @@ pub(crate) fn edited_transient(
         couplings,
     } = bindings;
     let mut circuit = Circuit::read(netlist)?;
+    circuit.tolerances = tolerances;
     circuit.couplings = couplings;
     circuit.lines = lines;
     for (i, p) in circuit.parts.iter().enumerate() {

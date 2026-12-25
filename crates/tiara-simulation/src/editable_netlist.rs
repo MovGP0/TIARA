@@ -51,6 +51,17 @@ pub struct Program {
     resistor_temperatures: BTreeMap<String, f64>,
 }
 
+impl Program {
+    const fn tolerances(&self) -> spicesharp::Tolerances {
+        let options = self.analyses.numerical;
+        spicesharp::Tolerances {
+            relative: options.relative,
+            voltage: options.absolute_voltage,
+            current: options.absolute_current,
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct Name {
     pub text: String,

@@ -97,7 +97,8 @@ pub(super) fn solve(
     }
     circuit.load_switches(parts, &labels, &mut devices)?;
     devices.extend(circuit.lines.iter().map(super::BoundLine::device));
-    let model = circuit.bind_windings(spicesharp::Circuit::new(devices)?, mode)?;
+    let model = spicesharp::Circuit::new(devices)?.with_tolerances(circuit.tolerances)?;
+    let model = circuit.bind_windings(model, mode)?;
     let model = history.waves.bind(circuit, model, mode)?;
     let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {

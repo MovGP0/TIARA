@@ -306,6 +306,7 @@ impl Program {
             devices.push((label, from, to, element));
         }
         let mut circuit = Circuit::new(devices)
+            .and_then(|c| c.with_tolerances(self.tolerances()))
             .and_then(|c| c.with_couplings(&self.couplings))
             .map_err(|e| self.solve_error(&e))?;
         for (q, params) in bipolars {

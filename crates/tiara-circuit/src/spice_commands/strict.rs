@@ -64,6 +64,12 @@ impl Temperatures {
 pub struct NumericalOptions {
     /// GMIN in siemens, with zero explicitly disabling the junction shunt.
     pub junction_shunt: Option<f64>,
+    /// ABSTOL in amperes.
+    pub absolute_current: Option<f64>,
+    /// VNTOL in volts.
+    pub absolute_voltage: Option<f64>,
+    /// RELTOL as a fraction of the comparison scale.
+    pub relative: Option<f64>,
 }
 
 impl Analyses {
@@ -79,6 +85,9 @@ impl Analyses {
                 "TEMP" => &mut self.temperatures.ambient,
                 "TNOM" => &mut self.temperatures.nominal,
                 "GMIN" => &mut self.numerical.junction_shunt,
+                "ABSTOL" => &mut self.numerical.absolute_current,
+                "VNTOL" => &mut self.numerical.absolute_voltage,
+                "RELTOL" => &mut self.numerical.relative,
                 _ => {
                     return Err(Diagnostic::at(
                         name,
@@ -94,18 +103,18 @@ impl Analyses {
             })?;
             let number = super::parse_number(value.text)
                 .map_err(|e| Diagnostic::at(&value, format!(".OPTIONS {key}: {e}")))?;
-            if key == "GMIN" {
-                if number < 0. {
-                    return Err(Diagnostic::at(
-                        &value,
-                        ".OPTIONS GMIN must be nonnegative (S).",
-                    ));
+            let invalid = match key.as_str() {
+                "TEMP" | "TNOM" if number <= -273.15 => Some("must be above absolute zero"),
+                "GMIN" if number < 0. => Some("must be nonnegative (S)"),
+                "ABSTOL" if number <= 0. => Some("must be positive (A)"),
+                "VNTOL" if number <= 0. => Some("must be positive (V)"),
+                "RELTOL" if number <= 0. || number >= 1. => {
+                    Some("must be greater than zero and less than one")
                 }
-            } else if number <= -273.15 {
-                return Err(Diagnostic::at(
-                    &value,
-                    format!(".OPTIONS {key} must be above absolute zero."),
-                ));
+                _ => None,
+            };
+            if let Some(reason) = invalid {
+                return Err(Diagnostic::at(&value, format!(".OPTIONS {key} {reason}.")));
             }
             *slot = Some(number);
         }

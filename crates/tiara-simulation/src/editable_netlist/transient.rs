@@ -137,6 +137,7 @@ impl Program {
             }
         }
         Ok(dc_solver::EditedModels {
+            tolerances: self.tolerances(),
             diodes,
             jfets,
             mosfets,

@@ -268,28 +268,24 @@ impl<'a> NoiseAnalysis<'_, 'a> {
                 diode.contribute(hz, d.name, sensitivity, &mut contributions);
                 continue;
             }
-            let (ohms, amplitude) = match d.element {
-                // Do not assign thermal noise to the numerical short-circuit floor.
-                Element::Resistor(r) if r < super::MIN_RESISTANCE => {
-                    contributions.push(NoiseContribution {
-                        name: d.name,
-                        kind: NoiseKind::Thermal,
-                        density: sensitivity * (self.resistor_noise(d.name) * r.sqrt())
-                            / super::MIN_RESISTANCE,
-                    });
-                    continue;
+            let density = match d.element {
+                // A zero-ohm short has no physical noise source. For a branch
+                // equation use series voltage noise and its adjoint coefficient.
+                Element::Resistor(0.) => 0.,
+                Element::Resistor(r) if c.branches.contains_key(d.name) => {
+                    z[c.branches[d.name]].norm() * self.resistor_noise(d.name) * r.sqrt()
                 }
-                Element::Resistor(r) => (r, self.resistor_noise(d.name)),
-                Element::Switch(s) => (
-                    s.model.resistance(self.switches.0[d.name]),
-                    self.ambient_amplitude,
-                ),
+                Element::Resistor(r) => sensitivity * (self.resistor_noise(d.name) / r.sqrt()),
+                Element::Switch(s) => {
+                    let ohms = s.model.resistance(self.switches.0[d.name]);
+                    sensitivity * (self.ambient_amplitude / ohms.sqrt())
+                }
                 _ => continue,
             };
             contributions.push(NoiseContribution {
                 name: d.name,
                 kind: NoiseKind::Thermal,
-                density: sensitivity * (amplitude / ohms.sqrt()),
+                density,
             });
         }
         let output_density = contributions

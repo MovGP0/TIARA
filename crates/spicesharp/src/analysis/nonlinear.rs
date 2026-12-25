@@ -147,7 +147,7 @@ impl<'a> Circuit<'a> {
                 *v = (-model.resistance).mul_add(current.re, terminal.re);
             }
         }
-        let constraints = Constraints::new(&self.labels, &transistors);
+        let constraints = Constraints::new(&self.labels, &drive.extra_branches, &transistors);
         let mut last = "";
         for _ in 0..self.iteration_limit {
             let mut matrix = constraints.matrix()?;
@@ -229,11 +229,16 @@ struct Constraints<'s, 'a> {
 impl<'s, 'a> Constraints<'s, 'a> {
     fn new(
         labels: &'s [&'a str],
+        extra_branches: &BTreeMap<&'a str, usize>,
         transistors: &[(&'a str, [usize; 5], super::bipolar::Context<'_>)],
     ) -> Self {
         // Zero-time holds use the actual intrinsic nodes, even behind
         // bias-dependent base resistance. Allocate one KVL row per independent hold.
         let mut labels = std::borrow::Cow::Borrowed(labels);
+        for (&name, &index) in extra_branches {
+            debug_assert_eq!(index, labels.len());
+            labels.to_mut().push(name);
+        }
         let mut holds = Vec::new();
         for &(name, [c, b, e, ext, sub], ctx) in transistors {
             for ((p, n), value) in [(b, e), (b, c), (ext, c), (sub, c)]

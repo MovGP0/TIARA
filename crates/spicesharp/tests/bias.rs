@@ -108,7 +108,7 @@ fn resistor_changes_survive_switch_retries_and_only_accepted_history_carries() -
 #[test]
 fn validate_each_target_and_keep_source_only_calls_strict() -> Result<(), Error> {
     let c = Circuit::new([("a", "x", "0", Voltage(1.)), ("b", "x", "0", Resistor(5.))])?;
-    for r in [f64::NAN, f64::INFINITY, 0., -1., MIN_RESISTANCE / 2.] {
+    for r in [f64::NAN, f64::INFINITY, 0., -1.] {
         assert!(matches!(c.op_at([Resistance("b",r)],None), Err(Error::InvalidValue(n)) if n=="b"));
     }
     close(

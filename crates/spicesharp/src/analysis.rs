@@ -12,7 +12,7 @@ mod nonlinear;
 mod switch;
 pub mod transient;
 
-/// Lower bound applied by the resistive device model, in ohms.
+/// Numerical zero-ohm regularization and lower limit for switch models, in ohms.
 pub const MIN_RESISTANCE: f64 = 1e-12;
 
 /// One trial change to an immutable DC circuit.
@@ -36,6 +36,8 @@ struct Drive<'a> {
     history: BTreeMap<&'a str, C>,
     sources: BTreeMap<&'a str, C>,
     resistances: BTreeMap<&'a str, f64>,
+    // DC overrides can cross the threshold without mutating the bound circuit.
+    extra_branches: BTreeMap<&'a str, usize>,
 }
 
 impl Drive<'_> {
@@ -43,7 +45,11 @@ impl Drive<'_> {
         self.resistances
             .get(name)
             .copied()
-            .unwrap_or_else(|| nominal.max(MIN_RESISTANCE))
+            .unwrap_or(if nominal == 0. {
+                MIN_RESISTANCE
+            } else {
+                nominal
+            })
     }
 
     fn history(&self, name: &str) -> C {
@@ -98,7 +104,7 @@ impl<'a> Circuit<'a> {
     ///
     /// # Errors
     /// Rejects unknown, mismatched or duplicate targets, nonfinite values,
-    /// resistances below [`MIN_RESISTANCE`], invalid switch memory and solve errors.
+    /// nonpositive resistances, invalid switch memory and solve errors.
     pub fn op_at<'s>(
         &self,
         changes: impl IntoIterator<Item = DcOverride<'s>>,
@@ -125,7 +131,7 @@ impl<'a> Circuit<'a> {
                     if !matches!(device.element, Element::Resistor(_)) {
                         return Err(Error::NotResistor(name.into()));
                     }
-                    if !ohms.is_finite() || ohms < MIN_RESISTANCE {
+                    if !ohms.is_finite() || ohms <= 0. {
                         return Err(Error::InvalidValue(name.into()));
                     }
                     if drive.resistances.insert(name, ohms).is_some() {
@@ -134,7 +140,26 @@ impl<'a> Circuit<'a> {
                 }
             }
         }
+        if !drive.resistances.is_empty() {
+            // A changed load can require a branch for an unchanged lead.
+            let mut names =
+                crate::resistor_branches(&self.devices, self.nodes.len(), &drive.resistances);
+            names.sort_unstable();
+            for name in names {
+                if !self.branches.contains_key(name) {
+                    let index = self.labels.len() + drive.extra_branches.len();
+                    drive.extra_branches.insert(name, index);
+                }
+            }
+        }
         self.solve(&drive).map(Self::real)
+    }
+
+    fn resistor_branch(&self, drive: &Drive<'_>, name: &str) -> Option<usize> {
+        self.branches
+            .get(name)
+            .or_else(|| drive.extra_branches.get(name))
+            .copied()
     }
 
     fn excitations<'s, T: Copy + Into<C>>(
@@ -308,7 +333,15 @@ impl<'a> Circuit<'a> {
                 sw.model.resistance(switches.0[name]).recip().into(),
             ),
             Resistor(r) => {
-                m.transconductance(p, n, p, n, C::from(drive.resistance(name, r).recip()));
+                let ohms = drive.resistance(name, r);
+                if let Some(row) = self.resistor_branch(drive, name) {
+                    // Vp - Vn = R I. Stamping 1/R instead could round away
+                    // a parallel load before elimination even starts.
+                    m.branch(p, n, row);
+                    m.add(row, row, (-ohms).into());
+                } else {
+                    m.transconductance(p, n, p, n, C::from(ohms.recip()));
+                }
             }
             Capacitor(c) => {
                 m.transconductance(p, n, p, n, drive.s * c);
@@ -479,7 +512,9 @@ impl<'a> Circuit<'a> {
                 }
                 Element::Diode(_) => stamps.diodes[name].current(x[p] - x[n]),
                 Element::Switch(sw) => (x[p] - x[n]) / sw.model.resistance(stamps.switches.0[name]),
-                Resistor(r) => (x[p] - x[n]) / drive.resistance(name, r),
+                Resistor(r) => self
+                    .resistor_branch(drive, name)
+                    .map_or_else(|| (x[p] - x[n]) / drive.resistance(name, r), |row| x[row]),
                 Capacitor(c) => drive.s * c * (x[p] - x[n]) + drive.history(name),
                 Current(dc) => drive.source(name, dc),
                 Vccs(a, b, gain) => (x[self.nodes[a]] - x[self.nodes[b]]) * gain,

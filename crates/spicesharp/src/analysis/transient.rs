@@ -578,8 +578,8 @@ impl<'a> Transient<'_, 'a> {
                 jfet,
                 ac: false,
                 sources,
-                resistances: BTreeMap::new(),
                 history,
+                ..Drive::default()
             },
             &mut states,
             &mut storage,

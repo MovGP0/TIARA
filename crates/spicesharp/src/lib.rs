@@ -63,6 +63,8 @@ pub use waveform::Waveform;
 /// Independent sources specify DC bias here and AC excitation in [`Circuit::ac`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Element<'a> {
+    /// Resistance in ohms. Low-resistance leads can use a private current
+    /// unknown. Zero retains the numerical short model.
     Resistor(f64),
     Switch(Switch<'a>),
     /// A unit-area junction with optional series resistance.
@@ -147,6 +149,49 @@ struct Device<'a> {
     p: usize,
     n: usize,
     element: Element<'a>,
+}
+
+// Retain the current when a lead's voltage drop can round away. A
+// conductance sum with a ratio above 1e6 can lose six digits of precision.
+// Include the 1 nΩ winding used for TIARA's initial inductor current even
+// when its load is an active device. Grounded shunts have no subtraction
+// in V/R, so keep their diagonal stamp unless 1/R risks overflow.
+fn resistor_branches<'a>(
+    devices: &[Device<'a>],
+    nodes: usize,
+    overrides: &BTreeMap<&str, f64>,
+) -> Vec<&'a str> {
+    let values = devices.iter().filter_map(|d| {
+        let Element::Resistor(r) = d.element else {
+            return None;
+        };
+        let ohms = overrides.get(d.name).copied().unwrap_or(r);
+        (ohms > 0.).then_some((d, ohms))
+    });
+    let mut largest = vec![0_f64; nodes];
+    // An ideal current source has infinite output resistance. Its entire
+    // current can be lost when a lead drops less than one voltage ulp.
+    for d in devices {
+        if matches!(
+            d.element,
+            Element::Current(_) | Element::Vccs(..) | Element::Cccs(..)
+        ) {
+            largest[d.p] = f64::INFINITY;
+            largest[d.n] = f64::INFINITY;
+        }
+    }
+    for (d, ohms) in values.clone() {
+        largest[d.p] = largest[d.p].max(ohms);
+        largest[d.n] = largest[d.n].max(ohms);
+    }
+    values
+        .filter_map(|(d, ohms)| {
+            let floating = d.p != 0 && d.n != 0;
+            let load = largest[d.p].max(largest[d.n]);
+            let branch = ohms < 1e-300 || (floating && (ohms <= 1e-9 || ohms < load * 1e-6));
+            branch.then_some(d.name)
+        })
+        .collect()
 }
 
 /// Bound topology. Each analysis owns its numerical state.
@@ -315,6 +360,12 @@ impl<'a> Circuit<'a> {
             }
         }
         let initial_switches = switch::bind(&devices)?;
+        // Allocate these after checking controls. An internal resistor
+        // current must not become a legal sensor just because R is small.
+        for name in resistor_branches(&devices, nodes.len(), &BTreeMap::new()) {
+            branches.insert(name, labels.len());
+            labels.push(name);
+        }
         let dynamics = BTreeMap::new();
         let dc_issue = topology::problem(&devices, &nodes, &labels[..nodes.len()], None);
         let dynamic_issue =

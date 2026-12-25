@@ -206,6 +206,9 @@ impl Circuit {
                 history.remember_bipolar(index, state, mode);
             }
         }
+        if matches!(mode, Mode::Bias) {
+            history.waves.initialize(&model, &trial.point)?;
+        }
         Ok(trial.point)
     }
 }

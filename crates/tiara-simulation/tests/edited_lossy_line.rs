@@ -81,8 +81,9 @@ fn mixed_lines_keep_both_ports_and_only_dissipative_lines_emit_noise() {
     for (node, want) in [("a", input), ("mid", input), ("b", output)] {
         near(nodes.iter().find(|r| r.node == node).unwrap().volts, want);
     }
-    let e = compile(text).unwrap().transient(None).unwrap_err();
-    assert_eq!(&text[e.bytes], "O1", "{}", e.message);
+    for value in run_transient(text).column("V(b)").unwrap() {
+        near(value, output);
+    }
     let lossless = text.replace("R=1 G=.01 ", "");
     for (deck, emits) in [(text, true), (lossless.as_str(), false)] {
         let run = compile(deck).unwrap().noise().unwrap();
@@ -226,5 +227,93 @@ fn adaptive_distortionless_line_stops_at_hidden_arrivals() {
         assert!(k > 0);
         near(v[k - 1], prior);
         near(v[k], expected);
+    }
+}
+
+#[test]
+fn dispersive_front_preserves_separate_return_and_bias() {
+    // At DC only the 10 ohm series resistance contributes. At the front,
+    // a matched 50 ohm divider launches 0.5 V attenuated by exp(-R/2Z).
+    let source = r"Dispersive cable
+Vin in 0 DC 1 PULSE(1 2 1n 0 0 10n 20n)
+Rs in a 50
+O1 a 0 b ref copper
+Vref ref 0 3
+Rl b ref 50
+.model copper LTRA(R=10 L=250n C=100p LEN=1)
+.tran .5n 8n 0 .25n
+.end";
+    let initial = 3. + 50. / 110.;
+    let front = 0.5 * (-0.1_f64).exp();
+    for deck in [source.to_string(), source.replace(".5n 8n 0 .25n", "0 8n")] {
+        let t = run_transient(&deck);
+        let v = t.column("V(b)").unwrap();
+        let k = t
+            .rows
+            .iter()
+            .position(|row| (row[0] - 6e-9).abs() < 1e-22)
+            .unwrap();
+        for &value in &v[..k] {
+            near(value, initial);
+        }
+        near(v[k], initial + front);
+        near(t.column("I(Vin)").unwrap()[0], -1. / 110.);
+        for current in t.column("I(Vref)").unwrap() {
+            near(current, 0.);
+        }
+    }
+}
+
+#[test]
+fn capacitive_load_holds_charge_at_the_dispersive_front() {
+    let source = "Charge\nVin in 0 1\nRs in a 50\nY1 a 0 b 0 cab LEN=1\n.model cab TXL(G=4m L=250n C=100p LENGTH=2)\nC1 b 0 10p\n.tran .5n 6n 0 .05n UIC\n.end";
+    let t = run_transient(source);
+    let b = t.column("V(b)").unwrap();
+    for &value in &b[..=10] {
+        near(value, 0.);
+    }
+    assert!(b[11] > 0. && b[12] > b[11]);
+    near(t.column("I(Vin)").unwrap()[0], -1. / 100.);
+}
+
+#[test]
+fn switch_transition_launches_a_delayed_front() {
+    let source = "Switch\nVin in 0 1\nVgate g 0 PWL(0 0 2n 2 10n 2)\nS1 in a g 0 key\n.model key SW(VT=1 VH=0 RON=50 ROFF=1Meg)\nO1 a 0 b 0 cab\n.model cab LTRA(R=10 L=250n C=100p LEN=1)\nRl b 0 50\n.tran .5n 7n 0 .125n\n.end";
+    let t = run_transient(source);
+    let b = t.column("V(b)").unwrap();
+    near(b[11], 50. / 1_000_060.);
+    assert!(b[13] > 0.4);
+}
+
+#[test]
+fn ideal_and_dispersive_delays_add_on_both_reporting_grids() {
+    // At DC gamma*l = sqrt(RG) = 0.1 and Zdc = sqrt(R/G) = 100.
+    // The ideal line is a short. At high frequency both impedances are 50.
+    let ch = 0.1_f64.cosh();
+    let sh = 0.1_f64.sinh();
+    let vb = 1. / 2.5_f64.mul_add(sh, 2. * ch);
+    let ia = vb * (sh / 100. + ch / 50.);
+    let front = 0.5 * (-0.125_f64).exp();
+    for line in [
+        "O1 x 0 b 0 cab\n.model cab LTRA(R=10 L=250n G=1m C=100p LEN=1)",
+        "Y1 x 0 b 0 cab LEN=1\n.model cab TXL(R=10 L=250n G=1m C=100p LENGTH=3)",
+    ] {
+        for grid in [".5n 9n", "0 9n"] {
+            let text = format!(
+                "Cascade\nVin in 0 DC 1 PULSE(1 2 1n 0 0 10n 20n)\nRs in a 50\nT1 a 0 x 0 Z0=50 TD=1n\n{line}\nRl b 0 50\n.tran {grid}\n.end"
+            );
+            let t = run_transient(&text);
+            let b = t.column("V(b)").unwrap();
+            let k = t
+                .rows
+                .iter()
+                .position(|row| (row[0] - 7e-9).abs() < 1e-22)
+                .unwrap();
+            for &value in &b[..k] {
+                near(value, vb);
+            }
+            near(b[k], vb + front);
+            near(t.column("I(Vin)").unwrap()[0], -ia);
+        }
     }
 }

@@ -1880,6 +1880,57 @@ K1 Lp Ls -.5
 }
 
 #[test]
+fn dispersive_cable_returns_the_front_and_clears_the_trace_after_invalid_edit() {
+    let source = r"Dispersive cable
+Vin in 0 DC 1 PULSE(1 2 1n 0 0 10n 20n)
+Rs in a 50
+O1 a 0 b ref copper
+Vref ref 0 3
+Rl b ref 50
+.model copper LTRA(R=10 L=250n C=100p LEN=1)
+.tran .5n 8n 0 .25n
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = transient(&mut state, &info, None);
+    let tr = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&tr).unwrap();
+    let table = &json["compilation"]["transfer"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(b)")
+        .unwrap();
+    let rows = table["rows"].as_array().unwrap();
+    let initial = 3. + 50. / 110.;
+    let after = 0.5_f64.mul_add((-0.1_f64).exp(), initial);
+    assert_eq!(rows.len(), 17);
+    for (index, want) in [(11, initial), (12, after)] {
+        assert!((rows[index][col].as_f64().unwrap() - want).abs() < 1e-10);
+    }
+
+    let bad = change(
+        &mut state,
+        &tr,
+        Command::Text {
+            text: source.replace("L=250n ", ""),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = transient(&mut state, &bad, None);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "O1"
+    );
+}
+
+#[test]
 fn distributed_line_sweep_and_model_diagnostic_use_the_current_draft() {
     let source = r"Matched cable
 Vin in 0 DC 1 AC 1 PWL(0 1 1n 2 12n 2)

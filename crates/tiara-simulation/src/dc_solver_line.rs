@@ -56,7 +56,15 @@ impl BoundLine {
         }
     }
     pub(crate) fn supports_transient(&self) -> bool {
-        self.lumped().is_some() || self.wave().is_some()
+        self.lumped().is_some() || self.delay().is_some()
+    }
+    fn delay(&self) -> Option<f64> {
+        self.wave()
+            .map(|wave| wave.delay)
+            .or_else(|| match self.model {
+                LineModel::Distributed(model) => model.dispersive_delay(),
+                LineModel::Ideal { .. } => None,
+            })
     }
     pub(crate) fn device(&self) -> (&str, &str, &str, Element<'_>) {
         let far = [&*self.nodes[2], &*self.nodes[3]];
@@ -159,8 +167,9 @@ impl Circuit {
             .filter_map(|line| Some((line, line.wave()?)))
     }
     pub(super) fn line_limit(&self, limit: Option<f64>) -> Option<f64> {
-        self.wave_lines()
-            .map(|(_, wave)| wave.delay)
+        self.lines
+            .iter()
+            .filter_map(BoundLine::delay)
             .chain(limit)
             .reduce(f64::min)
     }
@@ -182,6 +191,7 @@ pub(super) struct Waves {
     corner: bool,
     local_storage: bool,
     queues: Vec<LineHistory>,
+    dispersion: Option<spicesharp::DispersiveHistory>,
 }
 
 fn coincident(a: f64, b: f64) -> bool {
@@ -212,38 +222,67 @@ impl Waves {
                 jump = edge;
             }
         }
+        if let Some(history) = &self.dispersion {
+            let (stop, _, edge) = history.boundary(bound);
+            jump = edge || (jump && stop >= bound);
+            bound = stop;
+        }
         (bound, jump)
     }
     pub(super) fn hold_until(&mut self, time: f64) -> Result<(), Error> {
+        if let Some(history) = &mut self.dispersion {
+            history.hold_until(time)?;
+        }
         for q in &mut self.queues {
             q.hold_until(time)?;
         }
         Ok(())
     }
     pub(super) fn prepare(&mut self, circuit: &Circuit, at: f64, next: f64) {
-        if self.queues.is_empty() && !self.local_storage {
+        if self.queues.is_empty() && !self.local_storage && self.dispersion.is_none() {
             return;
         }
         self.time = next;
-        self.corner = circuit
-            .drives
-            .iter()
-            .any(|(_, w)| w.next_breakpoint(at).is_some_and(|t| coincident(t, next)))
+        self.corner = self.dispersion.as_ref().is_some_and(|h| h.boundary(next).1)
+            || circuit
+                .drives
+                .iter()
+                .any(|(_, w)| w.next_breakpoint(at).is_some_and(|t| coincident(t, next)))
             || self
                 .queues
                 .iter()
                 .any(|q| q.next_event(at).is_some_and(|(t, _)| coincident(t, next)));
     }
     pub(super) const fn restart_derivatives(&self) -> bool {
-        self.local_storage && self.corner
+        (self.local_storage || self.dispersion.is_some()) && self.corner
+    }
+    pub(super) fn initialize(
+        &mut self,
+        model: &spicesharp::Circuit<'_>,
+        point: &Point<'_, f64>,
+    ) -> Result<(), Error> {
+        self.dispersion = model.dispersive_history(Some(point))?;
+        Ok(())
     }
     pub(super) fn bind<'a>(
-        &self,
+        &mut self,
         circuit: &Circuit,
         model: spicesharp::Circuit<'a>,
         mode: Mode,
     ) -> Result<spicesharp::Circuit<'a>, Error> {
-        if self.queues.is_empty() || matches!(mode, Mode::Bias) {
+        if matches!(mode, Mode::Bias) {
+            return Ok(model);
+        }
+        // With UIC the first solve holds the specified storage at time zero.
+        if self.dispersion.is_none() && self.time == 0. && matches!(mode, Mode::Edge) {
+            self.dispersion = model.dispersive_history(None)?;
+        }
+        let model = if let Some(h) = &self.dispersion {
+            model.with_dispersive_inputs(h, self.time)?
+        } else {
+            model
+        };
+        if self.queues.is_empty() {
             return Ok(model);
         }
         let inputs = circuit
@@ -262,6 +301,11 @@ impl Waves {
         point: &Point<'_, f64>,
         mode: Mode,
     ) -> Result<(), Error> {
+        if !matches!(mode, Mode::Bias)
+            && let Some(h) = &mut self.dispersion
+        {
+            h.accept(point, self.corner)?;
+        }
         for ((line, wave), q) in circuit.wave_lines().zip(&mut self.queues) {
             let waves = point.outgoing_waves(&line.name, [&line.nodes[0], &line.nodes[1]], wave)?;
             if matches!(mode, Mode::Bias) {

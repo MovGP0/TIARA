@@ -744,7 +744,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn54ls54.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn5454.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -755,7 +755,7 @@
 				)
 			)
 		)
-		(property "Description" "And-Nor (Y = /(AB + CD + EF + GH) ), DIP-14"
+		(property "Description" "Four-wide AND-OR-invert gate, four pairs of inputs, output on 8, leave 11 and 12 unconnected"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -776,7 +776,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ANDNOR"
+		(property "ki_keywords" "TTL AOI ANDNOR"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -787,7 +787,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1128,7 +1128,7 @@
 						)
 					)
 				)
-				(number "6"
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1334,6 +1334,63 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117211,7 +117268,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74ls51.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls51.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117222,7 +117279,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual 3- and 2-input AND-NOR ( S = /(AB[C] + DE[F]) )"
+		(property "Description" "Dual AND-OR-invert gate, two three-input terms on output 8 and two two-input terms on output 6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117243,7 +117300,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ANDNOR"
+		(property "ki_keywords" "TTL AOI ANDNOR"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117254,7 +117311,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117341,7 +117398,7 @@
 			(arc
 				(start 2.9718 2.8702)
 				(mid 5.0759 1.9456)
-				(end 6.2992 0)
+				(end 6.35 0)
 				(stroke
 					(width 0.1778)
 					(type default)
@@ -117351,7 +117408,7 @@
 				)
 			)
 			(arc
-				(start 6.2992 0)
+				(start 6.35 0)
 				(mid 5.0796 -1.9418)
 				(end 2.9718 -2.8448)
 				(stroke
@@ -117383,17 +117440,6 @@
 					(type background)
 				)
 			)
-			(circle
-				(center 6.985 0)
-				(radius 0.635)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
 			(pin input line
 				(at -12.7 7.62 0)
 				(length 5.08)
@@ -117412,9 +117458,9 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 0 180)
-				(length 5.08)
+				(length 6.35)
 				(name ""
 					(effects
 						(font
@@ -117597,7 +117643,7 @@
 			(arc
 				(start 2.9718 2.8702)
 				(mid 5.0759 1.9456)
-				(end 6.2992 0)
+				(end 6.35 0)
 				(stroke
 					(width 0.1778)
 					(type default)
@@ -117607,7 +117653,7 @@
 				)
 			)
 			(arc
-				(start 6.2992 0)
+				(start 6.35 0)
 				(mid 5.0796 -1.9418)
 				(end 2.9718 -2.8448)
 				(stroke
@@ -117637,17 +117683,6 @@
 				)
 				(fill
 					(type background)
-				)
-			)
-			(circle
-				(center 6.985 0)
-				(radius 0.635)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
 				)
 			)
 			(pin input line
@@ -117722,9 +117757,9 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 0 180)
-				(length 5.08)
+				(length 6.35)
 				(name ""
 					(effects
 						(font
@@ -118845,7 +118880,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
 			(at 0.7697 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118867,7 +118902,7 @@
 				)
 			)
 		)
-		(property "Description" "And-Nor (Y = /(AB + CDE + FGH + IJ) ), DIP-14"
+		(property "Description" "Four-wide AND-OR-invert gate with 2, 3, 3 and 2 inputs per term, output on 6, DIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118888,7 +118923,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ANDNOR"
+		(property "ki_keywords" "TTL AOI ANDNOR"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -118899,7 +118934,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119510,6 +119545,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 		)
 		(symbol "74LS54N_2_1"
 			(rectangle
@@ -119566,7 +119620,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS55"
+		(property "Datasheet" "https://unicornelectronics.com/ftp/Data%20Sheets/74ls55.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119577,7 +119631,7 @@
 				)
 			)
 		)
-		(property "Description" "AND-NOR ( S = / (ABCD + EFGH) )"
+		(property "Description" "Two-wide four-input AND-OR-invert gate, output on 8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119598,7 +119652,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ANDNOR"
+		(property "ki_keywords" "TTL AOI ANDNOR"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119609,7 +119663,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119955,6 +120009,63 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -11.43 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -11.43 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 -11.43 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)

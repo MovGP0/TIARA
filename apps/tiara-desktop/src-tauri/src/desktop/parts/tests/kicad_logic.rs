@@ -21,11 +21,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 204),
-        ("74xx_IEEE", 84),
+        ("74xx", 213),
+        ("74xx_IEEE", 90),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 54),
+        ("4xxx_IEEE", 60),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -475,6 +475,8 @@ fn verify_qualifier(body: &Drawing, open: bool, mark: &str) {
 fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, last: u16) {
     let (pads, unit, styles): (&[&str], _, _) = match name {
         "74LS13" | "74LS20" | "74LS22" | "74LS40" => (&["3", "11"], 3, 0..=0),
+        "4009" | "4010" if lib == "4xxx_IEEE" => (&["13"], 0, 1..=last),
+        "4049" | "4050" if lib == "4xxx_IEEE" => (&["13", "16"], 0, 1..=last),
         "4002" | "4012" | "4072" | "4082" if lib == "4xxx_IEEE" => (&["6", "8"], 0, 1..=last),
         "4068" | "4078" if lib == "4xxx_IEEE" => (&["6", "8"], 1, 1..=last),
         "7420" | "7421" | "7422" if lib == "74xx_IEEE" => (&["3", "11"], 0, 1..=last),

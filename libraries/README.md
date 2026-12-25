@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad buffers and level translators
+
+The 21 entries in 4xxx_IEEE, 74xx and 74xx_IEEE keep the same external wire positions in both styles. When updating a design, check the supply names, channel numbering and enable groups against the pin numbers below.
+
+| Devices | Connection checks |
+| --- | --- |
+| [4009](https://www.sycelectronica.com.ar/semiconductores/CD4009.pdf#page=1) and [4010](https://www.ti.com/lit/ds/symlink/cd4010b-q1.pdf#page=1) | VCC on 1, VSS on 8, VDD on 16. Leave 13 open. The 4009 inverts. The 4010 preserves polarity. |
+| [4049 and 4050](https://www.ti.com/lit/ds/symlink/cd4049ub.pdf#page=3) | VCC on 1, VSS on 8. Leave both 13 and 16 open. The 4049 inverts. The 4050 preserves polarity. |
+| [4502](https://www.ti.com/lit/ds/symlink/cd4502b.pdf#page=1) | A high on DIS (4) disconnects all six outputs. With DIS low, a high on INH (12) drives all outputs low. With both controls low, the six channels invert. |
+| [4504](https://www.ti.com/lit/ds/symlink/cd4504b.pdf#page=1) | Pin 13 selects the input threshold. High selects TTL and low selects CMOS. VCC (1) supplies the input side and VDD (16) supplies the outputs. |
+| [74LS365 through 74LS368](https://www.ti.com/lit/ds/symlink/sn74ls368a.pdf#page=3) | On 365 and 366, pins 1 and 15 must both be low. On 367 and 368, pin 1 enables the first four channels and pin 15 enables the other two, each active low. The 366 and 368 invert. |
+| [74LS540 and 74LS541](https://www.ti.com/lit/ds/symlink/sn74ls540.pdf#page=1) and [541 CMOS variants](https://www.ti.com/lit/ds/symlink/sn74ahc541.pdf#page=3) | Pins 1 and 19 must both be low. Channels 1 through 8 connect inputs 2 through 9 to outputs 18 through 11 in descending order. Only the 540 inverts. |
+
 ### KiCad IEEE octal bus drivers
 
 **Review existing 74LS468 wiring before replacing a symbol or generating a board.** The previous 74xx_IEEE entry used incorrect pad numbers in both banks. Saved TSM files keep their embedded symbols. Check the net at each pad against the [TI package drawing](https://www.tedss.com/DataSheets/2028/2028022129.pdf#page=1) and [logic diagrams](https://www.tedss.com/DataSheets/2028/2028022129.pdf#page=2).

@@ -163,6 +163,11 @@ impl<'a> Transient<'_, 'a> {
         time: f64,
         sources: &[(&str, &Waveform)],
     ) -> Result<Point<'a, f64>, Error> {
+        self.launch_waveforms(sources)?;
+        self.sample_left(time, sources)
+    }
+
+    fn launch_waveforms(&mut self, sources: &[(&str, &Waveform)]) -> Result<(), Error> {
         let mut jumps = Vec::new();
         for &(name, wave) in sources {
             let change = wave.jump(self.time())?;
@@ -189,8 +194,16 @@ impl<'a> Transient<'_, 'a> {
                 .iter()
                 .map(|(name, w)| Ok((*name, w.approaching(now)? + w.jump(now)?)))
                 .collect::<Result<Vec<_>, Error>>()?;
-            self.settle_lines(&right)?;
+            self.launch_lines(&right)?;
         }
+        Ok(())
+    }
+
+    fn sample_left(
+        &mut self,
+        time: f64,
+        sources: &[(&str, &Waveform)],
+    ) -> Result<Point<'a, f64>, Error> {
         let values = sources
             .iter()
             .map(|(name, wave)| Ok((*name, wave.approaching(time)?)))
@@ -218,7 +231,13 @@ impl<'a> Transient<'_, 'a> {
         let mut roundoff = 0.;
         for _ in 0..MAX_STEPS {
             let start = trial.time();
-            let increment = max_step - roundoff;
+            trial.launch_waveforms(sources)?;
+            let limit = trial.startup_limit(max_step);
+            let increment = if limit < max_step {
+                limit
+            } else {
+                max_step - roundoff
+            };
             let (time, corner) = boundary(start, until, increment, sources)?;
             let (time, corner) = trial.waveform_limit(time, corner);
             roundoff = if corner {
@@ -226,7 +245,7 @@ impl<'a> Transient<'_, 'a> {
             } else {
                 (time - start) - increment
             };
-            let point = trial.step_left(time, sources)?;
+            let point = trial.sample_left(time, sources)?;
             if corner {
                 trial.restart();
             }

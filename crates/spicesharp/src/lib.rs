@@ -92,7 +92,7 @@ pub enum Element<'a> {
     Line(TransmissionLine<'a>),
     /// Uniform line with distributed series and shunt parameters. The
     /// far port is [positive, negative]. Supports DC and AC analyses, plus
-    /// transients for finite-speed waves and exact lumped limits.
+    /// transients for finite-speed waves, diffusive lines and exact lumped limits.
     DistributedLine([&'a str; 2], Rlgc),
     Voltage(f64),
     Current(f64),

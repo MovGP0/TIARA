@@ -132,6 +132,7 @@ pub struct Transient<'c, 'a> {
     switches: crate::SwitchStates,
     lines: BTreeMap<&'a str, crate::LineHistory>,
     uninitialized: bool,
+    diffusive: Vec<crate::rlgc::diffusion::Line<'a>>,
     dispersive: Vec<crate::rlgc::dispersive::Line<'a>>,
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,
@@ -353,7 +354,7 @@ impl<'a> Circuit<'a> {
 
     fn check_line_dynamics(&self) -> Result<(), Error> {
         if let Some(line) = self.devices.iter().find(|d| {
-            matches!(d.element, Element::DistributedLine(_, model) if model.lumped().is_none() && model.dispersion().is_none())
+            matches!(d.element, Element::DistributedLine(_, model) if model.lumped().is_none() && model.dispersion().is_none() && model.diffusion().is_none())
                 && d.element.wave_line().is_none()
         }) {
             return Err(Error::InvalidValue(format!(
@@ -410,6 +411,7 @@ impl<'a> Circuit<'a> {
             switches: initial.switches.clone(),
             lines: self.line_history(Some(&initial), 0.)?,
             uninitialized: false,
+            diffusive: self.diffusive_lines(Some(&initial), 0.)?,
             dispersive: self.dispersive_lines(Some(&initial), 0.)?,
             memory: BTreeMap::new(),
             bipolar,
@@ -446,7 +448,7 @@ impl<'a> Circuit<'a> {
     /// the transient to retain coupled BJT history across a checkpoint.
     /// For a series RL line give current into port one and the inductive
     /// voltage alone. For a shunt GC line give the port voltage and the
-    /// capacitive current alone. A finite delay needs a cloned history
+    /// capacitive current alone. Finite delay or diffusion needs a cloned history
     /// when restoring at a positive time.
     /// Gear starts at order one after restoring a single point.
     /// At time zero the
@@ -508,6 +510,7 @@ impl<'a> Circuit<'a> {
             switches: self.initial_switches.clone(),
             lines: self.line_history(None, time)?,
             uninitialized: true,
+            diffusive: self.diffusive_lines(None, time)?,
             dispersive: self.dispersive_lines(None, time)?,
             memory,
             bipolar: BTreeMap::new(),
@@ -663,15 +666,16 @@ impl<'a> Transient<'_, 'a> {
     /// independent source values. Omitted sources use their DC values.
     /// For lines, supply each source corner and limit steps to the shortest
     /// propagation delay. Waves interpolate linearly between accepted samples.
+    /// For diffusive RC and LG lines call [`Self::launch_lines`] at jumps.
     /// For dispersive lines, use [`Self::line_boundary`] to locate arrivals and
-    /// [`Self::settle_lines`] to launch discontinuities (including a nonzero
+    /// [`Self::launch_lines`] to launch discontinuities (including a nonzero
     /// excitation at zero time after [`Circuit::transient_with_ic`]).
     ///
     /// # Errors
     /// Rejects nonincreasing or nonfinite times, invalid source overrides
     /// and unsolvable steps. An unsuccessful step leaves history unchanged.
     pub fn step(&mut self, time: f64, overrides: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
-        if !self.dispersive.is_empty() && self.line_boundary(time)?.0 < time {
+        if self.has_dispersion() && self.line_boundary(time)?.0 < time {
             return Err(Error::InvalidValue(
                 "step crosses a line delay or corner".into(),
             ));
@@ -700,10 +704,10 @@ impl<'a> Transient<'_, 'a> {
     }
 
     pub(crate) fn waveform_limit(&self, time: f64, corner: bool) -> (f64, bool) {
-        if self.dispersive.is_empty() {
-            (time, corner)
-        } else {
+        if self.has_dispersion() {
             self.line_limit(time, corner)
+        } else {
+            (time, corner)
         }
     }
 
@@ -726,12 +730,45 @@ impl<'a> Transient<'_, 'a> {
             || self.lines.values().any(|line| line.jump(self.time))
     }
 
+    pub(crate) fn startup_limit(&self, limit: f64) -> f64 {
+        if self.diffusive.is_empty()
+            || (self.memory.is_empty()
+                && !self.circuit.devices.iter().any(|d| match d.element {
+                    Element::Capacitor(v) | Element::Inductor(v) => v > 0.,
+                    Element::DistributedLine(_, model) => model.storage_factor().is_some(),
+                    _ => false,
+                }))
+        {
+            return limit;
+        }
+        self.diffusive
+            .iter()
+            .map(|line| line.startup_limit(self.time, limit))
+            .fold(limit, f64::min)
+    }
     pub(crate) const fn has_dispersion(&self) -> bool {
-        !self.dispersive.is_empty()
+        !self.dispersive.is_empty() || !self.diffusive.is_empty()
     }
 
     pub(crate) fn needs_edge(&self, source_jump: bool) -> bool {
-        !self.dispersive.is_empty() && (source_jump || self.line_jump() || self.uninitialized)
+        self.has_dispersion() && (source_jump || self.line_jump() || self.uninitialized)
+    }
+
+    /// Launch a discontinuity without sampling its instantaneous value.
+    /// A step in a directly imposed RC voltage (or LG current) produces
+    /// an inverse-square-root singularity. Subsequent points are finite.
+    ///
+    /// # Errors
+    /// Rejects inconsistent storage, unresolved clamps and singularities
+    /// that can drive controlled sources. No line is advanced on error.
+    pub fn launch_lines(&mut self, values: &[(&str, f64)]) -> Result<(), Error> {
+        let allow_jump = self.circuit.devices.iter().all(|d| {
+            !matches!(
+                d.element,
+                Element::Vccs(..) | Element::Vcvs(..) | Element::Cccs(..) | Element::Ccvs(..)
+            )
+        });
+        self.settle_edge(values, allow_jump).map(|_| ())
     }
 
     /// Record the right limit at the current time without advancing time.
@@ -740,8 +777,18 @@ impl<'a> Transient<'_, 'a> {
     ///
     /// # Errors
     /// Rejects invalid overrides, nonlinear devices, switches and singular
-    /// charge or flux constraints. An error leaves accepted history intact.
+    /// charge or flux constraints. If a diffusive terminal has an
+    /// unbounded instantaneous response, use [`Self::launch_lines`].
+    /// An error leaves accepted history intact.
     pub fn settle_lines(&mut self, values: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
+        self.settle_edge(values, false)
+    }
+
+    fn settle_edge(
+        &mut self,
+        values: &[(&str, f64)],
+        allow_jump: bool,
+    ) -> Result<Point<'a, f64>, Error> {
         if let Some(device) = self.circuit.devices.iter().find(|d| {
             matches!(
                 d.element,
@@ -770,6 +817,11 @@ impl<'a> Transient<'_, 'a> {
         }
         let drive = Drive {
             hold_storage: true,
+            diffusion: self
+                .diffusive
+                .iter()
+                .map(|line| line.edge(self.time))
+                .collect::<Result<_, _>>()?,
             extra_branches,
             history: self
                 .memory
@@ -790,7 +842,7 @@ impl<'a> Transient<'_, 'a> {
             ..Drive::default()
         };
         let point = Circuit::real(self.circuit.solve(&drive)?);
-        self.record_lines(self.time, &point)?;
+        self.record_lines(self.time, &point, allow_jump)?;
         self.uninitialized = false;
         self.restart();
         Ok(point)
@@ -909,6 +961,11 @@ impl<'a> Transient<'_, 'a> {
         let solution = self.circuit.solve_with_state(
             &Drive {
                 switches: Some(&self.switches),
+                diffusion: self
+                    .diffusive
+                    .iter()
+                    .map(|line| line.trial(time))
+                    .collect::<Result<_, _>>()?,
                 dispersion: self
                     .dispersive
                     .iter()
@@ -938,7 +995,7 @@ impl<'a> Transient<'_, 'a> {
         // Discontinuous topology changes invalidate derivative history.
         // Retry with Euler before committing any charge or flux.
         let changed = self.switches != point.switches;
-        if changed && !self.dispersive.is_empty() {
+        if changed && self.has_dispersion() {
             return Err(Error::InvalidValue(
                 "switch transition needs localization on a dispersive line".into(),
             ));
@@ -947,7 +1004,7 @@ impl<'a> Transient<'_, 'a> {
             return self.advance(time, overrides, Integration::BackwardEuler);
         }
         let memory = self.storage(&point)?;
-        self.record_lines(time, &point)?;
+        self.record_lines(time, &point, false)?;
         if changed {
             self.gear.intervals = [0.; GEAR_HISTORY];
         } else if matches!(self.method, Integration::Gear(2..)) {
@@ -972,8 +1029,18 @@ impl<'a> Transient<'_, 'a> {
         self.restart = changed;
         Ok(point)
     }
-    fn record_lines(&mut self, time: f64, point: &Point<'a, f64>) -> Result<(), Error> {
+    fn record_lines(
+        &mut self,
+        time: f64,
+        point: &Point<'a, f64>,
+        allow_jump: bool,
+    ) -> Result<(), Error> {
         let launches = self.circuit.launches(point, time)?;
+        let diffusive = self
+            .diffusive
+            .iter()
+            .map(|line| line.outgoing(time, point, allow_jump))
+            .collect::<Result<Vec<_>, _>>()?;
         let launch_states = self
             .dispersive
             .iter()
@@ -984,6 +1051,9 @@ impl<'a> Transient<'_, 'a> {
                 .get_mut(name)
                 .ok_or_else(|| Error::Unknown(name.into()))?
                 .record(time, waves, false)?;
+        }
+        for (line, sample) in self.diffusive.iter_mut().zip(diffusive) {
+            line.accept(&sample);
         }
         for (line, sample) in self.dispersive.iter_mut().zip(launch_states) {
             line.accept(sample);

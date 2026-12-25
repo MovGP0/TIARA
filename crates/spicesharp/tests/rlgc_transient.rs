@@ -398,19 +398,14 @@ fn zero_storage_starts_empty_and_diffusive_limits_stay_distinct() -> Result<(), 
     ] {
         assert!(model.distortionless(["b", "0"]).is_none());
         let (c, _) = single_ended(model, Some(Z))?;
-        let result = c.transient(Integration::BackwardEuler);
-        if model.inductance > 0. && model.capacitance > 0. {
-            let mut t = result?;
-            let at = t.step(0.5 * delay, &[])?;
-            close(
-                at.voltage("b")?,
-                c.op()?.voltage("b")?,
-                1.,
-                "steady dispersive line",
-            );
-        } else {
-            assert!(result.is_err());
-        }
+        let mut t = c.transient(Integration::BackwardEuler)?;
+        let at = t.step(0.5 * delay, &[])?;
+        close(
+            at.voltage("b")?,
+            c.op()?.voltage("b")?,
+            1.,
+            "steady distributed line",
+        );
     }
     Ok(())
 }

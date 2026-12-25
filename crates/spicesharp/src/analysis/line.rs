@@ -32,6 +32,8 @@ impl Circuit<'_> {
             .or_else(|| self.dispersion.as_ref()?.inputs.get(name))
         {
             incident.rows()
+        } else if let Some(diff) = drive.diffusion.get(name) {
+            (diff.rows, diff.rhs)
         } else if drive.hold_storage
             && let Some(lumped) = model.lumped()
         {

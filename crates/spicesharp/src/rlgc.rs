@@ -121,6 +121,7 @@ enum Basis {
     Modes { z: C, y: C, theta: C },
 }
 
+pub mod diffusion;
 pub mod dispersive;
 mod lumped;
 mod noise;

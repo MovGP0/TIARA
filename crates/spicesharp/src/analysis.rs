@@ -29,6 +29,7 @@ struct Drive<'a> {
     // At a jump, history contains the accepted charges and fluxes.
     hold_storage: bool,
     switches: Option<&'a crate::SwitchStates>,
+    diffusion: BTreeMap<&'a str, crate::rlgc::diffusion::Incident>,
     dispersion: BTreeMap<&'a str, crate::rlgc::dispersive::Incident>,
     waves: BTreeMap<&'a str, [f64; 2]>,
     s: C,

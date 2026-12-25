@@ -1,0 +1,425 @@
+//! Diffusion in a uniform RC or dual LG line.
+mod heat;
+use crate::{Circuit, Complex64 as C, Element, Error, Point, Rlgc};
+
+#[derive(Clone, Copy, Debug)]
+pub struct Model {
+    scale: f64,
+    time: f64,
+    beta: f64,
+    dual: bool,
+}
+impl Rlgc {
+    pub(crate) fn diffusion(self) -> Option<Model> {
+        let r = self.resistance * self.length;
+        let g = self.conductance * self.length;
+        let beta = r * g;
+        let (scale, storage, dual) = if self.inductance == 0. && self.capacitance > 0. && r > 0. {
+            (r, self.capacitance * self.length, false)
+        } else if self.capacitance == 0. && self.inductance > 0. && g > 0. {
+            (g, self.inductance * self.length, true)
+        } else {
+            return None;
+        };
+        let time = scale * storage;
+        if !time.is_normal()
+            || !scale.is_normal()
+            || !beta.is_finite()
+            || (r > 0. && g > 0. && beta == 0.)
+        {
+            return None;
+        }
+        Some(Model {
+            scale,
+            time,
+            beta,
+            dual,
+        })
+    }
+}
+
+// U = port voltage, W = R(length) I for RC. In the dual U is
+// the inward port current and W = G(length) V. Both port currents
+// point inward, reversing the sign of the mutual response for LG.
+#[derive(Clone, Debug)]
+pub struct Line<'a> {
+    name: &'a str,
+    ports: [[&'a str; 2]; 2],
+    model: Model,
+    bias: Values,
+    samples: Vec<Sample>,
+    clamped: [bool; 2],
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct Values {
+    u: [f64; 2],
+    w: [f64; 2],
+}
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Sample {
+    modes: heat::Modes,
+    time: f64,
+    left: [f64; 2],
+    right: Values,
+    jump: [f64; 2],
+}
+pub struct Incident {
+    pub rows: [[C; 4]; 2],
+    pub rhs: [C; 2],
+}
+
+impl<'a> Circuit<'a> {
+    pub(crate) fn diffusive_lines(
+        &self,
+        bias: Option<&Point<'_, f64>>,
+        time: f64,
+    ) -> Result<Vec<Line<'a>>, Error> {
+        let mut lines = Vec::new();
+        for d in &self.devices {
+            let Element::DistributedLine(far, model) = d.element else {
+                continue;
+            };
+            let Some(model) = model.diffusion() else {
+                continue;
+            };
+            if time > 0. {
+                return Err(Error::InvalidValue(format!(
+                    "{} needs a history checkpoint",
+                    d.name
+                )));
+            }
+            let mut line = Line {
+                name: d.name,
+                ports: [[self.labels[d.p], self.labels[d.n]], far],
+                model,
+                bias: Values::default(),
+                samples: vec![Sample::default()],
+                clamped: [false; 2],
+            };
+            line.clamped = std::array::from_fn(|i| {
+                crate::topology::prescribed_port(self, line.name, i, line.ports[i], model.dual)
+            });
+            if let Some(point) = bias {
+                line.bias = line.values(point)?;
+            }
+            lines.push(line);
+        }
+        Ok(lines)
+    }
+}
+
+impl<'a> Line<'a> {
+    fn values(&self, point: &Point<'_, f64>) -> Result<Values, Error> {
+        let currents = point.line_currents(self.name)?;
+        let mut state = Values::default();
+        for (i, [p, n]) in self.ports.into_iter().enumerate() {
+            let v = point.voltage(p)? - point.voltage(n)?;
+            let (u, w) = if self.model.dual {
+                (currents[i], v)
+            } else {
+                (v, currents[i])
+            };
+            state.u[i] = u - self.bias.u[i];
+            state.w[i] = self.model.scale.mul_add(w, -self.bias.w[i]);
+            if !state.u[i].is_finite() || !state.w[i].is_finite() {
+                return Err(Error::NonFinite);
+            }
+        }
+        Ok(state)
+    }
+    // Only the regular component participates in the edge solve. On
+    // clamped ports U is imposed by the circuit, so hold the regular W
+    // instead. No singular W is ever returned to a caller.
+    pub(crate) fn edge(&self, time: f64) -> Result<(&'a str, Incident), Error> {
+        let last = self.samples.last().ok_or(Error::NonFinite)?;
+        if time.to_bits() != last.time.to_bits() {
+            return Err(Error::NonFinite);
+        }
+        let mut rows = [[C::ZERO; 4]; 2];
+        let mut rhs = [C::ZERO; 2];
+        for i in 0..2 {
+            let w = self.clamped[i];
+            rows[i][2 * i + usize::from(self.model.dual != w)] = C::ONE;
+            let value = if w {
+                (self.bias.w[i] + last.right.w[i]) / self.model.scale
+            } else {
+                self.bias.u[i] + last.right.u[i]
+            };
+            if !value.is_finite() {
+                return Err(Error::NonFinite);
+            }
+            rhs[i] = C::from(value);
+        }
+        Ok((self.name, Incident { rows, rhs }))
+    }
+
+    // Use U as the input at prescribed ends and W elsewhere. With
+    // q² = s + beta, equal boundary types give coth(q)/q locally
+    // and csch(q)/q across the line. Mixed ends give tanh(q)/q
+    // and sech(q). The LG dual reverses each mutual sign.
+    const fn mixed(&self) -> bool {
+        self.clamped[0] != self.clamped[1]
+    }
+    fn signs(&self) -> [f64; 2] {
+        self.clamped
+            .map(|fixed| if fixed == self.model.dual { 1. } else { -1. })
+    }
+    fn inputs(&self, values: Values) -> [f64; 2] {
+        std::array::from_fn(|i| {
+            if self.clamped[i] {
+                values.u[i]
+            } else {
+                values.w[i]
+            }
+        })
+    }
+    // A prescribed U contributes its derivative plus beta U to the
+    // local convolution. Across mixed ends the input is U itself.
+    fn signals(&self, start: Values, end: [f64; 2], width: f64) -> ([f64; 4], [f64; 4]) {
+        let start = self.inputs(start);
+        let at = |value: [f64; 2]| {
+            std::array::from_fn(|j| {
+                let i = j % 2;
+                if self.clamped[i] && (j < 2 || !self.mixed()) {
+                    self.model
+                        .beta
+                        .mul_add(value[i], (end[i] - start[i]) / width)
+                } else {
+                    value[i]
+                }
+            })
+        };
+        (at(start), at(end))
+    }
+
+    fn past(&self, time: f64, rhs: &mut [f64; 2]) -> Result<(), Error> {
+        let model = self.model;
+        let sign = self.signs();
+        let mixed = self.mixed();
+        let old = self
+            .samples
+            .partition_point(|s| (time - s.time) / model.time >= heat::CROSS);
+        let first = old.saturating_sub(1);
+        if old > 0 {
+            let prefix = &self.samples[first];
+            prefix.modes.accumulate(
+                model.beta,
+                (time - prefix.time) / model.time,
+                sign,
+                mixed,
+                rhs,
+            );
+        }
+        // The prefix includes its last right limit. All more recent
+        // steps contribute an impulse in the derivative of U.
+        for sample in &self.samples[old..] {
+            if sample.jump.iter().any(|&v| v != 0.) {
+                let [local, remote] =
+                    heat::heat(model.beta, (time - sample.time) / model.time, mixed);
+                for i in 0..2 {
+                    rhs[i] = local.mul_add(sample.jump[i], rhs[i]);
+                    if !mixed {
+                        rhs[i] = (remote * sign[i]).mul_add(sample.jump[1 - i], rhs[i]);
+                    }
+                }
+            }
+        }
+        for pair in self.samples[first..].windows(2) {
+            let (start, end) = (&pair[0], &pair[1]);
+            let width = (end.time - start.time) / model.time;
+            let [a, b, c, d] =
+                heat::weights(model.beta, (time - end.time) / model.time, width, mixed)
+                    .ok_or(Error::NonFinite)?;
+            let (left, right) = self.signals(start.right, end.left, width);
+            for i in 0..2 {
+                let near = a.mul_add(right[i], b * left[i]);
+                let far = c.mul_add(right[3 - i], d * left[3 - i]);
+                rhs[i] += sign[i].mul_add(far, near);
+            }
+        }
+        Ok(())
+    }
+
+    pub(crate) fn trial(&self, time: f64) -> Result<(&'a str, Incident), Error> {
+        let model = self.model;
+        let last = self.samples.last().ok_or(Error::NonFinite)?;
+        let width = (time - last.time) / model.time;
+        let weights = heat::weights(model.beta, 0., width, self.mixed()).ok_or_else(|| {
+            Error::InvalidValue(format!("{} diffusion time resolution", self.name))
+        })?;
+        let signs = self.signs();
+        let previous = self.inputs(last.right);
+        let bias = self.inputs(self.bias);
+        let mut rhs = std::array::from_fn(|i| {
+            if self.clamped[i] {
+                self.bias.w[i]
+            } else {
+                self.bias.u[i]
+            }
+        });
+        self.past(time, &mut rhs)?;
+        let mut rows = [[C::ZERO; 4]; 2];
+        for i in 0..2 {
+            let out_scale = if self.clamped[i] {
+                model.scale.recip()
+            } else {
+                1.
+            };
+            rows[i][2 * i + usize::from(self.clamped[i] != model.dual)] = C::ONE;
+            for j in 0..2 {
+                let remote = i != j;
+                let k = 2 * usize::from(remote);
+                let (mut a, mut b) = (weights[k], weights[k + 1]);
+                if self.clamped[j] && (!remote || !self.mixed()) {
+                    let slope = (a + b) / width;
+                    a = model.beta.mul_add(a, slope);
+                    b = model.beta.mul_add(b, -slope);
+                }
+                let sign = if remote { signs[i] } else { 1. };
+                rhs[i] = sign.mul_add(b.mul_add(previous[j], -a * bias[j]), rhs[i]);
+                let input_scale = if self.clamped[j] { 1. } else { model.scale };
+                let coeff = sign * a * out_scale * input_scale;
+                if !coeff.is_finite() || (!remote && !coeff.is_normal()) {
+                    return Err(Error::NonFinite);
+                }
+                rows[i][2 * j + usize::from(self.clamped[j] == model.dual)] = C::from(-coeff);
+            }
+            rhs[i] *= out_scale;
+        }
+        if !rhs.iter().all(|v| v.is_finite()) {
+            return Err(Error::NonFinite);
+        }
+        Ok((
+            self.name,
+            Incident {
+                rows,
+                rhs: rhs.map(C::from),
+            },
+        ))
+    }
+
+    pub(crate) fn outgoing(
+        &self,
+        time: f64,
+        point: &Point<'_, f64>,
+        allow_jump: bool,
+    ) -> Result<Sample, Error> {
+        let right = self.values(point)?;
+        let last = self.samples.last().ok_or(Error::NonFinite)?;
+        let left = self.inputs(right);
+        if time > last.time {
+            let width = (time - last.time) / self.model.time;
+            let (a, b) = self.signals(last.right, left, width);
+            let modes = last
+                .modes
+                .advance(self.model.beta, width, a, b, self.mixed())
+                .ok_or(Error::NonFinite)?;
+            return Ok(Sample {
+                modes,
+                time,
+                left,
+                right,
+                jump: [0.; 2],
+            });
+        }
+        if time.to_bits() != last.time.to_bits() {
+            return Err(Error::InvalidValue(format!(
+                "{} diffusion history time",
+                self.name
+            )));
+        }
+        let mut sample = *last;
+        let mut delta = [0.; 2];
+        for i in 0..2 {
+            if self.clamped[i] {
+                delta[i] = right.u[i] - last.right.u[i];
+                sample.jump[i] = right.u[i] - sample.left[i];
+                if !delta[i].is_finite() || !sample.jump[i].is_finite() {
+                    return Err(Error::NonFinite);
+                }
+                if sample.jump[i] != 0. && !allow_jump {
+                    return Err(Error::InvalidValue(format!(
+                        "{} singular diffusive step",
+                        self.name
+                    )));
+                }
+            }
+        }
+        sample.right = right;
+        sample.modes.impulse(delta, self.mixed())?;
+        Ok(sample)
+    }
+
+    // A clamped step has a 1/sqrt(t) current (dual voltage). When
+    // discrete storage integrates that current, equal intervals lose
+    // O(sqrt(dt)) charge in the first step. Use a fourth-power time
+    // grid near the edge to resolve the integrable singularity.
+    pub(crate) fn startup_limit(&self, now: f64, max_step: f64) -> f64 {
+        let Some(edge) = self
+            .samples
+            .iter()
+            .rev()
+            .find(|s| s.jump.iter().any(|&v| v != 0.))
+        else {
+            return max_step;
+        };
+        let span = heat::CROSS * self.model.time;
+        let age = now - edge.time;
+        if age >= span {
+            return max_step;
+        }
+        let count = (64. * (span / max_step).sqrt().sqrt())
+            .clamp(64., 512.)
+            .ceil();
+        let x = (age / span).sqrt().sqrt() * count;
+        let index = (16.0_f64.mul_add(f64::EPSILON * x, x)).floor() + 1.;
+        let next = span.mul_add((index / count).powi(4), edge.time);
+        max_step.min(next.max(now.next_up()) - now)
+    }
+    pub(crate) fn accept(&mut self, sample: &Sample) {
+        if let Some(last) = self.samples.last_mut()
+            && sample.time.to_bits() == last.time.to_bits()
+        {
+            *last = *sample;
+        } else {
+            self.samples.push(*sample);
+            let old = self
+                .samples
+                .partition_point(|s| (sample.time - s.time) / self.model.time >= heat::CROSS);
+            self.samples.drain(..old.saturating_sub(1));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Circuit, Element, Error, Rlgc};
+
+    #[test]
+    fn only_a_same_time_sample_can_replace_a_launch() -> Result<(), Error> {
+        let model = Rlgc {
+            resistance: 1.,
+            capacitance: 1.,
+            length: 1.,
+            ..Rlgc::default()
+        };
+        let circuit = Circuit::new([
+            ("U", "a", "0", Element::Voltage(1.)),
+            ("cab", "a", "0", Element::DistributedLine(["b", "0"], model)),
+        ])?;
+        let point = circuit.op()?;
+        let mut lines = circuit.diffusive_lines(Some(&point), 0.)?;
+        let line = &mut lines[0];
+        let sample = line.outgoing(1., &point, false)?;
+        line.accept(&sample);
+        for time in [0., 0.999, f64::NAN] {
+            assert!(matches!(
+                line.outgoing(time, &point, true),
+                Err(Error::InvalidValue(_))
+            ));
+        }
+        line.outgoing(1., &point, true)?;
+        Ok(())
+    }
+}

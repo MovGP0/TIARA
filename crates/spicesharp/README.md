@@ -65,7 +65,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five Level 1 MOSFET charge branches. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
-| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients support finite-speed propagation with dispersion, distortionless waves, static RG and lumped series RL or shunt GC. |
+| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients support finite-speed propagation with dispersion, distortionless waves, [RC and LG diffusion](#diffusive-transients), static RG and lumped series RL or shunt GC. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 
 Other upstream families outside this implementation include higher MOS levels,
@@ -277,10 +277,72 @@ edge solves and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
 limit. It retains all intervals for the convolution. The adaptive scheduler
 takes a single step between adjacent floating-point timestamps because no
-midpoint exists for step doubling. Diffusive RC and LG lines
-still need separate dynamics. The quadrature cache holds up to 8,192
+midpoint exists for step doubling. The quadrature cache holds up to 8,192
 entries per line. Accepted samples are retained, so processing a long
 record can take time proportional to the square of its sample count.
+
+### Diffusive transients
+
+For an RC line with L = 0, the voltage satisfies the heat equation.
+For an LG line with C = 0, the current obeys its dual. Use
+`Element::DistributedLine` with the same per-length values as DC and AC.
+For example, the following circuit has a 1 µs diffusion time, a 1 V step
+and a 50 Ω source resistance. Its open end eventually reaches 1 V.
+
+```rust
+use spicesharp::{Circuit, Element::{DistributedLine, Resistor, Voltage},
+                 Error, Integration, Rlgc, Waveform};
+
+fn main() -> Result<(), Error> {
+    let line = Rlgc {
+        resistance: 50.,
+        capacitance: 20e-9,
+        length: 1.,
+        ..Rlgc::default()
+    };
+    let circuit = Circuit::new([
+        ("V", "in", "0", Voltage(0.)),
+        ("Rs", "in", "a", Resistor(50.)),
+        ("cable", "a", "0", DistributedLine(["b", "0"], line)),
+    ])?;
+    let pulse = Waveform::pulse(0., 1., 0., 0., 0., 20e-6, 40e-6)?;
+    let mut run = circuit.transient(Integration::Trapezoidal)?;
+    let p = run.advance_waveforms(1e-6, 1e-8, &[("V", &pulse)])?;
+    println!("far end at 1 µs = {} V", p.voltage("b")?);
+    Ok(())
+}
+```
+
+The characteristic time is RCℓ² or LGℓ². With time in these units,
+q² = s + RGℓ². For RC, the free ports use currents scaled by Rℓ as
+inputs and voltages as outputs. The local and remote transfer functions
+are coth(q)/q and csch(q)/q. A prescribed terminal voltage reverses
+the input and output there. With one prescribed voltage, the kernels
+become tanh(q)/q and sech(q). The local prescribed signal enters through
+its derivative plus RGℓ² times its value. For LG, interchange voltage
+and current, use Gℓ as the scale and reverse the mutual signs.
+
+The solver integrates linear segments with the image series near zero.
+After one eighth of a characteristic time it folds earlier intervals
+and impulses into eight decaying modes, including the constant mode
+when applicable. Very small intervals can still make the recent
+history expensive. Clone the transient to checkpoint it.
+
+Use `advance_waveforms` for scheduled sources. When stepping manually,
+call `launch_lines` with all post-edge overrides at each jump, including
+an initial drive into an empty line. A prescribed RC voltage step has
+unbounded input current at the edge. A prescribed LG current step has
+unbounded voltage. `settle_lines` rejects these instantaneous samples.
+Take the next sample at positive elapsed time. Resolve the singularity
+with smaller steps when additional components store charge or flux.
+The fixed waveform scheduler refines these startup intervals automatically.
+A singular launch with controlled sources, nonlinear edge constraints
+and unresolved switch transitions still return errors.
+
+[Diffusion tests](tests/diffusion.rs) check finite loads, leakage, duality,
+repeated pulses, adaptive retries and convergence against independent
+eigenfunction solutions. [Edge tests](tests/diffusion_edges.rs) cover fast
+ramps, held charge and flux, independent returns and a delayed feeder.
 
 ## Magnetic coupling
 

@@ -188,3 +188,46 @@ pub fn check_jumps(
     }
     Ok(())
 }
+
+// A path of imposed voltages and held charges fixes an RC port
+// voltage during a jump. Dually, removing an LG port that separates
+// the network into two current-source/held-flux cutsets fixes its
+// inward current. Neither port shares its common-mode reference.
+pub fn prescribed_port(
+    circuit: &crate::Circuit<'_>,
+    name: &str,
+    port: usize,
+    [p, n]: [&str; 2],
+    dual: bool,
+) -> bool {
+    use Element::{Capacitor, Current, DistributedLine, Inductor, Line, Voltage};
+    let mut groups = Groups((0..circuit.nodes.len()).collect());
+    for d in &circuit.devices {
+        match d.element {
+            Voltage(_) | Inductor(0.) => (),
+            Capacitor(c) if c > 0. => (),
+            Current(_) | Inductor(_) | Capacitor(_) => continue,
+            DistributedLine(far, model) => {
+                if matches!(model.lumped(), Some(crate::LumpedLine::Series { .. })) {
+                    continue;
+                }
+                if !dual && !matches!(model.lumped(), Some(crate::LumpedLine::Shunt { .. })) {
+                    continue;
+                }
+                if d.name != name || port != 1 {
+                    groups.join(circuit.nodes[far[0]], circuit.nodes[far[1]]);
+                }
+                if d.name == name && port == 0 {
+                    continue;
+                }
+            }
+            Line(line) if dual => {
+                groups.join(circuit.nodes[line.far[0]], circuit.nodes[line.far[1]]);
+            }
+            _ if !dual => continue,
+            _ => (),
+        }
+        groups.join(d.p, d.n);
+    }
+    (groups.root(circuit.nodes[p]) == groups.root(circuit.nodes[n])) != dual
+}

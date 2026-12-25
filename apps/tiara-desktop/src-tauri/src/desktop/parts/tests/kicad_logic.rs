@@ -13,6 +13,7 @@ mod multiplexers;
 mod programmable;
 mod registers;
 mod selectors;
+mod serial_memory;
 mod shift;
 mod storage;
 mod switch_registers;
@@ -41,6 +42,9 @@ const REVIEWED_LIBRARIES: &[(&str, usize)] = &[
     ("Memory_NVRAM", 32),
     ("Memory_ROM", 2),
     ("Memory_UniqueID", 2),
+    ("Memory_EEPROM", 35),
+    ("Memory_Flash", 30),
+    ("Memory_RAM", 12),
     ("Interface_CurrentLoop", 3),
     ("Timer_RTC", 49),
     ("4xxx_IEEE", 99),
@@ -144,6 +148,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     clock_distribution::check(body, lib, name);
     programmable::check(body, lib, name);
     memory::check(body, lib, name);
+    serial_memory::check(body, lib, name);
     timekeeping::check(body, lib, name);
     timers_translators::check(body, lib, name, unit);
     switch_registers::check(body, lib, name, unit);
@@ -292,6 +297,8 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "U"
                         | "I"
                         | "ROM"
+                        | "EEPROM"
+                        | "FLASH"
                         | "RAM"
                         | "PAL"
                         | "PROG"
@@ -574,8 +581,17 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "ICM7209" => (&["7"], 1, 1..=last),
         "NCN4555MN" => (&["4", "6", "12", "16"], 1, 1..=last),
         "FXMA108" => (&["21"], 1, 1..=last),
-        "DS2401P" => (&["3", "4", "5", "6"], 1, 1..=last),
-        "DS2401Z" => (&["3"], 1, 1..=last),
+        "DS2401P" | "DS2431P" | "DS28E07P" => (&["3", "4", "5", "6"], 1, 1..=last),
+        "DS2431Q" | "DS28E07Q" => (&["1", "4", "5", "6"], 1, 1..=last),
+        "MX25L3233FM" => (&["3", "4", "5", "6", "11", "12", "13", "14"], 1, 1..=last),
+        _ if name.starts_with("AT24CS04-") && !name.ends_with("-STUM") => (&["1"], 1, 1..=last),
+        _ if name.starts_with("AT24CS08-") && !name.ends_with("-STUM") => {
+            (&["1", "2"], 1, 1..=last)
+        }
+        _ if name.starts_with("AT24CS16-") && !name.ends_with("-STUM") => {
+            (&["1", "2", "3"], 1, 1..=last)
+        }
+        "DS2401Z" | "DS2431" | "DS28E07" => (&["3"], 1, 1..=last),
         "M41T62Q" => (&["6", "7", "8", "12", "13", "15", "16"], 1, 1..=last),
         "PCF85063ATL" => (&["8", "11"], 1, 1..=last),
         "PCF8523TK" => (&["9"], 1, 1..=last),

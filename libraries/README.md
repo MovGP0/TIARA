@@ -238,6 +238,18 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad serial memory
+
+The 35 EEPROM, 30 flash and 12 RAM entries in this review retain their existing wire endpoints. **Standard** is the default. **IEC 60617** adds the memory function, bus and data direction. An overbar on a shared data pin applies only to the named control function.
+
+| Package or interface | What to check before wiring |
+| --- | --- |
+| [AT24CS01/02](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-8815-SEEPROM-AT24CS01-02-Datasheet.pdf#page=2) and [AT24CS16](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-8859-SEEPROM-AT24CS16-Datasheet.pdf#page=2) | On SOT-23-5, pin 4 supplies VCC and pin 5 enables write protection. On eight-lead devices, the 04, 08 and 16 omit one, two and three address inputs respectively. |
+| [MX25L3233FM](https://www.macronix.com/Lists/Datasheet/Attachments/8933/MX25L3233F%2C%203V%2C%2032Mb%2C%20v1.7.pdf#page=7) and [MX25R3235F](https://www.macronix.com/Lists/Datasheet/Attachments/8755/MX25R3235F%2C%20Wide%20Range%2C%2032Mb%2C%20v1.8.pdf#page=8) | Leave 3–6 and 11–14 disconnected on the 16-lead version. On the eight-lead MX25R, ordering code 0 selects RESET on pin 7 and 1 selects HOLD. Both share the pin with SIO3. |
+| [SST26VF064B](https://ww1.microchip.com/downloads/en/DeviceDoc/SST26VF064B-SST26VF064BA-2.5V-3.0V-64-Mbit-Serial-Quad-IO-Flash-Memory-Data-Sheet-DS20005119J.pdf#page=4) | The MF package has an exposed pad. TIARA exposes pad 9 separately from VSS on pin 4. |
+| [AT25SL321](https://www.renesas.com/en/document/dst/at25sl321-datasheet) and [AT25DF041B](https://www.renesas.com/en/document/dst/at25df041b-datasheet?r=1608456) | The two wafer-scale packages have different ball maps. Chip select is A2 on the SL and A3 on the DF. WP and HOLD on the DF are inputs even during dual output reads. |
+| [ESP-PSRAM32](https://download.kamami.pl/p567709-esp-psram32_datasheet_en.pdf#page=6) | TIARA treats SCLK on pin 6 as an input. The pin table says output, but the power-up sequence requires clock pulses from the host. [Espressif’s driver](https://github.com/espressif/esp-idf/blob/v4.4/components/esp_hw_support/port/esp32/spiram_psram.c#L819-L841) routes the host clock output to the RAM. |
+
 ### KiCad serial identifiers, current loops and real-time clocks
 
 When updating a board, check the package drawing before routing the tab or exposed pad. **The DS2401Z uses a different lead numbering scheme from KiCad's SOT-223 footprint.** From left to right with the tab at the top, both put data on the left, ground in the middle and NC on the right. The tab also connects to ground.

@@ -1,4 +1,5 @@
 mod selectors;
+mod switches;
 
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;
@@ -9,7 +10,7 @@ use tiara_parts::drawing::{Drawing, Geometry};
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    for (lib, minimum) in [("74xx", 54), ("74xGxx", 124), ("4xxx", 26)] {
+    for (lib, minimum) in [("74xx", 69), ("74xGxx", 140), ("4xxx", 28)] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
@@ -26,7 +27,10 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
             if matches!(item.name.as_str(), "7400" | "4001") {
                 assert_eq!(names, &["Standard", "De Morgan", "IEC 60617"]);
             }
-            if item.name == "74LS13" {
+            if matches!(
+                item.name.as_str(),
+                "74LS13" | "74LS20" | "74LS22" | "74LS40"
+            ) {
                 for number in ["3", "11"] {
                     assert!(component.pins.iter().any(|pin| pin.number == number
                         && pin.unit == 3
@@ -74,6 +78,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     assert_eq!(body.style_name, names[usize::from(style - 1)]);
                     verify_channel(body, &item.name, unit);
                     selectors::check(body, &item.name, unit);
+                    switches::check(body, &item.name, unit);
                     let endpoints: std::collections::BTreeMap<_, _> = part
                         .pin_places()
                         .into_iter()
@@ -113,7 +118,22 @@ fn verify_iec(body: &Drawing, name: &str) {
         Geometry::Text { label } => Some(label.value.as_str()),
         _ => None,
     });
-    if body.pins.iter().all(|p| p.electrical == "power_in") {
+    if matches!(name, "74LVC2G53" | "74AUC2G53") && body.has_stacks() {
+        assert_eq!(body.pins.len(), 3);
+        assert!(
+            body.terminal("3")
+                .is_some_and(|p| p.name == "GND" && p.electrical == "power_in" && !p.hidden)
+        );
+        assert!(
+            body.terminal("4")
+                .is_some_and(|p| p.name == "GND" && p.electrical == "passive" && p.hidden)
+        );
+        assert!(
+            body.terminal("8")
+                .is_some_and(|p| p.name == "VCC" && p.electrical == "power_in")
+        );
+        assert!(mark.is_none());
+    } else if body.pins.iter().all(|p| p.electrical == "power_in") {
         if matches!(name, "4009" | "4010") {
             let rails: std::collections::BTreeMap<_, _> = body
                 .pins
@@ -132,10 +152,23 @@ fn verify_iec(body: &Drawing, name: &str) {
         if matches!(name, "4016" | "4066") {
             assert_eq!(mark, Some("X1"));
         } else {
-            assert!(matches!(
-                mark,
-                Some("1" | "&" | "≥1" | "=1" | "2k+1" | "MDX")
-            ));
+            assert!(
+                matches!(
+                    mark,
+                    Some(
+                        "1" | "&"
+                            | "≥1"
+                            | "=1"
+                            | "2k+1"
+                            | "MDX"
+                            | "BCD/DEC"
+                            | "X1"
+                            | "X0/1"
+                            | "MUX"
+                    )
+                ),
+                "{name} mark {mark:?}"
+            );
         }
         if matches!(name, "7400" | "4001" | "4077") {
             assert_eq!(

@@ -238,6 +238,24 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad bus switches, multiplexers and open collectors
+
+On 2026-12-25 TIARA added IEC alternatives to 33 entries covering 59 units. KiCad 10.0.9 exported 136 drawings. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/switches.rs) exercise electrical roles, pin names and control polarity after placement and reload. The connection points of existing pads stay fixed. A passive pair describes the two sides of a switch. It does not join those nets.
+
+| Device | Drawing and pin checks |
+| --- | --- |
+| [14529](https://tvsat.com.pl/PDF/M/mc14529b_mot.pdf) | The two banks share address bits A and B. STX and STY independently enable the X to Z and Y to W paths when high. Both ends of each path can carry a signal in either direction. |
+| [4028](https://www.ti.com/lit/ds/symlink/cd4028b.pdf) | The active-high decimal outputs use A as the least significant address bit. |
+| [74CBT1G125](https://www.ti.com/lit/ds/symlink/sn74cbt1g125.pdf) and [74CBT1G384](https://www.ti.com/lit/ds/symlink/sn74cbt1g384.pdf) | Both have active-low enables. On the 125, pad 1 enables the path between 2 and 4. On the 384, pad 4 enables the path between 1 and 2. |
+| [74LVC1G3157](https://www.ti.com/lit/ds/symlink/sn74lvc1g3157.pdf) and [74LVC2G53](https://www.ti.com/lit/ds/symlink/sn74lvc2g53.pdf) | Low selects B1 on pad 3 or Y1 on pad 7. High selects B2 on pad 1 or Y2 on pad 6. The 2G53 also has INH on pad 2 and ground on both 3 and 4. |
+| [74LVC1G66](https://www.ti.com/lit/ds/symlink/sn74lvc1g66.pdf) and [74LVC2G66](https://www.ti.com/lit/ds/symlink/sn74lvc2g66.pdf) | Control high closes each bilateral switch. The standard drawings separate control and signal paths. |
+| [74CBTLV3257](https://www.ti.com/lit/ds/symlink/sn74cbtlv3257.pdf) and [74CBTLV3861](https://www.ti.com/lit/ds/symlink/sn74cbtlv3861.pdf) | Four two-way selectors share S and OE on the 3257. Its numbered pads follow the leaded package pinout. The UQFN pinout differs. The 3861 has ten independent paths with a common enable. |
+| [74HC4051](https://www.ti.com/lit/ds/symlink/cd74hc4051.pdf) and [CD74HC4067](https://www.ti.com/lit/ds/symlink/cd74hc4067.pdf) | Active-low enables on 6 and 15. The 4067M SOIC and 4067SM SSOP references both resolve to KiCad footprints with pads 1 through 24. |
+| [74LS157 and 74LS158](https://www.ti.com/lit/ds/symlink/sn74ls158.pdf) and [74LVC2G157](https://www.ti.com/lit/ds/symlink/sn74lvc2g157.pdf) | The LS158 inverts all four outputs. The third channel uses pads 9 through 11 and the fourth uses 12 through 14. The LVC device provides complementary outputs on 3 and 5. |
+| [74LVC1G0832](https://www.ti.com/lit/ds/symlink/sn74lvc1g0832.pdf) and [74LVC1G3208](https://www.ti.com/lit/ds/symlink/sn74lvc1g3208.pdf) | Pads 1 and 3 feed the first stage. Pad 6 feeds the second. The 0832 implements (A AND B) OR C and the 3208 implements (A OR B) AND C. |
+| [74LS20](https://www.ti.com/lit/ds/symlink/sn74ls20.pdf), [74LS22](https://unicornelectronics.com/ftp/Data%20Sheets/7422.pdf) and [74LS40](https://www.renesas.com/en/document/dst/hd74ls40-datasheet) | The 14-pin packages include NC pads 3 and 11. The LS22 needs independent drawings because outputs 6 and 8 are open collectors. The LS40 buffer retains the LS20 pin types. |
+| [74LS15](https://www.renesas.com/en/document/dst/hd74ls11hd74ls15-datasheet) and [74LS33](https://www.ti.com/lit/ds/symlink/sn74ls33.pdf) | The AND and NOR devices retain open-collector outputs. The IEC drawings include the underlined diamond. |
+
 ### KiCad selectors, parity and three-state gates
 
 On 2026-12-25 TIARA added IEC alternatives to 26 KiCad symbols and 25 entries that inherit their drawings. The 51 entries cover 119 units. KiCad 10.0.9 exported 251 drawings, including the existing De Morgan styles of 74LS13, 74LS26 and 74LS38. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/selectors.rs) check channel assignments, output polarity, enable polarity and electrical roles after save and reload. All eleven assigned footprint references resolved in the local KiCad 10 library with matching pad numbers. Check land dimensions against the intended package before fabrication.

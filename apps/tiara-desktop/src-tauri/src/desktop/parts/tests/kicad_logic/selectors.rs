@@ -74,11 +74,12 @@ pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
         "74AHCV17APW" | "74HC7014" | "74LVC2G14" | "74LVC2G17" => verify_schmitt(body, name, unit),
         "74LS125" | "74LS126" | "74AHCT125" | "74LVC125" | "SN74LV4T125" | "NC7SZ125M5X"
         | "NC7SZ125P5X" => verify_enabled(body, name, unit, &labels),
-        _ if [
-            "1G125", "1G126", "1G240", "2G125", "2G126", "2G240", "2G241",
-        ]
-        .iter()
-        .any(|code| name.contains(code)) =>
+        _ if !name.starts_with("74CB")
+            && [
+                "1G125", "1G126", "1G240", "2G125", "2G126", "2G240", "2G241",
+            ]
+            .iter()
+            .any(|code| name.contains(code)) =>
         {
             verify_enabled(body, name, unit, &labels);
         }

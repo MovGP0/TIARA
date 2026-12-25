@@ -139,6 +139,8 @@ fn check_code_pins(body: &Drawing, name: &str) {
         }
         "74LS155" | "74LS156" => {
             assert_eq!(pin("1").shape, "line");
+            assert_eq!(pin("14").name, "2G");
+            assert_eq!(pin("15").name, "2C");
             for pad in ["2", "14", "15"] {
                 assert_eq!(pin(pad).shape, "inverted");
             }

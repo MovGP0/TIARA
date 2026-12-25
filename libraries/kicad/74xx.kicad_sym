@@ -70814,7 +70814,7 @@
 			(pin input inverted
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "2C"
+				(name "2G"
 					(effects
 						(font
 							(size 1.08 1.08)
@@ -70832,7 +70832,7 @@
 			(pin input inverted
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "2G"
+				(name "2C"
 					(effects
 						(font
 							(size 1.08 1.08)
@@ -71265,7 +71265,7 @@
 			(pin input inverted
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "2C"
+				(name "2G"
 					(effects
 						(font
 							(size 0 0)
@@ -71283,7 +71283,7 @@
 			(pin input inverted
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "2G"
+				(name "2C"
 					(effects
 						(font
 							(size 0 0)
@@ -71665,7 +71665,7 @@
 			(pin input inverted
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "2C"
+				(name "2G"
 					(effects
 						(font
 							(size 1.08 1.08)
@@ -71683,7 +71683,7 @@
 			(pin input inverted
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "2G"
+				(name "2C"
 					(effects
 						(font
 							(size 1.08 1.08)
@@ -72348,7 +72348,7 @@
 			(pin input inverted
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "2C"
+				(name "2G"
 					(effects
 						(font
 							(size 0 0)
@@ -72366,7 +72366,7 @@
 			(pin input inverted
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "2G"
+				(name "2C"
 					(effects
 						(font
 							(size 0 0)

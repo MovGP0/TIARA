@@ -1,6 +1,9 @@
 //! Automatically land on source corners without changing the manual sampling API.
 use super::{Error, Point, Shape, Transient, Waveform, invalid};
 
+mod adaptive;
+pub use adaptive::{AdaptivePoint, TransientAccuracy};
+
 const MAX_STEPS: usize = 1_000_000;
 
 impl Waveform {

@@ -61,7 +61,7 @@ mod switch;
 pub use switch::{Switch, SwitchControl, SwitchModel, SwitchStates};
 mod topology;
 mod waveform;
-pub use waveform::Waveform;
+pub use waveform::{AdaptivePoint, TransientAccuracy, Waveform};
 
 /// The two output terminals are supplied separately to [`Circuit::new`].
 /// Independent sources specify DC bias here and AC excitation in [`Circuit::ac`].

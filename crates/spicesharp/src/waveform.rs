@@ -1,6 +1,7 @@
 //! Source shapes from `SpiceSharp.Components.Waveforms`. Phases are given in degrees.
 use crate::{Error, Point, Transient};
 mod schedule;
+pub use schedule::{AdaptivePoint, TransientAccuracy};
 use std::f64::consts::TAU;
 
 #[derive(Clone, Copy, Debug)]

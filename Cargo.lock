@@ -5793,6 +5793,10 @@ name = "tiara-kicad-sexpr"
 version = "0.1.0"
 
 [[package]]
+name = "tiara-launcher"
+version = "0.1.0"
+
+[[package]]
 name = "tiara-obss"
 version = "0.1.0"
 

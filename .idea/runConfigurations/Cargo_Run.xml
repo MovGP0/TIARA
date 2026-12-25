@@ -2,7 +2,7 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Cargo Run" type="CargoCommandRunConfiguration" factoryName="Cargo Command">
     <option name="buildProfileId" value="dev" />
-    <option name="command" value="run --package tiara" />
+    <option name="command" value="run" />
     <option name="workingDirectory" value="file://$PROJECT_DIR$" />
     <envs>
       <env name="CARGO_INCREMENTAL" value="0" />

@@ -2,12 +2,13 @@
 
 TIARA is a circuit editor and simulator. Use the
 [desktop guide](apps/tiara-desktop/README.md) to start the Tauri workbench.
-With Node.js and the Tauri prerequisites installed, run
+With Node.js 22.12 or later and the Tauri prerequisites installed, start
+from the repository root. Install the frontend dependencies once, then use
+`cargo run` whenever you want to open the workbench.
 
 ```sh
-cd apps/tiara-desktop
-npm ci
-npm run desktop
+npm ci --prefix apps/tiara-desktop --ignore-scripts
+cargo run
 ```
 
 See the [simulation guide](crates/spicesharp/README.md) for supported analyses.
@@ -15,7 +16,8 @@ See the [simulation guide](crates/spicesharp/README.md) for supported analyses.
 ## Build and test
 
 Clone this repository with Git LFS and install Rust 1.100.1 or later.
-From the repository root, run
+The root package is the development launcher. Use `--workspace` to check
+and test all crates from the repository root.
 
 ```sh
 git lfs pull

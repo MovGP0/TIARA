@@ -1,3 +1,18 @@
+[package]
+name = "tiara-launcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "tiara-launcher"
+path = "apps/tiara-desktop/launch.rs"
+
+[lints]
+workspace = true
+
 [workspace]
 members = [
   "crates/spicesharp",

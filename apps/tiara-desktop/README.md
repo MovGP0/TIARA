@@ -26,17 +26,23 @@ the Rust MSVC toolchain, C++ build tools, and WebView2. Use Node 22.12 or later.
 From the repository root:
 
 ```powershell
-Set-Location apps/tiara-desktop
-npm ci --ignore-scripts
-npm run desktop
+npm ci --prefix apps/tiara-desktop --ignore-scripts
+cargo run
 ```
+
+Run the install step on a fresh checkout and after frontend dependency
+changes. The root launcher and Rider's **Cargo Run** start `npm run desktop`
+in this directory. Tauri starts Vite on port 1420 and runs the desktop
+binary with the `desktop` feature enabled. Close the workbench before
+starting another development session. For a standalone build, use
+`npm run desktop:build` in this directory.
 
 To draw verified native stock symbols, set `TIARA_TINA_HOME` to the external
 TINA installation before starting the draft. For example:
 
 ```powershell
 $env:TIARA_TINA_HOME = 'C:\Program Files\DesignSoft\Tina 16 - Demo'
-npm run desktop
+cargo run
 ```
 
 The installation is read at runtime. Its files are not bundled. An unset or

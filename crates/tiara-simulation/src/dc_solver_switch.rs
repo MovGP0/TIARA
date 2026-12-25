@@ -100,12 +100,16 @@ pub(super) fn advance(
     history: &mut TransientHistory,
     at: f64,
     end: f64,
+    discontinuity: bool,
     steps: &mut u32,
     cancelled: &impl Fn() -> bool,
 ) -> Result<(f64, Table), Error> {
     let mut trial = history.clone();
     let table = integrate(circuit, &mut trial, at, end)?;
-    if trial.switches == history.switches {
+    let crossed = |probe: &TransientHistory| {
+        probe.waves.switch_crossing || probe.switches != history.switches
+    };
+    if !crossed(&trial) {
         *history = trial;
         return Ok((end, table));
     }
@@ -122,8 +126,10 @@ pub(super) fn advance(
     let mut left = at;
     let mut right = end;
     let mut before = history.clone();
-    // Bound the timing uncertainty to one part per million of the step.
-    for _ in 0..20 {
+    let diffusive = history.waves.diffusive();
+    // Resolve the diffusion threshold close to machine precision. A
+    // sqrt(t) response magnifies timing errors just after a switch.
+    for _ in 0..if diffusive { 52 } else { 20 } {
         if right - left <= 64. * f64::EPSILON * end {
             break;
         }
@@ -131,14 +137,36 @@ pub(super) fn advance(
         reserve()?;
         trial.clone_from(history);
         integrate(circuit, &mut trial, at, mid)?;
-        if trial.switches == history.switches {
-            left = mid;
-            before.clone_from(&trial);
-        } else {
+        if crossed(&trial) {
             right = mid;
+        } else {
+            left = mid;
+            if !diffusive {
+                before.clone_from(&trial);
+            }
         }
     }
     reserve()?;
+    if diffusive {
+        // Integrate on the old topology all the way to the event.
+        // Every probe above was disposable. The convolution cannot be
+        // advanced by copying the last sample to a later clock time.
+        let left_limit = integrate(circuit, &mut before, at, right)?;
+        before.waves.switch_crossing = false;
+        before.restart();
+        let table = if discontinuity && right >= end {
+            // The caller settles all simultaneous drive and line jumps.
+            left_limit
+        } else {
+            let edge = super::solve_at_fixed_storage(circuit, &mut before, right, &[])?;
+            if before.switches == history.switches {
+                return Err(Error::Beyond("unresolved diffusive switch crossing".into()));
+            }
+            edge
+        };
+        *history = before;
+        return Ok((right, table));
+    }
     before.restart();
     // The bisected pre-switch solution is the left limit to within the
     // event tolerance. Send both sides of the jump through every line.

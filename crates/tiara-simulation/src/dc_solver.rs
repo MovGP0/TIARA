@@ -1749,7 +1749,15 @@ fn general_step(
         let (next, table) = if circuit.switches.is_empty() {
             (bound, integrate(circuit, history, at, bound)?)
         } else {
-            switch::advance(circuit, history, at, bound, steps, &cancelled)?
+            switch::advance(
+                circuit,
+                history,
+                at,
+                bound,
+                discontinuity,
+                steps,
+                &cancelled,
+            )?
         };
         if next < candidate {
             span = StepSpan::new(next, max_step);

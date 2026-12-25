@@ -211,6 +211,7 @@ pub(super) struct Waves {
     local_storage: bool,
     diffusion: Diffusion,
     pub(super) singular: bool,
+    pub(super) switch_crossing: bool,
     queues: Vec<LineHistory>,
     dispersion: Option<spicesharp::DispersiveHistory>,
 }
@@ -411,13 +412,16 @@ impl Waves {
             .collect::<Result<Vec<_>, spicesharp::Error>>()?;
         Ok(model.with_line_inputs(inputs)?)
     }
-    // Dynamic diodes have already been replaced with their held junction
-    // and lead resistance. Only static diodes still require a Newton solve.
-    // Switches and transistors need separate state handling at a jump.
-    pub(super) const fn can_launch(&self, circuit: &Circuit) -> bool {
+    pub(super) const fn diffusive(&self) -> bool {
         !matches!(self.diffusion, Diffusion::Absent)
+    }
+
+    // Dynamic diodes have already been replaced with their held junction
+    // and lead resistance. Switch memory is returned even at singular drives.
+    // Transistors need separate state handling at a jump.
+    pub(super) const fn can_launch(&self, circuit: &Circuit) -> bool {
+        self.diffusive()
             && circuit.bipolars.is_empty()
-            && circuit.switches.is_empty()
             && circuit.mosfets.is_empty()
             && circuit.jfets.is_empty()
     }
@@ -425,8 +429,12 @@ impl Waves {
     pub(super) fn launch<'a>(
         &mut self,
         circuit: &Circuit,
-        model: spicesharp::Circuit<'a>,
+        mut model: spicesharp::Circuit<'a>,
+        switches: &mut Option<spicesharp::SwitchStates>,
     ) -> Result<Option<Point<'a, f64>>, Error> {
+        if let Some(previous) = switches.as_ref() {
+            model.restore_switches(previous)?;
+        }
         if self.dispersion.is_none() && self.time == 0. {
             self.dispersion = model.dispersive_history(None)?;
         }
@@ -440,6 +448,9 @@ impl Waves {
             q.record(self.time, waves, true)?;
         }
         self.singular = response.point.is_none();
+        if !circuit.switches.is_empty() {
+            *switches = Some(response.switches);
+        }
         Ok(response.point)
     }
 

@@ -112,10 +112,13 @@ pub(super) fn solve(
     circuit.load_lines(history, mode, &mut forest, &mut devices, &mut offsets)?;
     let model = prepare_model(circuit, devices, mode)?;
     if matches!(mode, Mode::Edge) && history.waves.can_launch(circuit) {
-        return history.waves.launch(circuit, model)?.map_or_else(
-            || Ok(no_reading()),
-            |point| measurements(circuit, parts, &labels, &point),
-        );
+        return history
+            .waves
+            .launch(circuit, model, &mut history.switches)?
+            .map_or_else(
+                || Ok(no_reading()),
+                |point| measurements(circuit, parts, &labels, &point),
+            );
     }
     let model = history.waves.bind(circuit, model, mode)?;
     let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;

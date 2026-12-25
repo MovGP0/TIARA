@@ -231,6 +231,12 @@ impl Circuit {
             }
         }
         let trial = match mode {
+            Mode::Step(step) if history.waves.diffusive() && !self.switches.is_empty() => model
+                .transient_left_limit(step.elapsed, step.interval.recip(), offsets, mos, &steps)
+                .map(|(trial, crossed)| {
+                    history.waves.switch_crossing = crossed;
+                    trial
+                }),
             Mode::Step(step) => {
                 model.transient_trial(step.elapsed, step.interval.recip(), offsets, mos, &steps)
             }

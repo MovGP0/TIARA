@@ -1117,6 +1117,106 @@ fn erc_compile_errors_select_source_without_partial_findings() {
 }
 
 #[test]
+fn jfet_geometry_edits_preserve_charge_and_distinguish_parallel_flicker() {
+    let source = r"JFET gate geometry and flicker noise
+Vdd rail 0 5
+Vg gate 0 -1
+Rload rail out 1k
+J1 out gate 0 amp W=10u L=5u NF=3 M=2
++ IC=3,-1
+.model amp NJF(VTO=-2 BETA=100u IS=100p PB=1 CGS=2p CGD=1p KF=1e-15 AF=1.5)
+.options GMIN=0
+.op
+.noise V(out) Vg DEC 1 1 100Meg
+.tran 1n 20n UIC
+.end";
+    let mut state = NetlistEditorState::default();
+    let mut info = open(&mut state, SOURCE);
+    for (fields, area, copies) in [
+        ("NF=3 M=2", 6_f64, 2_f64),
+        ("NF=1 M=6", 2., 6.),
+        ("AREA=4 NF=3 M=2", 4., 2.),
+    ] {
+        let text = source.replace("NF=3 M=2", fields);
+        let draft = change(
+            &mut state,
+            &info,
+            Command::Text {
+                text: text.clone(),
+                selection: None,
+            },
+        )
+        .unwrap()
+        .unwrap();
+        let dc = dispatch(&mut state, &draft);
+        let bias = state.finish_run(dc).unwrap().unwrap();
+        let json = serde_json::to_value(&bias).unwrap();
+        let voltages = json["compilation"]["voltages"].as_array().unwrap();
+        let drain = voltages.iter().find(|r| r["node"] == "out").unwrap();
+        let target = (area * copies).mul_add(-1e3 * (1e-4 + 1e-10), 5.);
+        assert!((drain["volts"].as_f64().unwrap() - target).abs() < 1e-10);
+        let timed = transient(&mut state, &bias, None);
+        let result = state.finish_run(timed).unwrap().unwrap();
+        let json = serde_json::to_value(&result).unwrap();
+        let table = &json["compilation"]["transfer"];
+        let col = table["columns"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|v| v == "V(out)")
+            .unwrap();
+        let first = table["rows"][0][col].as_f64().unwrap();
+        let next = table["rows"][1][col].as_f64().unwrap();
+        assert!((first - 3.).abs() < 1e-12 && next > first && next < target);
+        // Change in drain-side depletion charge equals the net charging
+        // current at the backward Euler endpoint times one nanosecond.
+        let dq = 2e-12 * area * copies * ((2. + next).sqrt() - (2. + first).sqrt());
+        assert!((target - next).mul_add(-1e-12, dq).abs() < 1e-20);
+        let command = Command::Noise {
+            text: text.clone(),
+            generation: result.generation,
+        };
+        let run = state
+            .prepare_analysis_command(&result.session, result.revision, command, None)
+            .unwrap()
+            .solve();
+        info = state.finish_run(run).unwrap().unwrap();
+        assert_eq!(info.text, text);
+        let report = info.compilation.as_ref().unwrap();
+        let Some(Transfer::NoiseResults { columns, rows, .. }) = &report.transfer else {
+            panic!("{}", report.message)
+        };
+        let flicker = columns
+            .iter()
+            .position(|name| name == "J1 flicker [V/√Hz]")
+            .unwrap();
+        // At 1 Hz the output conductance dominates the gate-drain admittance.
+        let power = (rows[0][flicker].unwrap() / 1e3).powi(2);
+        let expected = copies * 1e-15 * (area * 1e-4).powf(1.5);
+        assert!((power / expected - 1.).abs() < 1e-10);
+    }
+    let text = source.replace("NF=3", "NF=1.5");
+    let draft = change(
+        &mut state,
+        &info,
+        Command::Text {
+            text,
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let run = dispatch(&mut state, &draft);
+    let failed = state.finish_run(run).unwrap().unwrap();
+    let report = failed.compilation.unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &failed.text[failed.selection.start..failed.selection.end],
+        "1.5"
+    );
+}
+
+#[test]
 fn jfet_initial_voltage_edits_change_only_saved_startup_and_select_errors() {
     let source = r"JFET gate discharge
 V1 bias 0 -1

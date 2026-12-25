@@ -67,7 +67,9 @@ pub struct Junction {
 }
 
 impl DiodeModel {
-    pub(super) const fn stores_charge(&self) -> bool {
+    /// Whether depletion or carrier transit requires an accepted junction voltage at a step.
+    #[must_use]
+    pub const fn stores_charge(&self) -> bool {
         self.capacitance > 0. || self.transit_time > 0.
     }
 

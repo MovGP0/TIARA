@@ -311,7 +311,7 @@ tests](tests/dispersive_mos1.rs) check both channel directions and the
 first integration step after a jump. These checks use the endpoint-average
 Meyer convention described above.
 
-The solver rejects switches and nonlinear devices at diffusive edges,
+The solver rejects switches and transistors at diffusive edges,
 singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
 limit. It retains all intervals for the convolution. The adaptive scheduler
@@ -375,8 +375,12 @@ unbounded voltage. `settle_lines` rejects these instantaneous samples.
 Take the next sample at positive elapsed time. Resolve the singularity
 with smaller steps when additional components store charge or flux.
 The fixed waveform scheduler refines these startup intervals automatically.
-A singular launch with controlled sources, nonlinear edge constraints
-and unresolved switch transitions still return errors.
+[Diode edge tests](tests/diffusive_diode.rs) check finite limits, singular
+launches and rollback. A junction with depletion or transit charge holds
+its intrinsic voltage during the edge. A nonzero lead resistance permits
+the terminal voltage to change. Static diodes follow the conduction law.
+A directly imposed change of junction charge or a singular launch with
+controlled sources still produces an error.
 
 [Diffusion tests](tests/diffusion.rs) check finite loads, leakage, duality,
 repeated pulses, adaptive retries and convergence against independent
@@ -389,7 +393,9 @@ The same `DispersiveHistory` stores both RC/LG and finite-speed dispersive
 sections. Initialize it with the original storage or its held equivalents.
 Each rebuilt circuit must preserve line names, pin order and parameters.
 At an edge replace capacitors and inductors with their accepted voltages
-and currents. A finite edge can be sampled with `op` and committed with
+and currents. Replace a dynamic diode with its accepted intrinsic
+voltage source and series resistance. Leave static diodes in the circuit.
+A finite edge can be sampled with `op` and committed with
 `accept`. If an imposed voltage or current jumps, use `launch` to commit
 the edge without requesting a reading. The next positive-time trial
 includes the full jump response. For example, an ideal voltage source
@@ -420,7 +426,7 @@ fn main() -> Result<(), Error> {
 }
 ```
 
-With a separate capacitor or inductor integrating the singular response,
+With a capacitor, inductor or junction integrating the singular response,
 use `startup_limit(max_step)` before `boundary`. Recompute the limit
 from each accepted time, including after a shortened step. For one
 diffusion time after a jump, the suggested grid advances in equal

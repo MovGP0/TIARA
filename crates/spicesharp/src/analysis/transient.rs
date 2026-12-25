@@ -874,6 +874,7 @@ impl<'a> Transient<'_, 'a> {
             || (self.stored.memory.is_empty()
                 && !self.circuit.devices.iter().any(|d| match d.element {
                     Element::Capacitor(v) | Element::Inductor(v) => v > 0.,
+                    Element::Diode(model) => model.stores_charge(),
                     Element::DistributedLine(_, model) => model.storage_factor().is_some(),
                     _ => false,
                 }))
@@ -907,8 +908,9 @@ impl<'a> Transient<'_, 'a> {
     /// Record the right limit at the current time without advancing time.
     /// Include all active source overrides after the change. Linear storage
     /// keeps its accepted charge or flux. Delayed waves retain both limits.
-    /// On finite-speed lines, dynamic diodes retain their intrinsic voltage
-    /// and switches settle from their accepted hysteresis state. Bipolar
+    /// Dynamic diodes retain their intrinsic voltage on finite-speed and
+    /// diffusive lines. On finite-speed lines, switches settle from their
+    /// accepted hysteresis state. Bipolar
     /// junctions retain charge and the delayed forward current is frozen.
     /// Each capacitive JFET junction retains its intrinsic voltage. MOS1
     /// gate and body branches retain charge, including the overlap terms.
@@ -941,15 +943,12 @@ impl<'a> Transient<'_, 'a> {
             && self.circuit.devices.iter().any(|d| {
                 matches!(
                     d.element,
-                    Element::Diode(_)
-                        | Element::Bipolar(..)
-                        | Element::Jfet(..)
-                        | Element::Mos1(..)
+                    Element::Bipolar(..) | Element::Jfet(..) | Element::Mos1(..)
                 )
             })
         {
             return Err(Error::InvalidValue(
-                "diode, bipolar transistor, JFET or MOS1 at a diffusive line edge".into(),
+                "bipolar transistor, JFET or MOS1 at a diffusive line edge".into(),
             ));
         }
         if !self.diffusive.is_empty() && !self.switches.0.is_empty() {

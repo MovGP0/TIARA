@@ -248,6 +248,7 @@ impl DispersiveHistory {
                 && !self.diffusion.is_empty()
                 && match d.element {
                     Element::Capacitor(v) | Element::Inductor(v) => v > 0.,
+                    Element::Diode(m) => m.stores_charge(),
                     Element::DistributedLine(_, m) => m.storage_factor().is_some(),
                     _ => false,
                 }
@@ -303,7 +304,9 @@ impl DispersiveHistory {
     ///
     /// # Errors
     /// Rejects inconsistent circuits, unresolved switches, invalid drives
-    /// and singular responses coupled to dependent or nonlinear devices.
+    /// and singular responses coupled to controlled sources or transistors.
+    /// Replace charge-storing diodes with their held junction voltage
+    /// and series resistance. Static diodes can remain in the circuit.
     /// Failure leaves all histories at their previous revision.
     pub fn launch<'a>(
         &mut self,
@@ -335,7 +338,6 @@ impl DispersiveHistory {
                     | Element::Bipolar(..)
                     | Element::Mos1(..)
                     | Element::Jfet(..)
-                    | Element::Diode(_)
                     | Element::Switch(_)
             )
         });

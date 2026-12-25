@@ -204,28 +204,24 @@ fn reversed_diode_with_parallel_load_returns_the_signed_reflection() -> Result<(
 }
 
 #[test]
-fn diffusive_diode_and_bipolar_edges_remain_explicit_errors() -> Result<(), Error> {
+fn diffusive_bipolar_edges_remain_explicit_errors() -> Result<(), Error> {
     let rc = Rlgc {
         inductance: 0.,
         ..LINE
     };
-    for (line, load, reason) in [
-        (rc, Diode(DiodeModel::default()), "diffusive"),
+    let c = Circuit::new([
+        ("V", "a", "0", Voltage(0.)),
+        ("line", "a", "0", DistributedLine(["b", "0"], rc)),
         (
-            rc,
+            "Q1",
+            "b",
+            "0",
             spicesharp::Element::Bipolar("0", spicesharp::BipolarModel::default()),
-            "diffusive",
         ),
-    ] {
-        let c = Circuit::new([
-            ("V", "a", "0", Voltage(0.)),
-            ("line", "a", "0", DistributedLine(["b", "0"], line)),
-            ("Q1", "b", "0", load),
-        ])?;
-        let mut run = c.transient_with_ic(Integration::Trapezoidal, &[])?;
-        assert!(
-            matches!(run.launch_lines(&[("V", 1.)]), Err(Error::InvalidValue(msg)) if msg.contains(reason))
-        );
-    }
+    ])?;
+    let mut run = c.transient_with_ic(Integration::Trapezoidal, &[])?;
+    assert!(
+        matches!(run.launch_lines(&[("V", 1.)]), Err(Error::InvalidValue(msg)) if msg.contains("diffusive"))
+    );
     Ok(())
 }

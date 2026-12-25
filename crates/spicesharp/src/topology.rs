@@ -206,6 +206,9 @@ pub fn prescribed_port(
         match d.element {
             Voltage(_) | Inductor(0.) => (),
             Capacitor(c) if c > 0. => (),
+            // At a jump only the intrinsic junction voltage is held.
+            // A series resistor lets the external voltage change.
+            Element::Diode(m) if m.stores_charge() && m.resistance == 0. => (),
             Current(_) | Inductor(_) | Capacitor(_) => continue,
             DistributedLine(far, model) => {
                 if matches!(model.lumped(), Some(crate::LumpedLine::Series { .. })) {

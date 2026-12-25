@@ -26,7 +26,10 @@ pub enum DcOverride<'a> {
 
 #[derive(Default)]
 struct Drive<'a> {
+    // At a jump, history contains the accepted charges and fluxes.
+    hold_storage: bool,
     switches: Option<&'a crate::SwitchStates>,
+    dispersion: BTreeMap<&'a str, crate::rlgc::dispersive::Incident>,
     waves: BTreeMap<&'a str, [f64; 2]>,
     s: C,
     ac: bool,
@@ -346,6 +349,11 @@ impl<'a> Circuit<'a> {
                     m.transconductance(p, n, p, n, C::from(ohms.recip()));
                 }
             }
+            Capacitor(c) if drive.hold_storage && c > 0. => {
+                let row = drive.extra_branches[name];
+                m.branch(p, n, row);
+                m.source(row, drive.history(name) / c);
+            }
             Capacitor(c) => {
                 m.transconductance(p, n, p, n, drive.s * c);
                 let history = drive.history(name);
@@ -367,6 +375,14 @@ impl<'a> Circuit<'a> {
                 let branch = self.branches[name];
                 m.branch(p, n, branch);
                 m.source(branch, drive.source(name, dc));
+            }
+            Inductor(l) if drive.hold_storage && l > 0. => {
+                // Preserve total flux. Mutual terms enter the same row.
+                let branch = self.branches[name];
+                m.add(p, branch, C::ONE);
+                m.add(n, branch, -C::ONE);
+                m.add(branch, branch, l.into());
+                m.source(branch, drive.history(name));
             }
             Inductor(l) => {
                 let branch = self.branches[name];
@@ -424,13 +440,15 @@ impl<'a> Circuit<'a> {
                 | Element::Mos1(..) => false,
                 _ => true,
             });
-        let issue =
-            if linear_ac || drive.s.re > 0.0 || drive.bipolar.values().any(|h| h.hold[3].is_some())
-            {
-                self.dynamic_issue
-            } else {
-                self.dc_issue
-            };
+        let issue = if drive.hold_storage
+            || linear_ac
+            || drive.s.re > 0.0
+            || drive.bipolar.values().any(|h| h.hold[3].is_some())
+        {
+            self.dynamic_issue
+        } else {
+            self.dc_issue
+        };
         if let Some(name) = issue {
             return Err(Error::Singular(name.into()));
         }
@@ -516,6 +534,7 @@ impl<'a> Circuit<'a> {
                 Resistor(r) => self
                     .resistor_branch(drive, name)
                     .map_or_else(|| (x[p] - x[n]) / drive.resistance(name, r), |row| x[row]),
+                Capacitor(c) if drive.hold_storage && c > 0. => x[drive.extra_branches[name]],
                 Capacitor(c) => drive.s * c * (x[p] - x[n]) + drive.history(name),
                 Current(dc) => drive.source(name, dc),
                 Vccs(a, b, gain) => (x[self.nodes[a]] - x[self.nodes[b]]) * gain,

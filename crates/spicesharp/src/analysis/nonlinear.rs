@@ -269,7 +269,11 @@ impl Circuit<'_> {
     pub(super) fn stamp_mutual(&self, matrix: &mut Matrix, drive: &Drive<'_>) {
         for pair in &self.mutual {
             let (i, j) = (self.branches[pair.a], self.branches[pair.b]);
-            let z = -drive.s * pair.mutual;
+            let z = if drive.hold_storage {
+                C::from(pair.mutual)
+            } else {
+                -drive.s * pair.mutual
+            };
             matrix.add(i, j, z);
             matrix.add(j, i, z);
         }

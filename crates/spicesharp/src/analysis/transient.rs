@@ -131,6 +131,8 @@ pub struct Transient<'c, 'a> {
     gear: GearMemory<'a>,
     switches: crate::SwitchStates,
     lines: BTreeMap<&'a str, crate::LineHistory>,
+    uninitialized: bool,
+    dispersive: Vec<crate::rlgc::dispersive::Line<'a>>,
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,
     bipolar: BTreeMap<&'a str, bipolar::State>,
@@ -335,7 +337,7 @@ impl<'a> Circuit<'a> {
 
     fn check_line_dynamics(&self) -> Result<(), Error> {
         if let Some(line) = self.devices.iter().find(|d| {
-            matches!(d.element, Element::DistributedLine(_, model) if model.lumped().is_none())
+            matches!(d.element, Element::DistributedLine(_, model) if model.lumped().is_none() && model.dispersion().is_none())
                 && d.element.wave_line().is_none()
         }) {
             return Err(Error::InvalidValue(format!(
@@ -390,6 +392,8 @@ impl<'a> Circuit<'a> {
             gear: GearMemory::default(),
             switches: initial.switches.clone(),
             lines: self.line_history(Some(&initial), 0.)?,
+            uninitialized: false,
+            dispersive: self.dispersive_lines(Some(&initial), 0.)?,
             memory: BTreeMap::new(),
             bipolar,
             mos1,
@@ -485,6 +489,8 @@ impl<'a> Circuit<'a> {
             gear: GearMemory::default(),
             switches: self.initial_switches.clone(),
             lines: self.line_history(None, time)?,
+            uninitialized: true,
+            dispersive: self.dispersive_lines(None, time)?,
             memory,
             bipolar: BTreeMap::new(),
             mos1: BTreeMap::new(),
@@ -624,7 +630,13 @@ impl<'a> Transient<'_, 'a> {
 
     /// Discard derivative history at a discontinuity. Stored charge, flux and
     /// absolute time are preserved. The next accepted step uses backward Euler.
-    pub const fn restart(&mut self) {
+    pub fn restart(&mut self) {
+        for line in &mut self.dispersive {
+            line.mark();
+        }
+        for line in self.lines.values_mut() {
+            line.mark();
+        }
         self.restart = true;
         self.gear.intervals = [0.; GEAR_HISTORY];
     }
@@ -633,17 +645,137 @@ impl<'a> Transient<'_, 'a> {
     /// independent source values. Omitted sources use their DC values.
     /// For lines, supply each source corner and limit steps to the shortest
     /// propagation delay. Waves interpolate linearly between accepted samples.
+    /// For dispersive lines, use [`Self::line_boundary`] to locate arrivals and
+    /// [`Self::settle_lines`] to launch discontinuities (including a nonzero
+    /// excitation at zero time after [`Circuit::transient_with_ic`]).
     ///
     /// # Errors
     /// Rejects nonincreasing or nonfinite times, invalid source overrides
     /// and unsolvable steps. An unsuccessful step leaves history unchanged.
     pub fn step(&mut self, time: f64, overrides: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
+        if !self.dispersive.is_empty() && self.line_boundary(time)?.0 < time {
+            return Err(Error::InvalidValue(
+                "step crosses a line delay or corner".into(),
+            ));
+        }
         let method = if self.restart {
             Integration::BackwardEuler
         } else {
             self.method
         };
         self.advance(time, overrides, method)
+    }
+
+    /// Shorten a proposed absolute stop time for line delays and arrivals.
+    /// The flag indicates a delayed corner. At a corner, take the left limit
+    /// with [`Self::step`], then call [`Self::restart`]. At a jump call
+    /// [`Self::settle_lines`] with post-edge source values before continuing.
+    ///
+    /// # Errors
+    /// Rejects invalid targets and unrepresentable intervals.
+    pub fn line_boundary(&self, until: f64) -> Result<(f64, bool), Error> {
+        let (stop, corner) = self.line_limit(until, false);
+        if !until.is_finite() || stop <= self.time {
+            return Err(Error::InvalidValue("line time resolution".into()));
+        }
+        Ok((stop, corner))
+    }
+
+    pub(crate) fn waveform_limit(&self, time: f64, corner: bool) -> (f64, bool) {
+        if self.dispersive.is_empty() {
+            (time, corner)
+        } else {
+            self.line_limit(time, corner)
+        }
+    }
+
+    fn line_limit(&self, time: f64, corner: bool) -> (f64, bool) {
+        let bounds = self
+            .dispersive
+            .iter()
+            .fold((time, corner), |(until, edge), line| {
+                line.limit(self.time, until, edge)
+            });
+        self.lines.values().fold(bounds, |(until, edge), line| {
+            line.limit(self.time, until, edge)
+        })
+    }
+
+    /// Whether a discontinuity reaches a port at this accepted time.
+    #[must_use]
+    pub fn line_jump(&self) -> bool {
+        self.dispersive.iter().any(|line| line.jump(self.time))
+            || self.lines.values().any(|line| line.jump(self.time))
+    }
+
+    pub(crate) const fn has_dispersion(&self) -> bool {
+        !self.dispersive.is_empty()
+    }
+
+    pub(crate) fn needs_edge(&self, source_jump: bool) -> bool {
+        !self.dispersive.is_empty() && (source_jump || self.line_jump() || self.uninitialized)
+    }
+
+    /// Record the right limit at the current time without advancing time.
+    /// Include all active source overrides after the change. Linear storage
+    /// keeps its accepted charge or flux. Delayed waves retain both limits.
+    ///
+    /// # Errors
+    /// Rejects invalid overrides, nonlinear devices, switches and singular
+    /// charge or flux constraints. An error leaves accepted history intact.
+    pub fn settle_lines(&mut self, values: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
+        if let Some(device) = self.circuit.devices.iter().find(|d| {
+            matches!(
+                d.element,
+                Element::Bipolar(..)
+                    | Element::Mos1(..)
+                    | Element::Jfet(..)
+                    | Element::Diode(_)
+                    | Element::Switch(_)
+            )
+        }) {
+            return Err(Error::InvalidValue(format!(
+                "{} needs nonlinear storage at a line edge",
+                device.name
+            )));
+        }
+        let mut extra_branches = self
+            .circuit
+            .devices
+            .iter()
+            .filter_map(|d| {
+                matches!(d.element, Element::Capacitor(c) if c > 0.).then_some((d.name, 0))
+            })
+            .collect::<BTreeMap<_, _>>();
+        for (i, index) in extra_branches.values_mut().enumerate() {
+            *index = self.circuit.labels.len() + i;
+        }
+        let drive = Drive {
+            hold_storage: true,
+            extra_branches,
+            history: self
+                .memory
+                .iter()
+                .map(|(&name, &(stored, _))| (name, C::from(stored)))
+                .collect(),
+            sources: self.source_values(values)?,
+            waves: self
+                .lines
+                .iter()
+                .map(|(&name, line)| Ok((name, line.sample(self.time, true, true)?)))
+                .collect::<Result<_, Error>>()?,
+            dispersion: self
+                .dispersive
+                .iter()
+                .map(|line| line.trial(self.time, true))
+                .collect::<Result<_, _>>()?,
+            ..Drive::default()
+        };
+        let point = Circuit::real(self.circuit.solve(&drive)?);
+        self.record_lines(self.time, &point)?;
+        self.uninitialized = false;
+        self.restart();
+        Ok(point)
     }
 
     fn source_values<'s>(
@@ -759,10 +891,17 @@ impl<'a> Transient<'_, 'a> {
         let solution = self.circuit.solve_with_state(
             &Drive {
                 switches: Some(&self.switches),
+                dispersion: self
+                    .dispersive
+                    .iter()
+                    .map(|line| line.trial(time, false))
+                    .collect::<Result<_, _>>()?,
                 waves: self
                     .lines
                     .iter()
-                    .map(|(&name, line)| Ok((name, line.incoming(time, true)?)))
+                    .map(|(&name, line)| {
+                        Ok((name, line.sample(time, false, !self.dispersive.is_empty())?))
+                    })
                     .collect::<Result<_, Error>>()?,
                 s: slope.into(),
                 bipolar: self.bipolar_history(gear, elapsed, slope, trap),
@@ -781,17 +920,16 @@ impl<'a> Transient<'_, 'a> {
         // Discontinuous topology changes invalidate derivative history.
         // Retry with Euler before committing any charge or flux.
         let changed = self.switches != point.switches;
+        if changed && !self.dispersive.is_empty() {
+            return Err(Error::InvalidValue(
+                "switch transition needs localization on a dispersive line".into(),
+            ));
+        }
         if changed && (trap || gear.is_some_and(|s| s.order() > 1)) {
             return self.advance(time, overrides, Integration::BackwardEuler);
         }
-        let launches = self.circuit.launches(&point, time)?;
         let memory = self.storage(&point)?;
-        for (name, waves) in launches {
-            self.lines
-                .get_mut(name)
-                .ok_or_else(|| Error::Unknown(name.into()))?
-                .record(time, waves, false)?;
-        }
+        self.record_lines(time, &point)?;
         if changed {
             self.gear.intervals = [0.; GEAR_HISTORY];
         } else if matches!(self.method, Integration::Gear(2..)) {
@@ -811,8 +949,27 @@ impl<'a> Transient<'_, 'a> {
         self.bipolar = states;
         self.mos1 = storage;
         self.jfet = gates;
+        self.uninitialized = false;
         self.time = time;
         self.restart = changed;
         Ok(point)
+    }
+    fn record_lines(&mut self, time: f64, point: &Point<'a, f64>) -> Result<(), Error> {
+        let launches = self.circuit.launches(point, time)?;
+        let launch_states = self
+            .dispersive
+            .iter()
+            .map(|line| line.outgoing(time, point))
+            .collect::<Result<Vec<_>, _>>()?;
+        for (name, waves) in launches {
+            self.lines
+                .get_mut(name)
+                .ok_or_else(|| Error::Unknown(name.into()))?
+                .record(time, waves, false)?;
+        }
+        for (line, sample) in self.dispersive.iter_mut().zip(launch_states) {
+            line.accept(sample);
+        }
+        Ok(())
     }
 }

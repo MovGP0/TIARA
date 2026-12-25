@@ -173,6 +173,24 @@ impl<'a> Transient<'_, 'a> {
         if !jumps.is_empty() {
             crate::topology::check_jumps(self.circuit, &jumps)?;
         }
+        let mut changed = !jumps.is_empty();
+        if self.time() == 0. {
+            for &(name, w) in sources {
+                let initial = w.approaching(0.)?;
+                changed |= self.circuit.devices.iter().any(|d| {
+                    use crate::Element::{Voltage,Current};
+                    d.name == name && matches!(d.element, Voltage(dc) | Current(dc) if (dc - initial).abs() > 0.)
+                });
+            }
+        }
+        if self.needs_edge(changed) {
+            let now = self.time();
+            let right = sources
+                .iter()
+                .map(|(name, w)| Ok((*name, w.approaching(now)? + w.jump(now)?)))
+                .collect::<Result<Vec<_>, Error>>()?;
+            self.settle_lines(&right)?;
+        }
         let values = sources
             .iter()
             .map(|(name, wave)| Ok((*name, wave.approaching(time)?)))
@@ -202,6 +220,7 @@ impl<'a> Transient<'_, 'a> {
             let start = trial.time();
             let increment = max_step - roundoff;
             let (time, corner) = boundary(start, until, increment, sources)?;
+            let (time, corner) = trial.waveform_limit(time, corner);
             roundoff = if corner {
                 0.
             } else {

@@ -65,7 +65,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five Level 1 MOSFET charge branches. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
-| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients support distortionless waves, static RG and lumped series RL or shunt GC. |
+| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients support finite-speed propagation with dispersion, distortionless waves, static RG and lumped series RL or shunt GC. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 
 Other upstream families outside this implementation include higher MOS levels,
@@ -238,8 +238,40 @@ use independent returns. Use the line name for initial current or voltage.
 For an external integration step, the history offset is the inductive
 voltage or capacitive current offset, excluding the ohmic contribution.
 [Transient tests](tests/rlgc_lumped.rs) check energy balance, startup,
-restart and variable steps. General dispersive lines still report the
-device by name for transient requests.
+restart and variable steps.
+
+### Dispersive transients
+
+With positive L and C and unequal R/L and G/C, a step first arrives at
+T = ℓ√(LC). Its leading amplitude is multiplied by exp(−T(R/L + G/C)/2).
+The signal behind that front depends on the entire history. In units of T,
+let a = TR/L, b = TG/C and s be the dimensionless Laplace variable. The
+propagation factor H is exp(−√((s+a)(s+b))). Choosing the smaller of the
+normalized impedance and admittance gives K = √((s+min(a,b))/(s+max(a,b))).
+Each port uses the local K response and the other port's H and HK responses.
+The solver removes DC bias, integrates the continuous tails against linear
+segments and includes the current segment's unknown endpoint in the matrix.
+
+Use `transient` for constant DC prehistory or `transient_with_ic` for an
+initially empty line. `advance_waveforms` and `advance_adaptive` schedule
+the arrivals and return the left limit at jumps. With manual stepping,
+use `line_boundary` to bound each step and call `restart` at corners.
+Call `settle_lines` with the new source values at a source jump, at a
+`line_jump` or to launch a nonzero initial excitation into an empty line.
+Clone the transient to checkpoint its history.
+
+[Propagation tests](tests/dispersion.rs) compare both voltages with the
+analytical two-port transform, check the first and reflected wavefronts
+and verify stored charge and flux. A jump requires solvable linear storage
+constraints. The solver rejects unresolved switch transitions, nonlinear
+edge solves and unrepresentable delays. If multiple launch times map to
+the same arrival, the solver uses the earliest left limit and latest right
+limit. It retains all intervals for the convolution. The adaptive scheduler
+takes a single step between adjacent floating-point timestamps because no
+midpoint exists for step doubling. Diffusive RC and LG lines
+still need separate dynamics. The quadrature cache holds up to 8,192
+entries per line. Accepted samples are retained, so processing a long
+record can take time proportional to the square of its sample count.
 
 ## Magnetic coupling
 

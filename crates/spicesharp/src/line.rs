@@ -147,17 +147,28 @@ impl LineHistory {
     /// # Errors
     /// Extrapolation beyond the last accepted wave is not allowed.
     pub fn incoming(&self, time: f64, right: bool) -> Result<[f64; 2], Error> {
+        self.sample(time, right, false)
+    }
+
+    pub(crate) fn sample(&self, time: f64, right: bool, strict: bool) -> Result<[f64; 2], Error> {
+        let coincident = |arrival: f64| {
+            if strict {
+                time.to_bits() == arrival.to_bits()
+            } else {
+                same(time, arrival)
+            }
+        };
         if !time.is_finite() || time < 0. {
             return Err(Error::InvalidValue("line time".into()));
         }
         let j = self
             .samples
-            .partition_point(|s| s.arrival < time && !same(s.arrival, time));
+            .partition_point(|s| s.arrival < time && !coincident(s.arrival));
         let end = self
             .samples
             .get(j)
             .ok_or_else(|| Error::InvalidValue("step exceeds transmission delay".into()))?;
-        let [a, b] = if same(time, end.arrival) {
+        let [a, b] = if coincident(end.arrival) {
             if right { end.right } else { end.left }
         } else if j == 0 {
             end.left
@@ -167,6 +178,34 @@ impl LineHistory {
             std::array::from_fn(|i| u.mul_add(end.left[i], (1. - u) * start.right[i]))
         };
         Ok([b, a])
+    }
+
+    // When sharing a timeline with a convolution line keep exact timestamps
+    // for the wavefront, just as for each stored integration endpoint.
+    pub(crate) fn mark(&mut self) {
+        if let Some(last) = self.samples.back()
+            && self.events.back().is_none_or(|(t, _)| *t < last.arrival)
+        {
+            self.events.push_back((last.arrival, false));
+        }
+    }
+
+    pub(crate) fn limit(&self, at: f64, until: f64, corner: bool) -> (f64, bool) {
+        let stop = until.min(at + self.delay);
+        if let Some(&(time, _)) = self.events.iter().find(|(t, _)| *t > at && *t <= stop) {
+            return (time, true);
+        }
+        (stop, corner && stop >= until)
+    }
+
+    pub(crate) fn jump(&self, time: f64) -> bool {
+        self.samples.front().is_some_and(|s| {
+            s.arrival.to_bits() == time.to_bits()
+                && s.left
+                    .iter()
+                    .zip(s.right)
+                    .any(|(l, r)| l.to_bits() != r.to_bits())
+        })
     }
 
     /// Hold the most recent outgoing wave up to a localized switch transition.
@@ -215,7 +254,7 @@ impl LineHistory {
         };
         if corner || jump {
             if let Some((at, is_jump)) = self.events.back_mut()
-                && same(*at, arrival)
+                && at.to_bits() == arrival.to_bits()
             {
                 *is_jump |= jump;
             } else {
@@ -225,11 +264,7 @@ impl LineHistory {
         while self.samples.get(1).is_some_and(|s| s.arrival <= time) {
             self.samples.pop_front();
         }
-        while self
-            .events
-            .front()
-            .is_some_and(|(t, _)| *t <= time || same(*t, time))
-        {
+        while self.events.front().is_some_and(|(t, _)| *t <= time) {
             self.events.pop_front();
         }
         Ok(())

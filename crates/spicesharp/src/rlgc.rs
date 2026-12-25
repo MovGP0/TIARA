@@ -121,6 +121,7 @@ enum Basis {
     Modes { z: C, y: C, theta: C },
 }
 
+pub mod dispersive;
 mod lumped;
 mod noise;
 pub use lumped::LumpedLine;

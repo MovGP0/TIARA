@@ -80,6 +80,26 @@ impl LumpedLine {
         Ok(Some(state))
     }
 
+    // At an edge a series winding fixes both inward currents, and a
+    // shunt capacitor fixes both port voltages. Neither ties the returns.
+    pub(crate) fn held(self, stored: C) -> Result<([[C; 4]; 2], [C; 2]), Error> {
+        let (voltage, current, rhs) = match self {
+            Self::Static(model) => return Ok((model.rows(0.)?, [C::ZERO; 2])),
+            Self::Series { inductance, .. } => {
+                let amps = stored / inductance;
+                (C::ZERO, C::ONE, [amps, -amps])
+            }
+            Self::Shunt { capacitance, .. } => (C::ONE, C::ZERO, [stored / capacitance; 2]),
+        };
+        Ok((
+            [
+                [voltage, current, C::ZERO, C::ZERO],
+                [C::ZERO, C::ZERO, voltage, current],
+            ],
+            rhs,
+        ))
+    }
+
     // Stamp the storage law (rows multiply V1,I1,V2,I2), with both
     // currents into the device. Carry only the reactive part of the drop
     // or current. Static lines use the ordinary zero-frequency matrix.

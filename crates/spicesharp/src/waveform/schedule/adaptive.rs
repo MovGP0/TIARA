@@ -117,6 +117,8 @@ impl<'a> Transient<'_, 'a> {
     /// requested time in seconds. As in [`Self::advance_waveforms`], corners
     /// use left limits. The caller must bound the step for line delays and
     /// any fast internal modes. Local tolerances do not bound accumulated error.
+    /// A delayed edge one representable instant away is taken in a single
+    /// step since no intermediate time exists for error estimation.
     ///
     /// # Errors
     /// Rejects invalid limits, unsolvable steps, exhausted time resolution
@@ -146,8 +148,33 @@ impl<'a> Transient<'_, 'a> {
                 .fold(limit, f64::min);
             let increment = cap - roundoff;
             let (end, corner) = boundary(start, until, increment, sources)?;
+            let (end, corner) = run.waveform_limit(end, corner);
             let middle = start.midpoint(end);
             if middle <= start || middle >= end {
+                // A propagated corner and a requested report can differ
+                // by one ulp. There is no representable midpoint. Preserve
+                // both limits and never use this interval to set the next step.
+                if end > start
+                    && (corner || end >= until)
+                    && last_failure.is_none()
+                    && run.has_dispersion()
+                {
+                    let point = run.step_left(end, sources)?;
+                    accepted_steps += 1;
+                    if corner {
+                        run.restart();
+                    }
+                    if end >= until {
+                        *self = run;
+                        return Ok(AdaptivePoint {
+                            point,
+                            accepted_steps,
+                            rejected_trials,
+                        });
+                    }
+                    roundoff = 0.;
+                    continue;
+                }
                 return Err(last_failure
                     .unwrap_or_else(|| Error::InvalidValue("adaptive time resolution".into())));
             }
@@ -172,7 +199,15 @@ impl<'a> Transient<'_, 'a> {
                     } else {
                         (end - start) - increment
                     };
-                    let accepted = if corner { end - start } else { cap };
+                    // A few ulps between two propagated events reflect the
+                    // spacing of the clock. Do not spend the next hundred
+                    // steps growing back from the clock resolution.
+                    let clock_gap = run.has_dispersion() && end - start <= 16. * f64::EPSILON * end;
+                    let accepted = if corner && !clock_gap {
+                        end - start
+                    } else {
+                        cap
+                    };
                     // The preceding accepted interval is one half step.
                     // Growth by 1.2 keeps the new full Gear trial below
                     // the BDF2 ratio limit (2.4 < 1 + sqrt(2)). Doubling

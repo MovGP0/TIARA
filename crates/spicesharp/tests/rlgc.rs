@@ -229,13 +229,13 @@ fn invalid_lines_and_missing_physics_are_explicit() -> Result<(), Error> {
         50.,
     )?;
     assert!(circuit.noise("V", "b", "0")?.at(1e6)?.output_density > 0.);
+    let mut biased = circuit.transient(Integration::Trapezoidal)?;
+    near(biased.step(1e-9, &[])?.voltage("b")?, 50. / 101.);
+    let mut cold = circuit.transient_with_ic(Integration::Gear(2), &[])?;
+    near(cold.advance_waveforms(1e-9, 1e-9, &[])?.voltage("b")?, 0.);
+    // The local companion alone cannot reconstruct a propagation history.
     assert!(
-        matches!(circuit.transient(Integration::Trapezoidal),Err(Error::InvalidValue(name)) if name.contains('O'))
-    );
-    assert!(
-        circuit
-            .transient_with_ic(Integration::Gear(2), &[])
-            .is_err()
+        matches!(circuit.resume_transient(Integration::Trapezoidal,1e-9,[]),Err(Error::InvalidValue(name)) if name.contains('O'))
     );
     assert!(circuit.transient_point(1e9, &[]).is_err());
     Ok(())

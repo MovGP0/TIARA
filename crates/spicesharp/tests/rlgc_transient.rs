@@ -361,7 +361,7 @@ fn an_external_history_is_attenuated_once_at_arrival() -> Result<(), Error> {
 }
 
 #[test]
-fn zero_storage_starts_empty_and_dispersive_lines_are_refused() -> Result<(), Error> {
+fn zero_storage_starts_empty_and_diffusive_limits_stay_distinct() -> Result<(), Error> {
     let cable = distortionless(0.5);
     let (circuit, _) = single_ended(cable, Some(Z))?;
     let mut sim = circuit.transient_with_ic(Integration::BackwardEuler, &[])?;
@@ -398,7 +398,19 @@ fn zero_storage_starts_empty_and_dispersive_lines_are_refused() -> Result<(), Er
     ] {
         assert!(model.distortionless(["b", "0"]).is_none());
         let (c, _) = single_ended(model, Some(Z))?;
-        assert!(c.transient(Integration::BackwardEuler).is_err());
+        let result = c.transient(Integration::BackwardEuler);
+        if model.inductance > 0. && model.capacitance > 0. {
+            let mut t = result?;
+            let at = t.step(0.5 * delay, &[])?;
+            close(
+                at.voltage("b")?,
+                c.op()?.voltage("b")?,
+                1.,
+                "steady dispersive line",
+            );
+        } else {
+            assert!(result.is_err());
+        }
     }
     Ok(())
 }

@@ -26,11 +26,20 @@ impl Circuit<'_> {
         let Device { name, p, n, .. } = *device;
         // A scheduled edge solve can have zero slope. Its incoming waves
         // distinguish it from the ordinary zero-frequency bias problem.
-        let (rows, rhs) = if drive.s.re > 0.
+        let (rows, rhs) = if let Some(incident) = drive.dispersion.get(name) {
+            incident.rows()
+        } else if drive.hold_storage
+            && let Some(lumped) = model.lumped()
+        {
+            lumped.held(drive.history(name))?
+        } else if drive.s.re > 0.
             && let Some(lumped) = model.lumped()
         {
             lumped.step(drive.s.re, drive.history(name))?
-        } else if drive.s.re > 0. || self.line_inputs.contains_key(name) {
+        } else if drive.s.re > 0.
+            || drive.waves.contains_key(name)
+            || self.line_inputs.contains_key(name)
+        {
             let (line, gain) = model
                 .distortionless(far)
                 .ok_or_else(|| Error::InvalidValue(name.into()))?;

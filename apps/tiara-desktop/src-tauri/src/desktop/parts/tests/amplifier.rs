@@ -689,3 +689,98 @@ fn high_speed_packages_keep_control_polarity_and_every_physical_pad() -> Result<
     }
     Ok(())
 }
+
+// Package order follows the manufacturer drawings. A dash denotes an absent
+// lead on the seven-lead PA97, not a physical no-connect.
+#[test]
+fn instrumentation_and_rf_packages_keep_wiring_in_both_styles() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    let isl = "NC DNC DNC +RFB +RFB_SENSE -RFB_SENSE -RFB GND VCC VCO +VFB +VOUT \
+               -VOUT -VFB VEO VEE VCMO -RIN -RIN_SENSE +RIN_SENSE +RIN DNC IN- IN+";
+    for (model, pinout, two_layouts) in [
+        ("AD8230", "-Vs +Vs VREF1 IN+ IN- VREF2 RG OUT", true),
+        ("AD8230-", "-Vs +Vs VREF1 +IN -IN VREF2 RG OUT", false),
+        ("AD8230_2", "-Vs +Vs VREF1 +IN -IN VREF2 RG OUT", true),
+        ("AMC1311", "VDD1 IN SHTDN GND1 GND2 OUTN OUTP VDD2", true),
+        ("ISL28617", isl, false),
+        ("ISL28617_a", isl, true),
+        ("PA97", "IN- IN+ - Cc1 - Cc2 - OUT - -Vs - +Vs", true),
+        (
+            "PMA2-63LN+",
+            "Iadj NC RF_IN GND NC RF_OUT_&_DC-IN NC NC EP",
+            false,
+        ),
+        ("AMF-4D-00500800-18-13P-HS", "CASE CASE CASE CASE", false),
+    ] {
+        for suffix in if two_layouts {
+            &["", " [alt]"][..]
+        } else {
+            &[""][..]
+        } {
+            let name = format!("{model}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            let Asset::Symbol(symbol) = &item.asset else {
+                return Err(name);
+            };
+            let mut first = None;
+            for style in [1, 2] {
+                let pins = symbol
+                    .pins
+                    .iter()
+                    .filter(|p| p.style == 0 || p.style == style)
+                    .collect::<Vec<_>>();
+                let expected = pinout
+                    .split_whitespace()
+                    .enumerate()
+                    .filter(|(_, s)| *s != "-");
+                assert_eq!(pins.len(), expected.clone().count(), "{name}");
+                for (idx, label) in expected {
+                    let pad = (idx + 1).to_string();
+                    let p = pins.iter().find(|p| p.number == pad).ok_or(&name)?;
+                    assert_eq!(p.name, label, "{name} pad {pad}");
+                    assert_eq!(
+                        p.electrical,
+                        instrument_role(model, label),
+                        "{name} pad {pad}"
+                    );
+                    assert_eq!(p.hidden, label == "DNC");
+                }
+                let entry = placement(item, 1, style)?;
+                let mut editor = crate::Editor::default();
+                let state = editor.place_model(&entry, Point::new(100, 100))?;
+                let part = &state.parts[0];
+                let places = part
+                    .pin_places()
+                    .into_iter()
+                    .map(|(pad, at)| (pad.to_owned(), at))
+                    .collect::<Vec<_>>();
+                assert_eq!(places.len(), pins.iter().filter(|p| !p.hidden).count());
+                assert_eq!(
+                    first.get_or_insert_with(|| places.clone()),
+                    &places,
+                    "{name}"
+                );
+                // Visible NC 1 on ISL28617 trips ERC. Its internal-use DNCs
+                // have no endpoints. The PMA2 test board grounds unused pads.
+                let nc = usize::from(model.starts_with("ISL"));
+                check_amplifier_wires(&fixture, &mut editor, part, &[], nc)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn instrument_role(model: &str, label: &str) -> &'static str {
+    match label {
+        "NC" | "DNC" if model.starts_with("ISL") => "no_connect",
+        "OUT" | "OUTN" | "OUTP" | "+VOUT" | "-VOUT" | "RF_OUT_&_DC-IN" => "output",
+        "VDD1" | "VDD2" | "GND1" | "GND2" | "GND" | "+Vs" | "-Vs" | "VCC" | "VCO" | "VEO"
+        | "VEE" | "EP" => "power_in",
+        "NC" | "CASE" | "Cc1" | "Cc2" | "+RIN" | "-RIN" | "+RFB" | "-RFB" | "+RIN_SENSE"
+        | "-RIN_SENSE" | "+RFB_SENSE" | "-RFB_SENSE" => "passive",
+        _ => "input",
+    }
+}

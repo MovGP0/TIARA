@@ -74,4 +74,8 @@ On 2026-12-25 TIARA added rectangular alternatives to ten LMH7322,
 LTC6754, THS3217 and VCA824 entries. TIARA corrected pin names and
 roles, replaced the VCA824ID [alt] map, restored missing no-connects
 and recorded LMH7322 negative rail and reference connections.
+On 2026-12-25 TIARA added rectangular alternatives to fourteen AD8230,
+AMC1311, ISL28617, PA97, AMF and PMA2 entries. TIARA repaired package
+maps, reference inputs, shutdown and RF labels, casing and unused pad
+roles, restored ISL28617 reserved pins and filled the empty alternate.
 See ../README.md for the source revision and attribution.

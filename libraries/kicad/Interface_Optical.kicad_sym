@@ -3,6 +3,7 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "IRM-H6xxT"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -44,7 +45,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://en.everlight.com/wp-content/plugins/ItemRelationship/product_files/pdf/DMO-0000004-IRM-H6XX-TR2_Series_Datasheet_V4.pdf"
+		(property "Datasheet" "https://www.everlighteurope.com/custom/files/datasheets/DMO-0000008.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55,7 +56,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for remote controls"
+		(property "Description" "Infrared remote control receiver, active-low demodulated output, dual ground, SMD-4"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77,7 +78,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Everlight*IRM?H6xxT*"
+		(property "ki_fp_filters" "Everlight_IRM?H6xxT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -88,7 +89,7 @@
 				)
 			)
 		)
-		(symbol "IRM-H6xxT_0_0"
+		(symbol "IRM-H6xxT_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -133,8 +134,6 @@
 					)
 				)
 			)
-		)
-		(symbol "IRM-H6xxT_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -392,14 +391,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -411,14 +410,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -426,17 +425,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -447,14 +446,170 @@
 				(name "Vcc"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IRM-H6xxT_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IR"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "DEMOD"
+				(at -4.25 -1 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vcc"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -463,6 +618,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IS471F"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -501,7 +657,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.micropik.com/PDF/tsop17xx.pdf"
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Sharp%20PDFs/IS471F.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -512,7 +668,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Synchronous light detector with pulsed emitter drive and active-low detection, 4 pins"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -523,7 +679,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "opto IR receiver"
+		(property "ki_keywords" "opto Sharp OPIC modulated light detector LED driver"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -534,7 +690,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Sharp*IS471F*"
+		(property "ki_fp_filters" "Sharp_IS471F"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -545,7 +701,7 @@
 				)
 			)
 		)
-		(symbol "IS471F_0_0"
+		(symbol "IS471F_0_1"
 			(arc
 				(start -12.065 -1.778)
 				(mid -12.8679 -0.1905)
@@ -656,8 +812,6 @@
 					)
 				)
 			)
-		)
-		(symbol "IS471F_0_1"
 			(polyline
 				(pts
 					(xy -10.541 0.381) (xy -11.43 1.27)
@@ -972,17 +1126,17 @@
 			(pin power_in line
 				(at 10.16 5.08 180)
 				(length 2.54)
-				(name "Vs"
+				(name "Vcc"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -990,17 +1144,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1011,14 +1165,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1026,17 +1180,201 @@
 			(pin open_collector line
 				(at 10.16 -2.54 180)
 				(length 2.54)
-				(name "GLo"
+				(name "~{GLout}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS471F_1_2"
+			(rectangle
+				(start -12.065 6.35)
+				(end 5.08 -8.89)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.085 1.02)
+					(xy -12.545 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.525 -0.52)
+					(xy -12.545 -0.45)
+					(xy -12.985 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -15.085 3.12)
+					(xy -12.545 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.525 1.58)
+					(xy -12.545 1.65)
+					(xy -12.985 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SYNC"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.49 -0.86)
+					(xy -3.79 -0.86)
+					(xy -3.79 0.86)
+					(xy -3.01 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.71 -0.86)
+					(xy -4.71 0.86)
+					(xy -3.79 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "OSC"
+				(at -4.25 -4.5 0)
+				(effects
+					(font
+						(size 1.0 1.0)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vcc"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -7.62 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 10.16 -2.54 180)
+				(length 5.08)
+				(name "~{GLout}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1045,6 +1383,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IS485"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -1097,7 +1436,7 @@
 				)
 			)
 		)
-		(property "Description" "Built-in Amplifier Type OPIC Light Detector"
+		(property "Description" "Amplified light detector, low output in light, 3 pins"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1119,7 +1458,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Sharp*IS485*"
+		(property "ki_fp_filters" "Sharp_IS485"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1130,7 +1469,7 @@
 				)
 			)
 		)
-		(symbol "IS485_0_0"
+		(symbol "IS485_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -1167,8 +1506,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "IS485_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -1487,14 +1824,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1502,17 +1839,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1520,17 +1857,175 @@
 			(pin power_in line
 				(at 10.16 5.08 180)
 				(length 2.54)
-				(name "Vs"
+				(name "Vcc"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS485_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "OPT"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.49 -0.86)
+					(xy -3.79 -0.86)
+					(xy -3.79 0.86)
+					(xy -3.01 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.71 -0.86)
+					(xy -4.71 0.86)
+					(xy -3.79 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vcc"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1539,6 +2034,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "IS486"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -1591,7 +2087,7 @@
 				)
 			)
 		)
-		(property "Description" "Built-in Amplifier Type OPIC Light Detector"
+		(property "Description" "Amplified light detector, high output in light, 3 pins"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1613,7 +2109,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Sharp*IS485*"
+		(property "ki_fp_filters" "Sharp_IS485"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1624,7 +2120,7 @@
 				)
 			)
 		)
-		(symbol "IS486_0_0"
+		(symbol "IS486_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -1661,8 +2157,6 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "IS486_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -1981,14 +2475,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1999,14 +2493,14 @@
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2014,17 +2508,175 @@
 			(pin power_in line
 				(at 10.16 5.08 180)
 				(length 2.54)
-				(name "Vs"
+				(name "Vcc"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "IS486_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "OPT"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.49 -0.86)
+					(xy -3.79 -0.86)
+					(xy -3.79 0.86)
+					(xy -3.01 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.71 -0.86)
+					(xy -4.71 0.86)
+					(xy -3.79 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vcc"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2033,6 +2685,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "QSE159"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.254)
 		)
@@ -2074,7 +2727,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.onsemi.com/pub/Collateral/QSE159-D.pdf"
+		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/QSE159-D.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2085,7 +2738,7 @@
 				)
 			)
 		)
-		(property "Description" "Plastic Silicon Photosensor"
+		(property "Description" "Schmitt trigger photosensor, active-low open-collector output, sidelooker"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2107,7 +2760,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*QSE15*"
+		(property "ki_fp_filters" "ONSemi_QSE15x"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2118,7 +2771,7 @@
 				)
 			)
 		)
-		(symbol "QSE159_0_0"
+		(symbol "QSE159_0_1"
 			(arc
 				(start -5.08 -1.524)
 				(mid -5.8829 0.0635)
@@ -2221,8 +2874,6 @@
 					)
 				)
 			)
-		)
-		(symbol "QSE159_0_1"
 			(polyline
 				(pts
 					(xy -3.937 0.508) (xy -4.826 1.397)
@@ -2375,32 +3026,32 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 7.62 0 180)
 				(length 2.54)
-				(name "Out"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2411,14 +3062,201 @@
 				(name "Vcc"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "QSE159_1_2"
+			(rectangle
+				(start -5.08 5.08)
+				(end 3.556 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -8.1 1.02)
+					(xy -5.56 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.54 -0.52)
+					(xy -5.56 -0.45)
+					(xy -6 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -8.1 3.12)
+					(xy -5.56 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.54 1.58)
+					(xy -5.56 1.65)
+					(xy -6 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "OPT"
+				(at -3.3 2.7 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.54 -0.86)
+					(xy -2.84 -0.86)
+					(xy -2.84 0.86)
+					(xy -2.06 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.76 -0.86)
+					(xy -3.76 0.86)
+					(xy -2.84 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.07 0.87)
+					(xy -0.2 0)
+					(xy -1.07 -0.87)
+					(xy -1.94 0)
+					(xy -1.07 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.94 -0.87)
+					(xy -0.2 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 7.62 0 180)
+				(length 4.064)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 7.62 270)
+				(length 2.54)
+				(name "Vcc"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2427,6 +3265,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SFP"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2463,7 +3302,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.10gtek.com/templates/wzten/pdf/INF-8074.pdf"
+		(property "Datasheet" "https://www.gigalight.com/downloads/standards/INF-8074i.pdf"
 			(at -11.43 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2474,7 +3313,7 @@
 				)
 			)
 		)
-		(property "Description" "Connector for Small Form Factor Pluggable (SFP) module, 1 Gbit/s, serial-to-serial data-agnostic optical transceiver"
+		(property "Description" "SFP host connector and cage, 20 contacts, signal directions relative to the module, INF-8074i"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2496,7 +3335,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SFP*"
+		(property "ki_fp_filters" "Connector_SFP_and_Cage"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2507,7 +3346,7 @@
 				)
 			)
 		)
-		(symbol "SFP_0_0"
+		(symbol "SFP_0_1"
 			(rectangle
 				(start -10.16 15.24)
 				(end 10.16 -15.24)
@@ -2527,14 +3366,14 @@
 				(name "VeeT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2545,14 +3384,14 @@
 				(name "TX_FAULT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2563,14 +3402,14 @@
 				(name "TX_DISABLE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2581,14 +3420,14 @@
 				(name "MOD_DEF2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2599,14 +3438,14 @@
 				(name "MOD_DEF1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2617,14 +3456,14 @@
 				(name "MOD_DEF0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2635,14 +3474,14 @@
 				(name "RATE_SELECT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2653,14 +3492,14 @@
 				(name "RX_LOS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2672,14 +3511,14 @@
 				(name "VeeR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2690,14 +3529,14 @@
 				(name "VeeR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2709,14 +3548,14 @@
 				(name "VeeR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2727,14 +3566,14 @@
 				(name "RD-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2745,14 +3584,14 @@
 				(name "RD+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2764,14 +3603,14 @@
 				(name "VeeR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2782,14 +3621,14 @@
 				(name "VccR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2800,14 +3639,14 @@
 				(name "VccT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2819,14 +3658,14 @@
 				(name "VeeT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2837,14 +3676,14 @@
 				(name "TD+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2855,14 +3694,14 @@
 				(name "TD-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2874,14 +3713,14 @@
 				(name "VeeT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2892,14 +3731,580 @@
 				(name "CAGE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "CAGE"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SFP_1_2"
+			(rectangle
+				(start -10.16 15.24)
+				(end 10.16 -15.24)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SFP"
+				(at 5 12.7 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6 2.54)
+					(xy 2.8 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.18 3.02)
+					(xy 2.8 2.54)
+					(xy 2.18 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6 -2.54)
+					(xy 2.8 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.22 -2.06)
+					(xy 0.6 -2.54)
+					(xy 1.22 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6 5.08)
+					(xy 2.8 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.18 5.56)
+					(xy 2.8 5.08)
+					(xy 2.18 4.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6 -5.08)
+					(xy 2.8 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.22 -4.6)
+					(xy 0.6 -5.08)
+					(xy 1.22 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.3 10.16)
+					(xy 1.9 10.16)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 10.64)
+					(xy 1.9 10.16)
+					(xy 1.28 9.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.3 -10.16)
+					(xy 1.9 -10.16)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 -9.68)
+					(xy 1.9 -10.16)
+					(xy 1.28 -10.64)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(name "VeeT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -10.16 180)
+				(length 2.54)
+				(name "TX_FAULT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "TX_DISABLE"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "MOD_DEF2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "MOD_DEF1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "MOD_DEF0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "RATE_SELECT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 10.16 180)
+				(length 2.54)
+				(name "RX_LOS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -17.78 90)
+				(length 2.54)
+				(name "VeeR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "RD-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "RD+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 2.54)
+				(name "VccR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 17.78 270)
+				(length 2.54)
+				(name "VccT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "TD+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "TD-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 90)
+				(length 2.54)
+				(name "CAGE"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "CAGE"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -2908,6 +4313,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "SFP+"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -2944,7 +4350,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://members.snia.org/document/dl/25892"
+		(property "Datasheet" "https://members.snia.org/document/dl/25891"
 			(at -11.43 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2955,7 +4361,7 @@
 				)
 			)
 		)
-		(property "Description" "Connector for Small Form Factor Pluggable (SFP+) module, 10 Gbit/s, serial-to-serial data-agnostic optical transceiver"
+		(property "Description" "SFP+ host connector and cage, 20 contacts, signal directions relative to the module, SFF-8431"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2966,7 +4372,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "SFP transceiver gigabit ethernet SFF-8432"
+		(property "ki_keywords" "SFP+ transceiver SFF-8431 SFF-8432"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2977,7 +4383,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*SFP*"
+		(property "ki_fp_filters" "Connector_SFP_and_Cage"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2988,7 +4394,7 @@
 				)
 			)
 		)
-		(symbol "SFP+_0_0"
+		(symbol "SFP+_0_1"
 			(rectangle
 				(start -10.16 15.24)
 				(end 10.16 -15.24)
@@ -3008,14 +4414,14 @@
 				(name "VeeT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3026,14 +4432,14 @@
 				(name "TX_FAULT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3044,14 +4450,14 @@
 				(name "TX_DISABLE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3062,32 +4468,32 @@
 				(name "SDA"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin bidirectional line
 				(at -12.7 5.08 0)
 				(length 2.54)
 				(name "SCL"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3098,14 +4504,14 @@
 				(name "MOD_ABS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3116,14 +4522,14 @@
 				(name "RS0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3134,14 +4540,14 @@
 				(name "RX_LOS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3152,14 +4558,14 @@
 				(name "RS1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3170,14 +4576,14 @@
 				(name "VeeR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3189,14 +4595,14 @@
 				(name "VeeR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3207,14 +4613,14 @@
 				(name "RD-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3225,14 +4631,14 @@
 				(name "RD+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3244,14 +4650,14 @@
 				(name "VeeR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3262,14 +4668,14 @@
 				(name "VccR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3280,14 +4686,14 @@
 				(name "VccT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3299,14 +4705,14 @@
 				(name "VeeT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3317,14 +4723,14 @@
 				(name "TD+"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3335,14 +4741,14 @@
 				(name "TD-"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3354,14 +4760,14 @@
 				(name "VeeT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3372,14 +4778,579 @@
 				(name "CAGE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "CAGE"
 					(effects
 						(font
-							(size 0.508 0.508)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "SFP+_1_2"
+			(rectangle
+				(start -10.16 15.24)
+				(end 10.16 -15.24)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "SFP+"
+				(at 5 12.7 0)
+				(effects
+					(font
+						(size 1.25 1.25)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6 2.54)
+					(xy 2.8 2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.18 3.02)
+					(xy 2.8 2.54)
+					(xy 2.18 2.06)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6 -2.54)
+					(xy 2.8 -2.54)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.22 -2.06)
+					(xy 0.6 -2.54)
+					(xy 1.22 -3.02)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6 5.08)
+					(xy 2.8 5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.18 5.56)
+					(xy 2.8 5.08)
+					(xy 2.18 4.6)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.6 -5.08)
+					(xy 2.8 -5.08)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.22 -4.6)
+					(xy 0.6 -5.08)
+					(xy 1.22 -5.56)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.3 10.16)
+					(xy 1.9 10.16)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 10.64)
+					(xy 1.9 10.16)
+					(xy 1.28 9.68)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.3 -10.16)
+					(xy 1.9 -10.16)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.28 -9.68)
+					(xy 1.9 -10.16)
+					(xy 1.28 -10.64)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(name "VeeT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 -10.16 180)
+				(length 2.54)
+				(name "TX_FAULT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 2.54)
+				(name "TX_DISABLE"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -12.7 7.62 0)
+				(length 2.54)
+				(name "SDA"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -12.7 5.08 0)
+				(length 2.54)
+				(name "SCL"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 2.54 0)
+				(length 2.54)
+				(name "MOD_ABS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 2.54)
+				(name "RS0"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 10.16 180)
+				(length 2.54)
+				(name "RX_LOS"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 2.54)
+				(name "RS1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -17.78 90)
+				(length 2.54)
+				(name "VeeR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 2.54 180)
+				(length 2.54)
+				(name "RD-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 2.54)
+				(name "RD+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 2.54)
+				(name "VccR"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 17.78 270)
+				(length 2.54)
+				(name "VccT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(name "TD+"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -5.08 180)
+				(length 2.54)
+				(name "TD-"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -17.78 90)
+				(length 2.54)
+				(hide yes)
+				(name "VeeT"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 90)
+				(length 2.54)
+				(name "CAGE"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "CAGE"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3388,6 +5359,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSDP341xx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -3429,7 +5401,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82667/tsdp341.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82667/tsdp341.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3440,7 +5412,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Data Transmission"
+		(property "Description" "Infrared receiver, active-low demodulated output for data transmission, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3462,7 +5434,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3473,7 +5445,7 @@
 				)
 			)
 		)
-		(symbol "TSDP341xx_0_0"
+		(symbol "TSDP341xx_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -3518,8 +5490,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSDP341xx_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -3774,17 +5744,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3795,14 +5765,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3813,14 +5783,151 @@
 				(name "Vs"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSDP341xx_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IR"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "DEMOD"
+				(at -4.25 -1 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vs"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3863,7 +5970,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82667/tsdp341.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82667/tsdp341.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3874,7 +5981,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Data Transmission"
+		(property "Description" "Infrared receiver, active-low demodulated output for data transmission, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3896,7 +6003,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3944,7 +6051,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82485/tsmp58000.pdf"
+		(property "Datasheet" "https://www.tme.eu/Document/e72277c7765626c432e32e62b1b328a6/TSMP58000.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3955,7 +6062,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Module (Amplify&Condition) for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low carrier output for repeaters, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3977,7 +6084,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3991,6 +6098,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSMP58138"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -4029,7 +6137,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82486/tsmp58138.pdf"
+		(property "Datasheet" "https://cdn.sparkfun.com/assets/c/a/1/5/7/TSMP58138_Datasheet.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4040,7 +6148,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Module (Repeater) for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low carrier output for repeaters, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4062,7 +6170,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4073,7 +6181,7 @@
 				)
 			)
 		)
-		(symbol "TSMP58138_0_0"
+		(symbol "TSMP58138_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -4118,8 +6226,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSMP58138_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -4374,17 +6480,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4395,14 +6501,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4413,14 +6519,151 @@
 				(name "Vs"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSMP58138_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IR"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "CARRIER"
+				(at -4.25 -1 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vs"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4429,6 +6672,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSOP17xx"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -4467,7 +6711,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.micropik.com/PDF/tsop17xx.pdf"
+		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Vishay%20IR%20PDFs/TSOP%2017...pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4478,7 +6722,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, CAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4500,7 +6744,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*CAST*"
+		(property "ki_fp_filters" "Vishay_CAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4511,7 +6755,7 @@
 				)
 			)
 		)
-		(symbol "TSOP17xx_0_0"
+		(symbol "TSOP17xx_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -4556,8 +6800,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSOP17xx_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -4815,14 +7057,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4833,14 +7075,14 @@
 				(name "Vs"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4848,17 +7090,154 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSOP17xx_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IR"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "DEMOD"
+				(at -4.25 -1 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vs"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4901,7 +7280,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82460/tsop45.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82460/tsop45.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4912,7 +7291,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4934,7 +7313,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4982,7 +7361,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82460/tsop45.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82460/tsop45.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4993,7 +7372,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5015,7 +7394,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5063,7 +7442,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82460/tsop45.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82460/tsop45.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5074,7 +7453,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5096,7 +7475,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5144,7 +7523,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82492/tsop312.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82492/tsop312.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5155,7 +7534,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, CAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5177,7 +7556,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*CAST*"
+		(property "ki_fp_filters" "Vishay_CAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5225,7 +7604,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82492/tsop312.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82492/tsop312.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5236,7 +7615,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, CAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5258,7 +7637,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*CAST*"
+		(property "ki_fp_filters" "Vishay_CAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5306,7 +7685,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82490/tsop321.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82490/tsop321.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5317,7 +7696,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5339,7 +7718,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5387,7 +7766,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82490/tsop321.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82490/tsop321.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5398,7 +7777,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5420,7 +7799,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5468,7 +7847,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82490/tsop321.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82490/tsop321.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5479,7 +7858,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5501,7 +7880,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5515,6 +7894,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSOP32S40F"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -5556,7 +7936,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82669/tsop32s40f.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82669/tsop32s40f.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5567,7 +7947,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5589,7 +7969,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5600,7 +7980,7 @@
 				)
 			)
 		)
-		(symbol "TSOP32S40F_0_0"
+		(symbol "TSOP32S40F_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -5645,8 +8025,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSOP32S40F_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -5901,17 +8279,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -5922,14 +8300,14 @@
 				(name "Vs"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -5940,14 +8318,151 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSOP32S40F_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IR"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "DEMOD"
+				(at -4.25 -1 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vs"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -5956,6 +8471,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSOP331xx"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -5997,7 +8513,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82742/tsop331.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82742/tsop331.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6008,7 +8524,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINIMOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6030,7 +8546,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINIMOLD*"
+		(property "ki_fp_filters" "Vishay_MINIMOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6041,7 +8557,7 @@
 				)
 			)
 		)
-		(symbol "TSOP331xx_0_0"
+		(symbol "TSOP331xx_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -6086,8 +8602,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSOP331xx_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -6342,17 +8856,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -6363,14 +8877,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -6381,14 +8895,151 @@
 				(name "Vs"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSOP331xx_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IR"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "DEMOD"
+				(at -4.25 -1 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vs"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -6431,7 +9082,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82742/tsop331.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82742/tsop331.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6442,7 +9093,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINIMOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6464,7 +9115,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINIMOLD*"
+		(property "ki_fp_filters" "Vishay_MINIMOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6512,7 +9163,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82742/tsop331.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82742/tsop331.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6523,7 +9174,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINIMOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6545,7 +9196,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINIMOLD*"
+		(property "ki_fp_filters" "Vishay_MINIMOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6593,7 +9244,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82490/tsop321.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82490/tsop321.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6604,7 +9255,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6626,7 +9277,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6674,7 +9325,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82490/tsop321.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82490/tsop321.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6685,7 +9336,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6707,7 +9358,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6755,7 +9406,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82490/tsop321.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82490/tsop321.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6766,7 +9417,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6788,7 +9439,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6847,7 +9498,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6869,7 +9520,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6883,6 +9534,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSOP34S40F"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -6924,7 +9576,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82669/tsop32s40f.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82669/tsop32s40f.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6935,7 +9587,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6957,7 +9609,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6968,7 +9620,7 @@
 				)
 			)
 		)
-		(symbol "TSOP34S40F_0_0"
+		(symbol "TSOP34S40F_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -7013,8 +9665,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSOP34S40F_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -7269,17 +9919,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -7290,14 +9940,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -7308,14 +9958,151 @@
 				(name "Vs"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSOP34S40F_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IR"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "DEMOD"
+				(at -4.25 -1 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vs"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -7358,7 +10145,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82491/tsop382.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82491/tsop382.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7369,7 +10156,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7391,7 +10178,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7439,7 +10226,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82491/tsop382.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82491/tsop382.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7450,7 +10237,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7472,7 +10259,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7520,7 +10307,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82731/tsop38g36.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82731/tsop38g36.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7531,7 +10318,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7553,7 +10340,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7601,7 +10388,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82460/tsop45.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82460/tsop45.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7612,7 +10399,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7634,7 +10421,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7682,7 +10469,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82460/tsop45.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82460/tsop45.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7693,7 +10480,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7715,7 +10502,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7763,7 +10550,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82460/tsop45.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82460/tsop45.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7774,7 +10561,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7796,7 +10583,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MOLD*"
+		(property "ki_fp_filters" "Vishay_MOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7844,7 +10631,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82745/tsop531.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82745/tsop531.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7855,7 +10642,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINIMOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7877,7 +10664,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINIMOLD*"
+		(property "ki_fp_filters" "Vishay_MINIMOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7925,7 +10712,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82745/tsop531.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82745/tsop531.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7936,7 +10723,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINIMOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7958,7 +10745,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINIMOLD*"
+		(property "ki_fp_filters" "Vishay_MINIMOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8006,7 +10793,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82745/tsop531.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82745/tsop531.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8017,7 +10804,7 @@
 				)
 			)
 		)
-		(property "Description" "IR Receiver Modules for Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINIMOLD-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8039,7 +10826,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINIMOLD*"
+		(property "ki_fp_filters" "Vishay_MINIMOLD?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8053,6 +10840,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSOP581xx"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -8091,7 +10879,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82462/tsop581.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82462/tsop581.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8102,7 +10890,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8124,7 +10912,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8135,7 +10923,7 @@
 				)
 			)
 		)
-		(symbol "TSOP581xx_0_0"
+		(symbol "TSOP581xx_0_1"
 			(arc
 				(start -10.287 -1.778)
 				(mid -11.0899 -0.1905)
@@ -8180,8 +10968,6 @@
 					)
 				)
 			)
-		)
-		(symbol "TSOP581xx_0_1"
 			(polyline
 				(pts
 					(xy -8.763 0.381) (xy -9.652 1.27)
@@ -8436,17 +11222,17 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 2.54)
-				(name "OUT"
+				(name "~{OUT}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8457,14 +11243,14 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8475,14 +11261,151 @@
 				(name "Vs"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSOP581xx_1_2"
+			(rectangle
+				(start -10.16 6.35)
+				(end 5.08 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 1.02)
+					(xy -10.64 -0.45)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 -0.52)
+					(xy -10.64 -0.45)
+					(xy -11.08 0.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -13.18 3.12)
+					(xy -10.64 1.65)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -11.62 1.58)
+					(xy -10.64 1.65)
+					(xy -11.08 2.53)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IR"
+				(at -4.25 2.54 0)
+				(effects
+					(font
+						(size 1.06 1.06)
+					)
+				)
+			)
+			(text "DEMOD"
+				(at -4.25 -1 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "~{OUT}"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -5.08 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 180)
+				(length 5.08)
+				(name "Vs"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -8525,7 +11448,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82461/tsop582.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82461/tsop582.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8536,7 +11459,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8558,7 +11481,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8606,7 +11529,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82462/tsop581.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82462/tsop581.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8617,7 +11540,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8639,7 +11562,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8687,7 +11610,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82461/tsop582.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82461/tsop582.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8698,7 +11621,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8720,7 +11643,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8768,7 +11691,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.vishay.com/docs/82462/tsop581.pdf"
+		(property "Datasheet" "https://www.vishay.com/docs/82462/tsop581.pdf"
 			(at 16.51 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8779,7 +11702,7 @@
 				)
 			)
 		)
-		(property "Description" "Photo Modules for PCM Remote Control Systems"
+		(property "Description" "Infrared receiver, active-low demodulated remote control output, MINICAST-3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8801,7 +11724,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Vishay*MINICAST*"
+		(property "ki_fp_filters" "Vishay_MINICAST?3Pin"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

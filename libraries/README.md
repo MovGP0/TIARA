@@ -238,6 +238,20 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad optical and USB HID interfaces
+
+All 43 optical and five USB HID symbols have **Standard** and **IEC 60617** drawings. Both keep the same wire endpoints. Arrows pointing into a detector indicate incident light. An overbar marks an active-low signal.
+
+| Family | What to check before wiring |
+| --- | --- |
+| [Vishay remote receivers](https://www.vishay.com/docs/82490/tsop321.pdf#page=2) | TSOP32 has supply on pad 2 and ground on 3. TSOP34 reverses those two pads. The [TSOP31 family](https://www.vishay.com/docs/82492/tsop312.pdf#page=2) puts the output on pad 3. |
+| [TSMP58138](https://cdn.sparkfun.com/assets/c/a/1/5/7/TSMP58138_Datasheet.pdf#page=3) | The carrier output reproduces individual pulses. Use a demodulating receiver for the envelope. |
+| [Sharp IS485 and IS486](https://media.digikey.com/pdf/Data%20Sheets/Sharp%20PDFs/is485,486_e.pdf) | Light drives the IS485 low and the IS486 high. [IS471F](https://media.digikey.com/pdf/Data%20Sheets/Sharp%20PDFs/IS471F.pdf) drives an external emitter on pad 4 and reports detection on pad 2. |
+| [onsemi QSE159](https://www.onsemi.com/pub/Collateral/QSE159-D.pdf) | The Schmitt output sinks current in light. Provide a pull-up on pad 2. |
+| [SFP](https://www.gigalight.com/downloads/standards/INF-8074i.pdf#page=22) and [SFP+](https://members.snia.org/document/dl/25891#page=23) | Signal directions refer to the module. Pad 9 changes from receiver ground to RS1. The cage has its own contact. |
+| [JoyWarrior](https://codemercs.com/downloads/joywarrior/JW_Datasheet.pdf#page=6) | The A8L uses a MAX1113 and the A10L a MAX1249. Pads 21–24 can drive matrix columns or read individual buttons. |
+| [SpinWarrior](https://www.codemercs.com/downloads/spinwarrior/SW_Datasheet.pdf#page=3) | The A3 counts quadrature transitions and reports absolute positions. R4 and R6 report relative movement. Pad 17 sinks current to enable the encoders. |
+
 ### KiCad serial flash, EEPROM and legacy RAM
 
 The 60 entries in this review have **Standard** and **IEC 60617** drawings. Both keep every existing visible wire endpoint. For a family name with a variable density, *n* depends on the full ordering code. The capacity of an SD NAND part is nominal. Formatting and reserved blocks can reduce user space.

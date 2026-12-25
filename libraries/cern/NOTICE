@@ -66,4 +66,8 @@ covering LM139, LMH7220, LMV761MF, TLV3501AIDBV and TLV9002SIRUG.
 Changes include three replacement [alt] package maps, open-collector
 outputs, a shutdown input, label clearance and corrected descriptions.
 The two LMH7220 output arrangements retain their original pin maps.
+On 2026-12-25 TIARA added rectangular drawings to 19 generic amplifier
+and comparator entries. The Type1 enable name, Type11 control role,
+Type2 description and transistor connections and Type5 NC roles were
+corrected. Trim, balance, case and auxiliary labels were added or moved.
 See ../README.md for the source revision and attribution.

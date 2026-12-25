@@ -417,3 +417,119 @@ fn comparator_and_dual_amp_channels_retain_their_package_maps() -> Result<(), St
     }
     Ok(())
 }
+
+// The eight-pin SOIC and DIP expose the substrate. On the TO-99 package
+// the same lead also contacts the case. None use the Type5 NC pattern.
+#[test]
+fn opa121_packages_keep_both_trims_and_the_substrate_in_both_styles() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Amplifier_Operational.kicad_sym");
+    let items = files::load(&path, None)?;
+    for model in ["OPA121KU", "OPA121KM", "OPA121KP"] {
+        let item = items.iter().find(|i| i.name == model).ok_or(model)?;
+        for style in [1, 2] {
+            let entry = placement(item, 1, style)?;
+            let mut editor = crate::Editor::default();
+            let state = editor.place_model(&entry, Point::new(100, 100))?;
+            let part = &state.parts[0];
+            let body = library_symbol::embedded(part).ok_or(model)?;
+            assert_eq!(body.pins.len(), 8);
+            for (pad, label) in [("1", "NULL"), ("5", "NULL"), ("8", "Subst.")] {
+                let pin = body.terminal(pad).ok_or(model)?;
+                assert_eq!(pin.name, label);
+                assert_eq!(pin.electrical, "passive");
+                assert!(!pin.hidden);
+                if style == 2 {
+                    assert_eq!(
+                        pin.length_nm,
+                        if pad == "8" { 1_270_000 } else { 3_810_000 }
+                    );
+                }
+            }
+            check_amplifier_wires(&fixture, &mut editor, part, &[], 0)?;
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn generic_cern_amplifiers_keep_controls_and_separate_transistor_outputs() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (family, positive, negative, supply, visible) in [
+        ("1", "3", "2", "7", 5),
+        ("1 + Disable", "3", "2", "7", 6),
+        ("1 + Enable", "3", "2", "7", 6),
+        ("11", "3", "4", "6", 6),
+        ("2", "2", "3", "8", 8),
+        ("3", "3", "2", "7", 7),
+        ("4", "3", "2", "7", 7),
+        ("5", "3", "2", "7", 8),
+        ("5 + Exposed Pad", "3", "2", "7", 9),
+        ("6", "3", "2", "7", 8),
+    ] {
+        for suffix in ["", " [alt]"] {
+            let name = format!("Operational Amplifier Type{family}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            for style in [1, 2] {
+                let entry = placement(item, 1, style)?;
+                let mut editor = crate::Editor::default();
+                let state = editor.place_model(&entry, Point::new(100, 100))?;
+                let part = &state.parts[0];
+                let body = library_symbol::embedded(part).ok_or(&name)?;
+                assert_eq!(part.pin_places().len(), visible, "{name}");
+                let pin = |pad: &str| body.terminal(pad).ok_or(&name);
+                let check = |pad: &str, label: &str, role: &str| -> Result<(), String> {
+                    let p = pin(pad)?;
+                    assert_eq!(
+                        (p.name.as_str(), p.electrical.as_str()),
+                        (label, role),
+                        "{name} pad {pad}"
+                    );
+                    assert!(!p.hidden);
+                    Ok(())
+                };
+                check(positive, "IN+", "input")?;
+                check(negative, "IN-", "input")?;
+                assert_eq!(
+                    pin(positive)?.position_nm[1] > pin(negative)?.position_nm[1],
+                    !suffix.is_empty()
+                );
+                check(supply, "V+", "power_in")?;
+                match family {
+                    "1 + Disable" => check("8", "~{DIS}", "input")?,
+                    "1 + Enable" => check("8", "EN", "input")?,
+                    "11" => check("5", "~{DIS}", "input")?,
+                    "2" => {
+                        check("1", "EOUT", "open_emitter")?;
+                        check("7", "COUT", "open_collector")?;
+                        check("5", "BALANCE", "input")?;
+                        check("6", "BALANCE/STROBE", "input")?;
+                    }
+                    "3" | "4" | "6" => {
+                        check("1", "OFFSET", "passive")?;
+                        check(if family == "3" { "8" } else { "5" }, "OFFSET", "passive")?;
+                        if family == "6" {
+                            check("8", "CASE", "passive")?;
+                        }
+                    }
+                    "5" | "5 + Exposed Pad" => {
+                        for pad in ["1", "5", "8"] {
+                            check(pad, "NC", "no_connect")?;
+                        }
+                        if visible == 9 {
+                            check("9", "EP", "passive")?;
+                        }
+                    }
+                    _ => {}
+                }
+                let nc = if family.starts_with('5') { 3 } else { 0 };
+                check_amplifier_wires(&fixture, &mut editor, part, &[], nc)?;
+            }
+        }
+    }
+    Ok(())
+}

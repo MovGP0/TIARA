@@ -48,6 +48,22 @@ On 2026-12-25 TIARA added S01782 alternatives for eight CERN amplifier entries w
 | [LT1012S8](https://www.analog.com/media/en/technical-documentation/data-sheets/LT1012.pdf#page=2) | Pads 1 and 8 both trim the offset. Pad 5 controls overcompensation and uses the drawing's OVC label. |
 | [OPA858](https://www.ti.com/lit/ds/symlink/opa858.pdf#page=17) and [OPA859](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=17) | Table 5-1 identifies FB as an input on pad 1 and PD as active low on pad 8. Section 8.3.2 ties FB to OUT internally. Keep pad 2 floating and wire pad 9 to VS− externally. The OPA859 description follows the CMOS input classification in the [device comparison](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=2). |
 
+### Generic amplifiers, the Type2 comparator and OPA121
+
+On 2026-12-25 TIARA added rectangular drawings to 19 CERN entries and the KiCad OPA121KU, KM and KP. Both styles use the same terminals and connection coordinates. The generic drawings describe a pin pattern. Check the specific package before assigning a device, especially for pins a generic symbol omits.
+
+| Entry | Interpretation and evidence |
+| --- | --- |
+| Type1 | Pad 7 is V+. Hidden pads 1 and 8 retain their original no-connect roles in the primary layout. The template omits 5. The existing `[alt]` shows the same five active terminals. |
+| Type1 + Disable and Type11 | Low disables the amplifier. The control is an input on pad 8 or 5 respectively. [AD8027](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8027_8028.pdf#page=24) also uses that pin to select the crossover point. Check the [AD8029 control table](https://www.analog.com/media/en/technical-documentation/data-sheets/AD8029_8030_8040.pdf#page=18) for its own thresholds. |
+| Type1 + Enable | The [MAX4213](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX4212-MAX4220.pdf#page=9) and [MAX4215](https://www.analog.com/media/en/technical-documentation/data-sheets/max4214-max4222.pdf#page=8) call pin 8 EN. Driving EN low disables the part. Both drawings now agree with the pin name. |
+| Type2 | The [LM311](https://www.ti.com/lit/ds/symlink/lm311.pdf#page=3) and [LT1011](https://www.analog.com/media/en/technical-documentation/data-sheets/lt1011.pdf#page=11) expose both ends of the output transistor. Pad 7 is the collector and 1 is the emitter. The rectangular drawing uses UCOMP and the L and H open-output marks (12-09-05 and 12-09-04). The comparison applies to the collector with a pull-up. The emitter sense is reversed. Pad 1 is independent of the negative supply on 4. Check any ground connection when updating an old instance. BAL and BAL/STB are balance and balance/strobe. |
+| Type3, Type4 and Type6 | Trim pairs are 1/8, 1/5 and 1/5 respectively. Type6 also exposes the case on pad 8. See the [AD549 connection drawing](https://www.analog.com/media/en/technical-documentation/data-sheets/AD549.pdf#page=1). |
+| Type5 with or without EP | NC on 1, 5 and 8 is checked when wired. The exposed pad variant retains independent passive pad 9. See [THS3001](https://www.ti.com/lit/ds/symlink/ths3001.pdf#page=3) and [THS3091](https://www.ti.com/lit/ds/symlink/ths3091.pdf#page=4). Use the actual package instructions for the pad connection. |
+| OPA121KU, KP and KM | Use the dedicated KiCad entry for each package. The [Burr-Brown connection diagrams](https://radio-hobby.org/uploads/datasheet/35/opa1/opa121.pdf#page=3) show passive offset trim terminals 1 and 5 and substrate 8. The metal TO-99 package also ties the case to 8. All three expose those pins in both styles. |
+
+**Catalogue warning.** The upstream CERN database assigns OPA121KU to Type5. Wiring the three NC pins according to that template would lose trim and substrate connections. The dedicated KiCad drawings model them. TIARA omits the CERN database plugin. Additional catalogue corrections are tracked separately in TIARA-s10v.212.4.
+
 ### Voltage comparators and dual amplifiers
 
 On 2026-12-25 TIARA added rectangular alternatives for nine CERN entries across 17 units. The comparator drawings use the voltage comparator examples in DIN EN 60617-13 (13-15-01 and 13-15-02). X is the noninverting input and Y is the inverting input. The output condition follows the pin when its position changes. The TLV9002S uses the S01782 op amp symbol. Both drawing styles share the same pins.

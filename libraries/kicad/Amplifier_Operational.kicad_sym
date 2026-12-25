@@ -56078,7 +56078,7 @@
 	(symbol "OPA121KM"
 		(extends "OPA121KU")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 7.62 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56089,7 +56089,7 @@
 			)
 		)
 		(property "Value" "OPA121KM"
-			(at 0 3.81 0)
+			(at 7.62 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56159,7 +56159,7 @@
 	(symbol "OPA121KP"
 		(extends "OPA121KU")
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 7.62 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56170,7 +56170,7 @@
 			)
 		)
 		(property "Value" "OPA121KP"
-			(at 0 3.81 0)
+			(at 7.62 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56238,6 +56238,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "OPA121KU"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -56247,7 +56248,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 6.35 0)
+			(at 7.62 5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56258,7 +56259,7 @@
 			)
 		)
 		(property "Value" "OPA121KU"
-			(at 0 3.81 0)
+			(at 7.62 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -56334,6 +56335,52 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+		)
+		(symbol "OPA121KU_0_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.24832 0.73152) (xy 1.56506 0) (xy 0.24832 -0.73152) (xy 0.24832 0.73152)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.27168 0) (xy 4.26167 0.09468) (xy 4.23179 0.18288) (xy 4.18262 0.258624) (xy 4.11486 0.316728) (xy 4.02983 0.353304)
+					(xy 3.92889 0.36576) (xy 3.81376 0.353304) (xy 3.68646 0.316728) (xy 3.54916 0.258624) (xy 3.40415 0.18288) (xy 3.25403 0.09468)
+					(xy 3.10125 0) (xy 2.94846 -0.09468) (xy 2.79834 -0.18288) (xy 2.65334 -0.258624) (xy 2.51603 -0.316728) (xy 2.38874 -0.353304)
+					(xy 2.27361 -0.36576) (xy 2.17266 -0.353304) (xy 2.08763 -0.316728) (xy 2.01988 -0.258624) (xy 1.9707 -0.18288) (xy 1.94082 -0.09468)
+					(xy 1.93082 0) (xy 1.94082 0.09468) (xy 1.9707 0.18288) (xy 2.01988 0.258624) (xy 2.08763 0.316728) (xy 2.17266 0.353304)
+					(xy 2.27361 0.36576) (xy 2.38874 0.353304) (xy 2.51603 0.316728) (xy 2.65334 0.258624) (xy 2.79834 0.18288) (xy 2.94846 0.09468)
+					(xy 3.10125 0) (xy 3.25403 -0.09468) (xy 3.40415 -0.18288) (xy 3.54916 -0.258624) (xy 3.68646 -0.316728) (xy 3.81376 -0.353304)
+					(xy 3.92889 -0.36576) (xy 4.02983 -0.353304) (xy 4.11486 -0.316728) (xy 4.18262 -0.258624) (xy 4.23179 -0.18288) (xy 4.26167 -0.09468)
+					(xy 4.27168 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -56467,6 +56514,152 @@
 			(pin passive line
 				(at 0 5.08 270)
 				(length 2.54)
+				(name "Subst."
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "OPA121KU_1_2"
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "NULL"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -7.62 90)
+				(length 3.81)
+				(name "NULL"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 5.08 270)
+				(length 1.27)
 				(name "Subst."
 					(effects
 						(font

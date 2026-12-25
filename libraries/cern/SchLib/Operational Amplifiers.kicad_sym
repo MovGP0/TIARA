@@ -62482,7 +62482,7 @@
 			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "~{DI}S"
+				(name "~{DIS}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62794,7 +62794,7 @@
 			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "~{DI}S"
+				(name "~{DIS}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190138,7 +190138,7 @@
 			(pin passive line
 				(at 7.62 5.08 270)
 				(length 5.08)
-				(name "TRIM`"
+				(name "TRIM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190156,7 +190156,7 @@
 			(pin passive line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "CC"
+				(name "OVC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190498,7 +190498,7 @@
 			(pin passive line
 				(at 7.62 5.08 270)
 				(length 5.08)
-				(name "TRIM`"
+				(name "TRIM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -190516,7 +190516,7 @@
 			(pin passive line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "CC"
+				(name "OVC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -255816,7 +255816,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 2.54 5.08 270)
 				(length 5.08)
 				(name "FB"
@@ -255873,7 +255873,7 @@
 			(pin input line
 				(at 7.62 5.08 270)
 				(length 5.08)
-				(name "/P/D"
+				(name "~{PD}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -256218,10 +256218,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 2.54 5.08 270)
 				(length 5.08)
-				(name "~{FB}"
+				(name "FB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -256275,7 +256275,7 @@
 			(pin input line
 				(at 7.62 5.08 270)
 				(length 5.08)
-				(name "~{SHDN}"
+				(name "~{PD}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -256373,7 +256373,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Wideband, Unity-Gain Stable, JFET-Input Operational Amplifier"
+		(property "Description" "1.8 GHz unity-gain bandwidth, 3.3 nV/sqrt Hz, CMOS FET-input amplifier"
 			(at 0 0 0)
 			(effects
 				(font
@@ -256620,10 +256620,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 2.54 5.08 270)
 				(length 5.08)
-				(name "~{FB}"
+				(name "FB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -256677,7 +256677,7 @@
 			(pin input line
 				(at 7.62 5.08 270)
 				(length 5.08)
-				(name "~{SHDN}"
+				(name "~{PD}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -256775,7 +256775,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Wideband, Unity-Gain Stable, JFET-Input Operational Amplifier"
+		(property "Description" "1.8 GHz unity-gain bandwidth, 3.3 nV/sqrt Hz, CMOS FET-input amplifier"
 			(at 0 0 0)
 			(effects
 				(font
@@ -257022,10 +257022,10 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 2.54 5.08 270)
 				(length 5.08)
-				(name "~{FB}"
+				(name "FB"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -257079,7 +257079,7 @@
 			(pin input line
 				(at 7.62 5.08 270)
 				(length 5.08)
-				(name "~{SHDN}"
+				(name "~{PD}"
 					(effects
 						(font
 							(size 1.27 1.27)

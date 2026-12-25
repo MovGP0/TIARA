@@ -8,6 +8,13 @@ pub use adaptive::{AdaptivePoint, TransientAccuracy};
 
 const MAX_STEPS: usize = 1_000_000;
 
+pub(super) struct PulseSegment {
+    pub left: f64,
+    pub corner: Option<f64>,
+    pub jump: f64,
+    pub slope: f64,
+}
+
 impl Waveform {
     // At repeated pulses, derive all corners from the cycle number. Rounding
     // of (t-delay)/period can select a neighbouring cycle at an exact edge.
@@ -29,7 +36,7 @@ impl Waveform {
     // Value approached from the left and the next strictly later corner.
     // A zero fall therefore stays high up to and including the last step
     // into the edge. Sampling the low value there would lose a whole step.
-    pub(super) fn pulse_segment(&self, time: f64) -> Result<(f64, Option<f64>, f64), Error> {
+    pub(super) fn pulse_segment(&self, time: f64) -> Result<PulseSegment, Error> {
         let Shape::Pulse {
             rise,
             width,
@@ -40,7 +47,12 @@ impl Waveform {
             return Err(invalid());
         };
         if time < self.delay {
-            return Ok((self.offset, Some(self.delay), 0.));
+            return Ok(PulseSegment {
+                left: self.offset,
+                corner: Some(self.delay),
+                jump: 0.,
+                slope: 0.,
+            });
         }
         let (start, next) = self.cycle(time, period)?;
         let edge = |dt: f64| {
@@ -86,13 +98,25 @@ impl Waveform {
         } else {
             fraction
         };
-        Ok((value, corner, self.amplitude * (right - fraction)))
+        let slope = if time < peak {
+            self.amplitude / (peak - start)
+        } else if time >= down && time < end {
+            -self.amplitude / (end - down)
+        } else {
+            0.
+        };
+        Ok(PulseSegment {
+            left: value,
+            corner,
+            jump: self.amplitude * (right - fraction),
+            slope,
+        })
     }
 
     fn jump(&self, time: f64) -> Result<f64, Error> {
         let delay = time.to_bits() == self.delay.to_bits();
         match self.shape {
-            Shape::Pulse { .. } => Ok(self.pulse_segment(time)?.2),
+            Shape::Pulse { .. } => Ok(self.pulse_segment(time)?.jump),
             Shape::Sine { tone, .. } if delay => Ok(self.amplitude * tone.phase.sin()),
             Shape::Am { carrier, signal } if delay => {
                 Ok(self.amplitude * (self.offset + signal.phase.sin()) * carrier.phase.sin())
@@ -103,7 +127,7 @@ impl Waveform {
 
     fn approaching(&self, time: f64) -> Result<f64, Error> {
         if matches!(self.shape, Shape::Pulse { .. }) {
-            Ok(self.pulse_segment(time)?.0)
+            Ok(self.pulse_segment(time)?.left)
         } else {
             self.at(time)
         }
@@ -111,7 +135,7 @@ impl Waveform {
 
     fn corner(&self, time: f64) -> Result<Option<f64>, Error> {
         if matches!(self.shape, Shape::Pulse { .. }) {
-            Ok(self.pulse_segment(time)?.1)
+            Ok(self.pulse_segment(time)?.corner)
         } else {
             Ok(self.next_breakpoint(time))
         }

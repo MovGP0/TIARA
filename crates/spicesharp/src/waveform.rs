@@ -272,6 +272,57 @@ impl Waveform {
         Ok(value)
     }
 
+    /// Derivative immediately after a source corner, excluding any impulse.
+    /// The result is in source units per second.
+    ///
+    /// # Errors
+    /// Rejects invalid times, unresolved pulse corners and nonfinite slopes.
+    pub fn right_slope(&self, time: f64) -> Result<f64, Error> {
+        let t = time - self.delay;
+        if !t.is_finite() {
+            return Err(invalid());
+        }
+        let slope = match &self.shape {
+            Shape::Pwl(points) => {
+                let i = points.partition_point(|p| p.0 <= t);
+                if i == 0 || i == points.len() {
+                    return Ok(0.);
+                }
+                let (t0, v0) = points[i - 1];
+                let (t1, v1) = points[i];
+                (v1 - v0) / (t1 - t0)
+            }
+            Shape::Sffm {
+                carrier,
+                signal,
+                index,
+            } => {
+                let (s, c) = signal.angle(t).sin_cos();
+                let phase = index.mul_add(s, carrier.angle(t));
+                let frequency = index.mul_add(signal.omega * c, carrier.omega);
+                self.amplitude * phase.cos() * frequency
+            }
+            _ if t < 0. => 0.,
+            Shape::Pulse { .. } => self.pulse_segment(time)?.slope,
+            Shape::Sine { tone, damping } => {
+                let (s, c) = tone.angle(t).sin_cos();
+                self.amplitude * (-t * damping).exp() * tone.omega.mul_add(c, -damping * s)
+            }
+            Shape::Am { carrier, signal } => {
+                let (s, c) = signal.angle(t).sin_cos();
+                let (carrier_sin, carrier_cos) = carrier.angle(t).sin_cos();
+                self.amplitude
+                    * (signal.omega * c)
+                        .mul_add(carrier_sin, (self.offset + s) * carrier.omega * carrier_cos)
+            }
+        };
+        if slope.is_finite() {
+            Ok(slope)
+        } else {
+            Err(Error::NonFinite)
+        }
+    }
+
     /// First source breakpoint strictly after the supplied time.
     #[must_use]
     pub fn next_breakpoint(&self, time: f64) -> Option<f64> {
@@ -279,7 +330,7 @@ impl Waveform {
             return Some(self.delay);
         }
         match &self.shape {
-            Shape::Pulse { .. } => self.pulse_segment(time).ok()?.1,
+            Shape::Pulse { .. } => self.pulse_segment(time).ok()?.corner,
             Shape::Pwl(points) => points
                 .get(points.partition_point(|p| p.0 <= time))
                 .map(|p| p.0),

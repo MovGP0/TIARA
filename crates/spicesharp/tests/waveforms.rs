@@ -83,3 +83,40 @@ fn invalid_waveforms_do_not_silently_change_the_signal() {
     assert!(Waveform::pwl([(0.0, 0.0), (0.0, 1.0)]).is_err());
     assert!(Waveform::pwl([(0.0, f64::NAN)]).is_err());
 }
+
+#[test]
+fn right_slope_excludes_impulses_and_uses_the_outgoing_segment() -> Result<(), Error> {
+    let wave = Waveform::pulse(1., 5., 1., 2., 1., 3., 8.)?;
+    for (time, slope) in [(0., 0.), (1., 2.), (3., 0.), (6., -4.), (7., 0.), (9., 2.)] {
+        close(wave.right_slope(time)?, slope);
+    }
+    let step = Waveform::pulse(-2., 1., 1., 0., 0.25, 0., 1.)?;
+    close(step.right_slope(1.)?, -12.);
+    close(step.right_slope(1.25)?, 0.);
+    let pwl = Waveform::pwl([(-1., 0.), (0., 4.), (2., 2.)])?;
+    for (time, slope) in [(-2., 0.), (-1., 4.), (0., -1.), (2., 0.)] {
+        close(pwl.right_slope(time)?, slope);
+    }
+    assert!(pwl.right_slope(f64::NAN).is_err());
+    let unresolved = Waveform::pwl([(0., 0.), (f64::from_bits(1), 1.)])?;
+    assert_eq!(unresolved.right_slope(0.), Err(Error::NonFinite));
+    Ok(())
+}
+
+#[test]
+fn modulated_slopes_agree_with_numerical_derivatives() -> Result<(), Error> {
+    for wave in [
+        Waveform::sine(2., 0.8, 3., 0.1, 0.7, 45.)?,
+        Waveform::am(-2., 0.3, 1.5, 2., 0.1, 25., 35.)?,
+        Waveform::sffm(2., 1.2, 1., 0.5, 3., 40., 110.)?,
+    ] {
+        for t in [-0.5, 0., 0.25, 0.375, 0.7, 1.] {
+            let dt = 1e-6;
+            let central = (wave.at(t + dt)? - wave.at(t - dt)?) / (2. * dt);
+            assert!((wave.right_slope(t)? - central).abs() < 5e-8);
+        }
+    }
+    let damped = Waveform::sine(0., 2., 0., 1., 0.5, 90.)?;
+    close(damped.right_slope(1.)?, -1.);
+    Ok(())
+}

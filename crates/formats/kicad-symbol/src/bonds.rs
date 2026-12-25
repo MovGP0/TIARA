@@ -16,7 +16,7 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
         let mut group = Vec::new();
         let mut scope = None;
         // ERC treats the whole group as one endpoint in every representation.
-        let mut role = None;
+        let mut first = None;
         for id in list.split(',').map(str::trim) {
             let bad = || {
                 invalid(format!(
@@ -29,7 +29,7 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
                 || !seen.insert(id)
                 || pins
                     .iter()
-                    .any(|pin| !pin.can_bond(role.get_or_insert(pin.electrical.as_str())))
+                    .any(|&pin| !pin.can_bond_to(first.get_or_insert(pin)))
             {
                 return Err(bad());
             }
@@ -69,12 +69,25 @@ mod tests {
                     (pin power_in line (at 0 6 0) (length 1) (name "TAB") (number "7"))
                     (pin power_out line (at 0 7 0) (length 1) (name "OUT") (number "8"))
                     (pin power_in line (at 0 8 0) (length 1) (hide yes) (name "V-") (number "10"))
+                    (pin output line (at 0 9 0) (length 1) (name "OUT") (number "11"))
+                    (pin input line (at 0 10 0) (length 1) (name "FB") (number "12"))
+                    (pin output line (at 0 11 0) (length 1) (name "OUT2") (number "13"))
+                    (pin input line (at 0 12 0) (length 1) (name "IN") (number "14"))
                     (pin no_connect line (at 0 3 0) (length 1) (name "NC") (number "4")))
                 (symbol "LED_2_0"
                     (pin passive line (at 0 4 0) (length 1) (name "A") (number "5")))))"#
             )
             .as_bytes(),
         )
+    }
+
+    #[test]
+    fn driver_must_be_first_and_unique_for_feedback_taps() -> Result<()> {
+        assert_eq!(sample("11,12")?[0].bonds, [["11", "12"]]);
+        for bad in ["12,11", "11,13", "11,12,13", "11,6", "11,1", "12,14"] {
+            assert!(sample(bad).is_err(), "{bad}");
+        }
+        Ok(())
     }
 
     #[test]

@@ -49,13 +49,16 @@ impl PinFunction {
 }
 
 impl Terminal {
-    /// A permanent conductor can join fixed, exposed pads of the same role.
+    /// ERC uses the first pad of a permanent connection as its logical endpoint.
+    /// An output may feed fixed input taps, but never a second driver.
     #[must_use]
-    pub fn can_bond(&self, role: &str) -> bool {
-        !self.hidden
-            && self.functions.is_empty()
-            && self.electrical == role
-            && matches!(role, "passive" | "power_in")
+    pub fn can_bond_to(&self, first: &Self) -> bool {
+        let role = match first.electrical.as_str() {
+            "output" if self.number != first.number => "input",
+            role @ ("output" | "passive" | "power_in") => role,
+            _ => return false,
+        };
+        !self.hidden && self.functions.is_empty() && self.electrical == role
     }
 
     /// A saved selection must match the effective fields used by the renderer.

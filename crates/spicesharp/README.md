@@ -62,10 +62,10 @@ When the two runtimes disagree, investigate the device equations first.
 | Level 1 MOSFETs | [DC tests](tests/mos1.rs) check both polarities, body bias, leakage, a loaded inverter, geometry and reversal. [Dynamic tests](tests/mos1_dynamics.rs) check four-port gain, charge and history. | Four terminals at the [device temperature](tests/mos1_temperature.rs). Explicit parameters, Meyer gate capacitances and bottom and sidewall junction storage. |
 | [Noise](tests/noise.rs) | `Circuit::noise(input, positive, negative)?.at(hz)?` returns signed complex unit transfer, output V/√Hz, optional input V/√Hz or A/√Hz, and individual source densities. Tests derive expected values from thermal equilibrium, current balance and circuit impedances. | One-sided white resistor and frozen switch noise defaults to 27 °C. [Per-sweep resistor temperature tests](tests/resistor_temperature.rs) check local Johnson noise at fixed gain. `NoiseAnalysis::set_resistor_temperature` takes kelvin and expects the resistance to be evaluated at that temperature. Diode junction and series resistance at equilibrium or N=1 diffusion bias. The [diode](tests/diode_flicker.rs) and [JFET](tests/jfet_noise.rs) models accept KF and AF. The [Level 1 MOSFET](tests/mos1_noise.rs) includes channel, body junction, lead and [flicker noise](tests/mos1_flicker.rs). The [bipolar model](tests/bipolar_noise.rs) resolves intrinsic carrier, lead and [base flicker](tests/bipolar_flicker.rs) sources. Avalanche noise is unsupported. Input referral is undefined at zero gain. |
 | Junction FETs | [DC tests](tests/jfet.rs) cover conduction in both directions, leakage and internal resistances. [Dynamic tests](tests/jfet_dynamics.rs) check gain, charge, initial conditions, retries and restarts. | N and P channels at the [device temperature](tests/jfet_temperature.rs). Channel, gate diffusion, flicker and lead resistance noise. |
-| Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler and trapezoidal integration. No adaptive step selection or Gear method. |
+| Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). The standalone Gear method rejects orders above one for BJTs, JFETs and MOSFETs. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
-| Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Explicit sampling. No automatic event scheduler. |
+| Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 
 Other upstream families outside this implementation include higher MOS levels,
 lossy or coupled transmission lines, subcircuits, custom behaviors, parallel groups
@@ -89,6 +89,65 @@ IBV refers to transport at the junction. Terminal current includes
 the 1 pS shunt and terminal voltage includes the series drop.
 Diffusion charge uses TT times carrier current. Its voltage derivative
 uses the carrier slope, excluding the parallel numerical conductance.
+
+## Transient stepping
+
+For one requested interval use `step` or `step_waveforms`. The caller supplies
+every intermediate time, including source corners. For automatic subdivision,
+choose `advance_waveforms` with a maximum step or `advance_adaptive` with an
+additional local error target. All times are absolute seconds except the
+maximum step, which is an interval.
+
+This circuit receives a 1 V triangular pulse entirely between two reports.
+The capacitor charges briefly and then discharges through the resistor.
+
+```rust
+use spicesharp::{Circuit, Element::*, Integration, TransientAccuracy, Waveform};
+
+fn main() -> Result<(), spicesharp::Error> {
+    let circuit = Circuit::new([
+        ("V1", "in", "0", Voltage(0.)),
+        ("R1", "in", "out", Resistor(1e3)),
+        ("C1", "out", "0", Capacitor(1e-6)),
+    ])?;
+    let pulse = Waveform::pwl([
+        (0., 0.), (1e-3, 0.), (1.1e-3, 1.), (1.2e-3, 0.),
+    ])?;
+    let mut run = circuit.transient(Integration::Gear(2))?;
+    let sample = run.advance_adaptive(
+        2e-3, 2e-3, &[("V1", &pulse)], TransientAccuracy::default(),
+    )?;
+    println!("{} V after {} steps", sample.point.voltage("out")?, sample.accepted_steps);
+    Ok(())
+}
+```
+
+At 2 ms the exact voltage is `10 × exp(−1) × (exp(0.1) − 1)²` V, about
+40.69 mV. A single manual step at 2 ms would sample a zero input and miss
+the pulse entirely.
+
+The automatic methods take the left limit at a jump and restart integration
+after a corner. An ideal voltage jump across a capacitor or current jump
+through an isolated inductor requires an impulse. The scheduler checks
+passive source loops and cutsets for these conflicts. Use finite rise and
+fall times for directly driven storage. Choose a step limit that resolves
+fast internal modes and fits within the shortest transmission delay.
+Use the same waveform bindings across calls and call `restart` when changing
+them. A failed advance leaves the original state and `time()` unchanged.
+
+The adaptive method compares one full trial with two half steps. It accepts
+the half steps only when every node voltage and branch current agrees within
+`absolute + relative × max(|coarse|, |fine|)`. Defaults are 1 nV, 1 pA and
+a relative fraction of 10⁻⁵. These control local differences. Check the
+accumulated error by repeating with tighter limits. `rejected_trials` counts
+discarded comparisons. Each advance allows at most one million trials.
+
+Gear uses the most recent accepted interval lengths and steps up from order
+one. Order can drop after a short step. Clone the transient to retain all
+history. A single restored point starts Gear at order one. Tests check
+[irregular polynomial derivatives](tests/gear.rs), [mutual flux and network
+dynamics](tests/gear_networks.rs), [corner scheduling](tests/waveform_schedule.rs)
+and [error rejection](tests/adaptive.rs).
 
 ## Lossless transmission lines
 
@@ -433,10 +492,9 @@ reports magnitude and phase, including voltage-controlled current sources.
 TIARA's direct AC path still handles networks with no DC bias path.
 
 The [transient driver](../tiara-simulation/src/dc_solver_fixed_grid.rs)
-uses the same linear step for fixed reports, adaptive trials and live
-instruments. TIARA selects steps, supplies instantaneous drives and handles
-initial conditions and one-sided discontinuities. Gear integration and
-nonlinear circuits use TIARA's existing solvers. TIARA also keeps its own
+uses this crate for eligible linear steps. TIARA retains its reporting grid,
+adaptive controller, device histories, initial conditions and one-sided
+discontinuities. Both engines use the same `GearStep` coefficients. TIARA also keeps its own
 semantics for resistors below the library minimum and nonpositive passives.
 
 ## Reproduce the checks

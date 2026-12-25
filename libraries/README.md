@@ -238,6 +238,12 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad IEEE presettable counters
+
+On 2026-12-25 TIARA updated the `74xx_IEEE` [74176](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=339), [74196](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=382) and [74LS197](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=386). Both styles retain all 14 original connection positions. The falling edge at 8 drives the divide-by-two section. Clock 6 drives a divide-by-five section on the decade parts or a divide-by-eight section on the binary 74LS197. Connect Q0 on 5 to clock 6 to cascade the sections. Parallel load on 1 and master reset on 13 are asynchronous and active low.
+
+The 74LS197 now has its own drawing. The original parent 74LS177 remains unverified. The [Fairchild 74177 diagram](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=343) covers the standard TTL version only.
+
 ### KiCad 74xx presettable counters and registered outputs
 
 On 2026-12-25 TIARA revised eighteen entries in `74xx`. The IEC style distinguishes decade counters (CTR DIV10) from four-bit binary counters (CTR4). Both styles preserve every original wire endpoint. Footprint filters cover the listed package families with matching pad numbers. Check the suffix on the orderable part before choosing a footprint.

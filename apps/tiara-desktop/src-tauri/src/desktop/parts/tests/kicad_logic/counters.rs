@@ -253,11 +253,14 @@ pub(super) fn check_ttl(body: &Drawing, name: &str) {
             }
             assert_eq!(pin("14").shape, "line");
         }
-        "74LS196" | "74LS197" => {
+        "74176" | "74196" | "74LS196" | "74LS197" => {
+            assert_eq!(pin("1").shape, "inverted");
+            assert_eq!(pin("13").shape, "inverted");
+            assert_eq!(pin("5").name, "Q0");
             for pad in ["6", "8"] {
                 assert_eq!(pin(pad).shape, "inverted_clock");
             }
-            let divisor = if name == "74LS196" { "DIV5" } else { "DIV8" };
+            let divisor = if name == "74LS197" { "DIV8" } else { "DIV5" };
             assert!(!iec || label_at(body, "DIV2", "8") && label_at(body, divisor, "6"));
             return;
         }

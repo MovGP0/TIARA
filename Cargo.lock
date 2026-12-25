@@ -7042,6 +7042,7 @@ dependencies = [
  "tiara-format-ipr",
  "tiara-format-ports",
  "tiara-format-psg",
+ "tiara-format-spice",
  "tiara-format-svg",
  "tiara-format-tdr",
  "tiara-format-text",

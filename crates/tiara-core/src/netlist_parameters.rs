@@ -7,9 +7,16 @@
 
 use crate::netlist_editor::{ParameterDirective, SimulationParameterSnapshot};
 
+mod writer;
+pub use writer::commit_parameter_update;
+
+#[cfg(test)]
+mod writer_tests;
+
 // Zero-based slots in the copied 50-value block. This is the caller's nested
 // branch order, not the parameter dialog's display order or enum order.
-const PRIORITY: [(ParameterDirective, usize); 13] = [
+/// Source directives and their zero-based slots, in order of precedence.
+pub const PRIORITY: [(ParameterDirective, usize); 13] = [
     (ParameterDirective::Tnom, 0),
     (ParameterDirective::Abstol, 1),
     (ParameterDirective::Vntol, 3),

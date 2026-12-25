@@ -116,7 +116,7 @@ impl Bias<'_, '_> {
 /// Normalized gate-source and gate-drain charges and their time derivatives.
 #[derive(Clone, Copy, Default)]
 pub(super) struct State {
-    charge: [f64; 2],
+    pub(super) charge: [f64; 2],
     derivative: [f64; 2],
 }
 

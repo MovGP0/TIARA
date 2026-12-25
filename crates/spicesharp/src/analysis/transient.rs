@@ -12,10 +12,31 @@ pub enum Integration {
     Gear(u8),
 }
 
+/// One window per device. Keep earlier accepted values in descending
+/// time order. `GearStep` selects only the valid prefix after a restart.
+#[derive(Clone, Default)]
+struct ChargeHistory<'a, const N: usize>(BTreeMap<&'a str, [[f64; GEAR_HISTORY]; N]>);
+
+impl<'a, const N: usize> ChargeHistory<'a, N> {
+    fn record(&mut self, name: &'a str, charges: [f64; N]) {
+        let buffers = self.0.entry(name).or_insert([[0.; GEAR_HISTORY]; N]);
+        for (buffer, charge) in buffers.iter_mut().zip(charges) {
+            buffer.rotate_right(1);
+            buffer[0] = charge;
+        }
+    }
+
+    fn offsets(&self, name: &str, step: GearStep, slope: f64, latest: [f64; N]) -> [f64; N] {
+        let earlier = self.0.get(name).unwrap_or(&[[0.; GEAR_HISTORY]; N]);
+        std::array::from_fn(|i| -slope * step.held(latest[i], &earlier[i]))
+    }
+}
+
 #[derive(Clone, Default)]
 struct GearMemory<'a> {
     intervals: [f64; GEAR_HISTORY],
     earlier: BTreeMap<&'a str, [f64; GEAR_HISTORY]>,
+    jfet: ChargeHistory<'a, 2>,
 }
 
 impl<'a> GearMemory<'a> {
@@ -283,12 +304,10 @@ impl<'a> Circuit<'a> {
             // These devices keep coupled histories outside the scalar
             // charge and flux map. Applying just the BDF slope is incorrect.
             if order > 1
-                && let Some(device) = self.devices.iter().find(|d| {
-                    matches!(
-                        d.element,
-                        Element::Bipolar(..) | Element::Mos1(..) | Element::Jfet(..)
-                    )
-                })
+                && let Some(device) = self
+                    .devices
+                    .iter()
+                    .find(|d| matches!(d.element, Element::Bipolar(..) | Element::Mos1(..)))
             {
                 return Err(Error::InvalidValue(format!(
                     "Gear order above 1 for {}",
@@ -303,7 +322,7 @@ impl<'a> Circuit<'a> {
     ///
     /// # Errors
     /// Returns errors from the operating point or an invalid integration
-    /// method. Gear orders above one do not yet support BJTs, JFETs or MOSFETs.
+    /// method. Gear orders above one do not yet support BJTs or MOSFETs.
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
         self.check_method(method)?;
         let mut bipolar = BTreeMap::new();
@@ -595,6 +614,26 @@ impl<'a> Transient<'_, 'a> {
         Ok(sources)
     }
 
+    fn jfet_history(
+        &self,
+        gear: Option<GearStep>,
+        slope: f64,
+        trap: bool,
+    ) -> BTreeMap<&'a str, [f64; 2]> {
+        self.circuit
+            .jfet_nodes
+            .keys()
+            .map(|&name| {
+                let state = self.jfet.get(name).copied().unwrap_or_default();
+                let offsets = gear.map_or_else(
+                    || state.history(slope, trap),
+                    |step| self.gear.jfet.offsets(name, step, slope, state.charge),
+                );
+                (name, offsets)
+            })
+            .collect()
+    }
+
     fn advance(
         &mut self,
         time: f64,
@@ -633,15 +672,6 @@ impl<'a> Transient<'_, 'a> {
                 )
             })
             .collect();
-        let jfet = self
-            .circuit
-            .jfet_nodes
-            .keys()
-            .map(|&name| {
-                let state = self.jfet.get(name).copied().unwrap_or_default();
-                (name, state.history(slope, trap))
-            })
-            .collect();
         let mut storage = BTreeMap::new();
         let mut gates = BTreeMap::new();
         let mut states = BTreeMap::new();
@@ -660,7 +690,7 @@ impl<'a> Transient<'_, 'a> {
                     .iter()
                     .map(|(&name, &state)| (name, state.history(trap)))
                     .collect(),
-                jfet,
+                jfet: self.jfet_history(gear, slope, trap),
                 ac: false,
                 sources,
                 history,
@@ -689,6 +719,9 @@ impl<'a> Transient<'_, 'a> {
             self.gear.intervals = [0.; GEAR_HISTORY];
         } else if matches!(self.method, Integration::Gear(2..)) {
             self.gear.record(elapsed, &self.memory);
+            for (&name, old) in &self.jfet {
+                self.gear.jfet.record(name, old.charge);
+            }
         }
         self.memory = memory;
         self.switches.clone_from(point.switches());

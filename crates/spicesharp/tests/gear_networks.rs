@@ -1,5 +1,5 @@
 //! Network checks for TIARA-klgf.18.4.
-use spicesharp::{Circuit, Couplings, Element::*, Error, Integration::Gear, JfetModel};
+use spicesharp::{Circuit, Couplings, Element::*, Error, Integration::Gear};
 
 fn close(value: f64, expected: f64) {
     assert!((value - expected).abs() < 2e-10, "{value} vs {expected}");
@@ -87,14 +87,10 @@ fn gear_orders_track_both_modes_of_a_lossless_tank() -> Result<(), Error> {
 }
 
 #[test]
-fn bad_order_and_unimplemented_coupled_history_are_explicit() -> Result<(), Error> {
+fn bad_order_is_explicit() -> Result<(), Error> {
     for order in [0, 7] {
         assert!(decay()?.transient(Gear(order)).is_err());
         assert!(decay()?.transient_with_ic(Gear(order), &[]).is_err());
     }
-    let c = Circuit::new([("J1", "d", "0", Jfet("g", JfetModel::default()))])?;
-    assert!(
-        matches!(c.transient_with_ic(Gear(2), &[]), Err(Error::InvalidValue(name)) if name.contains("J1"))
-    );
     Ok(())
 }

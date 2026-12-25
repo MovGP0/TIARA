@@ -262513,7 +262513,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -262522,7 +262522,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -262655,21 +262655,19 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -263211,7 +263209,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -263220,7 +263218,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -263354,18 +263352,6 @@
 			)
 			(polyline
 				(pts
-					(xy 6.096 -7.874) (xy 6.096 -10.16)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 -6.35) (xy 7.62 -10.16)
 				)
 				(stroke
@@ -263377,30 +263363,39 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "DIS"
-				(at 7.62 -10.16 900)
+				(at 6.83 -9.68 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.715 0.715)
 					)
-					(justify left bottom)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.22 -10.67) (xy 6.22 -8.69)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -263523,7 +263518,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -263532,7 +263527,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -263666,18 +263661,6 @@
 			)
 			(polyline
 				(pts
-					(xy 6.096 -7.874) (xy 6.096 -10.16)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 -6.35) (xy 7.62 -10.16)
 				)
 				(stroke
@@ -263689,30 +263672,39 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "DIS"
-				(at 7.62 -7.874 900)
+				(at 6.83 -9.68 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.715 0.715)
 					)
-					(justify right bottom)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.22 -10.67) (xy 6.22 -8.69)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -263835,7 +263827,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -263844,7 +263836,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -263989,30 +263981,27 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "EN"
-				(at 7.62 -10.16 900)
+				(at 6.83 -9.68 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.715 0.715)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin input line
@@ -264090,7 +264079,7 @@
 			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "~{DIS}"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -264135,7 +264124,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -264144,7 +264133,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -264289,30 +264278,27 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "EN"
-				(at 7.62 -8.255 900)
+				(at 6.83 -9.68 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.715 0.715)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -264390,7 +264376,7 @@
 			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "~{DIS}"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -266145,7 +266131,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -266154,7 +266140,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -266288,18 +266274,6 @@
 			)
 			(polyline
 				(pts
-					(xy 6.096 -7.874) (xy 6.096 -10.16)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 -6.35) (xy 7.62 -10.16)
 				)
 				(stroke
@@ -266311,30 +266285,39 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "DIS"
-				(at 7.62 -10.16 900)
+				(at 6.83 -9.68 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.715 0.715)
 					)
-					(justify left bottom)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.22 -10.67) (xy 6.22 -8.69)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -266409,7 +266392,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "~{DIS}"
@@ -266457,7 +266440,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -266466,7 +266449,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -266600,18 +266583,6 @@
 			)
 			(polyline
 				(pts
-					(xy 5.842 -7.874) (xy 5.842 -10.16)
-				)
-				(stroke
-					(width 0.0254)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
 					(xy 7.62 -6.35) (xy 7.62 -10.16)
 				)
 				(stroke
@@ -266623,30 +266594,39 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "DIS"
-				(at 7.366 -7.874 900)
+				(at 6.83 -9.68 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.715 0.715)
 					)
-					(justify right bottom)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.22 -10.67) (xy 6.22 -8.69)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -266721,7 +266701,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "~{DIS}"
@@ -268400,7 +268380,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Operational Amplifier Differential Outputs"
+		(property "Description" "Voltage comparator with separate collector and emitter outputs, balance and strobe"
 			(at 0 0 0)
 			(effects
 				(font
@@ -268543,30 +268523,51 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
-			(text "GND"
-				(at 7.62 -10.668 900)
+			(text "BAL"
+				(at 1.84 0.54 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.715 0.715)
 					)
-					(justify left bottom)
+				)
+			)
+			(text "BAL/STB"
+				(at 6.83 -1.12 900)
+				(effects
+					(font
+						(size 0.575 0.575)
+					)
+				)
+			)
+			(text "E"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "C"
+				(at 10.96 -4.21 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
 				)
 			)
 			(pin input line
@@ -268677,10 +268678,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin open_emitter line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "GND"
+				(name "EOUT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -268695,7 +268696,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "COUT"
@@ -268760,7 +268761,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Operational Amplifier Differential Outputs"
+		(property "Description" "Voltage comparator with separate collector and emitter outputs, balance and strobe"
 			(at 0 0 0)
 			(effects
 				(font
@@ -268903,30 +268904,51 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
-			(text "GND"
-				(at 7.62 -7.62 900)
+			(text "BAL"
+				(at 1.84 0.54 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.715 0.715)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "BAL/STB"
+				(at 6.83 -1.12 900)
+				(effects
+					(font
+						(size 0.575 0.575)
+					)
+				)
+			)
+			(text "E"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "C"
+				(at 10.96 -4.21 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
 				)
 			)
 			(pin input line
@@ -269037,10 +269059,10 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin open_emitter line
 				(at 7.62 -15.24 90)
 				(length 5.08)
-				(name "GND"
+				(name "EOUT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -269055,7 +269077,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -5.08 180)
 				(length 5.08)
 				(name "COUT"
@@ -269085,7 +269107,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -269094,7 +269116,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -269289,21 +269311,35 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "TRIM"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "TRIM"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
 				)
 			)
 			(pin input line
@@ -269408,7 +269444,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -269417,7 +269453,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -269574,21 +269610,35 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "TRIM"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "TRIM"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
 				)
 			)
 			(pin input line
@@ -269729,7 +269779,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -269738,7 +269788,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -269933,21 +269983,35 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "TRIM"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "TRIM"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
 				)
 			)
 			(pin input line
@@ -270052,7 +270116,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -270061,7 +270125,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -270218,21 +270282,35 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "TRIM"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "TRIM"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
 				)
 			)
 			(pin input line
@@ -270373,7 +270451,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -270382,7 +270460,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -270589,21 +270667,43 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "NC"
+				(at 1.84 0.54 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "NC"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "NC"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
 				)
 			)
 			(pin input line
@@ -270642,7 +270742,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 2.54 5.08 270)
 				(length 5.08)
 				(name "NC"
@@ -270660,7 +270760,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 2.54 -15.24 90)
 				(length 5.08)
 				(name "NC"
@@ -270678,7 +270778,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "NC"
@@ -270726,7 +270826,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -270735,7 +270835,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -270904,21 +271004,43 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "NC"
+				(at 1.84 0.54 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "NC"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "NC"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
 				)
 			)
 			(pin input line
@@ -270957,7 +271079,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 2.54 5.08 270)
 				(length 5.08)
 				(name "NC"
@@ -270975,7 +271097,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 2.54 -15.24 90)
 				(length 5.08)
 				(name "NC"
@@ -271029,7 +271151,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "NC"
@@ -271077,7 +271199,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -271086,7 +271208,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -271317,30 +271439,51 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "NC"
+				(at 1.84 0.54 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "NC"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "NC"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
 				)
 			)
 			(text "EP"
-				(at 7.62 0 900)
+				(at 6.83 -0.48 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.715 0.715)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -271379,7 +271522,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 2.54 5.08 270)
 				(length 5.08)
 				(name "NC"
@@ -271397,7 +271540,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 2.54 -15.24 90)
 				(length 5.08)
 				(name "NC"
@@ -271433,7 +271576,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "NC"
@@ -271481,7 +271624,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -271490,7 +271633,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -271683,30 +271826,51 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "NC"
+				(at 1.84 0.54 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "NC"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
+				)
+			)
+			(text "NC"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.715 0.715)
+					)
 				)
 			)
 			(text "EP"
-				(at 7.62 0.762 900)
+				(at 6.83 -0.48 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.715 0.715)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -271745,7 +271909,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 2.54 5.08 270)
 				(length 5.08)
 				(name "NC"
@@ -271763,7 +271927,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 2.54 -15.24 90)
 				(length 5.08)
 				(name "NC"
@@ -271835,7 +271999,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "NC"
@@ -271883,7 +272047,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -271892,7 +272056,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -272111,21 +272275,43 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "TRIM"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "TRIM"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "CASE"
+				(at 6.83 -0.48 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
 				)
 			)
 			(pin input line
@@ -272248,7 +272434,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -272257,7 +272443,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -272438,21 +272624,43 @@
 				)
 			)
 			(text "V+"
-				(at 5.08 -1.27 900)
+				(at 4.3 -0.44 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "V-"
-				(at 5.08 -8.89 900)
+				(at 4.3 -9.72 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "TRIM"
+				(at 1.84 -10.7 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "TRIM"
+				(at 6.83 -9.68 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
+				)
+			)
+			(text "CASE"
+				(at 6.83 -0.48 900)
+				(effects
+					(font
+						(size 0.6 0.6)
+					)
 				)
 			)
 			(pin input line

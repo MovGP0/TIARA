@@ -107376,7 +107376,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "A"
@@ -107430,7 +107430,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "B"
@@ -107687,7 +107687,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Single 2-Input Exclusive NOR Gate"
+		(property "Description" "Single 2-Input XNOR Gate with Schmitt-Trigger Inputs and Level Translation"
 			(at 0 0 0)
 			(effects
 				(font
@@ -124390,7 +124390,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -124464,7 +124464,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -125249,7 +125249,7 @@
 			(pin input line
 				(at 2.54 2.54 270)
 				(length 5.08)
-				(name "1~{OE}"
+				(name "1OE"
 					(effects
 						(font
 							(size 0 0)
@@ -125341,7 +125341,7 @@
 			(pin input line
 				(at 2.54 2.54 270)
 				(length 5.08)
-				(name "7~{OE}"
+				(name "2OE"
 					(effects
 						(font
 							(size 0 0)
@@ -126071,7 +126071,7 @@
 			(pin input line
 				(at 2.54 2.54 270)
 				(length 5.08)
-				(name "O/E"
+				(name "OE"
 					(effects
 						(font
 							(size 0 0)
@@ -126884,7 +126884,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual 2-Input Positive NAND Gate"
+		(property "Description" "Dual 2-Input NAND Gate with Open-Drain Outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -127030,7 +127030,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -127146,7 +127146,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -127210,7 +127210,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual D-Type Flip Flop with Preset and Clear"
+		(property "Description" "Dual Positive-Edge-Triggered D-Type Flip-Flop with Inverted Outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -135205,7 +135205,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -135279,7 +135279,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -135353,7 +135353,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -148933,7 +148933,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Six Schmitt-Trigger Buffer"
+		(property "Description" "Hex Schmitt-Trigger Buffer with Level Translation"
 			(at 0 0 0)
 			(effects
 				(font
@@ -149469,7 +149469,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Six Schmitt-Trigger Buffer"
+		(property "Description" "Hex Schmitt-Trigger Buffer with Level Translation"
 			(at 0 0 0)
 			(effects
 				(font
@@ -149851,7 +149851,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "1A"
@@ -149869,7 +149869,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "2A"
@@ -149887,7 +149887,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
 				(name "3A"
@@ -149905,7 +149905,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -10.16 0)
 				(length 5.08)
 				(name "4A"
@@ -149923,7 +149923,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -12.7 0)
 				(length 5.08)
 				(name "5A"
@@ -149941,7 +149941,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin input line
 				(at -5.08 -15.24 0)
 				(length 5.08)
 				(name "6A"
@@ -149977,7 +149977,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "1Y"
@@ -149995,7 +149995,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin output line
 				(at 20.32 -5.08 180)
 				(length 5.08)
 				(name "2Y"
@@ -150013,7 +150013,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin output line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "3Y"
@@ -150031,7 +150031,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin output line
 				(at 20.32 -10.16 180)
 				(length 5.08)
 				(name "4Y"
@@ -150049,7 +150049,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin output line
 				(at 20.32 -12.7 180)
 				(length 5.08)
 				(name "5Y"
@@ -150067,7 +150067,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin output line
 				(at 20.32 -15.24 180)
 				(length 5.08)
 				(name "6Y"
@@ -160999,7 +160999,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Single FET Bus Switch With 2.5V/3.3V Low-Voltage Switch with 5V-Tolerant Level Shifter"
+		(property "Description" "Single FET Bus Switch with Voltage Translation and 5 V Tolerant Ports"
 			(at 0 0 0)
 			(effects
 				(font
@@ -161220,7 +161220,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "A"
@@ -161256,7 +161256,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "B"
@@ -165972,6 +165972,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "BU4S584G2_1_0"
 			(polyline
@@ -166028,7 +166047,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -177671,7 +177690,7 @@
 			(pin input inverted
 				(at 2.54 2.54 270)
 				(length 5.08)
-				(name "O/E"
+				(name "~{OE}"
 					(effects
 						(font
 							(size 0 0)
@@ -179203,7 +179222,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Single Bilateral Analog Switch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -179396,7 +179415,7 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "IN/OUT"
@@ -179432,7 +179451,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 15.24 -2.54 180)
 				(length 5.08)
 				(name "OUT/IN"
@@ -179544,6 +179563,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "TC7S04F_1_0"
 			(polyline
@@ -179600,7 +179638,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -180262,7 +180300,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Single Bilateral Switch"
 			(at 0 0 0)
 			(effects
 				(font
@@ -180455,7 +180493,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -180491,7 +180529,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -180553,7 +180591,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual Bilateral Switch with Overvoltage-Tolerant Z Ports"
 			(at 0 0 0)
 			(effects
 				(font
@@ -180746,7 +180784,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -180782,7 +180820,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"
@@ -180945,7 +180983,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "Y"
@@ -180981,7 +181019,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Z"

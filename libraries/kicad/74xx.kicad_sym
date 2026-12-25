@@ -23448,7 +23448,11 @@
 		(embedded_fonts no)
 	)
 	(symbol "74HC688"
-		(extends "74LS688")
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at -7.62 26.67 0)
 			(show_name no)
@@ -23491,7 +23495,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit magnitude comparator"
+		(property "Description" "8-bit equality comparator, active-low enable and push-pull equality output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23502,7 +23506,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "HCMOS DECOD Arith"
+		(property "ki_keywords" "HC CMOS comparator equality"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23513,7 +23517,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20* TSSOP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* SO?20_5.3x12.6mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23521,6 +23525,381 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "74HC688_1_0"
+			(pin input inverted
+				(at -12.7 -22.86 0)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 22.86 0)
+				(length 5.08)
+				(name "A0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 5.08)
+				(name "B0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 20.32 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 5.08)
+				(name "B1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 17.78 0)
+				(length 5.08)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "B2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 15.24 0)
+				(length 5.08)
+				(name "A3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 5.08)
+				(name "B3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -30.48 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 12.7 0)
+				(length 5.08)
+				(name "A4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -10.16 0)
+				(length 5.08)
+				(name "B4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 10.16 0)
+				(length 5.08)
+				(name "A5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -12.7 0)
+				(length 5.08)
+				(name "B5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 5.08)
+				(name "A6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -15.24 0)
+				(length 5.08)
+				(name "B6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "A7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -17.78 0)
+				(length 5.08)
+				(name "B7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 22.86 180)
+				(length 5.08)
+				(name "Y"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 30.48 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74HC688_1_1"
+			(rectangle
+				(start -7.62 25.4)
+				(end 7.62 -25.4)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 		)
@@ -24745,7 +25124,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT85.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24756,7 +25135,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit Comparator"
+		(property "Description" "4-bit magnitude comparator, three cascade inputs and three comparison outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24767,7 +25146,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL COMP ARITH"
+		(property "ki_keywords" "HC CMOS comparator magnitude cascade"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24778,7 +25157,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16* TSSOP*4.4*5mm*P0.65mm* SO*3.9*9.9mm*P1.27mm* SO*5.3*10.2mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm* SO?16_5.3x10.2mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26566,7 +26945,11 @@
 		(embedded_fonts no)
 	)
 	(symbol "74HCT688"
-		(extends "74LS688")
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at -7.62 26.67 0)
 			(show_name no)
@@ -26609,7 +26992,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit magnitude comparator"
+		(property "Description" "8-bit equality comparator, active-low enable and push-pull equality output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26620,7 +27003,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "HCTMOS DECOD Arith"
+		(property "ki_keywords" "HCT CMOS comparator equality"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26631,7 +27014,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20* TSSOP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26639,6 +27022,381 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "74HCT688_1_0"
+			(pin input inverted
+				(at -12.7 -22.86 0)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 22.86 0)
+				(length 5.08)
+				(name "A0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 5.08)
+				(name "B0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 20.32 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 5.08)
+				(name "B1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 17.78 0)
+				(length 5.08)
+				(name "A2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "B2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 15.24 0)
+				(length 5.08)
+				(name "A3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 5.08)
+				(name "B3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -30.48 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 12.7 0)
+				(length 5.08)
+				(name "A4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -10.16 0)
+				(length 5.08)
+				(name "B4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 10.16 0)
+				(length 5.08)
+				(name "A5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -12.7 0)
+				(length 5.08)
+				(name "B5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 5.08)
+				(name "A6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -15.24 0)
+				(length 5.08)
+				(name "B6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "A7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -17.78 0)
+				(length 5.08)
+				(name "B7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 22.86 180)
+				(length 5.08)
+				(name "Y"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 30.48 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74HCT688_1_1"
+			(rectangle
+				(start -7.62 25.4)
+				(end 7.62 -25.4)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 		)
@@ -26758,7 +27516,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT85.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26769,7 +27527,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit Comparator"
+		(property "Description" "4-bit magnitude comparator, three cascade inputs and three comparison outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26780,7 +27538,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL COMP ARITH"
+		(property "ki_keywords" "HCT CMOS comparator magnitude cascade"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26791,7 +27549,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16* SO*3.9*9.9mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101458,7 +102216,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS280"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls280.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101469,7 +102227,7 @@
 				)
 			)
 		)
-		(property "Description" "Parity Generator/Checker"
+		(property "Description" "9-bit parity generator and checker, active-high even and odd outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101490,7 +102248,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ALU Arith"
+		(property "ki_keywords" "TTL parity even odd"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101501,7 +102259,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101570,7 +102328,7 @@
 			(pin output line
 				(at 12.7 10.16 180)
 				(length 5.08)
-				(name "Even"
+				(name "EVEN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101588,7 +102346,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Odd"
+				(name "ODD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101822,7 +102580,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS283"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls283.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101833,7 +102591,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit full Adder"
+		(property "Description" "4-bit binary full adder with fast carry"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101854,7 +102612,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ADD Arith ALU"
+		(property "ki_keywords" "TTL adder sum carry arithmetic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101865,7 +102623,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133262,7 +134020,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS688"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls688.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133273,7 +134031,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit magnitude comparator"
+		(property "Description" "8-bit equality comparator, active-low enable and push-pull equality output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133284,7 +134042,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL DECOD Arith"
+		(property "ki_keywords" "TTL comparator equality"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133295,7 +134053,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20* TSSOP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133346,7 +134104,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 5.08)
-				(name "R0"
+				(name "Q0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -133382,7 +134140,7 @@
 			(pin input line
 				(at -12.7 -2.54 0)
 				(length 5.08)
-				(name "R1"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -133418,7 +134176,7 @@
 			(pin input line
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "R2"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -133454,7 +134212,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "R3"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -133508,7 +134266,7 @@
 			(pin input line
 				(at -12.7 -10.16 0)
 				(length 5.08)
-				(name "R4"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -133544,7 +134302,7 @@
 			(pin input line
 				(at -12.7 -12.7 0)
 				(length 5.08)
-				(name "R5"
+				(name "Q5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -133580,7 +134338,7 @@
 			(pin input line
 				(at -12.7 -15.24 0)
 				(length 5.08)
-				(name "R6"
+				(name "Q6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -133616,7 +134374,7 @@
 			(pin input line
 				(at -12.7 -17.78 0)
 				(length 5.08)
-				(name "R7"
+				(name "Q7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -133634,7 +134392,7 @@
 			(pin output inverted
 				(at 12.7 22.86 180)
 				(length 5.08)
-				(name "P=R"
+				(name "P=Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137054,7 +137812,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS83"
+		(property "Datasheet" "https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=181"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137065,7 +137823,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit Full Adder"
+		(property "Description" "4-bit binary full adder with fast carry (74LS83A pinout, VCC on pin 5)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137086,7 +137844,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ADD ARITH ALU"
+		(property "ki_keywords" "TTL adder sum carry arithmetic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137097,7 +137855,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137453,7 +138211,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS85"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls85.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137464,7 +138222,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit Comparator"
+		(property "Description" "4-bit magnitude comparator, three cascade inputs and three comparison outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137485,7 +138243,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL COMP ARITH"
+		(property "ki_keywords" "TTL comparator magnitude cascade"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137496,7 +138254,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -137529,7 +138287,7 @@
 			(pin input line
 				(at 12.7 7.62 180)
 				(length 5.08)
-				(name "Ia<b"
+				(name "IA<B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137547,7 +138305,7 @@
 			(pin input line
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Ia=b"
+				(name "IA=B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137565,7 +138323,7 @@
 			(pin input line
 				(at 12.7 10.16 180)
 				(length 5.08)
-				(name "Ia>b"
+				(name "IA>B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137583,7 +138341,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "Oa>b"
+				(name "A>B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137601,7 +138359,7 @@
 			(pin output line
 				(at 12.7 -10.16 180)
 				(length 5.08)
-				(name "Oa=b"
+				(name "A=B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -137619,7 +138377,7 @@
 			(pin output line
 				(at 12.7 -7.62 180)
 				(length 5.08)
-				(name "Oa<b"
+				(name "A<B"
 					(effects
 						(font
 							(size 1.27 1.27)

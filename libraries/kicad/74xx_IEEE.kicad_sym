@@ -33373,7 +33373,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=181"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33384,7 +33384,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit binary full adder with fast carry (7483A pinout, VCC on pin 5)"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL adder sum carry arithmetic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33797,7 +33819,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls85.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33808,7 +33830,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit magnitude comparator, three cascade inputs and three comparison outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator magnitude cascade"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33930,7 +33974,7 @@
 			(pin input line
 				(at -12.7 2.54 0)
 				(length 6.35)
-				(name "Ia<b"
+				(name "IA<B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -33948,7 +33992,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 6.35)
-				(name "Ia=b"
+				(name "IA=B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -33966,7 +34010,7 @@
 			(pin input line
 				(at -12.7 -2.54 0)
 				(length 6.35)
-				(name "Ia>b"
+				(name "IA>B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -33984,7 +34028,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 6.35)
-				(name "Oa>b"
+				(name "A>B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34002,7 +34046,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 6.35)
-				(name "Oa=b"
+				(name "A=B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -34020,7 +34064,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 6.35)
-				(name "Oa<b"
+				(name "A<B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62084,7 +62128,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls280.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62095,7 +62139,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "9-bit parity generator and checker, active-high even and odd outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL parity even odd"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62213,7 +62279,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 6.35)
-				(name "Even"
+				(name "EVEN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62231,7 +62297,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 6.35)
-				(name "~{Odd}"
+				(name "ODD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -62354,6 +62420,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at 7.62 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
@@ -62394,7 +62479,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls283.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -62405,7 +62490,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit binary full adder with fast carry"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL adder sum carry arithmetic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89307,7 +89414,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls688.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89318,7 +89425,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit magnitude comparator, active-low push-pull equality and greater-than outputs, 20 kOhm Q pull-ups"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator equality magnitude"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89423,10 +89552,10 @@
 			)
 		)
 		(symbol "74LS682_1_1"
-			(pin output line
+			(pin output inverted
 				(at 20.32 -22.86 180)
 				(length 7.62)
-				(name "~{P>Q}"
+				(name "P>Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -89729,10 +89858,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 22.86 180)
 				(length 7.62)
-				(name "~{P=Q}"
+				(name "P=Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -89805,7 +89934,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://sapr.asvcorp.ru/datasheets/55/04/00000000455.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89816,7 +89945,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit magnitude comparator, active-low open-collector equality and greater-than outputs, 20 kOhm Q pull-ups"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator equality magnitude"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89929,10 +90080,10 @@
 			)
 		)
 		(symbol "74LS683_1_1"
-			(pin output line
+			(pin open_collector inverted
 				(at 20.32 -22.86 180)
 				(length 7.62)
-				(name "~{P>Q}"
+				(name "P>Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90253,10 +90404,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector inverted
 				(at 20.32 22.86 180)
 				(length 7.62)
-				(name "~{P=Q}"
+				(name "P=Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90325,7 +90476,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls688.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90336,7 +90487,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit magnitude comparator, active-low push-pull equality and greater-than outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator equality magnitude"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90382,7 +90555,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls688.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90393,7 +90566,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit magnitude comparator, active-low open-collector equality and greater-than outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator equality magnitude"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90443,7 +90638,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls688.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90454,7 +90649,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit magnitude comparator, active-low push-pull equality and greater-than outputs, separate enables"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?24_W7.62mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator equality magnitude"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90541,10 +90758,10 @@
 			)
 		)
 		(symbol "74LS686_1_1"
-			(pin output line
+			(pin output inverted
 				(at 20.32 -22.86 180)
 				(length 7.62)
-				(name "~{P>Q}"
+				(name "P>Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90559,10 +90776,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 50.8 0)
 				(length 7.62)
-				(name "~{G1}"
+				(name "G1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90883,10 +91100,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 22.86 180)
 				(length 7.62)
-				(name "~{P=Q}"
+				(name "P=Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90901,10 +91118,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 45.72 0)
 				(length 7.62)
-				(name "~{G2}"
+				(name "G2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90930,6 +91147,44 @@
 					)
 				)
 				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90977,7 +91232,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls688.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -90988,7 +91243,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit magnitude comparator, active-low open-collector equality and greater-than outputs, separate enables"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?24_W7.62mm* SOIC?24W_7.5x15.4mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator equality magnitude"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91101,10 +91378,10 @@
 			)
 		)
 		(symbol "74LS687_1_1"
-			(pin output line
+			(pin open_collector inverted
 				(at 20.32 -22.86 180)
 				(length 7.62)
-				(name "~{P>Q}"
+				(name "P>Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -91119,10 +91396,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 50.8 0)
 				(length 7.62)
-				(name "~{G1}"
+				(name "G1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -91443,10 +91720,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector inverted
 				(at 20.32 22.86 180)
 				(length 7.62)
-				(name "~{P=Q}"
+				(name "P=Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -91461,10 +91738,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 45.72 0)
 				(length 7.62)
-				(name "~{G2}"
+				(name "G2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -91490,6 +91767,44 @@
 					)
 				)
 				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -2.54 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 0 180)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -91537,7 +91852,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls688.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91548,7 +91863,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit equality comparator, active-low enable and push-pull equality output"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator equality"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91635,10 +91972,10 @@
 			)
 		)
 		(symbol "74LS688_1_1"
-			(pin output line
+			(pin input inverted
 				(at -20.32 40.64 0)
 				(length 7.62)
-				(name "~{G1}"
+				(name "G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -91959,10 +92296,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 20.32 -2.54 180)
 				(length 7.62)
-				(name "~{P=Q}"
+				(name "P=Q"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -92035,7 +92372,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://sapr.asvcorp.ru/datasheets/55/04/00000000455.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92046,7 +92383,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit equality comparator, active-low enable and open-collector equality output"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL comparator equality"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92146,10 +92505,10 @@
 			)
 		)
 		(symbol "74LS689_1_1"
-			(pin output line
+			(pin input inverted
 				(at -20.32 40.64 0)
 				(length 7.62)
-				(name "~{G1}"
+				(name "G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -92470,10 +92829,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector inverted
 				(at 20.32 -2.54 180)
 				(length 7.62)
-				(name "~{P=Q}"
+				(name "P=Q"
 					(effects
 						(font
 							(size 1.27 1.27)

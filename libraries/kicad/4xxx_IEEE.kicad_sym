@@ -2204,7 +2204,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc14008b-d.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2215,7 +2215,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit binary full adder with fast carry (MC14008B)"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS adder sum carry arithmetic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2285,7 +2307,7 @@
 			(pin input line
 				(at -10.16 2.54 0)
 				(length 3.81)
-				(name "A3"
+				(name "A4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2303,7 +2325,7 @@
 			(pin input line
 				(at -10.16 -5.08 0)
 				(length 3.81)
-				(name "B2"
+				(name "B3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2321,7 +2343,7 @@
 			(pin input line
 				(at -10.16 5.08 0)
 				(length 3.81)
-				(name "A2"
+				(name "A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2339,7 +2361,7 @@
 			(pin input line
 				(at -10.16 -2.54 0)
 				(length 3.81)
-				(name "B1"
+				(name "B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2357,7 +2379,7 @@
 			(pin input line
 				(at -10.16 7.62 0)
 				(length 3.81)
-				(name "A1"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2375,7 +2397,7 @@
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
-				(name "B0"
+				(name "B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2393,7 +2415,7 @@
 			(pin input line
 				(at -10.16 10.16 0)
 				(length 3.81)
-				(name "A0"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2411,7 +2433,7 @@
 			(pin power_in line
 				(at 0 -15.24 90)
 				(length 3.81)
-				(name "Vss"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2447,7 +2469,7 @@
 			(pin output line
 				(at 10.16 5.08 180)
 				(length 3.81)
-				(name "S0"
+				(name "S1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2465,7 +2487,7 @@
 			(pin output line
 				(at 10.16 2.54 180)
 				(length 3.81)
-				(name "S1"
+				(name "S2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2483,7 +2505,7 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "S2"
+				(name "S3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2501,7 +2523,7 @@
 			(pin output line
 				(at 10.16 -2.54 180)
 				(length 3.81)
-				(name "S3"
+				(name "S4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2537,7 +2559,7 @@
 			(pin input line
 				(at -10.16 -7.62 0)
 				(length 3.81)
-				(name "B3"
+				(name "B4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2555,7 +2577,7 @@
 			(pin power_in line
 				(at 0 15.24 270)
 				(length 3.81)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54733,7 +54755,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4585b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54744,7 +54766,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit magnitude comparator, three cascade inputs and three comparison outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS comparator magnitude cascade"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -54812,7 +54856,7 @@
 			(pin power_in line
 				(at 0 -17.78 90)
 				(length 3.81)
-				(name "Vss"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54830,7 +54874,7 @@
 			(pin power_in line
 				(at 0 17.78 270)
 				(length 3.81)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54886,7 +54930,7 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "Qa=b"
+				(name "A=B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54904,7 +54948,7 @@
 			(pin input line
 				(at -10.16 -2.54 0)
 				(length 3.81)
-				(name "Ia>b"
+				(name "IA>B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54922,7 +54966,7 @@
 			(pin input line
 				(at -10.16 2.54 0)
 				(length 3.81)
-				(name "Ia<b"
+				(name "IA<B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -54940,7 +54984,7 @@
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
-				(name "Ia=b"
+				(name "IA=B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -55030,7 +55074,7 @@
 			(pin output line
 				(at 10.16 -2.54 180)
 				(length 3.81)
-				(name "Qa<b"
+				(name "A<B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -55048,7 +55092,7 @@
 			(pin output line
 				(at 10.16 2.54 180)
 				(length 3.81)
-				(name "Qa>b"
+				(name "A>B"
 					(effects
 						(font
 							(size 1.27 1.27)

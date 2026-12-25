@@ -2666,6 +2666,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "ADA4099-1xUJ"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -2675,7 +2676,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 1.27 3.81 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2686,7 +2687,7 @@
 			)
 		)
 		(property "Value" "ADA4099-1xUJ"
-			(at 1.27 -3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2763,6 +2764,52 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+		)
+		(symbol "ADA4099-1xUJ_0_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -2876,16 +2923,127 @@
 				)
 			)
 		)
+		(symbol "ADA4099-1xUJ_1_2"
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "SHDN"
+					(effects
+						(font
+							(size 1 1)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "ADA4099-2xCP"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2896,7 +3054,7 @@
 			)
 		)
 		(property "Value" "ADA4099-2xCP"
-			(at 2.54 3.81 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3047,6 +3205,124 @@
 				)
 			)
 		)
+		(symbol "ADA4099-2xCP_1_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 -5.08 90)
+				(length 1.27)
+				(name "SHDN"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+			)
+		)
 		(symbol "ADA4099-2xCP_2_1"
 			(polyline
 				(pts
@@ -3133,7 +3409,188 @@
 				)
 			)
 		)
+		(symbol "ADA4099-2xCP_2_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at 0 -5.08 90)
+				(length 1.27)
+				(name "SHDN"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.889 0.889)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "ADA4099-2xCP_3_1"
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ADA4099-2xCP_3_2"
+			(rectangle
+				(start -2.54 3.81)
+				(end 2.54 -3.81)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
 			(pin power_in line
 				(at 0 -7.62 90)
 				(length 3.81)
@@ -15202,6 +15659,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "L272"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -15211,7 +15669,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15222,7 +15680,7 @@
 			)
 		)
 		(property "Value" "L272"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15365,6 +15823,106 @@
 				)
 			)
 		)
+		(symbol "L272_1_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "L272_2_1"
 			(polyline
 				(pts
@@ -15376,6 +15934,106 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "L272_2_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -15623,9 +16281,206 @@
 				)
 			)
 		)
+		(symbol "L272_3_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 0 -3.81)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "Vs"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "L272D"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -15635,7 +16490,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15646,7 +16501,7 @@
 			)
 		)
 		(property "Value" "L272D"
-			(at 0 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -15732,6 +16587,182 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -2.54 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -2.54 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 2.54 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 2.54 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "L272D_1_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin no_connect line
@@ -16009,7 +17040,227 @@
 				)
 			)
 		)
+		(symbol "L272D_2_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -2.54 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -2.54 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 2.54 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 2.54 270)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "L272D_3_1"
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "L272D_3_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 0 -3.81)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
 			(pin power_in line
 				(at -2.54 7.62 270)
 				(length 3.81)
@@ -22181,23 +23432,25 @@
 	(symbol "LM324Q"
 		(extends "TSV524xIQ4T")
 		(property "Reference" "U"
-			(at 2.54 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "LM324Q"
-			(at 5.08 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm"
@@ -68861,6 +70114,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "OPA551P"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -69107,9 +70361,202 @@
 				)
 			)
 		)
+		(symbol "OPA551P_1_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin no_connect line
+				(at 0 2.54 270)
+				(length 3.81)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -2.54 90)
+				(length 3.81)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.508 0.508)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "Flag"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "OPA551U"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 0.127)
 		)
@@ -69340,6 +70787,198 @@
 			(pin output line
 				(at 0 -7.62 90)
 				(length 5.08)
+				(name "Flag"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "OPA551U_1_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 3.81)
+				(hide yes)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -2.54 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 0 -7.62 90)
+				(length 3.81)
 				(name "Flag"
 					(effects
 						(font
@@ -82158,29 +83797,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "TSV524xIQ4T"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 5.08 0)
+			(at 6.35 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TSV524xIQ4T"
-			(at 5.08 -5.08 0)
+			(at 6.35 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm"
@@ -82316,6 +83958,106 @@
 				)
 			)
 		)
+		(symbol "TSV524xIQ4T_1_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "TSV524xIQ4T_2_1"
 			(polyline
 				(pts
@@ -82327,6 +84069,106 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSV524xIQ4T_2_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -82452,6 +84294,106 @@
 				)
 			)
 		)
+		(symbol "TSV524xIQ4T_3_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "TSV524xIQ4T_4_1"
 			(polyline
 				(pts
@@ -82463,6 +84405,106 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSV524xIQ4T_4_2"
+			(polyline
+				(pts
+					(xy -5.08 3.81) (xy 5.08 3.81) (xy 5.08 -3.81) (xy -5.08 -3.81) (xy -5.08 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.651 3.302) (xy 0.1778 2.286) (xy -1.651 1.27) (xy -1.651 3.302)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.937 2.286) (xy 3.9231 2.4175) (xy 3.8816 2.54) (xy 3.8133 2.6452) (xy 3.7192 2.7259) (xy 3.6011 2.7767)
+					(xy 3.4609 2.794) (xy 3.301 2.7767) (xy 3.1242 2.7259) (xy 2.9335 2.6452) (xy 2.7321 2.54) (xy 2.5236 2.4175)
+					(xy 2.3114 2.286) (xy 2.0992 2.1545) (xy 1.8907 2.032) (xy 1.6893 1.9268) (xy 1.4986 1.8461) (xy 1.3218 1.7953)
+					(xy 1.1619 1.778) (xy 1.0217 1.7953) (xy 0.9036 1.8461) (xy 0.8095 1.9268) (xy 0.7412 2.032) (xy 0.6997 2.1545)
+					(xy 0.6858 2.286) (xy 0.6997 2.4175) (xy 0.7412 2.54) (xy 0.8095 2.6452) (xy 0.9036 2.7259) (xy 1.0217 2.7767)
+					(xy 1.1619 2.794) (xy 1.3218 2.7767) (xy 1.4986 2.7259) (xy 1.6893 2.6452) (xy 1.8907 2.54) (xy 2.0992 2.4175)
+					(xy 2.3114 2.286) (xy 2.5236 2.1545) (xy 2.7321 2.032) (xy 2.9335 1.9268) (xy 3.1242 1.8461) (xy 3.301 1.7953)
+					(xy 3.4609 1.778) (xy 3.6011 1.7953) (xy 3.7192 1.8461) (xy 3.8133 1.9268) (xy 3.8816 2.032) (xy 3.9231 2.1545)
+					(xy 3.937 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -82598,6 +84640,106 @@
 			(pin passive line
 				(at 2.54 -7.62 90)
 				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TSV524xIQ4T_5_2"
+			(rectangle
+				(start -2.54 3.81)
+				(end 5.08 -3.81)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 2.54 0)
+				(length 3.81)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 0 0)
+				(length 3.81)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 3.81)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -7.62 90)
+				(length 3.81)
 				(name "EP"
 					(effects
 						(font

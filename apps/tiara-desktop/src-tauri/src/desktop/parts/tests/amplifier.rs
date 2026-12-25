@@ -99,3 +99,69 @@ fn single_amplifiers_keep_nc_pads_out_of_the_netlist() -> Result<(), String> {
     }
     Ok(())
 }
+
+// Groups by unit, with the lead under test first. A comma joins pads on a single lead.
+// ST L272 p.1, DS8862 and DS0985 p.2, ADI ADA4099 Rev A pp.10–11,
+// TI SBOS100B p.3. The two QFN exposed pads may float. The LFCSP pad
+// and the extra SOIC supply pads must follow the negative supply.
+#[test]
+fn amplifier_units_keep_package_connections_in_both_styles() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/kicad/Amplifier_Operational.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (models, units) in [
+        ("L272", "1 7 8|3 5 6|4,9,10,11,12,13,14,15,16 2"),
+        ("L272D", "3 13 14|5 11 12|6 4"),
+        ("TSV524xIQ4T LM324Q", "1 15 16|4 5 6|7 8 9|12 13 14|11 2 17"),
+        ("ADA4099-1xUJ", "5 1 2 3 4 6"),
+        ("ADA4099-2xCP", "5 1 2 3|6 7 8 9|4,11 10"),
+        ("OPA551P OPA552P", "8 2 3 4 6 7"),
+        ("OPA551U OPA552U", "1,4,5 2 3 6 7 8"),
+    ] {
+        for name in models.split_whitespace() {
+            let item = items.iter().find(|it| it.name == name).ok_or(name)?;
+            let Asset::Symbol(symbol) = &item.asset else {
+                return Err(name.into());
+            };
+            assert_eq!(symbol.body_styles, ["Standard", "IEC 60617"], "{name}");
+            for (unit, groups) in (1..).zip(units.split('|')) {
+                let mut original = None;
+                for style in [1, 2] {
+                    let entry = placement(item, unit, style)?;
+                    let mut editor = crate::Editor::default();
+                    let state = editor.place_model(&entry, Point::new(30, 30))?;
+                    let part = &state.parts[0];
+                    let pins = part.pin_places();
+                    let expected: Vec<_> = groups.split([' ', ',']).collect();
+                    assert_eq!(pins.len(), expected.len(), "{name} unit {unit}");
+                    assert!(pins.iter().all(|(n, _)| expected.contains(n)));
+                    let places: Vec<_> = pins.iter().map(|(n, p)| ((*n).to_owned(), *p)).collect();
+                    assert_eq!(original.get_or_insert_with(|| places.clone()), &places);
+                    let lead = groups.split_whitespace().next().ok_or("missing lead")?;
+                    let pads: Vec<_> = lead.split(',').map(|n| (part.id, n.to_owned())).collect();
+                    let from = pins.iter().find(|(n, _)| *n == pads[0].1).ok_or(name)?.1;
+                    let wired = editor.edit(crate::Edit::Wire {
+                        from,
+                        to: Point::new(from.x, from.y + 1),
+                    })?;
+                    let saved = fixture.0.join(format!("{name}-{unit}-{style}.tsm"));
+                    editor.save(&saved)?;
+                    let restored = crate::Editor::default().open(&saved)?;
+                    assert_eq!(restored.parts, wired.parts);
+                    let body = library_symbol::embedded(&restored.parts[0]).ok_or(name)?;
+                    assert_eq!(body.style, style);
+                    let doc = tiara_core::macro_file::read(&saved)
+                        .map_err(|why| why.to_string())?
+                        .circuit;
+                    let net = netlist::net_at(&doc, from).ok_or("missing wire")?;
+                    assert_eq!(net.pins, pads, "{name} unit {unit}");
+                    let erc = tiara_core::rules_check::schematic_of(&doc);
+                    assert_eq!(erc.connectivity_source.len(), 1);
+                    assert_eq!(erc.connectivity_source[0].pins.len(), 1);
+                }
+            }
+        }
+    }
+    Ok(())
+}

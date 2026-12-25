@@ -31,6 +31,13 @@ The alternative represents the op amp function. It also applies to the current-f
 
 TIARA also added S01782 alternatives to both input orders of the CERN [TLV271IDBV](https://www.ti.com/lit/ds/symlink/tlv271.pdf) and [TLV2761xDBV](https://www.ti.com/lit/ds/symlink/tlv2761.pdf#page=3). Each original triangle remains the default. The plus sign follows pad 3 in each layout. The five pads are shared by both drawings. The TLV2761 description now identifies the 500 kHz part with a five-pin DBV package. The shutdown pin belongs to the six-pin TLV2760.
 
+On 2026-12-25 TIARA added alternatives to ten more KiCad op amps. KiCad 10.0.9 exported 48 drawings across 24 units. The [desktop wiring test](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/amplifier.rs) checks which pads each wire reaches after save and reload.
+
+- The [L272](https://www.st.com/resource/en/datasheet/l272.pdf#page=1) has nine ground pads. The L272D has one. Their channel pinouts differ.
+- The [TSV524](https://www.st.com/resource/en/datasheet/tsv521.pdf#page=2) and [LM324Q](https://www.st.com/resource/en/datasheet/lm224a.pdf#page=2) keep pad 17 separate because it can float. The alternative shortens its lead to the supply box.
+- The [ADA4099](https://www.analog.com/media/en/technical-documentation/data-sheets/ada4099-1_ada4099-2.pdf#page=11) shutdown inputs remain on their respective channels. The dual device shares the negative supply connection with the exposed pad.
+- The [OPA551 and OPA552](https://www.ti.com/lit/ds/symlink/opa551.pdf#page=3) keep the thermal flag at pin 8. The SOIC connects pads 1, 4 and 5 to the negative supply. The DIP uses only pad 4.
+
 ### Non-inverting buffers
 
 On 2026-12-23 TIARA added rectangular alternatives to NL17SV16, 741G34, 741T34 and both units of 742G34 in `cern/SchLib/Standard Logic.kicad_sym` based on [IEC 60617 S01575](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1271). Both styles share the same terminals and retain the original signal endpoints. The triangles remain the defaults. The reference and value moved outside both outlines. Examples of the logic functions are [SN74LVC1G34](https://www.ti.com/lit/ds/symlink/sn74lvc1g34.pdf), [SN74LV1T34](https://www.ti.com/lit/ds/symlink/sn74lv1t34-q1.pdf#page=9) and [74LVC2G34](https://assets.nexperia.com/documents/data-sheet/74LVC2G34.pdf#page=2).

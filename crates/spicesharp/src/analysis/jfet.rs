@@ -84,6 +84,7 @@ impl Bias<'_, '_> {
         drive: &Drive<'_>,
         x: &[C],
         stamps: &BTreeMap<&str, Stamp>,
+        tolerances: &crate::Tolerances,
     ) -> Result<bool, Error> {
         let limiter = DiodeModel {
             kelvin: self.model.kelvin,
@@ -98,16 +99,14 @@ impl Bias<'_, '_> {
                 return Err(Error::NonFinite);
             }
             let next = limiter.limit(*old, raw);
-            let tolerance = 1e-10_f64.mul_add(next.abs(), 1e-12);
-            converged &= next.to_bits() == raw.to_bits() && (next - *old).abs() <= tolerance;
+            converged &= next.to_bits() == raw.to_bits() && tolerances.voltage_ok(*old, next);
             *old = next;
         }
         if converged {
             let actual = self.stamp(drive)?.currents(x);
             let estimates = stamps[self.name].currents(x);
             for (value, approx) in actual.into_iter().zip(estimates) {
-                let tolerance = 1e-9_f64.mul_add(value.re.abs().max(approx.re.abs()), 1e-13);
-                converged &= (value.re - approx.re).abs() <= tolerance;
+                converged &= tolerances.current_ok(value.re, approx.re);
             }
         }
         Ok(converged)

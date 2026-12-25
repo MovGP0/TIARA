@@ -241,7 +241,12 @@ impl Stamp {
         ]
     }
 
-    pub fn update(&mut self, ctx: Context<'_>, v: [C; 4]) -> Result<([f64; 4], bool), Error> {
+    pub fn update(
+        &mut self,
+        ctx: Context<'_>,
+        v: [C; 4],
+        tolerances: &crate::Tolerances,
+    ) -> Result<([f64; 4], bool), Error> {
         let model = ctx.model;
         let mut next = self.bias;
         let mut done = true;
@@ -264,15 +269,14 @@ impl Stamp {
                 }
                 .limit(self.bias[i], raw)
             };
-            done &= next[i].to_bits() == raw.to_bits()
-                && (next[i] - self.bias[i]).abs() <= 1e-10_f64.mul_add(next[i].abs(), 1e-12);
+            done &=
+                next[i].to_bits() == raw.to_bits() && tolerances.voltage_ok(self.bias[i], next[i]);
         }
         if done {
             let actual = Self::new(ctx, next)?;
             done &= (self.series[1] - actual.series[1]).abs() <= 1e-10 * actual.series[1];
             for (row, estimate) in actual.currents(v).into_iter().zip(self.currents(v)) {
-                let tolerance = 1e-9_f64.mul_add(row.re.abs().max(estimate.re.abs()), 1e-13);
-                done &= (estimate.re - row.re).abs() <= tolerance;
+                done &= tolerances.current_ok(row.re, estimate.re);
             }
             if done {
                 self.state = actual.state;

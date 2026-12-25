@@ -54,6 +54,7 @@ impl Stamp {
         terminal: f64,
         drive: &Drive<'_>,
         name: &str,
+        tolerances: &crate::Tolerances,
     ) -> Result<(f64, bool), Error> {
         let rs = model.resistance;
         let raw = (-rs).mul_add(self.intercept, terminal) / rs.mul_add(self.conductance, 1.);
@@ -62,16 +63,13 @@ impl Stamp {
         }
         let next = model.limit(self.junction, raw);
         // A limited step cannot be accepted, even when the update is tiny.
-        if next.to_bits() != raw.to_bits()
-            || (next - self.junction).abs() > 1e-10_f64.mul_add(next.abs(), 1e-12)
-        {
+        if next.to_bits() != raw.to_bits() || !tolerances.voltage_ok(self.junction, next) {
             return Ok((next, false));
         }
         let j = model.junction(next)?;
         let actual = drive.s.re.mul_add(j.charge, j.current) + drive.history(name).re;
         let estimated = self.current(terminal.into()).re;
-        let tolerance = 1e-9_f64.mul_add(actual.abs().max(estimated.abs()), 1e-13);
-        Ok((next, (actual - estimated).abs() <= tolerance))
+        Ok((next, tolerances.current_ok(actual, estimated)))
     }
 }
 
@@ -178,17 +176,16 @@ impl<'a> Circuit<'a> {
             if drive.ac || linear {
                 return Ok((x, stamps));
             }
-            let mut converged = true;
+            let mut failed = None;
+            let tol = &self.tolerances;
             for m in &mut mos {
-                if !m.update(drive, &x, &stamps.mos1)? {
-                    converged = false;
-                    last = m.name;
+                if !m.update(drive, &x, &stamps.mos1, tol)? {
+                    failed = Some(m.name);
                 }
             }
             for fet in &mut fets {
-                if !fet.update(drive, &x, &stamps.jfet)? {
-                    converged = false;
-                    last = fet.name;
+                if !fet.update(drive, &x, &stamps.jfet, tol)? {
+                    failed = Some(fet.name);
                 }
             }
             for (&(name, [c, b, e, ext, sub], ctx), v) in transistors.iter().zip(&mut biases) {
@@ -199,25 +196,26 @@ impl<'a> Circuit<'a> {
                 let (next, done) = stamp.update(
                     ctx,
                     [x[b] - x[e], x[b] - x[c], x[ext] - x[c], x[sub] - x[c]],
+                    tol,
                 )?;
                 *v = next;
                 if !done {
-                    converged = false;
-                    last = name;
+                    failed = Some(name);
                 }
             }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
                 let terminal = x[d.p].re - x[d.n].re;
-                let (next, done) = stamps.diodes[d.name].update(model, terminal, drive, d.name)?;
+                let (next, done) =
+                    stamps.diodes[d.name].update(model, terminal, drive, d.name, tol)?;
                 *v = next;
                 if !done {
-                    converged = false;
-                    last = d.name;
+                    failed = Some(d.name);
                 }
             }
-            if converged {
+            let Some(name) = failed else {
                 return Ok((x, stamps));
-            }
+            };
+            last = name;
         }
         Err(Error::NoConvergence(last.into()))
     }

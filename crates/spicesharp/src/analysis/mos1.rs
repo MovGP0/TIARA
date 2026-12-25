@@ -219,6 +219,7 @@ impl Bias<'_, '_> {
         drive: &Drive<'_>,
         x: &[C],
         stamps: &BTreeMap<&str, Stamp>,
+        tolerances: &crate::Tolerances,
     ) -> Result<bool, Error> {
         let raw = bias(self.nodes, x, self.model.sign());
         if !raw.into_iter().all(f64::is_finite) {
@@ -244,14 +245,13 @@ impl Bias<'_, '_> {
             }
         }
         for (previous, v) in self.voltage.into_iter().zip(next) {
-            converged &= (previous - v).abs() <= 1e-10_f64.mul_add(v.abs(), 1e-12);
+            converged &= tolerances.voltage_ok(previous, v);
         }
         self.voltage = next;
         if converged {
             let actual = self.stamp(drive)?.currents(x);
             for (value, approx) in actual.into_iter().zip(stamps[self.name].currents(x)) {
-                let tolerance = 1e-9_f64.mul_add(value.re.abs().max(approx.re.abs()), 1e-13);
-                converged &= (value.re - approx.re).abs() <= tolerance;
+                converged &= tolerances.current_ok(value.re, approx.re);
             }
         }
         Ok(converged)
@@ -419,7 +419,12 @@ mod tests {
                 voltage: [0.; 3],
             };
             let trial = [drain, 2., 0., 1.5].map(C::from);
-            assert!(!device.update(&Drive::default(), &trial, &BTreeMap::new())?);
+            assert!(!device.update(
+                &Drive::default(),
+                &trial,
+                &BTreeMap::new(),
+                &crate::Tolerances::default()
+            )?);
             assert!((device.voltage[1] - drain).abs() < f64::EPSILON);
             assert!(device.voltage[2] < 1.5);
         }

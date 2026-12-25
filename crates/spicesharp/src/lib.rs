@@ -22,6 +22,8 @@ use std::fmt;
 pub use sweep::Sweep;
 
 mod thermal;
+mod tolerances;
+pub use tolerances::Tolerances;
 
 mod analysis;
 mod bipolar;
@@ -150,6 +152,7 @@ struct Device<'a> {
 /// Bound topology. Each analysis owns its numerical state.
 #[derive(Debug)]
 pub struct Circuit<'a> {
+    tolerances: Tolerances,
     devices: Vec<Device<'a>>,
     line_inputs: BTreeMap<&'a str, [f64; 2]>,
     mutual: Vec<coupling::Pair<'a>>,
@@ -316,6 +319,7 @@ impl<'a> Circuit<'a> {
         let dynamic_issue =
             topology::problem(&devices, &nodes, &labels[..nodes.len()], Some(&dynamics));
         Ok(Self {
+            tolerances: Tolerances::default(),
             devices,
             line_inputs: BTreeMap::new(),
             mutual: Vec::new(),

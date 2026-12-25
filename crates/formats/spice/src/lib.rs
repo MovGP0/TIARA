@@ -19,6 +19,7 @@ pub mod jfet;
 pub mod line;
 pub mod model;
 pub mod mosfet;
+pub mod options;
 pub mod passive;
 mod request;
 mod sections;

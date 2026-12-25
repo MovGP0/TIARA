@@ -1,6 +1,7 @@
 mod arithmetic;
 mod buffers;
 mod counters;
+mod decoder_pinouts;
 mod decoders;
 mod flip_flops;
 mod gates;
@@ -24,11 +25,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 246),
-        ("74xx_IEEE", 113),
+        ("74xx", 247),
+        ("74xx_IEEE", 142),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 71),
+        ("4xxx_IEEE", 80),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -135,6 +136,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
         transceivers::check(body, name);
         line_drivers::check(body, lib, name, unit);
         registers::check(body, name, unit);
+        decoder_pinouts::check(body, lib, name, unit);
     }
     shift::check(body, name, unit);
 }
@@ -276,6 +278,10 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "G"
                         | "PRI/BIN"
                         | "PRI/BCD"
+                        | "XS3/DEC"
+                        | "XS3 GRAY/DEC"
+                        | "KEY/BIN"
+                        | "≥3"
                         | "X/Y"
                         | "DX"
                         | "G3"
@@ -492,6 +498,7 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "4068" | "4078" if lib == "4xxx_IEEE" => (&["6", "8"], 1, 1..=last),
         "7420" | "7421" | "7422" if lib == "74xx_IEEE" => (&["3", "11"], 0, 1..=last),
         "7430" if lib == "74xx_IEEE" => (&["9", "10", "13"], 0, 1..=last),
+        "74147" if lib == "74xx_IEEE" => (&["15"], 1, 1..=last),
         "7454" if lib == "74xx" => (&["6", "11", "12"], 2, 0..=0),
         "74LS54N" => (&["8"], 2, 0..=0),
         "74LS55" => (&["5", "6", "9"], 2, 0..=0),

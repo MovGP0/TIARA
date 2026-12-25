@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad decoders and display drivers
+
+**Check older 74xx_IEEE:74LS49 designs before ordering a board.** The previous drawing used pad 4 twice. [TI’s pinout](https://www.ti.com/lit/ds/symlink/sn74ls47.pdf#page=1) assigns blanking to pad 3 and D to pad 4. Both wire positions are unchanged. Existing documents retain their embedded symbols. When replacing one, check the two nets separately against the schematic and the PCB.
+
+| Devices | Connection checks |
+| --- | --- |
+| [7446, 7447, 7448 and 74LS49](https://www.ti.com/lit/ds/symlink/sn74ls47.pdf#page=2), [74246 through 74249](https://www.bitsavers.org/components/ti/_dataBooks/1981_TI_The_TTL_Data_Book_For_Design_Engineers_2ed.pdf#page=608) | The 16-pin drivers share bidirectional BI/RBO on 4. The 46 and 47 families sink current for an active segment. The 48 and 49 families have active-high segments. Only the 48 family has internal segment pull-ups. |
+| [74147, 74148](https://www.ti.com/lit/ds/symlink/sn74ls148.pdf) and [74LS348](https://www.ti.com/lit/ds/symlink/sn74ls348.pdf) | The 147 encodes zero when no input is asserted. Pad 15 is unused. On the 148 and 348, pad 10 is input zero. Only the 348 places A0–A2 in a high-impedance state. GS and EO remain driven. |
+| [4514 and 4515](https://www.ti.com/lit/ds/symlink/cd4514b.pdf), [4555 and 4556](https://www.ti.com/lit/ds/symlink/cd4555b.pdf) | Pin 23 inhibits both 451x decoders when high. The 4514 and 4555 select a high output. The 4515 and 4556 select a low output. |
+| [MM74C923](https://www.sigmaelectronica.net/manuals/74C923.pdf#page=8) | X1–X4 are open-drain scan outputs. The five Y inputs read the rows. A is the least significant output bit. OE controls data A–E independently of DA. |
+
+The Standard and IEC 60617 drawings preserve wire positions across all 39 entries. The metadata review leaves 74LS239 unchanged pending a manufacturer reference for its address inputs.
+
 ### KiCad latches and registers
 
 **Check older 4099 designs before laying out a board.** The previous symbol omitted Q6 (pad 15). The new symbol places Q6 below Q7 so existing Q7 wires stay on pad 1. Saved designs keep their embedded symbols. Check the net at pad 15 after replacing an older symbol.

@@ -21,6 +21,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 pub use sweep::Sweep;
 
+mod gear;
+pub use gear::{GEAR_HISTORY, GearStep};
 mod pivot;
 mod thermal;
 mod tolerances;

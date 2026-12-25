@@ -1402,7 +1402,7 @@ fn timed_run(
     )
 }
 
-const MAX_GEAR_ORDER: usize = 6;
+use spicesharp::{GEAR_HISTORY, GearStep};
 
 #[derive(Debug, Clone, Copy)]
 enum TransientRule {
@@ -1465,9 +1465,20 @@ impl TransientHistory {
         );
     }
 
-    fn integration(&self, elapsed: f64) -> IntegrationStep {
-        match self.rule {
-            TransientRule::Gear(order) => self.gear.integration(elapsed, order),
+    fn integration(&self, elapsed: f64) -> Result<IntegrationStep, Error> {
+        Ok(match self.rule {
+            TransientRule::Gear(order) => {
+                let step = GearStep::new(elapsed, &self.gear.intervals, order)?;
+                IntegrationStep {
+                    elapsed,
+                    interval: step.interval(),
+                    history: if step.order() == 1 {
+                        StepHistory::Latest
+                    } else {
+                        StepHistory::Gear(step)
+                    },
+                }
+            }
             // The first step establishes a consistent current and voltage history.
             TransientRule::Trapezoidal if self.has_step => IntegrationStep {
                 elapsed,
@@ -1477,7 +1488,7 @@ impl TransientHistory {
             TransientRule::BackwardEuler | TransientRule::Trapezoidal => {
                 IntegrationStep::backward_euler(elapsed)
             }
-        }
+        })
     }
 
     fn restart(&mut self) {
@@ -1489,68 +1500,12 @@ impl TransientHistory {
 #[derive(Debug, Clone, Default)]
 struct GearHistory {
     /// Previous interval lengths, most recent first. Zero marks unused entries.
-    intervals: [f64; MAX_GEAR_ORDER - 1],
+    intervals: [f64; GEAR_HISTORY],
     /// Storage values preceding the latest value in `TransientHistory::held`.
-    earlier: BTreeMap<usize, [f64; MAX_GEAR_ORDER - 1]>,
+    earlier: BTreeMap<usize, [f64; GEAR_HISTORY]>,
 }
 
 impl GearHistory {
-    fn integration(&self, elapsed: f64, requested: u8) -> IntegrationStep {
-        // Use the classical bound for BDF2 and Skelboe's practical swing limits
-        // for higher orders. Any shorter stencil must include the newest step.
-        // This lets the order fall temporarily on recovery from a short corner step.
-        const MAX_GROWTH: [f64; MAX_GEAR_ORDER - 1] =
-            [1.0 + std::f64::consts::SQRT_2, 1.9, 1.5, 1.2, 1.05];
-        let mut ages = [1.0; MAX_GEAR_ORDER];
-        let mut order = 1;
-        let mut growth = 1.0_f64;
-        let mut newer = elapsed;
-        for (&older, limit) in self
-            .intervals
-            .iter()
-            .zip(MAX_GROWTH)
-            .take(usize::from(requested) - 1)
-        {
-            if older == 0.0 {
-                break;
-            }
-            growth = growth.max(newer / older);
-            let age = ages[order - 1] + older / elapsed;
-            if growth > limit || !age.is_finite() {
-                break;
-            }
-            ages[order] = age;
-            order += 1;
-            newer = older;
-        }
-        if order == 1 {
-            return IntegrationStep::backward_euler(elapsed);
-        }
-        let ages = &ages[..order];
-        // Differentiate the Lagrange interpolant at the new point (age zero).
-        // The ages are in units of the current time step.
-        let leading: f64 = ages.iter().map(|age| age.recip()).sum();
-        let mut weights = [0.0; MAX_GEAR_ORDER - 1];
-        for (index, &age) in ages.iter().enumerate().skip(1) {
-            let weight = ages
-                .iter()
-                .enumerate()
-                .filter(|(other, _)| *other != index)
-                .fold(-age.recip() / leading, |value, (_, &other)| {
-                    value * (other / (other - age))
-                });
-            if !weight.is_finite() {
-                return IntegrationStep::backward_euler(elapsed);
-            }
-            weights[index - 1] = weight;
-        }
-        IntegrationStep {
-            elapsed,
-            interval: elapsed / leading,
-            history: StepHistory::Gear(weights),
-        }
-    }
-
     fn record_value(&mut self, part: usize, value: f64) {
         let earlier = self.earlier.entry(part).or_default();
         earlier.rotate_right(1);
@@ -1567,7 +1522,7 @@ impl GearHistory {
 enum StepHistory {
     Latest,
     Trapezoidal,
-    Gear([f64; MAX_GEAR_ORDER - 1]),
+    Gear(GearStep),
 }
 
 #[derive(Clone, Copy)]
@@ -1588,23 +1543,11 @@ impl IntegrationStep {
 
     fn held(self, history: &TransientHistory, part: usize) -> StoredEnergy {
         let mut held = history.at(part);
-        let StepHistory::Gear(weights) = self.history else {
-            return held;
-        };
-        let Some(earlier) = history.gear.earlier.get(&part) else {
-            return held;
-        };
-        // Sum differences from the latest value so a constant history remains exact.
-        held.value = weights
-            .iter()
-            .zip(earlier)
-            .fold(held.value, |carry, (&weight, &older)| {
-                if weight == 0.0 {
-                    carry
-                } else {
-                    weight.mul_add(held.value - older, carry)
-                }
-            });
+        if let StepHistory::Gear(step) = self.history
+            && let Some(earlier) = history.gear.earlier.get(&part)
+        {
+            held.value = step.held(held.value, earlier);
+        }
         held
     }
 
@@ -1793,7 +1736,7 @@ fn integrate(
 ) -> Result<Table, Error> {
     history.waves.prepare(circuit, at, next);
     let elapsed = next - at;
-    let integration = history.integration(elapsed);
+    let integration = history.integration(elapsed)?;
     let devices = companion(circuit, integration, history, next);
     let table = if circuit.has_models() {
         bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(|why| {

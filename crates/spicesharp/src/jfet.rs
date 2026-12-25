@@ -130,7 +130,7 @@ impl JfetModel {
     }
 
     /// Signed gate-side charges in coulombs for the two intrinsic junctions,
-    /// ordered gate-source then gate-drain. Inputs are signed terminal voltages.
+    /// ordered gate-source then gate-drain. Inputs are signed intrinsic voltages.
     ///
     /// # Errors
     /// Invalid model parameters or nonfinite inputs and results.

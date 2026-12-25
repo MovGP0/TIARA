@@ -8,6 +8,8 @@ pub(super) struct Device {
     law: JfetTemperature,
     local: Option<f64>,
     offset: f64,
+    /// Signed intrinsic VGS and VGD, in junction order.
+    pub initial: Option<[f64; 2]>,
 }
 
 impl Model {
@@ -98,6 +100,7 @@ impl Model {
             law,
             local: None,
             offset: 0.,
+            initial: None,
         })
     }
 }
@@ -137,6 +140,23 @@ impl Device {
                 _ => multiplier = v,
             }
             words.push(format!("{key}={v:e}"));
+        }
+        if let Some((drain, rest)) = fields.initial.split_first() {
+            let vds = number(drain)?;
+            let vgs = rest.first().map_or(Ok(0.), number)?;
+            let vgd = vgs - vds;
+            if !vgd.is_finite() {
+                return Err(Diagnostic::at(
+                    drain,
+                    "JFET initial VGS minus VDS must be finite.",
+                ));
+            }
+            device.initial = Some([vgs, vgd]);
+            words.push(if rest.is_empty() {
+                format!("IC={vds:e}")
+            } else {
+                format!("IC={vds:e},{vgs:e}")
+            });
         }
         let m = &mut device.nominal;
         let scale = area * multiplier;

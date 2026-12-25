@@ -18,6 +18,7 @@ pub struct BoundJfet {
     series: [String; 2],
     gates: [String; 2],
     model: JfetModel,
+    initial: Option<[f64; 2]>,
 }
 
 impl Circuit {
@@ -62,7 +63,11 @@ impl Circuit {
 }
 
 impl BoundJfet {
-    pub(crate) fn new(card: &str, model: JfetModel) -> Result<Self, Error> {
+    pub(crate) fn new(
+        card: &str,
+        model: JfetModel,
+        initial: Option<[f64; 2]>,
+    ) -> Result<Self, Error> {
         // Instance fields following the model are already bound into the effective model.
         let tokens: Vec<_> = card.split_whitespace().take(5).collect();
         let &[name, drain, gate, source, _] = tokens.as_slice() else {
@@ -92,7 +97,34 @@ impl BoundJfet {
             series: std::array::from_fn(|i| format!("{name}#r{i}")),
             gates: std::array::from_fn(|i| format!("{name}#g{i}")),
             model,
+            initial,
         })
+    }
+
+    fn constraint(&self, detail: String) -> Error {
+        Error::DeviceConstraint {
+            device: self.name.clone(),
+            detail,
+        }
+    }
+
+    pub(super) fn seed(&self, base: usize, history: &mut TransientHistory) -> Result<(), Error> {
+        let Some(volts) = self.initial else {
+            return Ok(());
+        };
+        // The edge solve holds intrinsic voltages. The first integration
+        // trial also needs the matching charge at this device's temperature.
+        let charges = self
+            .model
+            .gate_charges(volts[0], volts[1])
+            .map_err(|why| self.constraint(format!("Invalid JFET initial charge: {why}")))?;
+        for (i, charge) in charges.into_iter().enumerate() {
+            if [self.model.cgs, self.model.cgd][i] > 0. {
+                history.junction_voltages.insert(base + i, volts[i]);
+                history.seed(base + i, charge);
+            }
+        }
+        Ok(())
     }
 
     pub(super) fn load<'a>(
@@ -144,7 +176,10 @@ impl BoundJfet {
                         .get(&key)
                         .copied()
                         .unwrap_or_default();
-                    if !forest.add(&self.gate, node, v, "JFET junction voltage")? {
+                    if !forest
+                        .add(&self.gate, node, v, "JFET junction voltage")
+                        .map_err(|why| self.constraint(why.to_string()))?
+                    {
                         continue;
                     }
                     Element::Voltage(v)

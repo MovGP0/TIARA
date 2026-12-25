@@ -59,7 +59,8 @@ impl Program {
                 {
                     diagnostic.bytes.clone_from(key);
                 }
-                if let dc_solver::Error::Newton { device, .. } = why
+                if let dc_solver::Error::Newton { device, .. }
+                | dc_solver::Error::DeviceConstraint { device, .. } = why
                     && let Some(part) = self.elements.iter().find(|e| e.reference.text == device)
                 {
                     diagnostic.bytes.clone_from(&part.reference.bytes);
@@ -141,6 +142,7 @@ impl Program {
                     dc_solver::BoundJfet::new(
                         &self.netlist.lines[index],
                         j.at(&e.reference, ambient)?,
+                        j.initial,
                     )
                     .map_err(|why| problem(why.to_string()))?,
                 );

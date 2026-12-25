@@ -190,6 +190,8 @@ pub enum Error {
     PwlDomain(String),
     /// Two capacitors constrain the same voltage to incompatible values.
     ConflictingPresets(String),
+    /// A named device cannot apply a voltage or charge constraint.
+    DeviceConstraint { device: String, detail: String },
     /// The circuit has no ground, so nothing is measured against anything.
     NoGround,
     /// A transient resistor (possibly a storage companion) has a nonpositive resistance.
@@ -210,6 +212,7 @@ impl std::fmt::Display for Error {
             Self::Beyond(what) => write!(f, "{what} is beyond the built-in solver"),
             Self::Unreadable(line) => write!(f, "this cannot be read: {line}"),
             Self::PwlDomain(what) | Self::ConflictingPresets(what) => f.write_str(what),
+            Self::DeviceConstraint { device, detail } => write!(f, "{device}: {detail}"),
             Self::NoGround => write!(f, "the circuit has no ground"),
             Self::Pivot(detail) => f.write_str(detail),
             Self::StepResistance => write!(f, "transient resistance must be positive"),
@@ -1864,6 +1867,9 @@ fn transient_start(
     } else {
         let presets = if initial_state == crate::spice_netlist::TransientInitialState::Saved {
             apply_saved_storage(circuit, &mut history)?;
+            for (i, fet) in circuit.jfets.iter().enumerate() {
+                fet.seed(circuit.parts.len() + 2 * i, &mut history)?;
+            }
             for (index, fet) in circuit.mos_devices() {
                 fet.seed(index, &mut history);
             }

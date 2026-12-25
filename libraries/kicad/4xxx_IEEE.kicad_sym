@@ -735,7 +735,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4006b-mil.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -746,7 +746,18 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "18-stage static shift register, two 4-stage and two 5-stage sections, falling-edge shift, delayed output on pad 2"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -858,7 +869,7 @@
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
-				(name "DA"
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -873,10 +884,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -10.16 5.08 0)
 				(length 3.81)
-				(name "~{CP}"
+				(name "CP"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -894,7 +905,7 @@
 			(pin input line
 				(at -10.16 -2.54 0)
 				(length 3.81)
-				(name "DC"
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -912,7 +923,7 @@
 			(pin input line
 				(at -10.16 -7.62 0)
 				(length 3.81)
-				(name "DB"
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -930,7 +941,7 @@
 			(pin input line
 				(at -10.16 -10.16 0)
 				(length 3.81)
-				(name "DD"
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -948,7 +959,7 @@
 			(pin output line
 				(at 10.16 -10.16 180)
 				(length 3.81)
-				(name "Q3D"
+				(name "D4+4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -966,7 +977,7 @@
 			(pin output line
 				(at 10.16 -12.7 180)
 				(length 3.81)
-				(name "Q4D"
+				(name "D4+5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -984,7 +995,7 @@
 			(pin output line
 				(at 10.16 -7.62 180)
 				(length 3.81)
-				(name "Q3B"
+				(name "D3+4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1002,7 +1013,7 @@
 			(pin output line
 				(at 10.16 -2.54 180)
 				(length 3.81)
-				(name "Q3B"
+				(name "D2+4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1020,7 +1031,7 @@
 			(pin output line
 				(at 10.16 -5.08 180)
 				(length 3.81)
-				(name "Q4C"
+				(name "D2+5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1036,9 +1047,27 @@
 				)
 			)
 			(pin output line
+				(at 10.16 5.08 180)
+				(length 3.81)
+				(name "D1+4'"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "Q3A"
+				(name "D1+4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -4421,7 +4450,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4014b.pdf"
 			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4432,7 +4461,18 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit shift register with synchronous active-high parallel load, rising-edge clock and three serial taps"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4875,7 +4915,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4015b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4886,7 +4926,18 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual 4-stage serial-in parallel-out shift register, rising-edge clocks and independent active-high resets"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8790,7 +8841,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd40194b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8801,7 +8852,18 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit bidirectional universal shift register, synchronous parallel load, asynchronous active-low reset"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8931,7 +8993,7 @@
 			(pin input line
 				(at -10.16 0 0)
 				(length 3.81)
-				(name "DSr"
+				(name "SR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9021,7 +9083,7 @@
 			(pin input line
 				(at -10.16 -12.7 0)
 				(length 3.81)
-				(name "DSl"
+				(name "SL"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14149,7 +14211,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.mouser.com/datasheet/2/302/HEF40373B_CNV_3-188717.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14160,7 +14222,18 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Octal transparent D latch, active-high latch enable and active-low three-state output enable"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14175,7 +14248,7 @@
 			(pin input line
 				(at -12.7 10.16 0)
 				(length 7.62)
-				(name "~{EN}"
+				(name "~{EO}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14211,7 +14284,7 @@
 			(pin input line
 				(at -12.7 7.62 0)
 				(length 7.62)
-				(name "ST"
+				(name "E"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14374,10 +14447,10 @@
 			)
 		)
 		(symbol "40373_1_0"
-			(pin output line
+			(pin tri_state line
 				(at 12.7 3.81 180)
 				(length 7.62)
-				(name ""
+				(name "O0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14395,7 +14468,7 @@
 			(pin input line
 				(at -12.7 3.81 0)
 				(length 7.62)
-				(name ""
+				(name "D0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14413,7 +14486,7 @@
 			(pin input line
 				(at -12.7 1.27 0)
 				(length 7.62)
-				(name ""
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14428,10 +14501,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 1.27 180)
 				(length 7.62)
-				(name ""
+				(name "O1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14446,10 +14519,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 -1.27 180)
 				(length 7.62)
-				(name ""
+				(name "O2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14467,7 +14540,7 @@
 			(pin input line
 				(at -12.7 -1.27 0)
 				(length 7.62)
-				(name ""
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14485,7 +14558,7 @@
 			(pin input line
 				(at -12.7 -3.81 0)
 				(length 7.62)
-				(name ""
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14500,10 +14573,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 -3.81 180)
 				(length 7.62)
-				(name ""
+				(name "O3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14518,10 +14591,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 -6.35 180)
 				(length 7.62)
-				(name ""
+				(name "O4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14539,7 +14612,7 @@
 			(pin input line
 				(at -12.7 -6.35 0)
 				(length 7.62)
-				(name ""
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14557,7 +14630,7 @@
 			(pin input line
 				(at -12.7 -8.89 0)
 				(length 7.62)
-				(name ""
+				(name "D5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14572,10 +14645,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 -8.89 180)
 				(length 7.62)
-				(name ""
+				(name "O5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14590,10 +14663,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 -11.43 180)
 				(length 7.62)
-				(name ""
+				(name "O6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14611,7 +14684,7 @@
 			(pin input line
 				(at -12.7 -11.43 0)
 				(length 7.62)
-				(name ""
+				(name "D6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14629,7 +14702,7 @@
 			(pin input line
 				(at -12.7 -13.97 0)
 				(length 7.62)
-				(name ""
+				(name "D7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14644,10 +14717,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 12.7 -13.97 180)
 				(length 7.62)
-				(name ""
+				(name "O7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14702,7 +14775,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.digchip.com/datasheets/download_datasheet.php?id=369790&part-number=HEF40374BDB"
+		(property "Datasheet" "https://standby-shop.eu/media/products/34f72e55fa8c58962cb263b1c6303d17/attachments/de/40374-philips.PDF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14713,7 +14786,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit D-flip-flop with 3-State outputs"
+		(property "Description" "Octal D flip-flop, rising-edge clock and active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14724,7 +14797,18 @@
 				)
 			)
 		)
-		(property "ki_keywords" "CMOS BUFFER 3State"
+		(property "ki_keywords" "CMOS D flip-flop 3State"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14739,7 +14823,7 @@
 			(pin input line
 				(at -12.7 10.16 0)
 				(length 7.62)
-				(name "~{E}"
+				(name "~{EO}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14775,7 +14859,7 @@
 			(pin input clock
 				(at -12.7 7.62 0)
 				(length 7.62)
-				(name "Ck"
+				(name "CP"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14928,7 +15012,7 @@
 			(pin tri_state line
 				(at 12.7 3.81 180)
 				(length 7.62)
-				(name ""
+				(name "O0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14946,7 +15030,7 @@
 			(pin input line
 				(at -12.7 3.81 0)
 				(length 7.62)
-				(name ""
+				(name "D0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14964,7 +15048,7 @@
 			(pin input line
 				(at -12.7 1.27 0)
 				(length 7.62)
-				(name ""
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14982,7 +15066,7 @@
 			(pin tri_state line
 				(at 12.7 1.27 180)
 				(length 7.62)
-				(name ""
+				(name "O1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15000,7 +15084,7 @@
 			(pin tri_state line
 				(at 12.7 -1.27 180)
 				(length 7.62)
-				(name ""
+				(name "O2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15018,7 +15102,7 @@
 			(pin input line
 				(at -12.7 -1.27 0)
 				(length 7.62)
-				(name ""
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15036,7 +15120,7 @@
 			(pin input line
 				(at -12.7 -3.81 0)
 				(length 7.62)
-				(name ""
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15054,7 +15138,7 @@
 			(pin tri_state line
 				(at 12.7 -3.81 180)
 				(length 7.62)
-				(name ""
+				(name "O3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15072,7 +15156,7 @@
 			(pin tri_state line
 				(at 12.7 -6.35 180)
 				(length 7.62)
-				(name ""
+				(name "O4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15090,7 +15174,7 @@
 			(pin input line
 				(at -12.7 -6.35 0)
 				(length 7.62)
-				(name ""
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15108,7 +15192,7 @@
 			(pin input line
 				(at -12.7 -8.89 0)
 				(length 7.62)
-				(name ""
+				(name "D5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15126,7 +15210,7 @@
 			(pin tri_state line
 				(at 12.7 -8.89 180)
 				(length 7.62)
-				(name ""
+				(name "O5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15144,7 +15228,7 @@
 			(pin tri_state line
 				(at 12.7 -11.43 180)
 				(length 7.62)
-				(name ""
+				(name "O6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15162,7 +15246,7 @@
 			(pin input line
 				(at -12.7 -11.43 0)
 				(length 7.62)
-				(name ""
+				(name "D6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15180,7 +15264,7 @@
 			(pin input line
 				(at -12.7 -13.97 0)
 				(length 7.62)
-				(name ""
+				(name "D7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15198,7 +15282,7 @@
 			(pin tri_state line
 				(at 12.7 -13.97 180)
 				(length 7.62)
-				(name ""
+				(name "O7"
 					(effects
 						(font
 							(size 1.27 1.27)

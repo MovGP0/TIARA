@@ -13187,7 +13187,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/HEF4021B.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4021b.pdf"
 			(at 0 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13198,7 +13198,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit static shift register"
+		(property "Description" "8-bit shift register with asynchronous active-high parallel load, rising-edge shift and three serial taps"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13220,7 +13220,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm* SOIC*5.3x10.2mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13407,7 +13407,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -10.16 15.24 0)
 				(length 2.54)
 				(name "CP"
@@ -44333,7 +44333,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit serial-in parallel-out shift register, 3..15V"
+		(property "Description" "8-stage shift register with transparent storage latch, active-high output enable and two serial cascade outputs"
 			(at 0.254 -28.448 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44355,7 +44355,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*16*3.9x9.9mm*P1.27mm* TSSOP*16*4.4x5mm*P0.65mm*"
+		(property "ki_fp_filters" "SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44632,7 +44632,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -10.16 10.16 0)
 				(length 2.54)
 				(name "CP"

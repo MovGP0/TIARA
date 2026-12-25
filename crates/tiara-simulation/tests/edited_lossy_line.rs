@@ -332,6 +332,51 @@ fn report_just_after_a_launch_keeps_the_far_gate_at_bias_until_arrival() {
 }
 
 #[test]
+fn gate_charge_holds_behind_both_jfet_series_resistances_at_first_arrival() {
+    // At 6 ns, the intrinsic nodes move together. The external pins see
+    // different fractions of this step through their own series paths.
+    let load = 1. / 1020. + 1. / 105.;
+    let delta = 0.5 * (-0.5_f64).exp() / 50_f64.mul_add(load, 1.);
+    for (model, sign) in [("NJF", 1.), ("PJF", -1.)] {
+        for line in [
+            "O1 a 0 g 0 cab\n.model cab LTRA(R=50 L=250n C=100p LEN=1)",
+            "Y1 a 0 g 0 cab LEN=1\n.model cab TXL(R=50 L=250n C=100p LENGTH=1)",
+        ] {
+            for grid in [
+                ".5n 7n 0 .1n",
+                "0 7n 0 .1n",
+                ".5n 7n 0 .1n\n.options TRTOL=7",
+            ] {
+                let text = format!(
+                    "JFET gate driven through a lossy cable\nVin in 0 DC {0} PULSE({0} {1} 1n 0 0 10n 20n)\nRg in a 50\n{line}\nVdd vdd 0 {2}\nRload vdd d 1k\nRbias s 0 100\nJ1 d g s amp\n.model amp {model}(VTO=-2 BETA=100u RD=20 RS=5 CGS=100p CGD=50p)\n.tran {grid}\n.end",
+                    -sign,
+                    -0.5 * sign,
+                    10. * sign
+                );
+                let t = run_transient(&text);
+                let k = t
+                    .rows
+                    .iter()
+                    .position(|row| (row[0] - 6e-9).abs() < 1e-22)
+                    .unwrap();
+                // After arrival the reverse-biased gate continues charging.
+                let gate = t.column("V(g)").unwrap();
+                assert!(sign * (gate.last().unwrap() - gate[k]) > 0.);
+                for (column, factor) in
+                    [("V(g)", 1.), ("V(d)", 1000. / 1020.), ("V(s)", 100. / 105.)]
+                {
+                    let v = t.column(column).unwrap();
+                    for &before in &v[..k] {
+                        near(before, v[0]);
+                    }
+                    near(v[k] - v[0], sign * delta * factor);
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn switch_transition_launches_a_delayed_front() {
     let source = "Switch\nVin in 0 1\nVgate g 0 PWL(0 0 2n 2 10n 2)\nS1 in a g 0 key\n.model key SW(VT=1 VH=0 RON=50 ROFF=1Meg)\nO1 a 0 b 0 cab\n.model cab LTRA(R=10 L=250n C=100p LEN=1)\nRl b 0 50\n.tran .5n 7n 0 .125n\n.end";
     let t = run_transient(source);

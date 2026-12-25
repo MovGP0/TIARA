@@ -181,10 +181,10 @@ pub(super) fn run_counted(
         // Its companion conductance would amplify roundoff into a current.
         // Compensate repeated additions. Carry the rounding residual only
         // when this trial is accepted without snapping to a boundary.
-        let increment = trial_interval
+        let intended = trial_interval
             .min(drive_limit(circuit, at, max_step))
-            .min(history.waves.startup_limit(max_step))
-            - rounding;
+            .min(history.waves.startup_limit(max_step));
+        let increment = intended - rounding;
         let proposed = at + increment;
         let bound = reports.bound(at, proposed);
         let (next, _) = transient_boundary(circuit, at, bound, 4. * f64::EPSILON * bound);
@@ -267,8 +267,18 @@ pub(super) fn run_counted(
             (2.0 * trial_interval).min(max_step)
         } else {
             hold_growth = hold_growth.saturating_sub(1);
-            elapsed
+            retained_interval(next, proposed, intended, elapsed)
         };
+    }
+}
+
+// Reusing a rounded difference defeats compensated addition. Keep the
+// intended interval unless a boundary shortened it beyond rounding error.
+fn retained_interval(next: f64, proposed: f64, intended: f64, elapsed: f64) -> f64 {
+    if (next - proposed).abs() <= 8. * f64::EPSILON * next {
+        intended
+    } else {
+        elapsed
     }
 }
 

@@ -132,7 +132,7 @@ pub struct Transient<'c, 'a> {
     switches: crate::SwitchStates,
     lines: BTreeMap<&'a str, crate::LineHistory>,
     uninitialized: bool,
-    diffusive: Vec<crate::rlgc::diffusion::Line<'a>>,
+    diffusive: Vec<crate::rlgc::diffusion::Line>,
     dispersive: Vec<crate::rlgc::dispersive::Line<'a>>,
     // Charge or flux and its derivative (capacitor current or inductor voltage).
     memory: BTreeMap<&'a str, (f64, f64)>,

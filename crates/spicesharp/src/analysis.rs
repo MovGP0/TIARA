@@ -45,6 +45,10 @@ struct Drive<'a> {
 }
 
 impl Drive<'_> {
+    fn internal_lines(&self) -> bool {
+        !self.dispersion.is_empty() || !self.diffusion.is_empty()
+    }
+
     fn resistance(&self, name: &str, nominal: f64) -> f64 {
         self.resistances
             .get(name)
@@ -418,9 +422,13 @@ impl<'a> Circuit<'a> {
 
     fn check_topology(&self, drive: &Drive<'_>) -> Result<(), Error> {
         if let Some(binding) = &self.dispersion {
-            binding.validate(drive.ac, drive.s.re, !drive.dispersion.is_empty())?;
+            binding.validate(drive.ac, drive.s.re, drive.internal_lines())?;
         }
-        if drive.s.re > 0.
+        if (drive.s.re > 0.
+            || self
+                .dispersion
+                .as_ref()
+                .is_some_and(|b| b.elapsed.is_some()))
             && self.line_inputs.is_empty()
             && drive.waves.is_empty()
             && self.devices.iter().any(|d| d.element.wave_line().is_some())
@@ -551,18 +559,32 @@ impl<'a> Circuit<'a> {
             }
             currents.insert(name, current);
         }
-        Ok(Point {
-            origin: self
-                .dispersion
-                .as_ref()
-                .and_then(|b| b.origin(drive.ac || !drive.dispersion.is_empty(), drive.s.re)),
-            switches: stamps.switches,
-            lines,
-            voltages,
-            currents,
-            bipolar,
-            mos1,
-            jfet,
-        })
+        self.verify_line_point(
+            drive,
+            Point {
+                origin: None,
+                switches: stamps.switches,
+                lines,
+                voltages,
+                currents,
+                bipolar,
+                mos1,
+                jfet,
+            },
+        )
+    }
+
+    fn verify_line_point(
+        &self,
+        drive: &Drive<'_>,
+        mut point: Point<'a, C>,
+    ) -> Result<Point<'a, C>, Error> {
+        if let Some(binding) = &self.dispersion {
+            point.origin = binding.origin(drive.ac || drive.internal_lines(), drive.s.re);
+            for edge in &binding.edges {
+                edge.check(&point)?;
+            }
+        }
+        Ok(point)
     }
 }

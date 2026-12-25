@@ -1,5 +1,6 @@
 //! Bind a convolution to a single solve without borrowing the editor circuit.
 use super::{Circuit, Element, Error, History, Incident, Model, Point, Rlgc, Sample};
+use crate::rlgc::diffusion;
 use std::{collections::BTreeMap, sync::Arc};
 
 // Clones of the same accepted state may try independent steps. Once one
@@ -14,12 +15,14 @@ pub struct Origin {
 pub struct Binding<'a> {
     origin: Origin,
     pub(crate) elapsed: Option<f64>,
+    pub(crate) edges: Vec<diffusion::Edge>,
+    pub(crate) diffusion: BTreeMap<&'a str, diffusion::Incident>,
     pub(crate) inputs: BTreeMap<&'a str, Incident>,
 }
 impl Binding<'_> {
     pub(crate) fn new(devices: &[crate::Device<'_>]) -> Option<Self> {
         let needed = devices.iter().any(|d| {
-            matches!(d.element, Element::DistributedLine(_, model) if model.dispersion().is_some())
+            matches!(d.element, Element::DistributedLine(_, model) if model.dispersion().is_some() || model.diffusion().is_some())
         });
         needed.then(|| Self {
             origin: Origin {
@@ -28,6 +31,8 @@ impl Binding<'_> {
             },
             elapsed: None,
             inputs: BTreeMap::new(),
+            diffusion: BTreeMap::new(),
+            edges: Vec::new(),
         })
     }
 
@@ -57,11 +62,12 @@ struct Section {
     history: History,
 }
 
-/// Accepted state of all finite-speed dispersive sections. Owns the node
+/// Accepted state of dispersive and diffusive sections. Owns the node
 /// labels so a caller can rebuild its companion circuit for every trial.
 #[derive(Clone, Debug)]
 pub struct DispersiveHistory {
     sections: BTreeMap<String, Section>,
+    diffusion: BTreeMap<String, diffusion::Line>,
     revision: Arc<()>,
     time: f64,
     held_step: Option<f64>,
@@ -91,7 +97,9 @@ impl Circuit<'_> {
         Ok(())
     }
 
-    /// Initialize constant DC prehistory from this circuit's operating
+    /// Initialize dispersive and diffusive sections. Use the original
+    /// storage devices or their held equivalents to classify RC voltage
+    /// and LG current constraints. Use constant DC prehistory from this circuit's operating
     /// point, or empty lines with `None`. Returns `None` for other line types.
     ///
     /// # Errors
@@ -133,6 +141,11 @@ impl Circuit<'_> {
         }
         Ok(Some(DispersiveHistory {
             sections,
+            diffusion: self
+                .diffusive_lines(bias, 0.)?
+                .into_iter()
+                .map(|line| (line.name().to_owned(), line))
+                .collect(),
             revision: Arc::default(),
             time: 0.,
             held_step: None,
@@ -142,7 +155,9 @@ impl Circuit<'_> {
     /// Bind one absolute time in seconds. A forward trial takes the left
     /// limit in [`Self::transient_trial`]. At the accepted time, use an
     /// operating-point solve on a circuit with storage held for the right
-    /// limit. Commit only the chosen point with [`DispersiveHistory::accept`].
+    /// limit. Replace storage with held sources for that solve. For
+    /// singular steps use [`DispersiveHistory::launch`] instead of measuring.
+    /// Commit only the chosen point with [`DispersiveHistory::accept`].
     ///
     /// # Errors
     /// Rejects stale times, crossed arrivals, changes to line names, models
@@ -159,6 +174,7 @@ impl Circuit<'_> {
             return Err(invalid("unsettled switch crossing"));
         }
         let edge = same_time && history.held_step.is_none();
+        let (diffusion, edges) = history.diffusion_inputs(&self, time, edge)?;
         let binding = self
             .dispersion
             .as_mut()
@@ -195,6 +211,8 @@ impl Circuit<'_> {
         if binding.inputs.len() != history.sections.len() {
             return Err(invalid("missing dispersive section"));
         }
+        binding.diffusion = diffusion;
+        binding.edges = edges;
         binding.origin = Origin {
             revision: Arc::clone(&history.revision),
             target: Some(time.to_bits()),
@@ -204,7 +222,108 @@ impl Circuit<'_> {
     }
 }
 
+type DiffusionInputs<'a> = (BTreeMap<&'a str, diffusion::Incident>, Vec<diffusion::Edge>);
+
 impl DispersiveHistory {
+    fn diffusion_inputs<'a>(
+        &self,
+        circuit: &Circuit<'a>,
+        time: f64,
+        edge: bool,
+    ) -> Result<DiffusionInputs<'a>, Error> {
+        let mut inputs = BTreeMap::new();
+        let mut guards = Vec::new();
+        for d in &circuit.devices {
+            if edge
+                && !self.diffusion.is_empty()
+                && match d.element {
+                    Element::Capacitor(v) | Element::Inductor(v) => v > 0.,
+                    Element::DistributedLine(_, m) => m.storage_factor().is_some(),
+                    _ => false,
+                }
+            {
+                return Err(Error::InvalidValue(format!(
+                    "{} needs held storage at a diffusion edge",
+                    d.name
+                )));
+            }
+            let Element::DistributedLine(far, parameters) = d.element else {
+                continue;
+            };
+            if parameters.diffusion().is_none() {
+                continue;
+            }
+            let line = self
+                .diffusion
+                .get(d.name)
+                .ok_or_else(|| Error::Unknown(d.name.into()))?;
+            let pins = [[circuit.labels[d.p], circuit.labels[d.n]], far];
+            line.validate(parameters, pins, edge.then_some(circuit))?;
+            let (_, incident) = if edge {
+                guards.push(line.edge_guard()?);
+                line.edge(time)?
+            } else {
+                line.trial(time)?
+            };
+            inputs.insert(d.name, incident);
+        }
+        if inputs.len() != self.diffusion.len() {
+            return Err(invalid("missing diffusive section"));
+        }
+        Ok((inputs, guards))
+    }
+
+    /// Maximum suggested step in seconds after a singular launch when
+    /// other storage integrates the line current or voltage. Also apply
+    /// [`Self::boundary`] to respect any finite propagation times.
+    #[must_use]
+    pub fn startup_limit(&self, max_step: f64) -> f64 {
+        self.diffusion
+            .values()
+            .map(|line| line.startup_limit(self.time, max_step))
+            .fold(max_step, f64::min)
+    }
+
+    /// Record the right limit without returning an instantaneous reading.
+    /// Returns only outgoing wave pairs for any separate constant-impedance
+    /// queues. Supply their incoming values with [`Circuit::with_line_inputs`].
+    /// Use a circuit with the accepted storage replaced by held sources
+    /// and supply all post-edge drives. Repeated launches at one time
+    /// replace the right limit and preserve the original left limit.
+    ///
+    /// # Errors
+    /// Rejects inconsistent circuits, unresolved switches, invalid drives
+    /// and singular responses coupled to dependent or nonlinear devices.
+    /// Failure leaves all histories at their previous revision.
+    pub fn launch<'a>(
+        &mut self,
+        circuit: Circuit<'a>,
+        drives: &[(&str, f64)],
+    ) -> Result<Vec<(&'a str, [f64; 2])>, Error> {
+        let mut bound = circuit.with_dispersive_inputs(self, self.time)?;
+        let allow_jump = bound.devices.iter().all(|d| {
+            !matches!(
+                d.element,
+                Element::Vccs(..)
+                    | Element::Vcvs(..)
+                    | Element::Cccs(..)
+                    | Element::Ccvs(..)
+                    | Element::Bipolar(..)
+                    | Element::Mos1(..)
+                    | Element::Jfet(..)
+                    | Element::Diode(_)
+                    | Element::Switch(_)
+            )
+        });
+        if allow_jump && let Some(binding) = &mut bound.dispersion {
+            binding.edges.clear();
+        }
+        let point = bound.op_with(drives)?;
+        let waves = bound.launches(&point, self.time)?;
+        self.record(&point, true, allow_jump)?;
+        Ok(waves)
+    }
+
     /// Last accepted absolute time in seconds.
     #[must_use]
     pub const fn time(&self) -> f64 {
@@ -266,6 +385,15 @@ impl DispersiveHistory {
     /// # Errors
     /// Rejects stale, unrelated or nonfinite points without advancing any line.
     pub fn accept(&mut self, point: &Point<'_, f64>, corner: bool) -> Result<(), Error> {
+        self.record(point, corner, false)
+    }
+
+    fn record(
+        &mut self,
+        point: &Point<'_, f64>,
+        corner: bool,
+        allow_jump: bool,
+    ) -> Result<(), Error> {
         let target = point
             .origin
             .as_ref()
@@ -273,6 +401,11 @@ impl DispersiveHistory {
             .and_then(|o| o.target)
             .ok_or_else(|| invalid("stale dispersive line result"))?;
         let time = f64::from_bits(target);
+        let samples = self
+            .diffusion
+            .values()
+            .map(|line| line.outgoing(time, point, allow_jump))
+            .collect::<Result<Vec<_>, _>>()?;
         self.commit(time, corner, |name, sec| {
             let pins = sec
                 .ports
@@ -280,7 +413,11 @@ impl DispersiveHistory {
                 .map(|pair| pair.each_ref().map(String::as_str));
             sec.history
                 .prepare(time, sec.model.values(name, pins, point)?, name)
-        })
+        })?;
+        for (line, sample) in self.diffusion.values_mut().zip(samples) {
+            line.accept(&sample);
+        }
+        Ok(())
     }
 
     /// Keep the last left-hand solution over the final switch bisection
@@ -289,9 +426,15 @@ impl DispersiveHistory {
     /// still uses the left limit at a simultaneous arrival.
     ///
     /// # Errors
-    /// Rejects a reversed interval or a skipped arrival.
+    /// Rejects a reversed interval, a skipped arrival or diffusion
+    /// for which a constant wave hold has no physical equivalent.
     pub fn hold_until(&mut self, time: f64) -> Result<(), Error> {
         self.validate_time(time)?;
+        if let Some((name, _)) = self.diffusion.first_key_value() {
+            return Err(Error::InvalidValue(format!(
+                "{name} cannot hold a diffusive switch crossing"
+            )));
+        }
         if time <= self.time || self.held_step.is_some() {
             return Err(invalid("invalid switch crossing interval"));
         }

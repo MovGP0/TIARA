@@ -119,7 +119,7 @@ impl<'a> Circuit<'a> {
             || self
                 .dispersion
                 .as_ref()
-                .is_some_and(|b| !b.inputs.is_empty())
+                .is_some_and(|b| b.elapsed.is_some())
         {
             return Err(Error::UnsupportedNoise(
                 "transient line inputs".into(),

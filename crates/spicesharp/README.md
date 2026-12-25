@@ -344,6 +344,55 @@ repeated pulses, adaptive retries and convergence against independent
 eigenfunction solutions. [Edge tests](tests/diffusion_edges.rs) cover fast
 ramps, held charge and flux, independent returns and a delayed feeder.
 
+#### Caller-managed diffusion
+
+The same `DispersiveHistory` stores both RC/LG and finite-speed dispersive
+sections. Initialize it with the original storage or its held equivalents.
+Each rebuilt circuit must preserve line names, pin order and parameters.
+At an edge replace capacitors and inductors with their accepted voltages
+and currents. A finite edge can be sampled with `op` and committed with
+`accept`. If an imposed voltage or current jumps, use `launch` to commit
+the edge without requesting a reading. The next positive-time trial
+includes the full jump response. For example, an ideal voltage source
+drives an open line directly here.
+
+```rust
+use spicesharp::{Circuit, Element::{DistributedLine, Voltage}, Error, Rlgc};
+
+fn main() -> Result<(), Error> {
+    let line = Rlgc {
+        resistance: 50.,
+        capacitance: 20e-9,
+        length: 1.,
+        ..Rlgc::default()
+    };
+    let circuit = || Circuit::new([
+        ("V", "a", "0", Voltage(1.)),
+        ("line", "a", "0", DistributedLine(["b", "0"], line)),
+    ]);
+    let mut history = circuit()?.dispersive_history(None)?.ok_or(Error::NonFinite)?;
+    history.launch(circuit()?, &[])?;
+    let (t, corner, _) = history.boundary(1e-6);
+    let point = circuit()?.with_dispersive_inputs(&history, t)?
+        .transient_point((t - history.time()).recip(), &[])?;
+    history.accept(&point, corner)?;
+    println!("far end at 1 µs = {} V", point.voltage("b")?);
+    Ok(())
+}
+```
+
+With a separate capacitor or inductor integrating the singular response,
+use `startup_limit(max_step)` before `boundary`. For constant-impedance
+sections, bind their incoming waves too and record the outgoing pairs
+returned by `launch` in the corresponding queues. Clones can explore
+different trials. An accepted point or launch makes all earlier trials
+stale for that history. A switch crossing that would require holding the
+diffusion history constant is rejected.
+
+[External diffusion tests](tests/external_diffusion.rs) check both DC
+limits, a biased LG step, startup charge and energy, mixed line types
+and rollback across rejected trials.
+
 ## Magnetic coupling
 
 `Couplings::new` takes the inductors in circuit order and named pairs with signed

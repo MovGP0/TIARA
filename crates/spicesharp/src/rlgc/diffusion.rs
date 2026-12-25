@@ -1,6 +1,7 @@
 //! Diffusion in a uniform RC or dual LG line.
 mod heat;
 use crate::{Circuit, Complex64 as C, Element, Error, Point, Rlgc};
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Model {
@@ -10,6 +11,15 @@ pub struct Model {
     dual: bool,
 }
 impl Rlgc {
+    /// Characteristic time in seconds for a diffusive RC or LG section.
+    #[must_use]
+    pub fn diffusion_time(self) -> Option<f64> {
+        if !self.is_valid() {
+            return None;
+        }
+        self.diffusion().map(|m| m.time)
+    }
+
     pub(crate) fn diffusion(self) -> Option<Model> {
         let r = self.resistance * self.length;
         let g = self.conductance * self.length;
@@ -42,13 +52,61 @@ impl Rlgc {
 // the inward port current and W = G(length) V. Both port currents
 // point inward, reversing the sign of the mutual response for LG.
 #[derive(Clone, Debug)]
-pub struct Line<'a> {
-    name: &'a str,
-    ports: [[&'a str; 2]; 2],
+pub struct Line {
+    layout: Arc<Layout>,
     model: Model,
     bias: Values,
     samples: Vec<Sample>,
     clamped: [bool; 2],
+}
+
+#[derive(Debug)]
+struct Layout {
+    name: String,
+    ports: [[String; 2]; 2],
+    parameters: Rlgc,
+}
+
+impl Layout {
+    fn pins(&self) -> [[&str; 2]; 2] {
+        self.ports
+            .each_ref()
+            .map(|pair| pair.each_ref().map(String::as_str))
+    }
+}
+
+// A fixed U jump excites an unbounded W. Check the solved inputs
+// against the left limit before returning a same-time measurement.
+// A launch without a measurement bypasses this check privately.
+#[derive(Debug)]
+pub struct Edge {
+    layout: Arc<Layout>,
+    dual: bool,
+    clamped: [bool; 2],
+    left: [f64; 2],
+    bias: [f64; 2],
+}
+
+impl Edge {
+    pub(crate) fn check(&self, point: &Point<'_, C>) -> Result<(), Error> {
+        let name = &self.layout.name;
+        let currents = point.line_currents(name)?;
+        for (i, [p, n]) in self.layout.pins().into_iter().enumerate() {
+            if self.clamped[i] {
+                let u = if self.dual {
+                    currents[i].re
+                } else {
+                    point.voltage(p)?.re - point.voltage(n)?.re
+                };
+                if (u - self.bias[i]) - self.left[i] != 0. {
+                    return Err(Error::InvalidValue(format!(
+                        "{name} singular diffusive step"
+                    )));
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -64,23 +122,24 @@ pub struct Sample {
     right: Values,
     jump: [f64; 2],
 }
+#[derive(Debug)]
 pub struct Incident {
     pub rows: [[C; 4]; 2],
     pub rhs: [C; 2],
 }
 
-impl<'a> Circuit<'a> {
+impl Circuit<'_> {
     pub(crate) fn diffusive_lines(
         &self,
         bias: Option<&Point<'_, f64>>,
         time: f64,
-    ) -> Result<Vec<Line<'a>>, Error> {
+    ) -> Result<Vec<Line>, Error> {
         let mut lines = Vec::new();
         for d in &self.devices {
-            let Element::DistributedLine(far, model) = d.element else {
+            let Element::DistributedLine(far, parameters) = d.element else {
                 continue;
             };
-            let Some(model) = model.diffusion() else {
+            let Some(model) = parameters.diffusion() else {
                 continue;
             };
             if time > 0. {
@@ -89,17 +148,20 @@ impl<'a> Circuit<'a> {
                     d.name
                 )));
             }
+            let pins = [[self.labels[d.p], self.labels[d.n]], far];
             let mut line = Line {
-                name: d.name,
-                ports: [[self.labels[d.p], self.labels[d.n]], far],
+                layout: Arc::new(Layout {
+                    name: d.name.to_owned(),
+                    ports: pins.map(|pair| pair.map(str::to_owned)),
+                    parameters,
+                }),
                 model,
                 bias: Values::default(),
                 samples: vec![Sample::default()],
-                clamped: [false; 2],
+                clamped: std::array::from_fn(|i| {
+                    crate::topology::prescribed_port(self, d.name, i, pins[i], model.dual)
+                }),
             };
-            line.clamped = std::array::from_fn(|i| {
-                crate::topology::prescribed_port(self, line.name, i, line.ports[i], model.dual)
-            });
             if let Some(point) = bias {
                 line.bias = line.values(point)?;
             }
@@ -109,11 +171,54 @@ impl<'a> Circuit<'a> {
     }
 }
 
-impl<'a> Line<'a> {
+impl Line {
+    pub(crate) fn name(&self) -> &str {
+        &self.layout.name
+    }
+
+    pub(crate) fn validate(
+        &self,
+        parameters: Rlgc,
+        pins: [[&str; 2]; 2],
+        edge: Option<&Circuit<'_>>,
+    ) -> Result<(), Error> {
+        if self.layout.parameters != parameters
+            || self.layout.pins() != pins
+            || edge.is_some_and(|c| {
+                (0..2).any(|i| {
+                    self.clamped[i]
+                        != crate::topology::prescribed_port(
+                            c,
+                            self.name(),
+                            i,
+                            pins[i],
+                            self.model.dual,
+                        )
+                })
+            })
+        {
+            return Err(Error::InvalidValue(format!(
+                "{} changed diffusive section",
+                self.name()
+            )));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn edge_guard(&self) -> Result<Edge, Error> {
+        Ok(Edge {
+            layout: Arc::clone(&self.layout),
+            dual: self.model.dual,
+            clamped: self.clamped,
+            left: self.samples.last().ok_or(Error::NonFinite)?.left,
+            bias: self.bias.u,
+        })
+    }
+
     fn values(&self, point: &Point<'_, f64>) -> Result<Values, Error> {
-        let currents = point.line_currents(self.name)?;
+        let currents = point.line_currents(self.name())?;
         let mut state = Values::default();
-        for (i, [p, n]) in self.ports.into_iter().enumerate() {
+        for (i, [p, n]) in self.layout.pins().into_iter().enumerate() {
             let v = point.voltage(p)? - point.voltage(n)?;
             let (u, w) = if self.model.dual {
                 (currents[i], v)
@@ -131,7 +236,7 @@ impl<'a> Line<'a> {
     // Only the regular component participates in the edge solve. On
     // clamped ports U is imposed by the circuit, so hold the regular W
     // instead. No singular W is ever returned to a caller.
-    pub(crate) fn edge(&self, time: f64) -> Result<(&'a str, Incident), Error> {
+    pub(crate) fn edge(&self, time: f64) -> Result<(&str, Incident), Error> {
         let last = self.samples.last().ok_or(Error::NonFinite)?;
         if time.to_bits() != last.time.to_bits() {
             return Err(Error::NonFinite);
@@ -151,7 +256,7 @@ impl<'a> Line<'a> {
             }
             rhs[i] = C::from(value);
         }
-        Ok((self.name, Incident { rows, rhs }))
+        Ok((self.name(), Incident { rows, rhs }))
     }
 
     // Use U as the input at prescribed ends and W elsewhere. With
@@ -241,12 +346,12 @@ impl<'a> Line<'a> {
         Ok(())
     }
 
-    pub(crate) fn trial(&self, time: f64) -> Result<(&'a str, Incident), Error> {
+    pub(crate) fn trial(&self, time: f64) -> Result<(&str, Incident), Error> {
         let model = self.model;
         let last = self.samples.last().ok_or(Error::NonFinite)?;
         let width = (time - last.time) / model.time;
         let weights = heat::weights(model.beta, 0., width, self.mixed()).ok_or_else(|| {
-            Error::InvalidValue(format!("{} diffusion time resolution", self.name))
+            Error::InvalidValue(format!("{} diffusion time resolution", self.name()))
         })?;
         let signs = self.signs();
         let previous = self.inputs(last.right);
@@ -291,7 +396,7 @@ impl<'a> Line<'a> {
             return Err(Error::NonFinite);
         }
         Ok((
-            self.name,
+            self.name(),
             Incident {
                 rows,
                 rhs: rhs.map(C::from),
@@ -326,7 +431,7 @@ impl<'a> Line<'a> {
         if time.to_bits() != last.time.to_bits() {
             return Err(Error::InvalidValue(format!(
                 "{} diffusion history time",
-                self.name
+                self.name()
             )));
         }
         let mut sample = *last;
@@ -341,7 +446,7 @@ impl<'a> Line<'a> {
                 if sample.jump[i] != 0. && !allow_jump {
                     return Err(Error::InvalidValue(format!(
                         "{} singular diffusive step",
-                        self.name
+                        self.name()
                     )));
                 }
             }

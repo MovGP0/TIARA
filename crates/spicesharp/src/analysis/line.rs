@@ -32,7 +32,11 @@ impl Circuit<'_> {
             .or_else(|| self.dispersion.as_ref()?.inputs.get(name))
         {
             incident.rows()
-        } else if let Some(diff) = drive.diffusion.get(name) {
+        } else if let Some(diff) = drive
+            .diffusion
+            .get(name)
+            .or_else(|| self.dispersion.as_ref()?.diffusion.get(name))
+        {
             (diff.rows, diff.rhs)
         } else if drive.hold_storage
             && let Some(lumped) = model.lumped()
@@ -141,7 +145,7 @@ impl<'a> Circuit<'a> {
             .collect()
     }
 
-    pub(super) fn launches(
+    pub(crate) fn launches(
         &self,
         point: &Point<'_, f64>,
         time: f64,

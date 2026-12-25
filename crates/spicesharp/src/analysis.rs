@@ -543,7 +543,7 @@ impl<'a> Circuit<'a> {
                     bipolar.insert(name, values);
                     values[0]
                 }
-                Element::Diode(model) if drive.hold_storage && model.stores_charge() => {
+                Element::Diode(_) | Capacitor(_) if drive.extra_branches.contains_key(name) => {
                     x[drive.extra_branches[name]]
                 }
                 Element::Diode(_) => stamps.diodes[name].current(x[p] - x[n]),
@@ -551,7 +551,6 @@ impl<'a> Circuit<'a> {
                 Resistor(r) => self
                     .resistor_branch(drive, name)
                     .map_or_else(|| (x[p] - x[n]) / drive.resistance(name, r), |row| x[row]),
-                Capacitor(c) if drive.hold_storage && c > 0. => x[drive.extra_branches[name]],
                 Capacitor(c) => drive.s * c * (x[p] - x[n]) + drive.history(name),
                 Current(dc) => drive.source(name, dc),
                 Vccs(a, b, gain) => (x[self.nodes[a]] - x[self.nodes[b]]) * gain,

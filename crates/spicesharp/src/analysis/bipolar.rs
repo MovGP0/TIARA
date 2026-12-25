@@ -19,6 +19,7 @@ pub(super) struct History {
     pub(super) hold: [Option<f64>; 4],
     // Normalized charge and the previous signed BC voltage for Newton startup.
     pub(super) forward_hold: Option<(f64, f64)>,
+    pub(super) base_charge: Option<f64>,
     pub(super) offset: [f64; 4],
     scale: f64,
     phase: f64,
@@ -31,6 +32,7 @@ impl Default for History {
         Self {
             hold: [None; 4],
             forward_hold: None,
+            base_charge: None,
             offset: [0.; 4],
             scale: 1.,
             phase: 0.,
@@ -53,6 +55,17 @@ impl State {
         (self.charge, self.derivative)
     }
 
+    /// Accept the outgoing bias and charge without advancing delayed transport.
+    #[must_use]
+    pub const fn at_edge(self, outgoing: Self) -> Self {
+        Self {
+            voltage: outgoing.voltage,
+            charge: outgoing.charge,
+            derivative: [0.; 4],
+            ..self
+        }
+    }
+
     pub(super) fn edge(self, delay: f64, mask: [bool; 4]) -> History {
         let mut h = History {
             hold: std::array::from_fn(|i| mask[i].then_some(self.voltage[i])),
@@ -67,6 +80,7 @@ impl State {
 
     pub(super) fn charge_edge(self, params: &Binding, mask: [bool; 4]) -> History {
         let mut h = self.edge(params.delay(), mask);
+        h.base_charge = mask[0].then_some(self.charge[0]);
         // Only forward transit charge can depend on a second voltage.
         // Reverse bias, or independently held BC, leaves a simple BE hold.
         if mask[0] && !mask[1] && params.forward_storage() && self.charge[0] > 0. {
@@ -143,6 +157,8 @@ struct ForwardHold {
 
 pub(super) struct Stamp {
     pub held_currents: [C; 4],
+    // dQbe/dVbe and dQbe/dVbc at the current Newton point.
+    pub base_caps: [f64; 2],
     forward_hold: Option<ForwardHold>,
     rows: [Row; 2],
     series: [f64; 3],
@@ -171,8 +187,10 @@ impl Stamp {
         let mut extra = [[C::ZERO; 2]; 2];
         let mut state = State::default();
         let mut forward_hold = None;
+        let mut base_caps = [0.; 2];
         if let Some(params) = dynamics {
             let q = params.storage(&point, bias)?;
+            base_caps = [q.cap[0], q.cross];
             if let Some((target, _)) = h.forward_hold {
                 let coupling = q.cross / q.cap[0];
                 let correction = (target - q.charge[0]) / q.cap[0];
@@ -232,6 +250,7 @@ impl Stamp {
         }
         Ok(Self {
             held_currents: [C::ZERO; 4],
+            base_caps,
             forward_hold,
             rows,
             bias,
@@ -298,6 +317,7 @@ impl Stamp {
         ctx: Context<'_>,
         v: [C; 4],
         tolerances: &crate::Tolerances,
+        shared: bool,
     ) -> Result<([f64; 4], bool), Error> {
         let model = ctx.model;
         let mut next = self.bias;
@@ -326,7 +346,7 @@ impl Stamp {
         }
         if done {
             let actual = Self::new(ctx, next)?;
-            if let Some(h) = &actual.forward_hold {
+            if !shared && let Some(h) = &actual.forward_hold {
                 done &= tolerances.voltage_ok(0., h.correction);
             }
             done &= (self.series[1] - actual.series[1]).abs() <= 1e-10 * actual.series[1];
@@ -335,6 +355,7 @@ impl Stamp {
             }
             if done {
                 self.state = actual.state;
+                self.base_caps = actual.base_caps;
             }
         }
         Ok((next, done))

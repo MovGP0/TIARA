@@ -46,6 +46,14 @@ impl CurrentRule {
 
 impl<'a> Rails<'a> {
     pub fn new(size: usize, devices: &[Device<'a>], drive: &Drive<'_>) -> Self {
+        Self::build(size, devices, drive, true)
+    }
+
+    pub fn sources(size: usize, devices: &[Device<'a>], drive: &Drive<'_>) -> Self {
+        Self::build(size, devices, drive, false)
+    }
+
+    fn build(size: usize, devices: &[Device<'a>], drive: &Drive<'_>, storage: bool) -> Self {
         let mut rails = Self {
             links: vec![Vec::new(); size],
         };
@@ -53,7 +61,7 @@ impl<'a> Rails<'a> {
             let (voltage, slope) = match d.element {
                 Element::Voltage(v) => (drive.source(d.name, v).re, Slope::Source(d.name)),
                 Element::Inductor(0.) => (0., Slope::Source(d.name)),
-                Element::Capacitor(cap) if cap > 0. => (
+                Element::Capacitor(cap) if storage && cap > 0. => (
                     drive.history(d.name).re / cap,
                     Slope::Capacitor {
                         row: drive.extra_branches[d.name],
@@ -65,6 +73,29 @@ impl<'a> Rails<'a> {
             rails.connect(d.p, d.n, voltage, slope);
         }
         rails
+    }
+
+    pub fn imposed_rate(
+        &self,
+        edge: Option<&Edge<'_>>,
+        p: usize,
+        n: usize,
+    ) -> Result<Option<f64>, Error> {
+        let Some(path) = self.path(p, n) else {
+            return Ok(None);
+        };
+        let mut rate = 0.;
+        for link in path {
+            let Slope::Source(name) = link.slope else {
+                return Ok(None);
+            };
+            if let Some(edge) = edge
+                && let Some((_, wave)) = edge.waves.iter().find(|(key, _)| *key == name)
+            {
+                rate = link.sign.mul_add(wave.right_slope(edge.time)?, rate);
+            }
+        }
+        Ok(Some(rate))
     }
 
     fn connect(&mut self, p: usize, n: usize, voltage: f64, slope: Slope<'a>) {

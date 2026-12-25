@@ -2,6 +2,7 @@
 //! resistance analytically, transistors use private junction nodes.
 use super::{BTreeMap, C, Circuit, Drive, Element, Error, Matrix};
 use crate::DiodeModel;
+mod shared;
 
 #[derive(Default)]
 pub(super) struct Stamps<'a> {
@@ -143,6 +144,24 @@ impl<'a> Circuit<'a> {
             .collect()
     }
 
+    fn constrained_solution(
+        &self,
+        drive: &Drive<'_>,
+        switches: &crate::SwitchStates,
+        constraints: &Constraints<'_, '_>,
+        stamps: &Stamps<'_>,
+    ) -> Result<Vec<C>, Error> {
+        let mut matrix = constraints.matrix(stamps)?;
+        for d in &self.devices {
+            if !constraints.parallel.contains(d.name) || !matches!(d.element, Element::Capacitor(_))
+            {
+                self.stamp(&mut matrix, d, drive, stamps, switches)?;
+            }
+        }
+        self.stamp_mutual(&mut matrix, drive);
+        matrix.solve(&constraints.labels, self.pivoting)
+    }
+
     pub(super) fn iterate_fixed(
         &self,
         drive: &Drive<'_>,
@@ -197,12 +216,7 @@ impl<'a> Circuit<'a> {
                     .diodes
                     .insert(d.name, Stamp::new(model, v, drive, d.name)?);
             }
-            let mut matrix = constraints.matrix(&stamps)?;
-            for d in &self.devices {
-                self.stamp(&mut matrix, d, drive, &stamps, switches)?;
-            }
-            self.stamp_mutual(&mut matrix, drive);
-            let x = matrix.solve(&constraints.labels, self.pivoting)?;
+            let x = self.constrained_solution(drive, switches, &constraints, &stamps)?;
             if drive.ac || linear {
                 return Ok((x, stamps));
             }
@@ -227,6 +241,7 @@ impl<'a> Circuit<'a> {
                     ctx,
                     [x[b] - x[e], x[b] - x[c], x[ext] - x[c], x[sub] - x[c]],
                     tol,
+                    constraints.parallel.contains(name),
                 )?;
                 *v = next;
                 if !done {
@@ -242,7 +257,7 @@ impl<'a> Circuit<'a> {
                     failed = Some(d.name);
                 }
             }
-            let Some(name) = failed else {
+            let Some(name) = failed.or_else(|| constraints.parallel.unsettled(&stamps, &x)) else {
                 constraints.currents(&x, &mut stamps)?;
                 return Ok((x, stamps));
             };
@@ -270,6 +285,7 @@ struct Hold {
 struct Constraints<'s, 'a> {
     labels: std::borrow::Cow<'s, [&'a str]>,
     holds: Vec<Hold>,
+    parallel: shared::Groups<'a>,
 }
 
 impl<'s, 'a> Constraints<'s, 'a> {
@@ -314,7 +330,12 @@ impl<'s, 'a> Constraints<'s, 'a> {
             }
         }
 
-        let mut constraints = Self { labels, holds };
+        let parallel = shared::Groups::new(circuit, drive, &holds, &mut labels)?;
+        let mut constraints = Self {
+            labels,
+            holds,
+            parallel,
+        };
         if let Some(edge) = &drive.fet_edge
             && !(fets.is_empty() && mos.is_empty())
         {
@@ -383,7 +404,13 @@ impl<'s, 'a> Constraints<'s, 'a> {
 
     fn matrix(&self, stamps: &Stamps<'_>) -> Result<Matrix, Error> {
         let mut matrix = Matrix::new(self.labels.len())?;
+        self.parallel.load(&mut matrix, stamps)?;
         for h in &self.holds {
+            if matches!(h.terminal, Terminal::Bipolar { junction: 0, .. })
+                && self.parallel.contains(self.labels[h.row])
+            {
+                continue;
+            }
             if let Some(rule) = &h.rule {
                 rule.load(&mut matrix, h.p, h.n, h.row);
                 continue;

@@ -48,6 +48,19 @@ On 2026-12-25 TIARA added S01782 alternatives for eight CERN amplifier entries w
 | [LT1012S8](https://www.analog.com/media/en/technical-documentation/data-sheets/LT1012.pdf#page=2) | Pads 1 and 8 both trim the offset. Pad 5 controls overcompensation and uses the drawing's OVC label. |
 | [OPA858](https://www.ti.com/lit/ds/symlink/opa858.pdf#page=17) and [OPA859](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=17) | Table 5-1 identifies FB as an input on pad 1 and PD as active low on pad 8. Section 8.3.2 ties FB to OUT internally. Keep pad 2 floating and wire pad 9 to VS− externally. The OPA859 description follows the CMOS input classification in the [device comparison](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=2). |
 
+### High-speed comparators and amplifiers
+
+On 2026-12-25 TIARA added rectangular alternatives to ten CERN entries. In both styles each pad connects at the same point. The VCA824 auxiliary leads change length to meet the rectangular outline. X denotes the noninverting input and Y the inverting input on the comparators. Each output carries its own comparison, including in the reversed layouts.
+
+**Check existing VCA824ID [alt] placements before replacement.** The previous drawing used the ten-pad VCA824IDGS map. Saved TSMs retain the old embedded drawing. Verify the footprint and rewire by function when replacing it with the corrected SOIC-14 symbol.
+
+| Device | Pin checks and evidence |
+| --- | --- |
+| [LMH7322](https://www.ti.com/lit/ds/symlink/lmh7322.pdf#page=14) | LE (2, 17) and inverted LE (3, 16) form differential latch inputs. Q uses 23 and 20, its complement 24 and 19. Keep VCCI and VCCO distinct. The [exposed pad](https://www.ti.com/lit/ds/symlink/lmh7322.pdf#page=16) connects to both VEE rails internally. Follow TI's layout instructions and wire all three externally. The [hysteresis references](https://www.ti.com/lit/ds/symlink/lmh7322.pdf#page=23) are passive taps on VEE. Connect the programming resistor between RHYS and RHREF or leave the pair open. Each unit retains its own connections to pad 25, with 4 and 9 on A or 15 and 10 on B. |
+| [LTC6754](https://www.analog.com/media/en/technical-documentation/data-sheets/6754f.pdf#page=2) | The UD package diagram and the [DC2767A schematic](https://www.analog.com/media/en/technical-documentation/eval-board-schematic/710-DC2767A_REV03_PCA_SCHEMATIC.pdf#page=1) put IN− on 6. The [pin description](https://www.analog.com/media/en/technical-documentation/data-sheets/6754f.pdf#page=10) says 5. Both UD layouts retain 6 and restore NC pads 5 and 11. Solder pad 13 to VEE. Shutdown (7) and latch enable (8) are active low. The bar on 8 covers LE only. Q and its complement use 12 and 10 on UD, 1 and 6 on SC6. |
+| [VCA824](https://www.ti.com/lit/ds/symlink/vca824.pdf#page=3) | Both SOIC layouts expose +Vs on 1 and 14, −Vs on 7 and 8, REF on 9, Vout on 10, GND on 11, FB on 12 and NC on 13. The ten-pad part uses an [internal reference](https://www.ti.com/lit/ds/symlink/vca824.pdf#page=28). Both packages use gain-setting inputs. The VGA marking indicates variable gain. |
+| [THS3217](https://www.ti.com/lit/ds/symlink/ths3217.pdf#page=3) | Restored the missing names −IN (3), −VCC2 (5), −VCC1 (8) and VIN− (12). VMID_IN (1) is a signal input. PATHSEL (4) selects the internal differential converter when low and VIN+ when high. A high DISABLE (10) turns off the output stage only. Ground pad 17 externally. The [protection diodes](https://www.ti.com/lit/ds/symlink/ths3217.pdf#page=29) between supply domains do not short them together. |
+
 ### Generic amplifiers, the Type2 comparator and OPA121
 
 On 2026-12-25 TIARA added rectangular drawings to 19 CERN entries and the KiCad OPA121KU, KM and KP. Both styles use the same terminals and connection coordinates. The generic drawings describe a pin pattern. Check the specific package before assigning a device, especially for pins a generic symbol omits.
@@ -313,7 +326,11 @@ Two entries have no matching manufacturer row in the pinned CERN catalogue. `LED
 
 The optional hidden KiCad user property `TIARA_Bonds` belongs to TIARA. The ASMT-MYB9 uses `1,3`. Separate independent groups with a semicolon, as in `1,3;4,6`. Use the property only for a documented permanent connection. Other applications may preserve the property without applying its electrical meaning.
 
-Each group needs at least two distinct, visible, fixed pads with separate connection points in the same units and styles. A group may contain only passive pads, only power inputs, or one output followed by input or bidirectional taps. Put the output first so electrical checks retain the driver even when only a tap is wired. The OPA858 and OPA859 use `6,1` for OUT and FB. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
+Each group needs at least two distinct, visible, fixed pads with separate connection points. Normally all members appear in the same units and styles. A group can contain only passive pads, only power inputs, or one output followed by input or bidirectional taps.
+
+A power input shared by all units and styles (unit 0, style 0) may also lead a group with unit-specific power inputs and passive reference taps. Each local pad must appear once in style 0. For the LMH7322, `25,4,9,15,10` becomes `25,4,9` on unit A and `25,15,10` on B. Separate placements still require external wiring.
+
+For feedback groups, put the output first so electrical checks retain the driver even when only a tap is wired. The OPA858 and OPA859 use `6,1` for OUT and FB. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
 
 The parts browser and Properties panel show the active groups. TSM 31 saves them with the placed drawing. Earlier placements keep their previous wiring. To adopt a new declaration, place the updated part and reconnect its wires.
 

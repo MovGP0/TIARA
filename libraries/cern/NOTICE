@@ -70,4 +70,8 @@ On 2026-12-25 TIARA added rectangular drawings to 19 generic amplifier
 and comparator entries. The Type1 enable name, Type11 control role,
 Type2 description and transistor connections and Type5 NC roles were
 corrected. Trim, balance, case and auxiliary labels were added or moved.
+On 2026-12-25 TIARA added rectangular alternatives to ten LMH7322,
+LTC6754, THS3217 and VCA824 entries. TIARA corrected pin names and
+roles, replaced the VCA824ID [alt] map, restored missing no-connects
+and recorded LMH7322 negative rail and reference connections.
 See ../README.md for the source revision and attribution.

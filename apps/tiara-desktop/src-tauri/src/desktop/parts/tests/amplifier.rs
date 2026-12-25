@@ -234,9 +234,9 @@ fn amplifier_layouts_keep_package_pins_and_independent_internal_connections() ->
         ("MAX44260AXT", "IN+ VSS IN- OUT ~{SHDN} VDD"),
         ("OPA453", "IN+ IN- NC V- V+ VO Flag"),
     ] {
-        let bonds: &[(&str, &str)] = match model {
-            "LMH6629SDE" => &[("7", "2"), ("5", "9")],
-            "LT1210CR" => &[("4", "8")],
+        let bonds: &[&[&str]] = match model {
+            "LMH6629SDE" => &[&["7", "2"], &["5", "9"]],
+            "LT1210CR" => &[&["4", "8"]],
             _ => &[],
         };
         let nc = usize::from(matches!(model, "LTC2057IS8" | "OPA453"));
@@ -291,7 +291,7 @@ fn check_amplifier_wires(
     fixture: &Fixture,
     editor: &mut crate::Editor,
     part: &tiara_circuit::schematic_document::Part,
-    bonds: &[(&str, &str)],
+    bonds: &[&[&str]],
     nc: usize,
 ) -> Result<(), String> {
     use tiara_core::{electrical_rules::ElectricalRulesSettings, rules_check};
@@ -315,13 +315,15 @@ fn check_amplifier_wires(
         .map_err(|e| e.to_string())?
         .circuit;
     assert_eq!(library_symbol::embedded(&doc.parts()[0]), Some(body));
-    assert_eq!(netlist::nets(&doc).len(), places.len() - bonds.len());
+    let extra = bonds.iter().map(|g| g.len() - 1).sum::<usize>();
+    assert_eq!(netlist::nets(&doc).len(), places.len() - extra);
     for (pad, at) in places {
         let net = netlist::net_at(&doc, at).ok_or("lost amplifier connection")?;
-        if let Some(&(a, b)) = bonds.iter().find(|&&(a, b)| a == pad || b == pad) {
-            assert_eq!(net.pins.len(), 2);
-            assert!(net.pins.contains(&(part.id, a.into())));
-            assert!(net.pins.contains(&(part.id, b.into())));
+        if let Some(group) = bonds.iter().find(|g| g.contains(&pad)) {
+            assert_eq!(net.pins.len(), group.len());
+            for &member in *group {
+                assert!(net.pins.contains(&(part.id, member.into())));
+            }
         } else {
             assert_eq!(net.pins, [(part.id, pad.into())]);
         }
@@ -528,6 +530,160 @@ fn generic_cern_amplifiers_keep_controls_and_separate_transistor_outputs() -> Re
                 }
                 let nc = if family.starts_with('5') { 3 } else { 0 };
                 check_amplifier_wires(&fixture, &mut editor, part, &[], nc)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn shared_comparator_pad_only_bonds_the_selected_channels_rail_and_reference() -> Result<(), String>
+{
+    use tiara_core::{electrical_rules::PinElectricalType, rules_check};
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    let item = items
+        .iter()
+        .find(|i| i.name == "LMH7322")
+        .ok_or("LMH7322")?;
+    for (unit, rail, tap, latch, inverse, q, nq) in [
+        (1, "4", "9", "2", "3", "23", "24"),
+        (2, "15", "10", "17", "16", "20", "19"),
+    ] {
+        for style in [1, 2] {
+            let entry = placement(item, unit, style)?;
+            let mut editor = crate::Editor::default();
+            let state = editor.place_model(&entry, Point::new(100, 100))?;
+            let part = &state.parts[0];
+            let body = library_symbol::embedded(part).ok_or("LMH7322")?;
+            assert_eq!(body.bonds, [["25", rail, tap]]);
+            assert_eq!(body.pins.len(), 13);
+            for (pad, label, role) in [
+                (latch, "LE", "input"),
+                (inverse, "~{LE}", "input"),
+                (q, "Q", "output"),
+                (nq, "~{Q}", "output"),
+                (tap, "RHREF", "passive"),
+                (rail, "VEE", "power_in"),
+                ("25", "EP", "power_in"),
+            ] {
+                let p = body.terminal(pad).ok_or(pad)?;
+                assert_eq!((p.name.as_str(), p.electrical.as_str()), (label, role));
+            }
+            // Even a single wire on the reference must carry the shared
+            // supply role through save and reload without adding a second unit.
+            let from = part
+                .pin_places()
+                .into_iter()
+                .find(|(num, _)| *num == tap)
+                .ok_or(tap)?
+                .1;
+            editor.edit(crate::Edit::Wire {
+                from,
+                to: Point::new(from.x, from.y + 3),
+            })?;
+            let file = fixture.0.join("reference.tsm");
+            editor.save(&file)?;
+            let doc = tiara_core::macro_file::read(&file)
+                .map_err(|e| e.to_string())?
+                .circuit;
+            assert_eq!(netlist::net_at(&doc, from).ok_or(tap)?.pins.len(), 3);
+            let nodes = rules_check::schematic_of(&doc).connectivity_source;
+            assert_eq!(nodes.len(), 1);
+            assert_eq!(nodes[0].pins.len(), 1);
+            assert_eq!(nodes[0].pins[0].electrical_type, PinElectricalType::Power);
+            let mut all = crate::Editor::default();
+            let state = all.place_model(&entry, Point::new(100, 100))?;
+            check_amplifier_wires(
+                &fixture,
+                &mut all,
+                &state.parts[0],
+                &[&["25", rail, tap]],
+                0,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+// Physical pin order from the package drawings. The QFN pinout in LTC6754
+// figure on page 2 and the DC2767A schematic both use 6 for IN-, 5 for NC.
+#[test]
+fn high_speed_packages_keep_control_polarity_and_every_physical_pad() -> Result<(), String> {
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (model, pinout) in [
+        ("LTC6754xSC6", "Q VEE IN+ IN- VCCI/VCCO ~{Q}"),
+        (
+            "LTC6754xUD",
+            "VCCO VCCI VEE IN+ NC IN- ~{SHDN} ~{LE}/HYST VEE ~{Q} NC Q EP",
+        ),
+        (
+            "VCA824ID",
+            "+Vs VG +IN +RG -RG -IN -Vs -Vs REF Vout GND FB NC +Vs",
+        ),
+        ("VCA824IDGS", "FB +Vs VG +IN +RG -RG -IN -Vs Vout GND"),
+        (
+            "THS3217",
+            "VMID_IN +IN -IN PATHSEL -VCC2 VO1 GND -VCC1 VIN+ DISABLE VOUT VIN- +VCC1 VREF VMID_OUT +VCC2 EP/GND",
+        ),
+    ] {
+        for suffix in ["", " [alt]"] {
+            if model == "THS3217" && !suffix.is_empty() {
+                continue;
+            }
+            let name = format!("{model}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            let Asset::Symbol(symbol) = &item.asset else {
+                return Err(name);
+            };
+            for style in [1, 2] {
+                let pins = symbol
+                    .pins
+                    .iter()
+                    .filter(|p| p.style == 0 || p.style == style)
+                    .collect::<Vec<_>>();
+                assert_eq!(pins.len(), pinout.split_whitespace().count());
+                for (idx, label) in pinout.split_whitespace().enumerate() {
+                    let pad = (idx + 1).to_string();
+                    let p = pins.iter().find(|p| p.number == pad).ok_or(&name)?;
+                    assert_eq!(p.name, label, "{name} pad {pad}");
+                    let role = match label {
+                        "NC" => "no_connect",
+                        "Q" | "~{Q}" | "Vout" | "VO1" | "VOUT" | "VMID_OUT" => "output",
+                        "VEE" | "VCCO" | "VCCI" | "VCCI/VCCO" | "EP" | "+Vs" | "-Vs" | "GND"
+                        | "+VCC1" | "+VCC2" | "-VCC1" | "-VCC2" | "EP/GND" => "power_in",
+                        _ => "input",
+                    };
+                    assert_eq!(p.electrical, role, "{name} pad {pad}");
+                    assert_eq!(p.hidden, label == "NC");
+                }
+                let entry = placement(item, 1, style)?;
+                let mut editor = crate::Editor::default();
+                let state = editor.place_model(&entry, Point::new(100, 100))?;
+                let part = &state.parts[0];
+                assert_eq!(
+                    part.pin_places().len(),
+                    pins.iter().filter(|p| !p.hidden).count()
+                );
+                let y = |label| {
+                    pins.iter()
+                        .find(|p| p.name == label)
+                        .map(|p| p.position_nm[1])
+                        .ok_or(&name)
+                };
+                if model.starts_with("LTC") {
+                    assert_eq!(y("IN+")? > y("IN-")?, suffix.is_empty());
+                    assert_eq!(y("Q")? < y("~{Q}")?, suffix.is_empty());
+                } else if model.starts_with("VCA") {
+                    assert_eq!(y("+IN")? < y("-IN")?, suffix.is_empty());
+                    assert_eq!(y("+RG")? < y("-RG")?, suffix.is_empty());
+                }
+                check_amplifier_wires(&fixture, &mut editor, part, &[], 0)?;
             }
         }
     }

@@ -151,7 +151,7 @@ fn singular_startup_shares_charge_and_flux() {
         method: TransientIntegrationMethod::Trapezoidal,
         order: 2,
     };
-    for (integration, tolerance) in [(None, 1.5e-3), (Some(trap), 2e-5)] {
+    for integration in [None, Some(trap)] {
         let settings = TransientSettings {
             end_display: "4u".into(),
             starting_point: StartingPoint::ZeroInitialValues,
@@ -179,7 +179,16 @@ fn singular_startup_shares_charge_and_flux() {
         for (&v, i) in far.iter().zip(short) {
             near(v, 50. * i, 1e-8);
         }
-        near(far[999], 1. / 3., tolerance);
+        // The slowest mode has decayed below 1 nV. The residual
+        // charge mismatch must also be small on the first-order rule.
+        near(far[999], 1. / 3., 2e-9);
+        let source = volts.column("I(Vin)").unwrap();
+        let shunt = amps.column("V(a)").unwrap();
+        for (i, v) in source.iter().zip(shunt) {
+            near(-50. * i, v, 1e-8);
+        }
+        let stored = 10e-9 * (1. - volts.column("V(a)").unwrap()[999]);
+        near(stored, 20e-9 * far[999], 3e-17);
     }
 }
 
@@ -256,7 +265,7 @@ fn diode_junction_shares_charge_with_the_open_line_after_a_singular_launch() {
         let deck = format!(
             "Charge sharing\nVin in 0 1\nD1 a in held\n.model held D(IS=1e-20 CJO=10n M={grading})\nO1 a 0 b 0 rc\n{RC}\n.end"
         );
-        for (integration, tolerance) in [(None, 1.5e-3), (Some(trap), 2e-5)] {
+        for integration in [None, Some(trap)] {
             let settings = TransientSettings {
                 end_display: "4u".into(),
                 starting_point: StartingPoint::ZeroInitialValues,
@@ -273,7 +282,7 @@ fn diode_junction_shares_charge_with_the_open_line_after_a_singular_launch() {
             assert_eq!(missing, vec![0.]);
             assert_eq!(t.rows.len(), 1000);
             for name in ["V(a)", "V(b)"] {
-                near(t.column(name).unwrap()[999], target, tolerance);
+                near(t.column(name).unwrap()[999], target, 2e-9);
             }
         }
     }

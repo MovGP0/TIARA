@@ -1742,7 +1742,12 @@ fn general_step(
         if let Some(maximum) = max_step {
             let startup = history.waves.startup_limit(maximum);
             if startup < maximum && at + startup < bound {
-                bound = at + startup;
+                let remaining = bound - at;
+                bound = if remaining < 2. * startup {
+                    at.midpoint(bound)
+                } else {
+                    at + startup
+                };
                 discontinuity = false;
             }
         }
@@ -1821,7 +1826,9 @@ fn integrate(
     } else {
         pwl::transient(circuit, devices, &mut history.segments, next)?
     };
-    remember(circuit, &table, integration, history)?;
+    if !history.waves.diffusive() {
+        remember(circuit, &table, integration, history)?;
+    }
     if matches!(history.rule, TransientRule::Gear(_)) {
         history.gear.record_interval(elapsed);
     }
@@ -2303,6 +2310,13 @@ fn companion(
             let mut active = part.clone();
             set_source_value(&mut active, wave.approaching(at));
             standing.push(active);
+            continue;
+        }
+        // Preserve storage identities so an imposed diffusion step can
+        // balance charge and flux along the original paths. The bound
+        // solve supplies the history offsets and saves point currents.
+        if history.waves.diffusive() {
+            standing.push(part.clone());
             continue;
         }
         match part {

@@ -43,7 +43,7 @@ pub(super) fn solve(
     let mut offsets = circuit.winding_offsets(parts, &labels, history, mode)?;
     let mut junctions = Vec::new();
     let mut models = circuit.diode_models.iter().zip(&extra);
-    for (part, label) in parts.iter().zip(&labels) {
+    for (index, (part, label)) in parts.iter().zip(&labels).enumerate() {
         let [a, b] = ends_of(part);
         let mut name = label.as_str();
         let kind = if matches!(part, Part::Diode { .. }) {
@@ -63,28 +63,18 @@ pub(super) fn solve(
                         // conduction. Record the resulting junction below.
                     }
                     Mode::Edge => {
-                        // Hold the junction (not the whole device) at a source jump.
-                        let v = history
+                        let voltage = history
                             .junction_voltages
                             .get(&k)
                             .copied()
                             .unwrap_or_default();
-                        if model.resistance > 0. {
-                            if model.resistance < spicesharp::MIN_RESISTANCE {
-                                return Err(Error::Beyond(
-                                    "sub-picoohm diode series resistance at a jump".into(),
-                                ));
-                            }
-                            devices.push((name, a, b, Element::Resistor(model.resistance)));
-                            devices.push((
-                                aux.as_str(),
-                                b,
-                                a,
-                                Element::Current(v / model.resistance),
-                            ));
-                        } else if forest.add(a, b, v, "diode junction voltage")? {
-                            devices.push((name, a, b, Element::Voltage(v)));
-                        }
+                        hold_diode(
+                            &mut devices,
+                            &mut forest,
+                            [name, aux, a, b],
+                            model.resistance,
+                            voltage,
+                        )?;
                         continue;
                     }
                     Mode::Step(step) => {
@@ -96,6 +86,18 @@ pub(super) fn solve(
                 junctions.push((k, model, name, a, b));
             }
             Element::Diode(model)
+        } else if let Mode::Step(step) = mode
+            && history.waves.diffusive()
+        {
+            native_storage(
+                part,
+                index,
+                step,
+                history,
+                circuit.couplings.is_empty(),
+                name,
+                &mut offsets,
+            )?
         } else {
             linear_element(part)?
         };
@@ -125,6 +127,9 @@ pub(super) fn solve(
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
         fet.remember(index, history, mode, &point, previous)?;
     }
+    if matches!(mode, Mode::Step(_)) && history.waves.diffusive() {
+        remember_storage(history, parts, &labels, &point)?;
+    }
     remember_junctions(history, mode, &point, junctions)?;
     for (i, fet) in circuit.jfets.iter().enumerate() {
         fet.remember(circuit.parts.len() + 2 * i, history, mode, &point)?;
@@ -132,6 +137,97 @@ pub(super) fn solve(
     circuit.remember_lines(history, mode, &point)?;
     history.waves.accept(circuit, &point, mode)?;
     measurements(circuit, parts, &labels, &point)
+}
+
+// Native storage uses the same derivative offset as the expanded
+// companions. Imposed ramp capacitors can use a longer effective
+// interval than the global trapezoidal step.
+fn native_storage<'a>(
+    part: &'a Part,
+    index: usize,
+    step: IntegrationStep,
+    history: &TransientHistory,
+    uncoupled: bool,
+    name: &'a str,
+    offsets: &mut Vec<(&'a str, f64)>,
+) -> Result<Element<'a>, Error> {
+    match *part {
+        Part::Capacitor { farads, .. } => {
+            let local = step.for_capacitor(history, index);
+            let (_, carried) = local.capacitor(farads, local.held(history, index));
+            offsets.push((name, -carried));
+            Ok(Element::Capacitor(
+                farads * (step.interval / local.interval),
+            ))
+        }
+        Part::Inductor { henries, .. } if uncoupled => {
+            let held = step.held(history, index);
+            let previous = if matches!(step.history, super::StepHistory::Trapezoidal) {
+                held.conjugate
+            } else {
+                0.
+            };
+            offsets.push((
+                name,
+                -(henries / step.interval).mul_add(held.value, previous),
+            ));
+            Ok(Element::Inductor(henries))
+        }
+        _ => linear_element(part),
+    }
+}
+
+fn remember_storage(
+    history: &mut TransientHistory,
+    parts: &[Part],
+    labels: &[String],
+    point: &spicesharp::Point<'_, f64>,
+) -> Result<(), Error> {
+    for (index, (part, label)) in parts.iter().zip(labels).enumerate() {
+        if !matches!(part, Part::Capacitor { .. } | Part::Inductor { .. }) {
+            continue;
+        }
+        let [a, b] = ends_of(part);
+        let voltage = point.voltage(a)? - point.voltage(b)?;
+        let current = point.current(label)?;
+        if !voltage.is_finite() || !current.is_finite() {
+            return Err(Error::DoesNotSettle);
+        }
+        let (value, conjugate) = if matches!(part, Part::Capacitor { .. }) {
+            (voltage, current)
+        } else {
+            (current, voltage)
+        };
+        if matches!(history.rule, TransientRule::Gear(_)) {
+            history.gear.record_value(index, history.at(index).value);
+        }
+        history
+            .held
+            .insert(index, StoredEnergy { value, conjugate });
+    }
+    Ok(())
+}
+
+// Only the intrinsic voltage is held. Leave the lead free to respond.
+fn hold_diode<'a>(
+    devices: &mut Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
+    forest: &mut VoltageForest<'a>,
+    [name, aux, a, b]: [&'a str; 4],
+    resistance: f64,
+    v: f64,
+) -> Result<(), Error> {
+    if resistance > 0. {
+        if resistance < spicesharp::MIN_RESISTANCE {
+            return Err(Error::Beyond(
+                "sub-picoohm diode series resistance at a jump".into(),
+            ));
+        }
+        devices.push((name, a, b, Element::Resistor(resistance)));
+        devices.push((aux, b, a, Element::Current(v / resistance)));
+    } else if forest.add(a, b, v, "diode junction voltage")? {
+        devices.push((name, a, b, Element::Voltage(v)));
+    }
+    Ok(())
 }
 
 fn remember_junctions(

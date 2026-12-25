@@ -33,11 +33,15 @@ pub fn map(component: &Component, budget: &mut usize) -> Result<Vec<Vec<String>>
             {
                 return Err(bad());
             }
-            // Every alternate representation must expose the same whole group.
+            // A common supply may anchor local rails and reference taps. Each
+            // pad still has to be present in every style of its own unit.
             let selectors: BTreeSet<_> = pins.iter().map(|p| (p.unit, p.style)).collect();
-            if selectors.len() != pins.len()
-                || scope.get_or_insert_with(|| selectors.clone()) != &selectors
-            {
+            let original = scope.get_or_insert_with(|| selectors.clone());
+            let shared_supply = original.len() == 1
+                && original.contains(&(0, 0))
+                && first.is_some_and(|pin| pin.electrical == "power_in")
+                && matches!(pins.as_slice(), [pin] if pin.style == 0);
+            if selectors.len() != pins.len() || (!shared_supply && original != &selectors) {
                 return Err(bad());
             }
             charge(budget, 64 + id.len())?;
@@ -61,6 +65,11 @@ mod tests {
             format!(
                 r#"(kicad_symbol_lib(version 20260101)
             (symbol "LED" (property "TIARA_Bonds" "{value}")
+                (symbol "LED_0_0"
+                    (pin power_in line (at 4 0 0) (length 1) (name "EP") (number "16"))
+                    (pin passive line (at 4 1 0) (length 1) (name "Shield") (number "17")))
+                (symbol "LED_1_1"
+                    (pin power_in line (at 4 2 0) (length 1) (name "V-") (number "18")))
                 (symbol "LED_1_0"
                     (pin passive line (at 0 0 0) (length 1) (name "A") (number "1"))
                     (pin passive line (at 0 1 0) (length 1) (name "A") (number "2"))
@@ -80,6 +89,25 @@ mod tests {
             )
             .as_bytes(),
         )
+    }
+
+    #[test]
+    fn only_a_shared_supply_can_anchor_unit_local_rails_and_references() -> Result<()> {
+        assert_eq!(sample("16,6,3,5")?[0].bonds, [["16", "6", "3", "5"]]);
+        // Local first, common passive, style-specific rail, shared passive tap,
+        // incompatible role, hidden supply and repeated membership.
+        for bad in [
+            "6,16",
+            "17,3,5",
+            "16,18",
+            "16,17",
+            "16,11",
+            "16,10",
+            "16,6,5;5,1",
+        ] {
+            assert!(sample(bad).is_err(), "{bad}");
+        }
+        Ok(())
     }
 
     #[test]

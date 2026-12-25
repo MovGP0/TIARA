@@ -460,6 +460,22 @@ fn placement(
     configured_placement(item, unit, style, &[])
 }
 
+fn placement_bonds(bonds: &[Vec<String>], pins: &[String]) -> Vec<Vec<String>> {
+    // For a shared supply, only the selected unit's local taps exist
+    // on this placement. Keep the common endpoint first for ERC.
+    bonds
+        .iter()
+        .map(|group| {
+            group
+                .iter()
+                .filter(|pad| pins.contains(pad))
+                .cloned()
+                .collect::<Vec<_>>()
+        })
+        .filter(|group| group.len() >= 2)
+        .collect()
+}
+
 fn configured_placement(
     item: &Item,
     unit: u16,
@@ -528,12 +544,7 @@ fn configured_placement(
         style,
         style_name,
         grid_nm,
-        bonds: component
-            .bonds
-            .iter()
-            .filter(|group| group.iter().any(|pad| pins.contains(pad)))
-            .cloned()
-            .collect(),
+        bonds: placement_bonds(&component.bonds, &pins),
         pins: terminals,
         supplies,
         power: component.power,

@@ -197,3 +197,99 @@ fn mixed_models_preserve_nonzero_bias_and_delay() {
         }
     }
 }
+
+// With no Early effect, roll-off or depletion storage, Qf is the
+// transport current times TF adjusted for collector bias.
+fn forward_charge(base: f64, collector: f64, xtf: f64) -> f64 {
+    let thermal = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
+    let forward = 1e-16 * (base / thermal).exp_m1();
+    1e-9 * forward * xtf.mul_add(((base - collector) / 1.44).exp(), 1.)
+}
+
+#[test]
+fn collector_edge_conserves_forward_charge_on_fixed_and_adaptive_grids() {
+    for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
+        for grid in [".5n", "0"] {
+            for xtf in [0., 2.] {
+                let deck = format!(
+                    "Transit charge\nVbias a 0 {}\nO1 a 0 b 0 cab\n.model cab LTRA(R=50 L=250n C=100p LEN=1)\nVc c 0 DC {sign} PULSE({sign} {} 1n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp {family}(IS=1e-16 TF=1n XTF={xtf} VTF=1)\n.tran {grid} 2n 0 .1n\n.end",
+                    0.6 * sign,
+                    2. * sign
+                );
+                let t = run(&deck);
+                let k = t
+                    .rows
+                    .iter()
+                    .position(|row| (row[0] - 1e-9).abs() < 1e-22)
+                    .unwrap();
+                let base = t.column("V(b)").unwrap();
+                let old = sign * base[0];
+                let new = sign * base[k];
+                close(sign * t.column("V(c)").unwrap()[k], 2., 1e-12);
+                close(
+                    forward_charge(new, 2., xtf) / forward_charge(old, 1., xtf),
+                    1.,
+                    1e-9,
+                );
+                if xtf == 0. {
+                    close(new, old, 1e-12);
+                } else {
+                    assert!(new > old + 0.009 && new < old + 0.010);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn internal_base_resistance_allows_charge_to_hold_under_an_ideal_drive() {
+    for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
+        let deck = format!(
+            "Behind RB\nVb b 0 {}\nVc c 0 DC {sign} PULSE({sign} {} 1n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp {family}(RB=100 IS=1e-16 TF=1n XTF=2 VTF=1)\n.tran .5n 2n 0 .1n\n.end",
+            0.6 * sign,
+            2. * sign
+        );
+        let t = run(&deck);
+        let source = t.column("I(Vb)").unwrap();
+        let intrinsic = |i| (100_f64 * sign).mul_add(i, 0.6);
+        let before = forward_charge(intrinsic(source[0]), 1., 2.);
+        let after = forward_charge(intrinsic(source[2]), 2., 2.);
+        close(after / before, 1., 1e-9);
+        assert!(source[2] * sign > 0.);
+    }
+}
+
+#[test]
+fn a_redundant_voltage_hold_cannot_silently_discard_forward_charge() {
+    for base in [
+        "Vb b 0 .6",
+        "Vb in 0 .6\nRb in b 100\nD1 b 0 clip\n.model clip D(CJO=10p)",
+        "Vb in 0 .6\nRb in b 100\nQ2 c b 0 other\n.model other NPN(CJE=10p)",
+    ] {
+        let deck = format!(
+            "Dependent holds\n{base}\nVc c 0 DC 1 PULSE(1 2 1n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp NPN(IS=1e-16 TF=1n XTF=2 VTF=1)\n.tran .5n 2n 0 .1n\n.end"
+        );
+        let problem = compile(&deck).unwrap().transient(None).unwrap_err();
+        assert!(problem.message.contains("BE charge"), "{problem:?}");
+        let uncoupled = deck.replace("XTF=2", "XTF=0");
+        let t = run(&uncoupled);
+        let base = t.column("V(b)").unwrap();
+        close(base[0], base[2], 1e-12);
+    }
+}
+
+#[test]
+fn first_interval_after_collector_step_balances_base_current() {
+    // At 2 ns the collector step changes the transit time. The following
+    // Euler step must start with the pre-edge charge. A new charge inferred
+    // from the old voltage and the new bias would cause a current spike.
+    let deck = "Euler restart\nVb in 0 .75\nRb in b 10k\nVc c 0 DC 1 PULSE(1 2 2n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp NPN(IS=1e-16 BF=100 BR=1 TF=1n XTF=2 VTF=1)\n.options GMIN=0\n.tran 1n 4n\n.end";
+    let t = run(deck);
+    let b = t.column("V(b)").unwrap();
+    let thermal = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
+    let transport = |v: f64| 1e-16 * (v / thermal).exp_m1();
+    let static_base = transport(b[3]) / 100. + transport(b[3] - 2.);
+    let displacement = (forward_charge(b[3], 2., 2.) - forward_charge(b[1], 1., 2.)) / 1e-9;
+    close((0.75 - b[3]) / 1e4, static_base + displacement, 1e-12);
+    close(t.column("I(Vb)").unwrap()[2], (b[2] - 0.75) / 1e4, 1e-13);
+}

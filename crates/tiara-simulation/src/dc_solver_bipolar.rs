@@ -83,19 +83,23 @@ impl BoundBipolar {
         &self.pins
     }
 
+    fn active_storage(&self) -> [bool; 4] {
+        let d = self.parameters.dynamics;
+        [
+            d.cje > 0. || d.tf > 0.,
+            d.cjc * d.xcjc > 0. || d.tr > 0.,
+            d.cjc * (1. - d.xcjc) > 0.,
+            self.parameters.substrate.cjs > 0.,
+        ]
+    }
+
     fn holds<'a>(
         &'a self,
         state: BipolarState,
         forest: &mut VoltageForest<'a>,
     ) -> Result<[bool; 4], Error> {
         let [collector, base, emitter] = &self.internal;
-        let d = self.parameters.dynamics;
-        let active = [
-            d.cje > 0. || d.tf > 0.,
-            (d.cjc > 0. && d.xcjc > 0.) || d.tr > 0.,
-            d.cjc > 0. && d.xcjc < 1.,
-            self.parameters.substrate.cjs > 0.,
-        ];
+        let active = self.active_storage();
         let pairs = [
             (base, emitter),
             (base, collector),
@@ -108,6 +112,41 @@ impl BoundBipolar {
                 active[i] && forest.add(a, b, state.voltages()[i], "bipolar storage voltage")?;
         }
         Ok(mask)
+    }
+
+    // The voltage forest removes dependent constraints before solving.
+    // Forward charge can couple BE to BC, so a path through BE may no
+    // longer impose the voltage it had before the edge. Verify every
+    // omitted branch before accepting the new point or its line history.
+    fn verify_dependent_holds(
+        &self,
+        old: BipolarState,
+        new: BipolarState,
+        mask: [bool; 4],
+    ) -> Result<(), Error> {
+        let active = self.active_storage();
+        for (i, junction) in ["BE", "BC", "external BC", "substrate"]
+            .into_iter()
+            .enumerate()
+        {
+            if !active[i] || mask[i] {
+                continue;
+            }
+            let valid = if i == 0 && self.parameters.dynamics.tf > 0. && old.storage().0[0] > 0. {
+                let (a, b) = (old.storage().0[0], new.storage().0[0]);
+                (a - b).abs() <= 1e-9 * a.abs().max(b.abs())
+            } else {
+                let (a, b) = (old.voltages()[i], new.voltages()[i]);
+                (a - b).abs() <= 1e-12 * a.abs().max(b.abs()).max(1.)
+            };
+            if !valid {
+                return Err(Error::ConflictingPresets(format!(
+                    "{} cannot preserve {junction} charge at this jump with the imposed voltages or shared storage.",
+                    self.name
+                )));
+            }
+        }
+        Ok(())
     }
 }
 
@@ -176,7 +215,8 @@ impl Circuit {
             Mode::Step(step) => {
                 model.transient_trial(step.elapsed, step.interval.recip(), offsets, mos, &steps)
             }
-            Mode::Bias | Mode::Edge => model.bipolar_bias(&holds),
+            Mode::Bias => model.bipolar_bias(&[]),
+            Mode::Edge => model.bipolar_charge_edge(&holds),
         }
         .map_err(|why| match why {
             spicesharp::Error::NoConvergence(ref name)
@@ -194,6 +234,10 @@ impl Circuit {
             },
             other => Error::from(other),
         })?;
+        for (q, &(name, state, mask)) in self.bipolars.iter().zip(&holds) {
+            let next = *trial.bipolar.get(name).ok_or(Error::DoesNotSettle)?;
+            q.verify_dependent_holds(state, next, mask)?;
+        }
         if !self.switches.is_empty() {
             history.switches = Some(trial.point.switches().clone());
         }

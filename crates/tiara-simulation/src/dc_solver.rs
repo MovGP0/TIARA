@@ -1760,9 +1760,10 @@ fn general_step(
             // drive changes immediately, while stored voltages and currents
             // carry over into the new integration history.
             history.restart();
-            // MOS1 needs the new intrinsic bias and a charge continuity
-            // check even when no report coincides with the source jump.
+            // Transistor storage can change distribution even when
+            // no report coincides with the source jump.
             if next >= to
+                || !circuit.bipolars.is_empty()
                 || !circuit.mosfets.is_empty()
                 || !circuit.clamps.is_empty()
                 || !circuit.switches.is_empty()
@@ -2202,12 +2203,7 @@ fn solve_at_fixed_storage(
     for (index, wave) in &circuit.drives {
         set_source_value(&mut parts[*index], wave.at(at));
     }
-    let devices = fixed_storage(
-        &parts,
-        history,
-        presets,
-        !circuit.clamps.is_empty() || circuit.has_models(),
-    )?;
+    let devices = fixed_storage(&parts, history, presets, circuit)?;
     if let Some(table) = cutset::resolve(circuit, &devices, history, at)? {
         return Ok(table);
     }
@@ -2230,8 +2226,9 @@ fn fixed_storage(
     parts: &[Part],
     history: &TransientHistory,
     presets: &[VoltagePreset],
-    has_clamps: bool,
+    circuit: &Circuit,
 ) -> Result<Vec<Part>, Error> {
+    let has_clamps = !circuit.clamps.is_empty() || circuit.has_models();
     // Keep real source currents before temporary capacitor source currents.
     let mut standing: Vec<Part> = parts
         .iter()
@@ -2252,6 +2249,15 @@ fn fixed_storage(
             Part::Capacitor { from, to, .. } => {
                 let (pair, _) = oriented_pair(ends_of(part));
                 let volts = history.at(which).value;
+                // Keep a physical shunt on the intrinsic BE pair. Its
+                // charge participates in the common node equation.
+                if !history.bipolar.is_empty()
+                    && circuit.base_pair(from, to)
+                    && forest.difference(from, to)?.is_none()
+                {
+                    standing.push(part.clone());
+                    continue;
+                }
                 if capacitor_pairs.insert(pair)
                     && (!check_constraints || forest.add(from, to, volts, "capacitor voltage")?)
                 {

@@ -83,6 +83,11 @@ impl BoundBipolar {
         &self.pins
     }
 
+    fn base_nodes(&self) -> (&str, &str) {
+        let [_, b, e] = &self.internal;
+        if b < e { (b, e) } else { (e, b) }
+    }
+
     fn active_storage(&self) -> [bool; 4] {
         let d = self.parameters.dynamics;
         [
@@ -151,6 +156,13 @@ impl BoundBipolar {
 }
 
 impl Circuit {
+    pub(super) fn base_pair(&self, a: &str, b: &str) -> bool {
+        let pair = if a < b { (a, b) } else { (b, a) };
+        self.bipolars
+            .iter()
+            .any(|q| q.active_storage()[0] && q.base_nodes() == pair)
+    }
+
     fn bipolar_devices(&self) -> impl Iterator<Item = (usize, &BoundBipolar)> {
         let first = self.parts.len() + 2 * self.jfets.len() + 5 * self.mosfets.len();
         self.bipolars
@@ -175,6 +187,7 @@ impl Circuit {
         }
         let mut steps = Vec::new();
         let mut holds = Vec::new();
+        let mut shared = std::collections::BTreeSet::new();
         for (index, q) in self.bipolar_devices() {
             let name = q.name.as_str();
             match mode {
@@ -192,7 +205,13 @@ impl Circuit {
                         history.remember_bipolar(index, initial, mode);
                         initial
                     };
-                    holds.push((name, state, q.holds(state, forest)?));
+                    let mut mask = q.holds(state, forest)?;
+                    if mask[0] {
+                        shared.insert(q.base_nodes());
+                    } else if q.active_storage()[0] && shared.contains(&q.base_nodes()) {
+                        mask[0] = true;
+                    }
+                    holds.push((name, state, mask));
                 }
                 Mode::Step(step) => {
                     let previous = *history.bipolar.get(&index).ok_or(Error::DoesNotSettle)?;
@@ -241,19 +260,41 @@ impl Circuit {
         if !self.switches.is_empty() {
             history.switches = Some(trial.point.switches().clone());
         }
-        if !matches!(mode, Mode::Edge) {
-            for (index, q) in self.bipolar_devices() {
-                let state = *trial
-                    .bipolar
-                    .get(q.name.as_str())
-                    .ok_or(Error::DoesNotSettle)?;
-                history.remember_bipolar(index, state, mode);
-            }
-        }
+        self.accept_bipolar(history, mode, &trial)?;
         if matches!(mode, Mode::Bias) {
             history.waves.initialize(&model, &trial.point)?;
         }
         Ok(trial.point)
+    }
+}
+
+impl Circuit {
+    fn accept_bipolar(
+        &self,
+        history: &mut TransientHistory,
+        mode: Mode,
+        trial: &spicesharp::TrialPoint<'_>,
+    ) -> Result<(), Error> {
+        for (index, q) in self.bipolar_devices() {
+            let mut state = *trial
+                .bipolar
+                .get(q.name.as_str())
+                .ok_or(Error::DoesNotSettle)?;
+            if matches!(mode, Mode::Edge) {
+                state = history.bipolar[&index].at_edge(state);
+            }
+            history.remember_bipolar(index, state, mode);
+        }
+        if matches!(mode, Mode::Edge) && !self.bipolars.is_empty() {
+            for (i, p) in self.parts.iter().enumerate() {
+                if let super::Part::Capacitor { from, to, .. } = p
+                    && self.base_pair(from, to)
+                {
+                    history.seed(i, trial.point.voltage(from)? - trial.point.voltage(to)?);
+                }
+            }
+        }
+        Ok(())
     }
 }
 

@@ -264,7 +264,6 @@ fn a_redundant_voltage_hold_cannot_silently_discard_forward_charge() {
     for base in [
         "Vb b 0 .6",
         "Vb in 0 .6\nRb in b 100\nD1 b 0 clip\n.model clip D(CJO=10p)",
-        "Vb in 0 .6\nRb in b 100\nQ2 c b 0 other\n.model other NPN(CJE=10p)",
     ] {
         let deck = format!(
             "Dependent holds\n{base}\nVc c 0 DC 1 PULSE(1 2 1n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp NPN(IS=1e-16 TF=1n XTF=2 VTF=1)\n.tran .5n 2n 0 .1n\n.end"
@@ -292,4 +291,114 @@ fn first_interval_after_collector_step_balances_base_current() {
     let displacement = (forward_charge(b[3], 2., 2.) - forward_charge(b[1], 1., 2.)) / 1e-9;
     close((0.75 - b[3]) / 1e4, static_base + displacement, 1e-12);
     close(t.column("I(Vb)").unwrap()[2], (b[2] - 0.75) / 1e4, 1e-13);
+}
+
+// Charge stored at the base node: the TF charge of each transistor plus the
+// shunt capacitor. In mirrored (PNP) coordinates, every term keeps its sign.
+fn node_charge(base: f64, collector: f64, xtf: &[f64], farads: f64) -> f64 {
+    let stored: f64 = xtf
+        .iter()
+        .map(|&x| forward_charge(base, collector, x))
+        .sum();
+    farads.mul_add(base, stored)
+}
+
+#[test]
+fn collector_edge_redistributes_charge_across_parallel_base_storage() {
+    for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
+        for (shunt, farads, xtf) in [
+            ("C1 b 0 100f", 1e-13, &[2.][..]),
+            ("C1 0 b 100f", 1e-13, &[2.][..]),
+            ("Q2 c b 0 peer", 0., &[2., 0.][..]),
+        ] {
+            for grid in [".5n", "0"] {
+                for swapped in [false, true] {
+                    let q1 = "Q1 c b 0 amp";
+                    let (first, second) = if swapped { (q1, shunt) } else { (shunt, q1) };
+                    let deck = format!(
+                        "Shared BE\nVb in 0 {}\nRb in b 100\n{first}\n{second}\nVc c 0 DC {sign} PULSE({sign} {} 1n 0 0 10n 20n)\n.model amp {family}(IS=1e-16 TF=1n XTF=2 VTF=1)\n.model peer {family}(IS=1e-16 TF=1n XTF=0 VTF=1)\n.tran {grid} 2n 0 .1n\n.end",
+                        0.6 * sign,
+                        2. * sign
+                    );
+                    let t = run(&deck);
+                    let k = t
+                        .rows
+                        .iter()
+                        .position(|r| (r[0] - 1e-9).abs() < 1e-22)
+                        .unwrap();
+                    let b = t.column("V(b)").unwrap();
+                    let (old, new) = (sign * b[0], sign * b[k]);
+                    let before = node_charge(old, 1., xtf, farads);
+                    close(node_charge(new, 2., xtf, farads), before, 1e-9 * before);
+                    // The collector step lowers Qf at a fixed VBE, so VBE rises.
+                    assert!(new > old, "{deck}");
+                    // Rb carries no impulse: its current follows the new node voltage.
+                    close(
+                        t.column("I(Vb)").unwrap()[k],
+                        0.6_f64.mul_add(-sign, b[k]) / 100.,
+                        1e-12,
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn ideal_base_source_with_a_shunt_still_refuses_the_charge_jump() {
+    for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
+        let deck = format!(
+            "Held\nVb b 0 {}\nC1 b 0 100f\nVc c 0 DC {sign} PULSE({sign} {} 1n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp {family}(IS=1e-16 TF=1n XTF=2 VTF=1)\n.tran .5n 2n 0 .1n\n.end",
+            0.6 * sign,
+            2. * sign
+        );
+        let problem = compile(&deck).unwrap().transient(None).unwrap_err();
+        assert!(problem.message.contains("BE charge"), "{problem:?}");
+    }
+}
+
+#[test]
+fn first_step_after_shared_redistribution_starts_from_the_edge_charge() {
+    // The Euler step after 2 ns must start from the conserved total charge
+    // (Qf + C·V). Restarting from the old capacitor voltage, or from Qf
+    // alone, would leave a current spike at b.
+    for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
+        let deck = format!(
+            "Shared restart\nVb in 0 {}\nRb in b 10k\nC1 b 0 100f\nVc c 0 DC {sign} PULSE({sign} {} 2n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp {family}(IS=1e-16 BF=100 BR=1 TF=1n XTF=2 VTF=1)\n.options GMIN=0\n.tran 1n 4n\n.end",
+            0.75 * sign,
+            2. * sign
+        );
+        let t = run(&deck);
+        let b: Vec<f64> = t.column("V(b)").unwrap().iter().map(|v| sign * v).collect();
+        let held = node_charge(b[1], 1., &[2.], 1e-13);
+        close(node_charge(b[2], 2., &[2.], 1e-13), held, 1e-9 * held);
+        let thermal = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
+        let transport = |v: f64| 1e-16 * (v / thermal).exp_m1();
+        let static_base = transport(b[3]) / 100. + transport(b[3] - 2.);
+        let displacement = (node_charge(b[3], 2., &[2.], 1e-13) - held) / 1e-9;
+        close((0.75 - b[3]) / 1e4, static_base + displacement, 1e-12);
+    }
+}
+
+#[test]
+fn depletion_only_peer_takes_charge_above_the_forward_knee() {
+    // At 0.6 V the depletion C(V) is the linear continuation from
+    // FC * VJE. Its integral over the step is exactly C(midpoint) * dV.
+    for (family, sign) in [("NPN", 1.), ("PNP", -1.)] {
+        let deck = format!(
+            "Shared depletion\nVb in 0 {}\nRb in b 100\nQ2 c b 0 peer\n.model peer {family}(CJE=10p)\nVc c 0 DC {sign} PULSE({sign} {} 1n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp {family}(IS=1e-16 TF=1n XTF=2 VTF=1)\n.tran .5n 2n 0 .1n\n.end",
+            0.6 * sign,
+            2. * sign
+        );
+        let t = run(&deck);
+        let b = t.column("V(b)").unwrap();
+        let (a, z) = (sign * b[0], sign * b[2]);
+        assert!(z > a && a > 0.375);
+        let cap = 10e-12 * 0.33_f64.exp2() * 0.33_f64.mul_add((a.midpoint(z) - 0.375) / 0.375, 1.);
+        close(
+            cap * (z - a),
+            forward_charge(a, 1., 2.) - forward_charge(z, 2., 2.),
+            1e-25,
+        );
+    }
 }

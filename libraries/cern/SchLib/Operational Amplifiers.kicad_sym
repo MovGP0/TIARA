@@ -181796,6 +181796,170 @@
 			)
 		)
 		(symbol "LMH6629SDE_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 2.54 5.08 270)
+				(length 5.08)
+				(name "~{PD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -15.24 90)
+				(length 5.08)
+				(name "EP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 -15.24 90)
+				(length 5.08)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 5.08 270)
+				(length 5.08)
+				(name "FB"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "COMP"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMH6629SDE_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -182012,17 +182176,261 @@
 					)
 				)
 			)
+		)
+		(symbol "LMH6629SDE_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
+					)
+				)
+			)
+			(text "V-"
+				(at 5.08 -9.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
+					)
+				)
+			)
+			(text "PD"
+				(at 2.54 -1.1 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.89 -0.53) (xy 3.19 -0.53)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FB"
+				(at 7.62 -1.12 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(text "EP/V-"
+				(at 2.33 -9.12 0)
+				(effects
+					(font
+						(size 0.66 0.66)
+					)
+				)
+			)
+			(text "COMP"
+				(at 7.82 -9.12 0)
+				(effects
+					(font
+						(size 0.72 0.72)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "LMH6629SDE [alt]"
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "IC"
+			(at 11.43 -1.27 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 11.43 -7.62 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Ultra-Low Noise, High-Speed Operational Amplifier with Shutdown"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "TIARA_Bonds" "7,2;5,9"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "LMH6629SDE [alt]_1_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IN-"
+				(name "IN+"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -182033,14 +182441,14 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN+"
+				(name "IN-"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "4"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -182175,71 +182583,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "LMH6629SDE [alt]"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "IC"
-			(at 11.43 -1.27 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 11.43 -7.62 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "Ultra-Low Noise, High-Speed Operational Amplifier with Shutdown"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "TIARA_Bonds" "7,2;5,9"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "LMH6629SDE [alt]_1_0"
+		(symbol "LMH6629SDE [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -182456,165 +182800,181 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LMH6629SDE [alt]_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -1.778) (xy 1.778 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "V-"
+				(at 5.08 -9.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
 					)
 				)
 			)
-			(pin input line
-				(at 2.54 5.08 270)
-				(length 5.08)
-				(name "~{PD}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "PD"
+				(at 2.54 -1.1 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
-			(pin power_in line
-				(at 2.54 -15.24 90)
-				(length 5.08)
-				(name "EP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.89 -0.53) (xy 3.19 -0.53)
 				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "FB"
+				(at 7.62 -1.12 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "EP/V-"
+				(at 2.33 -9.12 0)
+				(effects
+					(font
+						(size 0.66 0.66)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin bidirectional line
-				(at 7.62 5.08 270)
-				(length 5.08)
-				(name "FB"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "COMP"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "COMP"
+				(at 7.82 -9.12 0)
+				(effects
+					(font
+						(size 0.72 0.72)
 					)
 				)
 			)
@@ -194368,6 +194728,152 @@
 			)
 		)
 		(symbol "LT1210CR_1_0"
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "SHDN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -25.4 90)
+				(length 5.08)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 12.7 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "Comp"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LT1210CR_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 6.35 -7.62)
@@ -194523,148 +195029,78 @@
 					(type background)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+		)
+		(symbol "LT1210CR_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.254)
+					(type solid)
+					(color 128 0 0 1)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type background)
 				)
 			)
-			(pin input line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+			(polyline
+				(pts
+					(xy 10.16 -4.32) (xy 10.16 -5.08) (xy 12.7 -5.08) (xy 12.7 -4.32)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin input line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "SHDN"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.288 -9.144) (xy 11.1168 -10.16) (xy 9.288 -11.176) (xy 9.288 -9.144)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin power_in line
-				(at 10.16 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.524 -7.62) (xy 3.556 -7.62)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin power_in line
-				(at 10.16 -25.4 90)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.524 -12.7) (xy 3.556 -12.7)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin power_in line
-				(at 12.7 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.54 -11.684) (xy 2.54 -13.716)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
 				)
-			)
-			(pin output line
-				(at 25.4 -10.16 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 25.4 -17.78 180)
-				(length 5.08)
-				(name "Comp"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -194732,6 +195168,152 @@
 			)
 		)
 		(symbol "LT1210CR [alt]_1_0"
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "SHDN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -25.4 90)
+				(length 5.08)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 12.7 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -10.16 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -17.78 180)
+				(length 5.08)
+				(name "Comp"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LT1210CR [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 6.35 -7.62)
@@ -194887,17 +195469,147 @@
 					(type background)
 				)
 			)
+		)
+		(symbol "LT1210CR [alt]_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -4.32) (xy 10.16 -5.08) (xy 12.7 -5.08) (xy 12.7 -4.32)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.288 -9.144) (xy 11.1168 -10.16) (xy 9.288 -11.176) (xy 9.288 -9.144)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -7.62) (xy 3.556 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -12.7) (xy 3.556 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -6.604) (xy 2.54 -8.636)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "LT1210CT7"
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "IC"
+			(at 5.08 1.905 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 5.08 -22.86 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "1.1 A, 35 MHz current-feedback amplifier, TO-220-7"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "LT1210CT7_1_0"
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN+"
+				(name "IN-"
 					(effects
 						(font
 							(size 0 0)
 						)
 					)
 				)
-				(number "2"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -194908,14 +195620,14 @@
 			(pin input line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "IN-"
+				(name "IN+"
 					(effects
 						(font
 							(size 0 0)
 						)
 					)
 				)
-				(number "1"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -194977,24 +195689,6 @@
 					)
 				)
 			)
-			(pin power_in line
-				(at 12.7 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 			(pin output line
 				(at 25.4 -10.16 180)
 				(length 5.08)
@@ -195032,61 +195726,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "LT1210CT7"
-		(pin_names
-			(offset 1.27)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "IC"
-			(at 5.08 1.905 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 5.08 -22.86 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "1.1 A, 35 MHz current-feedback amplifier, TO-220-7"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "LT1210CT7_1_0"
+		(symbol "LT1210CT7_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 6.35 -7.62)
@@ -195207,17 +195847,135 @@
 					(type background)
 				)
 			)
+		)
+		(symbol "LT1210CT7_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.288 -9.144) (xy 11.1168 -10.16) (xy 9.288 -11.176) (xy 9.288 -9.144)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -7.62) (xy 3.556 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -12.7) (xy 3.556 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -11.684) (xy 2.54 -13.716)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "LT1210CT7 [alt]"
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "IC"
+			(at 5.08 1.905 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 5.08 -22.86 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "1.1 A, 35 MHz current-feedback amplifier, TO-220-7"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "LT1210CT7 [alt]_1_0"
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN-"
+				(name "IN+"
 					(effects
 						(font
 							(size 0 0)
 						)
 					)
 				)
-				(number "1"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -195228,14 +195986,14 @@
 			(pin input line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "IN+"
+				(name "IN-"
 					(effects
 						(font
 							(size 0 0)
 						)
 					)
 				)
-				(number "2"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -195334,61 +196092,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "LT1210CT7 [alt]"
-		(pin_names
-			(offset 1.27)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "IC"
-			(at 5.08 1.905 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 5.08 -22.86 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "1.1 A, 35 MHz current-feedback amplifier, TO-220-7"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "LT1210CT7 [alt]_1_0"
+		(symbol "LT1210CT7 [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 6.35 -7.62)
@@ -195509,130 +196213,66 @@
 					(type background)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+		)
+		(symbol "LT1210CT7 [alt]_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.254)
+					(type solid)
+					(color 128 0 0 1)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type background)
 				)
 			)
-			(pin input line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+			(polyline
+				(pts
+					(xy 9.288 -9.144) (xy 11.1168 -10.16) (xy 9.288 -11.176) (xy 9.288 -9.144)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin input line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "SHDN"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.524 -7.62) (xy 3.556 -7.62)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin power_in line
-				(at 10.16 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.524 -12.7) (xy 3.556 -12.7)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin power_in line
-				(at 10.16 -25.4 90)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.54 -6.604) (xy 2.54 -8.636)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
 				)
-			)
-			(pin output line
-				(at 25.4 -10.16 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 25.4 -17.78 180)
-				(length 5.08)
-				(name "Comp"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -211450,6 +212090,116 @@
 			)
 		)
 		(symbol "LTC2057IS8_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 2.54 -15.24 90)
+				(length 5.08)
+				(name "~{SD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 5.08 270)
+				(length 5.08)
+				(name "SDCOM"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC2057IS8_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -211634,111 +212384,173 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LTC2057IS8_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "V-"
+				(at 5.08 -9.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
 					)
 				)
 			)
-			(pin input line
-				(at 2.54 -15.24 90)
-				(length 5.08)
-				(name "~{SD}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SD"
+				(at 2.54 -9.32 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
-			(pin input line
-				(at 7.62 5.08 270)
-				(length 5.08)
-				(name "SDCOM"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.87 -8.74) (xy 3.21 -8.74)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SDCOM"
+				(at 7.96 -1.12 0)
+				(effects
+					(font
+						(size 0.69 0.69)
 					)
 				)
 			)
-			(pin no_connect line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "NC"
+				(at 7.62 -9.12 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
@@ -211837,6 +212649,116 @@
 			)
 		)
 		(symbol "LTC2057IS8 [alt]_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 2.54 -15.24 90)
+				(length 5.08)
+				(name "~{SD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 5.08 270)
+				(length 5.08)
+				(name "SDCOM"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC2057IS8 [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -212021,111 +212943,173 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LTC2057IS8 [alt]_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -1.778) (xy 1.778 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "V-"
+				(at 5.08 -9.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
 					)
 				)
 			)
-			(pin input line
-				(at 2.54 -15.24 90)
-				(length 5.08)
-				(name "~{SD}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SD"
+				(at 2.54 -9.32 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
-			(pin input line
-				(at 7.62 5.08 270)
-				(length 5.08)
-				(name "SDCOM"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.87 -8.74) (xy 3.21 -8.74)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "SDCOM"
+				(at 7.96 -1.12 0)
+				(effects
+					(font
+						(size 0.69 0.69)
 					)
 				)
 			)
-			(pin no_connect line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "NC"
+				(at 7.62 -9.12 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
@@ -212186,6 +213170,189 @@
 			)
 		)
 		(symbol "LTC2057xS10_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 5.08)
+				(name "GRD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 2.54 -15.24 90)
+				(length 5.08)
+				(name "~{SD}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 -15.24 90)
+				(length 5.08)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 5.08 270)
+				(length 5.08)
+				(name "GRD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "SDCOM"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 0 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LTC2057xS10_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -212390,17 +213557,252 @@
 					)
 				)
 			)
+		)
+		(symbol "LTC2057xS10_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
+					)
+				)
+			)
+			(text "V-"
+				(at 5.08 -9.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
+					)
+				)
+			)
+			(text "SD"
+				(at 2.54 -9.32 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.87 -8.74) (xy 3.21 -8.74)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GRD"
+				(at 2.54 -0.95 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "GRD"
+				(at 7.62 -0.95 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "SDCOM"
+				(at 7.96 -9.12 0)
+				(effects
+					(font
+						(size 0.69 0.69)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "LTC2057xS10 [alt]"
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "IC"
+			(at 11.43 -1.27 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 11.43 -7.62 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "High-voltage, low-noise, zero-drift operational amplifier, MSOP-10"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "LTC2057xS10 [alt]_1_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IN-"
+				(name "IN+"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -212411,14 +213813,14 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN+"
+				(name "IN-"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -212572,62 +213974,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "LTC2057xS10 [alt]"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "IC"
-			(at 11.43 -1.27 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 11.43 -7.62 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "High-voltage, low-noise, zero-drift operational amplifier, MSOP-10"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "LTC2057xS10 [alt]_1_0"
+		(symbol "LTC2057xS10 [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -212832,184 +214179,181 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "LTC2057xS10 [alt]_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -1.778) (xy 1.778 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "V+"
+				(at 5.08 -1.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "V-"
+				(at 5.08 -9.12 0)
+				(effects
+					(font
+						(size 0.8128 0.8128)
 					)
 				)
 			)
-			(pin passive line
-				(at 2.54 5.08 270)
-				(length 5.08)
-				(name "GRD"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SD"
+				(at 2.54 -9.32 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
-			(pin input line
-				(at 2.54 -15.24 90)
-				(length 5.08)
-				(name "~{SD}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.87 -8.74) (xy 3.21 -8.74)
 				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "GRD"
+				(at 2.54 -0.95 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "GRD"
+				(at 7.62 -0.95 0)
+				(effects
+					(font
+						(size 0.68 0.68)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 7.62 5.08 270)
-				(length 5.08)
-				(name "GRD"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "SDCOM"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 0 -5.08 0)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SDCOM"
+				(at 7.96 -9.12 0)
+				(effects
+					(font
+						(size 0.69 0.69)
 					)
 				)
 			)
@@ -226676,6 +228020,116 @@
 			)
 		)
 		(symbol "MAX44260AXT_1_0"
+			(pin input line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 5.08 270)
+				(length 5.08)
+				(name "VDD"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 5.08 -15.24 90)
+				(length 5.08)
+				(name "VSS"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 7.62 -15.24 90)
+				(length 5.08)
+				(name "~{SHDN}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "OUT"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MAX44260AXT_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -226820,17 +228274,228 @@
 					(type none)
 				)
 			)
+		)
+		(symbol "MAX44260AXT_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -6.858) (xy 1.778 -8.382)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VDD"
+				(at 5.08 -1.27 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(text "VSS"
+				(at 4.55 -8.89 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(text "SHDN"
+				(at 7.9 -8.89 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.5 -8.128) (xy 9.3 -8.128)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "MAX44260AXT [alt]"
+		(pin_names
+			(offset 1.27)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "IC"
+			(at 11.43 -1.27 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 11.43 -7.62 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "15 MHz rail-to-rail input/output operational amplifier with shutdown, SC70-6"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "MAX44260AXT [alt]_1_0"
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "IN-"
+				(name "IN+"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "3"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -226841,14 +228506,14 @@
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN+"
+				(name "IN-"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -226929,62 +228594,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "MAX44260AXT [alt]"
-		(pin_names
-			(offset 1.27)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "IC"
-			(at 11.43 -1.27 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 11.43 -7.62 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "15 MHz rail-to-rail input/output operational amplifier with shutdown, SC70-6"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "MAX44260AXT [alt]_1_0"
+		(symbol "MAX44260AXT [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 0) (xy 0 -10.16)
@@ -227129,112 +228739,158 @@
 					(type none)
 				)
 			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "MAX44260AXT [alt]_1_2"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -10.16)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 10.16 0)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 0) (xy 10.16 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.048 -2.794) (xy 4.8768 -3.81) (xy 3.048 -4.826) (xy 3.048 -2.794)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.636 -3.81) (xy 8.6221 -3.6785) (xy 8.5806 -3.556) (xy 8.5123 -3.4508) (xy 8.4182 -3.3701) (xy 8.3001 -3.3193)
+					(xy 8.1599 -3.302) (xy 8 -3.3193) (xy 7.8232 -3.3701) (xy 7.6325 -3.4508) (xy 7.4311 -3.556) (xy 7.2226 -3.6785)
+					(xy 7.0104 -3.81) (xy 6.7982 -3.9415) (xy 6.5897 -4.064) (xy 6.3883 -4.1692) (xy 6.1976 -4.2499) (xy 6.0208 -4.3007)
+					(xy 5.8609 -4.318) (xy 5.7207 -4.3007) (xy 5.6026 -4.2499) (xy 5.5085 -4.1692) (xy 5.4402 -4.064) (xy 5.3987 -3.9415)
+					(xy 5.3848 -3.81) (xy 5.3987 -3.6785) (xy 5.4402 -3.556) (xy 5.5085 -3.4508) (xy 5.6026 -3.3701) (xy 5.7207 -3.3193)
+					(xy 5.8609 -3.302) (xy 6.0208 -3.3193) (xy 6.1976 -3.3701) (xy 6.3883 -3.4508) (xy 6.5897 -3.556) (xy 6.7982 -3.6785)
+					(xy 7.0104 -3.81) (xy 7.2226 -3.9415) (xy 7.4311 -4.064) (xy 7.6325 -4.1692) (xy 7.8232 -4.2499) (xy 8 -4.3007)
+					(xy 8.1599 -4.318) (xy 8.3001 -4.3007) (xy 8.4182 -4.2499) (xy 8.5123 -4.1692) (xy 8.5806 -4.064) (xy 8.6221 -3.9415)
+					(xy 8.636 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -2.54) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 -7.62) (xy 2.54 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.778 -1.778) (xy 1.778 -3.302)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VDD"
+				(at 5.08 -1.27 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "VSS"
+				(at 4.55 -8.89 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "VDD"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "SHDN"
+				(at 7.9 -8.89 0)
+				(effects
+					(font
+						(size 0.762 0.762)
 					)
 				)
 			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "VSS"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 6.5 -8.128) (xy 9.3 -8.128)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
 				)
-			)
-			(pin input line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "~{SHDN}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 15.24 -5.08 180)
-				(length 5.08)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -244965,6 +246621,134 @@
 			)
 		)
 		(symbol "OPA453_1_0"
+			(pin input line
+				(at -5.08 -7.62 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 5.08 270)
+				(length 5.08)
+				(name "V+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -25.4 90)
+				(length 5.08)
+				(name "V-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 22.86 -10.16 180)
+				(length 5.08)
+				(name "VO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 22.86 -17.78 180)
+				(length 5.08)
+				(name "Flag"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "OPA453_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 6.35 -7.62)
@@ -245085,17 +246869,155 @@
 					(type background)
 				)
 			)
+		)
+		(symbol "OPA453_1_2"
+			(rectangle
+				(start 17.78 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.648 -9.144) (xy 9.4768 -10.16) (xy 7.648 -11.176) (xy 7.648 -9.144)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.236 -10.16) (xy 13.2221 -10.0285) (xy 13.1806 -9.906) (xy 13.1123 -9.8008) (xy 13.0182 -9.7201) (xy 12.9001 -9.6693)
+					(xy 12.7599 -9.652) (xy 12.6 -9.6693) (xy 12.4232 -9.7201) (xy 12.2325 -9.8008) (xy 12.0311 -9.906) (xy 11.8226 -10.0285)
+					(xy 11.6104 -10.16) (xy 11.3982 -10.2915) (xy 11.1897 -10.414) (xy 10.9883 -10.5192) (xy 10.7976 -10.5999) (xy 10.6208 -10.6507)
+					(xy 10.4609 -10.668) (xy 10.3207 -10.6507) (xy 10.2026 -10.5999) (xy 10.1085 -10.5192) (xy 10.0402 -10.414) (xy 9.9987 -10.2915)
+					(xy 9.9848 -10.16) (xy 9.9987 -10.0285) (xy 10.0402 -9.906) (xy 10.1085 -9.8008) (xy 10.2026 -9.7201) (xy 10.3207 -9.6693)
+					(xy 10.4609 -9.652) (xy 10.6208 -9.6693) (xy 10.7976 -9.7201) (xy 10.9883 -9.8008) (xy 11.1897 -9.906) (xy 11.3982 -10.0285)
+					(xy 11.6104 -10.16) (xy 11.8226 -10.2915) (xy 12.0311 -10.414) (xy 12.2325 -10.5192) (xy 12.4232 -10.5999) (xy 12.6 -10.6507)
+					(xy 12.7599 -10.668) (xy 12.9001 -10.6507) (xy 13.0182 -10.5999) (xy 13.1123 -10.5192) (xy 13.1806 -10.414) (xy 13.2221 -10.2915)
+					(xy 13.236 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -7.62) (xy 3.556 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.524 -12.7) (xy 3.556 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -11.684) (xy 2.54 -13.716)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "OPA453 [alt]"
+		(pin_names
+			(offset 1.27)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "IC"
+			(at 5.08 1.905 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "${DEVICE}"
+			(at 5.08 -22.86 0)
+			(effects
+				(font
+					(size 1.524 1.524)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "80 V, 50 mA operational amplifier with thermal shutdown flag"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "OPA453 [alt]_1_0"
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "IN-"
+				(name "IN+"
 					(effects
 						(font
 							(size 0 0)
 						)
 					)
 				)
-				(number "2"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -245106,14 +247028,14 @@
 			(pin input line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "IN+"
+				(name "IN-"
 					(effects
 						(font
 							(size 0 0)
 						)
 					)
 				)
-				(number "1"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -245212,61 +247134,7 @@
 				)
 			)
 		)
-		(embedded_fonts no)
-	)
-	(symbol "OPA453 [alt]"
-		(pin_names
-			(offset 1.27)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(property "Reference" "IC"
-			(at 5.08 1.905 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "${DEVICE}"
-			(at 5.08 -22.86 0)
-			(effects
-				(font
-					(size 1.524 1.524)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" "80 V, 50 mA operational amplifier with thermal shutdown flag"
-			(at 0 0 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(symbol "OPA453 [alt]_1_0"
+		(symbol "OPA453 [alt]_1_1"
 			(polyline
 				(pts
 					(xy 0 -7.62) (xy 6.35 -7.62)
@@ -245387,130 +247255,86 @@
 					(type background)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+		)
+		(symbol "OPA453 [alt]_1_2"
+			(rectangle
+				(start 17.78 0)
+				(end 0 -20.32)
+				(stroke
+					(width 0.254)
+					(type solid)
+					(color 128 0 0 1)
 				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type background)
 				)
 			)
-			(pin input line
-				(at -5.08 -12.7 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+			(polyline
+				(pts
+					(xy 7.648 -9.144) (xy 9.4768 -10.16) (xy 7.648 -11.176) (xy 7.648 -9.144)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin no_connect line
-				(at -5.08 -17.78 0)
-				(length 5.08)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 13.236 -10.16) (xy 13.2221 -10.0285) (xy 13.1806 -9.906) (xy 13.1123 -9.8008) (xy 13.0182 -9.7201) (xy 12.9001 -9.6693)
+					(xy 12.7599 -9.652) (xy 12.6 -9.6693) (xy 12.4232 -9.7201) (xy 12.2325 -9.8008) (xy 12.0311 -9.906) (xy 11.8226 -10.0285)
+					(xy 11.6104 -10.16) (xy 11.3982 -10.2915) (xy 11.1897 -10.414) (xy 10.9883 -10.5192) (xy 10.7976 -10.5999) (xy 10.6208 -10.6507)
+					(xy 10.4609 -10.668) (xy 10.3207 -10.6507) (xy 10.2026 -10.5999) (xy 10.1085 -10.5192) (xy 10.0402 -10.414) (xy 9.9987 -10.2915)
+					(xy 9.9848 -10.16) (xy 9.9987 -10.0285) (xy 10.0402 -9.906) (xy 10.1085 -9.8008) (xy 10.2026 -9.7201) (xy 10.3207 -9.6693)
+					(xy 10.4609 -9.652) (xy 10.6208 -9.6693) (xy 10.7976 -9.7201) (xy 10.9883 -9.8008) (xy 11.1897 -9.906) (xy 11.3982 -10.0285)
+					(xy 11.6104 -10.16) (xy 11.8226 -10.2915) (xy 12.0311 -10.414) (xy 12.2325 -10.5192) (xy 12.4232 -10.5999) (xy 12.6 -10.6507)
+					(xy 12.7599 -10.668) (xy 12.9001 -10.6507) (xy 13.0182 -10.5999) (xy 13.1123 -10.5192) (xy 13.1806 -10.414) (xy 13.2221 -10.2915)
+					(xy 13.236 -10.16)
 				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
 				)
-			)
-			(pin power_in line
-				(at 10.16 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(fill
+					(type none)
 				)
 			)
-			(pin power_in line
-				(at 10.16 -25.4 90)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.524 -7.62) (xy 3.556 -7.62)
 				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin output line
-				(at 22.86 -10.16 180)
-				(length 5.08)
-				(name "VO"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
+			(polyline
+				(pts
+					(xy 1.524 -12.7) (xy 3.556 -12.7)
 				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(pin output line
-				(at 22.86 -17.78 180)
-				(length 5.08)
-				(name "Flag"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy 2.54 -6.604) (xy 2.54 -8.636)
 				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

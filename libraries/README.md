@@ -48,6 +48,20 @@ On 2026-12-25 TIARA added S01782 alternatives for eight CERN amplifier entries w
 | [LT1012S8](https://www.analog.com/media/en/technical-documentation/data-sheets/LT1012.pdf#page=2) | Pads 1 and 8 both trim the offset. Pad 5 controls overcompensation and uses the drawing's OVC label. |
 | [OPA858](https://www.ti.com/lit/ds/symlink/opa858.pdf#page=17) and [OPA859](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=17) | Table 5-1 identifies FB as an input on pad 1 and PD as active low on pad 8. Section 8.3.2 ties FB to OUT internally. Keep pad 2 floating and wire pad 9 to VS− externally. The OPA859 description follows the CMOS input classification in the [device comparison](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=2). |
 
+### Amplifier packages with shutdown, feedback or flag pins
+
+On 2026-12-25 TIARA added rectangular alternatives to the two CERN layouts of each package below. The LT1210 uses the general amplifier symbol (13-08-01) without an infinite-gain qualifier. The others use S01782. Switching drawing style leaves all terminals in place.
+
+**Check existing schematics before replacing a symbol.** The previous `[alt]` layouts of LMH6629SDE, LT1210CR, LT1210CT7, LTC2057IS8, LTC2057xS10 and OPA453 had incompatible pin assignments. Each repaired layout follows its own package and reverses the vertical order of the inputs relative to the primary layout. Saved instances keep their embedded symbols. TIARA cannot infer the intended connections from the old pin numbers.
+
+| Device | Package evidence and connections |
+| --- | --- |
+| [LMH6629SDE](https://www.ti.com/lit/ds/symlink/lmh6629.pdf#page=19) | The WSON pin table and figures 48–49 show two independent paths. Bidirectional feedback pad 2 connects to OUT 7. The exposed pad 9 connects to V− 5. TIARA records both groups in `TIARA_Bonds`. Pad 1 is active-low PD and pad 6 is COMP. |
+| [LT1210CR and LT1210CT7](https://www.analog.com/media/en/technical-documentation/data-sheets/lt1210.pdf?isDownload=true#page=2) | These 1.1 A, 35 MHz current-feedback amplifiers have SHDN on 3, compensation on 5 and OUT on 7. The tab connects to V+ on 4. CERN numbers the DDPAK tab 8, so the CR has a bond between 4 and 8. The TO-220-7 footprint has only seven pads. |
+| [LTC2057IS8 and LTC2057xS10](https://www.analog.com/media/en/technical-documentation/data-sheets/2057f.pdf?isDownload=true#page=16) | On the SO-8 zero-drift amplifier, active-low SD is 1, SDCOM is 8 and NC is 5. On the MSOP-10 these are 10, 9 and 7 respectively. The primary MSOP-10 layout gains pad 7. The `[alt]` layout corrects pad 7 from V+ to NC. Both hide it. Pads 1 and 4 are guards. |
+| [MAX44260AXT](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX44259-MAX44263.pdf#page=9) | The SC70-6 contains a 15 MHz rail-to-rail input/output op amp. Pad 5 controls active-low shutdown. The drawing uses VDD and VSS. |
+| [OPA453](https://www.ti.com/lit/ds/symlink/opa453.pdf#page=1) | On the 80 V, 50 mA TO-220-7 device, pad 3 is NC and pad 7 is the thermal shutdown flag output. The tab connects to V− and has no separate CERN footprint pad. |
+
 ### Matched RF amplifiers
 
 On 2026-12-25 TIARA corrected four CERN entries. In the [upstream SchLib](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/SchLib/Operational%20Amplifiers.kicad_sym), both RF `[alt]` bodies and pin lists match MAX912 [alt] after substituting the name. The primary layouts retain the two separate channels and a third unit for the remaining pads. Both `[alt]` entries now show the complete package in one unit. Each layout offers a rectangular alternative with the general amplifier qualifier (IEC 60617 form 13-08-01). There is no infinite-gain mark on these RF stages.
@@ -269,7 +283,7 @@ Two entries have no matching manufacturer row in the pinned CERN catalogue. `LED
 
 The optional hidden KiCad user property `TIARA_Bonds` belongs to TIARA. The ASMT-MYB9 uses `1,3`. Separate independent groups with a semicolon, as in `1,3;4,6`. Use the property only for a documented permanent connection. Other applications may preserve the property without applying its electrical meaning.
 
-Each group needs at least two distinct, visible, fixed pads with separate connection points in the same units and styles. A group may contain only passive pads, only power inputs, or one output followed by its input taps. Put the output first so electrical checks retain the driver even when only a tap is wired. The OPA858 and OPA859 use `6,1` for OUT and FB. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
+Each group needs at least two distinct, visible, fixed pads with separate connection points in the same units and styles. A group may contain only passive pads, only power inputs, or one output followed by input or bidirectional taps. Put the output first so electrical checks retain the driver even when only a tap is wired. The OPA858 and OPA859 use `6,1` for OUT and FB. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
 
 The parts browser and Properties panel show the active groups. TSM 31 saves them with the placed drawing. Earlier placements keep their previous wiring. To adopt a new declaration, place the updated part and reconnect its wires.
 

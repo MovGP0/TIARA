@@ -56,4 +56,9 @@ Primary layouts retain the RF channels. MERA ground 24 became 7 and the
 paddle is 9. MPGA isolation and grounding roles follow the pad table.
 Both [alt] entries replace unrelated comparator drawings and pad mappings
 with single-unit RF packages. Each layout offers alternate amplifier art.
+On 2026-12-25 TIARA added alternate rectangular drawings to fourteen
+amplifier entries covering LMH6629, LT1210, LTC2057, MAX44260 and OPA453.
+Six [alt] package maps were replaced. Changes include pin roles, control
+and supply labels, descriptions, a missing LTC2057 no-connect and internal
+connections for LMH6629 feedback and exposed pad and the LT1210CR tab.
 See ../README.md for the source revision and attribution.

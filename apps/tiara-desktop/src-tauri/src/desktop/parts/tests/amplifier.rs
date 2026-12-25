@@ -206,7 +206,8 @@ fn matched_rf_amplifiers_keep_their_package_maps_in_both_layouts() -> Result<(),
                         };
                         assert_eq!((pin.name.as_str(), pin.electrical.as_str()), expected);
                     }
-                    check_rf_wires(&fixture, &mut editor, part)?;
+                    let nc = if body.terminal("22").is_some() { 2 } else { 0 };
+                    check_amplifier_wires(&fixture, &mut editor, part, &[], nc)?;
                 }
                 assert_eq!(package, (1..=count).collect(), "{name} style {style}");
             }
@@ -215,35 +216,115 @@ fn matched_rf_amplifiers_keep_their_package_maps_in_both_layouts() -> Result<(),
     Ok(())
 }
 
-fn check_rf_wires(
+// Pin order is the physical package order, independent of input orientation.
+// The MSOP-10 has a hidden NC pad. The DDPAK alone numbers the LT1210 tab.
+#[test]
+fn amplifier_layouts_keep_package_pins_and_independent_internal_connections() -> Result<(), String>
+{
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (model, labels) in [
+        ("LMH6629SDE", "~{PD} FB IN- IN+ V- COMP OUT V+ EP"),
+        ("LT1210CR", "IN- IN+ SHDN V+ Comp V- OUT V+"),
+        ("LT1210CT7", "IN- IN+ SHDN V+ Comp V- OUT"),
+        ("LTC2057IS8", "~{SD} IN- IN+ V- NC OUT V+ SDCOM"),
+        ("LTC2057xS10", "GRD IN- IN+ GRD V- OUT NC V+ SDCOM ~{SD}"),
+        ("MAX44260AXT", "IN+ VSS IN- OUT ~{SHDN} VDD"),
+        ("OPA453", "IN+ IN- NC V- V+ VO Flag"),
+    ] {
+        let bonds: &[(&str, &str)] = match model {
+            "LMH6629SDE" => &[("7", "2"), ("5", "9")],
+            "LT1210CR" => &[("4", "8")],
+            _ => &[],
+        };
+        let nc = usize::from(matches!(model, "LTC2057IS8" | "OPA453"));
+        for suffix in ["", " [alt]"] {
+            let name = format!("{model}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            let Asset::Symbol(symbol) = &item.asset else {
+                return Err(name);
+            };
+            assert_eq!(symbol.pins.len(), labels.split_whitespace().count());
+            for (index, label) in labels.split_whitespace().enumerate() {
+                let number = (index + 1).to_string();
+                let pin = symbol
+                    .pins
+                    .iter()
+                    .find(|p| p.number == number)
+                    .ok_or(&name)?;
+                assert_eq!(pin.name, label, "{name} pad {number}");
+                assert_eq!(pin.hidden, model == "LTC2057xS10" && number == "7");
+                if label == "NC" {
+                    assert_eq!(pin.electrical, "no_connect");
+                }
+                if label == "FB" {
+                    assert_eq!(pin.electrical, "bidirectional");
+                }
+                if label == "Flag" {
+                    assert_eq!(pin.electrical, "output");
+                }
+            }
+            for style in [1, 2] {
+                let mut editor = crate::Editor::default();
+                let entry = placement(item, 1, style)?;
+                let state = editor.place_model(&entry, Point::new(100, 100))?;
+                let part = &state.parts[0];
+                let body = library_symbol::embedded(part).ok_or("lost amplifier")?;
+                let input_y = |label| {
+                    body.pins
+                        .iter()
+                        .find(|p| p.name == label)
+                        .map(|p| p.position_nm[1])
+                        .ok_or("missing input")
+                };
+                assert_eq!(input_y("IN+")? > input_y("IN-")?, !suffix.is_empty());
+                check_amplifier_wires(&fixture, &mut editor, part, bonds, nc)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn check_amplifier_wires(
     fixture: &Fixture,
     editor: &mut crate::Editor,
     part: &tiara_circuit::schematic_document::Part,
+    bonds: &[(&str, &str)],
+    nc: usize,
 ) -> Result<(), String> {
     use tiara_core::{electrical_rules::ElectricalRulesSettings, rules_check};
 
-    let body = library_symbol::embedded(part).ok_or("lost RF symbol")?;
+    let body = library_symbol::embedded(part).ok_or("lost amplifier")?;
     let places = part.pin_places();
     for (pad, from) in &places {
-        let pin = body.terminal(pad).ok_or("lost RF pin")?;
+        let pin = body.terminal(pad).ok_or("lost amplifier pin")?;
         let to = match pin.angle {
             0 => Point::new(from.x - 3, from.y),
             180 => Point::new(from.x + 3, from.y),
             90 => Point::new(from.x, from.y + 3),
+            270 => Point::new(from.x, from.y - 3),
             _ => return Err(format!("unexpected orientation on pad {pad}")),
         };
         editor.edit(crate::Edit::Wire { from: *from, to })?;
     }
-    let file = fixture.0.join("rf.tsm");
+    let file = fixture.0.join("amplifier.tsm");
     editor.save(&file)?;
     let doc = tiara_core::macro_file::read(&file)
         .map_err(|e| e.to_string())?
         .circuit;
     assert_eq!(library_symbol::embedded(&doc.parts()[0]), Some(body));
-    assert_eq!(netlist::nets(&doc).len(), places.len());
+    assert_eq!(netlist::nets(&doc).len(), places.len() - bonds.len());
     for (pad, at) in places {
-        let net = netlist::net_at(&doc, at).ok_or("lost RF connection")?;
-        assert_eq!(net.pins, [(part.id, pad.into())]);
+        let net = netlist::net_at(&doc, at).ok_or("lost amplifier connection")?;
+        if let Some(&(a, b)) = bonds.iter().find(|&&(a, b)| a == pad || b == pad) {
+            assert_eq!(net.pins.len(), 2);
+            assert!(net.pins.contains(&(part.id, a.into())));
+            assert!(net.pins.contains(&(part.id, b.into())));
+        } else {
+            assert_eq!(net.pins, [(part.id, pad.into())]);
+        }
     }
     let report = rules_check::check(&doc, &ElectricalRulesSettings::built_in_defaults());
     let isolated = report
@@ -251,6 +332,6 @@ fn check_rf_wires(
         .iter()
         .filter(|r| r.message.contains("must remain unconnected"))
         .count();
-    assert_eq!(isolated, if body.terminal("22").is_some() { 2 } else { 0 });
+    assert_eq!(isolated, nc);
     Ok(())
 }

@@ -215,6 +215,39 @@ impl Line {
         Ok(())
     }
 
+    // A launch may omit the singular measurement, but a switch must
+    // never settle from the regular part of an unbounded control.
+    pub(crate) fn check_controls(
+        &self,
+        circuit: &Circuit<'_>,
+        point: &Point<'_, f64>,
+    ) -> Result<(), Error> {
+        if circuit.initial_switches.0.is_empty() {
+            return Ok(());
+        }
+        let last = self.samples.last().ok_or(Error::NonFinite)?;
+        let right = self.values(point)?;
+        for (i, pins) in self.layout.pins().into_iter().enumerate() {
+            if self.clamped[i]
+                && right.u[i] - last.left[i] != 0.
+                && let Some(switch) = crate::topology::singular_control(
+                    circuit,
+                    self.name(),
+                    i,
+                    pins,
+                    self.model.dual,
+                )
+            {
+                return Err(Error::InvalidValue(format!(
+                    "{switch}: unbounded switch control at {} port {}",
+                    self.name(),
+                    i + 1
+                )));
+            }
+        }
+        Ok(())
+    }
+
     pub(crate) fn edge_guard(&self) -> Result<Edge, Error> {
         Ok(Edge {
             layout: Arc::clone(&self.layout),

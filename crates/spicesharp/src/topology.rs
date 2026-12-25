@@ -200,9 +200,52 @@ pub fn prescribed_port(
     [p, n]: [&str; 2],
     dual: bool,
 ) -> bool {
+    let mut groups = port_paths(circuit, name, port, dual, None);
+    (groups.root(circuit.nodes[p]) == groups.root(circuit.nodes[n])) != dual
+}
+
+// During an imposed RC step the singular current travels through the
+// ideal voltage path. Removing a sensing source on that path disconnects
+// the two terminals. Dually, an LG step gives an unbounded voltage
+// between the two islands separated by the prescribed current cutset.
+pub fn singular_control<'a>(
+    circuit: &crate::Circuit<'a>,
+    name: &str,
+    port: usize,
+    [p, n]: [&str; 2],
+    dual: bool,
+) -> Option<&'a str> {
+    use crate::SwitchControl;
+    for d in &circuit.devices {
+        let Element::Switch(sw) = d.element else {
+            continue;
+        };
+        let (a, b, omit) = match sw.control {
+            SwitchControl::Voltage(a, b) if dual => (a, b, None),
+            SwitchControl::Current(sensor) if !dual => (p, n, Some(sensor)),
+            _ => continue,
+        };
+        let mut paths = port_paths(circuit, name, port, dual, omit);
+        if paths.root(circuit.nodes[a]) != paths.root(circuit.nodes[b]) {
+            return Some(d.name);
+        }
+    }
+    None
+}
+
+fn port_paths(
+    circuit: &crate::Circuit<'_>,
+    name: &str,
+    port: usize,
+    dual: bool,
+    omit: Option<&str>,
+) -> Groups {
     use Element::{Capacitor, Current, DistributedLine, Inductor, Line, Voltage};
     let mut groups = Groups((0..circuit.nodes.len()).collect());
     for d in &circuit.devices {
+        if omit == Some(d.name) {
+            continue;
+        }
         match d.element {
             Voltage(_) | Inductor(0.) => (),
             Capacitor(c) if c > 0. => (),
@@ -232,5 +275,5 @@ pub fn prescribed_port(
         }
         groups.join(d.p, d.n);
     }
-    (groups.root(circuit.nodes[p]) == groups.root(circuit.nodes[n])) != dual
+    groups
 }

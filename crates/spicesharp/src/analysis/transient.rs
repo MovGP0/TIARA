@@ -900,7 +900,8 @@ impl<'a> Transient<'_, 'a> {
     ///
     /// # Errors
     /// Rejects inconsistent storage, unresolved clamps and singularities
-    /// that can drive controlled sources. No line is advanced on error.
+    /// that can drive controlled sources or switch controls. No line is
+    /// advanced on error.
     pub fn launch_lines(&mut self, values: &[(&str, f64)]) -> Result<(), Error> {
         self.settle_edge(values, true, &[]).map(|_| ())
     }
@@ -909,9 +910,9 @@ impl<'a> Transient<'_, 'a> {
     /// Include all active source overrides after the change. Linear storage
     /// keeps its accepted charge or flux. Delayed waves retain both limits.
     /// Dynamic diodes retain their intrinsic voltage on finite-speed and
-    /// diffusive lines. On finite-speed lines, switches settle from their
-    /// accepted hysteresis state. Bipolar
-    /// junctions retain charge and the delayed forward current is frozen.
+    /// diffusive lines. Switches settle from their accepted hysteresis state.
+    /// On finite-speed lines, bipolar junctions retain charge and the
+    /// delayed forward current is frozen.
     /// Each capacitive JFET junction retains its intrinsic voltage. MOS1
     /// gate and body branches retain charge, including the overlap terms.
     /// Source values are steps with a flat right side. For time-dependent
@@ -949,11 +950,6 @@ impl<'a> Transient<'_, 'a> {
         {
             return Err(Error::InvalidValue(
                 "bipolar transistor, JFET or MOS1 at a diffusive line edge".into(),
-            ));
-        }
-        if !self.diffusive.is_empty() && !self.switches.0.is_empty() {
-            return Err(Error::InvalidValue(
-                "switch at a diffusive line edge".into(),
             ));
         }
         let mut extra_branches = self
@@ -1018,6 +1014,11 @@ impl<'a> Transient<'_, 'a> {
         };
         let mut outgoing = BTreeMap::new();
         let (point, storage) = self.circuit.solve_edge(drive, &initial, &mut outgoing)?;
+        if allow_jump {
+            for line in &self.diffusive {
+                line.check_controls(self.circuit, &point)?;
+            }
+        }
         self.record_lines(self.time, &point, allow_jump)?;
         self.accept_base_charge(&outgoing, &point)?;
         self.mos1 = storage;

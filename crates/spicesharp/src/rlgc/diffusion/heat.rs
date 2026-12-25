@@ -4,7 +4,7 @@
 //! recover voltage. Prescribed ends use voltage and its derivative.
 //! The dual LG problem interchanges voltage and current and flips mutual signs.
 use std::f64::consts::PI;
-const GAUSS: [[f64; 2]; 4] = [
+pub(super) const GAUSS: [[f64; 2]; 4] = [
     [0.183_434_642_495_649_8, 0.362_683_783_378_362],
     [0.525_532_409_916_329, 0.313_706_645_877_887_3],
     [0.796_666_477_413_626_7, 0.222_381_034_453_374_5],
@@ -15,6 +15,7 @@ const LOW: [[f64; 2]; 2] = [
     [0.861_136_311_594_052_6, 0.347_854_845_137_453_85],
 ];
 
+pub(super) const IMAGE_UNDERFLOW: f64 = 0.25 / 800.;
 pub(super) const CROSS: f64 = 0.125;
 
 type Coeff = [f64; 4];
@@ -57,7 +58,7 @@ fn images(beta: f64, lo: f64, width: f64, mixed: bool) -> Option<Coeff> {
     // If even the first remote image underflows throughout this
     // interval and leakage vanishes, only 1/sqrt(pi*t) remains. Its
     // endpoint weights are simple moments in x, without quadrature.
-    if beta == 0. && lo + width <= 0.25 / 800. {
+    if beta == 0. && lo + width <= IMAGE_UNDERFLOW {
         let area = 2. * dx / PI.sqrt();
         let start = area * (x0 + dx / 3.) / 2.0_f64.mul_add(x0, dx);
         return Some([area - start, start, 0., 0.]);
@@ -172,6 +173,9 @@ fn modes(beta: f64, lo: f64, width: f64, mixed: bool) -> Coeff {
 pub fn heat(beta: f64, time: f64, mixed: bool) -> [f64; 2] {
     if time < CROSS {
         let factor = (-beta * time).exp() / (PI * time).sqrt();
+        if time <= IMAGE_UNDERFLOW {
+            return [factor, 0.];
+        }
         return image_terms(time, mixed).map(|v| factor * v);
     }
     let mut result = [0.; 2];

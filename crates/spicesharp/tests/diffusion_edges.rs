@@ -342,3 +342,48 @@ fn biased_lg_with_both_currents_imposed_retains_old_jumps() -> Result<(), Error>
     }
     Ok(())
 }
+
+#[test]
+fn adaptive_step_shares_charge_flux_and_energy_after_retries() -> Result<(), Error> {
+    let c = Circuit::new([
+        ("V", "in", "0", Voltage(1.)),
+        ("Cs", "in", "a", Capacitor(0.5)),
+        ("rx", "a", "0", DistributedLine(["b", "0"], rc(1., 1., 1.))),
+    ])?;
+    let lg = Rlgc {
+        length: 1.,
+        inductance: 1.,
+        conductance: 1.,
+        ..Default::default()
+    };
+    let l = Circuit::new([
+        ("I", "0", "a", Current(1.)),
+        ("Lp", "a", "0", Inductor(0.5)),
+        ("tx", "a", "0", DistributedLine(["0", "0"], lg)),
+    ])?;
+    let accuracy = spicesharp::TransientAccuracy {
+        relative: 1e-3,
+        voltage: 1e-8,
+        current: 1e-9,
+    };
+    let mut volts = c.transient_with_ic(Integration::Trapezoidal, &[])?;
+    let mut amps = l.transient_with_ic(Integration::Trapezoidal, &[])?;
+    let charged = volts.advance_adaptive(4., 1., &[], accuracy)?;
+    let magnetized = amps.advance_adaptive(4., 1., &[], accuracy)?;
+    assert!(charged.rejected_trials > 0 && magnetized.rejected_trials > 0);
+    let [near, far] = magnetized.point.line_currents("tx")?;
+    for (input, output) in [
+        (charged.point.voltage("a")?, charged.point.voltage("b")?),
+        (near, -far),
+    ] {
+        // For a unit step, source work equals the series charge or
+        // shunt flux. At equilibrium the line is uniform, and half
+        // the work remains as stored energy in the two elements.
+        let work = 0.5 * (1. - input);
+        let stored = work.mul_add(work, 0.5 * output * output);
+        assert!((output - 1. / 3.).abs() < accuracy.relative);
+        assert!((work - output).abs() < accuracy.relative);
+        assert!(0.5_f64.mul_add(work, -stored).abs() < accuracy.relative);
+    }
+    Ok(())
+}

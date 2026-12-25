@@ -1,7 +1,8 @@
 //! Diffusion in a uniform RC or dual LG line.
+mod block;
 mod heat;
 use crate::{Circuit, Complex64 as C, Element, Error, Point, Rlgc};
-use std::sync::Arc;
+use std::{collections::VecDeque, sync::Arc};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Model {
@@ -56,6 +57,9 @@ pub struct Line {
     layout: Arc<Layout>,
     model: Model,
     bias: Values,
+    // Closed blocks are immutable across simultaneous coarse/fine
+    // trials. Adjacent slices share their endpoint for segment integration.
+    blocks: VecDeque<Arc<block::Block>>,
     samples: Vec<Sample>,
     // Last jump strictly before the current sample, even after its
     // kernel has been compressed. A same-time relaunch can cancel it
@@ -161,6 +165,7 @@ impl Circuit<'_> {
                 }),
                 model,
                 bias: Values::default(),
+                blocks: VecDeque::new(),
                 samples: vec![Sample::default()],
                 previous_jump: None,
                 clamped: std::array::from_fn(|i| {
@@ -307,45 +312,62 @@ impl Line {
         let model = self.model;
         let sign = self.signs();
         let mixed = self.mixed();
-        let old = self
-            .samples
-            .partition_point(|s| (time - s.time) / model.time >= heat::CROSS);
-        let first = old.saturating_sub(1);
-        if old > 0 {
-            let prefix = &self.samples[first];
-            prefix.modes.accumulate(
-                model.beta,
-                (time - prefix.time) / model.time,
-                sign,
-                mixed,
-                rhs,
-            );
-        }
-        // The prefix includes its last right limit. All more recent
-        // steps contribute an impulse in the derivative of U.
-        for sample in &self.samples[old..] {
-            if sample.jump.iter().any(|&v| v != 0.) {
-                let [local, remote] =
-                    heat::heat(model.beta, (time - sample.time) / model.time, mixed);
-                for i in 0..2 {
-                    rhs[i] = local.mul_add(sample.jump[i], rhs[i]);
-                    if !mixed {
-                        rhs[i] = (remote * sign[i]).mul_add(sample.jump[1 - i], rhs[i]);
+        let aged = |s: &Sample| (time - s.time) / model.time >= heat::CROSS;
+        let skip = self
+            .blocks
+            .partition_point(|block| (time - block.end()) / model.time >= heat::CROSS);
+        let slices = self
+            .blocks
+            .range(skip..)
+            .map(|b| (b.samples.as_slice(), Some(b)))
+            .chain(std::iter::once((self.samples.as_slice(), None)));
+
+        for (samples, block) in slices {
+            let old = samples.partition_point(aged);
+            let first = old.saturating_sub(1);
+            if old > 0 {
+                let prefix = &samples[first];
+                prefix.modes.accumulate(
+                    model.beta,
+                    (time - prefix.time) / model.time,
+                    sign,
+                    mixed,
+                    rhs,
+                );
+            }
+            // The prefix includes its last right limit. Count each newer
+            // jump exactly once at the start of its segment, with the
+            // current right limit owned by the mutable tail.
+            let end = samples.len() - usize::from(block.is_some());
+            if block.is_none_or(|b| b.jumps) {
+                for sample in &samples[old..end] {
+                    if sample.jump.iter().any(|&v| v != 0.) {
+                        let [local, remote] =
+                            heat::heat(model.beta, (time - sample.time) / model.time, mixed);
+                        for i in 0..2 {
+                            rhs[i] = local.mul_add(sample.jump[i], rhs[i]);
+                            if !mixed {
+                                rhs[i] = (remote * sign[i]).mul_add(sample.jump[1 - i], rhs[i]);
+                            }
+                        }
                     }
                 }
             }
-        }
-        for pair in self.samples[first..].windows(2) {
-            let (start, end) = (&pair[0], &pair[1]);
-            let width = (end.time - start.time) / model.time;
-            let [a, b, c, d] =
-                heat::weights(model.beta, (time - end.time) / model.time, width, mixed)
-                    .ok_or(Error::NonFinite)?;
-            let (left, right) = self.signals(start.right, end.left, width);
-            for i in 0..2 {
-                let near = a.mul_add(right[i], b * left[i]);
-                let far = c.mul_add(right[3 - i], d * left[3 - i]);
-                rhs[i] += sign[i].mul_add(far, near);
+            if old == 0 && block.is_some_and(|b| b.apply(self, time, rhs)) {
+                continue;
+            }
+            for pair in samples[first..].windows(2) {
+                let (start, end) = (&pair[0], &pair[1]);
+                let width = (end.time - start.time) / model.time;
+                let [a, b, c, d] =
+                    heat::weights(model.beta, (time - end.time) / model.time, width, mixed)
+                        .ok_or(Error::NonFinite)?;
+                let (left, right) = self.signals(start.right, end.left, width);
+                for i in 0..2 {
+                    let near = a.mul_add(right[i], b * left[i]);
+                    let far = c.mul_add(right[3 - i], d * left[3 - i]);
+                    rhs[i] += sign[i].mul_add(far, near);
+                }
             }
         }
         Ok(())
@@ -506,11 +528,26 @@ impl Line {
             if let Some(time) = self.current_jump() {
                 self.previous_jump = Some(time);
             }
+            // Only close a block when its last right limit is final.
+            // A same-time launch may still replace the newest sample.
+            if self.samples.len() > block::SIZE {
+                let last = self.samples[block::SIZE];
+                let block = std::mem::replace(&mut self.samples, vec![last]);
+                self.blocks.push_back(Arc::new(block::Block::new(block)));
+            }
             self.samples.push(*sample);
-            let old = self
-                .samples
-                .partition_point(|s| (sample.time - s.time) / self.model.time >= heat::CROSS);
-            self.samples.drain(..old.saturating_sub(1));
+            let aged = |s: &Sample| (sample.time - s.time) / self.model.time >= heat::CROSS;
+            while self
+                .blocks
+                .front()
+                .is_some_and(|block| (sample.time - block.end()) / self.model.time >= heat::CROSS)
+            {
+                self.blocks.pop_front();
+            }
+            if self.blocks.is_empty() {
+                let old = self.samples.partition_point(aged);
+                self.samples.drain(..old.saturating_sub(1));
+            }
         }
     }
 }

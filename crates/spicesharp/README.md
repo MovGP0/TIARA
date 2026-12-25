@@ -311,7 +311,7 @@ tests](tests/dispersive_mos1.rs) check both channel directions and the
 first integration step after a jump. These checks use the endpoint-average
 Meyer convention described above.
 
-The solver rejects switches and transistors at diffusive edges,
+The solver rejects transistors at diffusive edges,
 singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
 limit. It retains all intervals for the convolution. The adaptive scheduler
@@ -437,8 +437,33 @@ increments before clipping at report times or other boundaries.
 For constant-impedance sections, bind their incoming waves too and record the outgoing pairs
 returned by `launch` in the corresponding queues. Clones can explore
 different trials. An accepted point or launch makes all earlier trials
-stale for that history. A switch crossing that would require holding the
-diffusion history constant is rejected.
+stale for that history.
+
+#### Switches on diffusive lines
+
+When a switch changes a finite termination, RC voltage and LG current
+remain continuous. The other port quantity can jump. The fixed and
+adaptive waveform schedulers locate detected threshold crossings on the
+old topology and settle the new resistance at the same instant.
+[Switch tests](tests/diffusive_switch.rs) check both limits, the initial
+square-root response and rollback when feedback cannot settle.
+
+For caller-managed stepping, restore the accepted switch states on each
+trial circuit and bind the line history at the candidate time. Call
+`transient_left_limit` to integrate with the old resistance. If its flag
+is true, bisect the interval from the same accepted history. Accept the
+old topology at the crossing, then call `launch_with_sample` at that time
+with the stored charges and fluxes held. Save `LineLaunch::switches`
+even when `point` is absent. The [caller-managed test](tests/external_diffusive_switch.rs)
+shows this sequence. Advancing a diffusive history with `hold_until` is
+invalid because the response evolves between samples.
+
+A prescribed RC voltage step or LG current step can still have a finite
+control elsewhere in the circuit. A switch sensing the unbounded RC
+source current or the voltage across the LG current cutset is rejected
+by name. Use a finite rise time or a finite source impedance to make the
+control measurable. Choose a step ceiling small enough to resolve pulses
+that could cross both thresholds inside one step.
 
 [External diffusion tests](tests/external_diffusion.rs) check both DC
 limits, a biased LG step, startup charge and energy, mixed line types

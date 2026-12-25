@@ -217,6 +217,39 @@ impl<'a> Circuit<'a> {
         steps: &[(&str, Mos1Step)],
         bipolars: &[(&str, BipolarStep)],
     ) -> Result<TrialPoint<'a>, Error> {
+        self.trial(&self.trial_drive(elapsed, slope, offsets, steps, bipolars)?)
+    }
+
+    /// Integrate the accepted switch topology up to a candidate event.
+    /// The flag indicates that at least one control has left its hold band
+    /// in the direction that changes its state. Bisect from the same
+    /// accepted history, commit the left limit at the crossing, then solve
+    /// the held-storage circuit at that same time to settle the right limit.
+    ///
+    /// # Errors
+    /// Returns the same errors as [`Self::transient_trial`].
+    pub fn transient_left_limit(
+        &self,
+        elapsed: f64,
+        slope: f64,
+        offsets: &[(&str, f64)],
+        steps: &[(&str, Mos1Step)],
+        bipolars: &[(&str, BipolarStep)],
+    ) -> Result<(TrialPoint<'a>, bool), Error> {
+        let crossed = std::cell::Cell::new(false);
+        let mut drive = self.trial_drive(elapsed, slope, offsets, steps, bipolars)?;
+        drive.crossing = Some(&crossed);
+        Ok((self.trial(&drive)?, crossed.get()))
+    }
+
+    fn trial_drive<'d>(
+        &'d self,
+        elapsed: f64,
+        slope: f64,
+        offsets: &[(&'d str, f64)],
+        steps: &[(&'d str, Mos1Step)],
+        bipolars: &[(&'d str, BipolarStep)],
+    ) -> Result<Drive<'d>, Error> {
         self.check_line_dynamics()?;
         if !elapsed.is_finite()
             || elapsed <= 0.
@@ -289,7 +322,7 @@ impl<'a> Circuit<'a> {
                 bipolar::State::default().history(params.delay(), elapsed, slope, false)
             });
         }
-        self.trial(&Drive {
+        Ok(Drive {
             s: slope.into(),
             bipolar,
             mos1,

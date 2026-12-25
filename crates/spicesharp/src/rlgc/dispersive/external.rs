@@ -70,6 +70,8 @@ pub struct LineLaunch<'a> {
     pub waves: Vec<(&'a str, [f64; 2])>,
     /// Finite right limit, absent on a singular launch.
     pub point: Option<Point<'a, f64>>,
+    /// Accepted switch memory, including at a launch with no finite reading.
+    pub switches: crate::SwitchStates,
 }
 
 /// Accepted state of dispersive and diffusive sections. Owns the node
@@ -304,7 +306,8 @@ impl DispersiveHistory {
     ///
     /// # Errors
     /// Rejects inconsistent circuits, unresolved switches, invalid drives
-    /// and singular responses coupled to controlled sources or transistors.
+    /// and singular responses coupled to controlled sources, switch
+    /// controls or transistors.
     /// Replace charge-storing diodes with their held junction voltage
     /// and series resistance. Static diodes can remain in the circuit.
     /// Failure leaves all histories at their previous revision.
@@ -338,18 +341,23 @@ impl DispersiveHistory {
                     | Element::Bipolar(..)
                     | Element::Mos1(..)
                     | Element::Jfet(..)
-                    | Element::Switch(_)
             )
         });
         if allow_jump && let Some(binding) = &mut bound.dispersion {
             binding.edges.clear();
         }
         let point = bound.op_with(drives)?;
+        if allow_jump {
+            for line in self.diffusion.values() {
+                line.check_controls(&bound, &point)?;
+            }
+        }
         let waves = bound.launches(&point, self.time)?;
         self.record(&point, true, allow_jump)?;
         let singular = self.diffusion.values().any(diffusion::Line::singular);
         Ok(LineLaunch {
             waves,
+            switches: point.switches().clone(),
             point: (!singular).then_some(point),
         })
     }

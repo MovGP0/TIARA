@@ -970,3 +970,55 @@ test("FPL records show pad locations, unverified bounds and catalogue-only reaso
   await expect(layout).toBeVisible();
   await expect(dialog.getByText("TINA footprint library · Record #0")).toBeVisible();
 });
+
+test("KiCad polarity and clock marks survive preview and placement", async ({page}) =>
+{
+  await mockTauri(page, ({empty,analysis}) =>
+  {
+    const shapes = ["input_low","output_low","clock_low","edge_clock_high","inverted_clock","non_logic"];
+    const pins = shapes.map((shape,i) => ({
+      number:String(i+1), name:shape, electrical:i===1?"output":"input", shape, hidden:false, unit:1, style:1,
+      angle:[0,180,270,90,0,180][i], position_nm:[0, i*5080000], length_nm:2540000, number_size_nm:1000000, name_size_nm:1000000,
+    }));
+    const artwork = { show_names:true, show_numbers:true, name_offset_nm:2000000, graphics:[] };
+    const rows = [{id:0,name:"Decoder",library:"Digital",kind:"symbol"}];
+    Object.assign(window, {isTauri:true, __TAURI_INTERNALS__:{ invoke:async (command:string,args:Record<string,unknown>={}) =>
+    {
+      if (command === "analysis_status") { return analysis; }
+      if (command === "library_snapshot") { return {installed:false,totalModels:0,categories:[],groups:[]}; }
+      if (command === "find_library_parts") { return {rows,total:1}; }
+      if (command === "library_part") {
+        return {asset:{kind:"symbol",data:{name:"Decoder",artwork,body_styles:["Standard"],fields:[],pins}},
+          footprint_id:null,links:[]};
+      }
+      if (command === "place_library_part") {
+        const drawing = {style:1,style_name:"Standard",grid_nm:1270000,pins,artwork};
+        return {...empty, parts:[{id:1,kind:"Decoder",at:args.at,rotation:"Quarter",mirrored:true,
+          label:"U1",value:"Decoder",hidden:false,locked:false,pins:pins.map((p,i) => ({name:p.number,offset:{x:0,y:-4*i}}))}],
+          symbols:[{id:1,class:null,name:"Decoder",available:true,notices:[],
+            bounds:{left:-5,top:-22,right:5,bottom:3},primitives:[{type:"library",drawing}]}]};
+      }
+      return structuredClone(empty);
+    }}});
+  },{empty:emptySnapshot,analysis:emptyAnalysis});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Parts library",exact:true}).click();
+  const dialog = page.getByRole("dialog",{name:"Parts library"});
+  await dialog.getByRole("button",{name:/Decoder.*Digital/}).click();
+  for (const root of [dialog.getByRole("img",{name:"Symbol preview"}),page.locator(".schematic [data-part-geometry]")]) {
+    const lead = (shape:string) => root.locator(`[data-lead-shape="${shape}"]`);
+    await expect(lead("input_low").locator("path")).toHaveAttribute("d","M 12.7 0 v -12.7 L 25.4 0");
+    await expect(lead("output_low").locator("path")).toHaveAttribute("d","M 25.4 12.7 L 12.7 0");
+    await expect(lead("clock_low").locator("path")).toHaveCount(2);
+    await expect(lead("clock_low").locator("path").last()).toHaveAttribute("d",/v 12\.7/);
+    await expect(root.locator('[data-library-pin="3"]')).toHaveAttribute("transform",/rotate\(-270\)/);
+    await expect(lead("edge_clock_high").locator("path")).toHaveAttribute("d",/L -12\.7 0/);
+    await expect(lead("inverted_clock").locator("circle")).toHaveAttribute("r","6.35");
+    await expect(lead("inverted_clock").locator("path")).toHaveAttribute("d",/L 12\.7 0/);
+    await expect(lead("non_logic").locator("path")).toHaveAttribute("d",/M .* L .* M .* L/);
+    if (await dialog.isVisible()) {
+      await dialog.getByText("Place on draft").click();
+      await page.locator(".schematic").click({position:{x:150,y:160}});
+    }
+  }
+});

@@ -122,6 +122,27 @@ function numberRows(pin: Pin, numbers: string[], pins: Pin[], size: number)
   return [compact.length <= 5 ? compact : `${pin.number}…`];
 }
 
+const markerRadius = 6.35; // 25 mil in drawing units
+
+function Lead({ shape, length, side }: { shape: string; length: number; side: number }) {
+  const radius = Math.min(length / 2, markerRadius);
+  const inverted = shape === "inverted" || shape === "inverted_clock";
+  const high = shape === "edge_clock_high";
+  const clock = shape === "clock" || shape === "clock_low" || shape === "inverted_clock" || high;
+  const low = shape === "input_low" || shape === "clock_low";
+  // A low input has a perpendicular outer edge. A low output uses the
+  // symbol border for that edge. Both point up or left in sheet coordinates.
+  const span = 2 * radius;
+  return <g fill="none" stroke="currentColor" strokeWidth={1.524} data-lead-shape={shape}>
+    <line x2={inverted || high ? length - span : length} />
+    {inverted && <circle cx={length-radius} r={radius} />}
+    {clock && <path transform={`translate(${length} 0)`} d={`M 0 ${-radius} L ${high ? -span : span} 0 L 0 ${radius}`} />}
+    {low && <path d={`M ${length-span} 0 v ${side*span} L ${length} 0`} />}
+    {shape === "output_low" && <path d={`M ${length} ${side*span} L ${length-span} 0`} />}
+    {shape === "non_logic" && <path transform={`translate(${length} 0)`} d="M -6.35 -6.35 L 6.35 6.35 M -6.35 6.35 L 6.35 -6.35" />}
+  </g>;
+}
+
 function Terminal({ pin, art, group, pins }: { pin: Pin; art: Artwork; group: Pin[]; pins: Pin[] })
 {
   const length = units(pin.length_nm);
@@ -134,22 +155,18 @@ function Terminal({ pin, art, group, pins }: { pin: Pin; art: Artwork; group: Pi
   const rows = numberRows(pin,numbered.map(p => p.number),pins,numberSize);
   const fit = rows.length === 1 && rows[0] !== pin.number && rows[0].length*numberSize*0.6 > length && length > 0;
   const nameSize = units(group.find(p => !p.hidden && p.name_size_nm > 0)?.name_size_nm ?? pin.name_size_nm) * 1.2;
-  const invert = pin.shape.includes("inverted");
-  const radius = Math.min(length / 2, 5.08);
+  const low = ["input_low","clock_low","output_low"].includes(pin.shape);
+  const numberOffset = low ? Math.min(length, 2 * markerRadius) + 2.5 : 2.5;
   const side = flip ? 1 : -1;
   return <g data-library-pin={pin.number} transform={`translate(${svg(pin.position_nm)}) rotate(${-pin.angle})`} opacity={pin.hidden ? 0.4 : 1}>
     <title>{group.map(p => p.number).join(", ")} {pin.name}</title>
-    <g fill="none" stroke="currentColor" strokeWidth={1.524}>
-      <line x2={invert ? length - 2*radius : length} />
-      {invert && <circle cx={length-radius} r={radius} />}
-      {pin.shape.includes("clock") && <path d={`M ${length} -5.08 l 7.62 5.08 -7.62 5.08`} />}
-    </g>
+    <Lead shape={pin.shape} length={length} side={side} />
     {pin.electrical === "no_connect"
       ? <path data-library-no-connect="" d="M -4 -4 L 4 4 M -4 4 L 4 -4" stroke="currentColor" strokeWidth={1.524} fill="none" />
       : <circle r={1.8} />}
     {art.show_numbers && rows.length > 0 && pin.number !== "~" && <text textAnchor="middle" fontSize={numberSize * (fit ? 0.85 : 1)}
       textLength={fit ? length : undefined} lengthAdjust="spacingAndGlyphs"
-      transform={`translate(${length/2} ${side*2.5}) rotate(${flip ? 180 : 0})`}>
+      transform={`translate(${length/2} ${side*numberOffset}) rotate(${flip ? 180 : 0})`}>
       {rows.length > 1 ? rows.map((number,i) => <tspan key={i} x={0}
         y={(i+1-rows.length)*numberSize*1.1}>{number}</tspan>) : rows[0]}
     </text>}

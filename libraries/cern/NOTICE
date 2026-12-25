@@ -88,4 +88,8 @@ control polarity, output types, switch contacts and descriptions.
 On 2026-12-25 TIARA added IEC alternatives covering 43 units in 24
 translator, switch and logic entries. The changes restore two NC pads
 and correct buffer and switch roles, enable names and descriptions.
+On 2026-12-25 TIARA added IEC alternatives to 33 Standard Logic entries
+and added SN74HCS05D and SN74LVC07ARGY variants with both styles.
+Changes include output types and labels, switch controls and contacts,
+package pads, descriptions and the 7486ABQ output connection.
 See ../README.md for the source revision and attribution.

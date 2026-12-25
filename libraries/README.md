@@ -157,6 +157,33 @@ On 2026-12-23 TIARA added rectangular alternatives to another 49 CERN symbols in
 
 The [onsemi NC7WV16 datasheet](https://www.onsemi.com/pdf/datasheet/nc7wv16-d.pdf#page=1) specifies outputs that source and sink current. TIARA changed pins 6 and 4 from `open_collector` to `output` in both styles.
 
+### CERN switches, buffers and peripheral drivers
+
+On 2026-12-25 TIARA reviewed 33 Standard Logic entries and added two device-specific variants. The 35 entries contain 160 independently placeable units. Each has the standard drawing and an IEC alternative. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) check channel membership and polarity for each unit in both styles and compare connections after saving and reopening a circuit.
+
+**Package selection matters.** The [CERN catalogue](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/CERN.sqlite) groups different devices under one symbol. TIARA provides the following choices in the standalone library. These additions are outside the 8,377 imported CERN entries.
+
+| Select | Reason |
+| --- | --- |
+| SN74HCS05D | This [HCS inverter](https://www.ti.com/lit/ds/symlink/sn74hcs05.pdf) has Schmitt inputs and open drains. The generic 7405 has no hysteresis indicator because the [HC](https://www.ti.com/lit/ds/symlink/sn74hc05.pdf) and [LS](https://www.ti.com/lit/ds/symlink/sn74ls05.pdf) parts do not specify that function. |
+| SN74LVC07ARGY | This [VQFN version](https://www.ti.com/lit/ds/symlink/sn74lvc07a.pdf#page=4) adds exposed pad 15 on unit A to match the [CERN RGY footprint](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/PcbLib/ICs%20And%20Semiconductors%20SMD.pretty/TEXAS_RGY%20%28S-PVQFN-N14%29.kicad_mod). Choose 7407 for the 14-pad footprints. |
+
+A hidden passive pad with no visible terminal prevents placement in TIARA. A hidden power input named EP would instead create an implicit supply. The split layouts 7404BQ, 7414ABQ, 7486ABQ and 74125RGY_a now expose a passive pad 15 on unit A. The combined 74125RGY already exposes it. Review pad 15 when replacing existing placements. [74HC04BQ](https://assets.nexperia.com/documents/data-sheet/74HC_HCT04.pdf#page=3), [74LVC14ABQ](https://assets.nexperia.com/documents/data-sheet/74LVC14A.pdf#page=3) and [74LVC86ABQ](https://assets.nexperia.com/documents/data-sheet/74LVC86A.pdf#page=2) permit an isolated or grounded land. Follow the specific manufacturer’s assembly guidance for the TI RGY packages. TIARA makes no automatic connection to ground.
+
+| Function | Pin and drawing checks |
+| --- | --- |
+| Schmitt buffers and inverters | [40106](https://assets.nexperia.com/documents/data-sheet/HEF40106B.pdf), [4584](https://www.onsemi.com/download/data-sheet/pdf/mc14584b-d.pdf), [7414](https://www.ti.com/lit/ds/symlink/sn74hc14.pdf) and 7414ABQ invert. [749151 and 749152](https://toshiba.semicon-storage.com/info/74VHC9151FT_datasheet_en_20180618.pdf?did=15612&prodName=74VHC9151FT#page=2) use inputs 1 through 9 and outputs 19 through 11 in descending order. Only 749152 inverts. |
+| True and complementary outputs | [4041](https://docs.rs-online.com/6d82/0900766b800b1752.pdf#page=2) takes inputs on 3, 6, 10 and 13. The second output of each unit is complemented. The drawing follows the Philips pin diagram. |
+| Level conversion | The [4050](https://assets.nexperia.com/documents/data-sheet/HEF4050B.pdf#page=2) and [HC4050](https://assets.nexperia.com/documents/data-sheet/74HC4050.pdf#page=2) restore hidden no-connect pads 13 and 16. The sixth path takes input 14 to output 15. |
+| Bilateral switches | [4016](https://www.ti.com/lit/ds/symlink/cd4016b.pdf#page=1), [4066](https://assets.nexperia.com/documents/data-sheet/74HC_HCT4066.pdf#page=2) and [4066_a](https://www.ti.com/lit/ds/symlink/cd4066b.pdf) have active-high controls on 13, 5, 6 and 12. TIARA models the switch contacts as passive for electrical rules checks. The two sides remain separate nets. |
+| Open outputs | [7406](https://www.ti.com/lit/ds/symlink/sn7406.pdf), [LVC06A](https://www.ti.com/lit/ds/symlink/sn74lvc06a.pdf) and [741005](https://www.ti.com/lit/ds/symlink/sn74als1005.pdf) invert. [7407](https://www.ti.com/lit/ds/symlink/sn7407.pdf), [LVC07A](https://assets.nexperia.com/documents/data-sheet/74LVC07A.pdf) and [741035](https://www.ti.com/lit/ds/symlink/sn74als1035.pdf) preserve polarity. Both open collectors and open drains use KiCad’s open_collector type. |
+| AND and NAND | [7409](https://www.ti.com/lit/ds/symlink/sn74ls09.pdf#page=1) and [7438](https://www.ti.com/lit/ds/symlink/sn74ls38.pdf#page=1) have open collectors. Inputs A and B on units C and D now follow pads 9 and 10, then 12 and 13. [4093](https://assets.nexperia.com/documents/data-sheet/HEF4093B.pdf) and [74132](https://www.ti.com/lit/ds/symlink/sn74hc132.pdf) use Schmitt inputs with driven NAND outputs. |
+| Bus buffers | [74125](https://www.ti.com/lit/ds/symlink/sn74hc125.pdf) and [LVTH125](https://www.ti.com/lit/ds/symlink/sn74lvth125.pdf) enable each channel independently when its control is low. The combined and split drawings share the same four output pads, 3, 6, 8 and 11. |
+| Line drivers and XOR | [74128](https://www.ti.com/lit/ds/symlink/sn74128.pdf#page=1) is NOR. [743037](https://www.mouser.com/datasheet/2/302/74F3037_2-40180.pdf#page=2) is NAND with two supply pins and two ground pins. 7486ABQ uses XOR with a plain Y output. The original drawing’s curve now reaches the output lead. |
+| Peripheral drivers | [75451 and 75471](https://www.ti.com/lit/ds/symlink/sn75471.pdf#page=1) implement AND, 75452 and 75472 implement NAND, and [75453](https://www.ti.com/lit/ds/symlink/sn75451b.pdf#page=1) implements OR. Pads 3 and 5 are open collectors. |
+
+IEC 60617-12 qualifiers include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs and 12-29-10 for switches. The underlined diamond identifies a sinking output. The downward triangle identifies a three-state output.
+
 ### CERN translators, switches and multiple gates
 
 On 2026-12-25 TIARA added IEC alternatives to 24 entries covering 43 units. KiCad 10.0.9 exported 86 drawings. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) checks the selected unit’s pad numbers and preserves wire locations across both styles and a TSM save and reload. The original drawing remains the default.

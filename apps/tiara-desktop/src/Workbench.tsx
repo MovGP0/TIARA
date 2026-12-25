@@ -5,6 +5,8 @@ import * as bridge from "./bridge";
 import wordmark from "./brand/tiara.svg";
 import appIcon from "./brand/icon.svg";
 import { InstrumentProvider } from "./instruments/InstrumentProvider";
+import { DeviceProvider } from "./instruments/DeviceContext";
+import { InstrumentRack, PlacedInstrument, probeDevice, type Request as PlacedRequest } from "./instruments/PlacedInstruments";
 import { Oscilloscope } from "./instruments/Oscilloscope";
 import { FunctionGenerator } from "./instruments/FunctionGenerator";
 import { Multimeters } from "./instruments/Multimeters";
@@ -18,6 +20,7 @@ import { SpectrumPanel } from "./instruments/SpectrumPanel";
 import { QuickMeters, selectedMeter } from "./instruments/QuickMeters";
 import { ComponentBrowser } from "./ComponentBrowser";
 import { ComponentPropertiesDialog } from "./component-properties/ComponentPropertiesDialog";
+import { ConnectionEditor } from "./virtual-connections/ConnectionEditor";
 import { ComponentPlacementFields } from "./component-properties/ComponentPlacementFields";
 import { ComponentReferenceField } from "./component-properties/ComponentReferenceField";
 import type { PulseDraft, SheetNote, StorageStartup } from "./types";
@@ -153,6 +156,15 @@ export function Workbench()
   const [document, setDocument] = useState<Snapshot>(emptySnapshot);
   const [meterRequest, setMeterRequest] = useState<ReturnType<typeof selectedMeter>>();
   const [scopeRequest, setScopeRequest] = useState<{ owner: string }>();
+  const [placedRequest, setPlacedRequest] = useState<PlacedRequest>();
+  useEffect(() =>
+  {
+    if (placedRequest && (placedRequest.owner !== document.interactiveOwner ||
+      !document.parts.some(p => p.id === placedRequest.id && p.kind === placedRequest.kind)))
+    {
+      setPlacedRequest(undefined);
+    }
+  }, [placedRequest, document]);
   const [generatorRequest, setGeneratorRequest] = useState<{ owner: string }>();
   const [multimeterRequest, setMultimeterRequest] = useState<{ owner: string }>();
   const [supplyRequest, setSupplyRequest] = useState<{ owner: string }>();
@@ -258,6 +270,7 @@ export function Workbench()
   // existed, and it never touches the session that produces those levels.
   const [digitalStates, setDigitalStates] = useState(true);
   const schematic = useRef<SchematicHandle>(null);
+  const [pickedPin, setPickedPin] = useState<{ owner: string; id: number; pin: number }>();
   const [probeReading, setProbeReading] = useState<NodalVoltageReading | string | null>(null);
   const probePick = useRef(0);
   const [rulesReport, setRulesReport] = useState<RulesReport | null>(null);
@@ -1372,6 +1385,10 @@ export function Workbench()
         action.type === "placeComponent" || action.type === "placeModel"))
     {
       const meter = selectedMeter(snapshot);
+      if (snapshot.selected.length === 1 && probeDevice(snapshot.parts.find(p => p.id === snapshot.selected[0])))
+      {
+        changeLayout({ properties: true });
+      }
       if (meter && (action.type !== "select" || action.id === meter.id))
       {
         changeLayout({ properties: true });
@@ -1488,6 +1505,14 @@ export function Workbench()
     selectedParts[0].kind === "Macro" && !selectedParts[0].hidden
     ? document.symbols.find((s) => s.id === selectedParts[0].id && s.available)?.symbolEditor : undefined;
   const componentOwner = document.interactiveOwner;
+  const selectedWire = document.selected.length === 1 && document.format === "tsm" && componentOwner
+    ? document.wires.find(wire => wire.id === document.selected[0] && wire.kind !== "Bus") : undefined;
+  function pickConnectionPin(id: number, pin: number)
+  {
+    if (!componentOwner) { return; }
+    if (!properties) { changeLayout({ properties: true }); }
+    setPickedPin({ owner: componentOwner, id, pin });
+  }
   const spiceLink = document.selected.length === 1 && document.spiceLink?.id === selected?.id ? document.spiceLink : undefined;
   const catalogueSymbol = selected?.catalogue?.symbol;
   const libraryDrawing = catalogueSymbol && typeof catalogueSymbol === "object" && "Library" in catalogueSymbol
@@ -2237,6 +2262,7 @@ export function Workbench()
     return () => window.removeEventListener("keydown", keyDown);
   });
   return <InstrumentProvider port={bridge.instrumentPort} owner={document.interactiveOwner}>
+    <DeviceProvider sheet={document}>
     <div className="workbench" data-theme={theme}>
     <header className="title-bar">
       <img className="brand" src={wordmark} alt="TIARA" />
@@ -2321,6 +2347,7 @@ export function Workbench()
             initialCamera={cameras.current.get(document.documentId ?? "preview")}
             onCameraChange={(camera) => { cameras.current.set(document.documentId ?? "preview", camera); }}
             onProbe={pickNodalVoltage}
+            onPinSelect={pickConnectionPin}
             onTitleBlockProperties={openTitleBlock}
             onPictureProperties={openPictureProperties}
             onTextProperties={openTextProperties}
@@ -2332,6 +2359,11 @@ export function Workbench()
           <div className="panel-heading"><strong>Properties</strong><button title="Hide properties" aria-label="Hide properties" onClick={() => changeLayout({ properties: false })}><Icon name="close" /></button></div>
           {document.interactiveOwner && <QuickMeters key={document.interactiveOwner} sheet={document}
             request={meterRequest} available={available} dismissOnEscape={tool === "select"} onDismiss={() => schematic.current?.focus()} />}
+          <InstrumentRack sheet={document} open={request =>
+          {
+            setTool("select");
+            setPlacedRequest(request);
+          }} />
           {selected ? <>
             <div className="property-title"><SymbolPreview part={selected} native={document.format === "tsc"}
               symbol={selectedSymbol} /><div><strong>{selected.label}</strong><small>{document.format === "tsc" ? selectedSymbol?.name ?? "Native symbol unavailable" : palette.find((item) => item.kind === selected.kind)?.name ?? selected.kind}</small></div></div>
@@ -2344,6 +2376,9 @@ export function Workbench()
                   previous: selected.label, label }); }
               }} />
             <dl><dt>Pins</dt><dd>{selected.pins.length + (libraryDrawing?.supplies?.length ?? 0)}</dd></dl>
+            {document.selected.length === 1 && <ConnectionEditor sheet={document} item={selected}
+              pin={pickedPin && pickedPin.owner === componentOwner && pickedPin.id === selected.id ? pickedPin.pin : undefined}
+              onPinSelect={pickConnectionPin} disabled={!propertiesEditable} onEdit={edit} />}
             {spiceLink && <section className="spice-link" aria-label="Linked SPICE model">
               <strong>{spiceLink.model}</strong>
               <span>{spiceLink.file}</span>
@@ -2377,7 +2412,8 @@ export function Workbench()
             <button disabled={!propertiesEditable} onClick={() => { void openProperties(selected.id); }}>Edit component properties</button>
             {document.access === "inspect" && <p className="property-help">Read-only native inspection.</p>}
             {nativeGround && <p className="property-help">Native Ground supports position edits only.</p>}
-          </> : selectedTitle ? <div className="annotation-properties"><strong>Title Block</strong>
+          </> : selectedWire ? <ConnectionEditor sheet={document} item={selectedWire} disabled={!tsmEditable} onEdit={edit} />
+          : selectedTitle ? <div className="annotation-properties"><strong>Title Block</strong>
             <dl><dt>Position</dt><dd>{selectedTitle.x}, {selectedTitle.y}</dd></dl>
             <button disabled={!titleEditable} onClick={() => { void openTitleBlock(selectedTitle.id); }}>Edit title block</button>
           </div> : selectedPicture ? <div className="annotation-properties"><strong>Picture</strong>
@@ -2405,6 +2441,8 @@ export function Workbench()
       </div>
       <nav className="right-rail" aria-label="Inspector windows"><button title="Properties" aria-label="Properties" aria-pressed={properties} onClick={() => changeLayout({ properties: !properties })}><Icon name="properties" /></button></nav>
     </div>
+    {placedRequest && <PlacedInstrument sheet={document} request={placedRequest}
+      close={() => { setPlacedRequest(undefined); schematic.current?.focus(); }} />}
     {scopeRequest && scopeRequest.owner === document.interactiveOwner && <Oscilloscope sheet={document}
       focusRequest={scopeRequest} onClose={() => { setScopeRequest(undefined); schematic.current?.focus(); }} />}
     {generatorRequest && generatorRequest.owner === document.interactiveOwner && <FunctionGenerator sheet={document}
@@ -2580,11 +2618,11 @@ export function Workbench()
       onClose={(accepted) => { setTextInsertion(null); setTool(accepted && !textInsertion.existing ? "note:Text" : "select"); schematic.current?.focus(); }} />}
     {acOptimization && <AcOptimizationDialog key={acOptimization.session} initial={acOptimization} busy={busy} onSubmit={acceptAcOptimization} onCancel={cancelAcOptimization} />}
     {componentExplorer && <ComponentExplorerWindow initial={componentExplorer} activation={explorerActivation}
-      revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.notes, document.shapes])}
+      revision={JSON.stringify([document.documents, document.documentId, document.macroDepth, document.parts, document.wires, document.virtualLabels, document.notes, document.shapes])}
       blocked={busy || !!propertiesDialog || !!markerDialog || !!pictureProperties || !!titleDraft || !!wizardOwner || dialog !== null || pageSetupVisible || !!printPreview || !!finderInfo || !!materialsReport || !!spiceExport || !!drawingPreferences || !!analysisParameters || !!analysisOptions || !!globalParameters || !!spiceCommands || !!textInsertion || !!acOptimization || !!steadyState || !!batchSimulation || !!noiseAnalysis || !!ltspiceImport || !!tinaImport || !!converters || aboutVisible}
       onAction={explorerAction} onFocusSheet={() => schematic.current?.focus()}
       onClose={() => { setComponentExplorer(null); schematic.current?.focus(); }} />}
     {(error || document.notices.length > 0) && <div className="notice" role={error ? "alert" : "status"}><span>{error || document.notices.join(" ")}</span><button aria-label="Dismiss message" onClick={() => { setError(""); setDocument((current) => ({ ...current, notices: [] })); }}>×</button></div>}
     <footer className="status-bar"><span className="status-dot" /><span role="status">{busy ? progress : bridge.native ? interactiveMessage || libraryMessage || "Ready" : "Read-only preview"}</span><span className="status-separator" /><span>{toolName(tool) ?? (tool === "placeMacro" ? (pendingMacro?.block ? "Place block " : "Place macro ") + pendingMacro?.preview.part.value : tool === "select" ? "Select" : tool === "pan" ? "Pan" : `Place ${tool.startsWith("library:") || tool.startsWith("model:") || tool.startsWith("component:") ? modelName : palette.find((item) => item.kind === tool)?.name}`)}</span><span className="toolbar-spacer" /><span>Grid 1</span><span className="status-separator" /><span className="coordinates">X {cursor.x} &nbsp; Y {cursor.y}</span><span className="status-separator" /><span>TIARA draft</span></footer>
-  </div></InstrumentProvider>;
+  </div></DeviceProvider></InstrumentProvider>;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import * as bridge from "../bridge";
 import { SymbolBody, SymbolPreview } from "../Symbol";
+import { paletteViewBox } from "../draftSymbols";
 import { trapFocus, useModal } from "../shared/modal";
 import type { FinderChoice, FinderInfo, FinderSelection, MatchPosition } from "./types";
 import "./find-component.css";
@@ -137,7 +138,7 @@ export function FindComponentDialog({ initial, onInsert, onClose }: Props)
           {!info.total && <p className="finder-message" role="status">{info.searched ? `No component matches '${info.query}'.` : "Enter a component name and choose a match position."}</p>}
         </section>
         <aside className="finder-preview" aria-label="Selected component preview">
-          {info.basicKind ? <svg viewBox="-44 -44 88 88" aria-label={info.basicKind}><SymbolBody kind={info.basicKind} /></svg>
+          {info.basicKind ? <svg viewBox={paletteViewBox(info.basicKind)} aria-label={info.basicKind}><SymbolBody kind={info.basicKind} /></svg>
             : info.preview ? <SymbolPreview part={info.preview.part} symbol={info.preview.symbol} native={false} /> : <p>Select a component to preview it.</p>}
           {pending > 0 && <p role="status">Loading selection…</p>}
           {info.reason && <p className="dialog-error" role="status">{info.reason}</p>}

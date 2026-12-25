@@ -24,6 +24,9 @@ impl Wiring {
         if ports.len() != ordered.len() {
             return Err("The number of block connections changed.".into());
         }
+        if let Some(message) = body.virtual_connection_errors().into_iter().next() {
+            return Err(message);
+        }
         let nets = netlist::nets(body);
         if nets.iter().any(|net| net.is_a_bus) {
             return Err("A block contains a bus. Only scalar wires can be simulated.".into());
@@ -161,6 +164,9 @@ impl Wiring {
     ) -> Result<Option<String>, String> {
         let name = &part.label;
         let kind = part.kind.as_str();
+        if crate::draft_symbols::is_bench_instrument(part) {
+            return Ok(None);
+        }
         if !matches!(kind, "R" | "L" | "C" | "V" | "I" | "GND") {
             return Err(format!("{name}: unsupported block component {kind}."));
         }

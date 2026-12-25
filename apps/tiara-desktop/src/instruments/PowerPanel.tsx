@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../types";
-import { connections, InstrumentLeads, voltageChannels, type Leads } from "./InstrumentLeads";
+import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
 import { useControlledInstrument } from "./InstrumentProvider";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
@@ -48,14 +48,14 @@ function DevicePanel({ sheet, prefs, device }: { sheet: Snapshot; prefs: Prefere
   const supply = device === "supply";
   const [initial] = useState(prefs.settings);
   const [selected, select] = useState(0);
-  const [probes, connect] = useState<Leads[]>(() =>
+  const [probes, connect] = useLeads(() =>
     Array.from({ length: supply ? 3 : 1 }, () => ({ positive: "", reference: "ground" })));
   const [error, report] = useState("");
   const [draft, setDraft] = useState<PowerSettings>();
   const pending = useRef(0);
   const [retry, refresh] = useState(0);
   const channels = voltageChannels(nodes, probes);
-  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.notes]), [sheet, retry]);
+  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
   const { view, power } = useControlledInstrument({
     channels, mode: { type: "dc" }, power: { initial, circuit, device }, frames: 1, stepPs: 1,
   });

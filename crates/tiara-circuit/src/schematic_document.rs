@@ -41,6 +41,8 @@ mod symbol_edit;
 #[path = "schematic_clipboard.rs"]
 mod clipboard;
 pub use clipboard::{PasteLabels, SchematicClipboard};
+#[path = "virtual_connections.rs"]
+pub mod virtual_connections;
 #[path = "schematic_wire_crossing.rs"]
 mod wire_crossing;
 
@@ -269,6 +271,22 @@ enum NativeOrigin {
 }
 
 impl Part {
+    fn reference_prefix(&self) -> &str {
+        if let Some(identity) = &self.registry {
+            return match identity.designator.as_str() {
+                "" | "Label" => "U",
+                prefix => prefix,
+            };
+        }
+        if self.catalogue.is_none()
+            && let Some(device) =
+                crate::draft_symbols::for_part(self).and_then(|symbol| symbol.instrument.as_ref())
+        {
+            return &device.designator;
+        }
+        &self.kind
+    }
+
     fn loaded(
         id: Id,
         kind: impl Into<String>,
@@ -851,6 +869,8 @@ pub struct Document {
     global_parameters: crate::global_parameters::GlobalParameters,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     spice_commands: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    virtual_labels: Vec<virtual_connections::VirtualLabel>,
     parts: Vec<Part>,
     wires: Vec<Wire>,
     shapes: Vec<Shape>,
@@ -1017,7 +1037,7 @@ impl Document {
                     && net.places.iter().all(|place| !outside.contains(place))
             })
             .collect();
-        Some(Self {
+        let mut scope = Self {
             parts,
             global_parameters: self.global_parameters.clone(),
             spice_commands: self.spice_commands.clone(),
@@ -1076,7 +1096,9 @@ impl Document {
                 .collect(),
             next_id: self.next_id,
             ..Self::default()
-        })
+        };
+        scope.copy_virtual_labels(self, &scope.element_ids());
+        Some(scope)
     }
 
     /// Compares circuit content while ignoring selection and save state.
@@ -1086,6 +1108,7 @@ impl Document {
             && self.macro_interface == other.macro_interface
             && self.global_parameters == other.global_parameters
             && self.spice_commands == other.spice_commands
+            && self.virtual_labels == other.virtual_labels
             && self.native_classes == other.native_classes
             && self.native_analysis_records == other.native_analysis_records
             && self.draft_analysis_parameters == other.draft_analysis_parameters
@@ -1123,6 +1146,10 @@ impl Document {
             self.spice_commands.clone_from(&edited.spice_commands);
         }
         let owned = before.element_ids();
+        self.virtual_labels
+            .retain(|label| !owned.contains(&label.end.id));
+        self.virtual_labels
+            .extend_from_slice(&edited.virtual_labels);
         merge_scope_items(&mut self.parts, &edited.parts, &owned, |part| part.id);
         merge_scope_items(&mut self.wires, &edited.wires, &owned, |wire| wire.id);
         merge_scope_items(&mut self.shapes, &edited.shapes, &owned, |shape| shape.id);
@@ -1798,6 +1825,7 @@ impl Sheet {
         let part = &mut self.document.parts[index];
         part.label = label;
         part.native_digital = Some(Ok(Arc::new(digital::Device::pulse(sequence, reference))));
+        self.refresh_virtual_paths();
         Ok(())
     }
 
@@ -1904,6 +1932,7 @@ impl Sheet {
                 part.native_startup_field = Some(field);
             }
         }
+        self.refresh_virtual_paths();
         Ok(true)
     }
 
@@ -1930,7 +1959,8 @@ impl Sheet {
         self.place_pinned_with_designator(kind, at, pins, value, None)
     }
 
-    pub(crate) fn place_pinned_with_designator(
+    /// Place a component with a reference prefix independent of its model kind.
+    pub fn place_pinned_with_designator(
         &mut self,
         kind: impl Into<String>,
         at: Point,
@@ -2280,20 +2310,12 @@ impl Sheet {
 
         let mut counted: BTreeMap<String, usize> = BTreeMap::new();
         for part in &mut self.document.parts {
-            let prefix = part
-                .registry
-                .as_ref()
-                .map_or(part.kind.as_str(), |identity| {
-                    if identity.designator.is_empty() || identity.designator == "Label" {
-                        "U"
-                    } else {
-                        &identity.designator
-                    }
-                });
+            let prefix = part.reference_prefix();
             let seen = counted.entry(prefix.to_owned()).or_insert(0);
             *seen += 1;
             part.label = format!("{prefix}{seen}");
         }
+        self.refresh_virtual_paths();
     }
 
     /// Puts a piece of writing down, and selects it as the original does.
@@ -2700,6 +2722,9 @@ impl Sheet {
             .retain(|id, _| self.document.parts.iter().any(|part| part.id == *id));
         let remaining = self.document.element_ids();
         self.document
+            .virtual_labels
+            .retain(|label| remaining.contains(&label.end.id));
+        self.document
             .native_paste_records
             .retain(|id, _| remaining.contains(id));
 
@@ -2934,6 +2959,7 @@ impl Sheet {
         if let Some(part) = self.document.parts.iter_mut().find(|part| part.id == id) {
             part.label = label.into();
         }
+        self.refresh_virtual_paths();
         true
     }
 
@@ -3036,6 +3062,7 @@ impl Sheet {
         let part = &mut self.document.parts[index];
         part.label = label;
         part.native_digital = Some(Ok(Arc::new(digital::Device::HighLowSwitch(switch))));
+        self.refresh_virtual_paths();
         Ok(())
     }
 }

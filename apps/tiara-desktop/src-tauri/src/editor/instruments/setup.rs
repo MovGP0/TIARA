@@ -58,6 +58,9 @@ impl Editor {
         library: &ComponentLibrary,
     ) -> Result<InstrumentSetup, String> {
         let document = self.sheet.document();
+        if let Some(error) = document.virtual_connection_errors().into_iter().next() {
+            return Err(error);
+        }
         if document.has_spice_command_data() {
             return Err(tiara_circuit::spice_commands::PROCESSING_UNSUPPORTED.into());
         }

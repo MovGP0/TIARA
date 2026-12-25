@@ -19,6 +19,30 @@ fn driving(pairs: &[(u32, bool)]) -> BTreeMap<u32, bool> {
 }
 
 #[test]
+fn virtual_path_errors_prevent_both_digital_runs() -> Result<(), String> {
+    use tiara_circuit::schematic_document::{
+        Pin, Point, Sheet, virtual_connections::ConnectionEnd,
+    };
+    let mut sheet = Sheet::default();
+    let id = sheet.place_pinned(
+        "Q",
+        Point::default(),
+        vec![Pin::new("IN", Point::default())],
+    );
+    sheet.set_virtual_label(ConnectionEnd { id, pin: Some(1) }, "V9.1")?;
+    let document = sheet.document();
+    let static_error = super::table(document, &|_| None)
+        .err()
+        .ok_or("static run succeeded")?;
+    let timing_error = super::timing::analyze(document, &|_| None, 1e-6, false)
+        .err()
+        .ok_or("timing run succeeded")?;
+    assert_eq!(static_error, timing_error);
+    assert!(static_error.contains("V9"));
+    Ok(())
+}
+
+#[test]
 fn static_digital_jumper_drives_both_remote_nand_inputs() {
     use tiara_circuit::schematic_document::{Pin, Point, Sheet, WireKind};
     let mut sheet = Sheet::default();

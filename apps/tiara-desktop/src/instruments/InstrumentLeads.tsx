@@ -1,8 +1,23 @@
 import type { Snapshot } from "../types";
 import type { Channel, Terminal } from "./types";
+import { useState } from "react";
+import { useUnit } from "./DeviceContext";
 
 export type Leads = { positive: string; reference: string };
 type Node = { label: string; terminal: Terminal };
+
+/** Menu instruments have patch leads. A placed device follows its real pins,
+ * including the reference terminal, instead of an implicit ground. */
+export function useLeads(initial: Leads[] | (() => Leads[])): [Leads[], (next: Leads[]) => void]
+{
+  const [leads, setLeads] = useState(initial);
+  const unit = useUnit();
+  if (!unit) { return [leads, setLeads]; }
+  const { part, connected } = unit;
+  const pin = (index: number) => connected[index] && part.pins[index]
+    ? "pin/" + part.id + "/" + part.pins[index].name : "";
+  return [leads.map((_, i) => ({ positive: pin(i * 2), reference: pin(i * 2 + 1) })), setLeads];
+}
 
 export function connections(sheet: Snapshot)
 {
@@ -44,9 +59,15 @@ export function InstrumentLeads({ nodes, probes, selected, change, label, refere
   reference?: string;
 })
 {
+  const unit = useUnit();
   function lead(field: keyof Leads, caption: string)
   {
     const id = probes[selected][field];
+    if (unit)
+    {
+      const pin = unit.part.pins[2 * selected + (field === "positive" ? 0 : 1)];
+      return <span className="vi-port">{caption} · {pin?.name} · {id ? "Connected" : "Open"}</span>;
+    }
     return <label>{caption}<select aria-label={probes.length === 1 ? caption : "CH" + (selected + 1) + " " + caption.toLowerCase()}
       value={id} onChange={event =>
       {

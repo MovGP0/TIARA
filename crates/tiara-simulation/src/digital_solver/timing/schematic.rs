@@ -100,6 +100,9 @@ struct Connections {
 
 impl Connections {
     fn new(document: &Document) -> Result<Self, String> {
+        if let Some(message) = document.virtual_connection_errors().into_iter().next() {
+            return Err(message);
+        }
         let mut pins = BTreeMap::new();
         for net in crate::netlist::nets(document) {
             if net.is_a_bus {
@@ -449,6 +452,9 @@ fn passive(
     connections: &Connections,
     probes: &mut Vec<(u32, Lane)>,
 ) -> Result<bool, String> {
+    if !has_device && crate::draft_symbols::is_bench_instrument(part) {
+        return Ok(true);
+    }
     // Jumpers have already joined their nets. Like a test point,
     // they neither drive the net nor add a duplicate Output trace.
     if document.is_jumper(part)

@@ -6,6 +6,7 @@ import type { GeneratorControl } from "./generatorTypes";
 import type { PowerControl } from "./powerTypes";
 import type { BenchControl } from "./benchTypes";
 import { InstrumentStream } from "./stream";
+import { useUnit } from "./DeviceContext";
 import type { InstrumentPort, Settings, View } from "./types";
 
 class Sessions
@@ -37,7 +38,7 @@ export function InstrumentProvider({ owner, port, children }:
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-/** Each mounted panel has its own identity, even with identical settings. */
+/** Menu panels are temporary. Schematic instruments belong to the sheet. */
 export function useInstrument(settings: Settings): View
 {
   return useControlledInstrument(settings).view;
@@ -48,20 +49,25 @@ export function useControlledInstrument(settings: Settings)
   const context = useContext(Context);
   if (!context) { throw new Error("Instrument panels require an InstrumentProvider."); }
   const { sessions, owner } = context;
-  const [key] = useState(() => Symbol("instrument"));
+  const [temporary] = useState(() => Symbol("instrument"));
+  const runtime = useUnit()?.runtime;
+  const key = runtime?.key ?? temporary;
   const [current, setCurrent] = useState<{ owner: string; settings: string; view: View }>();
   const signature = JSON.stringify(settings);
   useEffect(() =>
   {
     if (!owner) { return; }
     const stream = sessions.get(owner);
-    return () => stream.remove(key);
-  }, [sessions, owner, key]);
+    return () => runtime ? runtime.detach() : stream.remove(key);
+  }, [sessions, owner, key, runtime]);
   useEffect(() =>
   {
     if (!owner) { return; }
-    sessions.get(owner).set(key, settings, view => setCurrent({ owner, settings: signature, view }));
-  }, [sessions, owner, key, signature]);
+    const stream = sessions.get(owner);
+    const receive = (view: View) => setCurrent({ owner, settings: signature, view });
+    if (runtime) { runtime.attach(stream, settings, receive); }
+    else { stream.set(key, settings, receive); }
+  }, [sessions, owner, key, signature, runtime]);
   const view: View = !owner ? { state: "disconnected" } :
     current?.owner === owner && current.settings === signature ? current.view : { state: "connecting" };
   const press = (channel: number, control: LcrControl) =>

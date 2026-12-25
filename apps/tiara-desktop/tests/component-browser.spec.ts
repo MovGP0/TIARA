@@ -31,7 +31,7 @@ async function componentPlacement(page: Page)
         return structuredClone(empty);
       } },
     });
-  }, { empty: emptySnapshot, basics: palette });
+  }, { empty: emptySnapshot, basics: palette.filter(item => !item.measurement) });
   await page.goto("/");
 }
 
@@ -46,6 +46,11 @@ test("each supported component button sends its own type to placement", async ({
   await componentPlacement(page);
   for (const item of palette)
   {
+    if (item.kind === "Voltmeter")
+    {
+      await page.getByLabel("Component group").selectOption({ label: "Instruments" });
+      await expect(page.locator(".palette button")).toHaveCount(17);
+    }
     await page.locator(`[data-component-id="basic-${item.kind}"]`).click();
     await page.locator(".schematic").click({ position: { x: 240, y: 160 } });
     await expect.poll(() => placedKinds(page)).toHaveLength(palette.indexOf(item) + 1);
@@ -87,12 +92,19 @@ test("component groups, categories and model selection cannot retain an old plac
   expect(await placedKinds(page)).toEqual([]);
 });
 
-test("the browser exposes every reference group without an installation", async ({ page }) =>
+test("the browser groups virtual instruments separately without an installation", async ({ page }) =>
 {
   await page.goto("/");
   const groups = page.getByRole("combobox", { name: "Component group" });
-  await expect(groups.locator("option")).toHaveText(mainReference.componentGroups);
+  const [basic, ...remaining] = mainReference.componentGroups;
+  await expect(groups.locator("option")).toHaveText([basic, "Instruments", ...remaining.filter(group => group !== "Meters")]);
+  await expect(page.locator(".palette button")).toHaveCount(7);
   await expect(page.getByRole("button", { name: /Resistor/ })).toBeDisabled();
+  await groups.selectOption({ label: "Instruments" });
+  await expect(page.locator(".palette button")).toHaveCount(17);
+  await expect(page.getByRole("button", { name: /Oscilloscope/ })).toBeDisabled();
+  await page.getByLabel("Find components").fill("differential");
+  await expect(page.locator(".palette button")).toHaveText([/Oscilloscope/]);
   await expect(page.getByText("No installed component library was found.")).toBeVisible();
 });
 

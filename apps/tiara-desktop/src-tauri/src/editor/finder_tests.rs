@@ -192,8 +192,9 @@ fn inventory_save_covers_all_parts_and_guards_cancel_errors_other_owners_and_clo
     assert!(written.contains("Capacitor\tBasic"));
     assert!(written.contains("Current source\tBasic"));
     assert!(written.contains("Diode\tBasic"));
-    assert!(written.contains("Impedance meter\tBasic"));
-    assert!(written.ends_with("#Total number of components: 11\r\n"));
+    assert!(written.contains("Impedance meter\tInstruments"));
+    assert!(written.contains("Oscilloscope\tInstruments"));
+    assert!(written.ends_with("#Total number of components: 24\r\n"));
     assert!(
         editor
             .export_finder(&prepared, Some(&file.0.with_extension("tsm")))

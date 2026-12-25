@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Snapshot } from "../types";
-import { connections, InstrumentLeads, voltageChannels, type Leads } from "./InstrumentLeads";
+import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
 import { useControlledInstrument } from "./InstrumentProvider";
+import { useUnit } from "./DeviceContext";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
@@ -21,11 +22,12 @@ export function Multimeters({ sheet, focusRequest, onClose }: {
 })
 {
   const [slots, open] = useState([1]);
+  const unit = useUnit();
   return <div className="dmm-bench">
     {slots.map(slot => <InstrumentPanel key={slot} name={"Multimeter " + slot} label={"Simulated multimeter " + slot}
       model="Simulated" focusRequest={focusRequest} closeLabel={"Close multimeter " + slot} dismissOnEscape collapsible
       onClose={() => slots.length === 1 ? onClose() : open(slots.filter(id => id !== slot))}>
-      <Multimeter slot={slot} sheet={sheet} add={slots.length === 1 ? () => open([slot, slot === 1 ? 2 : 1]) : undefined} />
+      <Multimeter slot={slot} sheet={sheet} add={!unit && slots.length === 1 ? () => open([slot, slot === 1 ? 2 : 1]) : undefined} />
     </InstrumentPanel>)}
   </div>;
 }
@@ -44,7 +46,7 @@ function Multimeter({ slot, sheet, add }: { slot: number; sheet: Snapshot; add?:
 function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add?: () => void })
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
-  const [probes, connect] = useState<Leads[]>([{ positive: "", reference: "ground" }]);
+  const [probes, connect] = useLeads([{ positive: "", reference: "ground" }]);
   const [branch, choose] = useState("");
   const [settings, configure] = useState(prefs.settings);
   const [paused, pause] = useState(false);
@@ -56,7 +58,7 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
   const meter = meters.find(m => String(m.id) === branch);
   const channels: Channel[] = current ? meter && !meter.error ? [{ number: 1, port: { type: "current", meter: meter.id } }] : []
     : voltageChannels(nodes, probes);
-  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.notes]), [sheet, retry]);
+  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
 
   return <>
     {paused ? <div className="vi-screen"><Indicator state="stopped" /><output>—</output></div> :

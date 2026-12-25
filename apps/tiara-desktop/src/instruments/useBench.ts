@@ -16,7 +16,7 @@ export function useBench<D extends BenchDevice>(device: D, sheet: Snapshot, pref
   const [draft, setDraft] = useState<Controls[D]>();
   const [error, report] = useState("");
   const pending = useRef(0);
-  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.notes]), [sheet, retry]);
+  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
   const { view, bench } = useControlledInstrument({
     channels, mode, bench: { initial, circuit, device }, frames: 1, stepPs: 1,
   });

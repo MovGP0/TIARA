@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../types";
-import { connections, InstrumentLeads, voltageChannels, type Leads } from "./InstrumentLeads";
+import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
 import { useControlledInstrument } from "./InstrumentProvider";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
@@ -31,13 +31,13 @@ function Panel({ sheet, prefs }: { sheet: Snapshot; prefs: Preferences })
   const nodes = useMemo(() => connections(sheet), [sheet]);
   const [initial] = useState(prefs.settings);
   const [selected, select] = useState(0);
-  const [probes, connect] = useState<Leads[]>(() => [0, 1].map(() => ({ positive: "", reference: "ground" })));
+  const [probes, connect] = useLeads(() => [0, 1].map(() => ({ positive: "", reference: "ground" })));
   const [error, report] = useState("");
   const [draft, setDraft] = useState<GeneratorSettings>();
   const pending = useRef(0);
   const [retry, refresh] = useState(0);
   const channels = voltageChannels(nodes, probes);
-  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.notes]), [sheet, retry]);
+  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
   const { view, generator } = useControlledInstrument({
     channels, mode: { type: "waveform" }, generator: { initial, circuit }, frames: 1, stepPs: 1,
   });

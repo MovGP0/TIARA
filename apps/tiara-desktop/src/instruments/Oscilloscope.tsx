@@ -9,7 +9,7 @@ import { ScopeDisplay, colors } from "./ScopeDisplay";
 import { ScopeControls } from "./ScopeControls";
 import type { ScopeControl, ScopeSettings } from "./scopeTypes";
 import { scopeInputs } from "./scopeTypes";
-import { connections, InstrumentLeads, voltageChannels, type Leads } from "./InstrumentLeads";
+import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
 import "./scope.css";
 
 type Preferences = Extract<ReturnType<typeof useInstrumentPreferences<"oscilloscope">>, { settings: ScopeSettings }>;
@@ -35,7 +35,7 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
   const nodes = useMemo(() => connections(sheet), [sheet]);
   const [initial] = useState(prefs.settings);
   const [selected, select] = useState(0);
-  const [probes, connect] = useState<Leads[]>(() => colors.map((_, i) => ({
+  const [probes, connect] = useLeads(() => colors.map((_, i) => ({
     positive: i === 0 && sheet.selected.length === 1 && nodes.has("wire/" + sheet.selected[0]) ? "wire/" + sheet.selected[0] : "",
     reference: "ground",
   })));
@@ -44,7 +44,7 @@ function Panel({ sheet, prefs, left, move }: { sheet: Snapshot; prefs: Preferenc
   const pending = useRef(0);
   const [retry, refresh] = useState(0);
   const channels = voltageChannels(nodes, probes);
-  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.notes]), [sheet, retry]);
+  const circuit = useMemo(() => JSON.stringify([retry, sheet.parts, sheet.wires, sheet.netNames, sheet.virtualLabels, sheet.notes]), [sheet, retry]);
   const { view, scope } = useControlledInstrument({
     channels, mode: { type: "waveform" }, scope: { initial, circuit }, frames: 1, stepPs: 1,
   });

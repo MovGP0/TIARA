@@ -3,6 +3,93 @@ use crate::{ComponentLibrary, library::DRAFT_METERS};
 use tiara_circuit::spice_netlist::{self, MeterBinding};
 
 #[test]
+fn bench_instruments_are_distinct_persistent_parts_without_phantom_spice_cards()
+-> Result<(), String> {
+    let path = editor_tests::test_file("bench-instruments.tsm").map_err(|why| why.to_string())?;
+    let mut editor = Editor::default();
+    wire_network(&mut editor, true)?;
+    let original = spice_netlist::of(editor.sheet.document(), "test");
+    let mut x = 20;
+    for (kind, name) in tiara_circuit::draft_symbols::bench_instruments() {
+        let mut previous = String::new();
+        for _ in 0..2 {
+            let added = editor.edit(Edit::Place {
+                kind: kind.to_owned(),
+                at: Point::new(x, 0),
+            })?;
+            x += 16;
+            let part = added.parts.last().unwrap();
+            assert_ne!(part.label, previous);
+            previous.clone_from(&part.label);
+            assert!(tiara_circuit::draft_symbols::is_bench_instrument(part));
+            assert_eq!(added.selected, [part.id.number()]);
+            let choice =
+                editor.last_component(&added.interactive_owner, &ComponentLibrary::default())?;
+            assert_eq!(choice.tool, kind);
+            assert_eq!(choice.name, name);
+            assert!(!editor.edit(Edit::Undo {})?.parts.contains(part));
+            assert!(editor.edit(Edit::Redo {})?.parts.contains(part));
+        }
+    }
+    let saved = editor.save(&path)?;
+    let mut reopened = Editor::default();
+    let loaded = reopened.open(&path)?;
+    std::fs::remove_file(path).map_err(|why| why.to_string())?;
+    assert_eq!(loaded.parts, saved.parts);
+    assert_eq!(loaded.wires, saved.wires);
+    assert_eq!(
+        spice_netlist::of(reopened.sheet.document(), "test"),
+        original
+    );
+    assert_eq!(loaded.impedance_meters.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn placed_scope_taps_both_resistor_nodes_without_loading_them() -> Result<(), String> {
+    let mut editor = Editor::default();
+    for (kind, at) in [
+        ("R", Point::default()),
+        ("GND", Point::new(3, 5)),
+        ("Oscilloscope", Point::new(14, 7)),
+    ] {
+        editor.edit(Edit::Place {
+            kind: kind.to_owned(),
+            at,
+        })?;
+    }
+    for (from, to) in [
+        ((-3, 0), (-3, -3)),
+        ((-3, -3), (8, -3)),
+        ((8, -3), (8, 0)),
+        ((3, 0), (3, 2)),
+        ((3, 2), (3, 5)),
+        ((3, 2), (8, 2)),
+    ] {
+        editor.edit(Edit::Wire {
+            from: Point::new(from.0, from.1),
+            to: Point::new(to.0, to.1),
+        })?;
+    }
+    let doc = editor.sheet.document();
+    let scope = doc.parts().last().unwrap();
+    assert_eq!(scope.pin_places()[0], ("CH1+", Point::new(8, 0)));
+    assert_eq!(scope.pin_places()[1], ("CH1-", Point::new(8, 2)));
+    assert_eq!(
+        spice_netlist::node_at(doc, Point::new(8, 0)),
+        Some("1".into())
+    );
+    assert_eq!(
+        spice_netlist::node_at(doc, Point::new(8, 2)),
+        Some("0".into())
+    );
+    let deck = spice_netlist::of(doc, "scope");
+    assert!(deck.wanting.is_empty(), "{:?}", deck.wanting);
+    assert_eq!(deck.lines.len(), 1);
+    Ok(())
+}
+
+#[test]
 fn wiring_and_meter_identity_survive_draft_save_and_repeated_selection() -> Result<(), String> {
     let path = editor_tests::test_file("draft-meters.tsm").map_err(|why| why.to_string())?;
     for (kind, _) in DRAFT_METERS {
@@ -14,10 +101,13 @@ fn wiring_and_meter_identity_survive_draft_save_and_repeated_selection() -> Resu
         let component = &placed.parts[0];
         let id = component.id;
         assert_eq!(placed.selected, [id.number()]);
-        assert_eq!(
-            component.pin_places(),
+        let inline = kind == "Ammeter";
+        let expected = if inline {
             [("+", Point::new(-3, 0)), ("-", Point::new(3, 0))]
-        );
+        } else {
+            [("+", Point::new(-3, -1)), ("-", Point::new(-3, 1))]
+        };
+        assert_eq!(component.pin_places(), expected);
         assert!(draft_layout_supported(component));
         assert_eq!(
             editor
@@ -27,7 +117,7 @@ fn wiring_and_meter_identity_survive_draft_save_and_repeated_selection() -> Resu
         );
         assert!(editor.edit(Edit::Undo {})?.parts.is_empty());
         editor.edit(Edit::Redo {})?;
-        wire_network(&mut editor)?;
+        wire_network(&mut editor, inline)?;
         let saved = editor.save(&path)?;
         let mut reopened = Editor::default();
         let loaded = reopened.open(&path)?;
@@ -86,10 +176,15 @@ fn wiring_and_meter_identity_survive_draft_save_and_repeated_selection() -> Resu
 
 // Two series resistors provide a passive return path. Neither one bypasses
 // the series ammeter and neither terminal is a dangling wire.
-fn wire_network(editor: &mut Editor) -> Result<(), String> {
+fn wire_network(editor: &mut Editor, inline: bool) -> Result<(), String> {
+    let (positive_y, negative, ground) = if inline {
+        (0, Point::new(3, 0), Point::new(6, 0))
+    } else {
+        (-1, Point::new(-3, 1), Point::new(-3, 4))
+    };
     for (kind, at) in [
-        ("GND", Point::new(6, 0)),
-        ("R", Point::new(-9, 0)),
+        ("GND", ground),
+        ("R", Point::new(-9, positive_y)),
         ("R", Point::new(-9, 6)),
     ] {
         editor.edit(Edit::Place {
@@ -98,11 +193,11 @@ fn wire_network(editor: &mut Editor) -> Result<(), String> {
         })?;
     }
     for (from, to) in [
-        (Point::new(-3, 0), Point::new(-6, 0)),
-        (Point::new(3, 0), Point::new(6, 0)),
-        (Point::new(-12, 0), Point::new(-12, 6)),
-        (Point::new(-6, 6), Point::new(6, 6)),
-        (Point::new(6, 6), Point::new(6, 0)),
+        (Point::new(-3, positive_y), Point::new(-6, positive_y)),
+        (negative, ground),
+        (Point::new(-12, positive_y), Point::new(-12, 6)),
+        (Point::new(-6, 6), Point::new(ground.x, 6)),
+        (Point::new(ground.x, 6), ground),
     ] {
         editor.edit(Edit::Wire { from, to })?;
     }

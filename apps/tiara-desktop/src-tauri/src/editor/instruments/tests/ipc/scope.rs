@@ -70,6 +70,65 @@ fn number(value: &Value) -> Result<f64, String> {
 }
 
 #[test]
+fn placed_scopes_read_virtual_terminals_and_stop_independently() -> Result<(), String> {
+    use crate::editor::{ConnectionEnd, Edit};
+    let (mut workspace, _, _) = super::quick::divider("10", false);
+    let editor = workspace.active_mut();
+    let owner = editor.interactive_owner();
+    let mut place = |x, high: &str| -> Result<Value, String> {
+        let placed = editor.edit(Edit::Place {
+            kind: "Oscilloscope".into(),
+            at: Point::new(x, 40),
+        })?;
+        let part = placed.parts.last().ok_or("Missing scope")?;
+        let id = part.id;
+        for (index, label) in [high, "V1:-"].into_iter().enumerate() {
+            editor.edit(Edit::VirtualLabel {
+                owner: owner.clone(),
+                end: ConnectionEnd {
+                    id,
+                    pin: Some(index + 1),
+                },
+                label: label.to_owned(),
+            })?;
+        }
+        let snapshot = editor.snapshot();
+        let connected = &snapshot.instrument_terminals[&id.number()];
+        assert_eq!(
+            connected,
+            &[true, true, false, false, false, false, false, false]
+        );
+        let lead = |name| json!({"type":"pin","value":{"part":id,"name":name}});
+        Ok(json!([{"number":1,"port":{"type":"voltage","leads":[lead("CH1+"),lead("CH1-")]}}]))
+    };
+    let input = place(30, "V1:+")?;
+    let output = place(60, "R1.2")?;
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(&owner, &json!({"type":"waveform"}))?;
+    let a = add(&client, &start, &input)?;
+    let b = add(&client, &a, &output)?;
+    let first = &a["added"];
+    let second = &b["added"];
+    assert_ne!(first, second);
+    let both = press(
+        &client,
+        &press(&client, &b, first, &json!("run"))?,
+        second,
+        &json!("run"),
+    )?;
+    let initial = acquire(&client, &both, first)?;
+    let stopped = press(&client, &initial, first, &json!("stop"))?;
+    let next = acquire(&client, &stopped, second)?;
+    assert_eq!(panel(&initial)["capture"], panel(&next)["capture"]);
+    for (index, expected) in [10.0, 5.0].into_iter().enumerate() {
+        let capture = &next["status"]["devices"][index]["scope"]["capture"];
+        let mean = number(&capture["channels"][0]["measurements"]["meanVolts"])?;
+        assert!((mean - expected).abs() < 1e-8, "{mean} expected {expected}");
+    }
+    Ok(())
+}
+
+#[test]
 fn ipc_scope_single_captures_sine_pulse_and_both_differential_polarities() -> Result<(), String> {
     let (client, start, channels) = signals("waveform")?;
     let added = add(&client, &start, &channels)?;

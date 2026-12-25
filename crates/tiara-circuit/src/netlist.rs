@@ -81,6 +81,14 @@ impl Net {
 /// This preserves drawing order before [`nets`] resolves jumper labels.
 #[must_use]
 pub fn wire_nets(wires: &[Wire]) -> Vec<Net> {
+    joined_wires(wires, std::iter::empty())
+}
+
+fn sheet_wires(document: &Document) -> Vec<Net> {
+    joined_wires(document.wires(), document.virtual_edges())
+}
+
+fn joined_wires(wires: &[Wire], links: impl Iterator<Item = (Point, Point)>) -> Vec<Net> {
     // Every wire joins its two ends. Places are given a number and the
     // numbers are merged until nothing more merges, which is the whole of
     // working out what is joined to what.
@@ -98,6 +106,14 @@ pub fn wire_nets(wires: &[Wire]) -> Vec<Net> {
                 *flag = true;
             }
         }
+    }
+
+    // Virtual edges only join endpoints. Their dashed display routes must
+    // never solder intervening wires or change the order of physical nets.
+    for (a, b) in links {
+        let from = number_of(a, &mut of_place, &mut joined, &mut buses);
+        let to = number_of(b, &mut of_place, &mut joined, &mut buses);
+        merge(&mut joined, from, to);
     }
 
     // Gather the places under the number each ended up with, keeping the
@@ -166,7 +182,7 @@ pub fn connected_wires(document: &Document) -> Vec<Net> {
         })
     });
     if bridges.clone().next().is_none() {
-        return wire_nets(document.wires());
+        return sheet_wires(document);
     }
     let mut found = connected(document, bridges);
     found.retain(|net| !net.terminal_only());
@@ -174,7 +190,7 @@ pub fn connected_wires(document: &Document) -> Vec<Net> {
 }
 
 fn connected<'a>(document: &Document, parts: impl Iterator<Item = &'a Part> + Clone) -> Vec<Net> {
-    let mut found = wire_nets(document.wires());
+    let mut found = sheet_wires(document);
     add_native_contacts(document, parts.clone(), &mut found);
 
     // A part joins a net at each of its pins, or at its own place where it
@@ -451,10 +467,11 @@ fn add_native_contacts<'a>(
         if parts.len() < 2 && !marker_points.contains(&place) {
             continue;
         }
-        if document
-            .wires()
-            .iter()
-            .any(|wire| on_segment(place, wire.from, wire.to))
+        if nets.iter().any(|net| net.holds(place))
+            || document
+                .wires()
+                .iter()
+                .any(|wire| on_segment(place, wire.from, wire.to))
         {
             continue;
         }

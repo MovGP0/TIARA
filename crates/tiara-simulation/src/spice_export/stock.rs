@@ -251,6 +251,9 @@ fn statements(
     let mut names = BTreeSet::new();
     let mut lines = Vec::new();
     for part in graph.parts().iter().filter(|part| !part.hidden) {
+        if draft_symbols::is_bench_instrument(part) {
+            continue;
+        }
         if part.kind == "Macro"
             && part.registry.is_none()
             && part.catalogue.is_none()

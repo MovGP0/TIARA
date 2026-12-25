@@ -203,6 +203,7 @@ impl Sheet {
         if copied.is_empty() {
             return Ok(());
         }
+        copied.copy_virtual_labels(source, selected);
         if let Some(native) = std::iter::once(source)
             .chain(
                 self.outer
@@ -296,6 +297,9 @@ impl Sheet {
         let native = std::iter::once(&self.document)
             .chain(self.outer.iter().map(|frame| &frame.document))
             .any(|document| document.native_source().is_some());
+        if native && source.has_virtual_labels() {
+            return Err("Paste virtual connections into a TIARA draft (.tsm).".into());
+        }
         Self::offset_selection(&mut source, notes, offset, native)?;
         self.remember();
         self.document.selection.clear();
@@ -303,6 +307,7 @@ impl Sheet {
             self.paste_part(&source, part, labels == PasteLabels::AssignNew, native);
         }
         self.paste_wires(&source);
+        self.document.paste_virtual_labels(&self.clipboard.0);
         for mut shape in source.shapes.iter().cloned() {
             shape.id = self.pasted_id(&source, shape.id);
             self.document.shapes.push(shape);
@@ -419,15 +424,7 @@ fn paste_designator(part: &Part) -> &str {
     if part.kind == "Macro" && part.registry.is_none() {
         return "U";
     }
-    part.registry
-        .as_ref()
-        .map_or(part.kind.as_str(), |identity| {
-            if identity.designator.is_empty() || identity.designator == "Label" {
-                "U"
-            } else {
-                &identity.designator
-            }
-        })
+    part.reference_prefix()
 }
 
 fn resolve_label_collisions(existing: &[Part], incoming: &mut [Part]) -> Result<(), String> {

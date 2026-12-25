@@ -4,14 +4,18 @@ import { Icon } from "./Icon";
 import { SymbolBody, SymbolPreview } from "./Symbol";
 import mainReference from "./reference/runtime-ui.json" with { type: "json" };
 import { palette } from "./types";
-import { draftPlacementReason } from "./draftSymbols";
+import { draftPlacementReason, paletteViewBox } from "./draftSymbols";
 import type { CataloguePage, ComponentEntry, ComponentGroup, Kind, LibrarySnapshot, ModelEntry, ModelPreview, Tool } from "./types";
 
 const icons = import.meta.glob("../../../glyph/components/*.svg", { eager: true, query: "?url&no-inline", import: "default" }) as Record<string, string>;
 const emptyPage: CataloguePage = { total: 0, offset: 0, limit: 100, entries: [] };
 const draftMeters = palette.filter(item => item.measurement);
+const instruments: ComponentGroup = {
+  id: "instruments", name: "Instruments",
+  entries: draftMeters.map(({ kind, name }) => ({ id: `basic-${kind}`, name, kind, category: null })),
+};
 const fallback: ComponentGroup[] = mainReference.componentGroups.map((name, index) => ({
-  id: `reference-${index}`, name, entries: (index === 0 ? palette : name === "Meters" ? draftMeters : [])
+  id: `reference-${index}`, name, entries: (index === 0 ? palette.filter(item => !item.measurement) : [])
     .map((item) => ({ id: `basic-${item.kind}`, name: item.name, kind: item.kind, category: null })),
 }));
 function description(kind: Kind)
@@ -95,9 +99,10 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
     return () => { current = false; };
   }, [model, symbolRevision]);
   const preview = previewResult?.id === model?.id ? previewResult?.data : null;
-  const groups = library.groups.length ? library.groups.map((group, index) => ({
+  const registry = library.groups.length ? library.groups.map((group, index) => ({
     ...group, name: library.groups.length === mainReference.componentGroups.length ? mainReference.componentGroups[index] : group.name,
-  })) : fallback;
+  })) : fallback.filter(group => group.name !== "Meters");
+  const groups = [registry[0], instruments, ...registry.slice(1)];
   const group = groups.find((item) => item.id === groupId) ?? groups[0];
   const entries = group.entries.filter((item) =>
   {
@@ -131,7 +136,7 @@ export function ComponentBrowser({ editable, tool, onChoose, onChooseModel, onCh
           disabled={!!item.kind && (!editable || !!draftPlacementReason(item.kind, nativeDocument))}
           title={item.kind ? draftPlacementReason(item.kind, nativeDocument) : undefined} onClick={() => choose(item)}>
           {icons[`../../../glyph/components/${item.id}.svg`] ? <img className="component-icon" src={icons[`../../../glyph/components/${item.id}.svg`]} alt="" />
-            : item.kind ? <svg className="component-icon" viewBox="-44 -44 88 88"><SymbolBody kind={item.kind} /></svg> : <Icon name="circuit" />}
+            : item.kind ? <svg className="component-icon" viewBox={paletteViewBox(item.kind)}><SymbolBody kind={item.kind} compact /></svg> : <Icon name="circuit" />}
           <span><strong>{item.name}</strong>{item.kind && <small>{description(item.kind)}</small>}</span>
           {item.kind && (item.kind.length === 1 || item.kind === "GND") && <kbd>{item.kind === "GND" ? "G" : item.kind}</kbd>}
         </button>)}

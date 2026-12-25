@@ -181,7 +181,7 @@ pub fn code_for_name(name: &str) -> Option<u16> {
 /// Native DC and AC meters share a display name. Bare drafts use
 /// the explicit `Ohmmeter` spelling for DC and `ImpedanceMeter` for AC.
 pub(crate) fn code_for_draft(name: &str) -> Option<u16> {
-    if name.eq_ignore_ascii_case("ImpedanceMeter") {
+    if name.eq_ignore_ascii_case("ImpedanceMeter") || name == "LcrMeter" {
         Some(IMPEDANCE_METER)
     } else {
         code_for_name(name)

@@ -1054,6 +1054,9 @@ fn encode_with_ids(document: &Document) -> Result<(Vec<u8>, Vec<u32>), Error> {
 }
 
 fn validate_export(document: &Document) -> Result<(), Error> {
+    if document.has_virtual_labels() {
+        return Err(Error::NativeWriteUnsupported);
+    }
     if document.has_spice_command_data() {
         return Err(Error::NativeSpiceCommandsUnsupported);
     }

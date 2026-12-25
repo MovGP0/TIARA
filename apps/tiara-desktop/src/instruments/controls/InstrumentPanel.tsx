@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { DeviceLog, useUnit } from "../DeviceContext";
 import "./panel.css";
 
 /** Shared chassis for TIARA instruments. Device controls live inside it. */
@@ -9,6 +10,8 @@ export function InstrumentPanel({ label, name, model, closeLabel, onClose, child
 })
 {
   const panel = useRef<HTMLElement>(null);
+  const unit = useUnit();
+  const reference = unit && unit.part.label !== name ? unit.part.label : "";
   const [collapsed, collapse] = useState(false);
   useLayoutEffect(() =>
   {
@@ -16,7 +19,7 @@ export function InstrumentPanel({ label, name, model, closeLabel, onClose, child
   }, [focusRequest]);
   const action = (collapsed ? "Restore " : "Minimize ") + name.toLowerCase();
   return <section ref={panel} tabIndex={-1} className="vi-panel" data-collapsed={collapsible && collapsed}
-    aria-label={label} onKeyDown={event =>
+    aria-label={reference ? reference + " · " + label : label} onKeyDown={event =>
   {
     if (event.target === event.currentTarget)
     {
@@ -26,11 +29,12 @@ export function InstrumentPanel({ label, name, model, closeLabel, onClose, child
     if (!event.ctrlKey && !event.metaKey && !event.altKey) { event.stopPropagation(); }
   }}>
     <header>
-      <strong>{name}</strong><span>{model}</span>
+      <strong>{reference && reference + " · "}{name}</strong><span>{model}</span>
       {collapsible && <button type="button" aria-label={action} title={action} aria-expanded={!collapsed}
         onClick={() => collapse(!collapsed)}>{collapsed ? "□" : "−"}</button>}
       <button type="button" aria-label={closeLabel} title={closeLabel} onClick={onClose}>×</button>
     </header>
+    <DeviceLog />
     {children}
   </section>;
 }

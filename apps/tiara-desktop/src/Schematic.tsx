@@ -10,6 +10,8 @@ import type { OnSymbolBounds } from "./useSymbolBounds";
 import { PartDrawing } from "./Symbol";
 import { SchematicPicture } from "./SchematicPicture";
 import { SelectionPlacementDrawing } from "./SelectionPlacementDrawing";
+import { VirtualConnections } from "./virtual-connections/VirtualConnections";
+import { pinPoint } from "./virtual-connections/terminals";
 import { TitleBlockDrawing } from "./title-block/TitleBlock";
 import { schematicClipboardImage } from "./schematicClipboardImage";
 import { AnnotationDrawing, MarkerSpan } from "./AnnotationDrawing";
@@ -90,6 +92,7 @@ interface Props
   onCursor: (point: Point) => void;
   onEscape: () => void;
   onProbe?: (at: Point, wire?: number, part?: number) => void;
+  onPinSelect?: (id: number, pin: number) => void;
   onPictureProperties?: (id: number) => void;
   onTitleBlockProperties?: (id: number) => void;
   onEditSymbol?: (id: number) => void;
@@ -103,7 +106,7 @@ interface Props
   autoWire?: boolean | null;
 }
 
-export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
+export function Schematic({ document, logicMarkers, meterValues, tool, pendingMacro, pendingPicture, pendingSelection, enabled, onEdit, onCursor, onEscape, onProbe, onPinSelect, onPictureProperties, onTitleBlockProperties, onEditSymbol, onTextProperties, onTextLink, controller, display, initialCamera, onCameraChange, page, autoWire = true }: Props)
 {
   const ref = useRef<SVGSVGElement>(null);
   const gridId = useId().replaceAll(":", "");
@@ -523,7 +526,21 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
       void onEdit(action).finally(() => setPreview(null));
     }
     else if ((gesture.picture || gesture.titleBlock) && gesture.selected.length === 1 && gesture.selected[0] === gesture.id) { setPreview(null); }
-    else { void onEdit({ type: "select", id: gesture.id }).finally(() => setPreview(null)); }
+    else
+    {
+      if (onPinSelect && document.format === "tsm" && display?.pins !== false && !gesture.picture && !gesture.titleBlock)
+      {
+        const part = document.parts.find(item => item.id === gesture.id);
+        const at = snap(gesture.world);
+        const index = part?.pins.findIndex((_, i) =>
+        {
+          const point = pinPoint(part, i);
+          return point.x === at.x && point.y === at.y;
+        });
+        if (index != null && index >= 0) { onPinSelect(gesture.id, index + 1); }
+      }
+      void onEdit({ type: "select", id: gesture.id }).finally(() => setPreview(null));
+    }
   }
   const meterIds = new Set([...(document.impedanceMeters ?? []), ...(document.quickMeters ?? [])].map(meter => meter.id));
   return <div className="canvas-area">
@@ -646,6 +663,7 @@ export function Schematic({ document, logicMarkers, meterValues, tool, pendingMa
           cx={x * GRID} cy={y * GRID} r={2.75} aria-hidden="true" />)}
         {(document.netNames ?? []).filter((net) => display?.wireIds || net.visible).map((net) =>
           <text key={net.wire ?? net.name} className="net-name" data-wire-label-for={net.wire} x={net.at.x * GRID} y={net.at.y * GRID} dy={net.wire == null ? undefined : -3}>{net.name}</text>)}
+        <VirtualConnections sheet={drawing} />
         {drawing.parts.map((part) => <PartDrawing key={part.id} part={part} selected={drawing.selected.includes(part.id)}
           meter={tool === "select" && meterIds.has(part.id)}
           liveValue={meterValues?.get(part.id)} display={display}

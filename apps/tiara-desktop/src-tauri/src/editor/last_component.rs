@@ -32,6 +32,7 @@ impl Editor {
             .clone();
         let draft_meter = crate::library::DRAFT_METERS
             .into_iter()
+            .chain(tiara_circuit::draft_symbols::bench_instruments())
             .find(|(kind, _)| part.kind == *kind);
         if !self.native_file
             && part.registry.is_none()

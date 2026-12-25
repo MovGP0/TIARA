@@ -8,6 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
+use tiara_circuit::schematic_document::virtual_connections::{
+    ConnectionEnd, LabelStatus, VirtualLink,
+};
 use tiara_circuit::schematic_document::{
     Arrange, Document, FootprintChange, FootprintRow, Id, Note, NoteKind, Part, Pin, Point,
     Rotation, Shape, ShapeKind, Sheet, Wire, WireKind,
@@ -199,6 +202,11 @@ pub enum Edit {
     },
     ComponentPlacement(ComponentPlacement),
     ComponentReference(ComponentReference),
+    VirtualLabel {
+        owner: String,
+        end: ConnectionEnd,
+        label: String,
+    },
     Footprints {
         owner: String,
         changes: Vec<FootprintChange>,
@@ -341,6 +349,12 @@ pub struct Snapshot {
     impedance_meters: Vec<instruments::MeterInfo>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     quick_meters: Vec<instruments::QuickInfo>,
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    instrument_terminals: std::collections::BTreeMap<u32, Vec<bool>>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    virtual_labels: Vec<LabelStatus>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    virtual_links: Vec<VirtualLink>,
     #[cfg(all(windows, feature = "desktop"))]
     #[serde(skip_serializing_if = "Option::is_none")]
     clipboard_source: Option<String>,
@@ -568,11 +582,15 @@ impl Editor {
         let formatted = formatted_text::project(document);
         let mut notices = formatted.notices;
         self.append_notices(&mut notices);
+        let (virtual_labels, virtual_links) = document.virtual_connections();
         Snapshot {
             document_id: format!("document-{}", self.document_generation),
             interactive_owner: self.interactive_owner(),
             impedance_meters: instruments::meter_info(document, self.native_file),
             quick_meters: instruments::quick_info(document),
+            instrument_terminals: instruments::connected_terminals(document),
+            virtual_labels,
+            virtual_links,
             #[cfg(all(windows, feature = "desktop"))]
             clipboard_source: None,
             #[cfg(feature = "desktop")]
@@ -651,13 +669,16 @@ impl Editor {
             Edit::ComponentPlacement(placement) => Some(placement.owner.as_str()),
             Edit::ComponentReference(reference) => Some(reference.owner.as_str()),
             Edit::MarkerLabel(change) => Some(change.owner.as_str()),
-            Edit::Footprints { owner, .. } | Edit::PinFunction { owner, .. } => {
-                Some(owner.as_str())
-            }
+            Edit::Footprints { owner, .. }
+            | Edit::PinFunction { owner, .. }
+            | Edit::VirtualLabel { owner, .. } => Some(owner.as_str()),
             _ => None,
         };
         if owner.is_some_and(|owner| owner != self.interactive_owner()) {
             return Err("The circuit changed while editing properties.".into());
+        }
+        if self.native_file && matches!(&edit, Edit::VirtualLabel { .. }) {
+            return Err("Virtual connections require a TIARA draft (.tsm).".into());
         }
         let selection_only = matches!(
             &edit,
@@ -849,10 +870,10 @@ impl Editor {
         kind: &str,
         at: Point,
     ) -> Result<(), String> {
-        let Some(symbol) = tiara_circuit::draft_symbols::definition(kind) else {
+        let Some(symbol) = tiara_circuit::draft_symbols::placement(kind) else {
             return Err(format!("{kind} is not in the draft palette"));
         };
-        let (pins, value) = definition(kind);
+        let value = default_value(kind);
         if native {
             if !symbol.native_stock {
                 return Err(format!("Native TSC placement is not supported for {kind}."));
@@ -860,7 +881,11 @@ impl Editor {
             schematic_file::place_stock(sheet, symbols, kind, at, value)
                 .map_err(|error| format!("Cannot place {kind}: {error}"))?;
         } else {
-            sheet.place_pinned_with_value(kind, at, pins, value);
+            let designator = symbol
+                .instrument
+                .as_ref()
+                .map(|device| device.designator.as_str());
+            sheet.place_pinned_with_designator(kind, at, draft_pins(symbol), value, designator);
         }
         Ok(())
     }
@@ -916,6 +941,7 @@ impl Editor {
             Edit::Value { id, value } => Self::apply_value(sheet, id, value)?,
             Edit::ComponentPlacement(placement) => placement.apply(sheet)?,
             Edit::ComponentReference(reference) => reference.apply(sheet)?,
+            Edit::VirtualLabel { end, label, .. } => sheet.set_virtual_label(end, &label)?,
             Edit::MarkerLabel(change) => change.apply(sheet)?,
             Edit::Footprints { changes, .. } => sheet.set_footprints(&changes)?,
             Edit::PinFunction {
@@ -1413,26 +1439,37 @@ fn validate_movement(sheet: &Sheet, dx: i32, dy: i32) -> Result<(), String> {
 }
 
 fn draft_layout_supported(part: &Part) -> bool {
-    tiara_circuit::draft_symbols::definition(&part.kind)
-        .is_some_and(|definition| definition.matches(part))
+    tiara_circuit::draft_symbols::for_part(part).is_some()
 }
 
 fn definition(kind: &str) -> (Vec<Pin>, &'static str) {
-    let pins = tiara_circuit::draft_symbols::definition(kind).map_or_else(Vec::new, |definition| {
-        definition
-            .pins
-            .iter()
-            .map(|pin| Pin::new(&pin.name, Point::new(pin.x, pin.y)))
-            .collect()
-    });
-    let value = match kind {
-        "R" | "ImpedanceMeter" => "1k",
+    let pins = tiara_circuit::draft_symbols::definition(kind).map_or_else(Vec::new, draft_pins);
+    (pins, default_value(kind))
+}
+
+fn draft_pins(definition: &tiara_circuit::draft_symbols::Definition) -> Vec<Pin> {
+    definition
+        .pins
+        .iter()
+        .map(|pin| {
+            let terminal = Pin::new(&pin.name, Point::new(pin.x, pin.y));
+            if definition.instrument.is_some() && pin.x > 0 {
+                terminal.facing(tiara_circuit::ddb_device::Facing::Right)
+            } else {
+                terminal
+            }
+        })
+        .collect()
+}
+
+fn default_value(kind: &str) -> &'static str {
+    match kind {
+        "R" | "ImpedanceMeter" | "LcrMeter" => "1k",
         "C" => "100n",
         "L" | "I" => "1m",
         "V" => "10",
         _ => "",
-    };
-    (pins, value)
+    }
 }
 
 #[cfg(test)]
@@ -1447,3 +1484,5 @@ mod editor_tests;
 mod net_names_tests;
 #[cfg(test)]
 mod output_path_tests;
+#[cfg(test)]
+mod virtual_connection_tests;

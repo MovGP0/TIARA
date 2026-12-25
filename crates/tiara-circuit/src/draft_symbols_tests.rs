@@ -2,6 +2,51 @@ use super::*;
 use crate::schematic_document::{Pin, Point, Sheet};
 
 #[test]
+fn instrument_assets_follow_the_electrical_channel_order() {
+    let catalogue: Catalogue =
+        serde_json::from_str(include_str!("../../../glyph/symbols/instruments.json")).unwrap();
+    assert_eq!(catalogue.symbols.len(), 13);
+    let mut prefixes = std::collections::BTreeSet::new();
+    for (kind, _) in bench_instruments() {
+        let body = definition(kind).unwrap();
+        let device = body.instrument.as_ref().unwrap();
+        assert!(is_instrument(kind));
+        assert!(!body.native_stock);
+        assert!(prefixes.insert(&device.designator));
+        assert!(body.svg().contains("<path"));
+        let channels = match kind {
+            "Oscilloscope" => 4,
+            "PowerSupply" => 3,
+            "XYRecorder" | "FunctionGenerator" | "SpectrumAnalyzer" | "NetworkAnalyzer" => 2,
+            "PatternGenerator" | "LogicAnalyzer" => 16,
+            _ => 1,
+        };
+        let digital = channels == 16;
+        assert_eq!(
+            body.pins.len(),
+            if digital { channels } else { channels * 2 }
+        );
+        let mut points = std::collections::BTreeSet::new();
+        for (i, pin) in body.pins.iter().enumerate() {
+            let output = match kind {
+                "PowerSupply" | "FunctionGenerator" | "PatternGenerator" | "RFGenerator" => true,
+                "NetworkAnalyzer" => i < 2,
+                "SpectrumAnalyzer" => i >= 2,
+                _ => false,
+            };
+            assert_eq!(pin.x, if output { 6 } else { -6 });
+            assert!(points.insert((pin.x, pin.y)));
+            if digital {
+                assert_eq!(pin.name, format!("D{i}"));
+            } else {
+                assert!(pin.name.ends_with(if i % 2 == 0 { '+' } else { '-' }));
+            }
+            assert!(body.svg().contains(&format!(">{}</text>", pin.name)));
+        }
+    }
+}
+
+#[test]
 fn shared_draft_asset_has_authored_bodies_and_explicit_terminal_contracts() {
     let source = include_str!("../../../glyph/symbols/draft.json");
     let catalogue: Catalogue = serde_json::from_str(source).unwrap();
@@ -41,12 +86,21 @@ fn shared_draft_asset_has_authored_bodies_and_explicit_terminal_contracts() {
         sheet.place_pinned_with_value(kind, Point::new(10, 20), expected, "owned");
         let mut part = sheet.document().parts()[0].clone();
         assert!(definition.matches(&part));
+        assert_eq!(for_part(&part).unwrap().svg(), definition.svg());
+        if matches!(kind, "Voltmeter" | "Ohmmeter" | "ImpedanceMeter") {
+            part.pins[0].offset = Point::new(-3, -1);
+            part.pins[1].offset = Point::new(-3, 1);
+            let current = for_part(&part).unwrap();
+            assert_ne!(current.svg(), definition.svg());
+            assert_eq!(current.svg(), placement(kind).unwrap().svg());
+        }
         assert_eq!(
             definition.native_stock,
             matches!(kind, "R" | "C" | "L" | "V" | "I" | "GND")
         );
         part.pins[0].offset.x += 1;
         assert!(!definition.matches(&part));
+        assert!(for_part(&part).is_none());
     }
     for unknown in ["constructor", "toString", "__proto__", "unknown"] {
         assert!(definition(unknown).is_none());

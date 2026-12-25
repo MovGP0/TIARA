@@ -44,6 +44,36 @@ mod setup;
 pub use ports::{InstrumentChannel, InstrumentPort, Terminal};
 pub use setup::{InstrumentMode, InstrumentSetup, PreparedInstruments};
 
+/// Keep the same pin order as the symbol, independent of rotation and mirroring.
+/// A floating signal or reference must never silently become a ground lead.
+pub(super) fn connected_terminals(
+    document: &tiara_circuit::schematic_document::Document,
+) -> BTreeMap<u32, Vec<bool>> {
+    let mut instruments = document
+        .parts()
+        .iter()
+        .filter(|part| !part.hidden && tiara_circuit::draft_symbols::is_instrument(&part.kind))
+        .peekable();
+    if instruments.peek().is_none() {
+        return BTreeMap::new();
+    }
+    let connected = tiara_circuit::netlist::nets(document)
+        .into_iter()
+        .filter(|net| !net.is_a_bus)
+        .flat_map(|net| net.pins)
+        .collect::<std::collections::BTreeSet<_>>();
+    instruments
+        .map(|part| {
+            let pins = part
+                .pins
+                .iter()
+                .map(|pin| connected.contains(&(part.id, pin.name.clone())))
+                .collect();
+            (part.id.number(), pins)
+        })
+        .collect()
+}
+
 // Stock meters use the u32 part number as their instance.
 static NEXT_INSTANCE: AtomicU64 = AtomicU64::new(1 << 32);
 

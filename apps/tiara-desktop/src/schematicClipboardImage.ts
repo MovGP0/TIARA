@@ -18,9 +18,9 @@ export async function schematicClipboardImage(source: SVGSVGElement, ids: number
   for (const element of world.children)
   {
     const id = objectIds.map((name) => element.getAttribute(name)).find((value) => value !== null);
-    const wireLabel = element.getAttribute("data-wire-label-for");
+    const labelFor = element.getAttribute("data-wire-label-for") ?? element.getAttribute("data-virtual-label-for");
     const sheetDetail = wholeSheet && element.matches(".wire-junction, .net-name");
-    if (!sheetDetail && (!id || !selected.has(id)) && (!wireLabel || !selected.has(wireLabel))) { continue; }
+    if (!sheetDetail && (!id || !selected.has(id)) && (!labelFor || !selected.has(labelFor))) { continue; }
     if (id) { found.add(id); }
     const titleError = element.getAttribute("data-title-block-error");
     if (titleError) { throw new Error(titleError); }

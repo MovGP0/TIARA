@@ -4,27 +4,31 @@ import type { DisplayOptions } from "./Schematic";
 import type { Part, PartSymbol } from "./types";
 import { useMemo } from "react";
 import { GRID } from "./geometry";
-import { draftSymbols } from "./draftSymbols";
+import { draftDefinition, draftSymbols } from "./draftSymbols";
 import { NativeBody } from "./NativeBody";
 import { NativeTexts } from "./NativeText";
-import { angles, draftLayoutMatches, localBounds, orientedBounds, orientPoint } from "./symbolGeometry";
+import { angles, localBounds, orientedBounds, orientPoint } from "./symbolGeometry";
 import { useSymbolBounds } from "./useSymbolBounds";
 import type { OnSymbolBounds } from "./useSymbolBounds";
 
 // TIARA-owned geometric SVG symbols. Pin endpoints match the Rust palette.
 // No OpenIdea, JetBrains or installed TINA image assets are used.
-export function SymbolBody({ kind }: { kind: string })
+export function SymbolBody({ kind, part, compact }: { kind?: string; part?: Part; compact?: boolean })
 {
-  const definition = draftSymbols[kind];
+  const definition = part ? draftDefinition(part) : draftSymbols[kind ?? "unknown"];
   return definition ? <g data-symbol-body>{definition.elements.map((element, index) => element.type === "path"
-    ? <path key={index} d={element.d} /> : <circle key={index} cx={element.cx} cy={element.cy} r={element.r} />)}</g>
+    ? <path key={index} d={element.d} /> : <circle key={index} cx={element.cx} cy={element.cy} r={element.r} />)}
+    {definition.instrument && !compact && definition.pins.map(pin =>
+      <text key={pin.name} x={pin.x < 0 ? -43 : 43} y={pin.y * GRID + 3} style={{ fontSize: 10 }}
+        stroke="none" fill="currentColor" textAnchor={pin.x < 0 ? "start" : "end"}>{pin.name}</text>)}
+  </g>
     : <g className="unknown-symbol" data-symbol-body><rect x="-28" y="-18" width="56" height="36" rx="4" /><text x="0" y="5" textAnchor="middle">?</text></g>;
 }
 
 function Body({ part, symbol, native }: { part: Part; symbol?: PartSymbol; native: boolean })
 {
   return symbol?.available ? <NativeBody symbol={symbol} />
-    : <SymbolBody kind={!native && symbol?.class == null && !part.catalogue && !part.registry && draftLayoutMatches(part) ? part.kind : "unknown"} />;
+    : <SymbolBody part={!native && symbol?.class == null && !part.registry ? part : undefined} />;
 }
 
 function connectionPoints(part: Part, symbol?: PartSymbol)

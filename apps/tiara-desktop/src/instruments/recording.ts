@@ -1,0 +1,145 @@
+import type { View } from "./types";
+
+type Sample = Extract<View, { state: "live" }>;
+type Row = [number, string, number, number, number | string, string];
+const limit = 65536;
+
+/** Bounded data owned by a schematic device. Never retain solver snapshots or UI elements here. */
+export class Recording
+{
+  private readonly rows: Row[] = [];
+  private start = 0;
+  private sequence = 0;
+  private cursor?: number;
+  private lastTrace?: string;
+  private lastInstance?: string;
+  private batch = 0;
+
+  get length() { return this.rows.length; }
+  get wrapped() { return this.sequence > limit; }
+
+  clear()
+  {
+    this.rows.length = this.start = this.sequence = this.batch = 0;
+    this.resetCursor();
+  }
+
+  private resetCursor()
+  {
+    this.lastInstance = this.cursor = this.lastTrace = undefined;
+  }
+
+  csv()
+  {
+    const lines = ["capture,axis,position,channel,value,unit"];
+    for (let i = 0; i < this.length; i++)
+    {
+      lines.push(this.rows[(this.start + i) % limit].join(","));
+    }
+    return lines.join("\n") + "\n";
+  }
+
+  private add(axis: string, position: number, channel: number, value: number | string, unit: string)
+  {
+    const row: Row = [this.batch, axis, position, channel, value, unit];
+    if (this.length < limit) { this.rows.push(row); }
+    else { this.rows[this.start] = row; this.start = (this.start + 1) % limit; }
+    this.sequence++;
+  }
+
+  append({ device: d, measurements }: Sample)
+  {
+    if (this.lastInstance !== d.instance)
+    {
+      this.resetCursor();
+      this.lastInstance = d.instance;
+    }
+    const before = this.sequence;
+    const add = (value: number | boolean, unit: string, channel = 1, position = this.batch, axis = "sample") =>
+      this.add(axis, position, channel, Number(value), unit);
+    const fresh = (at: number) => this.cursor === undefined || at > this.cursor;
+    const scope = d.scope?.capture;
+    const signal = d.signal?.capture;
+    const logic = d.analyzer?.capture;
+    if (scope && scope.startSeconds !== this.cursor)
+    {
+      this.cursor = scope.startSeconds;
+      scope.channels.forEach((trace, ch) => trace?.volts.forEach((v, i) =>
+        add(v, "V", ch + 1, scope.startSeconds + i * scope.stepSeconds, "seconds")));
+    }
+    if (signal && signal.startPs !== this.cursor)
+    {
+      this.cursor = signal.startPs;
+      signal.volts.forEach((v, i) => add(v, "V", 1, signal.startPs + i * signal.stepPs, "ps"));
+    }
+    if (logic && logic.startPs !== this.cursor)
+    {
+      this.cursor = logic.startPs;
+      logic.channels.forEach((transitions, ch) => transitions.forEach(t => this.add("ps", t.atPs, ch, t.level, "logic")));
+    }
+    if (d.xy)
+    {
+      const last = d.xy.points.at(-1);
+      if (!last || this.cursor !== undefined && last.atPs < this.cursor) { this.cursor = undefined; }
+      for (const point of d.xy.points)
+      {
+        if (!fresh(point.atPs)) { continue; }
+        this.cursor = point.atPs;
+        if (d.xy.settings.axis === "signal") { add(point.x, "V", 1, point.atPs, "ps"); }
+        add(point.y, "V", 2, point.atPs, "ps");
+      }
+    }
+    const sweep = d.network?.trace?.points ?? d.spectrum?.trace?.bins;
+    if (sweep)
+    {
+      const signature = JSON.stringify(sweep);
+      if (this.lastTrace !== signature)
+      {
+        this.lastTrace = signature;
+        for (const pt of sweep)
+        {
+          if ("dbm" in pt)
+          {
+            if (pt.dbm !== null) { add(pt.dbm, "dBm", 1, pt.frequencyHz, "Hz"); }
+          }
+          else
+          {
+            add(pt.real, "real", 1, pt.frequencyHz, "Hz");
+            add(pt.imaginary, "imag", 1, pt.frequencyHz, "Hz");
+          }
+        }
+      }
+    }
+    if (d.meter?.reading.type === "value" && !d.meter.held) { add(d.meter.reading.value, d.meter.reading.unit); }
+    for (const m of measurements)
+    {
+      if ((m.type === "voltmeter" || m.type === "ammeter") && !m.held && m.reading.type === "value")
+      {
+        if ("volts" in m.reading) { add(m.reading.volts, "V"); }
+        else { add(m.reading.amperes, "A"); }
+      }
+      const z = m.type === "finite" ? m.impedance : m.type === "lcr" ? m.panel.display?.impedance : null;
+      if (z) { add(z.real, "ohm_real"); add(z.imaginary, "ohm_imag"); }
+    }
+    (d.load ?? d.supply)?.readings.forEach((r, i) =>
+    {
+      if (["off", "open", "waiting"].includes(r.state)) { return; }
+      add(r.volts, "V", i + 1); add(r.amperes, "A", i + 1); add(r.watts, "W", i + 1);
+    });
+    // Sources expose drive settings, not measured output voltages.
+    d.generator?.settings.channels.forEach((c, i) =>
+    {
+      if (d.generator?.enabled[i]) { add(c.frequencyHz, "set_Hz", i + 1); add(c.amplitudeVpp, "set_Vpp", i + 1); }
+    });
+    if (d.rf?.enabled && d.rf.frequencyHz != null) { add(d.rf.frequencyHz, "set_Hz"); add(d.rf.settings.levelDbm, "set_dBm"); }
+    if (d.pattern?.running)
+    {
+      d.pattern.settings.lanes.forEach((lane, i) =>
+      {
+        if (lane.enabled) { this.add("pattern", this.batch, i, lane.bits, lane.kind); }
+      });
+    }
+    if (before !== this.sequence) { this.batch++; }
+    return before !== this.sequence;
+  }
+}

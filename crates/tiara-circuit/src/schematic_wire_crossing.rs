@@ -139,6 +139,12 @@ impl Sheet {
             if left.is_none() && right.is_some() {
                 pair.swap(0, 1);
             }
+            if self.document.virtual_wire_in_use(pair[1].id) {
+                if self.document.virtual_wire_in_use(pair[0].id) {
+                    return Err(Error::NativeWriteUnsupported);
+                }
+                pair.swap(0, 1);
+            }
         }
 
         self.remember();

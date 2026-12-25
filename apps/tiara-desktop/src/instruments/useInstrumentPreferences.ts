@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { instrumentPreferences } from "../bridge";
+import { useUnit } from "./DeviceContext";
 import type { Controls, Device, PreferenceAction, PreferenceRecord } from "./preferenceTypes";
 
 type Change<D extends Device> = (previous: Controls[D]) => Controls[D];
@@ -25,8 +26,9 @@ function enqueue(id: string, operation: () => Promise<void>)
   void next.finally(() => { if (pending.get(id) === next) { pending.delete(id); } });
 }
 
-export function useInstrumentPreferences<D extends Device>(device: D, slot: number): View<D>
+export function useInstrumentPreferences<D extends Device>(device: D, panelSlot: number): View<D>
 {
+  const slot = useUnit()?.runtime.slot ?? panelSlot;
   const [attempt, retry] = useState(0);
   const binding = useMemo(() => ({ device, slot }), [device, slot, attempt]);
   const [current, setCurrent] = useState<{ binding: typeof binding; view: View<D> }>();

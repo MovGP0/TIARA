@@ -1,5 +1,7 @@
+import { benchPalette, type InstrumentKind } from "./instrumentSymbols.ts";
+
 export interface Point { x: number; y: number }
-export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "GND" | "Voltmeter" | "Ammeter" | "Ohmmeter" | "ImpedanceMeter";
+export type Kind = "R" | "C" | "L" | "D" | "V" | "I" | "GND" | InstrumentKind;
 export type ShapeKind = "Line" | "ArrowLinear" | "ArrowRoundedCorner" | "ArrowCircular" | "Polygon" | "Rectangle" | "Ellipse" | "Arc";
 export type AnalysisMarkerKind = "Input" | "Output";
 export type NoteKind = "Text" | AnalysisMarkerKind;
@@ -74,6 +76,10 @@ export interface ComponentProperties
   draft_source_unit?: "V" | "A";
 }
 export interface Wire { id: number; from: Point; to: Point; kind: string }
+/** Pin is the 1-based position in part.pins. A wire is addressed by ID alone. */
+export interface ConnectionEnd { id: number; pin?: number }
+export interface VirtualLabel { end: ConnectionEnd; label: string; error?: string }
+export interface VirtualLink { from: ConnectionEnd; to: ConnectionEnd }
 // Render-only projection. All coordinates and bounds are local grid squares;
 // Picture runs keep their source pixel coordinates.
 export interface Bounds { left: number; top: number; right: number; bottom: number }
@@ -119,6 +125,9 @@ export interface Snapshot
   footprints?: FootprintRow[];
   impedanceMeters?: import("./instruments/types").SchematicMeter[];
   quickMeters?: import("./instruments/types").QuickMeter[];
+  instrumentTerminals?: Record<number, boolean[]>;
+  virtualLabels?: VirtualLabel[];
+  virtualLinks?: VirtualLink[];
   clipboardSource?: string;
   pictureSource?: string;
   nodalProbePage?: string;
@@ -193,6 +202,7 @@ export type Edit =
   | { type: "placePicture"; owner: string; id: number; at: Point }
   | { type: "placeSelection"; owner: string; id: number; at: Point; renameDuplicateWireIds?: boolean }
   | { type: "wire"; from: Point; to: Point }
+  | { type: "virtualLabel"; owner: string; end: ConnectionEnd; label: string }
   | { type: "bus"; from: Point; to: Point }
   | { type: "toggleWireCrossing"; at: Point }
   | { type: "shape"; kind: ShapeKind; from: Point; to: Point }
@@ -241,4 +251,5 @@ export const palette: { kind: Kind; name: string; value: string; measurement?: s
   { kind: "Ammeter", name: "Ammeter", value: "", measurement: "Current · series" },
   { kind: "Ohmmeter", name: "Ohmmeter", value: "", measurement: "DC resistance" },
   { kind: "ImpedanceMeter", name: "Impedance meter", value: "1k", measurement: "Impedance / LCR · 1 kHz" },
+  ...benchPalette,
 ];

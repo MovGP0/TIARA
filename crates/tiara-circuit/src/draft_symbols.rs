@@ -11,11 +11,18 @@ use crate::schematic_drawing::Bounds;
 
 #[derive(Debug, Deserialize)]
 pub struct Definition {
+    pub instrument: Option<Instrument>,
     #[serde(default, rename = "nativeStock")]
     pub native_stock: bool,
     pub bounds: Bounds,
     pub pins: Vec<DraftPin>,
     pub elements: Vec<Element>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Instrument {
+    pub name: String,
+    pub designator: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -32,25 +39,90 @@ pub enum Element {
     Circle { cx: f32, cy: f32, r: f32 },
 }
 
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 struct Catalogue {
     symbols: BTreeMap<String, Definition>,
+    #[serde(default)]
+    placements: BTreeMap<String, Definition>,
 }
 
+fn catalogue() -> &'static Catalogue {
+    static SYMBOLS: OnceLock<Catalogue> = OnceLock::new();
+    SYMBOLS.get_or_init(|| {
+        [
+            include_str!("../../../glyph/symbols/draft.json"),
+            include_str!("../../../glyph/symbols/instruments.json"),
+        ]
+        .into_iter()
+        .filter_map(|source| serde_json::from_str::<Catalogue>(source).ok())
+        .fold(Catalogue::default(), |mut all, items| {
+            all.symbols.extend(items.symbols);
+            all.placements.extend(items.placements);
+            all
+        })
+    })
+}
+
+/// Original layout for older drafts and formats with implicit pin positions.
 #[must_use]
 pub fn definition(kind: &str) -> Option<&'static Definition> {
-    static SYMBOLS: OnceLock<BTreeMap<String, Definition>> = OnceLock::new();
-    SYMBOLS
-        .get_or_init(|| {
-            serde_json::from_str::<Catalogue>(include_str!("../../../glyph/symbols/draft.json"))
-                .map_or_default(|catalogue| catalogue.symbols)
-        })
+    catalogue().symbols.get(kind)
+}
+
+/// New placements use left-side inputs for parallel meters.
+#[must_use]
+pub fn placement(kind: &str) -> Option<&'static Definition> {
+    catalogue()
+        .placements
         .get(kind)
+        .or_else(|| definition(kind))
+}
+
+/// Resolve the drawing from the saved pin offsets, preserving inline meters.
+#[must_use]
+pub fn for_part(part: &Part) -> Option<&'static Definition> {
+    catalogue()
+        .placements
+        .get(&part.kind)
+        .filter(|d| d.matches(part))
+        .or_else(|| definition(&part.kind).filter(|d| d.matches(part)))
+}
+
+/// Instruments represented by dedicated functional blocks in a draft.
+pub fn bench_instruments() -> impl Iterator<Item = (&'static str, &'static str)> {
+    catalogue().symbols.iter().filter_map(|(kind, symbol)| {
+        Some((kind.as_str(), symbol.instrument.as_ref()?.name.as_str()))
+    })
+}
+
+/// Includes the original inline meter symbols for the instrument palette.
+#[must_use]
+pub fn is_instrument(kind: &str) -> bool {
+    matches!(
+        kind,
+        "Voltmeter" | "Ammeter" | "Ohmmeter" | "ImpedanceMeter"
+    ) || definition(kind).is_some_and(|symbol| symbol.instrument.is_some())
+}
+
+/// These symbols attach to existing nets. The acquisition session supplies
+/// their active loads and generators, never a permanent SPICE component.
+#[must_use]
+pub fn is_bench_instrument(part: &Part) -> bool {
+    part.catalogue.is_none()
+        && part.registry.is_none()
+        && definition(&part.kind).is_some_and(|d| d.instrument.is_some() && d.matches(part))
 }
 
 impl Definition {
     #[must_use]
     pub fn matches(&self, part: &Part) -> bool {
+        if self.instrument.is_some() {
+            // Channel pairs must retain their order even when turned or mirrored.
+            return self.pins.len() == part.pins.len()
+                && self.pins.iter().zip(&part.pins).all(|(pin, saved)| {
+                    saved.name == pin.name && saved.offset.x == pin.x && saved.offset.y == pin.y
+                });
+        }
         part.pins.len() == self.pins.len()
             && self.pins.iter().all(|pin| {
                 part.pins.iter().any(|saved| {
@@ -75,6 +147,21 @@ impl Definition {
                 Element::Circle { cx, cy, r } => {
                     let _ = write!(out, "<circle cx=\"{cx}\" cy=\"{cy}\" r=\"{r}\"/>");
                 }
+            }
+        }
+        if self.instrument.is_some() {
+            for pin in &self.pins {
+                let (x, anchor) = if pin.x < 0 {
+                    (-43, "start")
+                } else {
+                    (43, "end")
+                };
+                let _ = write!(
+                    out,
+                    "<text x=\"{x}\" y=\"{}\" text-anchor=\"{anchor}\" font-size=\"10\" stroke=\"none\" fill=\"currentColor\">{}</text>",
+                    pin.y * 12 + 3,
+                    crate::schematic_drawing::attribute(&pin.name)
+                );
             }
         }
         out

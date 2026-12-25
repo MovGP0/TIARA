@@ -1,11 +1,11 @@
-import { useMemo, useState, type ComponentType } from "react";
+import { useMemo, type ComponentType } from "react";
 import type { Snapshot } from "../types";
 import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
 import type { BenchDevice } from "./benchTypes";
 import type { Preferences } from "./useBench";
-import { connections, InstrumentLeads, voltageChannels, type Leads } from "./InstrumentLeads";
+import { connections, InstrumentLeads, voltageChannels, useLeads } from "./InstrumentLeads";
 import "./bench-panel.css";
 
 export interface PanelProps<D extends BenchDevice>
@@ -35,7 +35,7 @@ export function benchPanel<D extends BenchDevice>(device: D, name: string, model
 export function useVoltagePorts(sheet: Snapshot, count: number)
 {
   const nodes = useMemo(() => connections(sheet), [sheet]);
-  const [leads, setLeads] = useState<Leads[]>(() =>
+  const [leads, setLeads] = useLeads(() =>
     Array.from({ length: count }, () => ({ positive: "", reference: "ground" })));
   const channels = voltageChannels(nodes, leads);
   const port = (index: number, label: string) => <div className="bench-pair">

@@ -1,0 +1,137 @@
+import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { bench } from "./fixtures/bench";
+import { draftSymbols } from "../src/draftSymbols";
+import { Recording } from "../src/instruments/recording";
+import type { View } from "../src/instruments/types";
+import type { ScopeSettings } from "../src/instruments/scopeTypes";
+import type { Part } from "../src/types";
+
+const settings: ScopeSettings = {
+  channels: Array.from({ length: 4 }, () => ({ enabled: true, voltsPerDiv: 1, offsetVolts: 0 })),
+  secondsPerDiv: 0.0002, positionDiv: 0,
+  trigger: { source: 0, slope: "rising", levelVolts: 0, auto: true },
+  cursors: { enabled: false, source: 0, timeDiv: [-1, 1], voltageDiv: [-1, 1] },
+};
+
+test("XY logs only new pairs, keeps time and starts over on a new acquisition", () =>
+{
+  const log = new Recording();
+  const sample = (instance: string, times: number[]): Extract<View, { state: "live" }> => ({
+    state: "live", frames: [], measurements: [], ended: false, device: { instance, channels: [], xy: {
+      paused: false, settings: { axis: "signal", mode: "momentary", sampleRateHz: 1e9, window: 1,
+        xPerDiv: 1, yPerDiv: 1, xOffset: 0, yOffset: 0, cursors: { enabled: false, xDiv: [], yDiv: [] } },
+      points: times.map(atPs => ({ atPs, x: atPs / 1000, y: -atPs / 1000 })),
+    } },
+  });
+  log.append(sample("1", [1000, 2000]));
+  expect(log.append(sample("1", [1000, 2000]))).toBe(false);
+  log.append(sample("1", [2000, 3000]));
+  log.append(sample("2", [1000]));
+  expect(log.length).toBe(8);
+  expect(log.csv().trim().split("\n").slice(-4)).toEqual([
+    "1,ps,3000,1,3,V", "1,ps,3000,2,-3,V", "2,ps,1000,1,1,V", "2,ps,1000,2,-1,V",
+  ]);
+});
+
+test("a full log drops the oldest values and clears independently", () =>
+{
+  const log = new Recording();
+  for (let i = 0; i < 65538; i++)
+  {
+    log.append({ state: "live", device: { instance: "1", channels: [] }, frames: [], ended: false,
+      measurements: [{ type: "ammeter", reading: { type: "value", amperes: i }, held: false, channel: 0, instance: "1" }] });
+  }
+  expect(log.wrapped).toBe(true);
+  expect(log.length).toBe(65536);
+  const rows = log.csv().trim().split("\n");
+  expect(rows[1]).toBe("2,sample,2,1,2,A");
+  expect(rows.at(-1)).toBe("65537,sample,65537,1,65537,A");
+  log.clear();
+  expect(log.wrapped).toBe(false);
+  expect(log.length).toBe(0);
+});
+
+test("two placed scopes keep separate logs when their panels close", async ({ page }) =>
+{
+  const parts: Part[] = [1, 2].map(id => ({
+    id, kind: "Oscilloscope", label: "OSC" + id, value: "", at: { x: 16 * id, y: 13 },
+    rotation: "None", mirrored: false, hidden: false, locked: false,
+    pins: draftSymbols.Oscilloscope.pins.map(({ name, x, y }) => ({ name, offset: { x, y } })),
+  }));
+  let clock = 0;
+  let next = 0;
+  const { calls } = await bench(page, { oscilloscope: settings }, (action, status) =>
+  {
+    if (action.type === "addScope")
+    {
+      const instance = String(++next);
+      status.devices.push({ instance, channels: [{ number: 1, kind: "voltage", frequencyHz: null, units: ["V"] }],
+        scope: { settings: action.settings, mode: "stop", capture: null, stored: null } });
+      return instance;
+    }
+    if (action.type === "scope" && action.control === "run")
+    {
+      status.devices.find(d => d.instance === action.instance)!.scope!.mode = "run";
+    }
+    else if (action.type === "acquire")
+    {
+      clock++;
+      for (const { instance, scope } of status.devices)
+      {
+        if (scope?.mode !== "run") { continue; }
+        const v = Number(instance);
+        scope.capture = { startSeconds: clock, stepSeconds: 1e-6, triggerSeconds: null,
+          channels: [{ volts: [v, v], measurements: { meanVolts: v, minVolts: v, maxVolts: v,
+            rmsVolts: v, peakToPeakVolts: 0, frequencyHz: null } }, null, null, null] };
+      }
+    }
+    else { throw new Error("Unexpected action " + action.type); }
+    return null;
+  }, { parts, selected: [1], instrumentTerminals: { 1: [true, true], 2: [true, true] } });
+  for (const id of [1, 2])
+  {
+    if (id === 2) { await page.locator('[data-part-id="2"] .part-hit').click(); }
+    await page.getByRole("button", { name: "Open OSC" + id + " · Oscilloscope" }).click();
+    const scope = page.getByRole("region", { name: "OSC" + id + " · Simulated oscilloscope" });
+    await expect(scope).toContainText("CH1+ · Connected");
+    await scope.getByRole("button", { name: "Run", exact: true }).click();
+    await scope.getByRole("button", { name: "Log data" }).click();
+    await expect(scope.locator(".vi-record span")).not.toHaveText("0");
+    await scope.getByRole("button", { name: "Close oscilloscope" }).click();
+    await expect(scope).toHaveCount(0);
+  }
+  const first = page.getByRole("group", { name: "OSC1 data log" });
+  const second = page.getByRole("group", { name: "OSC2 data log" });
+  const initial = Number(await first.locator("span").textContent());
+  await expect.poll(async () => Number(await first.locator("span").textContent())).toBeGreaterThan(initial);
+  await page.getByRole("button", { name: "Show OSC1" }).click();
+  const reopened = page.getByRole("region", { name: "OSC1 · Simulated oscilloscope" });
+  await expect(reopened.getByRole("button", { name: "Stop log" })).toBeVisible();
+  await expect(first).toHaveCount(1);
+  const resumed = Number(await first.locator("span").textContent());
+  await expect.poll(async () => Number(await first.locator("span").textContent())).toBeGreaterThan(resumed);
+  await reopened.getByRole("button", { name: "Close oscilloscope" }).click();
+  await expect(reopened).toHaveCount(0);
+  await first.getByRole("button", { name: "Stop log" }).click();
+  const stopped = await first.locator("span").textContent();
+  const stillRunning = Number(await second.locator("span").textContent());
+  await expect.poll(async () => Number(await second.locator("span").textContent())).toBeGreaterThan(stillRunning);
+  await expect(first.locator("span")).toHaveText(stopped!);
+  await second.getByRole("button", { name: "Stop log" }).click();
+  await page.getByRole("tab", { name: "Other" }).press("Enter");
+  await expect(first).toHaveCount(0);
+  await page.getByRole("tab", { name: "Test", exact: true }).press("Enter");
+  await expect(first.locator("span")).toHaveText(stopped!);
+  for (const [i, log] of [first, second].entries())
+  {
+    const download = page.waitForEvent("download");
+    await log.getByRole("button", { name: "CSV" }).click();
+    const csv = await readFile(await (await download).path(), "utf8");
+    const rows = csv.trim().split("\n").slice(1);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every(line => line.endsWith("," + (i + 1) + ",V"))).toBe(true);
+  }
+  expect(calls.filter(a => a.type === "addScope").map(a => a.channels)).toEqual(parts.map(({ id }) =>
+    [{ number: 1, port: { type: "voltage", leads: ["CH1+", "CH1-"].map(name => ({ type: "pin", value: { part: id, name } })) } }]));
+});

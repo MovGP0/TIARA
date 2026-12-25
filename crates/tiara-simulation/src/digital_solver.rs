@@ -34,6 +34,8 @@ pub const GOES: usize = 2;
 /// What can go wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
+    /// An unresolved virtual path would silently omit an electrical edge.
+    InvalidConnection(String),
     /// Nothing on the sheet is a gate.
     NothingDigital,
     /// The circuit never settles. The text names a net that keeps
@@ -47,6 +49,7 @@ pub enum Error {
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::InvalidConnection(message) => f.write_str(message),
             Self::NothingDigital => write!(f, "there are no gates on this sheet"),
             Self::NeverSettles(net) => {
                 write!(f, "the circuit never settles - {net} keeps changing")
@@ -102,6 +105,9 @@ pub fn wired(
     document: &Document,
     class_of: &impl Fn(&str) -> Option<String>,
 ) -> Result<Vec<Wired>, Error> {
+    if let Some(message) = document.virtual_connection_errors().into_iter().next() {
+        return Err(Error::InvalidConnection(message));
+    }
     let nets = netlist::nets(document);
     let net_at = |at: crate::schematic_document::Point| -> Option<u32> {
         nets.iter().find(|net| net.holds(at)).map(|net| net.number)
@@ -109,7 +115,10 @@ pub fn wired(
 
     let mut found = Vec::new();
     for part in document.parts() {
-        if part.hidden || document.is_jumper(part) {
+        if part.hidden
+            || document.is_jumper(part)
+            || crate::draft_symbols::is_bench_instrument(part)
+        {
             continue;
         }
         let Some(gate) = class_of(&part.kind).and_then(|class| logic_gate::of_class(&class)) else {
@@ -186,7 +195,10 @@ pub fn table(
             netlist::validate_jumper(part, &nets)?;
             continue;
         }
-        if part.kind.eq_ignore_ascii_case("GND") || gates.iter().any(|gate| gate.part == part.id) {
+        if part.kind.eq_ignore_ascii_case("GND")
+            || gates.iter().any(|gate| gate.part == part.id)
+            || crate::draft_symbols::is_bench_instrument(part)
+        {
             continue;
         }
         if !part.label.starts_with(['V', 'v']) || part.pins.len() != 2 {

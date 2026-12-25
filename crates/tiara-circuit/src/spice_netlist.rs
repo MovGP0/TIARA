@@ -338,6 +338,7 @@ fn compile(
 
     let mut lines = Vec::new();
     let mut wanting = missing_supply_messages(document, &nets);
+    wanting.extend(document.virtual_connection_errors());
     let environment = native::Environment {
         excitation: transfer_input.map_or(
             native::Excitation::Saved(analysis.as_ref()),
@@ -355,7 +356,7 @@ fn compile(
 
     let mut models = catalogue::Models::at(options.installation, options.user_catalogue);
     for part in document.parts() {
-        if part.hidden {
+        if part.hidden || crate::draft_symbols::is_bench_instrument(part) {
             continue;
         }
         if document.is_jumper(part) || crate::library_symbol::power_marker(part) {

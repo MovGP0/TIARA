@@ -57,6 +57,35 @@ fn close_to(actual: &Value, expected: f64) -> Result<(), String> {
 }
 
 #[test]
+fn ipc_remote_ammeter_links_two_wires_in_series() -> Result<(), String> {
+    use crate::editor::ConnectionEnd;
+
+    let (mut workspace, _, meter) = divider("10", false);
+    let owner = workspace.active_mut().interactive_owner();
+    let sheet = &mut workspace.active_mut().sheet;
+    sheet.select(meter, false);
+    sheet.move_selection(0, 20);
+    for (index, pin) in [(0, 1), (1, 2)] {
+        let wire = sheet.document().wires()[index].id;
+        sheet.set_virtual_label(
+            ConnectionEnd {
+                id: meter,
+                pin: Some(pin),
+            },
+            &format!("W{}", wire.number()),
+        )?;
+    }
+    assert_eq!(workspace.snapshot().virtual_links.len(), 2);
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let started = client.start(&owner, &json!({"type":"quick"}))?;
+    let amp = add(&client, &started, &channel("schematicAmmeter", meter, "dc"))?;
+    close_to(
+        &measure(&client, &amp)?[0]["reading"]["amperes"],
+        10.0 / (1000.0 + 1000.0),
+    )
+}
+
+#[test]
 fn ipc_quick_differential_load_and_series_polarity() -> Result<(), String> {
     for reversed in [false, true] {
         let (mut workspace, v, a) = divider("10", reversed);

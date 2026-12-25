@@ -134,7 +134,15 @@ fn inventory_has_runtime_models_hidden_registry_parts_and_builtin_fallbacks() ->
 #[test]
 fn uninstalled_library_still_exposes_the_actual_editable_palette() -> Result<(), String> {
     let inventory = ComponentLibrary::default().finder_inventory()?;
-    assert_eq!(inventory.entries.len(), 11);
+    assert_eq!(inventory.entries.len(), 24);
+    assert_eq!(
+        inventory
+            .entries
+            .iter()
+            .filter(|entry| entry.category == "Instruments")
+            .count(),
+        17
+    );
     assert!(
         inventory
             .targets

@@ -29,7 +29,8 @@ test.beforeEach(async ({ page }) =>
           const id = sheet.parts.length + 1;
           const { kind, at } = edit;
           sheet.parts.push({ id, at, kind, label: kind + id, value: "", mirrored: false, locked: false, hidden: false, rotation: "None",
-            pins: [{ name: "+", offset: { x: -3, y: 0 } }, { name: "-", offset: { x: 3, y: 0 } }] });
+            pins: kind === "Ammeter" ? [{ name: "+", offset: { x: -3, y: 0 } }, { name: "-", offset: { x: 3, y: 0 } }]
+              : [{ name: "+", offset: { x: -3, y: -1 } }, { name: "-", offset: { x: -3, y: 1 } }] });
           sheet.selected = [id];
           if (kind === "Voltmeter" || kind === "Ammeter")
           {
@@ -57,6 +58,7 @@ for (const kind of ["Voltmeter", "Ammeter", "Ohmmeter", "ImpedanceMeter"])
     const sheet = page.getByRole("application", { name: "Schematic sheet" });
     const hide = page.getByRole("button", { name: "Hide properties", exact: true });
     await hide.click();
+    await page.getByLabel("Component group").selectOption({ label: "Instruments" });
     const choice = page.locator('[data-component-id="basic-' + kind + '"]');
     await expect(choice.locator("svg circle")).toHaveCount(1);
     await choice.click();
@@ -89,7 +91,7 @@ for (const kind of ["Voltmeter", "Ammeter", "Ohmmeter", "ImpedanceMeter"])
 test("view switching, reselecting and dismissing a meter keep the sheet editor usable", async ({ page }) =>
 {
   const sheet = page.getByRole("application", { name: "Schematic sheet" });
-  await page.getByLabel("Component group").selectOption({ label: "Meters" });
+  await page.getByLabel("Component group").selectOption({ label: "Instruments" });
   await page.getByLabel("Find components").fill("LCR");
   await page.getByRole("button", { name: /Impedance meter/ }).click();
   await sheet.click({ position: { x: 240, y: 200 } });

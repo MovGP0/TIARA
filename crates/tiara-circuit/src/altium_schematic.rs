@@ -139,7 +139,7 @@ impl ExportMapper<Document, Sheet> for Mapper {
             // not a real orientation. Keep explicit native/library facings.
             let draft = part.catalogue.is_none()
                 && !part.has_verified_grid_origin()
-                && crate::draft_symbols::definition(&part.kind).is_some_and(|d| d.matches(part));
+                && crate::draft_symbols::for_part(part).is_some();
             let mut pins = Vec::new();
             for pin in &part.pins {
                 pins.push(Pin {

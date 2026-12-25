@@ -1,4 +1,5 @@
 import { LcrMeter } from "./LcrMeter";
+import { UnitProvider } from "./DeviceContext";
 import { FixedLeads, InstrumentPanel } from "./controls/InstrumentPanel";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { QuickMultimeter } from "./QuickMultimeter";
@@ -26,7 +27,9 @@ export function selectedMeter(sheet: Snapshot): { id: number; device: Device } |
   if (sheet.selected.length !== 1) { return undefined; }
   const id = sheet.selected[0];
   const device = sheet.quickMeters?.find(m => m.id === id)?.device ??
-    (sheet.impedanceMeters?.some(m => m.id === id) ? "impedance" : undefined);
+    (sheet.impedanceMeters?.some(m => m.id === id)
+      ? sheet.parts.some(p => p.id === id && p.kind === "LcrMeter") ? "lcr" : "impedance"
+      : undefined);
   return device && { id, device };
 }
 
@@ -65,8 +68,9 @@ export function QuickMeters({ sheet, request, available, onDismiss, dismissOnEsc
   }, [sheet.impedanceMeters, sheet.quickMeters]);
   const picked = selectedMeter(sheet);
   if (!picked && !open.length) { return null; }
-  const choices: Device[] = !picked ? [] : picked.device === "impedance" ? ["impedance", "lcr"] : [picked.device];
-  const both = picked?.device === "impedance" && open.filter(panel => panel.id === picked.id).length === 2;
+  const impedance = picked?.device === "impedance" || picked?.device === "lcr";
+  const choices: Device[] = !picked ? [] : impedance ? ["impedance", "lcr"] : [picked.device];
+  const both = impedance && open.filter(panel => panel.id === picked.id).length === 2;
   return <section className="quick-meters" aria-label="Quick measurements" onFocus={event =>
   {
     if (event.target.matches(".vi-panel")) { event.currentTarget.closest("aside")?.scrollTo(0, 0); }
@@ -84,12 +88,13 @@ export function QuickMeters({ sheet, request, available, onDismiss, dismissOnEsc
     {open.map(panel =>
     {
       const { id, slot, device } = panel;
-      const name = sheet.parts.find(part => part.id === id)?.label || "Meter " + slot;
+      const part = sheet.parts.find(part => part.id === id);
+      const name = part?.label || "Meter " + slot;
       const info = devices[device];
       const meter = sheet.impedanceMeters?.find(item => item.id === id);
       const quick = sheet.quickMeters?.find(item => item.id === id && item.device === device);
       if (!meter && !quick) { return null; }
-      return <InstrumentPanel key={device + id} label={info.title + " " + name} focusRequest={panel}
+      const body = <InstrumentPanel key={device + id} label={info.title + " " + name} focusRequest={panel}
         name={name} model={info.model + " · " + slot} closeLabel={(device === "lcr" ? "Close LCR meter " : "Close meter ") + name}
         dismissOnEscape={dismissOnEscape} onClose={() => { setOpen(list => list.filter(item => item !== panel)); onDismiss(); }}>
         {quick && <QuickMultimeter slot={slot} meter={quick} />}
@@ -98,6 +103,9 @@ export function QuickMeters({ sheet, request, available, onDismiss, dismissOnEsc
           <FixedLeads connected={meter.connected} />
         </>}
       </InstrumentPanel>;
+      return part ? <UnitProvider key={device + id} sheet={sheet} part={part} device={device} slot={slot}>
+        {body}
+      </UnitProvider> : body;
     })}
   </section>;
 }

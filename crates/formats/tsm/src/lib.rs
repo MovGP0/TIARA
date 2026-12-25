@@ -125,6 +125,8 @@ mod digital_tests;
 mod macro_file_tests;
 #[cfg(test)]
 mod package_tests;
+#[cfg(test)]
+mod virtual_connection_tests;
 
 #[cfg(test)]
 mod global_parameter_document_tests;

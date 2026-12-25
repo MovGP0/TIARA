@@ -217,6 +217,56 @@ leaves the circuit unchanged. Unrecognized syntax requires explicit replacement
 in the Signal Editor. You can also keep editing the raw value. Native `.tsc`
 generators retain their own signal controls.
 
+### Placing and recording instruments
+
+In a TIARA draft (`.tsm`), expand **Instruments** in the left component
+browser. Choose an instrument and click the sheet. The original IEC-style
+symbols put inputs on the left and outputs on the right before rotation.
+The ammeter sits in series. For differential channels, connect both the
+signal and its reference. An open reference does not imply ground.
+
+Select a device and choose **Open** beside its reference in **Properties**.
+Quick meters open directly. Placed instruments follow the schematic pins.
+The bench multimeter uses a separate series ammeter for current readings.
+Digital pattern outputs must connect to editable pulse inputs.
+
+Start acquisition on the instrument, then press **Log data**. Each device
+has its own log. Close the panel to leave it recording and open another
+device. In **Properties**, use **Stop log**, **CSV** or **Clear log** on the
+individual recording. For example, two oscilloscopes can capture different
+nodes on the same simulation clock. Instruments that need different solver
+modes still require separate runs.
+
+Each log keeps its latest 65,536 values. CSV rows include the capture index,
+axis, position, channel, value and unit. Signal sources log their programmed
+settings. Use a measuring instrument to record the actual output.
+Changing sheets stops acquisition and keeps the samples in memory. Editing
+the circuit stops unattended logs. Export before deleting the instrument or
+closing the document. Circuit files store the wiring and device placements.
+
+### Virtual connections
+
+Select a wire or a component pin in a draft. In **Properties** under
+**Virtual connections**, choose the pin if needed, enter a label and press
+**Apply**. Use **Remove label** to disconnect it. The label joins nodes
+electrically. Dashed guides appear only on selection and use the closest
+wire endpoints. They do not create junctions where they cross other wires.
+
+| Label | Electrical destination on this sheet |
+| --- | --- |
+| `SENSE` | All pins and wires with the same case-sensitive connection name |
+| `W12` | Wire with ID 12, shown in its Properties |
+| `Q1.4` | Pad number 4, or the fourth pin on a symbol without pad numbers |
+| `Q1:4` | Pin literally named `4` |
+| `=U+A-S-Q1:OUT` | Pin named `OUT` on the component whose full reference is `=U+A-S-Q1` |
+| `@W12` | Shared name `W12` (use `@` to quote a name that looks like a path) |
+
+For example, on a voltage divider with a source `V1` and an upper resistor
+`R1`, give `OSC1`'s `CH1+` the label `R1.2` and `CH1-` the label `V1:-`.
+Only the two scope pins need labels. Select either end to check the links.
+Correct missing or ambiguous paths before simulation. Drafts with these
+labels use TSM version 33. Native TSC sheets do not support this feature.
+
 ### Quick voltage and current readings
 
 TIARA recognizes the native open-circuit voltage tap and current arrow
@@ -226,14 +276,14 @@ positive from terminal 1 to terminal 2 in the direction of the arrow.
 Select either probe to see its quick meter. A reading requires a circuit
 the simulator can solve.
 
-Select **Voltmeter** or **Ammeter** from **Meters** to place one in a
+Select **Voltmeter** or **Ammeter** from **Instruments** to place one in a
 draft. Selecting a schematic meter opens its panel in Properties. You can
 also tab to its symbol and press **Enter** or **Space**. Use **Tab** to move
 between controls and **Enter** or **Space** to activate a key.
 
 - Connect **V+** to the positive node and **COM** to the reference.
   The simulated input resistance is 10 MΩ on DC and 5 MΩ on AC. It loads
-  the circuit while the panel is open and leaves the saved wiring intact.
+  the circuit while the panel or its log is active and leaves the saved wiring intact.
 - Connect an ammeter in series. Positive current flows from **A** to **COM**
   through the indicated branch. The meter adds zero series resistance.
   Include a resistor in series to simulate shunt or lead resistance.
@@ -259,7 +309,7 @@ voltage and current panels to run a passive impedance test.
 
 To measure a passive network, open `examples/IMPPLOT.TSC` and select **ZM1**.
 In a draft without an installed library, choose **Impedance meter** or
-**Ohmmeter** from **Basic** or **Meters** and wire both terminals across
+**Ohmmeter** from **Instruments** and wire both terminals across
 the network. Placing or selecting the meter opens its panel in Properties,
 even when the inspector is hidden. To use the keyboard, tab to the symbol
 and press **Enter** or **Space**. Selecting it again returns to the last

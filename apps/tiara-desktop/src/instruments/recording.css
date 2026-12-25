@@ -1,0 +1,18 @@
+.vi-record {
+  display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+  font: 12px/1.3 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+}
+.vi-record button, .vi-rack button {
+  padding: 4px 6px; border: 1px solid currentColor; border-radius: 4px;
+  color: inherit; background: transparent; font-size: 12px;
+}
+.vi-record button:disabled { opacity: 0.45; }
+.vi-record button:hover:enabled, .vi-rack button:hover:enabled { background: #75bde926; }
+.vi-record button[aria-pressed=true] { color: #ffccb2; background: #743427; }
+.vi-record span { margin-right: auto; overflow-wrap: anywhere; }
+.vi-rack { display: grid; gap: 6px; padding: 8px 0; min-width: 0; }
+.vi-rack > div { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid #8692a444; }
+.vi-rack strong { font-size: 12px; overflow-wrap: anywhere; }
+.vi-rack > button { text-align: left; }
+.vi-panel[data-collapsed="true"] > .vi-record { display: flex; }
+.vi-panel .vi-port { font: 12px/1.4 "Segoe UI", sans-serif; overflow-wrap: anywhere; }

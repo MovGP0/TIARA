@@ -1,5 +1,31 @@
 {
   "spdxLicenseIdentifier": "MIT",
+  "placements": {
+    "Voltmeter": {
+      "bounds": { "left": -36, "top": -20, "right": 20, "bottom": 20 },
+      "pins": [{ "name": "+", "x": -3, "y": -1 }, { "name": "-", "x": -3, "y": 1 }],
+      "elements": [
+        { "type": "path", "d": "M-36 -12H-16M-36 12H-16M-30 -5h6M-27 -8v6M-30 5h6M-8-10L0 10 8-10" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
+      ]
+    },
+    "Ohmmeter": {
+      "bounds": { "left": -36, "top": -20, "right": 20, "bottom": 20 },
+      "pins": [{ "name": "+", "x": -3, "y": -1 }, { "name": "-", "x": -3, "y": 1 }],
+      "elements": [
+        { "type": "path", "d": "M-36 -12H-16M-36 12H-16M-30 -5h6M-27 -8v6M-30 5h6M-10 9h6V6a9 9 0 1 1 8 0v3h6" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
+      ]
+    },
+    "ImpedanceMeter": {
+      "bounds": { "left": -36, "top": -20, "right": 20, "bottom": 20 },
+      "pins": [{ "name": "+", "x": -3, "y": -1 }, { "name": "-", "x": -3, "y": 1 }],
+      "elements": [
+        { "type": "path", "d": "M-36 -12H-16M-36 12H-16M-30 -5h6M-27 -8v6M-30 5h6M-8-9H8L-8 9H8" },
+        { "type": "circle", "cx": 0, "cy": 0, "r": 20 }
+      ]
+    }
+  },
   "symbols": {
     "R": {
       "nativeStock": true,

@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { emptySnapshot } from "../../src/types";
+import type { Snapshot } from "../../src/types";
 import { emptyAnalysis } from "../../src/analysis";
 import type { Action, Status } from "../../src/instruments/types";
 import type { Controls, PreferenceAction } from "../../src/instruments/preferenceTypes";
@@ -8,7 +9,7 @@ import { mockTauri } from "./tauri";
 // Supply only command transport and document state. Each instrument test
 // owns the source, analytical response and supported actions.
 export async function bench<D extends keyof Controls>(page: Page, defaults: Pick<Controls, D>,
-  apply: (action: Action, status: Status) => string | null)
+  apply: (action: Action, status: Status) => string | null, draft?: Partial<Snapshot>)
 {
   const saved = new Map<D, { revision: number; settings: Controls[D] }>();
   const calls: Action[] = [];
@@ -50,19 +51,25 @@ export async function bench<D extends keyof Controls>(page: Page, defaults: Pick
     if (action.type !== "status" && action.type !== "acquire") { status.revision = String(Number(status.revision) + 1); }
     return { type: "status", status, added };
   });
-  await mockTauri(page, ({ empty, analysis }) =>
+  await mockTauri(page, ({ empty, analysis, draft }) =>
   {
     const parts = [1, 2, 3].map(id => ({
       id, hidden: false, locked: false, mirrored: false, rotation: "None", kind: "R",
       label: "R" + id, value: "10", at: { x: 8 + (id - 1) * 12, y: 12 }, pins: [{ name: "1", offset: { x: 0, y: -2 } }],
     }));
     const documents = ["Test", "Other"].map(name => ({ name, id: name, modified: false }));
-    const sheet = { ...empty, documentId: "Test", interactiveOwner: "Test:[]", parts, documents };
+    const sheet = { ...empty, documentId: "Test", interactiveOwner: "Test:[]", parts, documents, ...draft };
     const ports = window as unknown as { instrument: (a: unknown) => unknown; preferences: (a: unknown) => unknown };
     Object.assign(window, { isTauri: true, __TAURI_INTERNALS__: { invoke: (command: string, args: Record<string, unknown> = {}) =>
     {
       switch (command)
       {
+        case "edit":
+        {
+          const edit = args.edit as { type: string; id: number };
+          if (edit.type === "select") { sheet.selected = edit.id == null ? [] : [edit.id]; }
+          break;
+        }
         case "instrument_preferences": return ports.preferences(args.action);
         case "instrument_action": return ports.instrument(args.action);
         case "analysis_status": return analysis;
@@ -72,7 +79,7 @@ export async function bench<D extends keyof Controls>(page: Page, defaults: Pick
       }
       return structuredClone(sheet);
     } } });
-  }, { empty: emptySnapshot, analysis: emptyAnalysis });
+  }, { empty: emptySnapshot, analysis: emptyAnalysis, draft });
   await page.goto("/");
   async function launch(...commands: string[])
   {

@@ -122,6 +122,7 @@ impl ComponentLibrary {
         ]
         .into_iter()
         .chain(super::DRAFT_METERS)
+        .chain(tiara_circuit::draft_symbols::bench_instruments())
         {
             if !inventory
                 .targets
@@ -131,7 +132,11 @@ impl ComponentLibrary {
                 inventory.append(
                     FinderTarget::Basic(kind),
                     name.to_owned(),
-                    "Basic".into(),
+                    if tiara_circuit::draft_symbols::is_instrument(kind) {
+                        "Instruments".into()
+                    } else {
+                        "Basic".into()
+                    },
                     CatalogPass::Shared,
                 )?;
             }

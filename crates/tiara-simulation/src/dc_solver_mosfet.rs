@@ -122,13 +122,25 @@ impl BoundMosfet {
             let held = self.model.storage_voltages(previous.voltage)?;
             for (i, ((p, n), voltage)) in pairs.into_iter().zip(held).enumerate() {
                 if let Some(value) = voltage
-                    && forest.add(p, n, value, "MOSFET storage voltage")?
+                    && forest.add(p, n, value, "MOSFET storage voltage").map_err(
+                        |why| match why {
+                            Error::ConflictingPresets(_) => self.charge_conflict(),
+                            other => other,
+                        },
+                    )?
                 {
                     devices.push((&self.constraints[i], p, n, Element::Voltage(value)));
                 }
             }
         }
         Ok((&self.name, previous))
+    }
+
+    fn charge_conflict(&self) -> Error {
+        Error::DeviceConstraint {
+            device: self.name.clone(),
+            detail: "MOSFET charge cannot change instantaneously. Check initial voltages or use a finite rise or fall time.".into(),
+        }
     }
 
     pub(super) fn remember(
@@ -139,9 +151,6 @@ impl BoundMosfet {
         point: &Point<'_, f64>,
         previous: Mos1Step,
     ) -> Result<(), Error> {
-        if matches!(mode, Mode::Edge) {
-            return Ok(());
-        }
         let [drain, gate, source, body] = &self.internal;
         let reference = point.voltage(source)?;
         let voltage = [
@@ -149,6 +158,14 @@ impl BoundMosfet {
             point.voltage(drain)? - reference,
             point.voltage(body)? - reference,
         ];
+        // The left-side holds cannot detect a formerly inactive Meyer
+        // branch turning on. Check the right side before recording the new
+        // bias, without advancing the charge or derivative history.
+        if matches!(mode, Mode::Edge)
+            && !self.model.storage_continuous(previous.voltage, voltage)?
+        {
+            return Err(self.charge_conflict());
+        }
         if let Mode::Step(step) = mode {
             let delta = self.model.charge_changes(previous.voltage, voltage)?;
             for (i, change) in delta.into_iter().enumerate() {

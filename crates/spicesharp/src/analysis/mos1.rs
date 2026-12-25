@@ -135,6 +135,20 @@ impl Mos1Model {
         }))
     }
 
+    /// Whether a zero-time transition between intrinsic [VGS, VDS, VBS]
+    /// points preserves storage on both sides, including branches that
+    /// acquire capacitance only at the new bias.
+    ///
+    /// # Errors
+    /// Rejects invalid models and nonfinite junction states.
+    pub fn storage_continuous(&self, from: [f64; 3], to: [f64; 3]) -> Result<bool, Error> {
+        if !self.valid() {
+            return Err(Error::InvalidValue("MOS1 model".into()));
+        }
+        let old = State::from_bias(self, from)?;
+        Ok(old.continuous(&State::from_bias(self, to)?))
+    }
+
     /// Signed charge changes in GS, GD, GB, BS, BD order between two
     /// intrinsic [VGS, VDS, VBS] points. Uses the same endpoint average
     /// as the transient stamp, including in reverse mode.

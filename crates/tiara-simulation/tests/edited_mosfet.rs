@@ -265,3 +265,56 @@ fn mixed_models_preserve_internal_series_drops_and_device_order() {
     close(t.rows[0][col], t.rows[1][col], 1e-11);
     assert!(t.rows[2][col] > t.rows[1][col] && t.rows[2][col] < 0.1);
 }
+
+// TIARA-klgf.31.7.7.6.14. A one-volt overdrive puts the channel
+// boundary at |VDS| = 1 V. No fixed gate overlap unless requested.
+fn meyer_drain(family: &str, sign: f64, end: f64, rise: &str, report: &str) -> String {
+    let start = 3. * sign;
+    format!(
+        "Meyer\nVG g 0 {}\nVD d 0 DC {start} PULSE({start} {} 1n {rise} 0 1u 2u)\nMedge d g 0 0 m W=100u L=100u\n.model m {family}(VTO={sign} KP=20u TOX=10n)\n.tran {report} 40n 0 1n\n.end",
+        2. * sign,
+        end * sign
+    )
+}
+
+#[test]
+fn ideal_drain_steps_check_gate_storage_on_both_sides_and_select_the_device() {
+    for (family, sign) in [("NMOS", 1.), ("PMOS", -1.)] {
+        for report in ["1n", "0"] {
+            let free = meyer_drain(family, sign, 2., "0", report);
+            let table = run(&free);
+            let gate = table.columns.iter().position(|v| v == "I(VG)").unwrap();
+            assert!(table.rows.iter().all(|row| row[gate].abs() < 1e-14));
+            // Entering triode activates Cgd. Explicit overlap is active
+            // even when both endpoint biases stay in saturation.
+            for deck in [
+                meyer_drain(family, sign, 0.5, "0", report),
+                free.replace("TOX=", "CGDO=1n TOX="),
+            ] {
+                let Err(error) = compile(&deck).unwrap().transient(None) else {
+                    panic!("accepted a charge jump in {deck}");
+                };
+                assert_eq!(&deck[error.bytes], "Medge");
+                assert!(error.message.contains("finite rise"), "{}", error.message);
+            }
+        }
+    }
+}
+
+#[test]
+fn finite_drain_ramp_integrates_the_signed_meyer_gate_charge() {
+    // At fixed VGS the gate current comes only from Cgd. This vanishes
+    // above 1 V. Its integral from 0 to 1 V is 2 Cox / 3 times the
+    // integral of 1 - (2 - v)^(-2), giving Cox / 3 coulombs.
+    let oxide = 3.9 * 8.854_187_818_8e-12 * (100e-6 * 100e-6) / 10e-9;
+    for (family, sign) in [("NMOS", 1.), ("PMOS", -1.)] {
+        let table = run(&meyer_drain(family, sign, 0., "30n", "1n"));
+        let gate = table.columns.iter().position(|v| v == "I(VG)").unwrap();
+        let charge = table
+            .rows
+            .windows(2)
+            .map(|w| w[1][gate] * (w[1][0] - w[0][0]))
+            .sum::<f64>();
+        close(charge, -sign * oxide / 3., 0.004 * oxide / 3.);
+    }
+}

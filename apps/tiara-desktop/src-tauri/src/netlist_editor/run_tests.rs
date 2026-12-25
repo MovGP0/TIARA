@@ -1691,7 +1691,7 @@ Lbank coil 0 1m m=4 IC=1
     let task = transient(&mut state, &info, None);
     let result = state.finish_run(task).unwrap().unwrap();
     let report = result.compilation.as_ref().unwrap();
-    let Some(Transfer::TransientResults { columns, rows }) = &report.transfer else {
+    let Some(Transfer::TransientResults { columns, rows, .. }) = &report.transfer else {
         panic!("{}", report.message)
     };
     let sense = columns.iter().position(|v| v == "I(Vsense)").unwrap();
@@ -1734,7 +1734,7 @@ K1 Lp Ls 0.25
     let task = transient(&mut state, &info, None);
     let result = state.finish_run(task).unwrap().unwrap();
     let report = result.compilation.as_ref().unwrap();
-    let Some(Transfer::TransientResults { columns, rows }) = &report.transfer else {
+    let Some(Transfer::TransientResults { columns, rows, .. }) = &report.transfer else {
         panic!("{}", report.message)
     };
     let primary = 1.256_637_061_27e-3 * 0.9;
@@ -1914,7 +1914,7 @@ Rl b ref 50
         &mut state,
         &tr,
         Command::Text {
-            text: source.replace("L=250n ", ""),
+            text: source.replace("R=10 L=250n C=100p", "R=1e-200 C=1e-200"),
             selection: None,
         },
     )
@@ -2020,7 +2020,7 @@ Rload b ref 4
     let task = transient(&mut state, &info, None);
     let result = state.finish_run(task).unwrap().unwrap();
     let report = result.compilation.as_ref().unwrap();
-    let Some(Transfer::TransientResults { columns, rows }) = &report.transfer else {
+    let Some(Transfer::TransientResults { columns, rows, .. }) = &report.transfer else {
         panic!("{}", report.message)
     };
     let column = |name: &str| columns.iter().position(|v| v == name).unwrap();
@@ -2073,7 +2073,7 @@ Rout vgc 0 50
     let task = transient(&mut state, &info, None);
     let result = state.finish_run(task).unwrap().unwrap();
     let report = result.compilation.as_ref().unwrap();
-    let Some(Transfer::TransientResults { columns, rows }) = &report.transfer else {
+    let Some(Transfer::TransientResults { columns, rows, .. }) = &report.transfer else {
         panic!("{}", report.message)
     };
     assert_eq!(rows.len(), 401);
@@ -2511,4 +2511,69 @@ fn editor_resolves_bipolar_noise_terms_and_rejects_an_unsupported_bias_edit() {
         &bad.text[rejected.selection.start..rejected.selection.end],
         "Q1"
     );
+}
+
+#[test]
+fn diffusive_lines_report_only_finite_rows_and_identify_singular_times() {
+    // At one diffusion time the far-end fraction for a prescribed step
+    // and open RC (dual shorted LG) is the same alternating series.
+    let fraction = 1.
+        - (0..8)
+            .map(|n| {
+                let k = (f64::from(n) + 0.5) * std::f64::consts::PI;
+                let term = 2. * (-k * k).exp() / k;
+                if n % 2 == 0 { term } else { -term }
+            })
+            .sum::<f64>();
+    for (parts, column, scale) in [
+        (
+            "Vin a 0 1\nO1 a 0 b 0 cab\n.model cab LTRA(R=50 C=20n LEN=1)",
+            "V(b)",
+            1.,
+        ),
+        (
+            "Iin 0 a 20m\nY1 a 0 b 0 cab LEN=1\nVs b 0 0\n.model cab TXL(L=50u G=20m LENGTH=2)",
+            "I(Vs)",
+            0.02,
+        ),
+    ] {
+        let source = format!("Diffusion\n{parts}\n.tran 125n 1u 0 125n UIC\n.end");
+        let mut state = NetlistEditorState::default();
+        let info = open(&mut state, &source);
+        let task = transient(&mut state, &info, None);
+        let tr = state.finish_run(task).unwrap().unwrap();
+        let report = tr.compilation.as_ref().unwrap();
+        assert!(report.success, "{}", report.message);
+        assert!(
+            report.message.contains("unbounded at 0e0 s"),
+            "{}",
+            report.message
+        );
+        let json = serde_json::to_value(&tr).unwrap();
+        let table = &json["compilation"]["transfer"];
+        assert_eq!(table["omitted"], serde_json::json!([0.0]));
+        let col = table["columns"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|v| v == column)
+            .unwrap();
+        let rows = table["rows"].as_array().unwrap();
+        assert_eq!(rows.len(), 8);
+        for (i, row) in rows.iter().enumerate() {
+            assert!(
+                (f64::from(u32::try_from(i + 1).unwrap())
+                    .mul_add(-125e-9, row[0].as_f64().unwrap()))
+                .abs()
+                    < 1e-20
+            );
+            assert!(
+                row.as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|v| v.as_f64().is_some_and(f64::is_finite))
+            );
+        }
+        assert!((rows[7][col].as_f64().unwrap() / scale - fraction).abs() < 1e-11);
+    }
 }

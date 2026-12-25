@@ -14,6 +14,7 @@ pub(super) fn run(
     rule: TransientRule,
     samples: impl Iterator<Item = f64>,
     max_step: Option<f64>,
+    omitted: &mut Vec<f64>,
 ) -> Result<Table, Error> {
     let columns = transient_columns(circuit);
     let count = samples.size_hint().0;
@@ -30,7 +31,7 @@ pub(super) fn run(
         history: &mut history,
         cancelled: &|| false,
     };
-    grid.collect(columns, 0.0, samples, Some(&table))
+    grid.collect(columns, 0.0, samples, Some(&table), omitted)
 }
 
 /// A decimal report can round a few ulps before a mathematically
@@ -78,6 +79,7 @@ impl Grid<'_> {
             at,
             std::iter::once(next),
             None,
+            &mut Vec::new(),
         )
     }
 
@@ -87,6 +89,7 @@ impl Grid<'_> {
         mut at: f64,
         samples: impl Iterator<Item = f64>,
         initial: Option<&Table>,
+        omitted: &mut Vec<f64>,
     ) -> Result<Table, Error> {
         let circuit = self.circuit;
         let rule = self.history.rule;
@@ -134,6 +137,10 @@ impl Grid<'_> {
                     "a transient that exceeds the result table size limit".into(),
                 ));
             }
+            if next == 0. && self.history.waves.singular {
+                omitted.push(next);
+                continue;
+            }
             let row = if next == 0.0 {
                 transient_row(&columns, initial.ok_or(Error::DoesNotSettle)?, at)?
             } else if let Some(driver) = &mut backend {
@@ -148,6 +155,11 @@ impl Grid<'_> {
                     self.steps,
                     self.cancelled,
                 )?;
+                if initial.is_some() && self.history.waves.singular {
+                    omitted.push(next);
+                    at = next;
+                    continue;
+                }
                 let row = transient_row(&columns, &table, next)?;
                 if initial.is_some() {
                     report_row(

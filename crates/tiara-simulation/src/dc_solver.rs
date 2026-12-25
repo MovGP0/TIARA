@@ -1269,7 +1269,14 @@ pub fn transient_with_integration(
         .map(|index| f64::from(index) * step)
         .take_while(|&at| at < (8. * f64::EPSILON).mul_add(-until, until))
         .chain(std::iter::once(until));
-    fixed_grid::run(&circuit, initial_state, rule, samples, None)
+    fixed_grid::run(
+        &circuit,
+        initial_state,
+        rule,
+        samples,
+        None,
+        &mut Vec::new(),
+    )
 }
 
 /// Integrates from time zero with a step ceiling and returns the requested display samples.
@@ -1309,6 +1316,7 @@ pub(crate) fn edited_transient(
     netlist: &crate::spice_netlist::Netlist,
     request: &crate::spice_netlist::Analysis,
     bindings: EditedModels,
+    omitted: &mut Vec<f64>,
 ) -> Result<Table, Error> {
     let crate::spice_netlist::Analysis::TransientConfigured {
         step,
@@ -1366,12 +1374,13 @@ pub(crate) fn edited_transient(
     circuit.mosfets = mosfets;
     circuit.bipolars = bipolars;
     circuit.switches = switches;
-    timed_run(
+    timed_run_detailed(
         &circuit,
         timing,
         interval,
         *initial_state,
         TransientRule::selected(*integration)?,
+        omitted,
     )
 }
 
@@ -1382,10 +1391,36 @@ fn timed_run(
     initial_state: crate::spice_netlist::TransientInitialState,
     rule: TransientRule,
 ) -> Result<Table, Error> {
+    timed_run_detailed(
+        circuit,
+        timing,
+        interval,
+        initial_state,
+        rule,
+        &mut Vec::new(),
+    )
+}
+
+fn timed_run_detailed(
+    circuit: &Circuit,
+    timing: TransientTiming,
+    interval: f64,
+    initial_state: crate::spice_netlist::TransientInitialState,
+    rule: TransientRule,
+    omitted: &mut Vec<f64>,
+) -> Result<Table, Error> {
     let samples = match timing.output {
         TransientOutput::FixedGrid(samples) if !circuit.error_control.configured() => samples,
         ref grid => {
-            return transient_adaptive::run(circuit, initial_state, rule, grid, timing.max_step);
+            return transient_adaptive::run_counted(
+                circuit,
+                initial_state,
+                rule,
+                grid,
+                timing.max_step,
+                omitted,
+            )
+            .map(|p| p.0);
         }
     };
     let stop = *samples.last().ok_or(Error::DoesNotSettle)?;
@@ -1399,6 +1434,7 @@ fn timed_run(
         rule,
         samples.into_iter(),
         Some(integration_step),
+        omitted,
     )
 }
 
@@ -1695,7 +1731,14 @@ fn general_step(
             return Err(Error::Cancelled);
         }
         let (candidate, discontinuity) = span.next(circuit, at, to, steps)?;
-        let (bound, discontinuity) = history.waves.limit(at, candidate, discontinuity);
+        let (mut bound, mut discontinuity) = history.waves.limit(at, candidate, discontinuity);
+        if let Some(maximum) = max_step {
+            let startup = history.waves.startup_limit(maximum);
+            if startup < maximum && at + startup < bound {
+                bound = at + startup;
+                discontinuity = false;
+            }
+        }
         let (next, table) = if circuit.switches.is_empty() {
             (bound, integrate(circuit, history, at, bound)?)
         } else {
@@ -1716,7 +1759,9 @@ fn general_step(
                 || !circuit.lines.is_empty()
             {
                 let edge = solve_at_fixed_storage(circuit, history, next, &[])?;
-                if next >= to {
+                // Keep the finite left solution for adaptive error estimation.
+                // A singular right limit has no publishable result row.
+                if next >= to && !history.waves.singular {
                     return Ok(edge);
                 }
             }

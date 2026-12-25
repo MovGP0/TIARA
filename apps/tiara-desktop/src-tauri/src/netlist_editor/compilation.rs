@@ -36,6 +36,8 @@ pub enum Transfer {
     TransientResults {
         columns: Vec<String>,
         rows: Vec<Vec<f64>>,
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        omitted: Vec<f64>,
     },
     AcSettings,
     AcResults {

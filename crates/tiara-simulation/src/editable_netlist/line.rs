@@ -82,7 +82,7 @@ impl BoundLine {
             return Err(Diagnostic {
                 bytes: reference.bytes.clone(),
                 message: format!(
-                    "{} needs a static RG, series RL, shunt GC or finite-speed line (positive L and C) for transient analysis. DC and AC are available.",
+                    "{} has no representable line time scale for transient analysis. Check R, L, G, C and length.",
                     reference.text
                 ),
             });

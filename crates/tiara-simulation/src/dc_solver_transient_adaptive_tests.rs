@@ -45,6 +45,7 @@ fn linear_step(
             TransientRule::Gear(order),
             &grid,
             stop,
+            &mut Vec::new(),
         )?;
         let error = peak_error(&table, stop, &response);
         // No edges or nested steps in these linear circuits. One full

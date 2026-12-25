@@ -146,6 +146,11 @@ impl<'a> Islands<'a> {
             // Port voltages of delayed lines are invariant to island shifts.
             bound::solve(circuit, &anchored, history, bound::Mode::Edge)?
         };
+        if history.waves.singular {
+            return Err(Error::Beyond(
+                "a singular diffusive step across floating storage islands".into(),
+            ));
+        }
         let keep = table.columns.len() - (self.root.len() - 1);
         table.columns.truncate(keep);
         table.rows[0].truncate(keep);

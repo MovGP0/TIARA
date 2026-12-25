@@ -135,7 +135,9 @@ fn solve_analysis(run: &AnalysisRun, kind: &RunKind) -> Result<NetlistCompilatio
                 ac: Some(f.clone()),
                 transfer: None,
             }),
-        RunKind::Transient(settings) => run.transient(settings.as_deref()).map(transient_report),
+        RunKind::Transient(settings) => run
+            .transient_with_omissions(settings.as_deref())
+            .map(transient_report),
         RunKind::Sweep(settings) => run.ac_transfer(settings.as_deref()).map(ac_report),
         RunKind::Temperature(settings) => {
             run.temperature(settings.as_deref()).map(temperature_report)
@@ -144,17 +146,35 @@ fn solve_analysis(run: &AnalysisRun, kind: &RunKind) -> Result<NetlistCompilatio
     }
 }
 
-fn transient_report(response: TransientRun) -> NetlistCompilation {
+fn transient_report((response, omitted): (TransientRun, Vec<f64>)) -> NetlistCompilation {
     let (message, transfer) = match response {
         TransientRun::Settings => (
             "Choose the transient timing and starting point.".into(),
             Transfer::TransientSettings,
         ),
         TransientRun::Results(table) => (
-            format!("Transient analysis with {} samples.", table.rows.len()),
+            {
+                let count = table.rows.len();
+                if omitted.is_empty() {
+                    format!("Transient analysis with {count} samples.")
+                } else {
+                    let times = omitted
+                        .iter()
+                        .take(3)
+                        .map(|t| format!("{t:e} s"))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let suffix = if omitted.len() > 3 { ", …" } else { "" };
+                    format!(
+                        "Transient analysis with {count} samples. Omitted {} because the line response is unbounded at {times}{suffix}. Use a finite rise or fall time to sample those edges.",
+                        omitted.len()
+                    )
+                }
+            },
             Transfer::TransientResults {
                 columns: table.columns,
                 rows: table.rows,
+                omitted,
             },
         ),
     };

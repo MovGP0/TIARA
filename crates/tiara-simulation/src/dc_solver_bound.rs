@@ -106,6 +106,12 @@ pub(super) fn solve(
     circuit.load_switches(parts, &labels, &mut devices)?;
     circuit.load_lines(history, mode, &mut forest, &mut devices, &mut offsets)?;
     let model = prepare_model(circuit, devices, mode)?;
+    if matches!(mode, Mode::Edge) && history.waves.linear_launch(circuit) {
+        return history.waves.launch(circuit, model)?.map_or_else(
+            || Ok(no_reading()),
+            |point| measurements(circuit, parts, &labels, &point),
+        );
+    }
     let model = history.waves.bind(circuit, model, mode)?;
     let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
@@ -133,6 +139,13 @@ pub(super) fn solve(
     circuit.remember_lines(history, mode, &point)?;
     history.waves.accept(circuit, &point, mode)?;
     measurements(circuit, parts, &labels, &point)
+}
+
+const fn no_reading() -> Table {
+    Table {
+        columns: Vec::new(),
+        rows: Vec::new(),
+    }
 }
 
 fn measurements(

@@ -62,8 +62,13 @@ impl<'a> Reports<'a> {
         output: &mut Table,
         row: Vec<f64>,
         steps: &mut u32,
+        omitted: &mut Vec<f64>,
     ) -> Result<(), Error> {
         if self.due(row[0]) {
+            if history.waves.singular {
+                omitted.push(row[0]);
+                return Ok(());
+            }
             let row = if let Some(rest) = self.remaining {
                 super::fixed_grid::report_row(
                     circuit,
@@ -96,6 +101,7 @@ impl<'a> Reports<'a> {
     }
 }
 
+#[cfg(test)]
 pub(super) fn run(
     circuit: &Circuit,
     initial_state: TransientInitialState,
@@ -103,31 +109,55 @@ pub(super) fn run(
     grid: &TransientOutput,
     max_step: f64,
 ) -> Result<Table, Error> {
-    run_counted(circuit, initial_state, rule, grid, max_step).map(|(table, _)| table)
+    run_counted(
+        circuit,
+        initial_state,
+        rule,
+        grid,
+        max_step,
+        &mut Vec::new(),
+    )
+    .map(|(table, _)| table)
 }
 
-// Return the existing integration budget counter alongside the output so
-// tests can measure discarded work without timing or global state.
-fn run_counted(
+fn initial_output<'a>(
     circuit: &Circuit,
-    initial_state: TransientInitialState,
-    rule: TransientRule,
-    grid: &TransientOutput,
-    max_step: f64,
-) -> Result<(Table, u32), Error> {
-    let (mut history, initial) = transient_start(circuit, initial_state, rule)?;
+    history: &TransientHistory,
+    initial: &Table,
+    grid: &'a TransientOutput,
+    omitted: &mut Vec<f64>,
+) -> Result<(Table, Reports<'a>), Error> {
     let mut output = Table {
         columns: transient_columns(circuit),
         rows: Vec::new(),
     };
     let mut reports = Reports::new(grid, output.columns.len())?;
-    let stop = reports.stop;
     if reports.due(0.) {
-        output
-            .rows
-            .push(transient_row(&output.columns, &initial, 0.0)?);
+        if history.waves.singular {
+            omitted.push(0.);
+        } else {
+            output
+                .rows
+                .push(transient_row(&output.columns, initial, 0.)?);
+        }
     }
 
+    Ok((output, reports))
+}
+
+// Return the existing integration budget counter alongside the output so
+// tests can measure discarded work without timing or global state.
+pub(super) fn run_counted(
+    circuit: &Circuit,
+    initial_state: TransientInitialState,
+    rule: TransientRule,
+    grid: &TransientOutput,
+    max_step: f64,
+    omitted: &mut Vec<f64>,
+) -> Result<(Table, u32), Error> {
+    let (mut history, initial) = transient_start(circuit, initial_state, rule)?;
+    let (mut output, mut reports) = initial_output(circuit, &history, &initial, grid, omitted)?;
+    let stop = reports.stop;
     let mut at = 0.0;
     let mut rounding = 0.0;
     let mut rejected = None;
@@ -146,7 +176,10 @@ fn run_counted(
         // Its companion conductance would amplify roundoff into a current.
         // Compensate repeated additions. Carry the rounding residual only
         // when this trial is accepted without snapping to a boundary.
-        let increment = trial_interval.min(drive_limit(circuit, at, max_step)) - rounding;
+        let increment = trial_interval
+            .min(drive_limit(circuit, at, max_step))
+            .min(history.waves.startup_limit(max_step))
+            - rounding;
         let proposed = at + increment;
         let bound = reports.bound(at, proposed);
         let (next, _) = transient_boundary(circuit, at, bound, 4. * f64::EPSILON * bound);
@@ -159,7 +192,7 @@ fn run_counted(
         if middle <= at || middle >= next {
             let table = transient_step(circuit, &mut history, at, next, None, &mut steps)?;
             let row = transient_row(&output.columns, &table, next)?;
-            reports.record(circuit, &history, &mut output, row, &mut steps)?;
+            reports.record(circuit, &history, &mut output, row, &mut steps, omitted)?;
             at = next;
             rounding = 0.;
             continue;
@@ -210,7 +243,14 @@ fn run_counted(
             continue;
         }
         emit(&mut output, &first, middle, &mut reports)?;
-        reports.record(circuit, &fine_history, &mut output, fine_row, &mut steps)?;
+        reports.record(
+            circuit,
+            &fine_history,
+            &mut output,
+            fine_row,
+            &mut steps,
+            omitted,
+        )?;
         history = fine_history;
         rounding = if next.to_bits() == proposed.to_bits() {
             elapsed - increment

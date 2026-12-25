@@ -56,7 +56,10 @@ impl BoundLine {
         }
     }
     pub(crate) fn supports_transient(&self) -> bool {
-        self.lumped().is_some() || self.delay().is_some()
+        self.lumped().is_some() || self.delay().is_some() || self.diffusive()
+    }
+    fn diffusive(&self) -> bool {
+        matches!(self.model,LineModel::Distributed(m) if m.diffusion_time().is_some())
     }
     fn delay(&self) -> Option<f64> {
         self.wave()
@@ -185,11 +188,21 @@ impl Circuit {
             })
     }
 }
+#[derive(Clone, Copy, Debug, Default)]
+enum Diffusion {
+    #[default]
+    Absent,
+    Independent,
+    CoupledStorage,
+}
+
 #[derive(Clone, Debug, Default)]
 pub(super) struct Waves {
     time: f64,
     corner: bool,
     local_storage: bool,
+    diffusion: Diffusion,
+    pub(super) singular: bool,
     queues: Vec<LineHistory>,
     dispersion: Option<spicesharp::DispersiveHistory>,
 }
@@ -209,10 +222,32 @@ impl Waves {
             .any(|line| line.lumped().and_then(LumpedLine::factor).is_some());
         Ok(Self {
             local_storage,
+            diffusion: if !circuit.lines.iter().any(BoundLine::diffusive) {
+                Diffusion::Absent
+            } else if local_storage
+                || circuit
+                    .parts
+                    .iter()
+                    .any(|part| matches!(part, Part::Capacitor { .. } | Part::Inductor { .. }))
+            {
+                Diffusion::CoupledStorage
+            } else {
+                Diffusion::Independent
+            },
             queues,
             ..Self::default()
         })
     }
+    pub(super) fn startup_limit(&self, step: f64) -> f64 {
+        if matches!(self.diffusion, Diffusion::CoupledStorage)
+            && let Some(h) = &self.dispersion
+        {
+            h.startup_limit(step)
+        } else {
+            step
+        }
+    }
+
     pub(super) fn limit(&self, at: f64, mut bound: f64, mut jump: bool) -> (f64, bool) {
         for (next, edge) in self.queues.iter().filter_map(|q| q.next_event(at)) {
             if coincident(next, bound) {
@@ -265,6 +300,7 @@ impl Waves {
         if self.queues.is_empty() && !self.local_storage && self.dispersion.is_none() {
             return;
         }
+        self.singular = false;
         self.time = next;
         self.corner = self.dispersion.as_ref().is_some_and(|h| h.boundary(next).1)
             || circuit
@@ -305,6 +341,15 @@ impl Waves {
         } else {
             model
         };
+        self.incident(circuit, model, mode)
+    }
+
+    fn incident<'a>(
+        &self,
+        circuit: &Circuit,
+        model: spicesharp::Circuit<'a>,
+        mode: Mode,
+    ) -> Result<spicesharp::Circuit<'a>, Error> {
         if self.queues.is_empty() {
             return Ok(model);
         }
@@ -318,6 +363,38 @@ impl Waves {
             .collect::<Result<Vec<_>, spicesharp::Error>>()?;
         Ok(model.with_line_inputs(inputs)?)
     }
+    // Only the linear edge solve may omit an unbounded reading. Other
+    // models need their own stored states and must use the guarded solve.
+    pub(super) fn linear_launch(&self, circuit: &Circuit) -> bool {
+        !matches!(self.diffusion, Diffusion::Absent)
+            && circuit.diode_models.is_empty()
+            && circuit.bipolars.is_empty()
+            && circuit.switches.is_empty()
+            && circuit.mosfets.is_empty()
+            && circuit.jfets.is_empty()
+    }
+
+    pub(super) fn launch<'a>(
+        &mut self,
+        circuit: &Circuit,
+        model: spicesharp::Circuit<'a>,
+    ) -> Result<Option<Point<'a, f64>>, Error> {
+        if self.dispersion.is_none() && self.time == 0. {
+            self.dispersion = model.dispersive_history(None)?;
+        }
+        let model = self.incident(circuit, model, Mode::Edge)?;
+        let h = self.dispersion.as_mut().ok_or(Error::DoesNotSettle)?;
+        let response = h.launch_with_sample(model, &[])?;
+        if self.queues.len() != response.waves.len() {
+            return Err(Error::DoesNotSettle);
+        }
+        for (q, (_, waves)) in self.queues.iter_mut().zip(response.waves) {
+            q.record(self.time, waves, true)?;
+        }
+        self.singular = response.point.is_none();
+        Ok(response.point)
+    }
+
     pub(super) fn accept(
         &mut self,
         circuit: &Circuit,

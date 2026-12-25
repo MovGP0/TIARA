@@ -162,6 +162,18 @@ impl AnalysisRun {
         &self,
         settings: Option<&crate::analysis_request::TransientSettings>,
     ) -> Result<editable_netlist::TransientRun, Diagnostic> {
+        self.transient_with_omissions(settings).map(|p| p.0)
+    }
+
+    /// Run the captured transient and report requested times that had
+    /// unbounded line responses.
+    ///
+    /// # Errors
+    /// Reject mismatched commands, invalid settings and incomplete runs.
+    pub fn transient_with_omissions(
+        &self,
+        settings: Option<&crate::analysis_request::TransientSettings>,
+    ) -> Result<(editable_netlist::TransientRun, Vec<f64>), Diagnostic> {
         if self.request.command != AnalysisCommand::Transient
             || self.request.result_route != super::AnalysisResultRoute::Transient
         {
@@ -170,7 +182,7 @@ impl AnalysisRun {
                 message: "Expected a transient request.".into(),
             });
         }
-        self.compile()?.transient(settings)
+        self.compile()?.transient_with_omissions(settings)
     }
 
     /// Compile inside the worker using only the captured editor input.

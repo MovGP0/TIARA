@@ -19,9 +19,23 @@ impl Program {
     /// # Errors
     /// Invalid settings, unsupported models and failed integrations prevent publication.
     pub fn transient(
-        mut self,
+        self,
         settings: Option<&TransientSettings>,
     ) -> Result<TransientRun, Diagnostic> {
+        self.transient_with_omissions(settings).map(|p| p.0)
+    }
+
+    /// Return the exact report times at which an ideal source step made
+    /// the current or voltage of a diffusive line unbounded. The table
+    /// contains only complete finite rows.
+    ///
+    /// # Errors
+    /// Reports invalid requests, failed solves and wholly singular output.
+    pub fn transient_with_omissions(
+        mut self,
+        settings: Option<&TransientSettings>,
+    ) -> Result<(TransientRun, Vec<f64>), Diagnostic> {
+        let mut omitted = Vec::new();
         let location = self
             .analyses
             .locations
@@ -40,7 +54,7 @@ impl Program {
                 ));
             }
             (None, Some(fields)) => fields.request().map_err(problem)?,
-            (None, None) => return Ok(TransientRun::Settings),
+            (None, None) => return Ok((TransientRun::Settings, omitted)),
         };
         let Analysis::TransientConfigured { initial_state, .. } = &request else {
             return Err(problem("Expected a transient request.".into()));
@@ -52,21 +66,27 @@ impl Program {
             .lines
             .retain(|line| !line.starts_with(super::DIRECT));
         let mut table =
-            dc_solver::edited_transient(&self.netlist, &request, bindings).map_err(|why| {
-                let mut diagnostic = problem(why.to_string());
-                if matches!(why, dc_solver::Error::Pivot(_))
-                    && let Some(key) = &self.analyses.pivot_key
-                {
-                    diagnostic.bytes.clone_from(key);
-                }
-                if let dc_solver::Error::Newton { device, .. }
-                | dc_solver::Error::DeviceConstraint { device, .. } = why
-                    && let Some(part) = self.elements.iter().find(|e| e.reference.text == device)
-                {
-                    diagnostic.bytes.clone_from(&part.reference.bytes);
-                }
-                diagnostic
-            })?;
+            dc_solver::edited_transient(&self.netlist, &request, bindings, &mut omitted).map_err(
+                |why| {
+                    let mut diagnostic = problem(why.to_string());
+                    if matches!(why, dc_solver::Error::Pivot(_))
+                        && let Some(key) = &self.analyses.pivot_key
+                    {
+                        diagnostic.bytes.clone_from(key);
+                    }
+                    if let dc_solver::Error::Newton { device, .. }
+                    | dc_solver::Error::DeviceConstraint { device, .. } = why
+                        && let Some(part) =
+                            self.elements.iter().find(|e| e.reference.text == device)
+                    {
+                        diagnostic.bytes.clone_from(&part.reference.bytes);
+                    }
+                    diagnostic
+                },
+            )?;
+        if table.rows.is_empty() && !omitted.is_empty() {
+            return Err(problem("All requested samples coincide with unbounded line responses. Use a finite rise time or choose later samples.".into()));
+        }
         let sources = self
             .elements
             .iter()
@@ -94,7 +114,7 @@ impl Program {
             )
             .map_err(problem)?;
         }
-        Ok(TransientRun::Results(table))
+        Ok((TransientRun::Results(table), omitted))
     }
 
     fn bind_transient(

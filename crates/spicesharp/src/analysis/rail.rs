@@ -1,10 +1,11 @@
 //! Voltage constraints at a zero-time edge. If a junction closes an
 //! existing path, differentiate that path's KVL equation to determine
 //! the displacement current instead of stamping a dependent voltage row.
-use super::{BTreeMap, C, Device, Drive, Element, Error, Matrix, jfet};
+use super::{BTreeMap, C, Device, Drive, Element, Error, Matrix, jfet, mos1};
 
 pub(super) struct Edge<'a> {
-    pub history: &'a BTreeMap<&'a str, jfet::State>,
+    pub mos: &'a BTreeMap<&'a str, mos1::State>,
+    pub jfets: &'a BTreeMap<&'a str, jfet::State>,
     pub waves: &'a [(&'a str, &'a crate::Waveform)],
     pub time: f64,
 }
@@ -150,7 +151,7 @@ impl<'a> Rails<'a> {
         }
         if !difference.is_finite() || difference.abs() > 64. * f64::EPSILON * scale {
             return Err(Error::InvalidValue(format!(
-                "{name}: inconsistent JFET junction voltages"
+                "{name}: inconsistent held junction voltages"
             )));
         }
         // I/C = dV/dt. Scale by the smallest differential capacitance so

@@ -42,7 +42,7 @@ struct Drive<'a> {
     bipolar: BTreeMap<&'a str, bipolar::History>,
     mos1: BTreeMap<&'a str, mos1::State>,
     jfet: BTreeMap<&'a str, [f64; 2]>,
-    jfet_edge: Option<rail::Edge<'a>>,
+    fet_edge: Option<rail::Edge<'a>>,
     history: BTreeMap<&'a str, C>,
     sources: BTreeMap<&'a str, C>,
     resistances: BTreeMap<&'a str, f64>,

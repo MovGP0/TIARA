@@ -6,7 +6,7 @@ use crate::{
     mos1::{Storage, junction},
 };
 
-const BRANCHES: [(usize, usize); 5] = [(1, 2), (1, 0), (1, 3), (3, 2), (3, 0)];
+pub(super) const BRANCHES: [(usize, usize); 5] = [(1, 2), (1, 0), (1, 3), (3, 2), (3, 0)];
 
 #[derive(Debug)]
 pub(super) struct Bias<'a, 'm> {
@@ -43,7 +43,7 @@ const fn voltages([gate, drain, body]: [f64; 3]) -> [f64; 5] {
 
 #[derive(Clone, Copy)]
 pub(super) struct State {
-    previous: Storage,
+    pub(super) previous: Storage,
     pub(super) derivative: [f64; 5],
     // Normalized charge change for the just-completed interval, before
     // derivative history or any polarity conversion is applied.
@@ -59,6 +59,31 @@ impl State {
             increment: [0.; 5],
         })
     }
+    pub(super) fn same_caps(&self, other: &Self) -> bool {
+        self.previous
+            .capacitance
+            .into_iter()
+            .zip(other.previous.capacitance)
+            .all(|(a, b)| (a - b).abs() <= 1e-12 * a.max(b))
+    }
+
+    pub(super) fn continuous(&self, other: &Self) -> bool {
+        // With the endpoint-average Meyer model a finite voltage change
+        // is allowed only if both endpoint capacitances vanish. Depletion
+        // charge is monotone wherever body capacitance is positive.
+        let (a, b) = (&self.previous, &other.previous);
+        let scale = a
+            .voltage
+            .into_iter()
+            .chain(b.voltage)
+            .map(f64::abs)
+            .fold(1., f64::max);
+        (0..5).all(|i| {
+            (a.capacitance[i] == 0. && b.capacitance[i] == 0.)
+                || (a.voltage[i] - b.voltage[i]).abs() <= 64. * f64::EPSILON * scale
+        })
+    }
+
     pub const fn history(mut self, trap: bool) -> Self {
         if !trap {
             self.derivative = [0.; 5];
@@ -218,6 +243,7 @@ impl Bias<'_, '_> {
             gains: point.gains,
             offset: offset.into(),
             branches,
+            held: [C::ZERO; 5],
             coupling,
         })
     }
@@ -274,6 +300,7 @@ pub(super) struct Stamp {
     gains: [f64; 3],
     offset: C,
     branches: [[C; 2]; 5],
+    pub(super) held: [C; 5],
     coupling: [[f64; 3]; 3],
 }
 impl Stamp {
@@ -344,8 +371,9 @@ impl Stamp {
         }
         result[self.hi] += channel;
         result[self.lo] -= channel;
-        for ((a, z), [y, offset]) in BRANCHES.into_iter().zip(self.branches) {
-            let current = y * (v[a] - v[z]) + offset;
+        for (((a, z), [y, offset]), held) in BRANCHES.into_iter().zip(self.branches).zip(self.held)
+        {
+            let current = y * (v[a] - v[z]) + offset + held;
             result[a] += current;
             result[z] -= current;
         }

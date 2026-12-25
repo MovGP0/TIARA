@@ -407,6 +407,46 @@ impl<'a> Circuit<'a> {
         Ok(())
     }
 
+    // A Meyer branch can become active when another terminal moves.
+    // Rebuild its voltage constraint and differential current equation
+    // using the outgoing capacitances, always from the same left state.
+    fn solve_edge<'d>(
+        &self,
+        mut drive: Drive<'d>,
+        initial: &BTreeMap<&'a str, mos1::State>,
+    ) -> Result<(Point<'a, f64>, BTreeMap<&'a str, mos1::State>), Error>
+    where
+        'a: 'd,
+    {
+        let mut last = "";
+        for _ in 0..self.iteration_limit {
+            let mut storage = BTreeMap::new();
+            let point = self.solve_with_state(
+                &drive,
+                &mut BTreeMap::new(),
+                &mut storage,
+                &mut BTreeMap::new(),
+            )?;
+            if let Some((&name, _)) = storage
+                .iter()
+                .find(|(name, now)| !drive.mos1[**name].same_caps(now))
+            {
+                last = name;
+                drive.mos1 = storage;
+                continue;
+            }
+            for (&name, now) in &storage {
+                if !initial[name].continuous(now) {
+                    return Err(Error::InvalidValue(format!(
+                        "{name}: MOS1 charge discontinuity"
+                    )));
+                }
+            }
+            return Ok((Self::real(point), storage));
+        }
+        Err(Error::NoConvergence(last.into()))
+    }
+
     /// Start from the DC operating point.
     ///
     /// # Errors
@@ -842,7 +882,8 @@ impl<'a> Transient<'_, 'a> {
     /// On finite-speed lines, dynamic diodes retain their intrinsic voltage
     /// and switches settle from their accepted hysteresis state. Bipolar
     /// junctions retain charge and the delayed forward current is frozen.
-    /// Each capacitive JFET junction retains its intrinsic voltage.
+    /// Each capacitive JFET junction retains its intrinsic voltage. MOS1
+    /// gate and body branches retain charge, including the overlap terms.
     /// Source values are steps with a flat right side. For time-dependent
     /// rails, use [`Self::settle_waveforms`] to include the outgoing slopes.
     ///
@@ -868,27 +909,19 @@ impl<'a> Transient<'_, 'a> {
                     Element::Vccs(..) | Element::Vcvs(..) | Element::Cccs(..) | Element::Ccvs(..)
                 )
             });
-        if let Some(device) = self
-            .circuit
-            .devices
-            .iter()
-            .find(|d| matches!(d.element, Element::Mos1(..)))
-        {
-            return Err(Error::InvalidValue(format!(
-                "{} needs nonlinear storage at a line edge",
-                device.name
-            )));
-        }
         if !self.diffusive.is_empty()
             && self.circuit.devices.iter().any(|d| {
                 matches!(
                     d.element,
-                    Element::Diode(_) | Element::Bipolar(..) | Element::Jfet(..)
+                    Element::Diode(_)
+                        | Element::Bipolar(..)
+                        | Element::Jfet(..)
+                        | Element::Mos1(..)
                 )
             })
         {
             return Err(Error::InvalidValue(
-                "diode, bipolar transistor or JFET at a diffusive line edge".into(),
+                "diode, bipolar transistor, JFET or MOS1 at a diffusive line edge".into(),
             ));
         }
         if !self.diffusive.is_empty() && !self.switches.0.is_empty() {
@@ -909,11 +942,21 @@ impl<'a> Transient<'_, 'a> {
         for (i, index) in extra_branches.values_mut().enumerate() {
             *index = self.circuit.labels.len() + i;
         }
+        let mut initial = self.mos1.clone();
+        for device in &self.circuit.devices {
+            if let Element::Mos1(_, _, ref model) = device.element
+                && let std::collections::btree_map::Entry::Vacant(slot) = initial.entry(device.name)
+            {
+                slot.insert(mos1::State::from_bias(model, [0.; 3])?);
+            }
+        }
         let drive = Drive {
             hold_storage: true,
             bipolar: self.bipolar_edge(),
-            jfet_edge: Some(super::rail::Edge {
-                history: &self.jfet,
+            mos1: initial.clone(),
+            fet_edge: Some(super::rail::Edge {
+                mos: &initial,
+                jfets: &self.jfet,
                 waves,
                 time: self.time,
             }),
@@ -946,8 +989,9 @@ impl<'a> Transient<'_, 'a> {
                 .collect::<Result<_, _>>()?,
             ..Drive::default()
         };
-        let point = Circuit::real(self.circuit.solve(&drive)?);
+        let (point, storage) = self.circuit.solve_edge(drive, &initial)?;
         self.record_lines(self.time, &point, allow_jump)?;
+        self.mos1 = storage;
         self.switches.clone_from(point.switches());
         self.uninitialized = false;
         self.restart();

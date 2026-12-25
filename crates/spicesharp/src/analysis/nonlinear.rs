@@ -177,7 +177,7 @@ impl<'a> Circuit<'a> {
                 *v = (-model.resistance).mul_add(current.re, terminal.re);
             }
         }
-        let constraints = Constraints::new(self, drive, &transistors, &fets)?;
+        let constraints = Constraints::new(self, drive, &transistors, &fets, &mos)?;
         let mut last = "";
         for _ in 0..self.iteration_limit {
             let mut stamps = Stamps::default();
@@ -253,20 +253,16 @@ impl<'a> Circuit<'a> {
 }
 
 enum Terminal {
-    Bipolar {
-        collector: usize,
-        junction: usize,
-    },
-    Jfet {
-        junction: usize,
-        rule: Option<super::rail::CurrentRule>,
-    },
+    Bipolar { collector: usize, junction: usize },
+    Jfet(usize),
+    Mos1(usize),
 }
 
 struct Hold {
     p: usize,
     n: usize,
     terminal: Terminal,
+    rule: Option<super::rail::CurrentRule>,
     row: usize,
     voltage: f64,
 }
@@ -282,6 +278,7 @@ impl<'s, 'a> Constraints<'s, 'a> {
         drive: &Drive<'a>,
         transistors: &[(&'a str, [usize; 5], super::bipolar::Context<'_>)],
         fets: &[super::jfet::Bias<'a, '_>],
+        mos: &[super::mos1::Bias<'a, '_>],
     ) -> Result<Self, Error> {
         // Zero-time holds use the actual intrinsic nodes, even behind
         // bias-dependent base resistance. Allocate one KVL row per independent hold.
@@ -304,6 +301,7 @@ impl<'s, 'a> Constraints<'s, 'a> {
                     holds.push(Hold {
                         p,
                         n,
+                        rule: None,
                         terminal: Terminal::Bipolar {
                             collector: c,
                             junction,
@@ -317,12 +315,35 @@ impl<'s, 'a> Constraints<'s, 'a> {
         }
 
         let mut constraints = Self { labels, holds };
-        if let Some(edge) = &drive.jfet_edge
-            && !fets.is_empty()
+        if let Some(edge) = &drive.fet_edge
+            && !(fets.is_empty() && mos.is_empty())
         {
             let mut rails = super::rail::Rails::new(circuit.labels.len(), &circuit.devices, drive);
             for fet in fets {
                 constraints.hold_gate(fet, edge, &mut rails)?;
+            }
+            for fet in mos {
+                let left = edge.mos[fet.name].previous;
+                let right = drive.mos1[fet.name].previous;
+                for (i, (a, b)) in super::mos1::BRANCHES.into_iter().enumerate() {
+                    let [p, n] = [fet.nodes[a], fet.nodes[b]];
+                    let voltage = fet.model.sign() * left.voltage[i];
+                    let cap = right.capacitance[i];
+                    if cap == 0. || (p == n && voltage == 0.) {
+                        continue;
+                    }
+                    let row = constraints.labels.len();
+                    let rule = rails.hold(edge, fet.name, [p, n], voltage, row, cap)?;
+                    constraints.holds.push(Hold {
+                        p,
+                        n,
+                        voltage,
+                        row,
+                        rule,
+                        terminal: Terminal::Mos1(i),
+                    });
+                    constraints.labels.to_mut().push(fet.name);
+                }
             }
         }
         Ok(constraints)
@@ -336,7 +357,7 @@ impl<'s, 'a> Constraints<'s, 'a> {
     ) -> Result<(), Error> {
         let [d, g, s] = fet.nodes;
         let caps = [fet.model.cgs, fet.model.cgd];
-        let state = edge.history.get(fet.name).copied().unwrap_or_default();
+        let state = edge.jfets.get(fet.name).copied().unwrap_or_default();
         for (junction, n) in [s, d].into_iter().enumerate() {
             let voltage = state.voltage[junction];
             if caps[junction] == 0. || (g == n && voltage == 0.) {
@@ -352,7 +373,8 @@ impl<'s, 'a> Constraints<'s, 'a> {
                 n,
                 voltage,
                 row,
-                terminal: Terminal::Jfet { junction, rule },
+                rule,
+                terminal: Terminal::Jfet(junction),
             });
             self.labels.to_mut().push(fet.name);
         }
@@ -362,10 +384,7 @@ impl<'s, 'a> Constraints<'s, 'a> {
     fn matrix(&self, stamps: &Stamps<'_>) -> Result<Matrix, Error> {
         let mut matrix = Matrix::new(self.labels.len())?;
         for h in &self.holds {
-            if let Terminal::Jfet {
-                rule: Some(rule), ..
-            } = &h.terminal
-            {
+            if let Some(rule) = &h.rule {
                 rule.load(&mut matrix, h.p, h.n, h.row);
                 continue;
             }
@@ -399,7 +418,14 @@ impl<'s, 'a> Constraints<'s, 'a> {
                         .ok_or_else(|| Error::Unknown(name.into()))?;
                     stamp.held_currents[junction] = x[h.row];
                 }
-                Terminal::Jfet { junction, .. } => {
+                Terminal::Mos1(junction) => {
+                    let stamp = stamps
+                        .mos1
+                        .get_mut(name)
+                        .ok_or_else(|| Error::Unknown(name.into()))?;
+                    stamp.held[junction] = x[h.row];
+                }
+                Terminal::Jfet(junction) => {
                     let stamp = stamps
                         .jfet
                         .get_mut(name)

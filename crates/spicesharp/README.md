@@ -302,8 +302,17 @@ The [rail tests](tests/jfet_rails.rs) check the actual supply current too.
 Use `settle_waveforms` at a corner to include outgoing rail slopes.
 `settle_lines` treats the supplied numbers as constant after the jump.
 
-The solver rejects MOS1 edge constraints, switches and nonlinear devices
-at diffusive edges, singular constraints and unrepresentable delays. If multiple launch times map to
+Level 1 MOSFETs use the same voltage-loop calculation for GS, GD, GB,
+BS and BD. Overlap, oxide partition and body depletion all contribute.
+The solver recomputes the outgoing capacitances when the channel changes
+region. It rejects an imposed change that would inject impulsive charge
+and leaves the previous state available for retry. The [MOS1 front
+tests](tests/dispersive_mos1.rs) check both channel directions and the
+first integration step after a jump. These checks use the endpoint-average
+Meyer convention described above.
+
+The solver rejects switches and nonlinear devices at diffusive edges,
+singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
 limit. It retains all intervals for the convolution. The adaptive scheduler
 takes a single step between adjacent floating-point timestamps because no

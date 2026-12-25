@@ -110,6 +110,27 @@ pub fn check_jumps(
             Current(_) => {
                 injections.push((p, n, change));
             }
+            // At a jump a series inductance holds both port currents.
+            // A shunt capacitance holds both differential voltages.
+            Element::DistributedLine(far, model) => {
+                let (a, b) = (circuit.nodes[far[0]], circuit.nodes[far[1]]);
+                match model.lumped() {
+                    Some(crate::LumpedLine::Series { .. }) => continue,
+                    Some(crate::LumpedLine::Shunt { .. }) => {
+                        for (x, y) in [(p, n), (a, b)] {
+                            edges[x].push((y, 0.));
+                            edges[y].push((x, 0.));
+                        }
+                    }
+                    _ => {}
+                }
+                groups.join(a, b);
+                groups.join(p, n);
+            }
+            Element::Line(line) => {
+                groups.join(circuit.nodes[line.far[0]], circuit.nodes[line.far[1]]);
+                groups.join(p, n);
+            }
             Inductor(l) if l > 0. => (),
             Capacitor(0.) => (),
             _ => {

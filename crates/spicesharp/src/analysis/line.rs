@@ -26,7 +26,11 @@ impl Circuit<'_> {
         let Device { name, p, n, .. } = *device;
         // A scheduled edge solve can have zero slope. Its incoming waves
         // distinguish it from the ordinary zero-frequency bias problem.
-        if drive.s.re > 0. || self.line_inputs.contains_key(name) {
+        let (rows, rhs) = if drive.s.re > 0.
+            && let Some(lumped) = model.lumped()
+        {
+            lumped.step(drive.s.re, drive.history(name))?
+        } else if drive.s.re > 0. || self.line_inputs.contains_key(name) {
             let (line, gain) = model
                 .distortionless(far)
                 .ok_or_else(|| Error::InvalidValue(name.into()))?;
@@ -37,14 +41,17 @@ impl Circuit<'_> {
             }
             self.stamp_line(m, device, line, gain, drive);
             return Ok(());
-        }
+        } else {
+            (model.rows(drive.s.im)?, [C::ZERO; 2])
+        };
         let ports = [[p, n], far.map(|node| self.nodes[node])];
         let first = self.branches[name];
         for (i, [positive, negative]) in ports.into_iter().enumerate() {
             m.add(positive, first + i, C::ONE);
             m.add(negative, first + i, -C::ONE);
         }
-        for (i, row) in model.rows(drive.s.im)?.into_iter().enumerate() {
+        for (i, row) in rows.into_iter().enumerate() {
+            m.source(first + i, rhs[i]);
             for (j, [positive, negative]) in ports.into_iter().enumerate() {
                 m.add(first + i, positive, row[2 * j]);
                 m.add(first + i, negative, -row[2 * j]);

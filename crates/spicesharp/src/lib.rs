@@ -38,7 +38,7 @@ pub use mos1::{Mos1Capacitances, Mos1Flicker, Mos1Geometry, Mos1Model};
 mod line;
 mod rlgc;
 pub use line::{LineHistory, TransmissionLine};
-pub use rlgc::Rlgc;
+pub use rlgc::{LumpedLine, Rlgc};
 mod coupling;
 pub use coupling::Couplings;
 mod diode;
@@ -90,7 +90,7 @@ pub enum Element<'a> {
     Line(TransmissionLine<'a>),
     /// Uniform line with distributed series and shunt parameters. The
     /// far port is [positive, negative]. Supports DC and AC analyses, plus
-    /// transient waves when the line is distortionless.
+    /// transients for distortionless waves and exact lumped limits.
     DistributedLine([&'a str; 2], Rlgc),
     Voltage(f64),
     Current(f64),

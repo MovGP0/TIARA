@@ -141,7 +141,9 @@ pub struct Transient<'c, 'a> {
 impl<'a> Circuit<'a> {
     /// Solve a trial step for a caller-managed integration history.
     /// The derivative is slope times charge (or flux) plus the supplied
-    /// history offset in amperes (or volts for an inductor). Omitted offsets
+    /// history offset in amperes (or volts for an inductor). For a shunt GC
+    /// line use the capacitive current offset and for a series RL line use
+    /// the inductive voltage offset, referenced to port one. Omitted offsets
     /// are zero. The caller advances its history only after accepting the point.
     /// Dynamic BJTs and JFETs start with zero storage history here. Use
     /// [`Self::transient`] for successive steps with coupled junction history.
@@ -215,10 +217,11 @@ impl<'a> Circuit<'a> {
                 .find(|d| d.name == name)
                 .ok_or_else(|| Error::Unknown(name.into()))?;
             if !value.is_finite()
-                || !matches!(
-                    d.element,
-                    Element::Capacitor(_) | Element::Inductor(_) | Element::Diode(_)
-                )
+                || !match d.element {
+                    Element::Capacitor(_) | Element::Inductor(_) | Element::Diode(_) => true,
+                    Element::DistributedLine(_, model) => model.storage_factor().is_some(),
+                    _ => false,
+                }
             {
                 return Err(Error::InvalidValue(name.into()));
             }
@@ -332,7 +335,8 @@ impl<'a> Circuit<'a> {
 
     fn check_line_dynamics(&self) -> Result<(), Error> {
         if let Some(line) = self.devices.iter().find(|d| {
-            matches!(d.element, Element::DistributedLine(..)) && d.element.wave_line().is_none()
+            matches!(d.element, Element::DistributedLine(_, model) if model.lumped().is_none())
+                && d.element.wave_line().is_none()
         }) {
             return Err(Error::InvalidValue(format!(
                 "{} needs distributed line transient history",
@@ -396,7 +400,9 @@ impl<'a> Circuit<'a> {
     }
 
     /// Start without solving DC. Specify capacitor and diode junction
-    /// voltages and inductor currents by component name. Other storage elements start at zero.
+    /// voltages and inductor currents by component name. For a series RL
+    /// line give the current entering port one, for a shunt GC line give
+    /// its differential voltage. Other storage elements start at zero.
     ///
     /// # Errors
     /// Rejects repeated, unknown, non-storage or nonfinite initial conditions.
@@ -417,7 +423,10 @@ impl<'a> Circuit<'a> {
     /// for inductors. Diodes use junction voltage and displacement current.
     /// Unspecified storage, including BJT history, starts at zero. Clone
     /// the transient to retain coupled BJT history across a checkpoint.
-    /// Line history at positive time also requires cloning the transient.
+    /// For a series RL line give current into port one and the inductive
+    /// voltage alone. For a shunt GC line give the port voltage and the
+    /// capacitive current alone. A finite delay needs a cloned history
+    /// when restoring at a positive time.
     /// Gear starts at order one after restoring a single point.
     /// At time zero the
     /// first step always uses backward Euler. Call [`Transient::restart`] if
@@ -448,6 +457,12 @@ impl<'a> Circuit<'a> {
             let quantity = match device.element {
                 Element::Diode(model) => model.junction(value)?.charge,
                 Element::Capacitor(c) => c * value,
+                Element::DistributedLine(_, model) => {
+                    model
+                        .storage_factor()
+                        .ok_or_else(|| Error::InvalidValue(name.into()))?
+                        * value
+                }
                 Element::Inductor(l) => {
                     currents.insert(device.name, value);
                     l * value
@@ -515,6 +530,14 @@ impl<'a> Transient<'_, 'a> {
                 }
                 Element::Capacitor(c) => (c * voltage(), i),
                 Element::Inductor(l) => (l * i, voltage()),
+                Element::DistributedLine([c, dst], model) => {
+                    let Some(line) = model.lumped() else { continue };
+                    let ports = [self.circuit.labels[d.p], self.circuit.labels[d.n], c, dst];
+                    let Some((value, derivative)) = line.state(point, d.name, ports)? else {
+                        continue;
+                    };
+                    (line.factor().ok_or(Error::NonFinite)? * value, derivative)
+                }
                 _ => continue,
             };
             if !state.0.is_finite() || !state.1.is_finite() {

@@ -121,7 +121,9 @@ enum Basis {
     Modes { z: C, y: C, theta: C },
 }
 
+mod lumped;
 mod noise;
+pub use lumped::LumpedLine;
 
 // Passive square root of z*y. Computing the magnitude from separate
 // square roots avoids overflow of the product. Compute attenuation

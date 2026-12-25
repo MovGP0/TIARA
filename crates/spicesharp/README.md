@@ -65,7 +65,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five Level 1 MOSFET charge branches. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
-| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients require positive L and C with R/L = G/C. |
+| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients support distortionless waves, static RG and lumped series RL or shunt GC. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 
 Other upstream families outside this implementation include higher MOS levels,
@@ -230,8 +230,16 @@ waves to `with_line_inputs`. The solver applies the ratio exactly once at
 each arrival. A reflection returning to its origin has therefore experienced
 two passes of attenuation. [Time-domain tests](tests/rlgc_transient.rs)
 cover bidirectional drive, rejected trials, reflections and startup.
-Other RLGC combinations require different dynamics and report the device
-by name for transient requests.
+For lines with no L or C, each step uses the full static RG two-port.
+With no shunt path, a series RL line stores flux LℓI₁. With no series
+impedance, a shunt GC line stores charge CℓV₁. These exact limits require
+no propagation queue. Both currents point into the line and port voltages
+use independent returns. Use the line name for initial current or voltage.
+For an external integration step, the history offset is the inductive
+voltage or capacitive current offset, excluding the ohmic contribution.
+[Transient tests](tests/rlgc_lumped.rs) check energy balance, startup,
+restart and variable steps. General dispersive lines still report the
+device by name for transient requests.
 
 ## Magnetic coupling
 

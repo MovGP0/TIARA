@@ -109,8 +109,8 @@ impl Program {
         let lines = self
             .elements
             .iter()
-            .filter_map(|e| e.line.as_deref().cloned())
-            .collect();
+            .filter_map(|e| e.line.as_ref().map(|line| line.transient(&e.reference)))
+            .collect::<Result<_, _>>()?;
         let models = self.local_models()?;
         let mut basic = 0;
         let ambient = self.analyses.temperatures.ambient();

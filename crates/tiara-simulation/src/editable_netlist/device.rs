@@ -38,6 +38,9 @@ impl Symbols {
         if !self.references.insert(key) {
             return Err(Diagnostic::at(head, "Duplicate device."));
         }
+        if matches!(kind, b'O' | b'Y') {
+            return self.distributed_line(card, reference, models);
+        }
         if kind == b'T' {
             return self.transmission_line(card, reference);
         }

@@ -13,6 +13,7 @@ pub struct Parameter {
 pub struct Model {
     pub(super) default_nominal_kelvin: f64,
     pub(super) junction_shunt: f64,
+    pub(super) distributed: Option<spicesharp::Rlgc>,
     pub name: Name,
     pub family: Name,
     pub parameters: Vec<Parameter>,
@@ -42,6 +43,7 @@ impl Model {
         let family = match declaration.family.text.to_ascii_uppercase().as_str() {
             "R" | "C" | "L" => "passive",
             "SW" | "CSW" => "switch",
+            "LTRA" | "TXL" => "distributed line",
             "NPN" | "PNP" => "bipolar",
             "D" => "diode",
             "NJF" | "PJF" => "JFET",
@@ -49,12 +51,16 @@ impl Model {
             _ => {
                 return Err(Diagnostic::at(
                     &declaration.family,
-                    "Supported local models are R, C, L, D, NJF, PJF, NMOS, PMOS, NPN, PNP, SW and CSW.",
+                    "Supported local models are R, C, L, D, NJF, PJF, NMOS, PMOS, NPN, PNP, SW, CSW, LTRA and TXL.",
                 ));
             }
         };
+        let line = (family == "distributed line")
+            .then(|| tiara_format_spice::lossy_line::model(&declaration))
+            .transpose()
+            .map_err(problem)?;
         let mut parameters: Vec<Parameter> = Vec::new();
-        for (key, token) in declaration.assignments {
+        for (key, token) in &declaration.assignments {
             if parameters.iter().any(|p| {
                 if family == "diode" {
                     super::diode::canonical(&p.name.text) == super::diode::canonical(key.text)
@@ -67,7 +73,7 @@ impl Model {
                 }
             }) {
                 return Err(Diagnostic::at(
-                    &key,
+                    key,
                     format!("Duplicate {family} parameter."),
                 ));
             }
@@ -77,7 +83,7 @@ impl Model {
             {
                 *value
             } else {
-                number(&token)?
+                number(token)?
             };
             if family == "diode" {
                 let valid = match key.text.to_ascii_uppercase().as_str() {
@@ -86,22 +92,25 @@ impl Model {
                     "TNOM" => value > -273.15,
                     "XTI" | "TRS" | "TRS1" | "TRS2" | "TCV" | "TBV1" => value.is_finite(),
                     "M" => (0.0..1.0).contains(&value),
-                    _ => return Err(Diagnostic::at(&key, "Unsupported diode parameter.")),
+                    _ => return Err(Diagnostic::at(key, "Unsupported diode parameter.")),
                 };
                 if !valid {
                     return Err(Diagnostic::at(
-                        &token,
+                        token,
                         format!("Invalid diode {} value.", key.text),
                     ));
                 }
             }
             parameters.push(Parameter {
-                name: Name::read(&key)?,
+                name: Name::read(key)?,
                 value,
-                bytes: token.bytes,
+                bytes: token.bytes.clone(),
             });
         }
         let model = Self {
+            distributed: line
+                .map(|card| super::line::map_model(&card, &parameters))
+                .transpose()?,
             default_nominal_kelvin: analyses.temperatures.nominal() + 273.15,
             junction_shunt: analyses
                 .numerical
@@ -129,6 +138,8 @@ impl Model {
             "NPN" | "PNP" => b'Q',
             "SW" => b'S',
             "CSW" => b'W',
+            "LTRA" => b'O',
+            "TXL" => b'Y',
             "R" => b'R',
             "C" => b'C',
             "L" => b'L',

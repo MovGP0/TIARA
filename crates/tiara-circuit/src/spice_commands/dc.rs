@@ -4,7 +4,7 @@
 const MODEL_TYPES: &[&str] = &[
     "GASFET", "NMF", "PMF", "CAP", "C", "IND", "RES", "R", "D", "NPN", "PNP", "LPNP", "NJF", "PJF",
     "NMOS", "PMOS", "VSWITCH", "ISWITCH", "SW", "CSW", "CORE", "UGATE", "UTGATE", "UEFF", "UGFF",
-    "UIO", "DINPUT", "DOUTPUT", "TRN",
+    "UIO", "DINPUT", "DOUTPUT", "TRN", "LTRA", "TXL",
 ];
 
 /// The values at which to sample a DC sweep.

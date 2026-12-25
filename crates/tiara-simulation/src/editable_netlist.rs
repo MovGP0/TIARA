@@ -21,7 +21,9 @@ mod transfer;
 mod transient;
 
 // Cards bound directly by the editor bypass the legacy device reader.
-const DIRECT: [char; 12] = ['T', 't', 'J', 'j', 'M', 'm', 'Q', 'q', 'S', 's', 'W', 'w'];
+const DIRECT: [char; 16] = [
+    'T', 't', 'O', 'o', 'Y', 'y', 'J', 'j', 'M', 'm', 'Q', 'q', 'S', 's', 'W', 'w',
+];
 pub use nodal::NodeVoltage;
 pub use transfer::{DcTransfer, TemperatureRun};
 pub use transient::TransientRun;
@@ -107,7 +109,7 @@ pub struct Element {
     pub nodes: Vec<Name>,
     pub model: Option<Name>,
     switch: Option<Box<crate::dc_solver::BoundSwitch>>,
-    line: Option<Box<crate::dc_solver::BoundLine>>,
+    line: Option<Box<line::Binding>>,
     bipolar: Option<Box<bipolar::Device>>,
     mosfet: Option<Box<mosfet::Instance>>,
     diode: diode::Instance,

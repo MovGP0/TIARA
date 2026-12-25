@@ -1880,6 +1880,63 @@ K1 Lp Ls -.5
 }
 
 #[test]
+fn distributed_line_sweep_and_model_diagnostic_use_the_current_draft() {
+    let source = r"Matched cable
+Vin in 0 DC 1 AC 1
+Rs in a 50
+O1 a 0 b ref copper
+Vref ref 0 3
+Rl b ref 50
+.model Copper LTRA(r=5 l=250n g=2m c=100p len=1)
+.op
+.ac lin 2 50Meg 150Meg
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = dispatch(&mut state, &info);
+    let bias = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&bias).unwrap();
+    let nodes = json["compilation"]["voltages"].as_array().unwrap();
+    let out = nodes.iter().find(|r| r["node"] == "b").unwrap();
+    let gain = 0.5 * (-0.1_f64).exp();
+    assert!((out["volts"].as_f64().unwrap() - (3. + gain)).abs() < 1e-10);
+    let task = sweep(&mut state, &bias, None);
+    let ac = state.finish_run(task).unwrap().unwrap();
+    let json = serde_json::to_value(&ac).unwrap();
+    let table = &json["compilation"]["transfer"]["voltage"];
+    let col = table["columns"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|v| v == "V(b)")
+        .unwrap();
+    let rows = table["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for row in rows {
+        assert!((row[col].as_f64().unwrap() - gain).abs() < 1e-10);
+    }
+
+    let bad = change(
+        &mut state,
+        &ac,
+        Command::Text {
+            text: source.replace("g=2m", "g=-2m"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = dispatch(&mut state, &bad);
+    let reply = state.finish_run(task).unwrap().unwrap();
+    let report = reply.compilation.as_ref().unwrap();
+    assert!(!report.success && report.transfer.is_none());
+    assert_eq!(
+        &reply.text[reply.selection.start..reply.selection.end],
+        "-2m"
+    );
+}
+
+#[test]
 fn line_draft_runs_differential_ports_and_selects_conflicting_delay() {
     let source = r"Quarter wave
 Vin in 0 DC 1 AC 1 PWL(0 1 1n 2 6n 2)

@@ -14,7 +14,7 @@
     "desktop:build": "tauri build --features desktop,custom-protocol --no-bundle",
     "desktop:package:windows": "tauri build --ci --config src-tauri/installer.conf.json --features desktop,custom-protocol --bundles nsis -- --locked",
     "desktop:package:linux": "tauri build --ci --config src-tauri/installer.conf.json --features desktop,custom-protocol --bundles deb -- --locked",
-    "desktop:package:macos": "tauri build --ci --config src-tauri/installer.conf.json --features desktop,custom-protocol --bundles dmg -- --locked"
+    "desktop:package:macos": "tauri build --ci --config src-tauri/installer.conf.json --features desktop,custom-protocol --bundles app,dmg -- --locked"
   },
   "dependencies": {
     "@tauri-apps/api": "2.10.1",

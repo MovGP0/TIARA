@@ -2828,7 +2828,7 @@
 				)
 			)
 		)
-		(property "Description" "6-gate schmitt trigger buffer, TSSOP-14"
+		(property "Description" "Hex buffer with Schmitt-trigger inputs, TSSOP-14"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2839,7 +2839,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Buf LVC CMOS"
+		(property "ki_keywords" "AHCV CMOS buffer Schmitt"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36983,7 +36983,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS125"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls125a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -36994,7 +36994,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad buffer 3-State outputs"
+		(property "Description" "Quad three-state buffer, active-low enables"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37402,7 +37402,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS126"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls126a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37413,7 +37413,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad buffer 3-State outputs"
+		(property "Description" "Quad three-state buffer, active-high enables"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37822,7 +37822,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS13"
+		(property "Datasheet" "https://cdn.semikey.com/upload/pdfs/ca/5e/ca5eeecf6d6e81b26b17f231d6d47250.pdf#page=3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37833,7 +37833,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual 4-input NAND Schmitt trigger"
+		(property "Description" "Dual 4-input NAND gate with Schmitt-trigger inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -37854,7 +37854,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL Nand4"
+		(property "ki_keywords" "TTL NAND4 Schmitt"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -38441,6 +38441,44 @@
 			)
 		)
 		(symbol "74LS13_3_0"
+			(pin no_connect line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
@@ -41232,7 +41270,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn54ls136.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn54ls136.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41243,7 +41281,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad 2-input XOR Open Collector"
+		(property "Description" "Quad 2-input XOR gate, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65303,7 +65341,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS26"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls26.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -65314,7 +65352,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad 2-input NAND Open collector"
+		(property "Description" "Quad 2-input NAND gate, 15 V open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80306,7 +80344,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS38"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls38.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80317,7 +80355,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad Buffer 2-input NAND Open collector"
+		(property "Description" "Quad 2-input NAND buffer, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98391,7 +98429,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LVC125"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc125a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98402,7 +98440,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad buffer 3-State outputs"
+		(property "Description" "Quad three-state buffer, active-low enables, low-voltage CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98413,7 +98451,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL buffer 3State"
+		(property "ki_keywords" "LVC CMOS buffer 3State"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -98424,7 +98462,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* SSOP?14* TSSOP*4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103531,7 +103569,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "TSSOP*4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

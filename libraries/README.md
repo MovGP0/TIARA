@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad adders, parity and comparators
+
+Both styles keep the original wire endpoints for 23 entries across 4xxx_IEEE, 74xx and 74xx_IEEE. The IEC drawings number bits from zero by weight. Check the physical pad and manufacturer signal when switching families.
+
+| Entries | Wiring and logic checks |
+| --- | --- |
+| [4008](https://www.onsemi.com/download/data-sheet/pdf/mc14008b-d.pdf#page=1) | The pin-compatible MC14008B names its inputs A1 to A4 and B1 to B4. The old names were zero-based. The low bit still enters at 7 and 6. Carry enters at 9 and leaves at 14. |
+| [7483 and 74LS83](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=181), [74LS283](https://www.ti.com/lit/ds/symlink/sn74ls283.pdf#page=1) | The 83 entries match Fairchild's 83A pinout. Supply and ground occupy 5 and 12, carry enters at 13 and leaves at 14. The 283 instead uses 16 and 8 for power, 7 and 9 for carry. |
+| [74LS280](https://www.ti.com/lit/ds/symlink/sn74ls280.pdf#page=1) | For an even count of high inputs, 5 is high. For an odd count, 6 is high. The IEEE entry had an overbar on ODD and omitted unused pad 3. |
+| [4585](https://www.ti.com/lit/ds/symlink/cd4585b.pdf#page=1), [7485 and 74LS85](https://www.ti.com/lit/ds/symlink/sn74ls85.pdf#page=1), [74HC85 and 74HCT85](https://www.ti.com/lit/ds/symlink/cd74hc85.pdf#page=3) | Cascade inputs for less, equal and greater occupy 5, 6 and 4 on the 4585 and 2, 3 and 4 on the 74 series. For a single stage drive only the equality input high. The 74xx layout keeps the cascade inputs on the right, above the outputs. |
+| [74LS682 through 74LS689](https://sapr.asvcorp.ru/datasheets/55/04/00000000455.pdf#page=1) | Odd suffixes use open collectors and need external pull-ups on their outputs. The internal 20 kΩ pull-ups on the 682 and 683 are on Q inputs. On 686 and 687, pin 2 enables equality and 23 enables greater-than. Pads 7 and 19 are unused. On 688 and 689, pin 1 enables equality on 19. Corrected its direction in the IEEE library. |
+| [74HC688 and 74HCT688](https://www.ti.com/lit/ds/symlink/cd54hc688.pdf#page=3) | These entries use TI's E, A, B and Y names independently of the LS parent. E and Y are active low. The IEC view shows the two operands as P and Q. |
+
 ### KiCad counter variants and output drivers
 
 On 2026-12-25 TIARA revised 26 entries in 4xxx_IEEE, 74xx_IEEE and 74xx. Existing pad numbers and wire endpoints are unchanged. Recheck electrical rules on buses that use these symbols. The two drawing styles now use the same output types.

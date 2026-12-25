@@ -10441,7 +10441,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc237.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc137.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10452,7 +10452,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer with address latches, DIP-16/SOIC-16/SSOP-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, address latches, active-low outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10474,7 +10474,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* SSOP*5.3x6.2mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10829,7 +10829,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc238.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc138.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10840,7 +10840,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer inverting, DIP-16/SOIC-16/SSOP-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, active-low outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10862,7 +10862,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* SSOP*5.3x6.2mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13023,7 +13023,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc237.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc237.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13034,7 +13034,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer with address latches, DIP-16/SOIC-16/SSOP-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, address latches, active-high outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13056,7 +13056,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* SSOP*5.3x6.2mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13422,7 +13422,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer, DIP-16/SOIC-16/SSOP-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, active-high outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13444,7 +13444,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19988,7 +19988,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc237.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hct137.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19999,7 +19999,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer with address latches, DIP-16/SOIC-16/SSOP-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, address latches, active-low outputs, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20021,7 +20021,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* SSOP*5.3x6.2mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20069,7 +20069,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc238.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hct138.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20080,7 +20080,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer inverting, DIP-16/SOIC-16/SSOP-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, active-low outputs, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20102,7 +20102,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* SSOP*5.3x6.2mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20389,7 +20389,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc237.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hct237.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20400,7 +20400,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer with address latches, DIP-16/SOIC-16/SSOP-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, address latches, active-high outputs, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20422,7 +20422,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* SSOP*5.3x6.2mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20470,7 +20470,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc238.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hct238.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20481,7 +20481,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer, DIP-16/SOIC-16/SSOP-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, active-high outputs, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20503,7 +20503,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x9.9mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47635,7 +47635,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS137"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn54ls137.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47646,7 +47646,7 @@
 				)
 			)
 		)
-		(property "Description" "Decoder 3 to 8, address latches"
+		(property "Description" "3-to-8 decoder/demultiplexer, address latches, active-low outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47678,7 +47678,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48034,7 +48034,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS138"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls138.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48045,7 +48045,7 @@
 				)
 			)
 		)
-		(property "Description" "Decoder 3 to 8 active low outputs"
+		(property "Description" "3-to-8 decoder/demultiplexer, active-low outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48077,7 +48077,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48433,7 +48433,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74ls139a.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls139a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48444,7 +48444,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Decoder 1 of 4, Active low outputs"
+		(property "Description" "Dual 2-to-4 decoder/demultiplexer, active-low enables and outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48476,7 +48476,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48943,7 +48943,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS145"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls145.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48954,7 +48954,7 @@
 				)
 			)
 		)
-		(property "Description" "Decoder 1 to 10, Open Collector"
+		(property "Description" "BCD-to-decimal decoder/driver, active-low open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48986,7 +48986,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93074,7 +93074,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS42"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls42.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93085,7 +93085,7 @@
 				)
 			)
 		)
-		(property "Description" "4 to 10 line Decoder"
+		(property "Description" "BCD-to-decimal decoder, active-low push-pull outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93117,7 +93117,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93552,7 +93552,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS47"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls47.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93563,7 +93563,7 @@
 				)
 			)
 		)
-		(property "Description" "BCD to 7-segment Driver, Open Collector, 30V outputs"
+		(property "Description" "BCD to seven-segment decoder/driver, active-low 15 V open-collector outputs, ripple blanking"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93595,7 +93595,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93661,10 +93661,10 @@
 					)
 				)
 			)
-			(pin input inverted
+			(pin bidirectional inverted
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "BI"
+				(name "BI/RBO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -93951,7 +93951,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS48"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls47.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93962,7 +93962,7 @@
 				)
 			)
 		)
-		(property "Description" "BCD to 7-segment Decoder/driver, Active High outputs"
+		(property "Description" "BCD to seven-segment decoder/driver, active-high outputs with internal 2 kOhm pull-ups, ripple blanking"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93994,7 +93994,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94060,10 +94060,10 @@
 					)
 				)
 			)
-			(pin input inverted
+			(pin bidirectional inverted
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "BI"
+				(name "BI/RBO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -94150,7 +94150,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 -2.54 180)
 				(length 5.08)
 				(name "e"
@@ -94168,7 +94168,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 0 180)
 				(length 5.08)
 				(name "d"
@@ -94186,7 +94186,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 2.54 180)
 				(length 5.08)
 				(name "c"
@@ -94204,7 +94204,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 5.08 180)
 				(length 5.08)
 				(name "b"
@@ -94222,7 +94222,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 7.62 180)
 				(length 5.08)
 				(name "a"
@@ -94240,7 +94240,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 -7.62 180)
 				(length 5.08)
 				(name "g"
@@ -94258,7 +94258,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "f"
@@ -94350,7 +94350,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74ls47"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls47.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94361,7 +94361,7 @@
 				)
 			)
 		)
-		(property "Description" "BCD to 7-segment decoder/driver, Open collector"
+		(property "Description" "BCD to seven-segment decoder/driver, active-high open-collector outputs, active-low blanking input"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -94393,7 +94393,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108875,7 +108875,7 @@
 				)
 			)
 		)
-		(property "Description" "3-to-8 line decoder/multiplexer, SOIC-16"
+		(property "Description" "3-to-8 decoder/demultiplexer, active-high outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108897,7 +108897,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x9.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

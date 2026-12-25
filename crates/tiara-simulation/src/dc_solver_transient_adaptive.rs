@@ -60,10 +60,15 @@ impl<'a> Reports<'a> {
         circuit: &Circuit,
         history: &TransientHistory,
         output: &mut Table,
-        row: Vec<f64>,
+        mut row: Vec<f64>,
         steps: &mut u32,
         omitted: &mut Vec<f64>,
     ) -> Result<(), Error> {
+        if let Some(&report) = self.remaining.and_then(|times| times.first())
+            && history.waves.report_at_jump(circuit, report)
+        {
+            row[0] = report;
+        }
         if self.due(row[0]) {
             if history.waves.singular {
                 omitted.push(row[0]);
@@ -166,7 +171,7 @@ pub(super) fn run_counted(
     let max_step = circuit.line_limit(Some(max_step)).unwrap_or(max_step);
     let mut trial_interval = max_step.min((stop / 128.0).max(f64::from_bits(1)));
     loop {
-        if at >= stop {
+        if at >= stop || reports.remaining.is_some_and(<[f64]>::is_empty) {
             if reports.remaining.is_some_and(|times| !times.is_empty()) {
                 return Err(Error::DoesNotSettle);
             }

@@ -196,10 +196,18 @@ enum Diffusion {
     CoupledStorage,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum WaveEvent {
+    #[default]
+    Smooth,
+    Corner,
+    Jump,
+}
+
 #[derive(Clone, Debug, Default)]
 pub(super) struct Waves {
     time: f64,
-    corner: bool,
+    event: WaveEvent,
     local_storage: bool,
     diffusion: Diffusion,
     pub(super) singular: bool,
@@ -264,11 +272,33 @@ impl Waves {
         }
         (bound, jump)
     }
+    // A report rounded just beyond a launch or arrival observes its right limit.
+    // Keep the clock at the actual event. A one-ulp integration
+    // step would magnify charge roundoff into a spurious current.
+    pub(super) fn report_at_jump(&self, circuit: &Circuit, report: f64) -> bool {
+        self.event == WaveEvent::Jump
+            && !self.singular
+            && self.time < report
+            && report - self.time <= 4. * f64::EPSILON * report
+            && self.dispersion.as_ref().is_some_and(|h| {
+                let (stop, corner, _) = h.boundary(report);
+                stop >= report && !corner
+            })
+            && !self
+                .queues
+                .iter()
+                .any(|q| q.next_event(self.time).is_some_and(|(t, _)| t <= report))
+            && !circuit
+                .drives
+                .iter()
+                .any(|(_, w)| w.next_breakpoint(self.time).is_some_and(|t| t <= report))
+    }
+
     // A report time and a flight time are computed independently. Look
     // only as far as the first rounded jump, never across another event.
     pub(super) fn report_arrival(&self, circuit: &Circuit, at: f64) -> Option<f64> {
         let h = self.dispersion.as_ref()?;
-        if self.corner || at <= 0. {
+        if self.event != WaveEvent::Smooth || at <= 0. {
             return None;
         }
         let ceiling = 4.0_f64.mul_add(f64::EPSILON * at, at);
@@ -302,7 +332,15 @@ impl Waves {
         }
         self.singular = false;
         self.time = next;
-        self.corner = self.dispersion.as_ref().is_some_and(|h| h.boundary(next).1)
+        let boundary = self.dispersion.as_ref().map(|h| h.boundary(next));
+        self.event = if boundary.is_some_and(|(_, _, jump)| jump)
+            || circuit
+                .drives
+                .iter()
+                .any(|(_, w)| w.next_jump(at).is_some_and(|t| t <= next))
+        {
+            WaveEvent::Jump
+        } else if boundary.is_some_and(|(_, corner, _)| corner)
             || circuit
                 .drives
                 .iter()
@@ -310,10 +348,16 @@ impl Waves {
             || self
                 .queues
                 .iter()
-                .any(|q| q.next_event(at).is_some_and(|(t, _)| coincident(t, next)));
+                .any(|q| q.next_event(at).is_some_and(|(t, _)| coincident(t, next)))
+        {
+            WaveEvent::Corner
+        } else {
+            WaveEvent::Smooth
+        };
     }
     pub(super) const fn restart_derivatives(&self) -> bool {
-        (self.local_storage || self.dispersion.is_some()) && self.corner
+        (self.local_storage || self.dispersion.is_some())
+            && !matches!(self.event, WaveEvent::Smooth)
     }
     pub(super) fn initialize(
         &mut self,
@@ -404,14 +448,18 @@ impl Waves {
         if !matches!(mode, Mode::Bias)
             && let Some(h) = &mut self.dispersion
         {
-            h.accept(point, self.corner)?;
+            h.accept(point, self.event != WaveEvent::Smooth)?;
         }
         for ((line, wave), q) in circuit.wave_lines().zip(&mut self.queues) {
             let waves = point.outgoing_waves(&line.name, [&line.nodes[0], &line.nodes[1]], wave)?;
             if matches!(mode, Mode::Bias) {
                 *q = LineHistory::new(wave.delay, waves)?;
             }
-            q.record(self.time, waves, self.corner || self.time == 0.)?;
+            q.record(
+                self.time,
+                waves,
+                self.event != WaveEvent::Smooth || self.time == 0.,
+            )?;
         }
         Ok(())
     }

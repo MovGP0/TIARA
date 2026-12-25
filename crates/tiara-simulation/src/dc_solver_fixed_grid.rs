@@ -1,8 +1,9 @@
 //! Fixed reporting times shared by the linear backend and TIARA's general solver.
 
 use super::{
-    Circuit, Error, Part, StepSpan, StoredEnergy, Table, TransientHistory, TransientRule,
-    general_step, solve_at_fixed_storage, transient_columns, transient_row, transient_start,
+    Circuit, Error, Part, StepSpan, StepTarget, StoredEnergy, Table, TransientHistory,
+    TransientRule, general_step, solve_at_fixed_storage, transient_columns, transient_row,
+    transient_start,
 };
 use crate::linear::{Linear, labels};
 use crate::spice_netlist::TransientInitialState;
@@ -52,11 +53,11 @@ pub(super) fn report_row(
     if following.is_some_and(|t| t <= arrival) {
         return Ok(row);
     }
-    let table = general_step(
+    let (_, table) = general_step(
         circuit,
         &mut history.clone(),
         at,
-        arrival,
+        StepTarget::Exact(arrival),
         None,
         steps,
         || false,
@@ -141,20 +142,27 @@ impl Grid<'_> {
                 omitted.push(next);
                 continue;
             }
+            let mut accepted = next;
             let row = if next == 0.0 {
                 transient_row(&columns, initial.ok_or(Error::DoesNotSettle)?, at)?
             } else if let Some(driver) = &mut backend {
                 driver.advance(at, next, self, &columns)?
             } else {
-                let table = general_step(
+                let target = if initial.is_some() {
+                    StepTarget::Report(next)
+                } else {
+                    StepTarget::Exact(next)
+                };
+                let (time, table) = general_step(
                     circuit,
                     self.history,
                     at,
-                    next,
+                    target,
                     self.max_step,
                     self.steps,
                     self.cancelled,
                 )?;
+                accepted = time;
                 if initial.is_some() && self.history.waves.singular {
                     omitted.push(next);
                     at = next;
@@ -175,7 +183,7 @@ impl Grid<'_> {
                 }
             };
             rows.push(row);
-            at = next;
+            at = accepted;
         }
         Ok(Table { columns, rows })
     }

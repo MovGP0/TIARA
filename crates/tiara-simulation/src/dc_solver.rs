@@ -1715,15 +1715,22 @@ fn transient_step(
     .advance(at, to)
 }
 
+#[derive(Clone, Copy)]
+enum StepTarget {
+    Exact(f64),
+    Report(f64),
+}
+
 fn general_step(
     circuit: &Circuit,
     history: &mut TransientHistory,
     mut at: f64,
-    to: f64,
+    target: StepTarget,
     max_step: Option<f64>,
     steps: &mut u32,
     cancelled: impl Fn() -> bool,
-) -> Result<Table, Error> {
+) -> Result<(f64, Table), Error> {
+    let (StepTarget::Exact(to) | StepTarget::Report(to)) = target;
     let max_step = circuit.line_limit(max_step);
     let mut span = StepSpan::new(at, max_step);
     loop {
@@ -1761,13 +1768,16 @@ fn general_step(
                 let edge = solve_at_fixed_storage(circuit, history, next, &[])?;
                 // Keep the finite left solution for adaptive error estimation.
                 // A singular right limit has no publishable result row.
-                if next >= to && !history.waves.singular {
-                    return Ok(edge);
+                if (next >= to && !history.waves.singular)
+                    || (matches!(target, StepTarget::Report(_))
+                        && history.waves.report_at_jump(circuit, to))
+                {
+                    return Ok((next, edge));
                 }
             }
         }
         if next >= to {
-            return Ok(table);
+            return Ok((next, table));
         }
         at = next;
     }

@@ -307,6 +307,31 @@ fn diode_series_drop_at_the_dispersive_front_preserves_junction_charge() {
 }
 
 #[test]
+fn report_just_after_a_launch_keeps_the_far_gate_at_bias_until_arrival() {
+    // Decimal source delay and the grid product round differently.
+    // The JFET cannot see the launch before the 5 ns flight time.
+    for delay in [3, 6, 7] {
+        let stop = delay + 5;
+        for options in ["", ".options TRTOL=7\n"] {
+            let deck = format!(
+                "Launch\nVin in 0 DC -1 PULSE(-1 -0.5 {delay}n 0 0 10n 20n)\nRg in a 50\nO1 a 0 g 0 cab\n.model cab LTRA(R=50 L=250n C=100p LEN=1)\nVdd vdd 0 10\nRload vdd d 1k\nRbias s 0 100\nJ1 d g s amp\n.model amp NJF(RD=20 RS=5 CGS=100p CGD=50p)\n{options}.tran .5n {stop}n 0 .1n\n.end"
+            );
+            let wave = run_transient(&deck);
+            let gate = wave.column("V(g)").unwrap();
+            let (&front, before) = gate.split_last().unwrap();
+            for &v in before {
+                near(v, gate[0]);
+            }
+            let load = 1. / 1020. + 1. / 105.;
+            near(
+                front - gate[0],
+                0.5 * (-0.5_f64).exp() / 50_f64.mul_add(load, 1.),
+            );
+        }
+    }
+}
+
+#[test]
 fn switch_transition_launches_a_delayed_front() {
     let source = "Switch\nVin in 0 1\nVgate g 0 PWL(0 0 2n 2 10n 2)\nS1 in a g 0 key\n.model key SW(VT=1 VH=0 RON=50 ROFF=1Meg)\nO1 a 0 b 0 cab\n.model cab LTRA(R=10 L=250n C=100p LEN=1)\nRl b 0 50\n.tran .5n 7n 0 .125n\n.end";
     let t = run_transient(source);
@@ -367,5 +392,26 @@ fn report_samples_the_rounded_front_without_advancing_the_source() {
         // prevents treating this report as an isolated step.
         let pulse = run_transient(&deck.replace("120p", "8e-27"));
         near(pulse.column("V(b)").unwrap()[16], 0.);
+    }
+}
+
+#[test]
+fn report_just_after_arrival_respects_an_intervening_source_or_second_front() {
+    // The 12th report is one representable time after the first front.
+    // The marker jumps at the report itself. A pulse four source-time
+    // ulps wide also has its second arrival at exactly this report.
+    let base = "Adjacent\nVin in 0 PULSE(0 1 1n 0 0 10n 20n)\nRs in a 50\nO1 a 0 b 0 cab\n.model cab LTRA(R=50 L=250n C=100p LEN=1)\nRl b 0 50\n.tran .5n 6.5n 0 .1n\n.end";
+    let front = 0.5 * (-0.5_f64).exp();
+    for options in ["", ".options TRTOL=7\n"] {
+        let deck = base.replace(".tran", &format!("{options}.tran"));
+        let marked = deck.replace(
+            ".tran",
+            "Vm m 0 PULSE(0 1 6.000000000000001e-9 0 0 1n 20n)\n.tran",
+        );
+        let table = run_transient(&marked);
+        near(table.column("V(m)").unwrap()[12], 1.);
+        near(table.column("V(b)").unwrap()[12], front);
+        let short = run_transient(&deck.replace("10n", "8.271806125530277e-25"));
+        near(short.column("V(b)").unwrap()[12], 0.);
     }
 }

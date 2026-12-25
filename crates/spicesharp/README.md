@@ -382,8 +382,14 @@ fn main() -> Result<(), Error> {
 ```
 
 With a separate capacitor or inductor integrating the singular response,
-use `startup_limit(max_step)` before `boundary`. For constant-impedance
-sections, bind their incoming waves too and record the outgoing pairs
+use `startup_limit(max_step)` before `boundary`. Recompute the limit
+from each accepted time, including after a shortened step. For one
+diffusion time after a jump, the suggested grid advances in equal
+increments of (elapsed time / diffusion time)^(2/9), subject to the
+step ceiling. This resolves the inverse square root at startup while
+keeping the caller's integration rule. The grid uses at most 896
+increments before clipping at report times or other boundaries.
+For constant-impedance sections, bind their incoming waves too and record the outgoing pairs
 returned by `launch` in the corresponding queues. Clones can explore
 different trials. An accepted point or launch makes all earlier trials
 stale for that history. A switch crossing that would require holding the

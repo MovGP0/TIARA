@@ -15,54 +15,87 @@ fn rc(r: f64, c: f64, length: f64) -> Rlgc {
     }
 }
 
+// Normalize time by RC. For an open line behind a series capacitor
+// of r times the line capacitance, the far-end step transform is
+// 1 / [s (cosh(sqrt(s)) + sinh(sqrt(s)) / (r sqrt(s)))].
+// The poles at -k² satisfy k + atan(r k) = n pi. The near end
+// multiplies each residue by cos(k). The LG dual has the same poles.
+fn sharing_modes(r: f64) -> Vec<(f64, f64, f64)> {
+    (1..=48)
+        .map(|n| {
+            let target = f64::from(n) * PI;
+            let (mut lo, mut hi) = (target - PI / 2., target);
+            for _ in 0..55 {
+                let k = lo.midpoint(hi);
+                if k + (r * k).atan() < target {
+                    lo = k;
+                } else {
+                    hi = k;
+                }
+            }
+            let k = lo.midpoint(hi);
+            let (sin, cos) = k.sin_cos();
+            let residue = 2. * r / (r + 1.).mul_add(cos, -r * k * sin);
+            (k * k, residue * cos, residue)
+        })
+        .collect()
+}
+
 #[test]
 fn series_charge_and_parallel_flux_give_dual_step_responses() -> Result<(), Error> {
-    // A series C0=1/2 initially passes the entire step. At equilibrium
-    // charge divides with C=1 over the line. Duality gives the same
-    // equation for a parallel L0=1/2 and the LG port current.
-    let mut previous = f64::INFINITY;
-    for n in [32, 64, 128, 256] {
-        let capacitive = Circuit::new([
-            ("U", "in", "0", Voltage(1.)),
-            ("C0", "in", "a", Capacitor(0.5)),
-            ("cab", "a", "0", DistributedLine(["b", "0"], rc(1., 1., 1.))),
-        ])?;
-        let dual = Rlgc {
-            inductance: 1.,
-            conductance: 1.,
-            length: 1.,
-            ..Rlgc::default()
-        };
-        let inductive = Circuit::new([
-            ("I", "0", "a", Current(1.)),
-            ("L0", "a", "0", Inductor(0.5)),
-            ("cab", "a", "0", DistributedLine(["0", "0"], dual)),
-        ])?;
-        let mut v = capacitive.transient_with_ic(Integration::Trapezoidal, &[])?;
-        let mut i = inductive.transient_with_ic(Integration::Trapezoidal, &[])?;
-        v.launch_lines(&[])?;
-        i.launch_lines(&[])?;
-        let mut error = 0_f64;
-        let mut gap = 0_f64;
-        for j in 1..=4 * n {
-            let at = f64::from(j) / f64::from(n);
-            let p = v.advance_waveforms(at, 1. / f64::from(n), &[])?;
-            let q = i.advance_waveforms(at, 1. / f64::from(n), &[])?;
-            let [near, far] = q.line_currents("cab")?;
-            gap = gap.max((p.voltage("a")? - near).abs());
-            gap = gap.max((p.voltage("b")? + far).abs());
-            if j == 1 {
-                assert!(near > 0.6);
+    // A series capacitor initially passes the entire step, then
+    // shares charge with the open line. The dual shares flux.
+    for ratio in [0.125, 0.5, 2.] {
+        let modes = sharing_modes(ratio);
+        let mut previous = [f64::INFINITY; 2];
+        for n in [32, 64, 128, 256] {
+            let capacitive = Circuit::new([
+                ("U", "in", "0", Voltage(1.)),
+                ("C0", "in", "a", Capacitor(ratio)),
+                ("cab", "a", "0", DistributedLine(["b", "0"], rc(1., 1., 1.))),
+            ])?;
+            let dual = Rlgc {
+                inductance: 1.,
+                conductance: 1.,
+                length: 1.,
+                ..Rlgc::default()
+            };
+            let inductive = Circuit::new([
+                ("I", "0", "a", Current(1.)),
+                ("L0", "a", "0", Inductor(ratio)),
+                ("cab", "a", "0", DistributedLine(["0", "0"], dual)),
+            ])?;
+            let mut v = capacitive.transient_with_ic(Integration::Trapezoidal, &[])?;
+            let mut i = inductive.transient_with_ic(Integration::Trapezoidal, &[])?;
+            v.launch_lines(&[])?;
+            i.launch_lines(&[])?;
+            let mut error = [0_f64; 2];
+            let mut gap = 0_f64;
+            for j in 1..=4 * n {
+                let at = f64::from(j) / f64::from(n);
+                let p = v.advance_waveforms(at, 1. / f64::from(n), &[])?;
+                let q = i.advance_waveforms(at, 1. / f64::from(n), &[])?;
+                let [near, far] = q.line_currents("cab")?;
+                gap = gap.max((p.voltage("a")? - near).abs());
+                gap = gap.max((p.voltage("b")? + far).abs());
+                let mut reference = [ratio / (1. + ratio); 2];
+                for &(rate, a, b) in &modes {
+                    let decay = (-rate * at).exp();
+                    reference[0] = a.mul_add(decay, reference[0]);
+                    reference[1] = b.mul_add(decay, reference[1]);
+                }
+                error[0] = error[0].max((near - reference[0]).abs());
+                error[1] = error[1].max((-far - reference[1]).abs());
             }
-            if j == 4 * n {
-                error = (near - 1. / 3.).abs().max((far + 1. / 3.).abs());
-            }
+            assert!(gap < 1e-10);
+            assert!(
+                error[0] < previous[0] && error[1] < previous[1],
+                "{ratio} n={n} {error:?} vs {previous:?}"
+            );
+            previous = error;
         }
-        println!("storage n={n} error={error:e} gap={gap:e}");
-        assert!(gap < 1e-10 && error < previous);
-        previous = error;
+        assert!(previous[0] < 5e-5 && previous[1] < 3e-5);
     }
-    assert!(previous < 3e-5);
     Ok(())
 }
 

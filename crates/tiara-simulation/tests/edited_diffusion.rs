@@ -147,37 +147,40 @@ fn singular_startup_shares_charge_and_flux() {
     // cable share flux. Both give a 1:2 split.
     let rc = format!("Charge\nVin in 0 1\nCs in a 10n\nO1 a 0 b 0 rc\n{RC}");
     let lg = format!("Flux\nIin 0 a 20m\nLp a 0 25u\nO1 a 0 b 0 lg\nVs b 0 0\n{LG}");
-    let settings = TransientSettings {
-        end_display: "4u".into(),
-        starting_point: StartingPoint::ZeroInitialValues,
-        integration: Some(TransientIntegration {
-            method: TransientIntegrationMethod::Trapezoidal,
-            order: 2,
-        }),
-        ..Default::default()
+    let trap = TransientIntegration {
+        method: TransientIntegrationMethod::Trapezoidal,
+        order: 2,
     };
-    let trace = |deck: String| {
-        let (TransientRun::Results(t), missing) = compile(&(deck + "\n.end"))
-            .unwrap()
-            .transient_with_omissions(Some(&settings))
-            .unwrap()
-        else {
-            panic!()
+    for (integration, tolerance) in [(None, 1.5e-3), (Some(trap), 2e-5)] {
+        let settings = TransientSettings {
+            end_display: "4u".into(),
+            starting_point: StartingPoint::ZeroInitialValues,
+            integration,
+            ..Default::default()
         };
-        (t, missing)
-    };
-    let (volts, mv) = trace(rc);
-    let (amps, mi) = trace(lg);
-    assert_eq!(mv, vec![0.]);
-    assert_eq!(mi, mv);
-    assert_eq!(volts.rows.len(), 1000);
-    assert_eq!(amps.rows.len(), 1000);
-    let far = volts.column("V(b)").unwrap();
-    let short = amps.column("I(Vs)").unwrap();
-    for (&v, i) in far.iter().zip(short) {
-        near(v, 50. * i, 1e-8);
+        let trace = |deck: &str| {
+            let (TransientRun::Results(t), missing) = compile(&format!("{deck}\n.end"))
+                .unwrap()
+                .transient_with_omissions(Some(&settings))
+                .unwrap()
+            else {
+                panic!()
+            };
+            (t, missing)
+        };
+        let (volts, mv) = trace(&rc);
+        let (amps, mi) = trace(&lg);
+        assert_eq!(mv, vec![0.]);
+        assert_eq!(mi, mv);
+        assert_eq!(volts.rows.len(), 1000);
+        assert_eq!(amps.rows.len(), 1000);
+        let far = volts.column("V(b)").unwrap();
+        let short = amps.column("I(Vs)").unwrap();
+        for (&v, i) in far.iter().zip(short) {
+            near(v, 50. * i, 1e-8);
+        }
+        near(far[999], 1. / 3., tolerance);
     }
-    near(far[999], 1. / 3., 4e-5);
 }
 
 #[test]

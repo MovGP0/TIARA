@@ -210,6 +210,36 @@ fn lg_step_voltage_and_short_current_follow_the_heat_spectrum() -> Result<(), Er
 }
 
 #[test]
+fn startup_survives_compression_retries_and_cancelled_jumps() -> Result<(), Error> {
+    let source = |v| build(v, 0., RC, false);
+    let mut h = source(0.)?
+        .dispersive_history(None)?
+        .ok_or(Error::NonFinite)?;
+    let dt = TAU / 32.;
+    h.launch(source(1.)?, &[])?;
+    let first = h.startup_limit(dt);
+    assert!(first > 0. && first < dt);
+    // Deliberately skip the suggested refinement. Compress the launch
+    // into the old modes before asking for the next storage interval.
+    for t in [0.125, 0.25, 0.4] {
+        let sample = step(&h, source(1.)?, t * TAU)?;
+        h.accept(&sample, false)?;
+    }
+    let later = h.startup_limit(dt);
+    assert!(first < later && later < dt);
+    let abandoned = step(&h, source(1.)?, h.time() + later)?;
+    h.launch(source(0.)?, &[])?;
+    assert!(h.startup_limit(dt) < later);
+    assert!(h.accept(&abandoned, false).is_err());
+    h.launch(source(1.)?, &[])?;
+    assert_eq!(h.startup_limit(dt).to_bits(), later.to_bits());
+    let settled = step(&h, source(1.)?, TAU)?;
+    h.accept(&settled, false)?;
+    assert_eq!(h.startup_limit(dt).to_bits(), dt.to_bits());
+    Ok(())
+}
+
+#[test]
 fn held_charge_survives_singular_startup_and_companion_changes() -> Result<(), Error> {
     const C: f64 = 10e-9;
     let build = |storage| {

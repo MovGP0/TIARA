@@ -57,6 +57,10 @@ pub struct Line {
     model: Model,
     bias: Values,
     samples: Vec<Sample>,
+    // Last jump strictly before the current sample, even after its
+    // kernel has been compressed. A same-time relaunch can cancel it
+    // only while the jump is still the current sample.
+    previous_jump: Option<f64>,
     clamped: [bool; 2],
 }
 
@@ -158,6 +162,7 @@ impl Circuit<'_> {
                 model,
                 bias: Values::default(),
                 samples: vec![Sample::default()],
+                previous_jump: None,
                 clamped: std::array::from_fn(|i| {
                     crate::topology::prescribed_port(self, d.name, i, pins[i], model.dual)
                 }),
@@ -456,44 +461,51 @@ impl Line {
         Ok(sample)
     }
 
-    pub(crate) fn singular(&self) -> bool {
+    fn current_jump(&self) -> Option<f64> {
         self.samples
             .last()
-            .is_some_and(|s| s.jump.iter().any(|&v| v != 0.))
+            .filter(|s| s.jump.iter().any(|&v| v != 0.))
+            .map(|s| s.time)
     }
 
-    // A clamped step has a 1/sqrt(t) current (dual voltage). When
-    // discrete storage integrates that current, equal intervals lose
-    // O(sqrt(dt)) charge in the first step. Use a fourth-power time
-    // grid near the edge to resolve the integrable singularity.
+    pub(crate) fn singular(&self) -> bool {
+        self.current_jump().is_some()
+    }
+
+    // The integral of the leading port response grows as sqrt(age).
+    // For t = x^p the first Euler step loses O(N^(-p/2)) charge or
+    // flux. Taking p > 4 puts that error below second order and makes
+    // the trapezoidal panel errors summable without a logarithmic loss.
+    // The kernel compression cutoff is unrelated to storage accuracy.
     pub(crate) fn startup_limit(&self, now: f64, max_step: f64) -> f64 {
-        let Some(edge) = self
-            .samples
-            .iter()
-            .rev()
-            .find(|s| s.jump.iter().any(|&v| v != 0.))
-        else {
+        let Some(edge) = self.current_jump().or(self.previous_jump) else {
             return max_step;
         };
-        let span = heat::CROSS * self.model.time;
-        let age = now - edge.time;
-        if age >= span {
+        let age = (now - edge) / self.model.time;
+        if age >= 1. {
             return max_step;
         }
-        let count = (64. * (span / max_step).sqrt().sqrt())
-            .clamp(64., 512.)
+        // Refine as the requested ceiling falls. Bound the work per
+        // edge and avoid excessively stiff first-step companions.
+        let count = (48. * (self.model.time / max_step).sqrt())
+            .clamp(128., 896.)
             .ceil();
-        let x = (age / span).sqrt().sqrt() * count;
-        let index = (16.0_f64.mul_add(f64::EPSILON * x, x)).floor() + 1.;
-        let next = span.mul_add((index / count).powi(4), edge.time);
-        max_step.min(next.max(now.next_up()) - now)
+        // Advance from the actual accepted time. A report, rejected
+        // trial or another line may have shortened the previous panel.
+        let x = age.powf(2. / 9.);
+        let width = ((x + count.recip()).powf(4.5) - age) * self.model.time;
+        max_step.min(width.max(now.next_up() - now))
     }
+
     pub(crate) fn accept(&mut self, sample: &Sample) {
         if let Some(last) = self.samples.last_mut()
             && sample.time.to_bits() == last.time.to_bits()
         {
             *last = *sample;
         } else {
+            if let Some(time) = self.current_jump() {
+                self.previous_jump = Some(time);
+            }
             self.samples.push(*sample);
             let old = self
                 .samples

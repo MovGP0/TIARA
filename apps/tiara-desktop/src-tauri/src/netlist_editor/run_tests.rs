@@ -1117,6 +1117,65 @@ fn erc_compile_errors_select_source_without_partial_findings() {
 }
 
 #[test]
+fn jfet_initial_voltage_edits_change_only_saved_startup_and_select_errors() {
+    let source = r"JFET gate discharge
+V1 bias 0 -1
+Rg bias gate 1k
+J1 0 gate 0 amp IC=0,-3
+.model amp NJF(CGS=1p IS=1e-24 PB=1)
+.options GMIN=0 CHGTOL=1e-17 TRTOL=1
+.tran 250p 5n 0 250p UIC
+.end";
+    let mut state = NetlistEditorState::default();
+    let mut info = open(&mut state, SOURCE);
+    for (text, start) in [
+        (source.to_owned(), -3.),
+        (source.replace(",-3", ",-2"), -2.),
+        (source.replace(" UIC", ""), -1.),
+    ] {
+        let draft = change(
+            &mut state,
+            &info,
+            Command::Text {
+                text,
+                selection: None,
+            },
+        )
+        .unwrap()
+        .unwrap();
+        let run = transient(&mut state, &draft, None);
+        info = state.finish_run(run).unwrap().unwrap();
+        let json = serde_json::to_value(&info).unwrap();
+        let result = &json["compilation"]["transfer"];
+        assert_eq!(result["columns"][2], "V(gate)");
+        let rows = result["rows"].as_array().unwrap();
+        assert_eq!(rows.len(), 21);
+        assert!((rows[0][2].as_f64().unwrap() - start).abs() < 1e-12);
+        assert!((rows[20][2].as_f64().unwrap() + 1.).abs() < 0.002);
+    }
+    for (text, token) in [
+        (source.replace(",-3", ",\n+ invalid"), "invalid"),
+        (source.replace("Rg bias gate 1k", "Vg gate 0 -1"), "J1"),
+    ] {
+        let draft = change(
+            &mut state,
+            &info,
+            Command::Text {
+                text,
+                selection: None,
+            },
+        )
+        .unwrap()
+        .unwrap();
+        let run = transient(&mut state, &draft, None);
+        info = state.finish_run(run).unwrap().unwrap();
+        let result = info.compilation.as_ref().unwrap();
+        assert!(!result.success && result.transfer.is_none());
+        assert_eq!(&info.text[info.selection.start..info.selection.end], token);
+    }
+}
+
+#[test]
 fn jfet_editor_commands_follow_the_unsaved_model_and_select_invalid_fields() {
     let mut state = NetlistEditorState::default();
     let source = r"JFET common source

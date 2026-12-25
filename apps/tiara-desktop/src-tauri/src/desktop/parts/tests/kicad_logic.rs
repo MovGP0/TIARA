@@ -9,6 +9,7 @@ mod gate_pinouts;
 mod gates;
 mod line_drivers;
 mod multiplexers;
+mod programmable;
 mod registers;
 mod selectors;
 mod shift;
@@ -35,7 +36,9 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
         ("4xxx", 52),
         ("Buffer", 2),
         ("Timer", 69),
-        ("Logic_LevelTranslator", 54),
+        ("Logic_LevelTranslator", 61),
+        ("Logic_Programmable", 16),
+        ("Timer_PLL", 21),
         ("4xxx_IEEE", 99),
     ] {
         let mut reviewed = 0;
@@ -129,6 +132,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
 fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     gates::check(body, lib, name, unit);
     clock_distribution::check(body, lib, name);
+    programmable::check(body, lib, name);
     timers_translators::check(body, lib, name, unit);
     switch_registers::check(body, lib, name, unit);
     verify_channel(body, lib, name, unit);
@@ -270,6 +274,10 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "CTR16"
                         | "t"
                         | "PLL"
+                        | "PLD"
+                        | "PAL"
+                        | "PROG"
+                        | "PLA"
                         | "TIMER"
                         | "WDT"
                         | "T/T"
@@ -546,6 +554,10 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "CD40109BPW" => (&["12"], 1, 1..=last),
         "PI6C5946002ZH" => (&["5", "6", "15", "16"], 1, 1..=last),
         "ICM7209" => (&["7"], 1, 1..=last),
+        "NCN4555MN" => (&["4", "6", "12", "16"], 1, 1..=last),
+        "FXMA108" => (&["21"], 1, 1..=last),
+        _ if name.starts_with("Si5345") => (&["5", "20", "21", "55", "56"], 1, 1..=last),
+        _ if name.starts_with("Si5342") || name.starts_with("Si5344") => (&["22"], 1, 1..=last),
         "AD9515" => (&["27", "28"], 1, 1..=last),
         "82C54_PLCC" => (&["1", "11", "15", "25"], 1, 1..=last),
         "TLC555xPW" => (&["2", "4", "6", "9", "11", "13"], 1, 1..=last),

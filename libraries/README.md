@@ -238,6 +238,17 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad programmable logic, PLLs and bus interfaces
+
+The programming view of `PAL16RP8A` applies **only to product terms 32 through 63**. The [MMI programming diagram, page 13](https://archive.org/download/bitsavers_mmidataShe_759302/PAL20AP_Data_Sheet.pdf#page=13) swaps the positions of CLOCK and OD for the other half of the array and reassigns pins 12 through 19. Use the regular symbol in normal operation.
+
+| Devices | Connection checks |
+| --- | --- |
+| [PAL20RS10](https://archive.org/download/bitsavers_amddataBooataBook_62313305/1988_AMD_PAL_Device_Data_Book.pdf#page=575) | Pins 14 through 23 are registered outputs. Pin 13 enables all ten when low. The programmed logic determines output polarity. |
+| [ADF4350](https://www.analog.com/media/en/technical-documentation/data-sheets/ADF4350.pdf#page=7) and [ADF4351](https://www.analog.com/media/en/technical-documentation/data-sheets/ADF4351.pdf#page=7) | The charge pump drives pin 7, temperature compensation drives 19 and lock detect drives 25. Pulling pin 26 low mutes the RF outputs. Connect exposed pad 33 to ground. |
+| [Si5342, Si5344 and Si5345 Rev D](https://www.skyworksinc.com/-/media/Skyworks/SL/documents/public/data-sheets/Si5345-44-42-D-DataSheet.pdf#page=46) | Si5342 uses 29 and 34 for VDDS. Si5344 uses them for output supplies 2 and 3. Connect X1 and X2 to the crystal shield in crystal mode, keeping that shield isolated from the board ground plane. |
+| [NLSV2T244](https://www.mouser.com/datasheet/2/308/NLSV2T244-D-1387965.pdf#page=2) and [NCN4555](https://www.onsemi.com/pdf/datasheet/ncn4555-d.pdf#page=3) | High OE on NLSV2T244 places B2 and B1 in high impedance. NCN4555 supplies SIM power on pad 7. A low on STOP shuts it down. |
+
 ### KiCad clock distribution and bus translators
 
 **Check existing boards using LTC6994xDCB-1 or -2.** The DFN footprint has seven pads. The [DCB package drawing](https://media.digikey.com/PDF/Data%20Sheets/Linear%20Technology%20PDFs/LTC6994%28-1%2C-2%29.pdf#page=2) identifies pad 7 as internally grounded and allows its PCB connection to be omitted. Both drawings stack passive pad 7 on ground pad 5. The S6 package has six pads and ground on pad 2.

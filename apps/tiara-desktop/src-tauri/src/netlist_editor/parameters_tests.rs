@@ -329,3 +329,44 @@ fn editor_iteration_limits_write_the_selected_card_and_invalidate_previous_bias(
         assert!((volts(&restored) - 1e-3).abs() < 1e-15);
     }
 }
+
+#[test]
+fn pivot_controls_apply_to_the_next_solve_and_rejection_selects_the_limit() {
+    for (slot, key, initial, value) in [
+        (6, "PIVREL", "PIVTOL=0.1 PIVREL=0.5", "1"),
+        (7, "PIVTOL", "PIVREL=0.5", "0.2"),
+    ] {
+        let source = format!(
+            "Rows µ\nR1 x 0 2\nG1 x 0 out 0 0.625\nR2 out 0 4\nG2 out 0 x 0 0.25\nI1 0 x 1.125\nI2 0 out 0.5\n.options {initial}\n.op\n.end\n"
+        );
+        let mut state = NetlistEditorState::default();
+        let info = open(&mut state, &source);
+        let run = solve(&mut state, &info);
+        let first = state.finish_run(run).unwrap().unwrap();
+        assert!((volts(&first) - 1.).abs() < 1e-12);
+        let late = solve(&mut state, &first);
+        let opened = begin(&mut state, &first).unwrap().unwrap();
+        let mut invalid = submission(&opened);
+        invalid["action"]["values"][slot] = json!("0");
+        assert!(finish(&mut state, invalid).unwrap_err().contains(key));
+        let mut retry = submission(&opened);
+        retry["action"]["values"][slot] = json!(value);
+        let edited = finish(&mut state, retry).unwrap().unwrap();
+        assert!(edited.text.contains(&format!("{key}={value}")));
+        assert!(edited.compilation.is_none() && state.finish_run(late).is_err());
+        let run = solve(&mut state, &edited);
+        let failed = state.finish_run(run).unwrap().unwrap();
+        let report = failed.compilation.as_ref().unwrap();
+        assert!(!report.success && report.voltages.is_none());
+        assert_eq!(
+            &failed.text[failed.selection.start..failed.selection.end],
+            "PIVTOL"
+        );
+        let undo = change(&mut state, &failed, NetlistEditorCommand::Undo)
+            .unwrap()
+            .unwrap();
+        assert_eq!(undo.text, source);
+        let run = solve(&mut state, &undo);
+        assert!((volts(&state.finish_run(run).unwrap().unwrap()) - 1.).abs() < 1e-12);
+    }
+}

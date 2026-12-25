@@ -44,7 +44,12 @@ impl BoundLine {
             LineModel::Distributed(model) => model.distortionless(far).map(|p| p.0),
         }
     }
-    fn lumped(&self) -> Option<LumpedLine> {
+    pub(super) fn ports(&self) -> [[&str; 2]; 2] {
+        let [a, b, c, d] = self.nodes.each_ref().map(String::as_str);
+        [[a, b], [c, d]]
+    }
+
+    pub(super) fn lumped(&self) -> Option<LumpedLine> {
         match self.model {
             LineModel::Ideal { .. } => None,
             LineModel::Distributed(model) => model.lumped(),
@@ -69,7 +74,7 @@ impl BoundLine {
 
 impl Circuit {
     // Allocate one slot per line after the four charge slots of each BJT.
-    const fn line_base(&self) -> usize {
+    pub(super) const fn line_base(&self) -> usize {
         self.parts.len() + 2 * self.jfets.len() + 5 * self.mosfets.len() + 4 * self.bipolars.len()
     }
     pub(super) fn line_storage(&self, key: usize) -> Option<LumpedLine> {
@@ -97,7 +102,7 @@ impl Circuit {
                     }
                 }
                 Mode::Edge => {
-                    let [a, b, c, d] = line.nodes.each_ref().map(String::as_str);
+                    let [[a, b], [c, d]] = line.ports();
                     let held = history.at(key).value;
                     match local {
                         Some(LumpedLine::Series { .. }) => {

@@ -1955,6 +1955,55 @@ Rl b ref 50
 }
 
 #[test]
+fn current_driven_line_starts_from_the_ramp_and_rejects_nonzero_initial_current() {
+    let source = r"Current ramp into a series RL line
+I1 0 a PWL(0 0 1u 1 4u 1)
+O1 a 0 b ref cable
+Vref ref 0 3
+Rload b ref 4
+.model cable LTRA(R=2 L=1u LEN=1)
+.tran 10n 4u UIC
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = transient(&mut state, &info, None);
+    let result = state.finish_run(task).unwrap().unwrap();
+    let report = result.compilation.as_ref().unwrap();
+    let Some(Transfer::TransientResults { columns, rows }) = &report.transfer else {
+        panic!("{}", report.message)
+    };
+    let column = |name: &str| columns.iter().position(|v| v == name).unwrap();
+    assert_eq!(rows.len(), 401);
+    for (i, row) in rows.iter().enumerate() {
+        let amps = (row[0] / 1e-6).min(1.);
+        let inductive = if i <= 100 { 1. } else { 0. };
+        assert!((row[column("V(a)")] - amps.mul_add(6., inductive)).abs() < 1e-10);
+        assert!((row[column("V(b)")] - amps.mul_add(4., 3.)).abs() < 1e-10);
+        assert!(row[column("I(Vref)")].abs() < 1e-10);
+    }
+
+    let bad = change(
+        &mut state,
+        &result,
+        Command::Text {
+            text: source.replace("PWL(0 0", "PWL(0 1"),
+            selection: None,
+        },
+    )
+    .unwrap()
+    .unwrap();
+    let task = transient(&mut state, &bad, None);
+    let result = state
+        .finish_run(task)
+        .unwrap()
+        .unwrap()
+        .compilation
+        .unwrap();
+    assert!(!result.success && result.transfer.is_none());
+    assert!(result.message.contains("Inconsistent held currents"));
+}
+
+#[test]
 fn editor_transient_solves_lumped_line_paths_with_independent_returns() {
     let source = r"Two paths with a 1 us time constant
 Vin in 0 1

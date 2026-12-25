@@ -2147,7 +2147,7 @@ fn solve_at_fixed_storage(
         presets,
         !circuit.clamps.is_empty() || circuit.has_models(),
     )?;
-    if let Some(table) = cutset::resolve(circuit, &devices, at)? {
+    if let Some(table) = cutset::resolve(circuit, &devices, history, at)? {
         return Ok(table);
     }
     if circuit.has_models() {

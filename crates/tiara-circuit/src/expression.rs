@@ -18,7 +18,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::spice_commands::prefix_scale;
+use crate::spice_commands::scaled_value;
 
 /// What went wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -272,9 +272,6 @@ impl Reader<'_> {
             }
         }
         let digits: String = self.text[from..self.at].iter().collect();
-        let value: f64 = digits
-            .parse()
-            .map_err(|_| Error::NotANumber(digits.clone()))?;
 
         // Letters straight after a number are its suffix. The rest of the
         // word is ignored, which is what lets `1kOhm` and `10uF` be read.
@@ -285,15 +282,12 @@ impl Reader<'_> {
         let letters: String = self.text[letters_from..self.at].iter().collect();
         self.skip_space();
 
-        if letters.is_empty() {
-            return Ok(value);
-        }
-        if self.tina_suffixes && letters == "M" {
-            return Ok(value * 1e6);
-        }
-        // Letters that are not a suffix - `10Ohm` - are a unit, and a unit
-        // does not change what the number is worth.
-        Ok(value * prefix_scale(&letters.to_lowercase()))
+        let suffix = if self.tina_suffixes && letters == "M" {
+            "meg"
+        } else {
+            &letters
+        };
+        scaled_value(&digits, suffix).ok_or(Error::NotANumber(digits))
     }
 
     /// A name, or a function applied to arguments.

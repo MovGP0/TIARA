@@ -417,8 +417,8 @@ fn native_passive_edits_update_the_binary_scalar_and_expression() {
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     let changes = [
         ("R", 0x020a, 104, b"100".as_slice(), "2.2k", 2_200.0_f64),
-        ("C", 0x020b, 110, b"1n".as_slice(), "47p", 47.0 * 1e-12),
-        ("L", 0x020c, 105, b"1m".as_slice(), "9m", 9.0 * 1e-3),
+        ("C", 0x020b, 110, b"1n".as_slice(), "47p", 47e-12),
+        ("L", 0x020c, 105, b"1m".as_slice(), "9m", 9.0 / 1_000.0),
     ];
     for (kind, _, _, _, value, _) in changes {
         let id = sheet

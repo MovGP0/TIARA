@@ -1246,7 +1246,14 @@ fn native_transient_setup_is_scoped_to_the_current_open_circuit() -> Result<(), 
     };
     assert!(status.settings.is_none());
     assert_eq!(settings.start_display, "0");
-    assert_eq!(settings.end_display, "20u");
+    // The native EULER stop is one representable step below 20 microseconds.
+    // The editor must reopen it exactly, including when a short SI label rounds up.
+    let saved = schematic_file::transient_setup(editor.sheet.document())?
+        .unwrap()
+        .stop;
+    assert_eq!(saved.to_bits(), 20e-6_f64.to_bits() - 1);
+    let shown = expression::evaluate(&settings.end_display).map_err(|e| e.to_string())?;
+    assert_eq!(shown.to_bits(), saved.to_bits());
     assert_eq!(
         settings.starting_point,
         StartingPoint::CalculateOperatingPoint

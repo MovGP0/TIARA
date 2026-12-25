@@ -59,32 +59,38 @@ pub fn parse_engineering_number(source: &str) -> Result<f64, ParseEngineeringNum
             source: source.to_owned(),
         })?;
     let (number, suffix) = source.split_at(split);
-    let number = number
-        .parse::<f64>()
-        .map_err(|_| ParseEngineeringNumberError {
-            source: source.to_owned(),
-        })?;
-    let multiplier = if suffix == "M" {
-        1e6
+    let invalid = || ParseEngineeringNumberError {
+        source: source.to_owned(),
+    };
+    let exponent = if suffix == "M" {
+        6
     } else {
         match suffix.to_ascii_lowercase().as_str() {
-            "f" => 1e-15,
-            "p" => 1e-12,
-            "n" => 1e-9,
-            "u" | "µ" => 1e-6,
-            "m" => 1e-3,
-            "k" => 1e3,
-            "meg" => 1e6,
-            "g" => 1e9,
-            "t" => 1e12,
-            _ => {
-                return Err(ParseEngineeringNumberError {
-                    source: source.to_owned(),
-                });
-            }
+            "f" => -15,
+            "p" => -12,
+            "n" => -9,
+            "u" | "µ" => -6,
+            "m" => -3,
+            "k" => 3,
+            "meg" => 6,
+            "g" => 9,
+            "t" => 12,
+            _ => return Err(invalid()),
         }
     };
-    Ok(number * multiplier)
+    parse_scaled_decimal(number, exponent).ok_or_else(invalid)
+}
+
+/// Parse a decimal with a power-of-ten scale, rounding to binary just once.
+/// For example, 100 times the nearest float to 1e-9 is one ULP above 1e-7.
+#[must_use]
+pub fn parse_scaled_decimal(decimal: &str, scale: i8) -> Option<f64> {
+    let (mantissa, exponent) = match decimal.split_once(['e', 'E']) {
+        Some((digits, power)) => (digits, power.parse::<i64>().ok()?),
+        None => (decimal, 0),
+    };
+    let adjusted = exponent.saturating_add(i64::from(scale));
+    format!("{mantissa}e{adjusted}").parse().ok()
 }
 
 /// Ports Ghidra function `FUN_00b8f7f0` at `0x00B8F7F0`.

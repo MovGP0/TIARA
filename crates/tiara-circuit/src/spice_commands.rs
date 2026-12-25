@@ -15,28 +15,45 @@ pub const ANALYSIS_COMMANDS: [&str; 4] = [".ac", ".dc", ".noise", ".tran"];
 
 pub const PROCESSING_UNSUPPORTED: &str = "SPICE command processing is not implemented yet";
 
-const SCALES: [(&str, f64); 10] = [
-    ("meg", 1e6),
-    ("mil", 25.4e-6),
-    ("t", 1e12),
-    ("g", 1e9),
-    ("k", 1e3),
-    ("m", 1e-3),
-    ("u", 1e-6),
-    ("n", 1e-9),
-    ("p", 1e-12),
-    ("f", 1e-15),
-];
+#[derive(Clone, Copy)]
+enum Scale {
+    Decimal(i8),
+    Mil,
+}
 
-fn scale(text: &str) -> Option<(&str, f64)> {
+impl Scale {
+    fn apply(self, decimal: &str) -> Option<f64> {
+        match self {
+            Self::Decimal(power) => {
+                tiara_formats::numeric_format::parse_scaled_decimal(decimal, power)
+            }
+            Self::Mil => decimal.parse::<f64>().ok().map(|value| value * 25.4e-6),
+        }
+    }
+}
+
+fn scale(text: &str) -> Option<(&str, Scale)> {
+    use Scale::{Decimal, Mil};
+    const SCALES: [(&str, Scale); 10] = [
+        ("meg", Decimal(6)),
+        ("mil", Mil),
+        ("t", Decimal(12)),
+        ("g", Decimal(9)),
+        ("k", Decimal(3)),
+        ("m", Decimal(-3)),
+        ("u", Decimal(-6)),
+        ("n", Decimal(-9)),
+        ("p", Decimal(-12)),
+        ("f", Decimal(-15)),
+    ];
     SCALES.iter().find_map(|&(prefix, value)| {
         let (start, rest) = text.split_at_checked(prefix.len())?;
         start.eq_ignore_ascii_case(prefix).then_some((rest, value))
     })
 }
 
-pub(crate) fn prefix_scale(suffix: &str) -> f64 {
-    scale(suffix).map_or(1.0, |(_, factor)| factor)
+pub(crate) fn scaled_value(decimal: &str, suffix: &str) -> Option<f64> {
+    scale(suffix).map_or_else(|| decimal.parse().ok(), |(_, factor)| factor.apply(decimal))
 }
 
 /// Parses one finite SPICE number with an optional exponent and scale.
@@ -53,15 +70,11 @@ pub fn parse_number(token: &str) -> Result<f64, String> {
     if suffix.starts_with(['e', 'E']) {
         return Err(invalid());
     }
-    let value = if let Ok(value) = decimal.parse::<f64>() {
-        if let Some((unit, factor)) = scale(suffix) {
-            if repeated_scale(unit) {
-                return Err(invalid());
-            }
-            value * factor
-        } else {
-            value
-        }
+    if scale(suffix).is_some_and(|(unit, _)| repeated_scale(unit)) {
+        return Err(invalid());
+    }
+    let value = if let Some(value) = scaled_value(decimal, suffix) {
+        value
     } else {
         if repeated_scale(suffix) {
             return Err(invalid());
@@ -87,11 +100,7 @@ fn embedded_scale(decimal: &str) -> Option<f64> {
     {
         return None;
     }
-    [before, after]
-        .concat()
-        .parse::<f64>()
-        .ok()
-        .map(|value| value * factor)
+    factor.apply(&[before, after].concat())
 }
 
 fn before_comment(source: &str) -> &str {

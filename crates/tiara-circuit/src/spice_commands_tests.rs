@@ -518,3 +518,33 @@ fn bare_r_is_a_resistor_unless_it_introduces_a_model_selector() -> Result<(), St
     assert!(dc::parse("R LIST").unwrap_err().contains("LIST value"));
     Ok(())
 }
+
+#[test]
+fn scaled_decimals_agree_across_directives_expressions_and_plain_values() {
+    for input in ["100n", "100nF", "1e2n", "0.1u", "100000p", "1E-7", "1e-10k"] {
+        assert_eq!(
+            parse_number(input).unwrap().to_bits(),
+            1e-7_f64.to_bits(),
+            "{input}"
+        );
+        assert_eq!(
+            crate::expression::evaluate(input).unwrap().to_bits(),
+            1e-7_f64.to_bits(),
+            "{input}"
+        );
+    }
+    assert_eq!(parse_number("10n0").unwrap().to_bits(), 1e-7_f64.to_bits());
+    assert_eq!(
+        parse_number("1e310m").unwrap().to_bits(),
+        1e307_f64.to_bits()
+    );
+    assert_eq!(
+        parse_number("1e-325T").unwrap().to_bits(),
+        1e-313_f64.to_bits()
+    );
+    assert_eq!(
+        parse_number("1mil").unwrap().to_bits(),
+        25.4e-6_f64.to_bits()
+    );
+    assert!(parse_number("1e306k").is_err());
+}

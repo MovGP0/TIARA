@@ -12,6 +12,8 @@ cargo run
 ```
 
 See the [simulation guide](crates/spicesharp/README.md) for supported analyses.
+The [oscilloscope guide](https://github.com/MovGP0/TIARA/wiki/Oscilloscope)
+shows how to capture, measure and export simulated signals.
 
 ## Build and test
 

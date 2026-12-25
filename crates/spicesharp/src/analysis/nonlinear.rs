@@ -136,7 +136,7 @@ impl<'a> Circuit<'a> {
         self.devices
             .iter()
             .filter_map(|d| match &d.element {
-                Element::Diode(model) if !drive.hold_storage || !model.stores_charge() => {
+                Element::Diode(model) if !drive.extra_branches.contains_key(d.name) => {
                     Some((d, model))
                 }
                 _ => None,
@@ -153,7 +153,8 @@ impl<'a> Circuit<'a> {
     ) -> Result<Vec<C>, Error> {
         let mut matrix = constraints.matrix(stamps)?;
         for d in &self.devices {
-            if !constraints.parallel.contains(d.name) || !matches!(d.element, Element::Capacitor(_))
+            if !constraints.parallel.contains(d.name)
+                || !matches!(d.element, Element::Capacitor(_) | Element::Diode(_))
             {
                 self.stamp(&mut matrix, d, drive, stamps, switches)?;
             }

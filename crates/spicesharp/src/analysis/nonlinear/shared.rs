@@ -33,6 +33,10 @@ enum Storage {
         ce_rate: Option<f64>,
         bc_fixed: bool,
     },
+    Diode {
+        model: crate::DiodeModel,
+        target: f64,
+    },
     Linear {
         cap: f64,
         target: f64,
@@ -89,22 +93,28 @@ impl<'a> Groups<'a> {
             });
         }
         for d in &circuit.devices {
-            let Element::Capacitor(cap) = d.element else {
-                continue;
-            };
             let Some(&row) = drive.extra_branches.get(d.name) else {
                 continue;
             };
             let (pair, direction) = ordered(d.p, d.n);
             if let Some(parts) = sets.get_mut(&pair) {
+                let stored = drive.history(d.name).re;
+                let storage = match d.element {
+                    Element::Capacitor(cap) => Storage::Linear {
+                        cap,
+                        target: stored,
+                    },
+                    Element::Diode(model) if model.resistance == 0. => Storage::Diode {
+                        model,
+                        target: model.junction(stored)?.charge,
+                    },
+                    _ => continue,
+                };
                 parts.push(Branch {
                     name: d.name,
                     row,
                     direction,
-                    storage: Storage::Linear {
-                        cap,
-                        target: drive.history(d.name).re,
-                    },
+                    storage,
                 });
             } else if !drive.hold_storage {
                 return Err(Error::InvalidValue(format!(
@@ -149,6 +159,12 @@ impl<'a> Groups<'a> {
                         let s = &stamps.bipolar[b.name];
                         (polarity * (target - s.state.storage().0[0]), s.base_caps[0])
                     }
+                    Storage::Diode { model, target } => {
+                        let Ok(j) = model.junction(b.direction * v) else {
+                            return Some(b.name);
+                        };
+                        (target - j.charge, j.capacitance)
+                    }
                     Storage::Linear { cap, target } => {
                         ((-cap * b.direction).mul_add(v, target), cap)
                     }
@@ -170,14 +186,18 @@ const fn ordered(a: usize, b: usize) -> ((usize, usize), f64) {
 
 impl Group<'_> {
     fn load(&self, m: &mut Matrix, stamps: &Stamps<'_>) -> Result<(), Error> {
-        let scale = self
-            .parts
-            .iter()
-            .map(|b| match b.storage {
+        // The first branch is always a bipolar. Evaluate each shunt
+        // at the same signed Newton voltage as its base junction.
+        let first = &self.parts[0];
+        let bias = first.direction * stamps.bipolar[first.name].state.voltages()[0];
+        let mut scale = 0.;
+        for b in &self.parts {
+            scale += match b.storage {
                 Storage::Base { .. } => stamps.bipolar[b.name].base_caps[0],
                 Storage::Linear { cap, .. } => cap,
-            })
-            .sum::<f64>();
+                Storage::Diode { model, .. } => model.junction(b.direction * bias)?.capacitance,
+            };
+        }
         if !scale.is_finite() || scale <= 0. {
             return Err(Error::InvalidValue(format!(
                 "{}: indeterminate shared BE charge",
@@ -190,6 +210,20 @@ impl Group<'_> {
             let sign = b.direction;
             let (rhs, slope, offset) = match b.storage {
                 Storage::Linear { cap, target } => (target, cap, 0.),
+                Storage::Diode { model, target } => {
+                    let voltage = sign * bias;
+                    let j = model.junction(voltage)?;
+                    // The diode row is its total terminal current, including
+                    // finite conduction as well as junction displacement.
+                    let g = sign * j.conductance;
+                    m.add(b.row, self.p, (-g).into());
+                    m.add(b.row, self.n, g.into());
+                    (
+                        j.capacitance.mul_add(voltage, target - j.charge),
+                        j.capacitance,
+                        (-j.conductance).mul_add(voltage, j.current),
+                    )
+                }
                 Storage::Base {
                     collector,
                     polarity,

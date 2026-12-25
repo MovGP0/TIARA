@@ -57,6 +57,15 @@ pub(super) fn solve(
             let model = *model;
             if stores_charge(model) {
                 match mode {
+                    Mode::Edge
+                        if model.resistance == 0.
+                            && !history.bipolar.is_empty()
+                            && circuit.base_pair(a, b)
+                            && forest.difference(a, b)?.is_none() =>
+                    {
+                        // The common base equation handles displacement and
+                        // conduction. Record the resulting junction below.
+                    }
                     Mode::Edge => {
                         // Hold the junction (not the whole device) at a source jump.
                         let v = history
@@ -117,6 +126,21 @@ pub(super) fn solve(
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
         fet.remember(index, history, mode, &point, previous)?;
     }
+    remember_junctions(history, mode, &point, junctions)?;
+    for (i, fet) in circuit.jfets.iter().enumerate() {
+        fet.remember(circuit.parts.len() + 2 * i, history, mode, &point)?;
+    }
+    circuit.remember_lines(history, mode, &point)?;
+    history.waves.accept(circuit, &point, mode)?;
+    measurements(circuit, parts, &labels, &point)
+}
+
+fn remember_junctions(
+    history: &mut TransientHistory,
+    mode: Mode,
+    point: &spicesharp::Point<'_, f64>,
+    junctions: Vec<(usize, DiodeModel, &str, &str, &str)>,
+) -> Result<(), Error> {
     for (k, diode, name, a, b) in junctions {
         let i = point.current(name)?;
         let voltage = (-diode.resistance).mul_add(i, point.voltage(a)? - point.voltage(b)?);
@@ -133,12 +157,7 @@ pub(super) fn solve(
             },
         );
     }
-    for (i, fet) in circuit.jfets.iter().enumerate() {
-        fet.remember(circuit.parts.len() + 2 * i, history, mode, &point)?;
-    }
-    circuit.remember_lines(history, mode, &point)?;
-    history.waves.accept(circuit, &point, mode)?;
-    measurements(circuit, parts, &labels, &point)
+    Ok(())
 }
 
 const fn no_reading() -> Table {

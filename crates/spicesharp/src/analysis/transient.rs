@@ -314,8 +314,8 @@ impl<'a> Circuit<'a> {
     /// Preserve selected independent charge branches at a caller-managed edge.
     /// The mask follows the order of [`BipolarState::voltages`]. Forward transit
     /// charge can require a change in BE voltage when BC is unconstrained.
-    /// Select all BE branches on a shared pair. Capacitors directly on
-    /// that pair start at its previous intrinsic voltage and participate
+    /// Select all BE branches on a shared pair. Capacitors and diodes without
+    /// series resistance on that pair start at its previous voltage and participate
     /// in the total charge constraint. Accept each returned storage state
     /// with [`BipolarState::at_edge`] when the entire trial succeeds.
     ///
@@ -352,12 +352,12 @@ impl<'a> Circuit<'a> {
             drive.bipolar.entry(name).or_default();
         }
         if conserve {
-            self.attach_base_capacitors(&mut drive);
+            self.attach_base_shunts(&mut drive);
         }
         self.trial(&drive)
     }
 
-    fn attach_base_capacitors<'s>(&'s self, drive: &mut Drive<'s>) {
+    fn attach_base_shunts<'s>(&'s self, drive: &mut Drive<'s>) {
         let mut bases = BTreeMap::new();
         for (&name, h) in &drive.bipolar {
             if let Some(v) = h.hold[0] {
@@ -367,13 +367,16 @@ impl<'a> Circuit<'a> {
             }
         }
         for d in &self.devices {
-            if let Element::Capacitor(c) = d.element
-                && c > 0.
-                && let Some(v) = bases.get(&(d.p, d.n))
-            {
-                drive.extra_branches.insert(d.name, 0);
-                drive.history.insert(d.name, (c * v).into());
-            }
+            let Some(&v) = bases.get(&(d.p, d.n)) else {
+                continue;
+            };
+            let held = match d.element {
+                Element::Capacitor(c) if c > 0. => c * v,
+                Element::Diode(model) if model.stores_charge() && model.resistance == 0. => v,
+                _ => continue,
+            };
+            drive.extra_branches.insert(d.name, 0);
+            drive.history.insert(d.name, held.into());
         }
         for (i, index) in drive.extra_branches.values_mut().enumerate() {
             *index = self.labels.len() + i;
@@ -1017,7 +1020,7 @@ impl<'a> Transient<'_, 'a> {
         let mut outgoing = BTreeMap::new();
         let (point, storage) = self.circuit.solve_edge(drive, &initial, &mut outgoing)?;
         self.record_lines(self.time, &point, allow_jump)?;
-        self.accept_base_charge(&outgoing, &point);
+        self.accept_base_charge(&outgoing, &point)?;
         self.mos1 = storage;
         self.switches.clone_from(point.switches());
         self.uninitialized = false;
@@ -1066,9 +1069,9 @@ impl<'a> Transient<'_, 'a> {
         &mut self,
         states: &BTreeMap<&'a str, BipolarState>,
         point: &Point<'a, f64>,
-    ) {
+    ) -> Result<(), Error> {
         if states.is_empty() {
-            return;
+            return Ok(());
         }
         let mut pairs = std::collections::BTreeSet::new();
         for (&name, &state) in states {
@@ -1080,15 +1083,26 @@ impl<'a> Transient<'_, 'a> {
             *old = old.at_edge(state);
         }
         for d in &self.circuit.devices {
-            if let Element::Capacitor(cap) = d.element
-                && pairs.contains(&(d.p.min(d.n), d.p.max(d.n)))
-                && let Some(slot) = self.stored.memory.get_mut(d.name)
-            {
-                let v = point.voltages[self.circuit.labels[d.p]]
-                    - point.voltages[self.circuit.labels[d.n]];
-                *slot = (cap * v, point.currents[d.name]);
+            if !pairs.contains(&(d.p.min(d.n), d.p.max(d.n))) {
+                continue;
+            }
+            let Some(slot) = self.stored.memory.get_mut(d.name) else {
+                continue;
+            };
+            let v =
+                point.voltages[self.circuit.labels[d.p]] - point.voltages[self.circuit.labels[d.n]];
+            let i = point.currents[d.name];
+            match d.element {
+                Element::Capacitor(cap) => *slot = (cap * v, i),
+                Element::Diode(model) if model.resistance == 0. && model.stores_charge() => {
+                    let j = model.junction(v)?;
+                    self.stored.junctions.insert(d.name, v);
+                    *slot = (j.charge, i - j.current);
+                }
+                _ => {}
             }
         }
+        Ok(())
     }
 
     fn bipolar_edge(&self) -> BTreeMap<&'a str, bipolar::History> {

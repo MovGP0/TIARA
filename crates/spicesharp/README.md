@@ -537,8 +537,23 @@ and substrate-to-collector voltages behind series resistances.
 Use `bipolar_charge_edge` to hold the corresponding charges. With a
 bias-dependent forward transit time, the BE voltage can change as the
 collector moves. Both calls include the current through each selected
-constraint in the terminal readings. Keep the pre-edge history for the
-next interval.
+constraint in the terminal readings.
+
+Select every active BE branch on a common node pair. The solver
+conserves their total charge together with directly parallel capacitors
+and zero-series-resistance diode junctions. A positive lead resistance
+separates the junction from the external node. The
+[parallel charge tests](tests/parallel_charge.rs) check individual
+currents as well as total charge and the first positive interval.
+
+After accepting the edge, use `old.at_edge(outgoing)` for each bipolar
+and the outgoing voltages for the parallel components. This preserves
+delayed transport history while allowing each branch to exchange charge.
+A bias-dependent transit time needs the collector-emitter slope to
+split the finite currents when BC is free. The solver reports an unknown
+slope if there is no ideal voltage path fixing that rate. Use
+`settle_waveforms` to supply the outgoing slopes on ramped rails.
+Caller-managed `bipolar_charge_edge` treats the supplied rails as fixed.
 
 ### Bipolar temperature
 

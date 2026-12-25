@@ -263,7 +263,7 @@ fn internal_base_resistance_allows_charge_to_hold_under_an_ideal_drive() {
 fn a_redundant_voltage_hold_cannot_silently_discard_forward_charge() {
     for base in [
         "Vb b 0 .6",
-        "Vb in 0 .6\nRb in b 100\nD1 b 0 clip\n.model clip D(CJO=10p)",
+        "Vb b 0 .6\nD1 b 0 clip\n.model clip D(CJO=10p)",
     ] {
         let deck = format!(
             "Dependent holds\n{base}\nVc c 0 DC 1 PULSE(1 2 1n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp NPN(IS=1e-16 TF=1n XTF=2 VTF=1)\n.tran .5n 2n 0 .1n\n.end"
@@ -400,5 +400,38 @@ fn depletion_only_peer_takes_charge_above_the_forward_knee() {
             forward_charge(a, 1., 2.) - forward_charge(z, 2., 2.),
             1e-25,
         );
+    }
+}
+
+#[test]
+fn diode_parallel_to_base_shares_the_step_unless_isolated_by_resistance() {
+    for (family, sign, pins) in [("NPN", 1., "b 0"), ("PNP", -1., "0 b")] {
+        for rs in [0., 50.] {
+            for xtf in [0., 2.] {
+                let deck = format!(
+                    "Diode shunt\nVb in 0 {}\nRb in b 100\nD1 {pins} clip\n.model clip D(CJO=10p RS={rs})\nVc c 0 DC {sign} PULSE({sign} {} 1n 0 0 10n 20n)\nQ1 c b 0 amp\n.model amp {family}(IS=1e-16 TF=1n XTF={xtf} VTF=1)\n.tran .5n 2n 0 .1n\n.end",
+                    0.6 * sign,
+                    2. * sign
+                );
+                let t = run(&deck);
+                let b = t.column("V(b)").unwrap();
+                let (a, z) = (sign * b[0], sign * b[2]);
+                assert!(a > 0.5 && z > 0.5);
+                let transferred = forward_charge(a, 1., xtf) - forward_charge(z, 2., xtf);
+                let shunt = if rs == 0. {
+                    // For M=0.5, VJ=1 the capacitance above the 0.5 V
+                    // knee is sqrt(2)*CJO*(1+V-0.5).
+                    10e-12 * 2_f64.sqrt() * (0.5 + a.midpoint(z)) * (z - a)
+                } else {
+                    0.
+                };
+                close(transferred, shunt, 1e-25);
+                if xtf == 0. {
+                    close(a, z, 1e-12);
+                } else {
+                    assert!(z > a);
+                }
+            }
+        }
     }
 }

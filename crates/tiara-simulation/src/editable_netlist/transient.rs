@@ -106,15 +106,15 @@ impl Program {
         let mut mosfets = Vec::new();
         let mut bipolars = Vec::new();
         let mut switches = Vec::new();
-        let lines = self
-            .elements
-            .iter()
-            .filter_map(|e| e.line.as_ref().map(|line| line.transient(&e.reference)))
-            .collect::<Result<_, _>>()?;
+        let mut lines = Vec::new();
         let models = self.local_models()?;
         let mut basic = 0;
         let ambient = self.analyses.temperatures.ambient();
         for (index, e) in self.elements.iter().enumerate() {
+            if let Some(line) = &e.line {
+                lines.push(line.transient(&e.reference)?);
+                continue;
+            }
             let ordinal = basic;
             if !e.reference.text.starts_with(super::DIRECT) {
                 basic += 1;

@@ -144,3 +144,80 @@ fn dc_model_axis_rebinds_only_instances_using_the_default_length() {
         }
     }
 }
+
+fn run_transient(deck: &str) -> tiara_simulation::simulator::Table {
+    let tiara_simulation::editable_netlist::TransientRun::Results(table) = compile(deck)
+        .and_then(|p| p.transient(None))
+        .unwrap_or_else(|e| panic!("{e:?}"))
+    else {
+        panic!()
+    };
+    table
+}
+
+#[test]
+fn loaded_line_delivers_both_sides_of_a_pulse_and_an_attenuated_echo() {
+    for line in [
+        "O1 a 0 b 0 cab\n.model cab LTRA(R=5 L=250n G=2m C=100p LEN=1)",
+        "Y1 a 0 b 0 cab LEN=1\n.model cab TXL(R=5 L=250n G=2m C=100p LENGTH=3)",
+    ] {
+        for load in ["Rload b 0 50", "* open"] {
+            let text = format!(
+                "Echo\nVin in 0 DC 0 PULSE(0 1 1n 0 0 3n 40n)\nRs in a 50\n{line}\n{load}\n.tran .5n 16n 0 .45n\n.end"
+            );
+            let wave = run_transient(&text);
+            let input = wave.column("V(a)").unwrap();
+            let output = wave.column("V(b)").unwrap();
+            assert_eq!(output.len(), 33);
+            let gain = (-0.1_f64).exp();
+            let reflection = if load.starts_with('*') { 1. } else { 0. };
+            for (i, (a, b)) in input.into_iter().zip(output).enumerate() {
+                let pulse = |start: usize| {
+                    if (start..start + 6).contains(&i) {
+                        0.5
+                    } else {
+                        0.
+                    }
+                };
+                near(a, (reflection * gain * gain).mul_add(pulse(22), pulse(2)));
+                near(b, (1. + reflection) * gain * pulse(12));
+            }
+        }
+    }
+}
+
+#[test]
+fn mixed_lines_propagate_a_step_through_both_delays_with_dc_prehistory() {
+    let source = "Cascade\nVin in 0 DC 1 PWL(0 1 1n 2 20n 2)\nRs in a 50\nT1 a 0 x 0 Z0=50 TD=1n\nO1 x 0 y 0 c1\nY1 y 0 b 0 c2\n.model c1 LTRA(R=5 L=250n G=2m C=100p LEN=.4)\n.model c2 TXL(R=5 L=250n G=2m C=100p LENGTH=.6)\nRload b 0 50\n.tran .5n 9n 0 .4n\n.end";
+    let wave = run_transient(source);
+    let output = wave.column("V(b)").unwrap();
+    assert_eq!(output.len(), 19);
+    for (v, k) in output.into_iter().zip(0..=18) {
+        // 1 ns of ideal delay and 5 ns of distributed delay.
+        near(
+            v,
+            (-0.1_f64).exp() * 0.25_f64.mul_add(f64::from((k - 12).clamp(0, 2)), 0.5),
+        );
+    }
+}
+
+#[test]
+fn adaptive_distortionless_line_stops_at_hidden_arrivals() {
+    let text = "Arrival\nVin in 0 PULSE(0 1 1n 0 0 20n 40n)\nRs in a 50\nO1 a 0 b 0 cab\n.model cab LTRA(R=5 L=250n G=2m C=100p LEN=.7222)\n.tran 0 10n\n.end";
+    let wave = run_transient(text);
+    let gain = (-0.07222_f64).exp();
+    for (label, time, prior, expected) in [
+        ("V(b)", 4.611e-9, 0., gain),
+        ("V(a)", 8.222e-9, 0.5, 0.5 * gain.mul_add(gain, 1.)),
+    ] {
+        let v = wave.column(label).unwrap();
+        let k = wave
+            .rows
+            .iter()
+            .position(|row| (row[0] - time).abs() < 1e-21)
+            .unwrap();
+        assert!(k > 0);
+        near(v[k - 1], prior);
+        near(v[k], expected);
+    }
+}

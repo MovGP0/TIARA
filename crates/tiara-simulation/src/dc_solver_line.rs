@@ -1,4 +1,4 @@
-//! Lossless two-port line stamps share the accepted transient timeline.
+//! Ideal and distortionless two-port lines share the accepted transient timeline.
 //! A trial carries its own wave queues, so a failed iteration cannot send an echo.
 use super::{Circuit, Error, Part, bound::Mode};
 use spicesharp::{Element, LineHistory, Point, TransmissionLine};
@@ -9,6 +9,9 @@ pub struct BoundLine {
     pub nodes: [String; 4],
     pub impedance: f64,
     pub delay: f64,
+    // Preserve the distributed device for the bias solve and every wave
+    // arrival. The scheduler only needs its delay and wave impedance.
+    pub distributed: Option<spicesharp::Rlgc>,
 }
 impl BoundLine {
     pub(super) const fn pins(&self) -> &[String] {
@@ -26,7 +29,10 @@ impl BoundLine {
             &self.name,
             &self.nodes[0],
             &self.nodes[1],
-            Element::Line(self.model()),
+            self.distributed.map_or_else(
+                || Element::Line(self.model()),
+                |model| Element::DistributedLine([&self.nodes[2], &self.nodes[3]], model),
+            ),
         )
     }
 }
@@ -161,6 +167,7 @@ mod tests {
             nodes: ["a", "0", "b", "0"].map(String::from),
             impedance: 50.,
             delay: 1e-9,
+            distributed: None,
         });
         for step in [0.3e-9, 1e-9, 10e-9] {
             let (mut h, _) = transient_start(

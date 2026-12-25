@@ -56,6 +56,7 @@ impl Symbols {
             nodes: std::array::from_fn(|i| words[1 + i].clone()),
             impedance,
             delay,
+            distributed: None,
         };
         Ok((
             Element {
@@ -102,13 +103,24 @@ impl Binding {
     pub(super) fn transient(&self, reference: &Name) -> Result<BoundLine, Diagnostic> {
         match self {
             Self::Ideal(line) => Ok(line.clone()),
-            Self::Distributed { .. } => Err(Diagnostic {
-                bytes: reference.bytes.clone(),
-                message: format!(
-                    "{} requires a distributed line transient model. DC and AC are available.",
-                    reference.text
-                ),
-            }),
+            Self::Distributed { name, nodes, model } => {
+                let Some((wave, _)) = model.distortionless([&nodes[2], &nodes[3]]) else {
+                    return Err(Diagnostic {
+                        bytes: reference.bytes.clone(),
+                        message: format!(
+                            "{} needs positive L and C with R/L = G/C for transient analysis. DC and AC are available.",
+                            reference.text
+                        ),
+                    });
+                };
+                Ok(BoundLine {
+                    name: name.clone(),
+                    nodes: nodes.clone(),
+                    impedance: wave.impedance,
+                    delay: wave.delay,
+                    distributed: Some(*model),
+                })
+            }
         }
     }
 }

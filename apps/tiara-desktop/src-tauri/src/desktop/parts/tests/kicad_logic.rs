@@ -3,6 +3,7 @@ mod counters;
 mod decoders;
 mod flip_flops;
 mod gates;
+mod multiplexers;
 mod selectors;
 mod shift;
 mod storage;
@@ -19,11 +20,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 196),
-        ("74xx_IEEE", 69),
+        ("74xx", 204),
+        ("74xx_IEEE", 80),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 51),
+        ("4xxx_IEEE", 54),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -125,6 +126,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     if matches!(lib, "4xxx_IEEE" | "74xx" | "74xx_IEEE") {
         counters::check_presettable(body, name);
         arithmetic::check(body, name);
+        multiplexers::check(body, name, unit);
     }
     shift::check(body, name, unit);
 }
@@ -211,7 +213,9 @@ fn verify_iec_mark(body: &Drawing, name: &str) {
 }
 
 fn check_mark(name: &str, mark: Option<&str>) {
-    if matches!(name, "4016" | "4066") {
+    if name == "4019" {
+        assert_eq!(mark, Some("G1"));
+    } else if matches!(name, "4016" | "4066") {
         assert_eq!(mark, Some("X1"));
     } else if name == "4018" {
         assert_eq!(mark, Some("SRG5"));

@@ -238,6 +238,20 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad multiplexers and select gates
+
+Both drawing styles preserve wire endpoints on 22 entries in 4xxx_IEEE, 74xx and 74xx_IEEE. The IEC select bracket starts with bit 0, the least significant address bit. Input numbers refer to the selected address. A bubble marks inversion and a small downward triangle marks a three-state driver.
+
+| Entries | Wiring and logic checks |
+| --- | --- |
+| [4019](https://www.ti.com/lit/ds/symlink/cd4019b.pdf#page=1) | Ka on 9 passes A and Kb on 14 passes B. With both high each channel computes A OR B. Both low gives zero. The manufacturer labels the channels 1 through 4. A1 and B1 stay on 6 and 7. |
+| [4512](https://www.ti.com/lit/ds/symlink/cd4512b.pdf#page=1) | With DIS low, raising INH on 10 forces output 14 low. Raising DIS on 15 puts 14 in high impedance regardless of INH. The IEC view shows this control as an active-low enable. Select inputs 11, 12 and 13 carry weights 1, 2 and 4. |
+| [4539](https://sm0vpo.com/_pdf/CD/CD_4539.pdf#page=2) | The two units share address pins 14 and 2. A high level on 1 or 15 forces the corresponding output on 7 or 9 low. |
+| [74151 and 74LS151](https://www.ti.com/lit/ds/symlink/sn74ls151.pdf#page=1), [74251 and 74LS251](https://www.ti.com/lit/ds/symlink/sn74ls251.pdf#page=1) | Address bits run from 11 to 9. Pin 5 follows the selected data and 6 inverts it. High on 7 drives 5 low and 6 high on a 151 and releases both outputs on a 251. The 74151 library entry follows TI's 151A pinout. |
+| [74LS152](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=280) | Pin 6 is the only output and inverts the selected input. No enable is present. Fairchild specifies a 14-lead flatpack. No matching footprint was verified, so this entry has no suggested footprint. |
+| [74153 and 74LS153](https://www.ti.com/lit/ds/symlink/sn74ls153.pdf#page=1), [74253 and 74LS253](https://www.ti.com/lit/ds/symlink/sn74ls253.pdf#page=1), [74LS352](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=457), [74LS353](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=460) | Pins 14 and 2 select the address. Pins 1 and 15 control outputs 7 and 9 independently. The 153 drives low when disabled and the inverting 352 drives high. The 253 and inverting 353 release their outputs. |
+| [74157 and 74158](https://www.ti.com/lit/ds/symlink/sn74ls158.pdf#page=1), [74LS257](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=413), [74LS258](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=417) | Pin 1 low selects the first input in each pair. The 158 and 258 invert. Pin 15 high releases the 257 and 258 outputs. TI calls pads 9 to 11 channel 3 and 12 to 14 channel 4. Fairchild calls those same groups d and c on the 257 and 258. Each group retains its inputs and output. |
+
 ### KiCad adders, parity and comparators
 
 Both styles keep the original wire endpoints for 23 entries across 4xxx_IEEE, 74xx and 74xx_IEEE. The IEC drawings number bits from zero by weight. Check the physical pad and manufacturer signal when switching families.

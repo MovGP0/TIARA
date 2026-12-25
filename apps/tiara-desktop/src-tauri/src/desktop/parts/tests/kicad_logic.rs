@@ -1,3 +1,5 @@
+mod selectors;
+
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;
 use tiara_circuit::{library_symbol, schematic_document::Point};
@@ -7,7 +9,7 @@ use tiara_parts::drawing::{Drawing, Geometry};
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    for (lib, minimum) in [("74xx", 41), ("74xGxx", 90), ("4xxx", 22)] {
+    for (lib, minimum) in [("74xx", 54), ("74xGxx", 124), ("4xxx", 26)] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
@@ -23,6 +25,15 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
             let last = u16::try_from(names.len()).map_err(|e| e.to_string())?;
             if matches!(item.name.as_str(), "7400" | "4001") {
                 assert_eq!(names, &["Standard", "De Morgan", "IEC 60617"]);
+            }
+            if item.name == "74LS13" {
+                for number in ["3", "11"] {
+                    assert!(component.pins.iter().any(|pin| pin.number == number
+                        && pin.unit == 3
+                        && pin.style == 0
+                        && pin.hidden
+                        && pin.electrical == "no_connect"));
+                }
             }
             let units = component
                 .pins
@@ -62,6 +73,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     assert_eq!(body.style, style);
                     assert_eq!(body.style_name, names[usize::from(style - 1)]);
                     verify_channel(body, &item.name, unit);
+                    selectors::check(body, &item.name, unit);
                     let endpoints: std::collections::BTreeMap<_, _> = part
                         .pin_places()
                         .into_iter()
@@ -120,7 +132,10 @@ fn verify_iec(body: &Drawing, name: &str) {
         if matches!(name, "4016" | "4066") {
             assert_eq!(mark, Some("X1"));
         } else {
-            assert!(matches!(mark, Some("1" | "&" | "≥1" | "=1")));
+            assert!(matches!(
+                mark,
+                Some("1" | "&" | "≥1" | "=1" | "2k+1" | "MDX")
+            ));
         }
         if matches!(name, "7400" | "4001" | "4077") {
             assert_eq!(

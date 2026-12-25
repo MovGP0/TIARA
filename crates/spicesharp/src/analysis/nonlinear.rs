@@ -172,7 +172,7 @@ impl<'a> Circuit<'a> {
                 self.stamp(&mut matrix, d, drive, &stamps, switches);
             }
             self.stamp_mutual(&mut matrix, drive);
-            let x = matrix.solve(&constraints.labels)?;
+            let x = matrix.solve(&constraints.labels, self.pivoting)?;
             if drive.ac || linear {
                 return Ok((x, stamps));
             }

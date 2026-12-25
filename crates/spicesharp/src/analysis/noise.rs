@@ -243,7 +243,7 @@ impl<'a> NoiseAnalysis<'_, 'a> {
         }
         c.stamp_mutual(&mut matrix, &drive);
         let [positive, negative] = self.output;
-        let z = matrix.adjoint(&c.labels, positive, negative)?;
+        let z = matrix.adjoint(&c.labels, positive, negative, c.pivoting)?;
         let (reference, gain) = match self.input.element {
             Element::Voltage(_) => (NoiseReference::Voltage, z[c.branches[self.input.name]]),
             Element::Current(_) => (NoiseReference::Current, z[self.input.n] - z[self.input.p]),

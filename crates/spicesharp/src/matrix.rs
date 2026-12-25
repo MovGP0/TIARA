@@ -1,4 +1,4 @@
-use crate::{Complex64 as C, Error};
+use crate::{Complex64 as C, Error, Pivoting};
 
 /// Augmented MNA equations. Index zero is reserved for the reference node.
 /// Branch variables follow the node voltages.
@@ -45,7 +45,13 @@ impl Matrix {
 
     // Differential output sensitivity. Solve Aᵀz=e_p−e_n so the response to
     // any complex excitation b is zᵀb. No complex conjugation is needed.
-    pub fn adjoint(mut self, names: &[&str], p: usize, n: usize) -> Result<Vec<C>, Error> {
+    pub fn adjoint(
+        mut self,
+        names: &[&str],
+        p: usize,
+        n: usize,
+        pivoting: Pivoting,
+    ) -> Result<Vec<C>, Error> {
         for i in 1..self.size {
             let (top, bottom) = self.rows.split_at_mut(i);
             let row = &mut bottom[0];
@@ -56,26 +62,16 @@ impl Matrix {
         }
         self.source(p, C::ONE);
         self.source(n, -C::ONE);
-        self.solve(names)
+        self.solve(names, pivoting)
     }
 
-    pub fn solve(mut self, names: &[&str]) -> Result<Vec<C>, Error> {
+    pub fn solve(mut self, names: &[&str], pivoting: Pivoting) -> Result<Vec<C>, Error> {
         for (k, name) in names.iter().enumerate().skip(1) {
-            let mut pivot = k;
-            for i in k + 1..self.size {
-                if self.rows[i][k].norm() > self.rows[pivot][k].norm() {
-                    pivot = i;
-                }
-            }
+            let pivot =
+                k + pivoting.select(name, self.size - k, |i, j| self.rows[k + i][k + j].norm())?;
             self.rows.swap(k, pivot);
             let (top, below) = self.rows.split_at_mut(k + 1);
             let row = &top[k];
-            if row[k] == C::ZERO {
-                return Err(Error::Singular((*name).into()));
-            }
-            if !row[k].is_finite() {
-                return Err(Error::NonFinite);
-            }
             for next in below {
                 if next[k] == C::ZERO {
                     continue;

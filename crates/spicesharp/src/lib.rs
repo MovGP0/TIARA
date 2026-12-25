@@ -21,8 +21,10 @@ use std::collections::BTreeMap;
 use std::fmt;
 pub use sweep::Sweep;
 
+mod pivot;
 mod thermal;
 mod tolerances;
+pub use pivot::Pivoting;
 pub use tolerances::Tolerances;
 
 mod analysis;
@@ -109,6 +111,8 @@ pub enum Error {
     InvalidSweep,
     TooLarge(usize),
     Singular(String),
+    /// A nonzero column failed an explicitly requested absolute pivot limit.
+    Pivot(String),
     NonFinite,
     NoConvergence(String),
 }
@@ -132,6 +136,7 @@ impl fmt::Display for Error {
             Self::InvalidExcitation(s) => write!(f, "{s} is not an independent source"),
             Self::InvalidSweep => f.write_str("Invalid sweep limits or spacing"),
             Self::TooLarge(n) => write!(f, "{n} unknowns exceed the dense solver limit"),
+            Self::Pivot(detail) => write!(f, "PIVTOL rejected {detail}"),
             Self::Singular(s) => write!(f, "Singular circuit at {s}"),
             Self::NoConvergence(name) => {
                 write!(f, "Nonlinear iteration did not converge at {name}")
@@ -198,6 +203,7 @@ fn resistor_branches<'a>(
 #[derive(Debug)]
 pub struct Circuit<'a> {
     tolerances: Tolerances,
+    pivoting: Pivoting,
     iteration_limit: u32,
     devices: Vec<Device<'a>>,
     line_inputs: BTreeMap<&'a str, [f64; 2]>,
@@ -372,6 +378,7 @@ impl<'a> Circuit<'a> {
             topology::problem(&devices, &nodes, &labels[..nodes.len()], Some(&dynamics));
         Ok(Self {
             tolerances: Tolerances::default(),
+            pivoting: Pivoting::default(),
             iteration_limit: 150,
             devices,
             line_inputs: BTreeMap::new(),

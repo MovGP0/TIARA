@@ -699,7 +699,7 @@
 				)
 			)
 		)
-		(property "Description" "10-stage divider and oscillator, SOT353-1"
+		(property "Description" "10-stage frequency divider with oscillator, divide by 1024, SOT353-1"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -721,7 +721,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*353*"
+		(property "ki_fp_filters" "SOT-353_SC-70-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -764,7 +764,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at -10.16 -2.54 0)
 				(length 5.08)
 				(name "X2"
@@ -11441,7 +11441,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g123.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11452,7 +11452,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Retriggerable Monostable Multivibrator, Low-Voltage CMOS"
+		(property "Description" "Single retriggerable monostable multivibrator, active-low clear, Schmitt-trigger A and B inputs, Q output only"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11474,7 +11474,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP*2.95x2.8mm*P0.65* VSSOP*2.3x2mm*P0.5mm*"
+		(property "ki_fp_filters" "SSOP?8_2.95x2.8mm*P0.65mm* VSSOP?8_2.3x2mm*P0.5mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11569,7 +11569,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 2.54 0)
 				(length 5.08)
 				(name "Cext"
@@ -11587,10 +11587,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 5.08 0)
 				(length 5.08)
-				(name "RCext"
+				(name "R/Cext"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17859,7 +17859,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g373.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17870,7 +17870,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Latch, Low-Voltage CMOS"
+		(property "Description" "Single transparent D latch, active-high latch enable and active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17881,7 +17881,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single D Latch CMOS"
+		(property "ki_keywords" "Single D Latch Three-State CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17892,7 +17892,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SC*"
+		(property "ki_fp_filters" "SOT-23-6* SOT-363*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18068,7 +18068,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g374.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18079,7 +18079,7 @@
 				)
 			)
 		)
-		(property "Description" "Single D Flip-Flop Tri-State Output, Low-Voltage CMOS"
+		(property "Description" "Single rising-edge D flip-flop with active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18101,7 +18101,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SC*"
+		(property "ki_fp_filters" "SOT-23-6* SOT-363*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

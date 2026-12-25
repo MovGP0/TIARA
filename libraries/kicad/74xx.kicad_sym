@@ -2102,7 +2102,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74ahct123a"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct123a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2113,7 +2113,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual retriggerable monostable multivibrator"
+		(property "Description" "Dual retriggerable monostable multivibrator, Schmitt-trigger A and B inputs, active-low clear, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2124,7 +2124,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL monostable, multivibrator"
+		(property "ki_keywords" "CMOS monostable multivibrator retriggerable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2135,7 +2135,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10356,7 +10356,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT123.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc123.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10367,7 +10367,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual retriggerable monostable multivibrator"
+		(property "Description" "Dual retriggerable monostable multivibrator, Schmitt-trigger A and B inputs, active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10378,7 +10378,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL monostable, multivibrator"
+		(property "ki_keywords" "CMOS monostable multivibrator retriggerable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10389,7 +10389,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21639,7 +21639,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT123.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hct123.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21650,7 +21650,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual retriggerable monostable multivibrator"
+		(property "Description" "Dual retriggerable monostable multivibrator, Schmitt-trigger A and B inputs, active-low clear, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21661,7 +21661,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL monostable, multivibrator"
+		(property "ki_keywords" "CMOS monostable multivibrator retriggerable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21672,7 +21672,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41914,7 +41914,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS122"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls122.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41925,7 +41925,7 @@
 				)
 			)
 		)
-		(property "Description" "Retriggerable Monostable"
+		(property "Description" "Retriggerable monostable multivibrator, internal timing resistor and active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41957,7 +41957,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41969,6 +41969,44 @@
 			)
 		)
 		(symbol "74LS122_1_0"
+			(pin no_connect line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 15.24 0 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin input inverted
 				(at -15.24 0 0)
 				(length 5.08)
@@ -42044,7 +42082,7 @@
 			(pin input inverted
 				(at -15.24 -10.16 0)
 				(length 5.08)
-				(name "Clr"
+				(name "CLR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -42113,7 +42151,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -15.24 7.62 0)
 				(length 5.08)
 				(name "Rint"
@@ -42131,7 +42169,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -15.24 5.08 0)
 				(length 5.08)
 				(name "Cext"
@@ -42149,7 +42187,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -15.24 10.16 0)
 				(length 5.08)
 				(name "R/Cext"
@@ -42241,7 +42279,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS123"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls123.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42252,7 +42290,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual retriggerable Monostable"
+		(property "Description" "Dual retriggerable monostable multivibrator, active-low clear and complementary outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42284,7 +42322,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42335,7 +42373,7 @@
 			(pin input inverted
 				(at 0 -12.7 90)
 				(length 5.08)
-				(name "Clr"
+				(name "CLR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -42386,7 +42424,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 2.54 0)
 				(length 5.08)
 				(name "Cext"
@@ -42404,10 +42442,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 5.08 0)
 				(length 5.08)
-				(name "RCext"
+				(name "R/Cext"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -42455,7 +42493,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 2.54 0)
 				(length 5.08)
 				(name "Cext"
@@ -42473,10 +42511,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 5.08 0)
 				(length 5.08)
-				(name "RCext"
+				(name "R/Cext"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -42530,7 +42568,7 @@
 			(pin input inverted
 				(at 0 -12.7 90)
 				(length 5.08)
-				(name "Clr"
+				(name "CLR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53055,7 +53093,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS147"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls148.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53066,7 +53104,7 @@
 				)
 			)
 		)
-		(property "Description" "Priority Encoder, 10 to 4"
+		(property "Description" "Decimal-to-BCD priority encoder, nine active-low inputs, implicit zero, active-low outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53098,7 +53136,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53110,6 +53148,25 @@
 			)
 		)
 		(symbol "74LS147_1_0"
+			(pin no_connect line
+				(at 12.7 -10.16 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin input inverted
 				(at -12.7 2.54 0)
 				(length 5.08)
@@ -53203,7 +53260,7 @@
 			(pin output inverted
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "S2"
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53221,7 +53278,7 @@
 			(pin output inverted
 				(at 12.7 7.62 180)
 				(length 5.08)
-				(name "S1"
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53257,7 +53314,7 @@
 			(pin output inverted
 				(at 12.7 10.16 180)
 				(length 5.08)
-				(name "S0"
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53347,7 +53404,7 @@
 			(pin output inverted
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "S3"
+				(name "D"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -53436,7 +53493,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS148"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls148.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53447,7 +53504,7 @@
 				)
 			)
 		)
-		(property "Description" "Priority Encoder 3 to 8 cascadable"
+		(property "Description" "Cascadable 8-to-3 priority encoder with active-low inputs and outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53479,7 +53536,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53656,7 +53713,7 @@
 			(pin input inverted
 				(at -12.7 10.16 0)
 				(length 5.08)
-				(name "IO"
+				(name "I0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -55885,7 +55942,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS154"
+		(property "Datasheet" "https://www.alldatasheet.com/html-pdf/51038/FAIRCHILD/74LS154/406/1/74LS154.html"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55896,7 +55953,7 @@
 				)
 			)
 		)
-		(property "Description" "Decoder 4 to 16"
+		(property "Description" "4-to-16 decoder/demultiplexer, two active-low enables and active-low outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55928,7 +55985,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?24*"
+		(property "ki_fp_filters" "DIP?24_W15.24mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55940,7 +55997,7 @@
 			)
 		)
 		(symbol "74LS154_1_0"
-			(pin output line
+			(pin output inverted
 				(at 12.7 17.78 180)
 				(length 5.08)
 				(name "S0"
@@ -55958,7 +56015,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 15.24 180)
 				(length 5.08)
 				(name "S1"
@@ -55976,7 +56033,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 12.7 180)
 				(length 5.08)
 				(name "S2"
@@ -55994,7 +56051,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 10.16 180)
 				(length 5.08)
 				(name "S3"
@@ -56012,7 +56069,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 7.62 180)
 				(length 5.08)
 				(name "S4"
@@ -56030,7 +56087,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 5.08 180)
 				(length 5.08)
 				(name "S5"
@@ -56048,7 +56105,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 2.54 180)
 				(length 5.08)
 				(name "S6"
@@ -56066,7 +56123,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 0 180)
 				(length 5.08)
 				(name "S7"
@@ -56084,7 +56141,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -2.54 180)
 				(length 5.08)
 				(name "S8"
@@ -56102,7 +56159,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "S9"
@@ -56120,7 +56177,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -7.62 180)
 				(length 5.08)
 				(name "S10"
@@ -56156,7 +56213,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -10.16 180)
 				(length 5.08)
 				(name "S11"
@@ -56174,7 +56231,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -12.7 180)
 				(length 5.08)
 				(name "S12"
@@ -56192,7 +56249,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -15.24 180)
 				(length 5.08)
 				(name "S13"
@@ -56210,7 +56267,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -17.78 180)
 				(length 5.08)
 				(name "S14"
@@ -56228,7 +56285,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -20.32 180)
 				(length 5.08)
 				(name "S15"
@@ -56246,7 +56303,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -12.7 5.08 0)
 				(length 5.08)
 				(name "E0"
@@ -56264,7 +56321,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -12.7 2.54 0)
 				(length 5.08)
 				(name "E1"
@@ -56428,7 +56485,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS155"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls156.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56439,7 +56496,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual 2 to 4 lines Decoder/Demultiplexer"
+		(property "Description" "Dual 2-to-4 decoder/demultiplexer, complementary data inputs and active-low push-pull outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56471,7 +56528,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56486,7 +56543,7 @@
 			(pin input line
 				(at -12.7 10.16 0)
 				(length 5.08)
-				(name "Ea1"
+				(name "1C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56504,7 +56561,7 @@
 			(pin input inverted
 				(at -12.7 7.62 0)
 				(length 5.08)
-				(name "Ea2"
+				(name "1G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56540,7 +56597,7 @@
 			(pin output inverted
 				(at 12.7 2.54 180)
 				(length 5.08)
-				(name "Q3a"
+				(name "1Y3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56558,7 +56615,7 @@
 			(pin output inverted
 				(at 12.7 5.08 180)
 				(length 5.08)
-				(name "Q2a"
+				(name "1Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56576,7 +56633,7 @@
 			(pin output inverted
 				(at 12.7 7.62 180)
 				(length 5.08)
-				(name "Q1a"
+				(name "1Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56594,7 +56651,7 @@
 			(pin output inverted
 				(at 12.7 10.16 180)
 				(length 5.08)
-				(name "Q0a"
+				(name "1Y0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56630,7 +56687,7 @@
 			(pin output inverted
 				(at 12.7 -2.54 180)
 				(length 5.08)
-				(name "Q0b"
+				(name "2Y0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56648,7 +56705,7 @@
 			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "Q1b"
+				(name "2Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56666,7 +56723,7 @@
 			(pin output inverted
 				(at 12.7 -7.62 180)
 				(length 5.08)
-				(name "Q2b"
+				(name "2Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56684,7 +56741,7 @@
 			(pin output inverted
 				(at 12.7 -10.16 180)
 				(length 5.08)
-				(name "Q3b"
+				(name "2Y3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56720,7 +56777,7 @@
 			(pin input inverted
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "Eb1"
+				(name "2C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56738,7 +56795,7 @@
 			(pin input inverted
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "Eb2"
+				(name "2G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -56788,7 +56845,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LS156"
-		(extends "74LS155")
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at -7.62 13.97 0)
 			(show_name no)
@@ -56820,7 +56884,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS156"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls156.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56831,11 +56895,21 @@
 				)
 			)
 		)
-		(property "Description" "Dual 2 to 4 lines Decoder/Demultiplexer, Open Collector"
+		(property "Description" "Dual 2-to-4 decoder/demultiplexer, complementary data inputs and active-low open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_locked" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -56853,7 +56927,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56861,6 +56935,309 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "74LS156_1_0"
+			(pin input line
+				(at -12.7 10.16 0)
+				(length 5.08)
+				(name "1C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 7.62 0)
+				(length 5.08)
+				(name "1G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 2.54 180)
+				(length 5.08)
+				(name "1Y3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "1Y2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 7.62 180)
+				(length 5.08)
+				(name "1Y1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 10.16 180)
+				(length 5.08)
+				(name "1Y0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -17.78 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 -2.54 180)
+				(length 5.08)
+				(name "2Y0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 -5.08 180)
+				(length 5.08)
+				(name "2Y1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 -7.62 180)
+				(length 5.08)
+				(name "2Y2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 -10.16 180)
+				(length 5.08)
+				(name "2Y3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 5.08)
+				(name "A0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "2C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -7.62 0)
+				(length 5.08)
+				(name "2G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS156_1_1"
+			(rectangle
+				(start -7.62 12.7)
+				(end 7.62 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 		)
@@ -68321,7 +68698,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS221"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls221.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68332,7 +68709,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Monostable"
+		(property "Description" "Dual non-retriggerable monostable multivibrator with Schmitt-trigger B inputs and active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68364,7 +68741,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68466,7 +68843,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 0 12.7 270)
 				(length 5.08)
 				(name "Cext"
@@ -68484,10 +68861,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 2.54 12.7 270)
 				(length 5.08)
-				(name "RCext"
+				(name "R/Cext"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -68535,7 +68912,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 0 12.7 270)
 				(length 5.08)
 				(name "Cext"
@@ -68553,10 +68930,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at 2.54 12.7 270)
 				(length 5.08)
-				(name "RCext"
+				(name "R/Cext"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -73847,7 +74224,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS247"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls247.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73858,7 +74235,7 @@
 				)
 			)
 		)
-		(property "Description" "BCD to 7 segments Decoder Open Collector active Low"
+		(property "Description" "BCD to seven-segment decoder/driver, active-low open-collector outputs, ripple blanking"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73890,7 +74267,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -73941,7 +74318,7 @@
 			(pin input inverted
 				(at -12.7 -5.08 0)
 				(length 5.08)
-				(name "Lt"
+				(name "LT"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -73956,10 +74333,10 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin bidirectional inverted
 				(at 12.7 -10.16 180)
 				(length 5.08)
-				(name "Rbo"
+				(name "BI/RBO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -73977,7 +74354,7 @@
 			(pin input inverted
 				(at -12.7 -10.16 0)
 				(length 5.08)
-				(name "Rbi"
+				(name "RBI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -74246,7 +74623,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS248"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls247.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74257,7 +74634,7 @@
 				)
 			)
 		)
-		(property "Description" "BCD to 7-segment Decoder, Active High"
+		(property "Description" "BCD to seven-segment decoder/driver, active-high outputs with internal 2 kOhm pull-ups, ripple blanking"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74289,7 +74666,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -74355,10 +74732,409 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin bidirectional inverted
 				(at 15.24 -10.16 180)
 				(length 5.08)
-				(name "~{BI}/~{RBO}"
+				(name "BI/RBO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -10.16 0)
+				(length 5.08)
+				(name "~{RBI}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 10.16 0)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -17.78 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 0 180)
+				(length 5.08)
+				(name "e"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 2.54 180)
+				(length 5.08)
+				(name "d"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 5.08 180)
+				(length 5.08)
+				(name "c"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 7.62 180)
+				(length 5.08)
+				(name "b"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 10.16 180)
+				(length 5.08)
+				(name "a"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "g"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -2.54 180)
+				(length 5.08)
+				(name "f"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS248_1_1"
+			(rectangle
+				(start -10.16 12.7)
+				(end 10.16 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "74LS249"
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "U"
+			(at -7.62 13.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "74LS249"
+			(at -7.62 -13.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.cs.williams.edu/~tom/courses/237/labs/Lab6-74LSDataBook.pdf#page=565"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "BCD to seven-segment decoder/driver, active-high open-collector outputs, ripple blanking"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_locked" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL DECOD OpenCol"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "74LS249_1_0"
+			(pin input line
+				(at -15.24 7.62 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -5.08 0)
+				(length 5.08)
+				(name "~{LT}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional inverted
+				(at 15.24 -10.16 180)
+				(length 5.08)
+				(name "BI/RBO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -74590,7 +75366,7 @@
 				)
 			)
 		)
-		(symbol "74LS248_1_1"
+		(symbol "74LS249_1_1"
 			(rectangle
 				(start -10.16 12.7)
 				(end 10.16 -12.7)
@@ -74600,85 +75376,6 @@
 				)
 				(fill
 					(type background)
-				)
-			)
-		)
-		(embedded_fonts no)
-	)
-	(symbol "74LS249"
-		(extends "74LS248")
-		(property "Reference" "U"
-			(at -7.62 13.97 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "74LS249"
-			(at -7.62 -13.97 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS249"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "BCD to 7-segment Decoder, Open collector, Active High"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_keywords" "TTL DECOD OpenCol"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "ki_fp_filters" "DIP?16*"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
 				)
 			)
 		)
@@ -87493,7 +88190,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS348"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls348.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87504,7 +88201,7 @@
 				)
 			)
 		)
-		(property "Description" "8 to 3 lines Priority Encoder"
+		(property "Description" "Cascadable 8-to-3 priority encoder with active-low three-state code outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87525,7 +88222,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ENCOD Arith"
+		(property "ki_keywords" "TTL ENCOD priority three-state"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87536,7 +88233,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87803,7 +88500,7 @@
 			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
-				(name "E0"
+				(name "EO"
 					(effects
 						(font
 							(size 1.27 1.27)

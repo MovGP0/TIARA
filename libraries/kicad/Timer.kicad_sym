@@ -3813,29 +3813,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "CD4541BE"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 15.24 0)
+			(at 7.62 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "CD4541BE"
-			(at 7.62 15.24 0)
+			(at 7.62 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
@@ -3860,7 +3864,7 @@
 				)
 			)
 		)
-		(property "Description" "20V, Programmable Timer, PDIP-14"
+		(property "Description" "Programmable 16-stage timer, active-low automatic reset and active-high master reset, DIP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3882,7 +3886,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3893,266 +3897,10 @@
 				)
 			)
 		)
-		(symbol "CD4541BE_0_0"
-			(pin input line
-				(at -10.16 10.16 0)
-				(length 2.54)
-				(name "R_{TC}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 7.62 0)
-				(length 2.54)
-				(name "C_{TC}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 5.08 0)
-				(length 2.54)
-				(name "R_{S}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 7.62 -5.08 180)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 -10.16 0)
-				(length 2.54)
-				(name "AR"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 -7.62 0)
-				(length 2.54)
-				(name "MR"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -15.24 90)
-				(length 2.54)
-				(name "V_{SS}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "OUTPUT/Q"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 -5.08 0)
-				(length 2.54)
-				(name "Q/~{Q}_SELECT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 2.54 0)
-				(length 2.54)
-				(name "MODE"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin no_connect line
-				(at 7.62 -7.62 180)
-				(length 2.54)
-				(hide yes)
-				(name "NC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 -2.54 0)
-				(length 2.54)
-				(name "A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -10.16 0 0)
-				(length 2.54)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 15.24 270)
-				(length 2.54)
-				(name "V_{DD}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "CD4541BE_0_1"
+		(symbol "CD4541BE_1_1"
 			(rectangle
-				(start 7.62 -12.7)
-				(end -7.62 12.7)
+				(start -6.985 12.7)
+				(end 6.985 -12.7)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -4161,29 +3909,653 @@
 					(type background)
 				)
 			)
+			(pin output line
+				(at -10.16 10.16 0)
+				(length 3.175)
+				(name "RTC"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "CTC"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RS"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -5.08 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -10.16 0)
+				(length 3.175)
+				(name "AR"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 3.175)
+				(name "MR"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "Q"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "Q/~{Q}"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "MODE"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -7.62 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "A"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "B"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "CD4541BE_1_2"
+			(rectangle
+				(start -6.985 12.7)
+				(end 6.985 -12.7)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CTR16"
+				(at 2.49 8.89 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.985 3.81)
+					(xy 6.985 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RTC"
+				(at -4.441 10.16 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "CTC"
+				(at -4.441 7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "RS/CLK"
+				(at -2.857 5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "AR"
+				(at -4.969 -10.16 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "MR"
+				(at -4.969 -7.62 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "Q"
+				(at 5.497 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "Q SEL"
+				(at -3.385 -5.08 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "MODE"
+				(at -3.913 2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "A"
+				(at -5.497 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "B"
+				(at -5.497 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(pin output line
+				(at -10.16 10.16 0)
+				(length 3.175)
+				(name "RTC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -10.16 7.62 0)
+				(length 3.175)
+				(name "CTC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -5.08 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -10.16 0)
+				(length 3.175)
+				(name "AR"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 3.175)
+				(name "MR"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 2.54)
+				(name "VSS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "Q/~{Q}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "MODE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -7.62 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.175)
+				(name "B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "CD4541BM"
 		(extends "CD4541BE")
 		(property "Reference" "U"
-			(at 0 0 0)
+			(at 7.62 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "CD4541BM"
-			(at 0 0 0)
+			(at 7.62 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
@@ -4208,7 +4580,7 @@
 				)
 			)
 		)
-		(property "Description" "20V, Programmable Timer, SOIC-14"
+		(property "Description" "Programmable 16-stage timer, active-low automatic reset and active-high master reset, SOIC-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4230,7 +4602,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?14_3.9x8.7mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4246,23 +4618,25 @@
 	(symbol "CD4541BPW"
 		(extends "CD4541BE")
 		(property "Reference" "U"
-			(at 0 0 0)
+			(at 7.62 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "CD4541BPW"
-			(at 0 0 0)
+			(at 7.62 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
@@ -4287,7 +4661,7 @@
 				)
 			)
 		)
-		(property "Description" "20V, Programmable Timer, TSSOP-14"
+		(property "Description" "Programmable 16-stage timer, active-low automatic reset and active-high master reset, TSSOP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4309,7 +4683,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSSOP*4.4x5mm*P0.65mm*"
+		(property "ki_fp_filters" "TSSOP?14_4.4x5mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4931,9 +5305,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "ICM7555xB"
-		(extends "NE555D")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4944,7 +5324,7 @@
 			)
 		)
 		(property "Value" "ICM7555xB"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4965,7 +5345,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/icm7/icm7555-56.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/icm7555-icm7556-datasheet"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4976,7 +5356,7 @@
 				)
 			)
 		)
-		(property "Description" "CMOS General Purpose Timer, 555 compatible, SOIC-8"
+		(property "Description" "CMOS 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4998,7 +5378,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5009,12 +5389,440 @@
 				)
 			)
 		)
+		(symbol "ICM7555xB_0_1"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICM7555xB_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICM7555xB_1_1"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICM7555xB_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "ICM7555xP"
-		(extends "NE555D")
+		(extends "ICM7555xB")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5025,7 +5833,7 @@
 			)
 		)
 		(property "Value" "ICM7555xP"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5046,7 +5854,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/icm7/icm7555-56.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/icm7555-icm7556-datasheet"
 			(at 0 -25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5057,7 +5865,7 @@
 				)
 			)
 		)
-		(property "Description" "CMOS General Purpose Timer, 555 compatible, PDIP-8"
+		(property "Description" "CMOS 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5079,7 +5887,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5093,9 +5901,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "ICM7556"
-		(extends "LM556")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5106,7 +5920,7 @@
 			)
 		)
 		(property "Value" "ICM7556"
-			(at -10.16 -8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5127,7 +5941,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.intersil.com/content/dam/Intersil/documents/icm7/icm7555-56.pdf"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/icm7555-icm7556-datasheet"
 			(at 0 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5138,8 +5952,8 @@
 				)
 			)
 		)
-		(property "Description" "Dual CMOS General Purpose Timer, DIP-14/SOIC-14"
-			(at -1.27 -21.59 0)
+		(property "Description" "Dual CMOS timer with independent resets and sinking discharge outputs"
+			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -5160,7 +5974,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* TSSOP*5.3x6.2mm*P0.65mm* SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5171,12 +5985,798 @@
 				)
 			)
 		)
+		(symbol "ICM7556_0_1"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICM7556_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICM7556_1_1"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "1DISCH"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "1THRES"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "1CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "1RESET"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "1OUT"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "1TRIG"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICM7556_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "1DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "1THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "1CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "1RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "1OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "1TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICM7556_2_1"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "2TRIG"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "2OUT"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "2RESET"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "2CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "2THRES"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "2DISCH"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "ICM7556_2_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "2TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "2OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "2RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "2CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "2THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "2DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "LM555xM"
-		(extends "NE555D")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5187,7 +6787,7 @@
 			)
 		)
 		(property "Value" "LM555xM"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5208,7 +6808,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5219,7 +6819,7 @@
 				)
 			)
 		)
-		(property "Description" "Timer, 555 compatible, SOIC-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5241,7 +6841,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5252,12 +6852,440 @@
 				)
 			)
 		)
+		(symbol "LM555xM_0_1"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM555xM_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM555xM_1_1"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM555xM_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "LM555xMM"
-		(extends "NE555D")
+		(extends "LM555xM")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5268,7 +7296,7 @@
 			)
 		)
 		(property "Value" "LM555xMM"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5289,7 +7317,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5300,7 +7328,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timer, 555 compatible, VSSOP-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, VSSOP-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5322,7 +7350,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*VSSOP*3x3mm*P0.65mm*"
+		(property "ki_fp_filters" "VSSOP?8_3x3mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5336,9 +7364,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "LM555xN"
-		(extends "NE555D")
+		(extends "LM555xM")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5349,7 +7377,7 @@
 			)
 		)
 		(property "Value" "LM555xN"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5370,7 +7398,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lm555.pdf"
 			(at 0 -25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5381,7 +7409,7 @@
 				)
 			)
 		)
-		(property "Description" "Timer, 555 compatible, PDIP-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5403,7 +7431,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5417,13 +7445,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "LM556"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5434,7 +7464,7 @@
 			)
 		)
 		(property "Value" "LM556"
-			(at -10.16 -8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5455,7 +7485,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.mouser.com/datasheet/2/405/lm556-405954.pdf"
+		(property "Datasheet" "https://www.futurlec.com/Datasheet/Linear/LM556N.pdf"
 			(at 0 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5466,7 +7496,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Timer, DIP-14/SOIC-14"
+		(property "Description" "Dual bipolar timer with independent resets and sinking discharge outputs"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5488,7 +7518,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* TSSOP*5.3x6.2mm*P0.65mm* SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5499,21 +7529,21 @@
 				)
 			)
 		)
-		(symbol "LM556_0_0"
+		(symbol "LM556_0_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -5524,23 +7554,61 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 		)
-		(symbol "LM556_0_1"
+		(symbol "LM556_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM556_1_1"
 			(rectangle
-				(start -7.62 7.62)
-				(end 7.62 -7.62)
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -5549,222 +7617,693 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "LM556_1_1"
-			(pin input line
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin open_collector line
 				(at -10.16 2.54 0)
-				(length 2.54)
-				(name "DISCH"
+				(length 3.175)
+				(name "1DISCH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -10.16 -2.54 0)
-				(length 2.54)
-				(name "THRES"
+				(length 3.175)
+				(name "1THRES"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 0 10.16 270)
 				(length 2.54)
-				(name "CONT"
+				(name "1CONT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 5.08 0)
-				(length 2.54)
-				(name "~{RST}"
+				(length 3.175)
+				(name "1RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 0 180)
-				(length 2.54)
-				(name "OUT"
+				(length 3.175)
+				(name "1OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 -5.08 0)
-				(length 2.54)
-				(name "TRIG"
+				(length 3.175)
+				(name "1TRIG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 		)
-		(symbol "LM556_2_1"
-			(pin input line
-				(at -10.16 -5.08 0)
-				(length 2.54)
-				(name "TRIG"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		(symbol "LM556_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
 				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
 					)
 				)
 			)
-			(pin output line
-				(at 10.16 0 180)
-				(length 2.54)
-				(name "OUT"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin input line
-				(at -10.16 5.08 0)
-				(length 2.54)
-				(name "~{RST}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
 				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
 					)
 				)
 			)
-			(pin passive line
-				(at 0 10.16 270)
-				(length 2.54)
-				(name "CONT"
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "1DISCH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
-				(number "11"
+				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -10.16 -2.54 0)
-				(length 2.54)
-				(name "THRES"
+				(length 3.175)
+				(name "1THRES"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "1CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "1RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "1OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "1TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM556_2_1"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "2TRIG"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "2OUT"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "2RESET"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "2CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "2THRES"
+					(effects
+						(font
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector line
 				(at -10.16 2.54 0)
-				(length 2.54)
-				(name "DISCH"
+				(length 3.175)
+				(name "2DISCH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LM556_2_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "2TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "2OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "2RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "2CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "2THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "2DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -5773,9 +8312,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "LMC555xM"
-		(extends "NE555D")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5786,7 +8331,7 @@
 			)
 		)
 		(property "Value" "LMC555xM"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5807,7 +8352,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lmc555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lmc555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5818,7 +8363,7 @@
 				)
 			)
 		)
-		(property "Description" "CMOS Timer, 555 compatible, SOIC-8"
+		(property "Description" "CMOS 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5840,7 +8385,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5851,12 +8396,440 @@
 				)
 			)
 		)
+		(symbol "LMC555xM_0_1"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMC555xM_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMC555xM_1_1"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMC555xM_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "LMC555xMM"
-		(extends "NE555D")
+		(extends "LMC555xM")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5867,7 +8840,7 @@
 			)
 		)
 		(property "Value" "LMC555xMM"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5888,7 +8861,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lmc555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lmc555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5899,7 +8872,7 @@
 				)
 			)
 		)
-		(property "Description" "CMOS Timer, 555 compatible, VSSOP-8"
+		(property "Description" "CMOS 555 timer with active-low reset and sinking discharge output, VSSOP-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5921,7 +8894,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*VSSOP*3x3mm*P0.65mm*"
+		(property "ki_fp_filters" "VSSOP?8_3x3mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5935,9 +8908,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "LMC555xN"
-		(extends "NE555D")
+		(extends "LMC555xM")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5948,7 +8921,7 @@
 			)
 		)
 		(property "Value" "LMC555xN"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5969,7 +8942,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lmc555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lmc555.pdf"
 			(at 0 -25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5980,7 +8953,7 @@
 				)
 			)
 		)
-		(property "Description" "CMOS Timer, 555 compatible, PDIP-8"
+		(property "Description" "CMOS 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6002,7 +8975,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6016,13 +8989,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "LMC555xTP"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6033,7 +9008,7 @@
 			)
 		)
 		(property "Value" "LMC555xTP"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6054,7 +9029,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lmc555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/lmc555.pdf"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6065,7 +9040,7 @@
 				)
 			)
 		)
-		(property "Description" "CMOS Timer, DSBGA-8"
+		(property "Description" "CMOS 555 timer with sinking discharge output on A1, DSBGA-8"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6087,7 +9062,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "Texas*DSBGA*P0.5mm*"
+		(property "ki_fp_filters" "Texas_DSBGA?8_1.43x1.41mm_Layout3x3_P0.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6098,21 +9073,21 @@
 				)
 			)
 		)
-		(symbol "LMC555xTP_0_0"
+		(symbol "LMC555xTP_0_1"
 			(pin power_in line
 				(at 2.54 10.16 270)
 				(length 2.54)
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "A2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -6123,23 +9098,61 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "A3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 		)
-		(symbol "LMC555xTP_0_1"
+		(symbol "LMC555xTP_0_2"
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "A2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "A3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMC555xTP_1_1"
 			(rectangle
-				(start -7.62 7.62)
-				(end 7.62 -7.62)
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -6148,112 +9161,341 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "LMC555xTP_1_1"
-			(pin input line
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin open_collector line
 				(at -10.16 2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "DISCH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "A1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -10.16 -2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "THRES"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "B1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 -5.08 0)
-				(length 2.54)
+				(length 3.175)
 				(name "TRIG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "B3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 0 10.16 270)
 				(length 2.54)
 				(name "CONT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "C1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 5.08 0)
-				(length 2.54)
-				(name "~{RST}"
+				(length 3.175)
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "C2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 0 180)
-				(length 2.54)
+				(length 3.175)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "C3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "LMC555xTP_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "A1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "B1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "B3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "C1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "C2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "C3"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -7941,23 +11183,25 @@
 	(symbol "MC14541BD"
 		(extends "CD4541BE")
 		(property "Reference" "U"
-			(at -7.62 15.24 0)
+			(at 7.62 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MC14541BD"
-			(at 7.62 15.24 0)
+			(at 7.62 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
@@ -7982,7 +11226,7 @@
 				)
 			)
 		)
-		(property "Description" "18V, Programmable Timer, SOIC-14"
+		(property "Description" "Programmable 16-stage timer, active-low automatic reset and active-high master reset, SOIC-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8004,7 +11248,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?14_3.9x8.7mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8020,23 +11264,25 @@
 	(symbol "MC14541BDT"
 		(extends "CD4541BE")
 		(property "Reference" "U"
-			(at -7.62 15.24 0)
+			(at 7.62 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MC14541BDT"
-			(at 7.62 15.24 0)
+			(at 7.62 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
@@ -8061,7 +11307,7 @@
 				)
 			)
 		)
-		(property "Description" "18V, Programmable Timer, TSSOP-14"
+		(property "Description" "Programmable 16-stage timer, active-low automatic reset and active-high master reset, TSSOP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8083,7 +11329,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSSOP*4.4x5mm*P0.65mm*"
+		(property "ki_fp_filters" "TSSOP?14_4.4x5mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8097,9 +11343,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "MC1455B"
-		(extends "NE555D")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8110,7 +11362,7 @@
 			)
 		)
 		(property "Value" "MC1455B"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8131,7 +11383,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC1455-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc1455-d.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8142,7 +11394,7 @@
 				)
 			)
 		)
-		(property "Description" "Timer, 555 compatible, SOIC-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8164,7 +11416,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8175,12 +11427,440 @@
 				)
 			)
 		)
+		(symbol "MC1455B_0_1"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MC1455B_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MC1455B_1_1"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MC1455B_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "MC1455P"
-		(extends "NE555D")
+		(extends "MC1455B")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8191,7 +11871,7 @@
 			)
 		)
 		(property "Value" "MC1455P"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8212,7 +11892,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/MC1455-D.PDF"
+		(property "Datasheet" "https://www.onsemi.com/download/data-sheet/pdf/mc1455-d.pdf"
 			(at 0 -25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8223,7 +11903,7 @@
 				)
 			)
 		)
-		(property "Description" "Timer, 555 compatible, PDIP-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8245,7 +11925,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8259,29 +11939,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MIC1551YM5"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.112 6.096 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MIC1551YM5"
-			(at 6.35 6.096 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
@@ -8306,7 +11990,7 @@
 				)
 			)
 		)
-		(property "Description" "IttyBitty CMOS RC 555 Type Timer/Oscillator, SOT-23-5"
+		(property "Description" "RC timer, active-low trigger and dominant high threshold, SOT-23-5"
 			(at 0 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8328,7 +12012,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*23*"
+		(property "ki_fp_filters" "SOT?23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8341,11 +12025,11 @@
 		)
 		(symbol "MIC1551YM5_1_1"
 			(rectangle
-				(start -7.62 5.08)
-				(end 7.62 -5.08)
+				(start -6.985 5.08)
+				(end 6.985 -5.08)
 				(stroke
 					(width 0.254)
-					(type solid)
+					(type default)
 				)
 				(fill
 					(type background)
@@ -8357,14 +12041,14 @@
 				(name "VS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -8375,68 +12059,204 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 0 180)
-				(length 2.54)
+				(length 3.175)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "TRG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -10.16 -2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "THR"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MIC1551YM5_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "S"
+				(at -4.765 2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "R"
+				(at -4.765 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 -0.63)
+					(xy 1.19 -0.63)
+					(xy 1.19 0.63)
+					(xy 3.25 0.63)
+					(xy 3.25 -0.63)
+					(xy 4.27 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "TRG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THR"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -8445,29 +12265,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "MIC1553YM5"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.112 6.096 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MIC1553YM5"
-			(at 6.35 6.096 0)
+			(at 7.62 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
@@ -8492,7 +12316,7 @@
 				)
 			)
 		)
-		(property "Description" "IttyBitty CMOS RC 555 Type Oscillator, SOT-23-5"
+		(property "Description" "RC oscillator with combined trigger/threshold input and active-high chip select, SOT-23-5"
 			(at 0 -20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8514,7 +12338,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT*23*"
+		(property "ki_fp_filters" "SOT?23-5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8527,11 +12351,11 @@
 		)
 		(symbol "MIC1553YM5_1_1"
 			(rectangle
-				(start -7.62 5.08)
-				(end 7.62 -5.08)
+				(start -6.985 5.08)
+				(end 6.985 -5.08)
 				(stroke
 					(width 0.254)
-					(type solid)
+					(type default)
 				)
 				(fill
 					(type background)
@@ -8539,18 +12363,18 @@
 			)
 			(pin input line
 				(at -10.16 2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "T/T"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -8561,32 +12385,32 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -10.16 -2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "CS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -8597,32 +12421,168 @@
 				(name "VS"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 0 180)
-				(length 2.54)
+				(length 3.175)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MIC1553YM5_1_2"
+			(rectangle
+				(start -6.985 5.08)
+				(end 6.985 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "T/T"
+				(at -4.765 2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "EN"
+				(at -4.765 -2.54 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.17 -0.63)
+					(xy 1.19 -0.63)
+					(xy 1.19 0.63)
+					(xy 3.25 0.63)
+					(xy 3.25 -0.63)
+					(xy 4.27 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "T/T"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "CS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "VS"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -9127,7 +13087,7 @@
 	(symbol "NA555D"
 		(extends "NE555D")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9138,7 +13098,7 @@
 			)
 		)
 		(property "Value" "NA555D"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9159,7 +13119,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9170,7 +13130,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timers, 555 compatible, SOIC-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9192,7 +13152,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9208,7 +13168,7 @@
 	(symbol "NA555P"
 		(extends "NE555D")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9219,7 +13179,7 @@
 			)
 		)
 		(property "Value" "NA555P"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9240,7 +13200,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9251,7 +13211,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timers, 555 compatible, PDIP-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9273,7 +13233,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9289,7 +13249,7 @@
 	(symbol "NA556"
 		(extends "LM556")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9300,7 +13260,7 @@
 			)
 		)
 		(property "Value" "NA556"
-			(at -10.16 -8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9321,7 +13281,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/se556.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne556.pdf"
 			(at 0 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9332,7 +13292,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Precision Timers, DIP-14/SOIC-14/SSOP-14"
+		(property "Description" "Dual bipolar timer with independent resets and sinking discharge outputs"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9354,7 +13314,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* TSSOP*5.3x6.2mm*P0.65mm* SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9368,13 +13328,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "NE555D"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9385,7 +13347,7 @@
 			)
 		)
 		(property "Value" "NE555D"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9406,7 +13368,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9417,7 +13379,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timers, 555 compatible, SOIC-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9439,7 +13401,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9450,21 +13412,21 @@
 				)
 			)
 		)
-		(symbol "NE555D_0_0"
+		(symbol "NE555D_0_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -9475,23 +13437,61 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 		)
-		(symbol "NE555D_0_1"
+		(symbol "NE555D_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "NE555D_1_1"
 			(rectangle
-				(start -7.62 7.62)
-				(end 7.62 -7.62)
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -9500,112 +13500,341 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "NE555D_1_1"
-			(pin input line
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
 				(at -10.16 -5.08 0)
-				(length 2.54)
+				(length 3.175)
 				(name "TRIG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 0 180)
-				(length 2.54)
+				(length 3.175)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 5.08 0)
-				(length 2.54)
-				(name "~{RST}"
+				(length 3.175)
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin bidirectional line
 				(at 0 10.16 270)
 				(length 2.54)
 				(name "CONT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -10.16 -2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "THRES"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector line
 				(at -10.16 2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "DISCH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "NE555D_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VCC"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -9616,7 +13845,7 @@
 	(symbol "NE555P"
 		(extends "NE555D")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9627,7 +13856,7 @@
 			)
 		)
 		(property "Value" "NE555P"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9648,7 +13877,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9659,7 +13888,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timers, 555 compatible, PDIP-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9681,7 +13910,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9697,7 +13926,7 @@
 	(symbol "NE556"
 		(extends "LM556")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9708,7 +13937,7 @@
 			)
 		)
 		(property "Value" "NE556"
-			(at -10.16 -8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9729,7 +13958,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne556.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne556.pdf"
 			(at 0 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9740,7 +13969,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Precision Timers, DIP-14/SOIC-14"
+		(property "Description" "Dual bipolar timer with independent resets and sinking discharge outputs"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9762,7 +13991,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* TSSOP*5.3x6.2mm*P0.65mm* SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm_P1.27mm SSOP?14_5.3x6.2mm_P0.65mm SO?14_5.3x10.2mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9776,31 +14005,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "NE567"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -2.54 10.795 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "NE567"
-			(at -2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -9815,7 +14046,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm567.pdf"
+		(property "Datasheet" "https://www.raffia.ch/content/datasheets/volume05/NE567_PLL_Tonedecoder_Philips.pdf"
 			(at -7.62 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9826,7 +14057,7 @@
 				)
 			)
 		)
-		(property "Description" "Tone Decoder/Phase-Locked Loop, DIP-8/SOIC-8"
+		(property "Description" "PLL tone decoder with active-low open-collector output, DIP-8 or SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9848,7 +14079,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm* SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9859,10 +14090,10 @@
 				)
 			)
 		)
-		(symbol "NE567_0_1"
+		(symbol "NE567_1_1"
 			(rectangle
-				(start -10.16 7.62)
-				(end 12.7 -7.62)
+				(start -9.525 7.62)
+				(end 9.525 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -9871,58 +14102,56 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "NE567_1_1"
-			(pin output line
+			(pin passive line
 				(at 15.24 -5.08 180)
-				(length 2.54)
-				(name "OFLT_C"
+				(length 5.715)
+				(name "C3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin passive line
 				(at 15.24 0 180)
-				(length 2.54)
-				(name "LP_FLT_C"
+				(length 5.715)
+				(name "C2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -12.7 5.08 0)
-				(length 2.54)
-				(name "INPUT"
+				(length 3.175)
+				(name "IN"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -9933,50 +14162,50 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 0 0)
-				(length 2.54)
-				(name "TIM_R"
+				(length 3.175)
+				(name "R1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 -5.08 0)
-				(length 2.54)
-				(name "TIM_RC"
+				(length 3.175)
+				(name "R1/C1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -9987,32 +14216,274 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector inverted
 				(at 15.24 5.08 180)
-				(length 2.54)
-				(name "OUTPUT"
+				(length 5.715)
+				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "NE567_1_2"
+			(rectangle
+				(start -9.525 7.62)
+				(end 9.525 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "PLL"
+				(at 0 6.03 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "C3"
+				(at 7.41 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "C2"
+				(at 7.41 0 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "IN"
+				(at -7.41 5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "R1"
+				(at -7.41 0 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "R1/C1"
+				(at -5.6775 -5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(text "OUT"
+				(at 6.8325 5.08 0)
+				(effects
+					(font
+						(size 1.05 1.05)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.81 5.87)
+					(xy 4.6 5.08)
+					(xy 3.81 4.29)
+					(xy 3.02 5.08)
+					(xy 3.81 5.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.02 4.29)
+					(xy 4.6 4.29)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin passive line
+				(at 15.24 -5.08 180)
+				(length 5.715)
+				(name "C3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 15.24 0 180)
+				(length 5.715)
+				(name "C2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 3.175)
+				(name "IN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 0 0)
+				(length 3.175)
+				(name "R1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -12.7 -5.08 0)
+				(length 3.175)
+				(name "R1/C1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 15.24 5.08 180)
+				(length 5.715)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -10023,23 +14494,25 @@
 	(symbol "NLV14541BD"
 		(extends "CD4541BE")
 		(property "Reference" "U"
-			(at -7.62 15.24 0)
+			(at 7.62 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "NLV14541BD"
-			(at 7.62 15.24 0)
+			(at 7.62 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm"
@@ -10064,7 +14537,7 @@
 				)
 			)
 		)
-		(property "Description" "18V, Programmable Timer, AEC Q100, SOIC-14"
+		(property "Description" "Programmable 16-stage timer, active-low automatic reset and active-high master reset, SOIC-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10086,7 +14559,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?14_3.9x8.7mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10102,23 +14575,25 @@
 	(symbol "NLV14541BDT"
 		(extends "CD4541BE")
 		(property "Reference" "U"
-			(at -7.62 15.24 0)
+			(at 7.62 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "NLV14541BDT"
-			(at 7.62 15.24 0)
+			(at 7.62 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO:TSSOP-14_4.4x5mm_P0.65mm"
@@ -10143,7 +14618,7 @@
 				)
 			)
 		)
-		(property "Description" "18V, Programmable Timer, AEC Q100, TSSOP-14"
+		(property "Description" "Programmable 16-stage timer, active-low automatic reset and active-high master reset, TSSOP-14"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10165,7 +14640,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSSOP*4.4x5mm*P0.65mm*"
+		(property "ki_fp_filters" "TSSOP?14_4.4x5mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10388,7 +14863,7 @@
 	(symbol "SA555D"
 		(extends "NE555D")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10399,7 +14874,7 @@
 			)
 		)
 		(property "Value" "SA555D"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10420,7 +14895,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10431,7 +14906,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timers, 555 compatible, SOIC-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10453,7 +14928,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10469,7 +14944,7 @@
 	(symbol "SA555P"
 		(extends "NE555D")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10480,7 +14955,7 @@
 			)
 		)
 		(property "Value" "SA555P"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10501,7 +14976,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10512,7 +14987,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timers, 555 compatible, PDIP-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10534,7 +15009,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10550,7 +15025,7 @@
 	(symbol "SA556"
 		(extends "LM556")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10561,7 +15036,7 @@
 			)
 		)
 		(property "Value" "SA556"
-			(at -10.16 -8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10582,7 +15057,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne556.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne556.pdf"
 			(at 0 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10593,7 +15068,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Precision Timers, DIP-14/SOIC-14"
+		(property "Description" "Dual bipolar timer with independent resets and sinking discharge outputs"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10615,7 +15090,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* TSSOP*5.3x6.2mm*P0.65mm* SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10631,7 +15106,7 @@
 	(symbol "SE555D"
 		(extends "NE555D")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10642,7 +15117,7 @@
 			)
 		)
 		(property "Value" "SE555D"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10663,7 +15138,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10674,7 +15149,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timers, 555 compatible, SOIC-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10696,7 +15171,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10712,7 +15187,7 @@
 	(symbol "SE555P"
 		(extends "NE555D")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10723,7 +15198,7 @@
 			)
 		)
 		(property "Value" "SE555P"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10744,7 +15219,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10755,7 +15230,7 @@
 				)
 			)
 		)
-		(property "Description" "Precision Timers, 555 compatible, PDIP-8"
+		(property "Description" "Bipolar 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10777,7 +15252,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10793,7 +15268,7 @@
 	(symbol "SE556"
 		(extends "LM556")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10804,7 +15279,7 @@
 			)
 		)
 		(property "Value" "SE556"
-			(at -10.16 -8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -10825,7 +15300,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/ne556.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/ne556.pdf"
 			(at 0 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10836,7 +15311,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Precision Timers, DIP-14/SOIC-14"
+		(property "Description" "Dual bipolar timer with independent resets and sinking discharge outputs"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10858,7 +15333,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* TSSOP*5.3x6.2mm*P0.65mm* SOIC*3.9x8.7mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10874,25 +15349,25 @@
 	(symbol "SE567"
 		(extends "NE567")
 		(property "Reference" "U"
-			(at -2.54 10.795 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Value" "SE567"
-			(at -2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -10907,7 +15382,7 @@
 				(justify left)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/lm567.pdf"
+		(property "Datasheet" "https://www.raffia.ch/content/datasheets/volume05/NE567_PLL_Tonedecoder_Philips.pdf"
 			(at -7.62 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10918,7 +15393,7 @@
 				)
 			)
 		)
-		(property "Description" "Tone Decoder/Phase-Locked Loop, DIP-8/SOIC-8"
+		(property "Description" "PLL tone decoder with active-low open-collector output, DIP-8 or SO-8"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10940,7 +15415,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm* SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm* SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12428,9 +16903,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "TLC555xD"
-		(extends "NE555D")
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12441,7 +16922,7 @@
 			)
 		)
 		(property "Value" "TLC555xD"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12462,7 +16943,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlc555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12473,7 +16954,7 @@
 				)
 			)
 		)
-		(property "Description" "Single LinCMOS Timer, 555 compatible, SOIC-8"
+		(property "Description" "CMOS 555 timer with active-low reset and sinking discharge output, SOIC-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12495,7 +16976,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm*"
+		(property "ki_fp_filters" "SOIC?8_3.9x4.9mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12506,12 +16987,440 @@
 				)
 			)
 		)
+		(symbol "TLC555xD_0_1"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLC555xD_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLC555xD_1_1"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLC555xD_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "TLC555xP"
-		(extends "NE555D")
+		(extends "TLC555xD")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12522,7 +17431,7 @@
 			)
 		)
 		(property "Value" "TLC555xP"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12543,7 +17452,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlc555.pdf"
 			(at 1.27 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12554,7 +17463,7 @@
 				)
 			)
 		)
-		(property "Description" "Single LinCMOS Timer, 555 compatible, PDIP-8"
+		(property "Description" "CMOS 555 timer with active-low reset and sinking discharge output, DIP-8"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12576,7 +17485,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP?8_W7.62mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12590,9 +17499,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "TLC555xPS"
-		(extends "NE555D")
+		(extends "TLC555xD")
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12603,7 +17512,7 @@
 			)
 		)
 		(property "Value" "TLC555xPS"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12613,7 +17522,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:VSSOP-8_3x3mm_P0.65mm"
+		(property "Footprint" "Package_SO:SOIC-8_5.3x6.2mm_P1.27mm"
 			(at 0 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12624,7 +17533,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlc555.pdf"
 			(at 0 -26.67 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12635,7 +17544,7 @@
 				)
 			)
 		)
-		(property "Description" "Single LinCMOS Timer, 555 compatible, VSSOP-8"
+		(property "Description" "CMOS 555 timer with active-low reset and sinking discharge output, SO-8 (PS), 1.27 mm pitch"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12657,7 +17566,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "*VSSOP*3x3mm*P0.65mm*"
+		(property "ki_fp_filters" "SOIC?8_5.3x6.2mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12671,13 +17580,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "TLC555xPW"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 11.43 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12688,7 +17599,7 @@
 			)
 		)
 		(property "Value" "TLC555xPW"
-			(at 2.54 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -12709,7 +17620,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tlc555.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlc555.pdf"
 			(at 0 -24.13 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12720,7 +17631,7 @@
 				)
 			)
 		)
-		(property "Description" "Single LinCMOS Timer, TSSOP-14"
+		(property "Description" "LinCMOS 555 timer with sinking discharge output on pad 12, TSSOP-14"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12742,7 +17653,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSSOP*4.4x5mm*P0.65mm*"
+		(property "ki_fp_filters" "TSSOP?14_4.4x5mm_P0.65mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12753,21 +17664,21 @@
 				)
 			)
 		)
-		(symbol "TLC555xPW_0_0"
+		(symbol "TLC555xPW_0_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -12778,23 +17689,61 @@
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 		)
-		(symbol "TLC555xPW_0_1"
+		(symbol "TLC555xPW_0_2"
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLC555xPW_1_1"
 			(rectangle
-				(start -7.62 7.62)
-				(end 7.62 -7.62)
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -12803,226 +17752,569 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "TLC555xPW_1_1"
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
 			(pin no_connect line
 				(at 7.62 -5.08 180)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 -5.08 0)
-				(length 2.54)
+				(length 3.175)
 				(name "TRIG"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at 7.62 5.08 180)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 10.16 0 180)
-				(length 2.54)
+				(length 3.175)
 				(name "OUT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at 7.62 -7.62 180)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -10.16 5.08 0)
-				(length 2.54)
-				(name "~{RST}"
+				(length 3.175)
+				(name "RESET"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 0 10.16 270)
 				(length 2.54)
 				(name "CONT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at 7.62 -2.54 180)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -10.16 -2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "THRES"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at 7.62 2.54 180)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin input line
+			(pin open_collector line
 				(at -10.16 2.54 0)
-				(length 2.54)
+				(length 3.175)
 				(name "DISCH"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at -10.16 0 0)
-				(length 2.54)
+				(length 3.175)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TLC555xPW_1_2"
+			(rectangle
+				(start -6.985 7.62)
+				(end 6.985 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "R"
+				(at -5.255 5.08 0)
+				(effects
+					(font
+						(size 1.08 1.08)
+					)
+				)
+			)
+			(text "DIS"
+				(at -4.715 2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.89 3.33)
+					(xy -1.1 2.54)
+					(xy -1.89 1.75)
+					(xy -2.68 2.54)
+					(xy -1.89 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.68 1.75)
+					(xy -1.1 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "THR"
+				(at -4.575 -2.54 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "TRG"
+				(at -4.575 -5.08 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.55 -0.63)
+					(xy 1.57 -0.63)
+					(xy 1.57 0.63)
+					(xy 3.63 0.63)
+					(xy 3.63 -0.63)
+					(xy 4.65 -0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "CONT"
+				(at -0.6 6.52 0)
+				(effects
+					(font
+						(size 0.77 0.77)
+					)
+				)
+			)
+			(text "VDD"
+				(at 3.05 6.52 0)
+				(effects
+					(font
+						(size 0.74 0.74)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -5.08 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 -5.08 0)
+				(length 3.175)
+				(name "TRIG"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 5.08 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 3.175)
+				(name "OUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -7.62 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -10.16 5.08 0)
+				(length 3.175)
+				(name "RESET"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "CONT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 -2.54 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 3.175)
+				(name "THRES"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 7.62 2.54 180)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at -10.16 2.54 0)
+				(length 3.175)
+				(name "DISCH"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -10.16 0 0)
+				(length 3.175)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -13031,29 +18323,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "TPL5010"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -8.89 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TPL5010"
-			(at 6.35 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
@@ -13067,7 +18363,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tpl5010.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tpl5010.pdf"
 			(at -5.08 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13078,7 +18374,7 @@
 				)
 			)
 		)
-		(property "Description" "Timer, Nano Power, Watchdog, 35 nA, 100 ms to 7200 s, VDD 1.8V to 5.5V, Iout max 1mA"
+		(property "Description" "Nanopower watchdog timer, pulsed wake and active-low open-drain reset, SOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13100,7 +18396,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13111,10 +18407,10 @@
 				)
 			)
 		)
-		(symbol "TPL5010_0_1"
+		(symbol "TPL5010_1_1"
 			(rectangle
-				(start -12.7 7.62)
-				(end 10.16 -7.62)
+				(start -10.16 7.62)
+				(end 8.89 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -13123,22 +18419,20 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "TPL5010_1_1"
 			(pin power_in line
 				(at 0 10.16 270)
 				(length 2.54)
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -13149,86 +18443,293 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -15.24 0 0)
-				(length 2.54)
+				(length 5.08)
 				(name "DELAY/M_RST"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at 12.7 0 180)
-				(length 2.54)
+				(length 3.81)
 				(name "DONE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 12.7 -2.54 180)
-				(length 2.54)
+				(length 3.81)
 				(name "WAKE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin open_collector line
+			(pin open_collector inverted
 				(at 12.7 2.54 180)
-				(length 2.54)
-				(name "~{RST}"
+				(length 3.81)
+				(name "RST"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TPL5010_1_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 8.89 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "WDT"
+				(at 0 6.03 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "DELAY/M_RST"
+				(at -3.392 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DONE"
+				(at 5.818 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "WAKE"
+				(at 5.818 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "RST"
+				(at 6.346 2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.2 3.33)
+					(xy 3.99 2.54)
+					(xy 3.2 1.75)
+					(xy 2.41 2.54)
+					(xy 3.2 3.33)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.41 1.75)
+					(xy 3.99 1.75)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.05 -5.71)
+					(xy -1.03 -5.71)
+					(xy -1.03 -4.45)
+					(xy 1.03 -4.45)
+					(xy 1.03 -5.71)
+					(xy 2.05 -5.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 5.08)
+				(name "DELAY/M_RST"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 0 180)
+				(length 3.81)
+				(name "DONE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 -2.54 180)
+				(length 3.81)
+				(name "WAKE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 2.54 180)
+				(length 3.81)
+				(name "RST"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -13237,29 +18738,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "TPL5110"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -10.16 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TPL5110"
-			(at 6.35 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
@@ -13273,7 +18778,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tpl5110.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tpl5110.pdf"
 			(at -5.08 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13284,7 +18789,7 @@
 				)
 			)
 		)
-		(property "Description" "Timer, Nano Power, Active-Low, 35 nA, 100 ms to 7200 s, VDD 1.8V to 5.5V, Iout max 1mA, SOT-23-6"
+		(property "Description" "Nanopower system timer with active-low MOSFET gate drive, SOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13306,7 +18811,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13317,10 +18822,10 @@
 				)
 			)
 		)
-		(symbol "TPL5110_0_1"
+		(symbol "TPL5110_1_1"
 			(rectangle
-				(start -12.7 7.62)
-				(end 10.16 -10.16)
+				(start -10.16 7.62)
+				(end 8.89 -10.16)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -13329,22 +18834,20 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "TPL5110_1_1"
 			(pin power_in line
 				(at 0 10.16 270)
 				(length 2.54)
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -13355,86 +18858,264 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -15.24 -2.54 0)
-				(length 2.54)
+				(length 5.08)
 				(name "DELAY/M_DRV"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at 12.7 -2.54 180)
-				(length 2.54)
+				(length 3.81)
 				(name "DONE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 0 180)
-				(length 2.54)
+				(length 3.81)
 				(name "DRV"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -15.24 0 0)
-				(length 2.54)
+				(length 5.08)
 				(name "EN/ONE_SHOT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TPL5110_1_2"
+			(rectangle
+				(start -10.16 7.62)
+				(end 8.89 -10.16)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "TIMER"
+				(at 0 6.03 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "DELAY/M_DRV"
+				(at -3.392 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DONE"
+				(at 5.818 -2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DRV"
+				(at 6.346 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "EN/ONE_SHOT"
+				(at -3.392 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.05 -5.71)
+					(xy -1.03 -5.71)
+					(xy -1.03 -4.45)
+					(xy 1.03 -4.45)
+					(xy 1.03 -5.71)
+					(xy 2.05 -5.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -2.54 0)
+				(length 5.08)
+				(name "DELAY/M_DRV"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 3.81)
+				(name "DONE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 3.81)
+				(name "DRV"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 5.08)
+				(name "EN/ONE_SHOT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -13443,29 +19124,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "TPL5111"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -11.43 11.43 0)
+			(at 7.62 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TPL5111"
-			(at 6.35 11.43 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
@@ -13479,7 +19164,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/tpl5111.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tpl5111.pdf"
 			(at -41.91 3.81 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13490,7 +19175,7 @@
 				)
 			)
 		)
-		(property "Description" "Timer, Nano Power, Active-High, 35 nA, 100 ms to 7200 s, VDD 1.8V to 5.5V, Iout max 1mA, SOT-23-6"
+		(property "Description" "Nanopower system timer with active-high regulator enable (DRVn), SOT-23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13512,7 +19197,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?23*"
+		(property "ki_fp_filters" "SOT?23-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13523,10 +19208,10 @@
 				)
 			)
 		)
-		(symbol "TPL5111_0_1"
+		(symbol "TPL5111_1_1"
 			(rectangle
-				(start -12.7 10.16)
-				(end 10.16 -7.62)
+				(start -10.16 10.16)
+				(end 8.89 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -13535,22 +19220,20 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "TPL5111_1_1"
 			(pin power_in line
 				(at 0 12.7 270)
 				(length 2.54)
 				(name "VDD"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -13561,86 +19244,264 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -15.24 0 0)
-				(length 2.54)
+				(length 5.08)
 				(name "DELAY/M_DRV"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at 12.7 0 180)
-				(length 2.54)
+				(length 3.81)
 				(name "DONE"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin output line
 				(at 12.7 2.54 180)
-				(length 2.54)
-				(name "~{DRV}"
+				(length 3.81)
+				(name "DRVn"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin input line
 				(at -15.24 2.54 0)
-				(length 2.54)
+				(length 5.08)
 				(name "EN/ONE_SHOT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.96 0.96)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "TPL5111_1_2"
+			(rectangle
+				(start -10.16 10.16)
+				(end 8.89 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "TIMER"
+				(at 0 8.57 0)
+				(effects
+					(font
+						(size 1.14 1.14)
+					)
+				)
+			)
+			(text "DELAY/M_DRV"
+				(at -3.392 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DONE"
+				(at 5.818 0 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "DRVn"
+				(at 5.818 2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(text "EN/ONE_SHOT"
+				(at -3.392 2.54 0)
+				(effects
+					(font
+						(size 0.96 0.96)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.05 -5.71)
+					(xy -1.03 -5.71)
+					(xy -1.03 -4.45)
+					(xy 1.03 -4.45)
+					(xy 1.03 -5.71)
+					(xy 2.05 -5.71)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 2.54)
+				(name "VDD"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 5.08)
+				(name "DELAY/M_DRV"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 0 180)
+				(length 3.81)
+				(name "DONE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 2.54 180)
+				(length 3.81)
+				(name "DRVn"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 2.54 0)
+				(length 5.08)
+				(name "EN/ONE_SHOT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)

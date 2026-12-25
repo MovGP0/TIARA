@@ -14,6 +14,7 @@ mod shift;
 mod storage;
 mod switch_registers;
 mod switches;
+mod timers_translators;
 mod timing;
 mod transceivers;
 
@@ -30,7 +31,9 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
         ("74xx", 273),
         ("74xx_IEEE", 179),
         ("74xGxx", 174),
-        ("4xxx", 50),
+        ("4xxx", 52),
+        ("Timer", 43),
+        ("Logic_LevelTranslator", 16),
         ("4xxx_IEEE", 99),
     ] {
         let mut reviewed = 0;
@@ -48,6 +51,12 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
             let last = u16::try_from(names.len()).map_err(|e| e.to_string())?;
             if !lib.ends_with("_IEEE") && matches!(item.name.as_str(), "7400" | "4001") {
                 assert_eq!(names, &["Standard", "De Morgan", "IEC 60617"]);
+            }
+            if item.name == "TLC555xPS" {
+                assert_eq!(
+                    component.field("Footprint"),
+                    "Package_SO:SOIC-8_5.3x6.2mm_P1.27mm"
+                );
             }
             check_unused_pads(component, lib, &item.name, last);
             let units = component
@@ -117,6 +126,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
 
 fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     gates::check(body, lib, name, unit);
+    timers_translators::check(body, lib, name, unit);
     switch_registers::check(body, lib, name, unit);
     verify_channel(body, lib, name, unit);
     selectors::check(body, name, unit);
@@ -233,6 +243,10 @@ fn check_mark(name: &str, mark: Option<&str>) {
         assert_eq!(mark, Some("RAM 4x4"));
     } else if matches!(name, "4016" | "4066") {
         assert_eq!(mark, Some("X1"));
+    } else if name.contains("4541") {
+        assert_eq!(mark, Some("CTR16"));
+    } else if name == "4007UB" {
+        assert!(matches!(mark, Some("G1" | "G2" | "G3")));
     } else if name == "4018" {
         assert_eq!(mark, Some("SRG5"));
     } else {
@@ -249,6 +263,9 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "COMP"
                         | "VCO"
                         | "PLL"
+                        | "TIMER"
+                        | "WDT"
+                        | "T/T"
                         | "SRG5"
                         | "MDX"
                         | "BCD/DEC"
@@ -518,6 +535,10 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "7430" if lib == "74xx_IEEE" => (&["9", "10", "13"], 0, 1..=last),
         "74278" if lib == "74xx_IEEE" => (&["11"], 1, 1..=last),
         _ if lib == "74xx" && name.contains("16210") => (&["1"], 1, 1..=last),
+        "SN74LV1T34DCK" | "SN74LV1T34DBV" => (&["1"], 1, 1..=last),
+        "CD40109BPW" => (&["12"], 1, 1..=last),
+        "TLC555xPW" => (&["2", "4", "6", "9", "11", "13"], 1, 1..=last),
+        _ if lib == "Timer" && name.contains("4541") => (&["4", "11"], 1, 1..=last),
         "74147" if lib == "74xx_IEEE" => (&["15"], 1, 1..=last),
         "7451" if lib == "74xx_IEEE" => (&["11", "12"], 0, 1..=last),
         "7454" if lib == "74xx_IEEE" => (&["6", "11", "12"], 0, 1..=last),

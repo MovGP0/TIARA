@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad timers and level translators
+
+**Check existing boards using Timer:TLC555xPS.** The previous footprint used 0.65 mm pitch. The [TI PS package drawing](https://www.ti.com/lit/ds/symlink/tlc555.pdf#page=39) specifies a 1.27 mm pitch and a nominal 5.3 × 6.2 mm body. The symbol now selects `Package_SO:SOIC-8_5.3x6.2mm_P1.27mm`. Check the land pattern on the PCB separately. Updating a symbol leaves previously placed footprints in place.
+
+| Devices | Connection checks |
+| --- | --- |
+| [555](https://www.ti.com/lit/ds/symlink/ne555.pdf#page=3), [556](https://www.ti.com/lit/ds/symlink/ne556.pdf#page=2), [TLC555](https://www.ti.com/lit/ds/symlink/tlc555.pdf#page=3) and [LMC555](https://www.ti.com/lit/ds/symlink/lmc555.pdf#page=3) | DISCH sinks current. KiCad represents this with the open-collector pin type for both bipolar and CMOS timers. Use pad 7 on the ordinary eight-lead package, 1 and 13 on a dual timer, 12 on TLC555xPW and ball A1 on LMC555xTP. The center ball B2 is absent. |
+| [TPL5010](https://www.ti.com/lit/ds/symlink/tpl5010.pdf#page=4), [TPL5110](https://www.ti.com/lit/ds/symlink/tpl5110.pdf#page=3) and [TPL5111](https://www.ti.com/lit/ds/symlink/tpl5111.pdf#page=3) | The watchdog’s reset on 6 needs a pull-up. On 5, TPL5110 drives the MOSFET gate low to power the load. TPL5111 drives the regulator enable high, despite the name DRVn. |
+| [CD4541B](https://www.ti.com/lit/ds/symlink/cd4541b.pdf#page=2) and [MC14541B](https://www.onsemi.com/pdf/datasheet/mc14541b-d.pdf#page=5) | Use 3 for an external clock and leave oscillator outputs 1 and 2 open in that mode. Low on 5 enables automatic reset. High on 6 forces master reset. |
+| [CD40109B](https://www.ti.com/lit/ds/symlink/cd40109b.pdf#page=4) and [SN74AVC4T245](https://www.ti.com/lit/ds/symlink/sn74avc4t245.pdf#page=4) | Each CD40109B enable is active high. The transceiver uses separate active-low enables for its two banks on 15 and 14. Preserve the supply connections for both ports. |
+
+The 61 entries in this group keep their original wiring coordinates. The three 4007UB units keep the complementary transistor drawings, with terminal labels added to the IEC alternative.
+
 ### KiCad switches and registers
 
 **Check older 74xx_IEEE:74278 designs.** The imported priority register assigned both Y4 and P1 to pad 6. The [TI package diagram](https://www.bitsavers.org/components/ti/_dataBooks/1981_TI_The_TTL_Data_Book_For_Design_Engineers_2ed.pdf#page=660) puts cascade output P1 on 5, Y4 on 6 and NC on 11. Both wire locations stay fixed. Saved designs retain their embedded symbols. After replacing a symbol, check the two nets separately against the PCB.

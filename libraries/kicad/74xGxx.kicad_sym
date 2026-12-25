@@ -519,7 +519,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g14.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahc1g14.pdf"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -531,7 +531,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Single Schmitt NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Single Schmitt-trigger inverter, advanced high-speed CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -542,7 +542,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT Schmitt LVC CMOS"
+		(property "ki_keywords" "Single Gate NOT Schmitt AHC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1595,7 +1595,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct1g14.pdf"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1607,7 +1607,7 @@
 				(justify left)
 			)
 		)
-		(property "Description" "Single Schmitt NOT Gate, Low-Voltage CMOS"
+		(property "Description" "Single Schmitt-trigger inverter, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1618,7 +1618,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT Schmitt LVC CMOS"
+		(property "ki_keywords" "Single Gate NOT Schmitt AHCT CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2242,7 +2242,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc1g06.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2264,7 +2264,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS Open Drain"
+		(property "ki_keywords" "Single Gate NOT AUC CMOS Open Drain"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2321,7 +2321,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc1g07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2343,7 +2343,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate Buff LVC CMOS Open Drain"
+		(property "ki_keywords" "Single Gate Buff AUC CMOS Open Drain"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2641,7 +2641,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc1g14.pdf"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2664,7 +2664,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT Schmitt LVC CMOS"
+		(property "ki_keywords" "Single Gate NOT Schmitt AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2723,7 +2723,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc1g17.pdf"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2746,7 +2746,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate Buff Schmitt LVC CMOS"
+		(property "ki_keywords" "Single Gate Buff Schmitt AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4008,7 +4008,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc2g06.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4030,7 +4030,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate NOT Open Drain LVC CMOS"
+		(property "ki_keywords" "Dual Gate NOT Open Drain AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4087,7 +4087,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc2g07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4109,7 +4109,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Dual Gate Buffer Open Drain LVC CMOS"
+		(property "ki_keywords" "Dual Gate Buffer Open Drain AUC CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5446,7 +5446,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74aup1g06.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5468,7 +5468,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT LVC CMOS Open Drain"
+		(property "ki_keywords" "Single Gate NOT AUP CMOS Open Drain"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5525,7 +5525,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74aup1g07"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74aup1g07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5547,7 +5547,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate Buff LVC CMOS Open Drain"
+		(property "ki_keywords" "Single Gate Buff AUP CMOS Open Drain"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5845,7 +5845,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74aup1g14.pdf"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5868,7 +5868,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate NOT Schmitt LVC CMOS"
+		(property "ki_keywords" "Single Gate NOT Schmitt AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5927,7 +5927,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74aup1g17.pdf"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5950,7 +5950,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "Single Gate Buff Schmitt LVC CMOS"
+		(property "ki_keywords" "Single Gate Buff Schmitt AUP CMOS"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8654,7 +8654,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g06.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8737,6 +8737,25 @@
 			)
 		)
 		(symbol "74LVC1G06_1_1"
+			(pin no_connect line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin input line
 				(at -15.24 0 0)
 				(length 7.62)
@@ -8932,9 +8951,10 @@
 			)
 		)
 		(symbol "74LVC1G07_1_1"
-			(pin free line
+			(pin no_connect line
 				(at -2.54 -10.16 90)
 				(length 6.35)
+				(hide yes)
 				(name "NC"
 					(effects
 						(font
@@ -11306,7 +11326,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g14.pdf"
 			(at 0 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19633,7 +19653,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc2g06.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19915,7 +19935,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc2g07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26710,7 +26730,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc3g06.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27066,7 +27086,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc3g07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27778,7 +27798,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc3g17.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

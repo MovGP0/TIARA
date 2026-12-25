@@ -8362,7 +8362,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd4016b.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4016b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18731,7 +18731,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd4066b.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4066b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31261,7 +31261,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "NAND2"
+		(property "ki_keywords" "NAND2 Schmitt"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -32327,7 +32327,7 @@
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
-				(name "GND"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -32345,7 +32345,7 @@
 			(pin power_in line
 				(at 0 12.7 270)
 				(length 5.08)
-				(name "VCC"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)

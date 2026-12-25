@@ -9870,7 +9870,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HC14"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74hc14.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9902,7 +9902,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "HCMOS not inverter"
+		(property "ki_keywords" "HCMOS not inverter Schmitt"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18748,7 +18748,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.st.com/resource/en/datasheet/74lcx07.pdf"
+		(property "Datasheet" "https://www.st.com/resource/en/datasheet/74lcx07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18791,7 +18791,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm* DIP*W7.62mm*"
+		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20484,7 +20484,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.nteinc.com/specs/7400to7499/pdf/nte74LS01.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn5401.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20495,7 +20495,7 @@
 				)
 			)
 		)
-		(property "Description" "quad 2-input NAND gate, open collector outputs NRND"
+		(property "Description" "Quad 2-input NAND gate, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22760,7 +22760,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS03"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls03.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22771,7 +22771,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad 2-input NAND open collector"
+		(property "Description" "Quad 2-input NAND gate, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22803,7 +22803,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm**"
+		(property "ki_fp_filters" "DIP*W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24534,7 +24534,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS05"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls05.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24545,7 +24545,7 @@
 				)
 			)
 		)
-		(property "Description" "Inverter Open Collect"
+		(property "Description" "Hex inverter, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24974,7 +24974,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS06"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls06.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24985,7 +24985,7 @@
 				)
 			)
 		)
-		(property "Description" "Inverter Open Collect"
+		(property "Description" "Hex inverter driver, high-voltage open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25053,7 +25053,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS06N"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls06.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25064,7 +25064,7 @@
 				)
 			)
 		)
-		(property "Description" "Inverter Open Collect"
+		(property "Description" "Hex inverter driver, high-voltage open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25132,7 +25132,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.ti.com/lit/ds/symlink/sn74ls07.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25165,7 +25165,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm* DIP*W7.62mm*"
+		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* DIP*W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26507,7 +26507,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS09"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls09.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26518,7 +26518,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad 2-input AND Open Collect"
+		(property "Description" "Quad 2-input AND gate, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26752,7 +26752,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 7.62 0 180)
 				(length 3.81)
 				(name ""
@@ -26962,7 +26962,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 7.62 0 180)
 				(length 3.81)
 				(name ""
@@ -27136,7 +27136,7 @@
 					(type background)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 7.62 0 180)
 				(length 3.81)
 				(name ""
@@ -27346,7 +27346,7 @@
 					(type background)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 7.62 0 180)
 				(length 3.81)
 				(name ""
@@ -31862,7 +31862,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS12"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hd74ls12-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31873,7 +31873,7 @@
 				)
 			)
 		)
-		(property "Description" "Triple 3-input NAND Open Collector"
+		(property "Description" "Triple 3-input NAND gate, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35345,7 +35345,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS132"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls132.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35377,7 +35377,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL Nand2"
+		(property "ki_keywords" "TTL Nand2 Schmitt"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39634,7 +39634,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS14"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls14.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -39656,7 +39656,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL not inverter"
+		(property "ki_keywords" "TTL not inverter Schmitt"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92883,7 +92883,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LV14"
+		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74LV14.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92894,7 +92894,7 @@
 				)
 			)
 		)
-		(property "Description" "Hex Inverter"
+		(property "Description" "Hex Schmitt-trigger inverter"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92915,7 +92915,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL not inv"
+		(property "ki_keywords" "LV CMOS not inverter Schmitt"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -92926,7 +92926,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62mm*"
+		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -93259,7 +93259,7 @@
 			(pin power_in line
 				(at 0 12.7 270)
 				(length 5.08)
-				(name "3.3V"
+				(name "VCC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99006,7 +99006,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.ti.com/lit/ds/symlink/sn74ls07.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99039,7 +99039,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm* DIP*W7.62mm*"
+		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* DIP*W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99085,7 +99085,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "www.ti.com/lit/ds/symlink/sn74ls07.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls07.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99118,7 +99118,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOIC*3.9x8.7mm*P1.27mm* TSSOP*4.4x5mm*P0.65mm* DIP*W7.62mm*"
+		(property "ki_fp_filters" "DIP*W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

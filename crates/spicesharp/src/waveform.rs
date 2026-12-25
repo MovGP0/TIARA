@@ -1,5 +1,6 @@
 //! Source shapes from `SpiceSharp.Components.Waveforms`. Phases are given in degrees.
 use crate::{Error, Point, Transient};
+mod schedule;
 use std::f64::consts::TAU;
 
 #[derive(Clone, Copy, Debug)]
@@ -277,24 +278,7 @@ impl Waveform {
             return Some(self.delay);
         }
         match &self.shape {
-            Shape::Pulse {
-                rise,
-                width,
-                fall,
-                period,
-            } => {
-                let base = if period.is_infinite() {
-                    self.delay
-                } else {
-                    ((time - self.delay) / period)
-                        .floor()
-                        .mul_add(*period, self.delay)
-                };
-                [0.0, *rise, rise + width, rise + width + fall, *period]
-                    .into_iter()
-                    .map(|x| base + x)
-                    .find(|&x| x > time && x.is_finite())
-            }
+            Shape::Pulse { .. } => self.pulse_segment(time).ok()?.1,
             Shape::Pwl(points) => points
                 .get(points.partition_point(|p| p.0 <= time))
                 .map(|p| p.0),

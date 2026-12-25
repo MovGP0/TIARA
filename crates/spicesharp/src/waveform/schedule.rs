@@ -1,0 +1,218 @@
+//! Automatically land on source corners without changing the manual sampling API.
+use super::{Error, Point, Shape, Transient, Waveform, invalid};
+
+const MAX_STEPS: usize = 1_000_000;
+
+impl Waveform {
+    // At repeated pulses, derive all corners from the cycle number. Rounding
+    // of (t-delay)/period can select a neighbouring cycle at an exact edge.
+    fn cycle(&self, time: f64, period: f64) -> Result<(f64, f64), Error> {
+        if period.is_infinite() {
+            return Ok((self.delay, f64::INFINITY));
+        }
+        let index = ((time - self.delay) / period).floor();
+        for k in [index, index - 1., index + 1.] {
+            let from = k.mul_add(period, self.delay);
+            let to = (k + 1.).mul_add(period, self.delay);
+            if from <= time && time < to {
+                return Ok((from, to));
+            }
+        }
+        Err(invalid())
+    }
+
+    // Value approached from the left and the next strictly later corner.
+    // A zero fall therefore stays high up to and including the last step
+    // into the edge. Sampling the low value there would lose a whole step.
+    pub(super) fn pulse_segment(&self, time: f64) -> Result<(f64, Option<f64>, f64), Error> {
+        let Shape::Pulse {
+            rise,
+            width,
+            fall,
+            period,
+        } = self.shape
+        else {
+            return Err(invalid());
+        };
+        if time < self.delay {
+            return Ok((self.offset, Some(self.delay), 0.));
+        }
+        let (start, next) = self.cycle(time, period)?;
+        let edge = |dt: f64| {
+            if dt.to_bits() == period.to_bits() {
+                next
+            } else {
+                start + dt
+            }
+        };
+        let peak = edge(rise);
+        let down = edge(rise + width);
+        let end = edge(rise + width + fall);
+        if (rise > 0. && peak <= start)
+            || (width > 0. && down <= peak)
+            || (fall > 0. && end <= down)
+            || end > next
+            || (rise + width + fall < period && end >= next)
+        {
+            return Err(invalid());
+        }
+        let fraction = if time <= start {
+            f64::from(start > self.delay && fall == 0. && end >= next)
+        } else if time < peak {
+            (time - start) / (peak - start)
+        } else if time <= down {
+            1.
+        } else if time < end {
+            (end - time) / (end - down)
+        } else {
+            0.
+        };
+        let value = self.amplitude.mul_add(fraction, self.offset);
+        if !value.is_finite() {
+            return Err(Error::NonFinite);
+        }
+        let corner = [peak, down, end, next]
+            .into_iter()
+            .find(|&at| at > time && at.is_finite());
+        let right = if time <= start {
+            f64::from(rise == 0. && (width > 0. || fall > 0.))
+        } else if time >= end {
+            0.
+        } else {
+            fraction
+        };
+        Ok((value, corner, self.amplitude * (right - fraction)))
+    }
+
+    fn jump(&self, time: f64) -> Result<f64, Error> {
+        let delay = time.to_bits() == self.delay.to_bits();
+        match self.shape {
+            Shape::Pulse { .. } => Ok(self.pulse_segment(time)?.2),
+            Shape::Sine { tone, .. } if delay => Ok(self.amplitude * tone.phase.sin()),
+            Shape::Am { carrier, signal } if delay => {
+                Ok(self.amplitude * (self.offset + signal.phase.sin()) * carrier.phase.sin())
+            }
+            _ => Ok(0.),
+        }
+    }
+
+    fn approaching(&self, time: f64) -> Result<f64, Error> {
+        if matches!(self.shape, Shape::Pulse { .. }) {
+            Ok(self.pulse_segment(time)?.0)
+        } else {
+            self.at(time)
+        }
+    }
+
+    fn corner(&self, time: f64) -> Result<Option<f64>, Error> {
+        if matches!(self.shape, Shape::Pulse { .. }) {
+            Ok(self.pulse_segment(time)?.1)
+        } else {
+            Ok(self.next_breakpoint(time))
+        }
+    }
+}
+
+fn boundary(
+    at: f64,
+    until: f64,
+    limit: f64,
+    sources: &[(&str, &Waveform)],
+) -> Result<(f64, bool), Error> {
+    let mut corner = f64::INFINITY;
+    for (_, wave) in sources {
+        if let Some(t) = wave.corner(at)? {
+            corner = corner.min(t);
+        }
+    }
+    // Snap only an arithmetic subdivision to a nearby boundary. Never
+    // merge distinct waveform edges, even when the pulse is very narrow.
+    let bound = until.min(corner);
+    let proposed = at + limit;
+    if proposed <= at {
+        return Err(Error::InvalidValue("waveform time resolution".into()));
+    }
+    let next = if proposed > at.midpoint(bound) && bound - proposed <= 4. * f64::EPSILON * bound {
+        bound
+    } else {
+        proposed
+    };
+    Ok((next, next >= corner))
+}
+
+fn check_limits(start: f64, until: f64, max_step: f64) -> Result<(), Error> {
+    if !until.is_finite()
+        || until <= start
+        || !max_step.is_finite()
+        || max_step <= 0.
+        || (until - start) / max_step > 1_000_000.
+    {
+        return Err(Error::InvalidValue(
+            "waveform time span or step limit".into(),
+        ));
+    }
+    Ok(())
+}
+
+impl<'a> Transient<'_, 'a> {
+    fn step_left(
+        &mut self,
+        time: f64,
+        sources: &[(&str, &Waveform)],
+    ) -> Result<Point<'a, f64>, Error> {
+        let mut jumps = Vec::new();
+        for &(name, wave) in sources {
+            let change = wave.jump(self.time())?;
+            if change != 0. {
+                jumps.push((name, change));
+            }
+        }
+        if !jumps.is_empty() {
+            crate::topology::check_jumps(self.circuit, &jumps)?;
+        }
+        let values = sources
+            .iter()
+            .map(|(name, wave)| Ok((*name, wave.approaching(time)?)))
+            .collect::<Result<Vec<_>, Error>>()?;
+        self.step(time, &values)
+    }
+
+    /// Advance to an absolute time in seconds, splitting at waveform corners
+    /// and restarting the derivative after each corner. At a jump the returned
+    /// point is the left limit. Subsequent intervals see the new source.
+    /// Use the same sources throughout, or call [`Self::restart`] on changes.
+    /// Choose a maximum step that resolves smooth waveforms and line delays.
+    ///
+    /// # Errors
+    /// Rejects invalid times, unresolved pulse edges, more than one million
+    /// steps or any failed step. The entire advance is atomic.
+    pub fn advance_waveforms(
+        &mut self,
+        until: f64,
+        max_step: f64,
+        sources: &[(&str, &Waveform)],
+    ) -> Result<Point<'a, f64>, Error> {
+        check_limits(self.time(), until, max_step)?;
+        let mut trial = self.clone();
+        let mut roundoff = 0.;
+        for _ in 0..MAX_STEPS {
+            let start = trial.time();
+            let increment = max_step - roundoff;
+            let (time, corner) = boundary(start, until, increment, sources)?;
+            roundoff = if corner {
+                0.
+            } else {
+                (time - start) - increment
+            };
+            let point = trial.step_left(time, sources)?;
+            if corner {
+                trial.restart();
+            }
+            if time >= until {
+                *self = trial;
+                return Ok(point);
+            }
+        }
+        Err(Error::InvalidValue("waveform step count".into()))
+    }
+}

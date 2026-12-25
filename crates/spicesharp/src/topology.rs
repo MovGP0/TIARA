@@ -83,3 +83,83 @@ pub fn problem<'a>(
         .enumerate()
         .find_map(|(i, &name)| (paths.root(i) != ground).then_some(name))
 }
+
+// Across a finite source jump, capacitor voltage and inductor current
+// cannot change instantaneously. Check KVL around ideal source/capacitor
+// loops and KCL across current source/inductor cutsets before stepping.
+pub fn check_jumps(
+    circuit: &crate::Circuit<'_>,
+    jumps: &[(&str, f64)],
+) -> Result<(), crate::Error> {
+    use Element::{Capacitor, Current, Inductor, Voltage};
+    let size = circuit.nodes.len();
+    let mut groups = Groups((0..size).collect());
+    let mut edges = vec![Vec::new(); size];
+    let mut injections = Vec::new();
+    for device in &circuit.devices {
+        let (p, n) = (device.p, device.n);
+        let change = jumps
+            .iter()
+            .find(|(name, _)| *name == device.name)
+            .map_or(0., |&(_, value)| value);
+        match device.element {
+            Current(_) => {
+                injections.push((p, n, change));
+            }
+            Inductor(l) if l > 0. => (),
+            Capacitor(0.) => (),
+            _ => {
+                groups.join(p, n);
+            }
+        }
+        if matches!(device.element, Voltage(_) | Inductor(0.))
+            || matches!(device.element, Capacitor(c) if c > 0.)
+        {
+            edges[n].push((p, change));
+            edges[p].push((n, -change));
+        }
+    }
+    let mut balance = vec![(0_f64, 0_f64); size];
+    for (p, n, change) in injections {
+        let (a, b) = (groups.root(p), groups.root(n));
+        if a != b {
+            for (node, i) in [(a, change), (b, -change)] {
+                balance[node].0 += i;
+                balance[node].1 = balance[node].1.max(i.abs());
+            }
+        }
+    }
+    if balance
+        .iter()
+        .any(|&(i, scale)| !i.is_finite() || i.abs() > 64. * f64::EPSILON * scale)
+    {
+        return Err(crate::Error::InvalidValue(
+            "source jump across held inductor currents".into(),
+        ));
+    }
+    let mut potentials = vec![None; size];
+    for root in 0..size {
+        if potentials[root].is_some() {
+            continue;
+        }
+        let mut stack = vec![(root, 0_f64, 0_f64)];
+        while let Some((node, v, scale)) = stack.pop() {
+            if let Some((old, previous_scale)) = potentials[node] {
+                if f64::abs(v - old) > 64. * f64::EPSILON * scale.max(previous_scale) {
+                    return Err(crate::Error::InvalidValue(
+                        "source jump across held capacitor voltages".into(),
+                    ));
+                }
+                continue;
+            }
+            if !f64::is_finite(v) {
+                return Err(crate::Error::NonFinite);
+            }
+            potentials[node] = Some((v, scale));
+            for &(next, increment) in &edges[node] {
+                stack.push((next, v + increment, scale.max(increment.abs())));
+            }
+        }
+    }
+    Ok(())
+}

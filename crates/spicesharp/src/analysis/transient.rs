@@ -70,7 +70,7 @@ pub struct TrialPoint<'a> {
 /// waveform breakpoint. The first interval always uses backward Euler.
 #[derive(Clone)]
 pub struct Transient<'c, 'a> {
-    circuit: &'c Circuit<'a>,
+    pub(crate) circuit: &'c Circuit<'a>,
     method: Integration,
     time: f64,
     restart: bool,

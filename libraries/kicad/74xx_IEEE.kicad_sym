@@ -75993,7 +75993,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls368a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76004,7 +76004,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Hex non-inverting three-state buffer, both enables must be low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL buffer 3State"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76187,10 +76209,10 @@
 			)
 		)
 		(symbol "74LS365_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 25.4 0)
 				(length 7.62)
-				(name "~{E1}"
+				(name "G1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76208,7 +76230,7 @@
 			(pin input line
 				(at -20.32 10.16 0)
 				(length 7.62)
-				(name "I1"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76226,7 +76248,7 @@
 			(pin tri_state line
 				(at 20.32 10.16 180)
 				(length 7.62)
-				(name "O1"
+				(name "Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76244,7 +76266,7 @@
 			(pin input line
 				(at -20.32 5.08 0)
 				(length 7.62)
-				(name "I2"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76262,7 +76284,7 @@
 			(pin tri_state line
 				(at 20.32 5.08 180)
 				(length 7.62)
-				(name "O2"
+				(name "Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76280,7 +76302,7 @@
 			(pin input line
 				(at -20.32 0 0)
 				(length 7.62)
-				(name "I3"
+				(name "A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76298,7 +76320,7 @@
 			(pin tri_state line
 				(at 20.32 0 180)
 				(length 7.62)
-				(name "O3"
+				(name "Y3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76316,7 +76338,7 @@
 			(pin tri_state line
 				(at 20.32 -5.08 180)
 				(length 7.62)
-				(name "O4"
+				(name "Y4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76334,7 +76356,7 @@
 			(pin input line
 				(at -20.32 -5.08 0)
 				(length 7.62)
-				(name "I4"
+				(name "A4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76352,7 +76374,7 @@
 			(pin tri_state line
 				(at 20.32 -10.16 180)
 				(length 7.62)
-				(name "O5"
+				(name "Y5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76370,7 +76392,7 @@
 			(pin input line
 				(at -20.32 -10.16 0)
 				(length 7.62)
-				(name "I5"
+				(name "A5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76388,7 +76410,7 @@
 			(pin tri_state line
 				(at 20.32 -15.24 180)
 				(length 7.62)
-				(name "O6"
+				(name "Y6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76406,7 +76428,7 @@
 			(pin input line
 				(at -20.32 -15.24 0)
 				(length 7.62)
-				(name "I6"
+				(name "A6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76421,10 +76443,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "~{E2}"
+				(name "G2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76479,7 +76501,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls368a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76490,7 +76512,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Hex inverting three-state buffer, both enables must be low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL buffer 3State inverter"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76673,10 +76717,10 @@
 			)
 		)
 		(symbol "74LS366_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 25.4 0)
 				(length 7.62)
-				(name "~{E1}"
+				(name "G1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76694,7 +76738,7 @@
 			(pin input line
 				(at -20.32 10.16 0)
 				(length 7.62)
-				(name "I1"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76709,10 +76753,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 10.16 180)
 				(length 7.62)
-				(name "~{O1}"
+				(name "Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76730,7 +76774,7 @@
 			(pin input line
 				(at -20.32 5.08 0)
 				(length 7.62)
-				(name "I2"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76745,10 +76789,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 5.08 180)
 				(length 7.62)
-				(name "~{O2}"
+				(name "Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76766,7 +76810,7 @@
 			(pin input line
 				(at -20.32 0 0)
 				(length 7.62)
-				(name "I3"
+				(name "A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76781,10 +76825,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 0 180)
 				(length 7.62)
-				(name "~{O3}"
+				(name "Y3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76799,10 +76843,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -5.08 180)
 				(length 7.62)
-				(name "~{O4}"
+				(name "Y4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76820,7 +76864,7 @@
 			(pin input line
 				(at -20.32 -5.08 0)
 				(length 7.62)
-				(name "I4"
+				(name "A4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76835,10 +76879,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -10.16 180)
 				(length 7.62)
-				(name "~{O5}"
+				(name "Y5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76856,7 +76900,7 @@
 			(pin input line
 				(at -20.32 -10.16 0)
 				(length 7.62)
-				(name "I5"
+				(name "A5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76871,10 +76915,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -15.24 180)
 				(length 7.62)
-				(name "~{O6}"
+				(name "Y6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76892,7 +76936,7 @@
 			(pin input line
 				(at -20.32 -15.24 0)
 				(length 7.62)
-				(name "I6"
+				(name "A6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76907,10 +76951,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "~{E2}"
+				(name "G2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -76965,7 +77009,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls368a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76976,7 +77020,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Hex non-inverting three-state buffer, separate active-low enables for four and two channels"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL buffer 3State"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77168,10 +77234,10 @@
 			)
 		)
 		(symbol "74LS367_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "~{1G}"
+				(name "1G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77189,7 +77255,7 @@
 			(pin input line
 				(at -20.32 5.08 0)
 				(length 7.62)
-				(name "1I1"
+				(name "1A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77225,7 +77291,7 @@
 			(pin input line
 				(at -20.32 0 0)
 				(length 7.62)
-				(name "1I2"
+				(name "1A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77261,7 +77327,7 @@
 			(pin input line
 				(at -20.32 -5.08 0)
 				(length 7.62)
-				(name "1I3"
+				(name "1A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77315,7 +77381,7 @@
 			(pin input line
 				(at -20.32 -10.16 0)
 				(length 7.62)
-				(name "1I4"
+				(name "1A4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77351,7 +77417,7 @@
 			(pin input line
 				(at -20.32 -30.48 0)
 				(length 7.62)
-				(name "2I1"
+				(name "2A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77387,7 +77453,7 @@
 			(pin input line
 				(at -20.32 -35.56 0)
 				(length 7.62)
-				(name "2I2"
+				(name "2A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77402,10 +77468,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 -22.86 0)
 				(length 7.62)
-				(name "~{2G}"
+				(name "2G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77460,7 +77526,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls368a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77471,7 +77537,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Hex inverting three-state buffer, separate active-low enables for four and two channels"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL buffer 3State inverter"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -77663,10 +77751,10 @@
 			)
 		)
 		(symbol "74LS368_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "~{1G}"
+				(name "1G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77684,7 +77772,7 @@
 			(pin input line
 				(at -20.32 5.08 0)
 				(length 7.62)
-				(name "1I1"
+				(name "1A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77699,10 +77787,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 5.08 180)
 				(length 7.62)
-				(name "~{1Y1}"
+				(name "1Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77720,7 +77808,7 @@
 			(pin input line
 				(at -20.32 0 0)
 				(length 7.62)
-				(name "1I2"
+				(name "1A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77735,10 +77823,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 0 180)
 				(length 7.62)
-				(name "~{1Y2}"
+				(name "1Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77756,7 +77844,7 @@
 			(pin input line
 				(at -20.32 -5.08 0)
 				(length 7.62)
-				(name "1I3"
+				(name "1A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77771,10 +77859,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -5.08 180)
 				(length 7.62)
-				(name "~{1Y3}"
+				(name "1Y3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77789,10 +77877,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -10.16 180)
 				(length 7.62)
-				(name "~{1Y4}"
+				(name "1Y4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77810,7 +77898,7 @@
 			(pin input line
 				(at -20.32 -10.16 0)
 				(length 7.62)
-				(name "1I4"
+				(name "1A4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77825,10 +77913,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -30.48 180)
 				(length 7.62)
-				(name "~{2Y1}"
+				(name "2Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77846,7 +77934,7 @@
 			(pin input line
 				(at -20.32 -30.48 0)
 				(length 7.62)
-				(name "2I1"
+				(name "2A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77861,10 +77949,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -35.56 180)
 				(length 7.62)
-				(name "~{2Y2}"
+				(name "2Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77882,7 +77970,7 @@
 			(pin input line
 				(at -20.32 -35.56 0)
 				(length 7.62)
-				(name "2I2"
+				(name "2A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -77897,10 +77985,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 -22.86 0)
 				(length 7.62)
-				(name "~{2G}"
+				(name "2G"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -86801,7 +86889,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls540.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86812,7 +86900,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Octal inverting three-state buffer, both enables must be low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL buffer 3State inverter"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87030,10 +87140,10 @@
 			)
 		)
 		(symbol "74LS540_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 30.48 0)
 				(length 7.62)
-				(name "~{G1}"
+				(name "G1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87051,7 +87161,7 @@
 			(pin input line
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "A0"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87069,7 +87179,7 @@
 			(pin input line
 				(at -20.32 7.62 0)
 				(length 7.62)
-				(name "A1"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87087,7 +87197,7 @@
 			(pin input line
 				(at -20.32 2.54 0)
 				(length 7.62)
-				(name "A2"
+				(name "A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87105,7 +87215,7 @@
 			(pin input line
 				(at -20.32 -2.54 0)
 				(length 7.62)
-				(name "A3"
+				(name "A4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87123,7 +87233,7 @@
 			(pin input line
 				(at -20.32 -7.62 0)
 				(length 7.62)
-				(name "A4"
+				(name "A5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87141,7 +87251,7 @@
 			(pin input line
 				(at -20.32 -12.7 0)
 				(length 7.62)
-				(name "A5"
+				(name "A6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87159,7 +87269,7 @@
 			(pin input line
 				(at -20.32 -17.78 0)
 				(length 7.62)
-				(name "A6"
+				(name "A7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87177,7 +87287,7 @@
 			(pin input line
 				(at -20.32 -22.86 0)
 				(length 7.62)
-				(name "A7"
+				(name "A8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87192,10 +87302,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -22.86 180)
 				(length 7.62)
-				(name "~{B7}"
+				(name "Y8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87210,10 +87320,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -17.78 180)
 				(length 7.62)
-				(name "~{B6}"
+				(name "Y7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87228,10 +87338,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -12.7 180)
 				(length 7.62)
-				(name "~{B5}"
+				(name "Y6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87246,10 +87356,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -7.62 180)
 				(length 7.62)
-				(name "~{B4}"
+				(name "Y5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87264,10 +87374,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 -2.54 180)
 				(length 7.62)
-				(name "~{B3}"
+				(name "Y4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87282,10 +87392,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 2.54 180)
 				(length 7.62)
-				(name "~{B2}"
+				(name "Y3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87300,10 +87410,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 7.62 180)
 				(length 7.62)
-				(name "~{B1}"
+				(name "Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87318,10 +87428,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin tri_state inverted
 				(at 20.32 12.7 180)
 				(length 7.62)
-				(name "~{B0}"
+				(name "Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87336,10 +87446,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "~{G2}"
+				(name "G2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87396,7 +87506,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls541.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87407,7 +87517,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Octal non-inverting three-state buffer, both enables must be low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL buffer 3State"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87637,10 +87769,10 @@
 			)
 		)
 		(symbol "74LS541_1_1"
-			(pin input line
+			(pin input inverted
 				(at -20.32 30.48 0)
 				(length 7.62)
-				(name "~{G1}"
+				(name "G1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87658,7 +87790,7 @@
 			(pin input line
 				(at -20.32 12.7 0)
 				(length 7.62)
-				(name "A0"
+				(name "A1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87676,7 +87808,7 @@
 			(pin input line
 				(at -20.32 7.62 0)
 				(length 7.62)
-				(name "A1"
+				(name "A2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87694,7 +87826,7 @@
 			(pin input line
 				(at -20.32 2.54 0)
 				(length 7.62)
-				(name "A2"
+				(name "A3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87712,7 +87844,7 @@
 			(pin input line
 				(at -20.32 -2.54 0)
 				(length 7.62)
-				(name "A3"
+				(name "A4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87730,7 +87862,7 @@
 			(pin input line
 				(at -20.32 -7.62 0)
 				(length 7.62)
-				(name "A4"
+				(name "A5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87748,7 +87880,7 @@
 			(pin input line
 				(at -20.32 -12.7 0)
 				(length 7.62)
-				(name "A5"
+				(name "A6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87766,7 +87898,7 @@
 			(pin input line
 				(at -20.32 -17.78 0)
 				(length 7.62)
-				(name "A6"
+				(name "A7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87784,7 +87916,7 @@
 			(pin input line
 				(at -20.32 -22.86 0)
 				(length 7.62)
-				(name "A7"
+				(name "A8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87802,7 +87934,7 @@
 			(pin tri_state line
 				(at 20.32 -22.86 180)
 				(length 7.62)
-				(name "B7"
+				(name "Y8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87820,7 +87952,7 @@
 			(pin tri_state line
 				(at 20.32 -17.78 180)
 				(length 7.62)
-				(name "B6"
+				(name "Y7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87838,7 +87970,7 @@
 			(pin tri_state line
 				(at 20.32 -12.7 180)
 				(length 7.62)
-				(name "B5"
+				(name "Y6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87856,7 +87988,7 @@
 			(pin tri_state line
 				(at 20.32 -7.62 180)
 				(length 7.62)
-				(name "B4"
+				(name "Y5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87874,7 +88006,7 @@
 			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 7.62)
-				(name "B3"
+				(name "Y4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87892,7 +88024,7 @@
 			(pin tri_state line
 				(at 20.32 2.54 180)
 				(length 7.62)
-				(name "B2"
+				(name "Y3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87910,7 +88042,7 @@
 			(pin tri_state line
 				(at 20.32 7.62 180)
 				(length 7.62)
-				(name "B1"
+				(name "Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87928,7 +88060,7 @@
 			(pin tri_state line
 				(at 20.32 12.7 180)
 				(length 7.62)
-				(name "B0"
+				(name "Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -87943,10 +88075,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "~{G2}"
+				(name "G2"
 					(effects
 						(font
 							(size 1.27 1.27)

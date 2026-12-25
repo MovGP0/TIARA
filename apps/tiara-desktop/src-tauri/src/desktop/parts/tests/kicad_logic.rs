@@ -22,7 +22,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
         ("74xx_IEEE", 40),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 28),
+        ("4xxx_IEEE", 39),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -118,6 +118,9 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     decoders::check(body, name, unit);
     timing::check(body, name, unit);
     counters::check(body, name, unit);
+    if lib == "4xxx_IEEE" {
+        counters::check_cmos(body, name);
+    }
     shift::check(body, name, unit);
 }
 
@@ -205,6 +208,8 @@ fn verify_iec_mark(body: &Drawing, name: &str) {
 fn check_mark(name: &str, mark: Option<&str>) {
     if matches!(name, "4016" | "4066") {
         assert_eq!(mark, Some("X1"));
+    } else if name == "4018" {
+        assert_eq!(mark, Some("SRG5"));
     } else {
         assert!(
             matches!(
@@ -471,6 +476,8 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "74LS93" => (&["4", "6", "7", "13"], 1, 1..=last),
         "74LS290" => (&["2", "6"], 1, 1..=last),
         "74LS293" => (&["1", "2", "3", "6"], 1, 1..=last),
+        "4022" if lib == "4xxx_IEEE" => (&["6", "9"], 0, 1..=last),
+        "4024" if lib == "4xxx_IEEE" => (&["8", "10", "13"], 0, 1..=last),
         "74HC4024" => (&["8", "10", "13"], 1, 1..=last),
         "74LS122" => (&["10", "12"], 1, 1..=last),
         "74LS147" => (&["15"], 1, 1..=last),

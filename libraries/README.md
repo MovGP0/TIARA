@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad IEEE CMOS counters
+
+On 2026-12-25 TIARA revised eleven symbols in `4xxx_IEEE`. Both drawings keep the original wire endpoints. The standard view shows signal names with the package numbering used in TI's CD4000B sheets. For binary stages, the IEC view gives the exponent of the bit weight, starting at 0 for Q1. Decoded outputs instead show the actual count.
+
+| Devices | How to read the two styles |
+| --- | --- |
+| [4017 and 4022](https://www.ti.com/lit/ds/symlink/cd4017b.pdf#page=1) | Input 14 counts on a rising edge with INH low. The old 4022 called it an output. Leave 4022 pads 6 and 9 open. Pad 12 carries out after ten or eight counts respectively. |
+| [4018](https://www.ti.com/lit/ds/symlink/cd4018b.pdf#page=1) | The five outputs are complemented. Return the selected output to D for an even divisor. The stage inputs load asynchronously when PE is high. |
+| [4020, 4024 and 4040](https://www.ti.com/lit/ds/symlink/cd4020b.pdf#page=1) | Only the 4020 skips Q2 and Q3. The 4040 exposes Q1 through Q12 consecutively. Its old labels followed the 4020, so recheck which stage supplies each frequency. The 4024 has seven stages and unused pads 8, 10 and 13. |
+| [4060](https://www.ti.com/lit/ds/symlink/cd4060b.pdf#page=1) | The oscillator drives 9 and its complement on 10. Only 11 is the external clock input. Check existing assignments of 9 and 10 before updating and rerun electrical rules checks. |
+| [4029](https://www.ti.com/lit/ds/symlink/cd4029b.pdf#page=1) and [4510](https://www.ti.com/lit/ds/symlink/cd4510b.pdf#page=1) | The carry input and output are active low. Pin 9 selects binary or decimal on the 4029 and resets the BCD-only 4510. |
+| [4518 and 4520](https://www.ti.com/lit/ds/symlink/cd4518b.pdf#page=1) | Each section counts on a rising clock with enable high or on a falling enable with clock low. The 4518 counts in BCD and the 4520 in binary. |
+
 ### KiCad IEEE ripple counters
 
 On 2026-12-25 TIARA updated six symbols in `74xx_IEEE`. Both styles retain the existing connection positions. The IEC drawing separates the two clocks and gives each divider its own ratio. Use the falling edge for both sections. Connect QA to CKB when cascading the sections for the full count.

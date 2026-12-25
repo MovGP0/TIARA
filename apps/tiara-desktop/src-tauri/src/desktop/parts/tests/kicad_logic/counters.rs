@@ -141,3 +141,65 @@ fn check_ripple(body: &Drawing, name: &str, unit: u16) {
         assert!(label_at(body, "DIV2", a) && label_at(body, divisor, b));
     }
 }
+
+// TI labels the first binary stage Q1, while its IEC weight index is zero.
+// The 4020 omits stages 2 and 3. The 4040 exposes twelve consecutive stages.
+pub(super) fn check_cmos(body: &Drawing, name: &str) {
+    let pin = |pad: &str| {
+        body.terminal(pad)
+            .unwrap_or_else(|| panic!("{name} pin {pad}"))
+    };
+    let iec = body.style_name == "IEC 60617";
+    let stages: &[&str] = match name {
+        "4017" | "4022" => {
+            assert_eq!(pin("14").electrical, "input");
+            assert_eq!(pin("14").shape, "clock");
+            assert_eq!(pin("13").name, "INH");
+            assert!(!iec || label_at(body, "EN", "13"));
+            assert_eq!(pin("12").electrical, "output");
+            let decoded: &[&str] = if name == "4017" {
+                &["3", "2", "4", "7", "10", "1", "5", "6", "9", "11"]
+            } else {
+                &["2", "1", "3", "7", "11", "4", "5", "10"]
+            };
+            for (count, &pad) in decoded.iter().enumerate() {
+                assert_eq!(pin(pad).name, format!("Q{count}"));
+                assert!(!iec || label_at(body, &count.to_string(), pad));
+            }
+            return;
+        }
+        "4018" => {
+            assert_eq!(pin("14").shape, "clock");
+            for (index, pad) in ["5", "4", "6", "11", "13"].iter().enumerate() {
+                assert_eq!(pin(pad).name, format!("Q{}", index + 1));
+                assert_eq!(pin(pad).shape, "inverted");
+                assert!(!iec || label_at(body, &index.to_string(), pad));
+            }
+            return;
+        }
+        "4020" => &[
+            "9", "", "", "7", "5", "4", "6", "13", "12", "14", "15", "1", "2", "3",
+        ],
+        "4024" => &["12", "11", "9", "6", "5", "4", "3"],
+        "4040" => &[
+            "9", "7", "6", "5", "3", "2", "4", "13", "12", "14", "15", "1",
+        ],
+        "4060" => &[
+            "", "", "", "7", "5", "4", "6", "14", "13", "15", "", "1", "2", "3",
+        ],
+        _ => return,
+    };
+    let clock = match name {
+        "4024" => "1",
+        "4060" => "11",
+        _ => "10",
+    };
+    assert_eq!(pin(clock).shape, "inverted_clock");
+    for (index, &pad) in stages.iter().enumerate() {
+        if !pad.is_empty() {
+            assert_eq!(pin(pad).electrical, "output");
+            assert_eq!(pin(pad).name, format!("Q{}", index + 1));
+            assert!(!iec || label_at(body, &index.to_string(), pad));
+        }
+    }
+}

@@ -10,6 +10,7 @@ mod shift;
 mod storage;
 mod switches;
 mod timing;
+mod transceivers;
 
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;
@@ -21,8 +22,8 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 213),
-        ("74xx_IEEE", 90),
+        ("74xx", 217),
+        ("74xx_IEEE", 103),
         ("74xGxx", 174),
         ("4xxx", 50),
         ("4xxx_IEEE", 60),
@@ -129,6 +130,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
         arithmetic::check(body, name);
         multiplexers::check(body, name, unit);
         buffers::check(body, name, unit);
+        transceivers::check(body, name);
     }
     shift::check(body, name, unit);
 }
@@ -270,6 +272,8 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "PRI/BCD"
                         | "X/Y"
                         | "DX"
+                        | "G3"
+                        | "EN2"
                 )
             ),
             "{name} mark {mark:?}"
@@ -499,6 +503,7 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "4024" if lib == "4xxx_IEEE" => (&["8", "10", "13"], 0, 1..=last),
         "74HC4024" => (&["8", "10", "13"], 1, 1..=last),
         "74LS122" => (&["10", "12"], 1, 1..=last),
+        "74LS242" | "74LS243" => (&["2", "12"], 1, 1..=last),
         "74LS280" => (&["3"], 1, 1..=last),
         "74LS686" | "74LS687" => (&["7", "19"], 1, 1..=last),
         "74LS147" => (&["15"], 1, 1..=last),

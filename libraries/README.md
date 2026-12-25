@@ -238,6 +238,20 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad bus transceivers
+
+On all 17 transceiver entries in 74xx and 74xx_IEEE, each A or B pin can receive or drive. The KiCad electrical type is bidirectional. The description and IEC drawing identify the output circuit. A diamond with a bar indicates an open-collector driver, which needs a pull-up to produce a high level. A downward triangle indicates a three-state driver. A bubble on the B side means data inverts in either direction.
+
+| Devices | Controls and data paths |
+| --- | --- |
+| [74LS242](https://www.sm0vpo.com/_pdf/74_TTL/sn74ls242rev5.pdf#page=1) and [74LS243](https://www.ti.com/lit/ds/symlink/sn74ls243.pdf#page=1) | Low on 1 enables A to B. High on 13 enables B to A. Pads 3–6 pair with 11–8. Leave 2 and 12 open. Only the 242 inverts. |
+| [74LS620 through 74LS623](https://bitsavers.trailing-edge.com/components/ti/_dataBooks/1981_TI_1981_Supplement_to_The_TTL_Data_Book_for_Design_Engineers_2ed.pdf#page=143) | High on 1 enables A to B. Low on 19 enables B to A. Both directions can operate together. The 620 and 622 invert. The 621 and 622 use open collectors on both ports. |
+| [74LS245](https://www.ti.com/lit/ds/symlink/sn74ls245.pdf#page=9), [74HC245](https://www.ti.com/lit/ds/symlink/sn74hc245.pdf#page=9) | Low on 19 enables the device. High on DIR (1) selects A to B and low selects B to A. Both ports use non-inverting three-state drivers. |
+| [74LS638 and 74LS639](https://pulsar-cad.com/datasheets/41/04/00000000441.pdf#page=1) | Same direction and gate logic as the 245. The A drivers are open collector and the B drivers are three-state. Only the 638 inverts. |
+| [74LS640, 641, 642 and 645](https://www.ti.com/lit/ds/symlink/sn74ls645.pdf#page=1) | Check older designs for inherited 62x labels. These four use DIR and a single active-low gate like the 245. The 640 and 642 invert. The 641 and 642 use open collectors on both ports. |
+
+The octal parts pair pads 2–9 with 18–11. The channel numbers now start at 1. In both styles the package pads and wire endpoints are unchanged.
+
 ### KiCad buffers and level translators
 
 The 21 entries in 4xxx_IEEE, 74xx and 74xx_IEEE keep the same external wire positions in both styles. When updating a design, check the supply names, channel numbering and enable groups against the pin numbers below.

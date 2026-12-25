@@ -82,7 +82,7 @@ jobs:
           test "$#" -eq 1
           test "$(dpkg-deb -f "$1" Architecture)" = "$(dpkg --print-architecture)"
           dpkg-deb -x "$1" ../unpacked
-          cmp target/release/tiara-desktop ../unpacked/usr/bin/tiara-desktop
+          node apps/tiara-desktop/downloads/verify-package.mjs DEB target/release/tiara-desktop ../unpacked/usr/bin/tiara-desktop
       - name: Verify the disk image and application
         if: runner.os == 'macOS'
         run: |
@@ -102,7 +102,8 @@ jobs:
           if ($install.ExitCode) { throw "Install failed ($($install.ExitCode))" }
           $exe = Join-Path $folder tiara-desktop.exe
           if ((Get-Item $exe).VersionInfo.ProductName -ne 'TIARA') { throw 'Product name mismatch' }
-          if ((Get-FileHash $exe).Hash -ne (Get-FileHash target/release/tiara-desktop.exe).Hash) { throw 'Installed binary mismatch' }
+          node apps/tiara-desktop/downloads/verify-package.mjs NSS target/release/tiara-desktop.exe $exe
+          if ($LASTEXITCODE) { throw 'Installed binary mismatch' }
           $remove = Start-Process (Join-Path $folder uninstall.exe) -ArgumentList /S -WindowStyle Hidden -Wait -PassThru
           if ($remove.ExitCode -or (Test-Path $exe)) { throw 'Uninstall failed' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

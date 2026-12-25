@@ -105,6 +105,7 @@ fn run_counted(
     let mut at = 0.0;
     let mut rounding = 0.0;
     let mut rejected = None;
+    let mut hold_growth = 0;
     let mut steps = 0;
     let max_step = circuit.line_limit(Some(max_step)).unwrap_or(max_step);
     let mut trial_interval = max_step.min((stop / 128.0).max(f64::from_bits(1)));
@@ -177,6 +178,7 @@ fn run_counted(
             &fine_history,
         );
         if error > 1.0 {
+            hold_growth = growth_delay(grid, rule);
             trial_interval = elapsed * 0.5;
             continue;
         }
@@ -191,11 +193,25 @@ fn run_counted(
             0.
         };
         at = next;
-        trial_interval = if error < 0.25 {
+        trial_interval = if hold_growth == 0 && error < 0.25 {
             (2.0 * trial_interval).min(max_step)
         } else {
+            hold_growth = hold_growth.saturating_sub(1);
             elapsed
         };
+    }
+}
+
+// After two accepted half steps, doubling the next trial gives the coarse
+// Gear solve a 4:1 jump and can force Euler again. Allow enough accepted
+// pairs to refill the history before growing. Fixed reports already bound
+// the interval at each requested time.
+const fn growth_delay(grid: &TransientOutput, rule: TransientRule) -> usize {
+    match (grid, rule) {
+        (TransientOutput::AcceptedSteps { .. }, TransientRule::Gear(_)) => {
+            spicesharp::GEAR_HISTORY.div_ceil(2)
+        }
+        _ => 0,
     }
 }
 

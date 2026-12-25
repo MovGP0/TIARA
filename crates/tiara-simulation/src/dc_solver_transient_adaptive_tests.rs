@@ -74,8 +74,8 @@ fn gear_resolves_two_rc_time_constants() -> Result<(), Error> {
         2. * tau,
         |t| -(-t / tau).exp_m1(),
         [3.1e-7, 3.1e-9],
-        5300,
-        900,
+        3600,
+        260,
     )
 }
 
@@ -87,7 +87,7 @@ fn gear_resolves_one_lossless_lc_period() -> Result<(), Error> {
         TAU * time_scale,
         |t| 1. - (t / time_scale).cos(),
         [3.4e-6, 2.5e-8],
-        25000,
-        4100,
+        16_500,
+        1100,
     )
 }

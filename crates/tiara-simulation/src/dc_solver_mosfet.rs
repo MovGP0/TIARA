@@ -193,6 +193,41 @@ impl BoundMosfet {
 }
 
 impl super::Circuit {
+    // A branch driven through ideal voltage sources has a known right
+    // derivative at the start of this segment. Retaining the preceding
+    // current when the slope changes makes trapezoidal integration
+    // alternate that error forever. Leave free storage states untouched.
+    pub(super) fn start_mos_segment(
+        &self,
+        history: &mut TransientHistory,
+        at: f64,
+    ) -> Result<(), Error> {
+        let mut slopes = VoltageForest::default();
+        for (index, part) in self.parts.iter().enumerate() {
+            if let super::Part::Voltage { from, to, .. } = part {
+                let slope = self
+                    .drives
+                    .binary_search_by_key(&index, |(key, _)| *key)
+                    .map_or(0., |i| self.drives[i].1.right_slope(at));
+                slopes.add(from, to, slope, "voltage source slope")?;
+            }
+        }
+        for (base, fet) in self.mos_devices() {
+            let bias = history.mos_bias.get(&base).ok_or(Error::DoesNotSettle)?;
+            let caps = fet.model.storage_capacitances(*bias)?;
+            for (i, (p, n)) in fet.storage_nodes().into_iter().enumerate() {
+                if let Some(rate) = slopes.difference(p, n)? {
+                    let held = history
+                        .held
+                        .get_mut(&(base + i))
+                        .ok_or(Error::DoesNotSettle)?;
+                    held.conjugate = caps[i] * rate;
+                }
+            }
+        }
+        Ok(())
+    }
+
     // All keys after the basic devices and the two junctions per JFET.
     pub(super) fn mos_devices(&self) -> impl Iterator<Item = (usize, &BoundMosfet)> {
         let first = self.parts.len() + 2 * self.jfets.len();

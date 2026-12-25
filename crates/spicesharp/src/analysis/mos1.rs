@@ -125,14 +125,21 @@ impl Mos1Model {
     /// # Errors
     /// Rejects invalid models and nonfinite junction states.
     pub fn storage_voltages(&self, at: [f64; 3]) -> Result<[Option<f64>; 5], Error> {
+        let caps = self.storage_capacitances(at)?;
+        let v = voltages(at);
+        Ok(std::array::from_fn(|i| (caps[i] > 0.).then_some(v[i])))
+    }
+
+    /// Differential capacitances in GS, GD, GB, BS, BD order at the
+    /// supplied intrinsic [VGS, VDS, VBS] point, including overlaps.
+    ///
+    /// # Errors
+    /// Rejects invalid models and nonfinite junction states.
+    pub fn storage_capacitances(&self, at: [f64; 3]) -> Result<[f64; 5], Error> {
         if !self.valid() {
             return Err(Error::InvalidValue("MOS1 model".into()));
         }
-        let state = State::from_bias(self, at)?.previous;
-        let v = voltages(at);
-        Ok(std::array::from_fn(|i| {
-            (state.capacitance[i] > 0.).then_some(v[i])
-        }))
+        Ok(State::from_bias(self, at)?.previous.capacitance)
     }
 
     /// Whether a zero-time transition between intrinsic [VGS, VDS, VBS]

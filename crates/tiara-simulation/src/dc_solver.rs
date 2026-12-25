@@ -1792,6 +1792,9 @@ fn integrate(
     history.waves.prepare(circuit, at, next);
     let elapsed = next - at;
     let integration = history.integration(elapsed)?;
+    if !circuit.mosfets.is_empty() && matches!(integration.history, StepHistory::Trapezoidal) {
+        circuit.start_mos_segment(history, at)?;
+    }
     let devices = companion(circuit, integration, history, next);
     let table = if circuit.has_models() {
         bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(|why| {

@@ -350,3 +350,43 @@ fn adaptive_meyer_ramp_compares_charge_over_the_whole_trial() {
         close(reversed, -charge, 1e-5 * oxide / 3.);
     }
 }
+
+// TIARA-klgf.31.7.7.6.16
+#[test]
+fn trapezoidal_gate_current_tracks_the_new_slope_after_a_drain_ramp() {
+    use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
+    use tiara_simulation::analysis_request::TransientSettings;
+    use tiara_simulation::editable_netlist::TransientRun;
+    let settings = TransientSettings {
+        end_display: "40n".into(),
+        max_step: Some("1n".into()),
+        integration: Some(TransientIntegration {
+            method: TransientIntegrationMethod::Trapezoidal,
+            order: 2,
+        }),
+        ..Default::default()
+    };
+    let oxide = 3.9 * 8.854_187_818_8e-12 * (100e-6 * 100e-6) / 10e-9;
+    for (family, sign) in [("NMOS", 1.), ("PMOS", -1.)] {
+        let deck = meyer_drain(family, sign, 0., "30n", "0").replace(".tran 0 40n 0 1n", "");
+        for options in ["", ".options trtol=7"] {
+            let text = deck.replace(".end", &format!("{options}\n.end"));
+            let TransientRun::Results(table) =
+                compile(&text).unwrap().transient(Some(&settings)).unwrap()
+            else {
+                panic!()
+            };
+            let gate = table.columns.iter().position(|v| v == "I(VG)").unwrap();
+            let drain = table.columns.iter().position(|v| v == "V(d)").unwrap();
+            for row in &table.rows {
+                let v = sign * row[drain];
+                if row[0] > 31.01e-9 || v >= 1. {
+                    close(row[gate], 0., 1e-10);
+                } else if v > 1e-6 {
+                    let c = (2. / 3.) * oxide * (1. - (2. - v).powi(-2));
+                    close(row[gate], -sign * c * 1e8, 1e-10);
+                }
+            }
+        }
+    }
+}

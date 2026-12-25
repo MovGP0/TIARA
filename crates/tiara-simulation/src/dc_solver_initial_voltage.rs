@@ -76,7 +76,7 @@ impl<'a> VoltageForest<'a> {
         let existing = if from == to {
             Some(0.0)
         } else if self.edges.contains_key(from) && self.edges.contains_key(to) {
-            self.offsets_from(to)?.get(from).copied()
+            self.difference(from, to)?
         } else {
             None
         };
@@ -92,6 +92,10 @@ impl<'a> VoltageForest<'a> {
         self.edges.entry(to).or_default().push((from, volts));
         self.edges.entry(from).or_default().push((to, -volts));
         Ok(true)
+    }
+
+    pub(super) fn difference(&self, from: &'a str, to: &'a str) -> Result<Option<f64>, Error> {
+        Ok(self.offsets_from(to)?.get(from).copied())
     }
 
     fn offsets_from(&self, root: &'a str) -> Result<BTreeMap<&'a str, f64>, Error> {

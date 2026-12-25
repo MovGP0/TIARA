@@ -83,7 +83,7 @@ impl<'a> Islands<'a> {
             to: GROUND.into(),
             volts: 0.,
         }));
-        let mut table = crate::linear::bias(&anchored).ok_or(Error::DoesNotSettle)??;
+        let mut table = crate::linear::bias(&anchored, false).ok_or(Error::DoesNotSettle)??;
         let keep = table.columns.len() - (self.root.len() - 1);
         table.columns.truncate(keep);
         table.rows[0].truncate(keep);

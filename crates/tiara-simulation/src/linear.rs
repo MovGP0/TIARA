@@ -16,13 +16,11 @@ pub fn labels(parts: &[Part]) -> Vec<String> {
     (0..parts.len()).map(|i| i.to_string()).collect()
 }
 
-// None means the original solver has semantics that the library cannot
-// represent. In particular, never silently clamp a TIARA resistor.
+// Tiny positive resistors have their own current equation in the library.
+// Never turn a zero-valued TIARA resistor into a numerical short.
 pub fn element(part: &Part, bias: bool) -> Option<Element<'_>> {
     Some(match part {
-        Part::Resistor { ohms, .. } if *ohms >= spicesharp::MIN_RESISTANCE => {
-            Element::Resistor(*ohms)
-        }
+        Part::Resistor { ohms, .. } if *ohms > 0. => Element::Resistor(*ohms),
         Part::Capacitor { farads, .. } if *farads > 0.0 => Element::Capacitor(*farads),
         // DC in TIARA models even parallel coils as very short wires.
         Part::Inductor { henries, .. } if bias && *henries > 0.0 => {
@@ -91,8 +89,8 @@ impl<'a> Linear<'a> {
     }
 }
 
-pub fn bias(parts: &[Part]) -> Option<Result<Table, Error>> {
-    bias_model(parts, true, false)
+pub fn bias(parts: &[Part], measure_coils: bool) -> Option<Result<Table, Error>> {
+    bias_model(parts, true, measure_coils)
 }
 
 pub fn bias_with_ideal_coils(parts: &[Part], measure_coils: bool) -> Option<Result<Table, Error>> {
@@ -119,8 +117,8 @@ fn bias_model(
             .collect();
         let mut row = model.values(&point)?;
         if measure_coils {
-            // Keep the solved ideal branch current for transient initialization.
-            // Voltage across an ideal DC short cannot recover this value.
+            // Keep the solved branch current for transient initialization.
+            // Even the regularized winding can have a voltage drop that rounds to zero.
             let mut coil = 0;
             for (part, name) in parts.iter().zip(&names) {
                 if matches!(part, Part::Inductor { .. }) {
@@ -155,7 +153,7 @@ mod tests {
     fn bias_and_reverse_sweep_keep_order_and_signed_branch_currents() {
         let circuit = deck(&["Vref z 0 2", "R1 z out 1k", "R2 out a 3k", "Vdrive a 0 6"]);
         let parts = dc_solver::read_netlist(&circuit).unwrap();
-        let table = bias(&parts).unwrap().unwrap();
+        let table = bias(&parts, false).unwrap().unwrap();
         assert_eq!(table.columns, ["V(z)", "V(out)", "V(a)", "I(V1)", "I(V2)"]);
         assert_eq!(table, dc_solver::operating_point(&circuit).unwrap());
         let sweep = dc_solver::dc_sweep(&circuit, "Vdrive", 6.0, -2.0, -2.0).unwrap();
@@ -170,9 +168,9 @@ mod tests {
 
     #[test]
     fn topology_errors_and_unrepresentable_models_stay_distinct() {
-        for line in ["D1 n 0 D", "R1 n 0 -1k", "R1 n 0 0", "R1 n 0 1e-15"] {
+        for line in ["D1 n 0 D", "R1 n 0 -1k", "R1 n 0 0"] {
             let parts = dc_solver::read_netlist(&deck(&[line])).unwrap();
-            assert!(bias(&parts).is_none());
+            assert!(bias(&parts, false).is_none());
         }
         assert_eq!(
             dc_solver::operating_point(&deck(&["R1 a b 10"])),

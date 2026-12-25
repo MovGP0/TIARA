@@ -29,7 +29,7 @@ fn diode_labels(circuit: &Circuit) -> Vec<String> {
 
 fn linear_element(part: &Part) -> Result<Element<'_>, Error> {
     linear::element(part, false).ok_or_else(|| match part {
-        Part::Resistor { ohms, .. } if *ohms < spicesharp::MIN_RESISTANCE => Error::StepResistance,
+        Part::Resistor { ohms, .. } if *ohms <= 0. => Error::StepResistance,
         _ => Error::Beyond("unsupported transient device with local models".into()),
     })
 }

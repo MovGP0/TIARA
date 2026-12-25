@@ -161,15 +161,10 @@ fn no_partial_dc_voltages_for_invalid_circuits_or_missing_model_support() {
         let err = compile(&text).unwrap().dc_nodal_voltages().unwrap_err();
         assert!(!err.message.is_empty());
     }
-    for (cards, token) in [
-        ("D7 a 0 Local\n.model Local D(Is=3n IBV=1m)", "IBV"),
-        ("D7 a 0 Local\n.model Local D(Is=3n)\nRtiny a 0 1f", "Rtiny"),
-    ] {
-        let text = format!("T\nV1 a 0 1\n{cards}\n.end");
-        let error = compile(&text).unwrap().dc_nodal_voltages().unwrap_err();
-        assert_eq!(&text[error.bytes], token);
-        assert!(error.message.contains(token));
-    }
+    let text = "T\nV1 a 0 1\nD7 a 0 Local\n.model Local D(Is=3n IBV=1m)\n.end";
+    let error = compile(text).unwrap().dc_nodal_voltages().unwrap_err();
+    assert_eq!(&text[error.bytes], "IBV");
+    assert!(error.message.contains("IBV"));
     let text = "T\nV1 a 0 -3m\n.model unused D(Is=3n)\n.end";
     let rows = compile(text).unwrap().dc_nodal_voltages().unwrap();
     assert_eq!(rows[0].node, "a");

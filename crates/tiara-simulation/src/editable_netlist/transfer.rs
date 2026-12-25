@@ -245,11 +245,9 @@ impl Program {
             .chain(branches.iter().map(|n| format!("I({n})")))
             .collect::<Vec<_>>();
         let cards = self.axes.cards()?;
-        // Keep the existing linear solver's behavior for sub-picoohm resistors.
-        // Never send a bound model through the generic device path.
         let thermal = self.sweeps_junction_temperature(grid);
         let circuit = if cards.is_none() && !thermal {
-            self.sweep_circuit(&parts, self.analyses.temperatures.ambient())?
+            Some(self.sweep_circuit(&parts, self.analyses.temperatures.ambient())?)
         } else {
             None
         };
@@ -272,26 +270,23 @@ impl Program {
                     let ambient = self.changes(inputs, &mut changes)?;
                     (self, &parts, &changes, ambient)
                 };
-                let circuit = if cards.is_some() || thermal {
+                let circuit = if let Some(shared) = &circuit {
+                    shared
+                } else {
                     bound = program
                         .sweep_circuit(parts, ambient)
                         .map_err(|why| why.message)?;
                     &bound
-                } else {
-                    &circuit
                 };
-                let Some(point) = program
-                    .bias_trial(circuit.as_ref(), changes, accepted.as_ref())
+                let point = circuit
+                    .op_at(changes.iter().copied(), accepted.as_ref())
                     .map_err(|why| {
                         if matches!(why, spicesharp::Error::NoConvergence(_)) {
                             // Use the original deck, even when a model sweep rebuilt its cards.
                             failure = Some(self.solve_error(&why).bytes);
                         }
                         why.to_string()
-                    })?
-                else {
-                    return program.linear_point(parts, changes.iter().copied());
-                };
+                    })?;
                 accepted = Some(point.switches().clone());
                 ordered
                     .iter()
@@ -319,64 +314,16 @@ impl Program {
         })
     }
 
-    // None selects the exact linear fallback for tiny resistances.
-    fn bias_trial<'s>(
-        &self,
-        circuit: Option<&spicesharp::Circuit<'s>>,
-        changes: &[DcOverride<'_>],
-        accepted: Option<&spicesharp::SwitchStates>,
-    ) -> Result<Option<spicesharp::Point<'s, f64>>, spicesharp::Error> {
-        let tiny = changes.iter().any(|change| matches!(change, DcOverride::Resistance(_, r) if *r < spicesharp::MIN_RESISTANCE));
-        circuit
-            .filter(|_| !tiny || self.requires_binding())
-            .map(|c| c.op_at(changes.iter().copied(), accepted))
-            .transpose()
-    }
-
     fn sweep_circuit<'s>(
         &'s self,
         parts: &'s [Part],
         ambient: f64,
-    ) -> Result<Option<spicesharp::Circuit<'s>>, Diagnostic> {
-        let tiny = parts
-            .iter()
-            .any(|p| matches!(p,Part::Resistor{ohms,..} if *ohms < spicesharp::MIN_RESISTANCE));
-        if tiny && !self.requires_binding() {
-            Ok(None)
-        } else {
-            let mut circuit = self.bound_circuit_at(parts, true, ambient)?;
-            if let Some(limit) = self.analyses.numerical.iterations.sweep {
-                circuit = circuit.with_iteration_limit(limit);
-            }
-            Ok(Some(circuit))
+    ) -> Result<spicesharp::Circuit<'s>, Diagnostic> {
+        let mut circuit = self.bound_circuit_at(parts, true, ambient)?;
+        if let Some(limit) = self.analyses.numerical.iterations.sweep {
+            circuit = circuit.with_iteration_limit(limit);
         }
-    }
-
-    fn linear_point<'a>(
-        &self,
-        parts: &[Part],
-        changes: impl Iterator<Item = DcOverride<'a>>,
-    ) -> Result<Vec<f64>, String> {
-        let mut point = parts.to_vec();
-        for change in changes {
-            let (DcOverride::Source(name, value) | DcOverride::Resistance(name, value)) = change;
-            let at = self
-                .elements
-                .iter()
-                .position(|e| e.reference.text == name)
-                .ok_or_else(|| format!("Unknown DC target {name}."))?;
-            match &mut point[at] {
-                Part::Resistor { ohms, .. } => *ohms = value,
-                Part::Voltage { volts, .. } => *volts = value,
-                Part::Current { amps, .. } => *amps = value,
-                _ => return Err(format!("Invalid DC target {name}.")),
-            }
-        }
-        dc_solver::solve(&point)
-            .map_err(|why| why.to_string())?
-            .rows
-            .pop()
-            .ok_or_else(|| "No DC operating point.".into())
+        Ok(circuit)
     }
 }
 

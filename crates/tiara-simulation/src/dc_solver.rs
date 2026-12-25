@@ -192,7 +192,7 @@ pub enum Error {
     ConflictingPresets(String),
     /// The circuit has no ground, so nothing is measured against anything.
     NoGround,
-    /// A transient resistor (possibly a storage companion) is too small to stamp.
+    /// A transient resistor (possibly a storage companion) has a nonpositive resistance.
     StepResistance,
     /// A named nonlinear device exhausted the iterations for this phase.
     Newton { device: String, phase: NewtonPhase },
@@ -209,7 +209,7 @@ impl std::fmt::Display for Error {
             Self::Unreadable(line) => write!(f, "this cannot be read: {line}"),
             Self::PwlDomain(what) | Self::ConflictingPresets(what) => f.write_str(what),
             Self::NoGround => write!(f, "the circuit has no ground"),
-            Self::StepResistance => write!(f, "transient resistance below the solver minimum"),
+            Self::StepResistance => write!(f, "transient resistance must be positive"),
             Self::Newton { device, phase } => {
                 let context = match phase {
                     NewtonPhase::Bias => "transient bias (ITL1)",
@@ -624,14 +624,6 @@ fn solve_with_nodesets(
     nodesets: &[VoltagePreset],
     measure_inductors: bool,
 ) -> Result<Table, Error> {
-    // The startup solver also needs regularized inductor branch currents.
-    // Keep that path and the nonlinear nodeset search intact.
-    if !measure_inductors
-        && nodesets.is_empty()
-        && let Some(result) = crate::linear::bias(parts)
-    {
-        return result;
-    }
     let clamped = nodeset_operating_point(parts, nodesets, measure_inductors)?;
     solve_from(parts, measure_inductors, clamped.as_ref())
 }
@@ -685,7 +677,10 @@ fn solve_from(
         .iter()
         .any(|part| matches!(part, Part::Diode { .. } | Part::Transistor { .. }));
     if !bends {
-        return solve_once(parts, measure_inductors);
+        // Use the same current equations during bias, startup and integration.
+        // The adapter also returns regularized coil currents for initial storage.
+        return crate::linear::bias(parts, measure_inductors)
+            .unwrap_or_else(|| solve_once(parts, measure_inductors));
     }
 
     let mut guess = initial.map_or_else(

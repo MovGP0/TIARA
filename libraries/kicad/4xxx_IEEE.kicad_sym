@@ -3,29 +3,33 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "4001"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4001"
-			(at 3.81 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -83,7 +87,7 @@
 				)
 			)
 		)
-		(symbol "4001_0_0"
+		(symbol "4001_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -99,48 +103,10 @@
 				(at 1.524 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
-			(pin power_in line
-				(at 0 -10.16 90)
-				(length 5.08)
-				(name "Vss"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 10.16 270)
-				(length 5.08)
-				(name "Vdd"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "4001_0_1"
 			(polyline
 				(pts
 					(xy -3.048 1.524) (xy -1.524 0) (xy -3.048 -1.524) (xy -3.048 -1.524)
@@ -165,6 +131,99 @@
 					(type background)
 				)
 			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 5.08)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 5.08)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4001_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "≥1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 		)
 		(symbol "4001_1_1"
 			(pin input line
@@ -180,7 +239,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -198,7 +257,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -216,7 +275,63 @@
 				(number "3"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4001_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -236,7 +351,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -254,7 +369,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -272,7 +387,63 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4001_2_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -292,7 +463,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -310,7 +481,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -328,7 +499,63 @@
 				(number "10"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4001_3_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -348,7 +575,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -366,7 +593,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -384,7 +611,63 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4001_4_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -393,29 +676,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4002"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 5.08 7.62 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4002"
-			(at 5.08 -7.62 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -473,7 +760,7 @@
 				)
 			)
 		)
-		(symbol "4002_0_0"
+		(symbol "4002_0_1"
 			(polyline
 				(pts
 					(xy -3.048 1.524) (xy -1.524 0) (xy -3.048 -1.524) (xy -3.048 -1.524)
@@ -502,12 +789,10 @@
 				(at 0 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
-		)
-		(symbol "4002_0_1"
 			(rectangle
 				(start -5.08 6.35)
 				(end 5.08 -6.35)
@@ -525,14 +810,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -543,14 +828,109 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4002_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "≥1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -608,7 +988,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -626,7 +1006,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -644,7 +1024,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -662,7 +1042,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -680,7 +1060,99 @@
 				(number "5"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4002_1_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -700,7 +1172,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -718,7 +1190,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -736,7 +1208,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -754,7 +1226,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -772,7 +1244,99 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4002_2_2"
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3588,29 +4152,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4011"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4011"
-			(at 5.08 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3668,7 +4236,7 @@
 				)
 			)
 		)
-		(symbol "4011_0_0"
+		(symbol "4011_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -3684,26 +4252,24 @@
 				(at 0.508 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
-		)
-		(symbol "4011_0_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 5.08)
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3714,14 +4280,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4011_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3741,7 +4364,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3759,7 +4382,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3777,7 +4400,63 @@
 				(number "3"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4011_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3797,7 +4476,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3815,7 +4494,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3833,7 +4512,63 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4011_2_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3853,7 +4588,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3871,7 +4606,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3889,7 +4624,63 @@
 				(number "10"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4011_3_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3909,7 +4700,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3927,7 +4718,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -3945,7 +4736,63 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4011_4_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4318,29 +5165,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4012"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 5.08 7.62 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4012"
-			(at 5.08 -7.62 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4398,17 +5249,15 @@
 				)
 			)
 		)
-		(symbol "4012_0_0"
+		(symbol "4012_0_1"
 			(text "&"
 				(at 0 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
-		)
-		(symbol "4012_0_1"
 			(rectangle
 				(start -5.08 6.35)
 				(end 5.08 -6.35)
@@ -4426,14 +5275,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4444,14 +5293,109 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4012_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4509,7 +5453,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4527,7 +5471,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4545,7 +5489,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4563,7 +5507,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4581,7 +5525,99 @@
 				(number "5"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4012_1_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4601,7 +5637,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4619,7 +5655,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4637,7 +5673,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4655,7 +5691,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -4673,7 +5709,99 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4012_2_2"
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14299,29 +15427,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4023"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4023"
-			(at 6.35 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -14379,7 +15511,7 @@
 				)
 			)
 		)
-		(symbol "4023_0_0"
+		(symbol "4023_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -14395,26 +15527,24 @@
 				(at 0.762 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
-		)
-		(symbol "4023_0_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 5.08)
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14425,14 +15555,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4023_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14452,7 +15639,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14470,7 +15657,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14488,7 +15675,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14506,7 +15693,81 @@
 				(number "9"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4023_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14526,7 +15787,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14544,7 +15805,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14562,7 +15823,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14580,7 +15841,81 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4023_2_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14600,7 +15935,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14618,7 +15953,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14636,7 +15971,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -14654,7 +15989,81 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4023_3_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16073,29 +17482,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4025"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4025"
-			(at 6.35 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -16153,7 +17566,7 @@
 				)
 			)
 		)
-		(symbol "4025_0_0"
+		(symbol "4025_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -16193,7 +17606,7 @@
 				(at 0.762 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
@@ -16203,14 +17616,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16221,14 +17634,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4025_0_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "≥1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16248,7 +17718,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16266,7 +17736,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16284,7 +17754,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16302,7 +17772,81 @@
 				(number "9"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4025_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16322,7 +17866,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16340,7 +17884,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16358,7 +17902,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16376,7 +17920,81 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4025_2_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16396,7 +18014,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16414,7 +18032,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16432,7 +18050,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -16450,7 +18068,81 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4025_3_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17635,29 +19327,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4030"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4030"
-			(at 6.35 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -17715,7 +19411,7 @@
 				)
 			)
 		)
-		(symbol "4030_0_0"
+		(symbol "4030_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -17731,7 +19427,7 @@
 				(at 0.254 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
@@ -17741,14 +19437,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17759,14 +19455,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4030_0_2"
+			(rectangle
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "=1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17786,7 +19539,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17804,7 +19557,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17822,7 +19575,63 @@
 				(number "3"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4030_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17842,7 +19651,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17860,7 +19669,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17878,7 +19687,63 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4030_2_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17898,7 +19763,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17916,7 +19781,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17934,7 +19799,63 @@
 				(number "10"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4030_3_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17954,7 +19875,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17972,7 +19893,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -17990,7 +19911,63 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4030_4_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25539,29 +27516,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4068"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -5.08 11.176 0)
+			(at 3.81 16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4068"
-			(at 3.81 11.176 0)
+			(at 3.81 13.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -25619,7 +27600,7 @@
 				)
 			)
 		)
-		(symbol "4068_0_0"
+		(symbol "4068_0_1"
 			(rectangle
 				(start -5.08 10.16)
 				(end 5.08 -12.7)
@@ -25635,26 +27616,24 @@
 				(at 0 -1.27 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
-		)
-		(symbol "4068_0_1"
 			(pin power_in line
 				(at 0 -17.78 90)
 				(length 5.08)
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25665,14 +27644,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4068_0_2"
+			(rectangle
+				(start -5.08 9.525)
+				(end 5.08 -12.065)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 -1.27 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -17.78 90)
+				(length 5.715)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 15.24 270)
+				(length 5.715)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25685,14 +27721,14 @@
 				(name "K"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25703,14 +27739,14 @@
 				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25721,14 +27757,14 @@
 				(name "B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25739,14 +27775,14 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25757,14 +27793,14 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25776,14 +27812,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25795,14 +27831,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25813,14 +27849,14 @@
 				(name "E"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25831,14 +27867,14 @@
 				(name "F"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25849,14 +27885,14 @@
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25867,14 +27903,14 @@
 				(name "H"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25885,14 +27921,234 @@
 				(name "J"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4068_1_2"
+			(pin output line
+				(at 10.16 2.54 180)
+				(length 5.08)
+				(name "K"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 5.08 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 -7.62 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 -5.08 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 5.08)
+				(name "F"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -10.16 0)
+				(length 5.08)
+				(name "H"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "J"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -25901,29 +28157,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4069"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 8.89 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4069"
-			(at 7.62 -8.89 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -25981,13 +28241,24 @@
 				)
 			)
 		)
-		(symbol "4069_0_0"
+		(symbol "4069_0_1"
 			(text "1"
 				(at -1.27 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
+				)
+			)
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 			(pin power_in line
@@ -25996,14 +28267,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26014,20 +28285,20 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 			)
 		)
-		(symbol "4069_0_1"
+		(symbol "4069_0_2"
 			(rectangle
 				(start -6.35 6.35)
 				(end 6.35 -6.35)
@@ -26037,6 +28308,50 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(text "1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
 				)
 			)
 		)
@@ -26054,7 +28369,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26072,7 +28387,45 @@
 				(number "2"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4069_1_2"
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26092,7 +28445,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26110,7 +28463,45 @@
 				(number "4"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4069_2_2"
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26130,7 +28521,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26148,7 +28539,45 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4069_3_2"
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26168,7 +28597,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26186,7 +28615,45 @@
 				(number "9"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4069_4_2"
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26206,7 +28673,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26224,7 +28691,45 @@
 				(number "11"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4069_5_2"
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26244,7 +28749,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26262,7 +28767,45 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4069_6_2"
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26271,29 +28814,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4070"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4070"
-			(at 6.35 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -26351,7 +28898,7 @@
 				)
 			)
 		)
-		(symbol "4070_0_0"
+		(symbol "4070_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -26367,7 +28914,7 @@
 				(at 0.254 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
@@ -26377,14 +28924,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26395,14 +28942,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4070_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "=1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26422,7 +29026,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26440,7 +29044,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26458,7 +29062,63 @@
 				(number "3"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4070_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26478,7 +29138,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26496,7 +29156,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26514,7 +29174,63 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4070_2_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26534,7 +29250,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26552,7 +29268,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26570,7 +29286,63 @@
 				(number "10"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4070_3_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26590,7 +29362,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26608,7 +29380,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26626,7 +29398,63 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4070_4_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26635,29 +29463,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4071"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4071"
-			(at 6.35 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -26715,7 +29547,7 @@
 				)
 			)
 		)
-		(symbol "4071_0_0"
+		(symbol "4071_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -26755,7 +29587,7 @@
 				(at 0.254 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
@@ -26765,14 +29597,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26783,14 +29615,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4071_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "≥1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26810,7 +29699,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26828,7 +29717,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26846,7 +29735,63 @@
 				(number "3"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4071_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26866,7 +29811,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26884,7 +29829,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26902,7 +29847,63 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4071_2_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26922,7 +29923,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26940,7 +29941,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26958,7 +29959,63 @@
 				(number "10"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4071_3_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26978,7 +30035,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -26996,7 +30053,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27014,7 +30071,63 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4071_4_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27023,29 +30136,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4072"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 5.08 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4072"
-			(at 5.08 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -27103,7 +30220,7 @@
 				)
 			)
 		)
-		(symbol "4072_0_0"
+		(symbol "4072_0_1"
 			(polyline
 				(pts
 					(xy -3.048 1.524) (xy -1.524 0) (xy -3.048 -1.524) (xy -3.048 -1.524)
@@ -27132,12 +30249,10 @@
 				(at 0 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
-		)
-		(symbol "4072_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -27155,14 +30270,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27173,14 +30288,109 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -10.16 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4072_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "≥1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27238,7 +30448,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27256,7 +30466,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27274,7 +30484,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27292,7 +30502,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27310,7 +30520,99 @@
 				(number "5"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4072_1_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 3.81 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 1.27 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -1.27 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -3.81 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27330,7 +30632,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27348,7 +30650,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27366,7 +30668,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27384,7 +30686,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27402,7 +30704,99 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4072_2_2"
+			(pin input line
+				(at -12.7 3.81 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 1.27 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -1.27 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -3.81 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27411,29 +30805,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4073"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4073"
-			(at 6.35 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -27491,7 +30889,7 @@
 				)
 			)
 		)
-		(symbol "4073_0_0"
+		(symbol "4073_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -27507,7 +30905,7 @@
 				(at 0.762 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
@@ -27517,14 +30915,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27535,14 +30933,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4073_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27562,7 +31017,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27580,7 +31035,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27598,7 +31053,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27616,7 +31071,81 @@
 				(number "9"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4073_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27636,7 +31165,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27654,7 +31183,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27672,7 +31201,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27690,7 +31219,81 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4073_2_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27710,7 +31313,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27728,7 +31331,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27746,7 +31349,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27764,7 +31367,81 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4073_3_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27773,29 +31450,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4075"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4075"
-			(at 6.35 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -27853,7 +31534,7 @@
 				)
 			)
 		)
-		(symbol "4075_0_0"
+		(symbol "4075_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -27893,7 +31574,7 @@
 				(at 0.762 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
@@ -27903,14 +31584,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27921,14 +31602,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4075_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "≥1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27948,7 +31686,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27966,7 +31704,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -27984,7 +31722,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28002,7 +31740,81 @@
 				(number "9"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4075_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28022,7 +31834,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28040,7 +31852,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28058,7 +31870,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28076,7 +31888,81 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4075_2_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28096,7 +31982,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28114,7 +32000,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28132,7 +32018,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28150,7 +32036,81 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4075_3_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28159,29 +32119,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4077"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 3.81 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4077"
-			(at 3.81 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -28239,7 +32203,7 @@
 				)
 			)
 		)
-		(symbol "4077_0_0"
+		(symbol "4077_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -28255,7 +32219,7 @@
 				(at 1.524 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
@@ -28265,14 +32229,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28283,14 +32247,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4077_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "=1"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28310,7 +32331,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28328,7 +32349,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28346,7 +32367,63 @@
 				(number "3"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4077_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28366,7 +32443,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28384,7 +32461,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28402,7 +32479,63 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4077_2_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28422,7 +32555,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28440,7 +32573,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28458,7 +32591,63 @@
 				(number "10"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4077_3_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28478,7 +32667,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28496,7 +32685,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28514,7 +32703,63 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4077_4_2"
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28523,29 +32768,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4078"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 10.16 0)
+			(at 3.81 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4078"
-			(at 5.08 -12.7 0)
+			(at 3.81 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -28603,7 +32852,7 @@
 				)
 			)
 		)
-		(symbol "4078_0_0"
+		(symbol "4078_0_1"
 			(rectangle
 				(start -5.08 8.89)
 				(end 5.08 -11.43)
@@ -28615,68 +32864,105 @@
 					(type background)
 				)
 			)
+			(text "≥1"
+				(at 0 -1.27 0)
+				(effects
+					(font
+						(size 1.86 1.86)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 12.7 270)
 				(length 3.81)
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 			)
 		)
-		(symbol "4078_1_0"
+		(symbol "4078_0_2"
+			(rectangle
+				(start -5.08 9.525)
+				(end 5.08 -12.065)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(text "≥1"
 				(at 0 -1.27 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.72 1.72)
 					)
 				)
 			)
 			(pin power_in line
-				(at 0 -15.24 90)
-				(length 3.81)
-				(name "Vss"
+				(at 0 12.7 270)
+				(length 3.175)
+				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
-				(number "7"
+				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 			)
 		)
 		(symbol "4078_1_1"
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 			(pin output line
 				(at 10.16 0 180)
 				(length 5.08)
 				(name "K"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28687,14 +32973,14 @@
 				(name "A"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28705,14 +32991,14 @@
 				(name "B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28723,14 +33009,14 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28741,14 +33027,14 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28760,14 +33046,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28779,14 +33065,14 @@
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28797,14 +33083,14 @@
 				(name "E"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28815,14 +33101,14 @@
 				(name "F"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28833,14 +33119,14 @@
 				(name "G"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28851,14 +33137,14 @@
 				(name "H"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28869,14 +33155,252 @@
 				(name "J"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4078_1_2"
+			(pin power_in line
+				(at 0 -15.24 90)
+				(length 3.175)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 5.08)
+				(name "K"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 7.62 0)
+				(length 5.08)
+				(name "A"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 5.08 0)
+				(length 5.08)
+				(name "B"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 0 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 2.54 180)
+				(length 3.81)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 5.08 180)
+				(length 3.81)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -2.54 0)
+				(length 5.08)
+				(name "E"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -5.08 0)
+				(length 5.08)
+				(name "F"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -7.62 0)
+				(length 5.08)
+				(name "G"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 -10.16 0)
+				(length 5.08)
+				(name "H"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 -2.54 180)
+				(length 5.08)
+				(name "J"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -28885,29 +33409,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4081"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4081"
-			(at 6.35 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -28965,7 +33493,7 @@
 				)
 			)
 		)
-		(symbol "4081_0_0"
+		(symbol "4081_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -28981,7 +33509,7 @@
 				(at 0.254 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
 				)
 			)
@@ -28991,14 +33519,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29009,14 +33537,71 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4081_0_2"
+			(rectangle
+				(start -6.35 6.35)
+				(end 6.35 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 10.16 270)
+				(length 3.81)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29036,7 +33621,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29054,7 +33639,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29072,7 +33657,63 @@
 				(number "3"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4081_1_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29092,7 +33733,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29110,7 +33751,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29128,7 +33769,63 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4081_2_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29148,7 +33845,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29166,7 +33863,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29184,7 +33881,63 @@
 				(number "10"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4081_3_2"
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29204,7 +33957,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29222,7 +33975,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29240,7 +33993,63 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4081_4_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29249,29 +34058,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "4082"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 5.08 6.35 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4082"
-			(at 5.08 -6.35 0)
+			(at 3.81 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -29329,13 +34142,24 @@
 				)
 			)
 		)
-		(symbol "4082_0_0"
+		(symbol "4082_0_1"
 			(text "&"
 				(at 0 0 0)
 				(effects
 					(font
-						(size 2.54 2.54)
+						(size 1.86 1.86)
 					)
+				)
+			)
+			(rectangle
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 			(pin power_in line
@@ -29344,14 +34168,14 @@
 				(name "Vss"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29362,14 +34186,14 @@
 				(name "Vdd"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29413,16 +34237,98 @@
 				)
 			)
 		)
-		(symbol "4082_0_1"
+		(symbol "4082_0_2"
 			(rectangle
-				(start -5.08 5.08)
-				(end 5.08 -5.08)
+				(start -6.35 5.08)
+				(end 6.35 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type background)
+				)
+			)
+			(text "&"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.72 1.72)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -7.62 90)
+				(length 2.54)
+				(name "Vss"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 7.62 270)
+				(length 2.54)
+				(name "Vdd"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -7.62 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -7.62 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
 				)
 			)
 		)
@@ -29440,7 +34346,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29458,7 +34364,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29476,7 +34382,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29494,7 +34400,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29512,7 +34418,99 @@
 				(number "5"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4082_1_2"
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 3.81 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 1.27 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -1.27 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -3.81 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29532,7 +34530,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29550,7 +34548,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29568,7 +34566,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29586,7 +34584,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -29604,7 +34602,99 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4082_2_2"
+			(pin input line
+				(at -12.7 3.81 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 1.27 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -1.27 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -3.81 0)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 6.35)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)

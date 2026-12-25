@@ -708,29 +708,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "7454"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 12.446 0)
+			(at 3.81 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "7454"
-			(at 0 -12.192 0)
+			(at 3.81 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -798,7 +802,7 @@
 				)
 			)
 		)
-		(symbol "7454_1_0"
+		(symbol "7454_1_1"
 			(arc
 				(start -1.2623 10.668)
 				(mid 0.508 8.89)
@@ -1021,177 +1025,13 @@
 					(xy 3.175 0.254) (xy 3.048 0.762) (xy 2.794 1.27) (xy 2.413 1.778) (xy 4.064 1.778)
 				)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type default)
 				)
 				(fill
 					(type background)
 				)
 			)
-			(pin input line
-				(at -7.62 10.16 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 5.08 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 2.54 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -2.54 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -5.08 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output inverted
-				(at 10.16 0 180)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -7.62 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -10.16 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 7.62 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "7454_1_1"
 			(polyline
 				(pts
 					(xy -3.81 10.16) (xy -3.048 10.16)
@@ -1300,22 +1140,462 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "7454_2_0"
-			(pin power_in line
-				(at 0 -10.16 90)
+			(pin input line
+				(at -7.62 10.16 0)
 				(length 3.81)
-				(name "GND"
+				(name ""
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "7"
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 5.08 0)
+				(length 3.81)
+				(name ""
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -5.08 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -7.62 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -10.16 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 7.62 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "7454_1_2"
+			(rectangle
+				(start -4.445 11.43)
+				(end 6.35 -11.43)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.5207 11.43)
+					(xy 0.5207 -11.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.445 6.35)
+					(xy 0.5207 6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.445 0)
+					(xy 0.5207 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.445 -6.35)
+					(xy 0.5207 -6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "&"
+				(at -1.9622 8.89 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -1.9622 3.175 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -1.9622 -3.175 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -1.9622 -8.89 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "≥1"
+				(at 3.4353 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 10.16 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 5.08 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -5.08 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -7.62 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -10.16 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 7.62 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "7454_2_0"
+			(rectangle
+				(start -2.54 6.35)
+				(end 2.54 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1326,14 +1606,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -1393,19 +1673,6 @@
 							(size 0.94 0.94)
 						)
 					)
-				)
-			)
-		)
-		(symbol "7454_2_1"
-			(rectangle
-				(start -2.54 6.35)
-				(end 2.54 -6.35)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
 				)
 			)
 		)
@@ -117229,8 +117496,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LS51"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 0.66)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -117238,23 +117506,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 10.16 0)
+			(at 3.81 13.335 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LS51"
-			(at -7.62 -10.16 0)
+			(at 3.81 10.795 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -117322,7 +117592,7 @@
 				)
 			)
 		)
-		(symbol "74LS51_1_0"
+		(symbol "74LS51_1_1"
 			(arc
 				(start -5.08 8.255)
 				(mid -1.9188 5.08)
@@ -117453,7 +117723,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117471,7 +117741,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117489,7 +117759,7 @@
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117507,7 +117777,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117525,7 +117795,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117543,7 +117813,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117561,13 +117831,202 @@
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
 			)
 		)
-		(symbol "74LS51_2_0"
+		(symbol "74LS51_1_2"
+			(rectangle
+				(start -7.62 9.525)
+				(end 7.62 -9.525)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.6096 9.525)
+					(xy -0.6096 -9.525)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 0)
+					(xy -0.6096 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "&"
+				(at -4.1148 4.7625 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -4.1148 -4.7625 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "≥1"
+				(at 3.5052 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS51_2_1"
 			(arc
 				(start -5.08 8.255)
 				(mid -1.9188 5.08)
@@ -117698,7 +118157,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117716,7 +118175,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117734,7 +118193,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117752,7 +118211,7 @@
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117770,27 +118229,191 @@
 				(number "6"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS51_2_2"
+			(rectangle
+				(start -7.62 9.525)
+				(end 7.62 -9.525)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.6096 9.525)
+					(xy -0.6096 -9.525)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -7.62 0)
+					(xy -0.6096 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "&"
+				(at -4.1148 4.7625 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -4.1148 -4.7625 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "≥1"
+				(at 3.5052 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -7.62 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
 			)
 		)
 		(symbol "74LS51_3_0"
+			(rectangle
+				(start -5.08 7.62)
+				(end 5.08 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -117801,29 +118424,16 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
-				)
-			)
-		)
-		(symbol "74LS51_3_1"
-			(rectangle
-				(start -5.08 7.62)
-				(end 5.08 -7.62)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
 				)
 			)
 		)
@@ -118855,29 +119465,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LS54N"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 0.66))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 15.24 0)
+			(at 3.81 17.78 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LS54N"
-			(at -0.254 -15.24 0)
+			(at 3.81 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_DIP:DIP-14_W7.62mm"
@@ -118945,7 +119559,7 @@
 				)
 			)
 		)
-		(symbol "74LS54N_1_0"
+		(symbol "74LS54N_1_1"
 			(arc
 				(start -1.2623 13.208)
 				(mid 0.508 11.43)
@@ -119164,217 +119778,17 @@
 			)
 			(polyline
 				(pts
-					(xy 4.064 1.778) (xy 4.064 -1.778) (xy 2.413 -1.778) (xy 2.794 -1.27) (xy 3.048 -0.762) (xy 3.175 -0.254)
-					(xy 3.175 0) (xy 3.175 0.254) (xy 3.048 0.762) (xy 2.794 1.27) (xy 2.413 1.778) (xy 4.445 1.778)
+					(xy 4.064 -1.778) (xy 2.413 -1.778) (xy 2.794 -1.27) (xy 3.048 -0.762) (xy 3.175 -0.254)
+					(xy 3.175 0) (xy 3.175 0.254) (xy 3.048 0.762) (xy 2.794 1.27) (xy 2.413 1.778) (xy 4.064 1.778)
 				)
 				(stroke
-					(width -0.0001)
+					(width 0)
 					(type default)
 				)
 				(fill
 					(type background)
 				)
 			)
-			(pin input line
-				(at -7.62 12.7 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 10.16 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 7.62 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 5.08 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 2.54 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output inverted
-				(at 10.16 0 180)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -2.54 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -5.08 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -7.62 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -10.16 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -7.62 -12.7 0)
-				(length 3.81)
-				(name ""
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "74LS54N_1_1"
 			(polyline
 				(pts
 					(xy -3.81 12.7) (xy -3.048 12.7)
@@ -119507,22 +119921,534 @@
 					(type none)
 				)
 			)
-		)
-		(symbol "74LS54N_2_0"
-			(pin power_in line
-				(at 0 -10.16 90)
+			(pin input line
+				(at -7.62 12.7 0)
 				(length 3.81)
-				(name "GND"
+				(name ""
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "7"
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 10.16 0)
+				(length 3.81)
+				(name ""
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 7.62 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 5.08 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -5.08 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -7.62 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -10.16 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -12.7 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS54N_1_2"
+			(rectangle
+				(start -4.445 13.97)
+				(end 6.35 -13.97)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.5207 13.97)
+					(xy 0.5207 -13.97)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.445 8.89)
+					(xy 0.5207 8.89)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.445 0)
+					(xy 0.5207 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.445 -8.89)
+					(xy 0.5207 -8.89)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "&"
+				(at -1.9622 11.43 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -1.9622 4.445 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -1.9622 -4.445 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -1.9622 -11.43 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "≥1"
+				(at 3.4353 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 12.7 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 10.16 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 7.62 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 5.08 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 10.16 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -5.08 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -7.62 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -10.16 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -12.7 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS54N_2_0"
+			(rectangle
+				(start -2.54 6.35)
+				(end 2.54 -6.35)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0.82 0.82)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119533,14 +120459,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119565,24 +120491,12 @@
 				)
 			)
 		)
-		(symbol "74LS54N_2_1"
-			(rectangle
-				(start -2.54 6.35)
-				(end 2.54 -6.35)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
-				)
-			)
-		)
 		(embedded_fonts no)
 	)
 	(symbol "74LS55"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 0.66)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -119590,23 +120504,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 10.16 0)
+			(at 3.81 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LS55"
-			(at -7.62 -12.7 0)
+			(at 3.81 10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -119674,7 +120590,7 @@
 				)
 			)
 		)
-		(symbol "74LS55_1_0"
+		(symbol "74LS55_1_1"
 			(polyline
 				(pts
 					(xy -3.81 8.255) (xy -3.81 -0.635)
@@ -119826,7 +120742,7 @@
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119844,7 +120760,7 @@
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119862,7 +120778,7 @@
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119880,7 +120796,7 @@
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119898,7 +120814,7 @@
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119916,7 +120832,7 @@
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119934,7 +120850,7 @@
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119952,7 +120868,7 @@
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -119970,27 +120886,263 @@
 				(number "13"
 					(effects
 						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS55_1_2"
+			(rectangle
+				(start -4.445 8.89)
+				(end 4.445 -11.43)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.3556 8.89)
+					(xy -0.3556 -11.43)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.445 -1.27)
+					(xy -0.3556 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "&"
+				(at -2.4003 3.81 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "&"
+				(at -2.4003 -6.35 0)
+				(effects
+					(font
+						(size 1.42 1.42)
+					)
+				)
+			)
+			(text "≥1"
+				(at 2.0447 -1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 7.62 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 5.08 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 7.62 -1.27 180)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -5.08 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -7.62 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -10.16 0)
+				(length 3.175)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
 			)
 		)
 		(symbol "74LS55_2_0"
+			(rectangle
+				(start -5.08 7.62)
+				(end 5.08 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at 0 -11.43 90)
 				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -120001,14 +121153,14 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.82 0.82)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -120068,19 +121220,6 @@
 							(size 0.94 0.94)
 						)
 					)
-				)
-			)
-		)
-		(symbol "74LS55_2_1"
-			(rectangle
-				(start -5.08 7.62)
-				(end 5.08 -7.62)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
 				)
 			)
 		)

@@ -238,6 +238,25 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad IEEE logic gates and AND-OR-invert devices
+
+On 2026-12-25 we checked 46 gate entries in 4xxx_IEEE, 74xx_IEEE and 74xx. KiCad 10.0.9 exported 320 drawings for 160 units. All 1,668 visible pin ends touch their symbol outlines. Each package has exactly one definition for every pad from 1 through 14 in each style. The 89 package filters matched 273 symbol and footprint pairs by pad number. Confirm package dimensions for the selected order code.
+
+**Review wiring before updating existing instances.** The following changes affect physical pad assignments. The drawing keeps the original connection coordinates.
+
+| Library and device | Connections to check |
+| --- | --- |
+| 4xxx_IEEE [4002](https://www.ti.com/lit/ds/symlink/cd4002b.pdf), [4012](https://www.ti.com/lit/ds/symlink/cd4012b.pdf), [4072](https://www.ti.com/lit/ds/symlink/cd4072b.pdf) | The last input of the first gate is pad 5. Pad 12 was duplicated and belongs only to the second gate. Pads 6 and 8 are NC on all three devices and the [4082](https://www.ti.com/lit/ds/symlink/cd4082b.pdf). |
+| 74xx_IEEE [7401](https://www.ti.com/lit/ds/symlink/sn54ls01.pdf), [7439](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=118) | Outputs are 1, 4, 10 and 13. The open-collector [7403](https://www.ti.com/lit/ds/symlink/sn54ls03.pdf) uses outputs 3, 6, 8 and 11. It has a separate definition to preserve that pinout. |
+| 74xx [7454](https://www.ti.com/lit/ds/symlink/sn5454.pdf) | Output Y is 8. Pad 6 is NC. The manufacturer marks pads 11 and 12 NU, so leave both unconnected. The [74LS54N](https://www.ti.com/lit/ds/symlink/sn54ls54.pdf) drives 6 and leaves 8 unconnected. |
+
+The IEC alternatives use & for AND, ≥1 for OR and =1 for two-input exclusive OR. An output bubble indicates inversion. An underlined diamond identifies a sinking open-collector output. The [7406 and 7416](https://www.ti.com/lit/ds/symlink/sn7406.pdf) invert. The [7407 and 7417](https://www.ti.com/lit/ds/symlink/sn7407.pdf) preserve polarity. The 06 and 07 have a minimum output breakdown voltage of 30 V, the 16 and 17 of 15 V.
+
+- The [4068](https://www.ti.com/lit/ds/symlink/cd4068b.pdf) and [4078](https://www.ti.com/lit/ds/symlink/cd4078b.pdf) have both polarities. Pad 1 is the true output and 13 its complement. Pads 6 and 8 are NC.
+- All six [7404](https://www.ti.com/lit/ds/symlink/sn7404.pdf) inverters drive their even-numbered signal pads. The [7408](https://www.ti.com/lit/ds/symlink/sn74ls08.pdf) drives 3, 6, 8 and 11. The second through fourth outputs were previously inputs.
+- The [7412](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=98) and [7422](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=106) use open collectors. The [7420](https://www.ti.com/lit/ds/symlink/sn74ls20.pdf), [7421](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=105) and 7422 leave 3 and 11 unconnected. The [7430](https://www.ti.com/lit/ds/symlink/sn74ls30.pdf) leaves 9, 10 and 13 unconnected.
+- The [74LS51](https://www.ti.com/lit/ds/symlink/sn74ls51.pdf) combines two three-input terms on 8 and two two-input terms on 6. The [74LS55](https://unicornelectronics.com/ftp/Data%20Sheets/74ls55.pdf) combines two four-input terms on 8. The desktop tests check which physical pins fall in each AND compartment on the saved IEC drawing.
+
 ### KiCad IEEE registers and 74xx storage
 
 On 2026-12-25 we checked 37 entries in 4xxx_IEEE, 74xx_IEEE and 74xx. KiCad 10.0.9 exported 76 drawings for 38 units. All 1,314 visible pin ends touch their symbol outlines. The 97 package filters matched 245 symbol and footprint pairs with identical pad numbers. Verify the case dimensions against the order code before layout.

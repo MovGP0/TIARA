@@ -1,6 +1,7 @@
 mod counters;
 mod decoders;
 mod flip_flops;
+mod gates;
 mod selectors;
 mod shift;
 mod storage;
@@ -17,11 +18,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 163),
-        ("74xx_IEEE", 10),
+        ("74xx", 167),
+        ("74xx_IEEE", 34),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 10),
+        ("4xxx_IEEE", 28),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -36,10 +37,10 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
             }
             reviewed += 1;
             let last = u16::try_from(names.len()).map_err(|e| e.to_string())?;
-            if matches!(item.name.as_str(), "7400" | "4001") {
+            if !lib.ends_with("_IEEE") && matches!(item.name.as_str(), "7400" | "4001") {
                 assert_eq!(names, &["Standard", "De Morgan", "IEC 60617"]);
             }
-            check_unused_pads(component, &item.name, last);
+            check_unused_pads(component, lib, &item.name, last);
             let units = component
                 .pins
                 .iter()
@@ -106,6 +107,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
 }
 
 fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
+    gates::check(body, lib, name, unit);
     verify_channel(body, name, unit);
     selectors::check(body, name, unit);
     switches::check(body, name, unit);
@@ -448,9 +450,16 @@ fn verify_qualifier(body: &Drawing, open: bool, mark: &str) {
     }
 }
 
-fn check_unused_pads(component: &tiara_parts::Component, name: &str, last: u16) {
+fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, last: u16) {
     let (pads, unit, styles): (&[&str], _, _) = match name {
         "74LS13" | "74LS20" | "74LS22" | "74LS40" => (&["3", "11"], 3, 0..=0),
+        "4002" | "4012" | "4072" | "4082" if lib == "4xxx_IEEE" => (&["6", "8"], 0, 1..=last),
+        "4068" | "4078" if lib == "4xxx_IEEE" => (&["6", "8"], 1, 1..=last),
+        "7420" | "7421" | "7422" if lib == "74xx_IEEE" => (&["3", "11"], 0, 1..=last),
+        "7430" if lib == "74xx_IEEE" => (&["9", "10", "13"], 0, 1..=last),
+        "7454" if lib == "74xx" => (&["6", "11", "12"], 2, 0..=0),
+        "74LS54N" => (&["8"], 2, 0..=0),
+        "74LS55" => (&["5", "6", "9"], 2, 0..=0),
         "74LS90" => (&["4", "13"], 1, 1..=last),
         "7491" | "74LS91" => (&["1", "2", "3", "4", "6", "7", "8"], 1, 1..=last),
         "74LS92" => (&["2", "3", "4", "13"], 1, 1..=last),

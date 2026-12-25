@@ -84364,32 +84364,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LS181"
-		(pin_names
-			(offset 1.016)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 21.59 0)
+			(at 7.7216000000000005 25.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LS181"
-			(at -7.62 -21.59 0)
+			(at 7.7216000000000005 22.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -84403,7 +84404,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://datasheets.chipdb.org/Fairchild/74F181PC.pdf"
+		(property "Datasheet" "https://www.bitsavers.org/components/ti/_dataBooks/1981_TI_The_TTL_Data_Book_For_Design_Engineers_2ed.pdf#page=528"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84414,7 +84415,7 @@
 				)
 			)
 		)
-		(property "Description" "Arithmetic logic unit"
+		(property "Description" "4-bit arithmetic logic unit, active-high data convention, open-collector equality output"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84435,7 +84436,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ALU ARITH"
+		(property "ki_keywords" "TTL arithmetic open-collector"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84446,7 +84447,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?24*"
+		(property "ki_fp_filters" "DIP?24_W15.24mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -84457,134 +84458,53 @@
 				)
 			)
 		)
-		(symbol "74LS181_1_0"
-			(polyline
-				(pts
-					(xy -6.35 -2.54) (xy -6.35 -10.16) (xy -3.81 -10.16) (xy -3.81 -2.54) (xy -6.35 -2.54)
-				)
+		(symbol "74LS181_1_1"
+			(rectangle
+				(start -10.16 21.59)
+				(end 10.16 -21.59)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type background)
 				)
 			)
-			(polyline
-				(pts
-					(xy -5.08 16.51) (xy -5.08 11.43) (xy -2.54 8.89) (xy -5.08 6.35) (xy -5.08 1.27) (xy 0 1.27) (xy 5.08 5.08)
-					(xy 5.08 12.7) (xy 0 16.51) (xy -5.08 16.51)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -3.81 -6.35) (xy -2.54 -6.35) (xy -2.54 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -2.54 1.27) (xy -3.175 0) (xy -1.905 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 2.159) (xy 1.27 -7.62) (xy 3.175 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.175 -5.08) (xy 2.286 -5.08) (xy 2.286 2.921)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.445 -5.08) (xy 3.175 -4.445) (xy 3.175 -5.715) (xy 4.445 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 4.445 -7.62) (xy 3.175 -6.985) (xy 3.175 -8.255) (xy 4.445 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(text "Decod"
-				(at -5.08 -6.35 900)
+			(text "ALU"
+				(at 0 19.68 0)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.35 1.35)
 					)
 				)
 			)
-			(text "A"
-				(at -3.302 13.97 0)
-				(effects
-					(font
-						(size 2.286 2.286)
-					)
+			(polyline
+				(pts
+					(xy 3.3 -6.83)
+					(xy 4.09 -7.62)
+					(xy 3.3 -8.41)
+					(xy 2.51 -7.62)
+					(xy 3.3 -6.83)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
-			(text "B"
-				(at -3.302 3.81 0)
-				(effects
-					(font
-						(size 2.286 2.286)
-					)
+			(polyline
+				(pts
+					(xy 2.51 -8.41)
+					(xy 4.09 -8.41)
 				)
-			)
-			(text "S"
-				(at 3.302 9.144 0)
-				(effects
-					(font
-						(size 2.286 2.286)
-					)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -84593,14 +84513,14 @@
 				(name "B0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84611,14 +84531,14 @@
 				(name "A0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84629,14 +84549,14 @@
 				(name "S3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84647,14 +84567,14 @@
 				(name "S2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84665,14 +84585,14 @@
 				(name "S1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84683,14 +84603,14 @@
 				(name "S0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84701,14 +84621,14 @@
 				(name "Cn"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "7"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84719,14 +84639,14 @@
 				(name "M"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "8"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84737,14 +84657,14 @@
 				(name "F0"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "9"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84755,14 +84675,14 @@
 				(name "F1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "10"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84773,32 +84693,32 @@
 				(name "F2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "11"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin power_in line
 				(at 0 -25.4 90)
-				(length 5.08)
+				(length 3.81)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "12"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84809,32 +84729,32 @@
 				(name "F3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "13"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
-			(pin output line
+			(pin open_collector line
 				(at 15.24 -7.62 180)
 				(length 5.08)
 				(name "A=B"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "14"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84845,14 +84765,14 @@
 				(name "X"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "15"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84863,14 +84783,14 @@
 				(name "Cn+4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "16"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84881,14 +84801,14 @@
 				(name "Y"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "17"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84899,14 +84819,14 @@
 				(name "B3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "18"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84917,14 +84837,14 @@
 				(name "A3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "19"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84935,14 +84855,14 @@
 				(name "B2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "20"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84953,14 +84873,14 @@
 				(name "A2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "21"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84971,14 +84891,14 @@
 				(name "B1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "22"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -84989,41 +84909,41 @@
 				(name "A1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.18 1.18)
 						)
 					)
 				)
 				(number "23"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin power_in line
 				(at 0 25.4 270)
-				(length 5.08)
+				(length 3.81)
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "24"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 		)
-		(symbol "74LS181_1_1"
+		(symbol "74LS181_1_2"
 			(rectangle
-				(start -10.16 20.32)
-				(end 10.16 -20.32)
+				(start -10.16 21.59)
+				(end 10.16 -21.59)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -85032,36 +84952,682 @@
 					(type background)
 				)
 			)
+			(text "ALU"
+				(at 0 19.68 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.3 -6.83)
+					(xy 4.09 -7.62)
+					(xy 3.3 -8.41)
+					(xy 2.51 -7.62)
+					(xy 3.3 -6.83)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.51 -8.41)
+					(xy 4.09 -8.41)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "B0"
+				(at -7.74 7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "A0"
+				(at -7.74 17.78 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "S3"
+				(at -7.74 -10.16 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "S2"
+				(at -7.74 -7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "S1"
+				(at -7.74 -5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "S0"
+				(at -7.74 -2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "Cn"
+				(at -7.74 -17.78 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "M"
+				(at -7.74 -15.24 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "F0"
+				(at 7.74 12.7 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "F1"
+				(at 7.74 10.16 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "F2"
+				(at 7.74 7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "F3"
+				(at 7.74 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "A=B"
+				(at 7.27 -7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "X"
+				(at 7.74 -15.24 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "Cn+4"
+				(at 6.72 -5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "Y"
+				(at 7.74 -12.7 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "B3"
+				(at -7.74 0 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "A3"
+				(at -7.74 10.16 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "B2"
+				(at -7.74 2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "A2"
+				(at -7.74 12.7 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "B1"
+				(at -7.74 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "A1"
+				(at -7.74 15.24 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 7.62 0)
+				(length 5.08)
+				(name "B0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 17.78 0)
+				(length 5.08)
+				(name "A0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -10.16 0)
+				(length 5.08)
+				(name "S3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -7.62 0)
+				(length 5.08)
+				(name "S2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -5.08 0)
+				(length 5.08)
+				(name "S1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -2.54 0)
+				(length 5.08)
+				(name "S0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -15.24 -17.78 0)
+				(length 5.08)
+				(name "Cn"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 -15.24 0)
+				(length 5.08)
+				(name "M"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 12.7 180)
+				(length 5.08)
+				(name "F0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 10.16 180)
+				(length 5.08)
+				(name "F1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 7.62 180)
+				(length 5.08)
+				(name "F2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -25.4 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 5.08 180)
+				(length 5.08)
+				(name "F3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 15.24 -7.62 180)
+				(length 5.08)
+				(name "A=B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -15.24 180)
+				(length 5.08)
+				(name "X"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 15.24 -5.08 180)
+				(length 5.08)
+				(name "Cn+4"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 15.24 -12.7 180)
+				(length 5.08)
+				(name "Y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 5.08)
+				(name "B3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 10.16 0)
+				(length 5.08)
+				(name "A3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 2.54 0)
+				(length 5.08)
+				(name "B2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 12.7 0)
+				(length 5.08)
+				(name "A2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 5.08 0)
+				(length 5.08)
+				(name "B1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 15.24 0)
+				(length 5.08)
+				(name "A1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 25.4 270)
+				(length 3.81)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "74LS182"
-		(pin_names
-			(offset 1.016)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 13.97 0)
+			(at 7.62 18.415 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LS182"
-			(at -7.62 -16.51 0)
+			(at 7.62 15.875 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -85075,7 +85641,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS182"
+		(property "Datasheet" "https://www.pilianidis.gr/images/sync_products/03-SN74LS182N/SN74LS182N.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85086,7 +85652,7 @@
 				)
 			)
 		)
-		(property "Description" "Carry generator"
+		(property "Description" "Carry lookahead generator for four groups, active-low generate and propagate, active-high carries"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85107,7 +85673,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ALU ARITH"
+		(property "ki_keywords" "TTL carry gate"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85118,7 +85684,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -85126,309 +85692,736 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "74LS182_1_0"
-			(pin input inverted
-				(at -12.7 -2.54 0)
-				(length 5.08)
-				(name "G1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input inverted
-				(at -12.7 7.62 0)
-				(length 5.08)
-				(name "P1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input inverted
-				(at -12.7 0 0)
-				(length 5.08)
-				(name "G0"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input inverted
-				(at -12.7 10.16 0)
-				(length 5.08)
-				(name "P0"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input inverted
-				(at -12.7 -7.62 0)
-				(length 5.08)
-				(name "G3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input inverted
-				(at -12.7 2.54 0)
-				(length 5.08)
-				(name "P3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output inverted
-				(at 12.7 0 180)
-				(length 5.08)
-				(name "P"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -20.32 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 5.08 180)
-				(length 5.08)
-				(name "Cn+z"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output inverted
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "G"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 7.62 180)
-				(length 5.08)
-				(name "Cn+y"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 10.16 180)
-				(length 5.08)
-				(name "Cn+x"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 -12.7 0)
-				(length 5.08)
-				(name "Cn"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input inverted
-				(at -12.7 -5.08 0)
-				(length 5.08)
-				(name "G2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input inverted
-				(at -12.7 5.08 0)
-				(length 5.08)
-				(name "P2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 17.78 270)
-				(length 5.08)
-				(name "VCC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 		)
 		(symbol "74LS182_1_1"
 			(rectangle
-				(start -7.62 12.7)
-				(end 7.62 -15.24)
+				(start -8.89 14.605)
+				(end 8.89 -16.51)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type background)
+				)
+			)
+			(text "CLA"
+				(at 0 12.695 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -2.54 0)
+				(length 3.81)
+				(name "G1"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 7.62 0)
+				(length 3.81)
+				(name "P1"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 0 0)
+				(length 3.81)
+				(name "G0"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 10.16 0)
+				(length 3.81)
+				(name "P0"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -7.62 0)
+				(length 3.81)
+				(name "G3"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 2.54 0)
+				(length 3.81)
+				(name "P3"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 3.81)
+				(name "P"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -20.32 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 3.81)
+				(name "Cn+z"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 -2.54 180)
+				(length 3.81)
+				(name "G"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 7.62 180)
+				(length 3.81)
+				(name "Cn+y"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 10.16 180)
+				(length 3.81)
+				(name "Cn+x"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -12.7 0)
+				(length 3.81)
+				(name "Cn"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -5.08 0)
+				(length 3.81)
+				(name "G2"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 5.08 0)
+				(length 3.81)
+				(name "P2"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 3.175)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS182_1_2"
+			(rectangle
+				(start -8.89 14.605)
+				(end 8.89 -16.51)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "CLA"
+				(at 0 12.695 0)
+				(effects
+					(font
+						(size 1.35 1.35)
+					)
+				)
+			)
+			(text "G1"
+				(at -6.47 -2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "P1"
+				(at -6.47 7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "G0"
+				(at -6.47 0 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "P0"
+				(at -6.47 10.16 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "G3"
+				(at -6.47 -7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "P3"
+				(at -6.47 2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "P"
+				(at 6.47 0 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "Cn+z"
+				(at 5.45 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "G"
+				(at 6.47 -2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "Cn+y"
+				(at 5.45 7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "Cn+x"
+				(at 5.45 10.16 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "Cn"
+				(at -6.47 -12.7 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "G2"
+				(at -6.47 -5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "P2"
+				(at -6.47 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -2.54 0)
+				(length 3.81)
+				(name "G1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 7.62 0)
+				(length 3.81)
+				(name "P1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 0 0)
+				(length 3.81)
+				(name "G0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 10.16 0)
+				(length 3.81)
+				(name "P0"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -7.62 0)
+				(length 3.81)
+				(name "G3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 2.54 0)
+				(length 3.81)
+				(name "P3"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 3.81)
+				(name "P"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -20.32 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 3.81)
+				(name "Cn+z"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 -2.54 180)
+				(length 3.81)
+				(name "G"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 7.62 180)
+				(length 3.81)
+				(name "Cn+y"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 10.16 180)
+				(length 3.81)
+				(name "Cn+x"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -12.7 0)
+				(length 3.81)
+				(name "Cn"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -5.08 0)
+				(length 3.81)
+				(name "G2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 5.08 0)
+				(length 3.81)
+				(name "P2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 17.78 270)
+				(length 3.175)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)
@@ -143908,32 +144901,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LS385"
-		(pin_names
-			(offset 1.016)
-		)
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 16.51 0)
+			(at 7.62 20.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LS385"
-			(at -7.62 -16.51 0)
+			(at 7.62 17.78 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -143947,7 +144941,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS385"
+		(property "Datasheet" "https://bitsavers.trailing-edge.com/components/ti/_dataBooks/1981_TI_1981_Supplement_to_The_TTL_Data_Book_for_Design_Engineers_2ed.pdf#page=71"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143958,7 +144952,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad serial Adder"
+		(property "Description" "Quad serial adder/subtractor, high selects subtraction, rising-edge clock and active-low asynchronous clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143979,7 +144973,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL ADD Arith ALU"
+		(property "ki_keywords" "TTL adder"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143990,7 +144984,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -143998,381 +144992,1054 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "74LS385_1_0"
-			(pin input clock
-				(at -12.7 -10.16 0)
-				(length 5.08)
-				(name "Clk"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 12.7 0)
-				(length 5.08)
-				(name "1S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 10.16 0)
-				(length 5.08)
-				(name "1S/A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 7.62 0)
-				(length 5.08)
-				(name "1B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 5.08 0)
-				(length 5.08)
-				(name "1A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "5"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 2.54 0)
-				(length 5.08)
-				(name "2A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 0 0)
-				(length 5.08)
-				(name "2B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 -2.54 0)
-				(length 5.08)
-				(name "2S/A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 -5.08 0)
-				(length 5.08)
-				(name "2S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 -20.32 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -12.7 -12.7 0)
-				(length 5.08)
-				(name "Clr"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 -5.08 180)
-				(length 5.08)
-				(name "3S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 -2.54 180)
-				(length 5.08)
-				(name "3S/A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "13"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 0 180)
-				(length 5.08)
-				(name "3B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 2.54 180)
-				(length 5.08)
-				(name "3A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 5.08 180)
-				(length 5.08)
-				(name "4A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 7.62 180)
-				(length 5.08)
-				(name "4B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "17"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 10.16 180)
-				(length 5.08)
-				(name "4S/A"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "18"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 12.7 12.7 180)
-				(length 5.08)
-				(name "4S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "19"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 0 20.32 270)
-				(length 5.08)
-				(name "VCC"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "20"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
 				)
 			)
 		)
 		(symbol "74LS385_1_1"
 			(rectangle
-				(start -7.62 15.24)
-				(end 7.62 -15.24)
+				(start -9.525 16.51)
+				(end 9.525 -16.51)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 13.97)
+					(xy 0 -6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -9.525 3.81)
+					(xy 9.525 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -9.525 -6.35)
+					(xy 9.525 -6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "ADD / SUB"
+				(at 0 15.1 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "±"
+				(at -2.32 8.89 0)
+				(effects
+					(font
+						(size 1.28 1.28)
+					)
+				)
+			)
+			(text "±"
+				(at -2.32 -1.27 0)
+				(effects
+					(font
+						(size 1.28 1.28)
+					)
+				)
+			)
+			(text "±"
+				(at 2.32 8.89 0)
+				(effects
+					(font
+						(size 1.28 1.28)
+					)
+				)
+			)
+			(text "±"
+				(at 2.32 -1.27 0)
+				(effects
+					(font
+						(size 1.28 1.28)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -10.16 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -12.7 12.7 0)
+				(length 3.175)
+				(name "1S"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 10.16 0)
+				(length 3.175)
+				(name "1SUB"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 3.175)
+				(name "1B"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 3.175)
+				(name "1A"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 3.175)
+				(name "2A"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 3.175)
+				(name "2B"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 3.175)
+				(name "2SUB"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -12.7 -5.08 0)
+				(length 3.175)
+				(name "2S"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -20.32 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -12.7 0)
+				(length 3.175)
+				(name "CLR"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 -5.08 180)
+				(length 3.175)
+				(name "3S"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 3.175)
+				(name "3SUB"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 0 180)
+				(length 3.175)
+				(name "3B"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 2.54 180)
+				(length 3.175)
+				(name "3A"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 5.08 180)
+				(length 3.175)
+				(name "4A"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 7.62 180)
+				(length 3.175)
+				(name "4B"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 10.16 180)
+				(length 3.175)
+				(name "4SUB"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 12.7 180)
+				(length 3.175)
+				(name "4S"
+					(effects
+						(font
+							(size 0.96 0.96)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 20.32 270)
+				(length 3.81)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS385_1_2"
+			(rectangle
+				(start -9.525 16.51)
+				(end 9.525 -16.51)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 13.97)
+					(xy 0 -6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -9.525 3.81)
+					(xy 9.525 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -9.525 -6.35)
+					(xy 9.525 -6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "Σ"
+				(at 0 15.1 0)
+				(effects
+					(font
+						(size 1.2 1.2)
+					)
+				)
+			)
+			(text "±"
+				(at -2.32 8.89 0)
+				(effects
+					(font
+						(size 1.28 1.28)
+					)
+				)
+			)
+			(text "±"
+				(at -2.32 -1.27 0)
+				(effects
+					(font
+						(size 1.28 1.28)
+					)
+				)
+			)
+			(text "±"
+				(at 2.32 8.89 0)
+				(effects
+					(font
+						(size 1.28 1.28)
+					)
+				)
+			)
+			(text "±"
+				(at 2.32 -1.27 0)
+				(effects
+					(font
+						(size 1.28 1.28)
+					)
+				)
+			)
+			(text "C1"
+				(at -5.715 -10.16 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "1Σ"
+				(at -7.105 12.7 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "1M"
+				(at -7.105 10.16 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "1B"
+				(at -7.105 7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "1A"
+				(at -7.105 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "2A"
+				(at -7.105 2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "2B"
+				(at -7.105 0 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "2M"
+				(at -7.105 -2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "2Σ"
+				(at -7.105 -5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "R"
+				(at -7.105 -12.7 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "3Σ"
+				(at 7.105 -5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "3M"
+				(at 7.105 -2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "3B"
+				(at 7.105 0 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "3A"
+				(at 7.105 2.54 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "4A"
+				(at 7.105 5.08 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "4B"
+				(at 7.105 7.62 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "4M"
+				(at 7.105 10.16 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(text "4Σ"
+				(at 7.105 12.7 0)
+				(effects
+					(font
+						(size 1.09 1.09)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -10.16 0)
+				(length 3.175)
+				(name "CLK"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -12.7 12.7 0)
+				(length 3.175)
+				(name "1S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 10.16 0)
+				(length 3.175)
+				(name "1SUB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 7.62 0)
+				(length 3.175)
+				(name "1B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 3.175)
+				(name "1A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 3.175)
+				(name "2A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 3.175)
+				(name "2B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 -2.54 0)
+				(length 3.175)
+				(name "2SUB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at -12.7 -5.08 0)
+				(length 3.175)
+				(name "2S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -20.32 90)
+				(length 3.81)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -12.7 0)
+				(length 3.175)
+				(name "CLR"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 -5.08 180)
+				(length 3.175)
+				(name "3S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 -2.54 180)
+				(length 3.175)
+				(name "3SUB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 0 180)
+				(length 3.175)
+				(name "3B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 2.54 180)
+				(length 3.175)
+				(name "3A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 5.08 180)
+				(length 3.175)
+				(name "4A"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 7.62 180)
+				(length 3.175)
+				(name "4B"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 12.7 10.16 180)
+				(length 3.175)
+				(name "4SUB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 12.7 180)
+				(length 3.175)
+				(name "4S"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 20.32 270)
+				(length 3.81)
+				(name "VCC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
 				)
 			)
 		)

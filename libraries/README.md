@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad gates and arithmetic devices
+
+**Check older 74xx_IEEE:7451 designs.** Both units used pad 2. According to the [SN7451 package diagram](https://www.bitsavers.org/components/ti/_dataBooks/1981_TI_The_TTL_Data_Book_For_Design_Engineers_2ed.pdf#page=89), the top input on unit A is pad 1 and the top input on unit B is pad 2. Both wire locations stay fixed. Saved designs retain their embedded symbols. Check the two nets separately after replacing an old symbol.
+
+| Devices | Connection checks |
+| --- | --- |
+| [4041](https://www.ti.com/lit/ds/symlink/cd4041ub.pdf), [4048](https://www.ti.com/lit/ds/symlink/cd4048b.pdf) and [4104](https://tvsat.com.pl/PDF/4/4104b_fai.pdf) | The 4041 accepts inputs on 3, 6, 10 and 13. Low on 4048 pad 2 disconnects output J. Low on 4104 pad 15 disconnects all eight outputs. Connect VDDO to 1, VSS to 8 and VDDI to 16. |
+| [74LS181](https://www.bitsavers.org/components/ti/_dataBooks/1981_TI_The_TTL_Data_Book_For_Design_Engineers_2ed.pdf#page=529) and [74LS182](https://www.pilianidis.gr/images/sync_products/03-SN74LS182N/SN74LS182N.pdf) | The 181 uses TI’s active-high data convention, with active-low carries and X/Y outputs. Its A=B terminal on 14 is open collector. The 182 uses active-low generate and propagate signals and active-high carries. |
+| [74LS385](https://bitsavers.trailing-edge.com/components/ti/_dataBooks/1981_TI_1981_Supplement_to_The_TTL_Data_Book_for_Design_Engineers_2ed.pdf#page=71) | The four sum outputs are 2, 9, 12 and 19. Pads 13–18 are inputs. High on a channel’s SUB selects subtraction. Pad 1 clocks on a rising edge. Low on 11 clears asynchronously. |
+| [74LS56 and 74LS57](https://pccomponents.com/datasheets/TEX74LS56.PDF) | Both counters clock on falling edges. Connecting QA (3) to CLKB (1) gives a divide ratio of 50 on the 56 or 60 on the 57 at QC (8). High on 6 clears the counters. |
+
+These 38 entries retain existing wire positions in both styles. 74HC36 is unchanged pending a manufacturer reference.
+
 ### KiCad decoders and display drivers
 
 **Check older 74xx_IEEE:74LS49 designs before ordering a board.** The previous drawing used pad 4 twice. [TI’s pinout](https://www.ti.com/lit/ds/symlink/sn74ls47.pdf#page=1) assigns blanking to pad 3 and D to pad 4. Both wire positions are unchanged. Existing documents retain their embedded symbols. When replacing one, check the two nets separately against the schematic and the PCB.

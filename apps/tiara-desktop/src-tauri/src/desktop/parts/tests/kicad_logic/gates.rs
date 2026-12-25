@@ -25,7 +25,7 @@ fn channels(name: &str) -> Option<&'static [&'static str]> {
 }
 
 pub(super) fn check(body: &Drawing, lib: &str, name: &str, unit: u16) {
-    if lib == "74xx" {
+    if lib == "74xx" || (lib == "74xx_IEEE" && matches!(name, "7451" | "7454" | "74LS55")) {
         check_and_or_invert(body, name, unit);
         return;
     }
@@ -145,11 +145,12 @@ fn check_driver(body: &Drawing, name: &str, open: bool) {
 
 fn check_and_or_invert(body: &Drawing, name: &str, unit: u16) {
     let (terms, output): (&[&str], _) = match (name, unit) {
+        ("7451", 1) => (&["1 13", "9 10"], "8"),
+        ("7451" | "74LS51", 2) => (&["2 3", "4 5"], "6"),
         ("7454", 1) => (&["1 13", "2 3", "4 5", "9 10"], "8"),
         ("74LS54N", 1) => (&["1 2", "3 4 5", "9 10 11", "12 13"], "6"),
         ("74LS55", 1) => (&["1 2 3 4", "10 11 12 13"], "8"),
         ("74LS51", 1) => (&["1 12 13", "9 10 11"], "8"),
-        ("74LS51", 2) => (&["2 3", "4 5"], "6"),
         _ => return,
     };
     let pin = |n: &str| body.terminal(n).unwrap_or_else(|| panic!("{name} pad {n}"));

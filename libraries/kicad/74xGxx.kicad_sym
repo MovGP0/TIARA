@@ -3188,8 +3188,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "74AUC1G74"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 1.905)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -3197,23 +3198,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -5.08 10.16 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC1G74"
-			(at 10.16 -10.16 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3291,7 +3294,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -3309,7 +3312,7 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -3327,7 +3330,7 @@
 				(name "~{Q}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -3345,7 +3348,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -3363,7 +3366,7 @@
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -3381,7 +3384,7 @@
 				(name "~{CLR}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -3399,7 +3402,7 @@
 				(name "~{PRE}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -3417,7 +3420,196 @@
 				(name "VCC"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74AUC1G74_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "C1"
+				(at -4.68 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "1D"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "R"
+				(at -2.54 -6.2 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "S"
+				(at -2.54 6.2 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 -5.08 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -12.7 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -2.54 -12.7 90)
+				(length 5.08)
+				(name "~{CLR}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -2.54 12.7 270)
+				(length 5.08)
+				(name "~{PRE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 12.7 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -3435,23 +3627,25 @@
 	(symbol "74AUC1G79"
 		(extends "74LVC1G79")
 		(property "Reference" "U"
-			(at -2.54 5.08 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC1G79"
-			(at 0 -5.08 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -3514,23 +3708,25 @@
 	(symbol "74AUC1G80"
 		(extends "74LVC1G80")
 		(property "Reference" "U"
-			(at -2.54 5.08 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC1G80"
-			(at 0 -5.08 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4889,23 +5085,25 @@
 	(symbol "74AUC2G79"
 		(extends "74LVC2G79")
 		(property "Reference" "U"
-			(at -2.54 5.08 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC2G79"
-			(at 0 -5.08 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4968,23 +5166,25 @@
 	(symbol "74AUC2G80"
 		(extends "74LVC2G80")
 		(property "Reference" "U"
-			(at -2.54 5.08 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC2G80"
-			(at 0 -5.08 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -6422,23 +6622,25 @@
 	(symbol "74AUP1G74"
 		(extends "74AUC1G74")
 		(property "Reference" "U"
-			(at -2.54 5.08 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUP1G74"
-			(at 5.08 -5.08 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -6501,23 +6703,25 @@
 	(symbol "74AUP1G79"
 		(extends "74LVC1G79")
 		(property "Reference" "U"
-			(at -2.54 5.08 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUP1G79"
-			(at 0 -5.08 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -6580,23 +6784,25 @@
 	(symbol "74AUP1G80"
 		(extends "74LVC1G80")
 		(property "Reference" "U"
-			(at -2.54 5.08 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUP1G80"
-			(at 0 -5.08 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -13065,8 +13271,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC1G175"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 1.905)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13074,23 +13281,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -5.08 10.16 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC1G175"
-			(at 10.16 -10.16 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -13168,7 +13377,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -13186,7 +13395,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -13204,7 +13413,7 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -13222,7 +13431,7 @@
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -13240,7 +13449,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -13258,7 +13467,152 @@
 				(name "~{CLR}"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC1G175_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "C1"
+				(at -4.4 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "1D"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "R"
+				(at -5.81 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 0 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "~{CLR}"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -18663,8 +19017,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC1G79"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 1.905)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18672,23 +19027,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -5.08 10.16 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC1G79"
-			(at 7.62 -10.16 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -18766,7 +19123,7 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -18784,7 +19141,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -18802,7 +19159,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -18820,7 +19177,7 @@
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -18838,7 +19195,126 @@
 				(name "VCC"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC1G79_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1D"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "C1"
+				(at -4.4 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -18854,8 +19330,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC1G80"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 1.905)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -18863,23 +19340,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -5.08 10.16 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC1G80"
-			(at 7.62 -10.16 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -18957,7 +19436,7 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -18975,7 +19454,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -18993,7 +19472,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -19011,7 +19490,7 @@
 				(name "~{Q}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -19029,7 +19508,126 @@
 				(name "VCC"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC1G80_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1D"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "C1"
+				(at -4.4 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28625,8 +29223,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC2G74"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 1.905)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -28634,23 +29233,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -5.08 10.16 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC2G74"
-			(at 10.16 -10.16 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -28728,7 +29329,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28746,7 +29347,7 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28764,7 +29365,7 @@
 				(name "~{Q}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28782,7 +29383,7 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28800,7 +29401,7 @@
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28818,7 +29419,7 @@
 				(name "~{CLR}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28836,7 +29437,7 @@
 				(name "~{PRE}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28854,7 +29455,196 @@
 				(name "VCC"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC2G74_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "C1"
+				(at -4.4 -2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "1D"
+				(at -5.81 2.54 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "R"
+				(at -5.81 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "S"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -2.54 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 2.54 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 -5.08 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "~{CLR}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "~{PRE}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28870,8 +29660,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC2G79"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 1.905)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -28879,23 +29670,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 5.08 10.16 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC2G79"
-			(at 7.62 -10.16 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -28971,7 +29764,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -28989,7 +29782,7 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29007,7 +29800,90 @@
 				(name "Q"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC2G79_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "C1"
+				(at -4.4 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "1D"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -29038,7 +29914,7 @@
 				(name "Q"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29056,7 +29932,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29074,7 +29950,90 @@
 				(name "D"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC2G79_2_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "C1"
+				(at -4.4 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "1D"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "Q"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -29099,15 +30058,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC2G79_3_1"
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29125,7 +30082,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29141,8 +30098,9 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC2G80"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
-			(offset 1.016)
+			(offset 1.905)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -29150,23 +30108,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 5.08 10.16 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC2G80"
-			(at 7.62 -10.16 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -29242,7 +30202,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29260,7 +30220,7 @@
 				(name "D"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29278,7 +30238,90 @@
 				(name "~{Q}"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC2G80_1_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "C1"
+				(at -4.4 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "1D"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -29309,7 +30352,7 @@
 				(name "~{Q}"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29327,7 +30370,7 @@
 				(name "C"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29345,7 +30388,90 @@
 				(name "D"
 					(effects
 						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC2G80_2_2"
+			(rectangle
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "C1"
+				(at -4.4 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "1D"
+				(at -5.81 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 5.08 180)
+				(length 5.08)
+				(name "~{Q}"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -12.7 -5.08 0)
+				(length 5.08)
+				(name "C"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 5.08 0)
+				(length 5.08)
+				(name "D"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -29370,15 +30496,13 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC2G80_3_1"
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)
@@ -29396,7 +30520,7 @@
 				(name "VCC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.08 1.08)
 						)
 					)
 				)

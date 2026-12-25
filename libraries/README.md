@@ -238,6 +238,22 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad edge-triggered flip-flops
+
+On 2026-12-25 TIARA added IEC alternatives to 26 KiCad flip-flops across 58 units. KiCad 10.0.9 exported 116 drawings. [Desktop regression tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/flip_flops.rs) check pad assignments, clock edges, negative inputs and outputs, and pin locations after reload. The IEC control marks follow DIN EN 60617-12 examples 12-42-03 and 12-42-07. The clock labelled C1 controls the inputs labelled 1D or 1J and 1K. S and R act independently of the clock. An inversion circle at the clock identifies a falling edge.
+
+| Device | Drawing and pin checks |
+| --- | --- |
+| [4013](https://www.ti.com/lit/ds/symlink/cd4013b.pdf) and [4027](https://www.ti.com/lit/ds/symlink/cd4027b.pdf) | The D and JK devices have rising-edge clocks and active-high set and reset. The first 4027 drawing corresponds to TI's second channel. Its clock remains on pad 3. |
+| [74LS73A](https://www.ti.com/lit/ds/symlink/sn74ls73a.pdf), [74LS76A](https://www.ti.com/lit/ds/symlink/sn5476.pdf) and [74LS107A](https://www.ti.com/lit/ds/symlink/sn74ls107a.pdf) | Use the LS rows in the combined TI sheets. The LS parts use falling-edge clocks. The LS76 has both preset and clear. The LS73 and LS107 have clear only. The first LS73 drawing retains clock 5 and outputs 9 and 8. |
+| [74LS112A](https://www.ti.com/lit/ds/symlink/sn74ls112a.pdf), [74LS113A](https://pulsar-cad.com/datasheets/16/01/000000116.pdf) and [74LS114](https://www.renesas.com/en/document/dst/hd74ls114-non-210) | All use falling edges. The LS113 has preset only. Both LS114 channels use clock 13 and clear 1. Unit B refers to those pads by number. Wire both common controls on A. |
+| [74LS109A](https://www.ti.com/lit/ds/symlink/sn74ls109a.pdf) | Rising-edge JK device. K is inverted on pads 3 and 13. Tying J and the physical K input to the same signal gives D operation. |
+| [74LS74A](https://www.ti.com/lit/ds/symlink/sn74ls74a.pdf), [74HC74 and 74HCT74](https://assets.nexperia.com/documents/data-sheet/74HC_HCT74.pdf) | Rising-edge D devices with independent active-low preset and clear. The HCT inputs accept TTL levels. |
+| [74AUC1G74](https://www.ti.com/lit/ds/symlink/sn74auc1g74.pdf), [74AUP1G74](https://www.ti.com/lit/ds/symlink/sn74aup1g74.pdf) and [74LVC2G74](https://www.ti.com/lit/ds/symlink/sn74lvc2g74.pdf) | These eight-pad drawings each represent one flip-flop. Pad 3 carries the complementary output. The [74LVC1G175](https://www.ti.com/lit/ds/symlink/sn74lvc1g175.pdf) has six pads, with clear on 6 and supply on 5. |
+| [1G79](https://www.ti.com/lit/ds/symlink/sn74lvc1g79.pdf), [1G80](https://www.ti.com/lit/ds/symlink/sn74lvc1g80.pdf), [2G79](https://www.ti.com/lit/ds/symlink/sn74lvc2g79.pdf) and [2G80](https://www.ti.com/lit/ds/symlink/sn74lvc2g80.pdf) | All capture on a rising edge. The 80 devices invert the stored output. The [AUP1G79](https://www.ti.com/lit/ds/symlink/sn74aup1g79.pdf) and [AUP1G80](https://www.ti.com/lit/ds/symlink/sn74aup1g80.pdf) drawings use the five-pin layout. The six-pad DRY and DSF packages put NC on 5 and VCC on 6 and require separate symbols. |
+
+The footprint filters matched 22 distinct footprints in the local KiCad 10 installation. All 102 symbol and footprint pairings had the same numbered pad sets. Check physical dimensions and the exact manufacturer suffix before assigning a footprint.
+
 ### KiCad bus switches, multiplexers and open collectors
 
 On 2026-12-25 TIARA added IEC alternatives to 33 entries covering 59 units. KiCad 10.0.9 exported 136 drawings. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic/switches.rs) exercise electrical roles, pin names and control polarity after placement and reload. The connection points of existing pads stay fixed. A passive pair describes the two sides of a switch. It does not join those nets.

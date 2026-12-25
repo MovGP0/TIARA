@@ -1,3 +1,4 @@
+mod flip_flops;
 mod selectors;
 mod switches;
 
@@ -10,7 +11,7 @@ use tiara_parts::drawing::{Drawing, Geometry};
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    for (lib, minimum) in [("74xx", 69), ("74xGxx", 140), ("4xxx", 28)] {
+    for (lib, minimum) in [("74xx", 79), ("74xGxx", 154), ("4xxx", 30)] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
@@ -79,6 +80,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     verify_channel(body, &item.name, unit);
                     selectors::check(body, &item.name, unit);
                     switches::check(body, &item.name, unit);
+                    flip_flops::check(body, &item.name, unit);
                     let endpoints: std::collections::BTreeMap<_, _> = part
                         .pin_places()
                         .into_iter()
@@ -165,6 +167,12 @@ fn verify_iec(body: &Drawing, name: &str) {
                             | "X1"
                             | "X0/1"
                             | "MUX"
+                            | "1D"
+                            | "1J"
+                            | "1K"
+                            | "S"
+                            | "R"
+                            | "C1"
                     )
                 ),
                 "{name} mark {mark:?}"
@@ -318,7 +326,7 @@ fn verify_gate(body: &Drawing, name: &str, unit: u16, pads: &[&str]) {
 
 fn gate_suffix(name: &str) -> &str {
     name.split_once('G')
-        .and_then(|(_, part)| part.get(..2))
+        .and_then(|(_, part)| part.split(|c: char| !c.is_ascii_digit()).next())
         .unwrap_or_default()
 }
 

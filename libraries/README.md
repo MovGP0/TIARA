@@ -155,7 +155,23 @@ On 2026-12-23 TIARA added rectangular alternatives to another 49 CERN symbols in
 | Two-input XOR and XNOR | [S01574](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1270), with output negation for XNOR | 11 and 4 |
 | Inverter and buffer | [S01576](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1272), [S01575](https://library.iec.ch/grasymb/grasymb.nsf/5FDC3327D03AD13DC125846A00501C93/%24FILE/IEC60617_Snapshot_2019-03-05.pdf#page=1271) | 18 and 2 |
 
-The [onsemi NC7WV16 datasheet](https://www.onsemi.com/pdf/datasheet/nc7wv16-d.pdf#page=1) specifies outputs that source and sink current. TIARA changed pins 6 and 4 from `open_collector` to `output` in both styles. NC7S34 remains unchanged pending verification of its exact device identity.
+The [onsemi NC7WV16 datasheet](https://www.onsemi.com/pdf/datasheet/nc7wv16-d.pdf#page=1) specifies outputs that source and sink current. TIARA changed pins 6 and 4 from `open_collector` to `output` in both styles.
+
+### TinyLogic parts in the CERN catalogue
+
+On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen units. Match the symbol to the manufacturer part number in the [CERN Standard Logic table](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/CERN.sqlite). Some CERN names omit a family letter. TIARA retains those library identifiers for compatibility.
+
+| CERN symbol | Catalogue device and pin checks |
+| --- | --- |
+| NC7S04, NC7S05 | [NC7SZ04M5X](https://www.onsemi.com/pdf/datasheet/nc7sz04-d.pdf#page=4) is a UHS inverter with push-pull drive. Only [NC7SZ05M5X](https://www.onsemi.com/pdf/datasheet/nc7sz05-d.pdf#page=2) has an open-drain output. Both invert. |
+| NC7S14, NC7S17, NC7S34 | [NC7S14M5X](https://www.onsemi.com/download/data-sheet/pdf/nc7s14-d.pdf#page=2) inverts. [NC7SV17P5X](https://www.onsemi.com/pdf/datasheet/nc7sv17-d.pdf#page=1) and [NC7SV34P5X](https://www.onsemi.com/pdf/datasheet/nc7sv34-d.pdf#page=1) are noninverting buffers that source and sink current. Only the first two devices in this row have hysteresis. These three and the two inverters above restore NC pad 1 as a hidden no-connect. |
+| NC7W07, NC7W14 | [NC7WZ07P6X](https://www.onsemi.com/pdf/datasheet/nc7wz07-d.pdf#page=2) has two open-drain buffers. [NC7WZ14P6X](https://www.onsemi.com/pdf/datasheet/nc7wz14-d.pdf#page=4) has two push-pull Schmitt inverters. Pad 1 drives 6 and 3 drives 4. |
+| NC7SZ125, NC7WZ125 | Both [NC7SZ125M5X](https://www.onsemi.com/pdf/datasheet/nc7sz125-d.pdf#page=2) and [NC7WZ125K8X](https://www.onsemi.com/pdf/datasheet/nc7wz125-d.pdf#page=2) have active-low enables. On the US8 package, pad 1 enables the 2 to 6 path and pad 7 enables the 5 to 3 path. Pad 7 now uses the same overbar notation as pad 1. |
+| NC7S74, NC7SZ175 | [NC7SZ74K8X](https://www.onsemi.com/download/data-sheet/pdf/nc7sz74-d.pdf#page=2) has asynchronous preset and clear, Q on 5 and its complement on 3. [NC7SZ175P6X](https://www.onsemi.com/pdf/datasheet/nc7sz175-d.pdf#page=2) has clear only. Both sample on a rising edge. IEC drawings use C1 and 1D, with bubbles on active-low terminals. |
+| NC7SZ157 | On [NC7SZ157P6X](https://www.onsemi.com/pdf/datasheet/nc7sz157-d.pdf#page=2), low S selects I0 on 3 and high S selects I1 on 1. The output is 4. |
+| NC7SZ66P5X | The [Fairchild switch table](https://www.mouser.com/datasheet/2/149/NC7SZ66-1011527.pdf#page=3) connects A and B only when pad 4 is high. Both contacts pass signals in either direction. TIARA uses passive roles to avoid a spurious driver warning. There is no permanent connection between the contacts. |
+
+IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
 ### KiCad 74xx and 74xGxx logic
 
@@ -367,7 +383,7 @@ The final ten alternatives use the differential voltmeter (08-02-11) or display 
 | --- | --- |
 | [Lascar DPM160, page 2](https://www.farnell.com/datasheets/82468.pdf#page=2) | Both layouts use weak bidirectional leads 1, 3, 4 and 11. The internal reference uses negative supply 7 and outputs 8 and 9. Pins 14 and 15 accept the measurement reference. COM on 10 is actively driven and DGND on 16 supplies the digital section. |
 | [Murata DMS-40LCD, pages 2–3](https://www.murata.com/-/media/webrenewal/products/power/datasheet/40lcd.pdf#page=2) | DP1–DP4 and HOLD on the non-backlit model are active low. Pin 7 accesses the internal reference in either direction. Keep ACOM on 10 separate from the supply return on 3. |
-| Lascar OEM 1L-LED | The schematic has eleven terminals. **Compare footprint** reports extra pad 8 and withholds the mapping. Its function is unresolved (TIARA-s10v.166). |
+| Lascar OEM 1L-LED | The schematic has eleven terminals. **Compare footprint** reports extra pad 8 and withholds the mapping. The [OEM 1B-LED sheet](https://lascarelectronics.com/wp-content/uploads/oem-1b-led-datasheet-issue-6_03_2022.pdf#page=3) calls pad 8 NC. Its model number differs from CERN’s OEM 1L-LED, so the 1L mapping remains unverified. See TIARA-s10v.166. |
 | [Batron BTHQ21605V, pages 6–7](https://www.farnell.com/datasheets/21334.pdf#page=6) | The serial data lead is pad 4. Pads 7 and 8 serve the backlight. |
 | [Distar DS-C2004A2-YFSDYE-NAA](https://www.scribd.com/document/375175385/4x20-lcd) | This 16-terminal variant has a parallel bus with bidirectional DB0–DB7 on 7–14. The [linked CERN footprint](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/4195920508ceb0670d11939a9a8e62dadd9b35bd/PcbLib/ICs%20And%20Semiconductors%20THD.pretty/DS_DISTAR_DS-C2004A2-YFSDYE-NAA.kicad_mod) has only four mounting holes. **Compare footprint** reports missing pads 5–16 and withholds the entire mapping (TIARA-s10v.165). The separate 16-contact header still needs verification (TIARA-s10v.177). |
 | [Midas MDOB128064V1V-YS, pages 2 and 4](https://midasdisplays.com/wp-content/uploads/2024/12/MDOB128064V1V-YS.pdf#page=2) | For I²C select SDA_I2C on 1 for the [controller acknowledgement](https://www.sunrom.com/download/SSD1306.pdf#page=21) and SA0 on 3. SPI uses SDA as an input and either D/C on 3 for four wires or VSS_TIE for three wires. Wire VSS_TIE to ground. For 3 V select NC on 7 and power 6. For 5 V select NC on 6 and power 7. |

@@ -78,4 +78,8 @@ On 2026-12-25 TIARA added rectangular alternatives to fourteen AD8230,
 AMC1311, ISL28617, PA97, AMF and PMA2 entries. TIARA repaired package
 maps, reference inputs, shutdown and RF labels, casing and unused pad
 roles, restored ISL28617 reserved pins and filled the empty alternate.
+On 2026-12-25 TIARA added rectangular alternatives to thirteen TinyLogic
+entries in Standard Logic, restored missing NC pads, corrected output and
+bus switch roles, the NC7S04 description and the second NC7WZ125 enable
+name. Pin endpoints remain fixed across the two styles.
 See ../README.md for the source revision and attribution.

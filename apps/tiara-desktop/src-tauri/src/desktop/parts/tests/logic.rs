@@ -162,3 +162,169 @@ fn verify_output(path: &Path, pad: &str) -> Result<(), String> {
     assert_eq!(pin.electrical_type, PinElectricalType::Output);
     Ok(())
 }
+
+// CERN short names point to specific orderable variants. Number the expected
+// terminals in package order, including hidden rails and no-connects.
+#[test]
+fn tinylogic_packages_retain_pin_identity_and_polarity() -> Result<(), String> {
+    let f = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Standard Logic.kicad_sym");
+    let items = files::load(&path, None)?;
+    let saved = f.0.join("tinylogic.tsm");
+    let single = "NC IN GND OUT VCC";
+    let dual = "IN GND IN OUT VCC OUT";
+    for (model, pinout, outputs, bubbles) in [
+        ("NC7S04", single, "output", "4"),
+        ("NC7S05", single, "open_collector", "4"),
+        ("NC7S14", single, "output", "4"),
+        ("NC7S17", single, "output", ""),
+        ("NC7S34", single, "output", ""),
+        (
+            "NC7S74",
+            "CK D ~{Q} GND Q ~{CLR} ~{PR} VCC",
+            "output",
+            "367",
+        ),
+        ("NC7SZ125", "~{OE} A GND Y VCC", "tri_state", "1"),
+        ("NC7SZ157", "I1 GND I0 Z VCC S", "output", ""),
+        ("NC7SZ175", "CP GND D Q VCC ~{C}", "output", "6"),
+        ("NC7SZ66P5X", "A B GND OE VCC", "", ""),
+        ("NC7W07", dual, "open_collector", ""),
+        ("NC7W14", dual, "output", "46"),
+        ("NC7WZ125", "~{OE} A Y GND A Y ~{OE} VCC", "tri_state", "17"),
+    ] {
+        let item = items.iter().find(|p| p.name == model).ok_or(model)?;
+        let super::Asset::Symbol(symbol) = &item.asset else {
+            return Err(model.into());
+        };
+        let units = if model.starts_with("NC7W") { 2 } else { 1 };
+        for unit in 1..=units {
+            let mut original = None;
+            for style in [1, 2] {
+                let pins = symbol
+                    .pins
+                    .iter()
+                    .filter(|p| p.style == 0 || p.style == style)
+                    .collect::<Vec<_>>();
+                assert_eq!(pins.len(), pinout.split_whitespace().count(), "{model}");
+                for (idx, label) in pinout.split_whitespace().enumerate() {
+                    let pad = (idx + 1).to_string();
+                    let p = pins.iter().find(|p| p.number == pad).ok_or(model)?;
+                    assert_eq!(p.name, label, "{model} pad {pad}");
+                    let role = match label {
+                        "VCC" | "GND" => "power_in",
+                        "NC" => "no_connect",
+                        "A" | "B" if model == "NC7SZ66P5X" => "passive",
+                        "Y" | "Z" | "OUT" | "Q" | "~{Q}" => outputs,
+                        _ => "input",
+                    };
+                    assert_eq!(p.electrical, role, "{model} pad {pad}");
+                    assert_eq!(p.hidden, matches!(label, "VCC" | "GND" | "NC"));
+                    if style == 2 {
+                        assert_eq!(
+                            p.shape == "inverted",
+                            bubbles.contains(&pad),
+                            "{model} {pad}"
+                        );
+                        assert_eq!(p.shape == "clock", matches!(label, "CP" | "CK"));
+                    }
+                }
+                let mut editor = crate::Editor::default();
+                let state =
+                    editor.place_model(&placement(item, unit, style)?, Point::new(80, 80))?;
+                editor.save(&saved)?;
+                let restored = crate::Editor::default().open(&saved)?;
+                assert_eq!(restored.parts, state.parts);
+                let part = &restored.parts[0];
+                let body = library_symbol::embedded(part).ok_or(model)?;
+                assert_eq!(body.style, style);
+                assert_eq!(body.supplies.len(), 2);
+                let pads = part
+                    .pin_places()
+                    .into_iter()
+                    .map(|(n, at)| (n.to_owned(), at))
+                    .collect::<Vec<_>>();
+                if units == 2 {
+                    let channels = if model == "NC7WZ125" {
+                        ["126", "357"]
+                    } else {
+                        ["16", "34"]
+                    };
+                    let selected = channels[usize::from(unit - 1)];
+                    assert_eq!(pads.len(), selected.len());
+                    assert!(pads.iter().all(|(n, _)| selected.contains(n)));
+                }
+                assert_eq!(original.get_or_insert_with(|| pads.clone()), &pads);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn tinylogic_push_pull_can_drive_a_bus_switch_but_not_another_output() -> Result<(), String> {
+    use tiara_core::{electrical_rules::ElectricalRulesSettings, rules_check};
+    let f = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Standard Logic.kicad_sym");
+    let items = files::load(&path, None)?;
+    let saved = f.0.join("tiny-bus.tsm");
+    for style in [1, 2] {
+        let entry = |name| {
+            placement(
+                items
+                    .iter()
+                    .find(|p| p.name == name)
+                    .ok_or("missing gate")?,
+                1,
+                style,
+            )
+        };
+        for (model, pad, conflict) in [("NC7SZ66P5X", "1", false), ("NC7S04", "4", true)] {
+            let mut editor = crate::Editor::default();
+            editor.place_model(&entry("NC7S34")?, Point::new(60, 60))?;
+            let state = editor.place_model(&entry(model)?, Point::new(140, 60))?;
+            let endpoint = |idx: usize, number: &str| {
+                state.parts[idx]
+                    .pin_places()
+                    .into_iter()
+                    .find(|(n, _)| *n == number)
+                    .map(|(_, at)| at)
+                    .ok_or("missing terminal")
+            };
+            let from = endpoint(0, "4")?;
+            let to = endpoint(1, pad)?;
+            // Go around the second part so an output-to-output test never
+            // crosses the input on its left edge.
+            let upper_left = Point::new(from.x, from.y - 20);
+            let upper_right = Point::new(to.x, upper_left.y);
+            for (from, to) in [
+                (from, upper_left),
+                (upper_left, upper_right),
+                (upper_right, to),
+            ] {
+                editor.edit(crate::Edit::Wire { from, to })?;
+            }
+            editor.save(&saved)?;
+            let doc = tiara_core::macro_file::read(&saved)
+                .map_err(|why| why.to_string())?
+                .circuit;
+            // VCC and GND also form nets through hidden power pins.
+            let signal = tiara_circuit::netlist::net_at(&doc, from).ok_or("missing driver net")?;
+            assert_eq!(signal.pins.len(), 2);
+            assert!(signal.pins.contains(&(state.parts[0].id, "4".into())));
+            assert!(signal.pins.contains(&(state.parts[1].id, pad.into())));
+            let report = rules_check::check(&doc, &ElectricalRulesSettings::built_in_defaults());
+            assert_eq!(
+                report
+                    .rows
+                    .iter()
+                    .any(|r| r.message.contains("Incompatible pins")),
+                conflict,
+                "{model}"
+            );
+        }
+    }
+    Ok(())
+}

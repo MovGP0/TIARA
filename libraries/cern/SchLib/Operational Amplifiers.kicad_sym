@@ -237798,7 +237798,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0.254 3.81 0)
+			(at 0.254 4.572 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -237807,7 +237807,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0.254 1.27 0)
+			(at 0.254 2.032 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -237833,7 +237833,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Differential Inputs and  Complementary TTL outputs"
+		(property "Description" "Dual matched InGaP HBT MMIC amplifier, DC to 1 GHz, DL1020"
 			(at 0 0 0)
 			(effects
 				(font
@@ -237843,98 +237843,10 @@
 			)
 		)
 		(symbol "MERA-7456_1_0"
-			(polyline
-				(pts
-					(xy 5.08 -2.54) (xy 5.08 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -2.54) (xy 15.24 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 0 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -12.7) (xy 15.24 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 15.24 -7.62) (xy 20.32 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 20.32 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "RF_IN"
-				(at 2.54 -6.604 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-				)
-			)
-			(text "RF_OUT"
-				(at 17.526 -6.604 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-				)
-			)
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "RF-IN,_A1"
+				(name "RF_IN1"
 					(effects
 						(font
 							(size 0 0)
@@ -237952,7 +237864,7 @@
 			(pin output line
 				(at 25.4 -7.62 180)
 				(length 5.08)
-				(name "RF-OUT_and_DC-IN,_A1"
+				(name "RF_OUT1/DC_IN1"
 					(effects
 						(font
 							(size 0 0)
@@ -237968,7 +237880,7 @@
 				)
 			)
 		)
-		(symbol "MERA-7456_2_0"
+		(symbol "MERA-7456_1_1"
 			(polyline
 				(pts
 					(xy 5.08 -2.54) (xy 5.08 -12.7)
@@ -238057,10 +237969,61 @@
 					)
 				)
 			)
+		)
+		(symbol "MERA-7456_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -15.24)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.89 -6.35) (xy 8.89 -8.89) (xy 11.43 -7.62) (xy 8.89 -6.35)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 3.81 -7.62 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 16.51 -6.731 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 16.51 -8.509 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+		)
+		(symbol "MERA-7456_2_0"
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "RF_IN,_A2"
+				(name "RF_IN2"
 					(effects
 						(font
 							(size 0 0)
@@ -238078,7 +238041,7 @@
 			(pin output line
 				(at 25.4 -7.62 180)
 				(length 5.08)
-				(name "RF-OUT_and_DC-IN,_A2"
+				(name "RF_OUT2/DC_IN2"
 					(effects
 						(font
 							(size 0 0)
@@ -238094,10 +238057,70 @@
 				)
 			)
 		)
-		(symbol "MERA-7456_3_0"
+		(symbol "MERA-7456_2_1"
+			(polyline
+				(pts
+					(xy 5.08 -2.54) (xy 5.08 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54) (xy 15.24 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 0 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -12.7) (xy 15.24 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(rectangle
 				(start 20.32 0)
-				(end 0 -7.62)
+				(end 0 -15.24)
 				(stroke
 					(width 0.0254)
 					(type solid)
@@ -238107,13 +238130,91 @@
 					(type background)
 				)
 			)
-			(pin passive line
+			(text "RF_IN"
+				(at 2.54 -6.604 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "RF_OUT"
+				(at 17.526 -6.604 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+		)
+		(symbol "MERA-7456_2_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -15.24)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.89 -6.35) (xy 8.89 -8.89) (xy 11.43 -7.62) (xy 8.89 -6.35)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 3.81 -7.62 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 16.51 -6.731 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 16.51 -8.509 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+		)
+		(symbol "MERA-7456_3_0"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -7.62)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin power_in line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -238125,13 +238226,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -5.08 -5.08 0)
 				(length 5.08)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -238143,17 +238244,17 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
-				(number "24"
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -238161,17 +238262,35 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "6"
+			)
+			(pin power_in line
+				(at 10.16 -12.7 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -238185,13 +238304,12 @@
 	(symbol "MERA-7456 [alt]"
 		(pin_names
 			(offset 1.27)
-			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0.254 3.81 0)
+			(at 0.254 4.572 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -238200,7 +238318,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0.254 1.27 0)
+			(at 0.254 2.032 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -238226,7 +238344,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Differential Inputs and  Complementary TTL outputs"
+		(property "Description" "Dual matched InGaP HBT MMIC amplifier, DC to 1 GHz, DL1020"
 			(at 0 0 0)
 			(effects
 				(font
@@ -238235,320 +238353,14 @@
 				(hide yes)
 			)
 		)
-		(symbol "MERA-7456 [alt]_0_0"
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-			)
-		)
 		(symbol "MERA-7456 [alt]_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -2.54) (xy 1.778 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -7.62) (xy 1.778 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -7.112) (xy 1.27 -8.128)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 8.89 -6.35)
-				(radius 0.508)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -2.54) (xy 8.509 -4.191)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -7.62) (xy 9.271 -6.731)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 0.762 -5.08 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left)
-				)
-			)
-			(text "V+"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "V-"
-				(at 5.08 -8.89 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "3,14"
-				(at 6.35 -11.43 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "LE"
+				(name "RF_IN1"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 15.24 -2.54 180)
-				(length 5.08)
-				(name "Q"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
@@ -238561,12 +238373,66 @@
 				)
 			)
 			(pin output line
-				(at 15.24 -7.62 180)
+				(at 25.4 -5.08 180)
 				(length 5.08)
-				(name "~{Q}"
+				(name "RF_OUT1/DC_IN1"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "RF_IN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "RF_OUT2/DC_IN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -238578,215 +238444,17 @@
 					)
 				)
 			)
-		)
-		(symbol "MERA-7456 [alt]_2_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -7.62) (xy 2.54 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -6.858) (xy 1.778 -8.382)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 8.89 -6.35)
-				(radius 0.508)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -2.54) (xy 8.509 -4.191)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -7.62) (xy 9.271 -6.731)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 0.762 -5.08 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left)
-				)
-			)
-			(text "V+"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "V-"
-				(at 5.08 -8.89 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "3,14"
-				(at 6.35 -11.43 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -2.54 0)
+			(pin power_in line
+				(at -5.08 -25.4 0)
 				(length 5.08)
-				(name "IN-"
+				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
-				(number "10"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -5.08 0)
-				(length 5.08)
-				(name "LE"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "13"
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -238794,13 +238462,49 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
+			(pin power_in line
+				(at 25.4 -22.86 180)
 				(length 5.08)
-				(name "IN+"
+				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -33.02 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -238812,40 +238516,270 @@
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -2.54 180)
-				(length 5.08)
-				(name "Q"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
+		)
+		(symbol "MERA-7456 [alt]_1_1"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -27.94)
+				(stroke
+					(width 0.254)
+					(type solid)
 				)
-				(number "16"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 6.35 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -1.27) (xy 6.35 -8.89) (xy 13.97 -5.08) (xy 6.35 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.97 -5.08) (xy 20.32 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 2.794 -4.064 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -7.62 180)
-				(length 5.08)
-				(name "~{Q}"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			(text "RF OUT"
+				(at 17.272 -4.064 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
 				)
-				(number "15"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+			)
+			(text "DC IN"
+				(at 17.272 -6.096 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
 					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 20.32 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 6.35 -15.24)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -11.43) (xy 6.35 -19.05) (xy 13.97 -15.24) (xy 6.35 -11.43)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.97 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 2.794 -14.224 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 17.272 -14.224 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 17.272 -16.256 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -20.32) (xy 20.32 -20.32)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "MERA-7456 [alt]_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -27.94)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.89 -3.81) (xy 8.89 -6.35) (xy 11.43 -5.08) (xy 8.89 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 3.81 -5.08 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 16.51 -4.191 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 16.51 -5.969 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 20.32 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.89 -13.97) (xy 8.89 -16.51) (xy 11.43 -15.24) (xy 8.89 -13.97)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 3.81 -15.24 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 16.51 -14.351 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 16.51 -16.129 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -20.32) (xy 20.32 -20.32)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)
@@ -239219,7 +239153,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0.254 3.81 0)
+			(at 0.254 4.572 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -239228,7 +239162,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0.254 1.27 0)
+			(at 0.254 2.032 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -239254,7 +239188,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Differential Inputs and  Complementary TTL outputs"
+		(property "Description" "Dual matched E-PHEMT MMIC amplifier, 30 to 1500 MHz, QFN-24 with grounded paddle"
 			(at 0 0 0)
 			(effects
 				(font
@@ -239264,142 +239198,10 @@
 			)
 		)
 		(symbol "MPGA-152_1_0"
-			(polyline
-				(pts
-					(xy 5.08 -2.54) (xy 5.08 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -2.54) (xy 15.24 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 0 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -12.7) (xy 15.24 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 9.525 -10.668) (xy 10.795 -10.033)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -10.16) (xy 10.16 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -12.7) (xy 20.32 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 15.24 -7.62) (xy 20.32 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(rectangle
-				(start 20.32 0)
-				(end 0 -15.24)
-				(stroke
-					(width 0.0254)
-					(type solid)
-					(color 128 0 0 1)
-				)
-				(fill
-					(type background)
-				)
-			)
-			(text "RF_IN"
-				(at 2.54 -6.604 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-				)
-			)
-			(text "RF_OUT"
-				(at 17.526 -6.604 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-				)
-			)
-			(text "GND"
-				(at 18.542 -11.938 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-				)
-			)
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "RF-IN,_A1"
+				(name "RF_IN1"
 					(effects
 						(font
 							(size 0 0)
@@ -239417,7 +239219,7 @@
 			(pin output line
 				(at 25.4 -7.62 180)
 				(length 5.08)
-				(name "RF-OUT_and_DC-IN,_A1"
+				(name "RF_OUT1/DC_IN1"
 					(effects
 						(font
 							(size 0 0)
@@ -239451,7 +239253,7 @@
 				)
 			)
 		)
-		(symbol "MPGA-152_2_0"
+		(symbol "MPGA-152_1_1"
 			(polyline
 				(pts
 					(xy 5.08 -2.54) (xy 5.08 -12.7)
@@ -239584,10 +239386,69 @@
 					)
 				)
 			)
+		)
+		(symbol "MPGA-152_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -15.24)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.89 -6.35) (xy 8.89 -8.89) (xy 11.43 -7.62) (xy 8.89 -6.35)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 3.81 -7.62 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 16.51 -6.731 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 16.51 -8.509 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.526 -12.7 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+		)
+		(symbol "MPGA-152_2_0"
 			(pin input line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "RF_IN,_A2"
+				(name "RF_IN2"
 					(effects
 						(font
 							(size 0 0)
@@ -239605,7 +239466,7 @@
 			(pin output line
 				(at 25.4 -7.62 180)
 				(length 5.08)
-				(name "RF-OUT_and_DC-IN,_A2"
+				(name "RF_OUT2/DC_IN2"
 					(effects
 						(font
 							(size 0 0)
@@ -239639,10 +239500,106 @@
 				)
 			)
 		)
-		(symbol "MPGA-152_3_0"
+		(symbol "MPGA-152_2_1"
+			(polyline
+				(pts
+					(xy 5.08 -2.54) (xy 5.08 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -2.54) (xy 15.24 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -7.62) (xy 0 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -12.7) (xy 15.24 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 9.525 -10.668) (xy 10.795 -10.033)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -10.16) (xy 10.16 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.16 -12.7) (xy 20.32 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 15.24 -7.62) (xy 20.32 -7.62)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(rectangle
 				(start 20.32 0)
-				(end 0 -30.48)
+				(end 0 -15.24)
 				(stroke
 					(width 0.0254)
 					(type solid)
@@ -239652,13 +239609,107 @@
 					(type background)
 				)
 			)
+			(text "RF_IN"
+				(at 2.54 -6.604 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "RF_OUT"
+				(at 17.526 -6.604 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "GND"
+				(at 18.542 -11.938 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+		)
+		(symbol "MPGA-152_2_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -15.24)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.89 -6.35) (xy 8.89 -8.89) (xy 11.43 -7.62) (xy 8.89 -6.35)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 3.81 -7.62 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 16.51 -6.731 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 16.51 -8.509 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "GND"
+				(at 17.526 -12.7 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+		)
+		(symbol "MPGA-152_3_0"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -30.48)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239673,10 +239724,10 @@
 			(pin passive line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239691,10 +239742,10 @@
 			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239709,10 +239760,10 @@
 			(pin passive line
 				(at -5.08 -10.16 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239727,10 +239778,10 @@
 			(pin passive line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239745,10 +239796,10 @@
 			(pin passive line
 				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239763,10 +239814,10 @@
 			(pin passive line
 				(at -5.08 -17.78 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239781,10 +239832,10 @@
 			(pin passive line
 				(at -5.08 -20.32 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239799,10 +239850,10 @@
 			(pin passive line
 				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239814,13 +239865,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at -5.08 -27.94 0)
 				(length 5.08)
 				(name "DNU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239835,10 +239886,10 @@
 			(pin passive line
 				(at 25.4 -2.54 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239853,10 +239904,10 @@
 			(pin passive line
 				(at 25.4 -5.08 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239871,10 +239922,10 @@
 			(pin passive line
 				(at 25.4 -7.62 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239889,10 +239940,10 @@
 			(pin passive line
 				(at 25.4 -10.16 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239907,10 +239958,10 @@
 			(pin passive line
 				(at 25.4 -12.7 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239925,10 +239976,10 @@
 			(pin passive line
 				(at 25.4 -15.24 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239943,10 +239994,10 @@
 			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239961,10 +240012,10 @@
 			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239979,10 +240030,10 @@
 			(pin passive line
 				(at 25.4 -22.86 180)
 				(length 5.08)
-				(name "NC"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -239994,13 +240045,13 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 25.4 -27.94 180)
 				(length 5.08)
 				(name "DNU"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -240018,13 +240069,12 @@
 	(symbol "MPGA-152 [alt]"
 		(pin_names
 			(offset 1.27)
-			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 0.254 3.81 0)
+			(at 0.254 4.572 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -240033,7 +240083,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 0.254 1.27 0)
+			(at 0.254 2.032 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -240059,7 +240109,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual Differential Inputs and  Complementary TTL outputs"
+		(property "Description" "Dual matched E-PHEMT MMIC amplifier, 30 to 1500 MHz, QFN-24 with grounded paddle"
 			(at 0 0 0)
 			(effects
 				(font
@@ -240068,320 +240118,14 @@
 				(hide yes)
 			)
 		)
-		(symbol "MPGA-152 [alt]_0_0"
-			(pin power_in line
-				(at 5.08 5.08 270)
-				(length 5.08)
-				(name "V+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "11"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 5.08 -15.24 90)
-				(length 5.08)
-				(name "V-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "6"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "14"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-			)
-			(pin power_in line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 0 0)
-						)
-					)
-				)
-			)
-		)
 		(symbol "MPGA-152 [alt]_1_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -2.54) (xy 1.778 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -7.62) (xy 1.778 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -7.112) (xy 1.27 -8.128)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 8.89 -6.35)
-				(radius 0.508)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -2.54) (xy 8.509 -4.191)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -7.62) (xy 9.271 -6.731)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 0.762 -5.08 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left)
-				)
-			)
-			(text "V+"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "V-"
-				(at 5.08 -8.89 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "3,14"
-				(at 6.35 -11.43 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "7"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 			(pin input line
 				(at -5.08 -5.08 0)
 				(length 5.08)
-				(name "LE"
+				(name "RF_IN1"
 					(effects
 						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -7.62 0)
-				(length 5.08)
-				(name "IN+"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin output line
-				(at 15.24 -2.54 180)
-				(length 5.08)
-				(name "Q"
-					(effects
-						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
@@ -240394,214 +240138,16 @@
 				)
 			)
 			(pin output line
-				(at 15.24 -7.62 180)
+				(at 25.4 -5.08 180)
 				(length 5.08)
-				(name "~{Q}"
+				(name "RF_OUT1/DC_IN1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-		)
-		(symbol "MPGA-152 [alt]_2_0"
-			(polyline
-				(pts
-					(xy 0 0) (xy 0 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 0) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0 -10.16) (xy 10.16 -5.08)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -7.62) (xy 2.54 -7.62)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -6.858) (xy 1.778 -8.382)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 -7.62) (xy 5.08 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 8.89 -6.35)
-				(radius 0.508)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -2.54) (xy 8.509 -4.191)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 10.16 -7.62) (xy 9.271 -6.731)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "LE"
-				(at 0.762 -5.08 0)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify left)
-				)
-			)
-			(text "V+"
-				(at 5.08 -1.27 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
-				)
-			)
-			(text "V-"
-				(at 5.08 -8.89 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify right bottom)
-				)
-			)
-			(text "3,14"
-				(at 6.35 -11.43 900)
-				(effects
-					(font
-						(size 1.524 1.524)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 -2.54 0)
-				(length 5.08)
-				(name "IN-"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "10"
+				(number "18"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -240610,12 +240156,30 @@
 				)
 			)
 			(pin input line
-				(at -5.08 -5.08 0)
+				(at -5.08 -15.24 0)
 				(length 5.08)
-				(name "LE"
+				(name "RF_IN2"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 25.4 -15.24 180)
+				(length 5.08)
+				(name "RF_OUT2/DC_IN2"
+					(effects
+						(font
+							(size 0 0)
 						)
 					)
 				)
@@ -240627,13 +240191,175 @@
 					)
 				)
 			)
-			(pin input line
-				(at -5.08 -7.62 0)
+			(pin passive line
+				(at -5.08 -22.86 0)
 				(length 5.08)
-				(name "IN+"
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -25.4 0)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -27.94 0)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -30.48 0)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -48.26 0)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -240645,13 +240371,121 @@
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -2.54 180)
+			(pin passive line
+				(at 25.4 -22.86 180)
 				(length 5.08)
-				(name "Q"
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "24"
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -25.4 180)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -27.94 180)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -30.48 180)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -33.02 180)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -35.56 180)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -38.1 180)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -240663,13 +240497,13 @@
 					)
 				)
 			)
-			(pin output line
-				(at 15.24 -7.62 180)
+			(pin passive line
+				(at 25.4 -40.64 180)
 				(length 5.08)
-				(name "~{Q}"
+				(name "GND EXT"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 1.016 1.016)
 						)
 					)
 				)
@@ -240679,6 +240513,326 @@
 							(size 1.27 1.27)
 						)
 					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -43.18 180)
+				(length 5.08)
+				(name "GND EXT"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 25.4 -48.26 180)
+				(length 5.08)
+				(name "DNU"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 10.16 -55.88 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.016 1.016)
+						)
+					)
+				)
+				(number "25"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MPGA-152 [alt]_1_1"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -50.8)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -5.08) (xy 6.35 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -1.27) (xy 6.35 -8.89) (xy 13.97 -5.08) (xy 6.35 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.97 -5.08) (xy 20.32 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 2.794 -4.064 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 17.272 -4.064 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 17.272 -6.096 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 20.32 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -15.24) (xy 6.35 -15.24)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 6.35 -11.43) (xy 6.35 -19.05) (xy 13.97 -15.24) (xy 6.35 -11.43)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 13.97 -15.24) (xy 20.32 -15.24)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 2.794 -14.224 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 17.272 -14.224 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 17.272 -16.256 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -20.32) (xy 20.32 -20.32)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "MPGA-152 [alt]_1_2"
+			(rectangle
+				(start 20.32 0)
+				(end 0 -50.8)
+				(stroke
+					(width 0.254)
+					(type solid)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.89 -3.81) (xy 8.89 -6.35) (xy 11.43 -5.08) (xy 8.89 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 3.81 -5.08 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 16.51 -4.191 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 16.51 -5.969 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -10.16) (xy 20.32 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 8.89 -13.97) (xy 8.89 -16.51) (xy 11.43 -15.24) (xy 8.89 -13.97)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "RF IN"
+				(at 3.81 -15.24 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "RF OUT"
+				(at 16.51 -14.351 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(text "DC IN"
+				(at 16.51 -16.129 0)
+				(effects
+					(font
+						(size 1.016 1.016)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -20.32) (xy 20.32 -20.32)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
 				)
 			)
 		)

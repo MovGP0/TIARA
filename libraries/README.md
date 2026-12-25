@@ -48,6 +48,19 @@ On 2026-12-25 TIARA added S01782 alternatives for eight CERN amplifier entries w
 | [LT1012S8](https://www.analog.com/media/en/technical-documentation/data-sheets/LT1012.pdf#page=2) | Pads 1 and 8 both trim the offset. Pad 5 controls overcompensation and uses the drawing's OVC label. |
 | [OPA858](https://www.ti.com/lit/ds/symlink/opa858.pdf#page=17) and [OPA859](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=17) | Table 5-1 identifies FB as an input on pad 1 and PD as active low on pad 8. Section 8.3.2 ties FB to OUT internally. Keep pad 2 floating and wire pad 9 to VS− externally. The OPA859 description follows the CMOS input classification in the [device comparison](https://www.ti.com/lit/ds/symlink/opa859.pdf#page=2). |
 
+### Matched RF amplifiers
+
+On 2026-12-25 TIARA corrected four CERN entries. In the [upstream SchLib](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/SchLib/Operational%20Amplifiers.kicad_sym), both RF `[alt]` bodies and pin lists match MAX912 [alt] after substituting the name. The primary layouts retain the two separate channels and a third unit for the remaining pads. Both `[alt]` entries now show the complete package in one unit. Each layout offers a rectangular alternative with the general amplifier qualifier (IEC 60617 form 13-08-01). There is no infinite-gain mark on these RF stages.
+
+**Check existing designs before replacing these symbols.** Saved TSM placements keep their embedded pin mapping. Replacing a comparator drawing or renumbering a ground can change the circuit. Place the new part separately and check the nets against the manufacturer's package diagram. The RF outputs also take DC bias.
+
+| Package | Wiring and evidence |
+| --- | --- |
+| [MERA-7456](https://www.minicircuits.com/pdfs/MERA-7456.pdf#page=1) | RF paths 1 to 8 and 4 to 5. Ground 2, 3, 6, 7 and the exposed paddle. The [CERN DL1020 footprint](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/PcbLib/ICs%20And%20Semiconductors%20SMD.pretty/MINI-CIRCUITS_DL1020.kicad_mod) numbers the paddle 9. TIARA replaced the erroneous 24 with 7 and added 9. |
+| [MPGA-152+](https://www.minicircuits.com/pdfs/MPGA-152%2B.pdf#page=2) | CERN uses MPGA-152. The published + package pinout matches the two RF paths 1 to 18 and 6 to 13 and the [CERN QFN footprint](https://gitlab.com/ohwr/cern-kicad-libs/-/blob/0bcf489667d72265334feedf9aa901860fdad101/PcbLib/ICs%20And%20Semiconductors%20SMD.pretty/QFN50P400X400X100-25N-S265.kicad_mod). Isolate 9 and 22. Wire the other unused perimeter pads marked GND EXT to ground externally. The exposed ground pad is 25 on both split channels. |
+
+### Multi-unit operational amplifiers
+
 On 2026-12-25 TIARA added alternatives to ten more KiCad op amps. KiCad 10.0.9 exported 48 drawings across 24 units. The [desktop wiring test](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/amplifier.rs) checks which pads each wire reaches after save and reload.
 
 - The [L272](https://www.st.com/resource/en/datasheet/l272.pdf#page=1) has nine ground pads. The L272D has one. Their channel pinouts differ.

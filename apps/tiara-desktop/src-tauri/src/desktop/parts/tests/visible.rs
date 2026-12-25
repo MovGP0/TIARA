@@ -89,10 +89,6 @@ const CASES: &[(&str, &[Case])] = &[
             case("MAX912", 2, "14,3"),
             case("MAX912 [alt]", 1, "14,3"),
             case("MAX912 [alt]", 2, "14,3"),
-            case("MERA-7456 [alt]", 1, "14,3"),
-            case("MERA-7456 [alt]", 2, "14,3"),
-            case("MPGA-152 [alt]", 1, "14,3"),
-            case("MPGA-152 [alt]", 2, "14,3"),
         ],
     ),
     (

@@ -165,3 +165,92 @@ fn amplifier_units_keep_package_connections_in_both_styles() -> Result<(), Strin
     }
     Ok(())
 }
+
+// MERA-7456 (DL1020) and MPGA-152 (QFN-24) each have two RF paths.
+// Older CERN [alt] entries exposed MAX912 latch and comparator pins.
+#[test]
+fn matched_rf_amplifiers_keep_their_package_maps_in_both_layouts() -> Result<(), String> {
+    use std::collections::BTreeSet;
+
+    let fixture = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for (model, count) in [("MERA-7456", 9), ("MPGA-152", 25)] {
+        for suffix in ["", " [alt]"] {
+            let name = format!("{model}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            let units = if suffix.is_empty() { 3 } else { 1 };
+            for style in [1, 2] {
+                let mut package = BTreeSet::new();
+                for unit in 1..=units {
+                    let entry = placement(item, unit, style)?;
+                    let mut editor = crate::Editor::default();
+                    let state = editor.place_model(&entry, Point::new(100, 100))?;
+                    let part = &state.parts[0];
+                    let body = library_symbol::embedded(part).ok_or("lost RF package")?;
+                    for pin in &body.pins {
+                        let number = pin.number.parse::<u16>().map_err(|e| e.to_string())?;
+                        if !package.insert(number) {
+                            // The two split MPGA channels share the exposed paddle.
+                            assert_eq!((count, number, unit), (25, 25, 2));
+                        }
+                        let expected = match (count, number) {
+                            (_, 1) => ("RF_IN1", "input"),
+                            (9, 8) | (25, 18) => ("RF_OUT1/DC_IN1", "output"),
+                            (9, 4) | (25, 6) => ("RF_IN2", "input"),
+                            (9, 5) | (25, 13) => ("RF_OUT2/DC_IN2", "output"),
+                            (25, 9 | 22) => ("DNU", "no_connect"),
+                            (9, _) | (25, 25) => ("GND", "power_in"),
+                            _ => ("GND EXT", "passive"),
+                        };
+                        assert_eq!((pin.name.as_str(), pin.electrical.as_str()), expected);
+                    }
+                    check_rf_wires(&fixture, &mut editor, part)?;
+                }
+                assert_eq!(package, (1..=count).collect(), "{name} style {style}");
+            }
+        }
+    }
+    Ok(())
+}
+
+fn check_rf_wires(
+    fixture: &Fixture,
+    editor: &mut crate::Editor,
+    part: &tiara_circuit::schematic_document::Part,
+) -> Result<(), String> {
+    use tiara_core::{electrical_rules::ElectricalRulesSettings, rules_check};
+
+    let body = library_symbol::embedded(part).ok_or("lost RF symbol")?;
+    let places = part.pin_places();
+    for (pad, from) in &places {
+        let pin = body.terminal(pad).ok_or("lost RF pin")?;
+        let to = match pin.angle {
+            0 => Point::new(from.x - 3, from.y),
+            180 => Point::new(from.x + 3, from.y),
+            90 => Point::new(from.x, from.y + 3),
+            _ => return Err(format!("unexpected orientation on pad {pad}")),
+        };
+        editor.edit(crate::Edit::Wire { from: *from, to })?;
+    }
+    let file = fixture.0.join("rf.tsm");
+    editor.save(&file)?;
+    let doc = tiara_core::macro_file::read(&file)
+        .map_err(|e| e.to_string())?
+        .circuit;
+    assert_eq!(library_symbol::embedded(&doc.parts()[0]), Some(body));
+    assert_eq!(netlist::nets(&doc).len(), places.len());
+    for (pad, at) in places {
+        let net = netlist::net_at(&doc, at).ok_or("lost RF connection")?;
+        assert_eq!(net.pins, [(part.id, pad.into())]);
+    }
+    let report = rules_check::check(&doc, &ElectricalRulesSettings::built_in_defaults());
+    let isolated = report
+        .rows
+        .iter()
+        .filter(|r| r.message.contains("must remain unconnected"))
+        .count();
+    assert_eq!(isolated, if body.terminal("22").is_some() { 2 } else { 0 });
+    Ok(())
+}

@@ -4,6 +4,7 @@ mod counters;
 mod decoders;
 mod flip_flops;
 mod gates;
+mod line_drivers;
 mod multiplexers;
 mod selectors;
 mod shift;
@@ -22,11 +23,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 217),
-        ("74xx_IEEE", 103),
+        ("74xx", 231),
+        ("74xx_IEEE", 106),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 60),
+        ("4xxx_IEEE", 63),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -131,6 +132,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
         multiplexers::check(body, name, unit);
         buffers::check(body, name, unit);
         transceivers::check(body, name);
+        line_drivers::check(body, lib, name, unit);
     }
     shift::check(body, name, unit);
 }
@@ -274,6 +276,7 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "DX"
                         | "G3"
                         | "EN2"
+                        | "EN1"
                 )
             ),
             "{name} mark {mark:?}"

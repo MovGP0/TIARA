@@ -238,6 +238,17 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad octal line drivers and the 40245
+
+| Devices | Connection checks |
+| --- | --- |
+| [74LS240, 241 and 244](https://www.ti.com/lit/ds/symlink/sn74ls241.pdf#page=13) | Pin 1 controls the first four channels and enables them when low. Pin 19 enables the other four when low on the 240 and 244, and when high on the 241. Only the 240 inverts. |
+| [74HC240](https://www.ti.com/lit/ds/symlink/sn74hc240.pdf#page=9), [74HC244](https://www.ti.com/lit/ds/symlink/sn74hc244.pdf#page=15) and HCT, AHC and AHCT variants | Each bank has an active-low enable. The 240 outputs now show inversion. The 244 preserves polarity. Channel numbers follow the TI diagrams, including the second bank where 2A1 is pad 11 and 2Y1 is pad 9. |
+| [HEF40240B](https://media.digikey.com/pdf/Data%20Sheets/NXP%20PDFs/HEF40240B.pdf#page=2) and [HEF40244B](https://assets.nexperia.com/documents/data-sheet/HEF40244B.pdf#page=3) | Both have two active-low enables and three-state outputs. The 40240 inverts and uses channels 0 through 3. The 40244 preserves polarity and uses channels 1 through 4. |
+| [HEF40245B](https://www.exc.de/files/pdf/HEF40245B.PDF#page=3) | DR (1) and EO (19) are inputs. High on EO releases both buses. With EO low, high on DR selects A to B and low selects B to A. Both ports are bidirectional. |
+
+The split LS symbols place pin 1 on unit A and pin 19 on unit E. These controls apply to A through D and E through H respectively. Unit I carries the supplies. The two-unit IEEE symbols place one four-channel bank on each unit.
+
 ### KiCad bus transceivers
 
 On all 17 transceiver entries in 74xx and 74xx_IEEE, each A or B pin can receive or drive. The KiCad electrical type is bidirectional. The description and IEC drawing identify the output circuit. A diamond with a bar indicates an open-collector driver, which needs a pull-up to produce a high level. A downward triangle indicates a three-state driver. A bubble on the B side means data inverts in either direction.

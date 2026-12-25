@@ -1,4 +1,4 @@
-//! Lossless differential transmission lines.
+//! Differential transmission lines with constant wave impedance and delay.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TransmissionLine<'a> {
     /// Positive and negative terminals at the far end of the line.
@@ -20,9 +20,21 @@ impl TransmissionLine<'_> {
 use crate::{Circuit, Element, Error, Point};
 use std::collections::VecDeque;
 
+impl<'a> Element<'a> {
+    pub(crate) fn wave_line(&self) -> Option<(TransmissionLine<'a>, f64)> {
+        match *self {
+            Self::Line(line) => Some((line, 1.)),
+            Self::DistributedLine(far, model) => model.distortionless(far),
+            _ => None,
+        }
+    }
+}
+
 impl Circuit<'_> {
     /// Bind delayed incident waves for one externally scheduled time solve.
     /// The two values are V + Z₀I from the opposite ports one delay earlier.
+    /// Supply unattenuated outgoing samples. The solver applies the one-way
+    /// attenuation once when the wave reaches the receiving port.
     /// Provide every line exactly once. Discard this circuit after the trial.
     ///
     /// # Errors
@@ -41,7 +53,7 @@ impl Circuit<'_> {
             }
         }
         for d in &self.devices {
-            if matches!(d.element, Element::Line(_)) {
+            if d.element.wave_line().is_some() {
                 let waves = inputs
                     .remove(d.name)
                     .ok_or_else(|| Error::Unknown(d.name.into()))?;

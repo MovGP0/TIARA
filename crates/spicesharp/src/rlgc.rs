@@ -37,6 +37,34 @@ impl Rlgc {
             })
     }
 
+    /// One-way wave parameters and amplitude ratio for a distortionless line.
+    /// Requires positive L and C with R/L = G/C, including the lossless case.
+    /// Other parameter combinations need a different time-domain model.
+    #[must_use]
+    pub fn distortionless(self, far: [&str; 2]) -> Option<(crate::TransmissionLine<'_>, f64)> {
+        if !self.is_valid() || self.inductance == 0. || self.capacitance == 0. {
+            return None;
+        }
+        // Compare sqrt(R*C) and sqrt(G*L) without overflowing either product.
+        // Allow only roundoff at the scale of these terms, even for small losses.
+        let rc = self.resistance.sqrt() * self.capacitance.sqrt();
+        let gl = self.conductance.sqrt() * self.inductance.sqrt();
+        if (self.resistance == 0.) != (self.conductance == 0.)
+            || (self.resistance > 0. && (!rc.is_normal() || !gl.is_normal()))
+            || (rc - gl).abs() > 8. * f64::EPSILON * rc.max(gl)
+        {
+            return None;
+        }
+        let total = |v: f64| (v * self.length).sqrt();
+        let line = crate::TransmissionLine {
+            far,
+            impedance: self.inductance.sqrt() / self.capacitance.sqrt(),
+            delay: total(self.inductance) * total(self.capacitance),
+        };
+        let loss = total(self.resistance) * total(self.conductance);
+        line.valid().then(|| (line, (-loss).exp()))
+    }
+
     // Each row multiplies [V1, I1, V2, I2] and has zero right-hand side.
     pub(crate) fn rows(self, omega: f64) -> Result<[[C; 4]; 2], Error> {
         let z = C::new(

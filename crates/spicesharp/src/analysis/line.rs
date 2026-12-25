@@ -15,11 +15,51 @@ fn propagation(angle: f64) -> C {
 }
 
 impl Circuit<'_> {
+    pub(super) fn stamp_distributed(
+        &self,
+        m: &mut Matrix,
+        device: &Device<'_>,
+        far: [&str; 2],
+        model: crate::Rlgc,
+        drive: &Drive<'_>,
+    ) -> Result<(), Error> {
+        let Device { name, p, n, .. } = *device;
+        // A scheduled edge solve can have zero slope. Its incoming waves
+        // distinguish it from the ordinary zero-frequency bias problem.
+        if drive.s.re > 0. || self.line_inputs.contains_key(name) {
+            let (line, gain) = model
+                .distortionless(far)
+                .ok_or_else(|| Error::InvalidValue(name.into()))?;
+            if !drive.waves.contains_key(name) && !self.line_inputs.contains_key(name) {
+                return Err(Error::InvalidValue(format!(
+                    "{name} needs distributed line history"
+                )));
+            }
+            self.stamp_line(m, device, line, gain, drive);
+            return Ok(());
+        }
+        let ports = [[p, n], far.map(|node| self.nodes[node])];
+        let first = self.branches[name];
+        for (i, [positive, negative]) in ports.into_iter().enumerate() {
+            m.add(positive, first + i, C::ONE);
+            m.add(negative, first + i, -C::ONE);
+        }
+        for (i, row) in model.rows(drive.s.im)?.into_iter().enumerate() {
+            for (j, [positive, negative]) in ports.into_iter().enumerate() {
+                m.add(first + i, positive, row[2 * j]);
+                m.add(first + i, negative, -row[2 * j]);
+                m.add(first + i, first + j, row[2 * j + 1]);
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn stamp_line(
         &self,
         m: &mut Matrix,
         d: &Device<'_>,
         line: TransmissionLine<'_>,
+        gain: f64,
         drive: &Drive<'_>,
     ) {
         let first = self.branches[d.name];
@@ -34,7 +74,7 @@ impl Circuit<'_> {
                 .get(d.name)
                 .or_else(|| self.line_inputs.get(d.name))
             {
-                m.source(row, incoming[i].into());
+                m.source(row, (gain * incoming[i]).into());
                 continue;
             }
             // V_i - Z I_i = exp(-jω TD) (V_j + Z I_j).
@@ -46,14 +86,14 @@ impl Circuit<'_> {
     }
 }
 
-use super::{BTreeMap, Element, Error, Point};
+use super::{BTreeMap, Error, Point};
 use crate::LineHistory;
 
 impl<'a> Circuit<'a> {
     fn line_devices(&self) -> impl Iterator<Item = (&'a str, [&'a str; 2], TransmissionLine<'a>)> {
-        self.devices.iter().filter_map(|d| match d.element {
-            Element::Line(line) => Some((d.name, [self.labels[d.p], self.labels[d.n]], line)),
-            _ => None,
+        self.devices.iter().filter_map(|d| {
+            let (line, _) = d.element.wave_line()?;
+            Some((d.name, [self.labels[d.p], self.labels[d.n]], line))
         })
     }
 

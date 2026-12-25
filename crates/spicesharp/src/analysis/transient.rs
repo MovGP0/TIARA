@@ -331,11 +331,9 @@ impl<'a> Circuit<'a> {
     }
 
     fn check_line_dynamics(&self) -> Result<(), Error> {
-        if let Some(line) = self
-            .devices
-            .iter()
-            .find(|d| matches!(d.element, Element::DistributedLine(..)))
-        {
+        if let Some(line) = self.devices.iter().find(|d| {
+            matches!(d.element, Element::DistributedLine(..)) && d.element.wave_line().is_none()
+        }) {
             return Err(Error::InvalidValue(format!(
                 "{} needs distributed line transient history",
                 line.name

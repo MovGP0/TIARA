@@ -310,21 +310,9 @@ impl<'a> Circuit<'a> {
         } = *device;
         match element {
             Element::DistributedLine(far, model) => {
-                let ports = [[p, n], far.map(|node| self.nodes[node])];
-                let first = self.branches[name];
-                for (i, [positive, negative]) in ports.into_iter().enumerate() {
-                    m.add(positive, first + i, C::ONE);
-                    m.add(negative, first + i, -C::ONE);
-                }
-                for (i, row) in model.rows(drive.s.im)?.into_iter().enumerate() {
-                    for (j, [positive, negative]) in ports.into_iter().enumerate() {
-                        m.add(first + i, positive, row[2 * j]);
-                        m.add(first + i, negative, -row[2 * j]);
-                        m.add(first + i, first + j, row[2 * j + 1]);
-                    }
-                }
+                self.stamp_distributed(m, device, far, model, drive)?;
             }
-            Element::Line(line) => self.stamp_line(m, device, line, drive),
+            Element::Line(line) => self.stamp_line(m, device, line, 1., drive),
             Element::Mos1(..) => stamps.mos1[name].load(m, p, n),
             Element::Jfet(..) => stamps.jfet[name].load(m, p, n),
             Element::Bipolar(base, _) => {
@@ -414,10 +402,7 @@ impl<'a> Circuit<'a> {
         if drive.s.re > 0.
             && self.line_inputs.is_empty()
             && drive.waves.is_empty()
-            && self
-                .devices
-                .iter()
-                .any(|d| matches!(d.element, Element::Line(_)))
+            && self.devices.iter().any(|d| d.element.wave_line().is_some())
         {
             return Err(Error::InvalidValue(
                 "missing transmission line history".into(),

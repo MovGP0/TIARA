@@ -89,7 +89,8 @@ pub enum Element<'a> {
     /// A lossless differential line. The first terminal pair forms port one.
     Line(TransmissionLine<'a>),
     /// Uniform line with distributed series and shunt parameters. The
-    /// far port is [positive, negative]. Supports DC and AC analyses.
+    /// far port is [positive, negative]. Supports DC and AC analyses, plus
+    /// transient waves when the line is distortionless.
     DistributedLine([&'a str; 2], Rlgc),
     Voltage(f64),
     Current(f64),

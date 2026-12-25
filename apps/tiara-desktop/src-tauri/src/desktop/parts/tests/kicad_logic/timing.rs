@@ -1,6 +1,6 @@
 use super::{Drawing, Geometry};
 
-pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
+pub(super) fn check(body: &Drawing, lib: &str, name: &str, unit: u16) {
     let iec = body.style_name == "IEC 60617";
     let pin = |n: &str| {
         body.terminal(n)
@@ -54,7 +54,8 @@ pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
             } else {
                 ["15", "14", "13", "12", "11", "9"]
             };
-            if name == "14528" {
+            // MC14528B and MC14538B tie the capacitor return to VSS.
+            if name == "14528" || (lib == "4xxx_IEEE" && matches!(name, "4528" | "4538")) {
                 assert_eq!(pin(cx).name, "VSS");
                 assert_eq!(pin(cx).electrical, "power_in");
             } else {

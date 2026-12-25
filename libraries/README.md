@@ -238,6 +238,20 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad switches and registers
+
+**Check older 74xx_IEEE:74278 designs.** The imported priority register assigned both Y4 and P1 to pad 6. The [TI package diagram](https://www.bitsavers.org/components/ti/_dataBooks/1981_TI_The_TTL_Data_Book_For_Design_Engineers_2ed.pdf#page=660) puts cascade output P1 on 5, Y4 on 6 and NC on 11. Both wire locations stay fixed. Saved designs retain their embedded symbols. After replacing a symbol, check the two nets separately against the PCB.
+
+| Devices | Connection checks |
+| --- | --- |
+| [4053](https://www.ti.com/lit/ds/symlink/cd4053b.pdf) and [4529](https://tvsat.com.pl/PDF/M/mc14529b_mot.pdf) | On the 4053, C selects between Z0 (5) and Z1 (3) for common Z (4). High on 6 disconnects all three switches. On the 4529, X0–X3 use 2–5 and Y0–Y3 use 14–11. The two strobes are active high. |
+| [4528](https://www.onsemi.com/download/data-sheet/pdf/mc14528b-d.pdf), [4538](https://www.onsemi.com/download/data-sheet/pdf/mc14538b-d.pdf) and [74LS629](https://www.ti.com/lit/ds/symlink/sn74ls629.pdf) | Connect 1, 8 and 15 to VSS on the monostables. A triggers on a rising edge and B on a falling edge. On the 629, pads 15 and 8 supply both oscillators. They remain on units A and B respectively. Also connect logic power on unit C. |
+| [74LS322](https://bitsavers.trailing-edge.com/components/ti/_dataBooks/1981_TI_1981_Supplement_to_The_TTL_Data_Book_for_Design_Engineers_2ed.pdf#page=49) and [74VHC9164FT](https://toshiba-semicon-storage.com/info/74VHC9164FT_datasheet_en_20160805.pdf?did=15655&prodName=74VHC9164FT) | The 322 uses TI’s 322A package diagram. Pad 12 is the serial output. On the Toshiba shift register, low on pad 2 clears in parallel-output mode and loads in parallel-input mode. |
+| [74LS594, 599](https://www.ti.com/lit/ds/symlink/sn74ls594.pdf) and [74LS595, 596](https://www.ti.com/lit/ds/symlink/sn74ls595.pdf) | The parallel outputs are push-pull on 594, three-state on 595 and open collector on 596 and 599. The serial output on 9 is push-pull on all four. Pin 13 clears the storage register on 594 and 599 and enables outputs on 595 and 596. |
+| [SN74ALVC164245](https://www.ti.com/lit/ds/symlink/sn74alvc164245.pdf) and [74CB3Q16210](https://www.ti.com/lit/ds/symlink/sn74cb3q16210.pdf) | TI numbers the 164245 channels 1–8 within each byte. The Nexperia symbol uses 0–7. Check VCCA on 31 and 42 and VCCB on 7 and 18. The 16210 switches have passive paths and independent active-low enables on 48 and 47. |
+
+These 43 entries preserve the original wire positions in both styles. The 74HC804, 805, 808 and 832 entries still need manufacturer pin diagrams.
+
 ### KiCad gates and arithmetic devices
 
 **Check older 74xx_IEEE:7451 designs.** Both units used pad 2. According to the [SN7451 package diagram](https://www.bitsavers.org/components/ti/_dataBooks/1981_TI_The_TTL_Data_Book_For_Design_Engineers_2ed.pdf#page=89), the top input on unit A is pad 1 and the top input on unit B is pad 2. Both wire locations stay fixed. Saved designs retain their embedded symbols. Check the two nets separately after replacing an old symbol.

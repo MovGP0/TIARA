@@ -12,6 +12,7 @@ mod registers;
 mod selectors;
 mod shift;
 mod storage;
+mod switch_registers;
 mod switches;
 mod timing;
 mod transceivers;
@@ -26,11 +27,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 250),
-        ("74xx_IEEE", 169),
+        ("74xx", 273),
+        ("74xx_IEEE", 179),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 89),
+        ("4xxx_IEEE", 99),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -116,7 +117,8 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
 
 fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     gates::check(body, lib, name, unit);
-    verify_channel(body, name, unit);
+    switch_registers::check(body, lib, name, unit);
+    verify_channel(body, lib, name, unit);
     selectors::check(body, name, unit);
     switches::check(body, name, unit);
     if lib != "4xxx_IEEE" {
@@ -124,7 +126,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     }
     storage::check(body, lib, name, unit);
     decoders::check(body, name, unit);
-    timing::check(body, name, unit);
+    timing::check(body, lib, name, unit);
     counters::check(body, name, unit);
     if lib == "4xxx_IEEE" {
         counters::check_cmos(body, name);
@@ -245,6 +247,9 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "2k"
                         | "\u{03a3}"
                         | "COMP"
+                        | "VCO"
+                        | "PLL"
+                        | "SRG5"
                         | "MDX"
                         | "BCD/DEC"
                         | "X1"
@@ -299,12 +304,12 @@ fn check_mark(name: &str, mark: Option<&str>) {
     }
 }
 
-fn verify_channel(body: &Drawing, name: &str, unit: u16) {
+fn verify_channel(body: &Drawing, lib: &str, name: &str, unit: u16) {
     // Each group lists inputs first, then the output. Preserve KiCad's gate order,
     // including the second unit of the triple gates (physical channel 3).
     let gates: &[&[&str]] = match name {
         "4016" | "4066" => {
-            verify_switch(body, unit);
+            verify_switch(body, lib, unit);
             return;
         }
         "74LS01" => &[
@@ -434,7 +439,7 @@ fn verify_rails(body: &Drawing, name: &str, ground: &str, supply: &str) {
     }
 }
 
-fn verify_switch(body: &Drawing, unit: u16) {
+fn verify_switch(body: &Drawing, lib: &str, unit: u16) {
     let groups = [
         ["1", "2", "13"],
         ["4", "3", "5"],
@@ -446,7 +451,13 @@ fn verify_switch(body: &Drawing, unit: u16) {
         return;
     }
     let [a, b, en] = groups[usize::from(unit) - 1];
-    assert_eq!(body.pins.len(), 3);
+    // The IEEE library draws both common rails on every switch.
+    if lib == "4xxx_IEEE" {
+        assert_eq!(body.pins.len(), 5);
+        verify_rails(body, "4016", "7", "14");
+    } else {
+        assert_eq!(body.pins.len(), 3);
+    }
     for (number, role) in [(a, "passive"), (b, "passive"), (en, "input")] {
         assert!(
             body.terminal(number)
@@ -505,6 +516,8 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
             (&["3", "11"], 0, 1..=last)
         }
         "7430" if lib == "74xx_IEEE" => (&["9", "10", "13"], 0, 1..=last),
+        "74278" if lib == "74xx_IEEE" => (&["11"], 1, 1..=last),
+        _ if lib == "74xx" && name.contains("16210") => (&["1"], 1, 1..=last),
         "74147" if lib == "74xx_IEEE" => (&["15"], 1, 1..=last),
         "7451" if lib == "74xx_IEEE" => (&["11", "12"], 0, 1..=last),
         "7454" if lib == "74xx_IEEE" => (&["6", "11", "12"], 0, 1..=last),

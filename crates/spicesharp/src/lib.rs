@@ -447,6 +447,7 @@ pub struct Point<'a, T> {
     voltages: BTreeMap<&'a str, T>,
     currents: BTreeMap<&'a str, T>,
     lines: BTreeMap<&'a str, [T; 2]>,
+    diffusion_past: BTreeMap<&'a str, [T; 2]>,
     bipolar: BTreeMap<&'a str, [T; 4]>,
     mos1: BTreeMap<&'a str, [T; 4]>,
     jfet: BTreeMap<&'a str, [T; 3]>,

@@ -1,7 +1,9 @@
 //! Diffusion in a uniform RC or dual LG line.
 mod block;
+mod charge;
 mod heat;
 use crate::{Circuit, Complex64 as C, Element, Error, Point, Rlgc};
+use charge::Kernel;
 use std::{collections::VecDeque, sync::Arc};
 
 #[derive(Clone, Copy, Debug)]
@@ -125,6 +127,8 @@ struct Values {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Sample {
     modes: heat::Modes,
+    integral: heat::Modes,
+    moment: Option<[f64; 2]>,
     time: f64,
     left: [f64; 2],
     right: Values,
@@ -132,6 +136,8 @@ pub struct Sample {
 }
 #[derive(Debug)]
 pub struct Incident {
+    pub(crate) balances: Vec<charge::Balance>,
+    pub(crate) past_integral: Option<[f64; 2]>,
     pub rows: [[C; 4]; 2],
     pub rhs: [C; 2],
 }
@@ -299,7 +305,15 @@ impl Line {
             }
             rhs[i] = C::from(value);
         }
-        Ok((self.name(), Incident { rows, rhs }))
+        Ok((
+            self.name(),
+            Incident {
+                rows,
+                rhs,
+                balances: Vec::new(),
+                past_integral: None,
+            },
+        ))
     }
 
     // Use U as the input at prescribed ends and W elsewhere. With
@@ -341,7 +355,18 @@ impl Line {
         (at(start), at(end))
     }
 
-    fn past(&self, time: f64, rhs: &mut [f64; 2]) -> Result<(), Error> {
+    fn convolve(&self, time: f64, rhs: &mut [f64; 2], kernel: Kernel) -> Result<(), Error> {
+        let mut sums = [(kernel, *rhs)];
+        self.histories(time, &mut sums)?;
+        *rhs = sums[0].1;
+        Ok(())
+    }
+
+    fn histories<const N: usize>(
+        &self,
+        time: f64,
+        sums: &mut [(Kernel, [f64; 2]); N],
+    ) -> Result<(), Error> {
         let model = self.model;
         let sign = self.signs();
         let mixed = self.mixed();
@@ -360,13 +385,15 @@ impl Line {
             let first = old.saturating_sub(1);
             if old > 0 {
                 let prefix = &samples[first];
-                prefix.modes.accumulate(
-                    model.beta,
-                    (time - prefix.time) / model.time,
-                    sign,
-                    mixed,
-                    rhs,
-                );
+                for (kernel, rhs) in &mut *sums {
+                    kernel.modes(prefix).accumulate(
+                        model.beta,
+                        (time - prefix.time) / model.time,
+                        sign,
+                        mixed,
+                        rhs,
+                    );
+                }
             }
             // The prefix includes its last right limit. Count each newer
             // jump exactly once at the start of its segment, with the
@@ -374,39 +401,52 @@ impl Line {
             let end = samples.len() - usize::from(block.is_some());
             if block.is_none_or(|b| b.jumps) {
                 for sample in &samples[old..end] {
-                    if sample.jump.iter().any(|&v| v != 0.) {
-                        let [local, remote] =
-                            heat::heat(model.beta, (time - sample.time) / model.time, mixed);
-                        for i in 0..2 {
-                            rhs[i] = local.mul_add(sample.jump[i], rhs[i]);
-                            if !mixed {
-                                rhs[i] = (remote * sign[i]).mul_add(sample.jump[1 - i], rhs[i]);
+                    for (kernel, rhs) in &mut *sums {
+                        let jump = kernel.jump(self, sample.jump);
+                        if sample.time < time && jump.iter().any(|&v| v != 0.) {
+                            let [local, remote] =
+                                heat::heat(model.beta, (time - sample.time) / model.time, mixed);
+                            for i in 0..2 {
+                                rhs[i] = local.mul_add(jump[i], rhs[i]);
+                                if !mixed {
+                                    rhs[i] = (remote * sign[i]).mul_add(jump[1 - i], rhs[i]);
+                                }
                             }
                         }
                     }
                 }
             }
-            if old == 0 && block.is_some_and(|b| b.apply(self, time, rhs)) {
-                continue;
+            if old == 0
+                && let Some(cache) = block
+            {
+                let mut projected = *sums;
+                if projected
+                    .iter_mut()
+                    .all(|(kernel, rhs)| cache.apply(self, time, rhs, *kernel))
+                {
+                    *sums = projected;
+                    continue;
+                }
             }
             for pair in samples[first..].windows(2) {
                 let (start, end) = (&pair[0], &pair[1]);
                 let width = (end.time - start.time) / model.time;
-                let [a, b, c, d] =
+                let weights =
                     heat::weights(model.beta, (time - end.time) / model.time, width, mixed)
                         .ok_or(Error::NonFinite)?;
-                let (left, right) = self.signals(start.right, end.left, width);
-                for i in 0..2 {
-                    let near = a.mul_add(right[i], b * left[i]);
-                    let far = c.mul_add(right[3 - i], d * left[3 - i]);
-                    rhs[i] += sign[i].mul_add(far, near);
+                for (kernel, rhs) in &mut *sums {
+                    self.panel(*kernel, rhs, weights, start.right, end.left, width);
                 }
             }
         }
         Ok(())
     }
 
-    pub(crate) fn trial(&self, time: f64) -> Result<(&str, Incident), Error> {
+    pub(crate) fn trial(
+        &self,
+        time: f64,
+        circuit: &Circuit<'_>,
+    ) -> Result<(&str, Incident), Error> {
         let model = self.model;
         let last = self.samples.last().ok_or(Error::NonFinite)?;
         let width = (time - last.time) / model.time;
@@ -423,7 +463,15 @@ impl Line {
                 self.bias.u[i]
             }
         });
-        self.past(time, &mut rhs)?;
+        let past_integral = if self.current_jump().is_some() || self.previous_jump.is_some() {
+            let mut sums = [(Kernel::Port, rhs), (Kernel::Integral, [0.; 2])];
+            self.histories(time, &mut sums)?;
+            rhs = sums[0].1;
+            Some(sums[1].1)
+        } else {
+            self.convolve(time, &mut rhs, Kernel::Port)?;
+            None
+        };
         let mut rows = [[C::ZERO; 4]; 2];
         for i in 0..2 {
             let out_scale = if self.clamped[i] {
@@ -460,6 +508,12 @@ impl Line {
             Incident {
                 rows,
                 rhs: rhs.map(C::from),
+                balances: if let Some(new) = past_integral {
+                    self.balances(circuit, time, weights, new)?
+                } else {
+                    Vec::new()
+                },
+                past_integral,
             },
         ))
     }
@@ -482,6 +536,8 @@ impl Line {
                 .ok_or(Error::NonFinite)?;
             return Ok(Sample {
                 modes,
+                integral: self.next_integral(last, left, width)?,
+                moment: self.moment(point, last.right, left, width)?,
                 time,
                 left,
                 right,
@@ -513,6 +569,9 @@ impl Line {
         }
         sample.right = right;
         sample.modes.impulse(delta, self.mixed())?;
+        sample
+            .integral
+            .impulse(Kernel::Integral.jump(self, delta), self.mixed())?;
         Ok(sample)
     }
 

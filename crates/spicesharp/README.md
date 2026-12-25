@@ -445,6 +445,34 @@ returned by `launch` in the corresponding queues. Clones can explore
 different trials. An accepted point or launch makes all earlier trials
 stale for that history.
 
+#### Charge and flux after a singular launch
+
+Use the actual capacitors, inductors and dynamic diodes in the circuit
+passed to `with_dispersive_inputs` for positive-time trials. Expanding
+them into sources and resistors hides their connection to the line.
+Use backward Euler for the first step after a discontinuity. For step
+length h, pass slope 1/h for backward Euler or 2/h for trapezoidal
+integration to `transient_point`. Supply the usual storage offsets.
+For example, the trapezoidal offset for a capacitor is −2q_prev/h − i_prev.
+Keep the accepted physical current for a capacitor, displacement current
+for a diode and voltage for an inductor. Discard rejected trials.
+
+The line integrates the prescribed boundary signal against its diffusion
+kernel to obtain a charge Q, or flux for an LG line. The storage equations
+receive the signed difference between the discrete derivative of Q and
+its instantaneous derivative. The line still reports instantaneous port
+values. This accounts for both the jump and subsequent smooth changes.
+Leakage stays in the instantaneous equations. The [conservation tests](tests/conservative_diffusion.rs)
+exercise both ends, reversed pins, repeated jumps and retries from bias.
+
+This correction applies to capacitors and zero-series-resistance junctions
+on an unambiguous voltage path, and inductors crossing the current cutset.
+Parallel voltage paths and higher-order Gear history still use the ordinary
+storage equations. To avoid a very short last interval during startup, if
+the suggested width w is below the ceiling and the time remaining to a
+report is between w and 2w, try half the remaining time. Always respect
+earlier event boundaries and recalculate after accepting the step.
+
 #### Switches on diffusive lines
 
 When a switch changes a finite termination, RC voltage and LG current

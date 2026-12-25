@@ -1244,7 +1244,7 @@ impl<'a> Transient<'_, 'a> {
                 diffusion: self
                     .diffusive
                     .iter()
-                    .map(|line| line.trial(time))
+                    .map(|line| line.trial(time, self.circuit))
                     .collect::<Result<_, _>>()?,
                 dispersion: self
                     .dispersive

@@ -206,6 +206,11 @@ impl<'a> Circuit<'a> {
     fn real(solution: Point<'a, C>) -> Point<'a, f64> {
         Point {
             origin: solution.origin,
+            diffusion_past: solution
+                .diffusion_past
+                .into_iter()
+                .map(|(key, v)| (key, v.map(|x| x.re)))
+                .collect(),
             switches: solution.switches,
             lines: solution
                 .lines
@@ -566,6 +571,7 @@ impl<'a> Circuit<'a> {
             drive,
             Point {
                 origin: None,
+                diffusion_past: self.storage_currents(drive, &x, &mut currents)?,
                 switches: stamps.switches,
                 lines,
                 voltages,

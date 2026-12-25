@@ -14,7 +14,43 @@ fn propagation(angle: f64) -> C {
     C::from_polar(1., -angle)
 }
 
-impl Circuit<'_> {
+impl<'a> Circuit<'a> {
+    pub(super) fn storage_currents(
+        &self,
+        drive: &Drive<'_>,
+        x: &[C],
+        currents: &mut std::collections::BTreeMap<&'a str, C>,
+    ) -> Result<std::collections::BTreeMap<&'a str, [C; 2]>, Error> {
+        let mut history = std::collections::BTreeMap::new();
+        if drive.diffusion.is_empty()
+            && self
+                .dispersion
+                .as_ref()
+                .is_none_or(|b| b.diffusion.is_empty())
+        {
+            return Ok(history);
+        }
+        // A capacitive branch includes the same charge correction as
+        // its KCL row. The line itself always carries the point current.
+        for device in &self.devices {
+            let name = device.name;
+            let Some(incident) = drive
+                .diffusion
+                .get(name)
+                .or_else(|| self.dispersion.as_ref()?.diffusion.get(name))
+            else {
+                continue;
+            };
+            if let Some(past) = incident.past_integral {
+                history.insert(name, past.map(C::from));
+            }
+            for balance in &incident.balances {
+                balance.report(self, drive.s.re, x, currents)?;
+            }
+        }
+        Ok(history)
+    }
+
     pub(super) fn stamp_distributed(
         &self,
         m: &mut Matrix,
@@ -37,6 +73,9 @@ impl Circuit<'_> {
             .get(name)
             .or_else(|| self.dispersion.as_ref()?.diffusion.get(name))
         {
+            for balance in &diff.balances {
+                balance.stamp(self, m, drive.s.re);
+            }
             (diff.rows, diff.rhs)
         } else if drive.hold_storage
             && let Some(lumped) = model.lumped()

@@ -276,7 +276,7 @@ impl DispersiveHistory {
                 guards.push(line.edge_guard()?);
                 line.edge(time)?
             } else {
-                line.trial(time)?
+                line.trial(time, circuit)?
             };
             inputs.insert(d.name, incident);
         }

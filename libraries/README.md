@@ -238,6 +238,20 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad counter variants and output drivers
+
+On 2026-12-25 TIARA revised 26 entries in 4xxx_IEEE, 74xx_IEEE and 74xx. Existing pad numbers and wire endpoints are unchanged. Recheck electrical rules on buses that use these symbols. The two drawing styles now use the same output types.
+
+| Library entries | What to check |
+| --- | --- |
+| 4xxx_IEEE [4160 through 4163 and 40160 through 40163](https://www.ti.com/lit/ds/symlink/cd40160b.pdf#page=1) | The short names are KiCad library keys. Their explicit 4016x aliases and pin assignments identify the CD4016xB family used here. The 160 and 162 count to 9, the 161 and 163 to 15. Pin 1 clears directly on the 160 and 161 and on the next rising clock on the 162 and 163. |
+| 4xxx_IEEE [40192 and 40193](https://www.ti.com/lit/ds/symlink/cd40193b.pdf#page=1) | The 192 counts in BCD and the 193 in binary. Clock 5 increments and 4 decrements. Preset enable 11, carry 12 and borrow 13 are active low. |
+| 74xx_IEEE [74LS160 through 163](https://www.ti.com/lit/ds/symlink/sn74ls161a.pdf#page=1), [190 and 191](https://www.ti.com/lit/ds/symlink/sn74ls191.pdf#page=1), [192 and 193](https://www.ti.com/lit/ds/symlink/sn74ls193.pdf#page=1) | Each drawing identifies the actual modulus. The 160 series also distinguishes direct from synchronous clear. On 190 and 191, low on 5 selects up. On 192 and 193 the same pad clocks up. |
+| 74xx_IEEE [74LS168 and 169](https://susta.cz/fel/74/pdf/sn_74168.pdf#page=1), [668 and 669](https://www.ti.com/lit/ds/symlink/sn54ls669.pdf#page=1) | Both enable pins must be low to count. The old drawings repeated the parallel enable on pin 10. Pin 7 is parallel enable and 10 is the separate trickle enable that also qualifies carry. The 168 and 668 count in BCD. |
+| 74xx_IEEE [74LS590 and 591](https://www.ti.com/lit/ds/symlink/sn74ls590.pdf#page=1) | Eight registered data outputs are three-state on the 590 and open-collector on the 591. Pin 9 remains a driven carry output. Pin 10 is an asynchronous active-low clear. Only pins 11 and 13 are clocks. |
+| 74xx [74469](https://www.zpag.net/Electroniques/Datasheet/Sn74LS469NS.pdf#page=1) | The generic library key is retained. The pin map and narrow DIP filter follow National Semiconductor's DM74LS469, with a 7.62 mm row spacing. Pin 11 low selects up, high selects down. Load, output enable, carry input and carry output are active low. |
+| 74xx [74LV8154](https://www.ti.com/lit/ds/symlink/sn74lv8154.pdf#page=3) | CLKA and CLKB advance the two 16-bit counters. RCLK captures their values and four active-low byte selects control the shared three-state bus. Y0 through Y7 occupy 19 through 12. Pin 8 remains driven. |
+
 ### KiCad IEEE presettable counters
 
 On 2026-12-25 TIARA updated the `74xx_IEEE` [74176](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=339), [74196](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=382) and [74LS197](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=386). Both styles retain all 14 original connection positions. The falling edge at 8 drives the divide-by-two section. Clock 6 drives a divide-by-five section on the decade parts or a divide-by-eight section on the binary 74LS197. Connect Q0 on 5 to clock 6 to cascade the sections. Parallel load on 1 and master reset on 13 are asynchronous and active low.

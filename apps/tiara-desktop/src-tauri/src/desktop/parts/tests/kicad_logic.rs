@@ -18,11 +18,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 185),
-        ("74xx_IEEE", 43),
+        ("74xx", 187),
+        ("74xx_IEEE", 57),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 39),
+        ("4xxx_IEEE", 49),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -118,13 +118,11 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     decoders::check(body, name, unit);
     timing::check(body, name, unit);
     counters::check(body, name, unit);
-    match lib {
-        "4xxx_IEEE" => counters::check_cmos(body, name),
-        "74xx" => counters::check_ttl(body, name),
-        "74xx_IEEE" if matches!(name, "74176" | "74196" | "74LS197") => {
-            counters::check_ttl(body, name);
-        }
-        _ => {}
+    if lib == "4xxx_IEEE" {
+        counters::check_cmos(body, name);
+    }
+    if matches!(lib, "4xxx_IEEE" | "74xx" | "74xx_IEEE") {
+        counters::check_presettable(body, name);
     }
     shift::check(body, name, unit);
 }
@@ -247,6 +245,8 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "CTR4"
                         | "CTR7"
                         | "CTR8"
+                        | "2×CTR16"
+                        | "REG"
                         | "CTR12"
                         | "CTR14"
                         | "DIV2"

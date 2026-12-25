@@ -204,7 +204,7 @@ pub(super) fn check_cmos(body: &Drawing, name: &str) {
     }
 }
 
-pub(super) fn check_ttl(body: &Drawing, name: &str) {
+pub(super) fn check_presettable(body: &Drawing, name: &str) {
     let pin = |pad: &str| {
         body.terminal(pad)
             .unwrap_or_else(|| panic!("{name} pin {pad}"))
@@ -219,19 +219,30 @@ pub(super) fn check_ttl(body: &Drawing, name: &str) {
         );
     };
     match name {
-        "74LS160" | "74LS161" | "74LS162" | "74LS163" => {
+        "74LS160" | "74LS161" | "74LS162" | "74LS163" | "40160" | "40161" | "40162" | "40163"
+        | "4160" | "4161" | "4162" | "4163" => {
             assert_eq!(pin("2").shape, "clock");
             assert_eq!(pin("1").shape, "inverted");
             assert_eq!(pin("9").shape, "inverted");
             assert_eq!(pin("15").shape, "line");
-            let clear = if matches!(name, "74LS162" | "74LS163") {
+            let clear = if matches!(
+                name,
+                "74LS162" | "74LS163" | "40162" | "40163" | "4162" | "4163"
+            ) {
                 "SR"
             } else {
                 "R"
             };
             assert!(!iec || label_at(body, clear, "1"));
         }
-        "74LS168" | "74LS169" => {
+        "74LS168" | "74LS169" | "74LS668" | "74LS669" => {
+            let (parallel, trickle) = if matches!(name, "74LS168" | "74LS169") {
+                ("CEP", "CET")
+            } else {
+                ("ENP", "ENT")
+            };
+            assert_eq!(pin("7").name, parallel);
+            assert_eq!(pin("10").name, trickle);
             assert_eq!(pin("2").shape, "clock");
             for pad in ["7", "9", "10", "15"] {
                 assert_eq!(pin(pad).shape, "inverted");
@@ -243,7 +254,7 @@ pub(super) fn check_ttl(body: &Drawing, name: &str) {
             assert_eq!(pin("13").shape, "inverted");
             assert_eq!(pin("14").shape, "clock");
         }
-        "74LS192" | "74LS193" | "74HC192" | "74HC193" | "74HCT193" => {
+        "40192" | "40193" | "74LS192" | "74LS193" | "74HC192" | "74HC193" | "74HCT193" => {
             for (pad, direction) in [("4", "−"), ("5", "+")] {
                 assert_eq!(pin(pad).shape, "clock");
                 assert!(!iec || label_at(body, direction, pad));
@@ -264,17 +275,12 @@ pub(super) fn check_ttl(body: &Drawing, name: &str) {
             assert!(!iec || label_at(body, "DIV2", "8") && label_at(body, divisor, "6"));
             return;
         }
-        "74HC590" | "74HC590A" | "74LS590" => {
-            for pad in ["11", "13"] {
-                assert_eq!(pin(pad).shape, "clock");
-            }
-            for pad in ["9", "10", "12", "14"] {
-                assert_eq!(pin(pad).shape, "inverted");
-            }
-            for pad in ["15", "1", "2", "3", "4", "5", "6", "7"] {
-                assert_eq!(pin(pad).electrical, "tri_state");
-            }
-            assert_eq!(pin("9").electrical, "output");
+        "74469" | "74LV8154" => {
+            check_wide_counter(body, name);
+            return;
+        }
+        "74HC590" | "74HC590A" | "74LS590" | "74LS591" => {
+            check_registered_outputs(body, name);
             qualifier("CTR8");
             qualifier("REG");
             return;
@@ -283,7 +289,74 @@ pub(super) fn check_ttl(body: &Drawing, name: &str) {
     }
     let decimal = matches!(
         name,
-        "74LS160" | "74LS162" | "74LS168" | "74LS190" | "74LS192" | "74HC192"
+        "74LS160"
+            | "74LS162"
+            | "74LS168"
+            | "74LS668"
+            | "74LS190"
+            | "74LS192"
+            | "74HC192"
+            | "40192"
+            | "40160"
+            | "40162"
+            | "4160"
+            | "4162"
     );
     qualifier(if decimal { "CTR DIV10" } else { "CTR4" });
+}
+
+fn check_registered_outputs(body: &Drawing, name: &str) {
+    let pin = |pad: &str| {
+        body.terminal(pad)
+            .unwrap_or_else(|| panic!("{name} pin {pad}"))
+    };
+    for pad in ["11", "13"] {
+        assert_eq!(pin(pad).shape, "clock");
+    }
+    for pad in ["9", "10", "12", "14"] {
+        assert_eq!(pin(pad).shape, "inverted");
+    }
+    let output = if name == "74LS591" {
+        "open_collector"
+    } else {
+        "tri_state"
+    };
+    for pad in ["15", "1", "2", "3", "4", "5", "6", "7"] {
+        assert_eq!(pin(pad).electrical, output);
+    }
+    assert_eq!(pin("9").electrical, "output");
+}
+
+fn check_wide_counter(body: &Drawing, name: &str) {
+    let pin = |pad: &str| {
+        body.terminal(pad)
+            .unwrap_or_else(|| panic!("{name} pin {pad}"))
+    };
+    let dual = name == "74LV8154";
+    let clocks: &[&str] = if dual { &["1", "2", "7"] } else { &["1"] };
+    let low: &[&str] = if dual {
+        &["3", "4", "5", "6", "8", "9", "11"]
+    } else {
+        &["2", "13", "14", "23"]
+    };
+    for pad in clocks {
+        assert_eq!(pin(pad).shape, "clock");
+    }
+    for pad in low {
+        assert_eq!(pin(pad).shape, "inverted");
+    }
+    if dual {
+        assert_eq!(pin("1").name, "CLKA");
+        assert_eq!(pin("8").electrical, "output");
+    } else {
+        assert_eq!(pin("11").name, "D/~{U}");
+        assert_eq!(pin("14").electrical, "output");
+    }
+    let (first, prefix) = if dual { (19, "Y") } else { (22, "Q") };
+    for bit in 0..8 {
+        let pad = (first - bit).to_string();
+        assert_eq!(pin(&pad).name, format!("{prefix}{bit}"));
+        assert_eq!(pin(&pad).electrical, "tri_state");
+        assert!(body.style_name != "IEC 60617" || label_at(body, &bit.to_string(), &pad));
+    }
 }

@@ -255736,10 +255736,10 @@
 				)
 			)
 			(text "FB"
-				(at 2.286 0.254 900)
+				(at 2.286 -0.254 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.762 0.762)
 					)
 					(justify left bottom)
 				)
@@ -255772,7 +255772,7 @@
 				)
 			)
 			(text "EP"
-				(at 7.62 -7.62 900)
+				(at 7.366 -7.62 900)
 				(effects
 					(font
 						(size 0.9144 0.9144)
@@ -256138,10 +256138,10 @@
 				)
 			)
 			(text "FB"
-				(at 2.286 0.254 900)
+				(at 2.286 -0.254 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.762 0.762)
 					)
 					(justify left bottom)
 				)
@@ -256170,11 +256170,11 @@
 					(font
 						(size 0.9144 0.9144)
 					)
-					(justify left top)
+					(justify left bottom)
 				)
 			)
 			(text "EP"
-				(at 7.62 -7.62 900)
+				(at 7.366 -7.62 900)
 				(effects
 					(font
 						(size 0.9144 0.9144)
@@ -256540,10 +256540,10 @@
 				)
 			)
 			(text "FB"
-				(at 2.286 0.254 900)
+				(at 2.286 -0.254 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.762 0.762)
 					)
 					(justify left bottom)
 				)
@@ -256576,7 +256576,7 @@
 				)
 			)
 			(text "EP"
-				(at 7.62 -7.62 900)
+				(at 7.366 -7.62 900)
 				(effects
 					(font
 						(size 0.9144 0.9144)
@@ -256942,10 +256942,10 @@
 				)
 			)
 			(text "FB"
-				(at 2.286 0.254 900)
+				(at 2.286 -0.254 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.762 0.762)
 					)
 					(justify left bottom)
 				)
@@ -256974,11 +256974,11 @@
 					(font
 						(size 0.9144 0.9144)
 					)
-					(justify left top)
+					(justify left bottom)
 				)
 			)
 			(text "EP"
-				(at 7.62 -7.62 900)
+				(at 7.366 -7.62 900)
 				(effects
 					(font
 						(size 0.9144 0.9144)

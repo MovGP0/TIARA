@@ -1,6 +1,8 @@
 //! Automatically land on source corners without changing the manual sampling API.
 use super::{Error, Point, Shape, Transient, Waveform, invalid};
 
+use crate::analysis::transient::StepMode;
+
 mod adaptive;
 pub use adaptive::{AdaptivePoint, TransientAccuracy};
 
@@ -204,18 +206,65 @@ impl<'a> Transient<'_, 'a> {
         time: f64,
         sources: &[(&str, &Waveform)],
     ) -> Result<Point<'a, f64>, Error> {
-        let values = sources
-            .iter()
-            .map(|(name, wave)| Ok((*name, wave.approaching(time)?)))
-            .collect::<Result<Vec<_>, Error>>()?;
-        self.step(time, &values)
+        let values = |at| {
+            sources
+                .iter()
+                .map(|(name, wave)| Ok((*name, wave.approaching(at)?)))
+                .collect::<Result<Vec<_>, Error>>()
+        };
+        let end = values(time)?;
+        // This interval is already bounded by the shortest flight and
+        // the next source or incident corner. A new reflection cannot
+        // return within it. A feedback loop must not chatter indefinitely.
+        for _ in 0..150 {
+            if let Some(point) = self.try_step(time, &end, StepMode::Normal)? {
+                return Ok(point);
+            }
+            // Bisect on the original topology. Each probe starts with the
+            // same accepted charge, flux, switch memory and incident waves.
+            let mut low = self.time();
+            let mut high = time;
+            for _ in 0..64 {
+                let mid = low.midpoint(high);
+                if mid <= low || mid >= high {
+                    break;
+                }
+                if self
+                    .try_step(mid, &values(mid)?, StepMode::Probe)?
+                    .is_some()
+                {
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+            let drives = values(high)?;
+            let left = self
+                .try_step(high, &drives, StepMode::LeftLimit)?
+                .ok_or(Error::NonFinite)?;
+            if self.line_jump() {
+                // A coincident arrival is settled by launch_waveforms
+                // together with any simultaneous source changes.
+                return Ok(left);
+            }
+            let right = self.settle_lines(&drives)?;
+            if left.switches == right.switches {
+                return Err(Error::NoConvergence("line switch crossing".into()));
+            }
+            if high >= time {
+                return Ok(right);
+            }
+        }
+        Err(Error::NoConvergence("line switch chatter".into()))
     }
 
     /// Advance to an absolute time in seconds, splitting at waveform corners
     /// and restarting the derivative after each corner. At a jump the returned
     /// point is the left limit. Subsequent intervals see the new source.
     /// Use the same sources throughout, or call [`Self::restart`] on changes.
-    /// Choose a maximum step that resolves smooth waveforms and line delays.
+    /// On dispersive lines, detected switch crossings are bisected before
+    /// launching the new wave. Choose a maximum step that resolves smooth
+    /// waveforms, line delays and successive crossings of each control.
     ///
     /// # Errors
     /// Rejects invalid times, unresolved pulse edges, more than one million

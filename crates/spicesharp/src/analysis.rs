@@ -29,6 +29,9 @@ struct Drive<'a> {
     // At a jump, history contains the accepted charges and fluxes.
     hold_storage: bool,
     switches: Option<&'a crate::SwitchStates>,
+    // A crossing probe solves only the accepted topology, even if the
+    // controls would change it. Report that fact before touching history.
+    crossing: Option<&'a std::cell::Cell<bool>>,
     diffusion: BTreeMap<&'a str, crate::rlgc::diffusion::Incident>,
     dispersion: BTreeMap<&'a str, crate::rlgc::dispersive::Incident>,
     waves: BTreeMap<&'a str, [f64; 2]>,

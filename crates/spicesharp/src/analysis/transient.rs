@@ -12,6 +12,16 @@ pub enum Integration {
     Gear(u8),
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum StepMode {
+    // Accept only if the step does not cross a dispersive switch event.
+    Normal,
+    // Inspect the controls without committing storage or line history.
+    Probe,
+    // Accept the old topology at a localized event.
+    LeftLimit,
+}
+
 /// One window per device. Keep earlier accepted values in descending
 /// time order. `GearStep` selects only the valid prefix after a restart.
 #[derive(Clone, Default)]
@@ -673,8 +683,26 @@ impl<'a> Transient<'_, 'a> {
     ///
     /// # Errors
     /// Rejects nonincreasing or nonfinite times, invalid source overrides
-    /// and unsolvable steps. An unsuccessful step leaves history unchanged.
+    /// and unsolvable steps. For a switch crossing on a dispersive line,
+    /// supply the event time explicitly or use [`Self::advance_waveforms`].
+    /// An unsuccessful step leaves history unchanged.
     pub fn step(&mut self, time: f64, overrides: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
+        self.try_step(time, overrides, StepMode::Normal)?
+            .ok_or_else(|| {
+                Error::InvalidValue(
+                    "switch transition needs localization on a dispersive line".into(),
+                )
+            })
+    }
+
+    // None signals a changed control, with no side effects. Only the
+    // scheduler can request the old topology at a localized crossing.
+    pub(crate) fn try_step(
+        &mut self,
+        time: f64,
+        overrides: &[(&str, f64)],
+        mode: StepMode,
+    ) -> Result<Option<Point<'a, f64>>, Error> {
         if self.has_dispersion() && self.line_boundary(time)?.0 < time {
             return Err(Error::InvalidValue(
                 "step crosses a line delay or corner".into(),
@@ -685,7 +713,7 @@ impl<'a> Transient<'_, 'a> {
         } else {
             self.method
         };
-        self.advance(time, overrides, method)
+        self.advance(time, overrides, method, mode)
     }
 
     /// Shorten a proposed absolute stop time for line delays and arrivals.
@@ -774,9 +802,10 @@ impl<'a> Transient<'_, 'a> {
     /// Record the right limit at the current time without advancing time.
     /// Include all active source overrides after the change. Linear storage
     /// keeps its accepted charge or flux. Delayed waves retain both limits.
+    /// Switches settle from their accepted hysteresis state on finite-speed lines.
     ///
     /// # Errors
-    /// Rejects invalid overrides, nonlinear devices, switches and singular
+    /// Rejects invalid overrides, unsupported nonlinear devices and singular
     /// charge or flux constraints. If a diffusive terminal has an
     /// unbounded instantaneous response, use [`Self::launch_lines`].
     /// An error leaves accepted history intact.
@@ -792,17 +821,18 @@ impl<'a> Transient<'_, 'a> {
         if let Some(device) = self.circuit.devices.iter().find(|d| {
             matches!(
                 d.element,
-                Element::Bipolar(..)
-                    | Element::Mos1(..)
-                    | Element::Jfet(..)
-                    | Element::Diode(_)
-                    | Element::Switch(_)
+                Element::Bipolar(..) | Element::Mos1(..) | Element::Jfet(..) | Element::Diode(_)
             )
         }) {
             return Err(Error::InvalidValue(format!(
                 "{} needs nonlinear storage at a line edge",
                 device.name
             )));
+        }
+        if !self.diffusive.is_empty() && !self.switches.0.is_empty() {
+            return Err(Error::InvalidValue(
+                "switch at a diffusive line edge".into(),
+            ));
         }
         let mut extra_branches = self
             .circuit
@@ -817,6 +847,7 @@ impl<'a> Transient<'_, 'a> {
         }
         let drive = Drive {
             hold_storage: true,
+            switches: Some(&self.switches),
             diffusion: self
                 .diffusive
                 .iter()
@@ -843,6 +874,7 @@ impl<'a> Transient<'_, 'a> {
         };
         let point = Circuit::real(self.circuit.solve(&drive)?);
         self.record_lines(self.time, &point, allow_jump)?;
+        self.switches.clone_from(point.switches());
         self.uninitialized = false;
         self.restart();
         Ok(point)
@@ -934,7 +966,8 @@ impl<'a> Transient<'_, 'a> {
         time: f64,
         overrides: &[(&str, f64)],
         method: Integration,
-    ) -> Result<Point<'a, f64>, Error> {
+        mode: StepMode,
+    ) -> Result<Option<Point<'a, f64>>, Error> {
         let elapsed = time - self.time;
         let trap = method == Integration::Trapezoidal;
         let gear = match method {
@@ -958,9 +991,11 @@ impl<'a> Transient<'_, 'a> {
         let mut storage = BTreeMap::new();
         let mut gates = BTreeMap::new();
         let mut states = BTreeMap::new();
+        let crossed = std::cell::Cell::new(false);
         let solution = self.circuit.solve_with_state(
             &Drive {
                 switches: Some(&self.switches),
+                crossing: self.has_dispersion().then_some(&crossed),
                 diffusion: self
                     .diffusive
                     .iter()
@@ -991,17 +1026,18 @@ impl<'a> Transient<'_, 'a> {
             &mut storage,
             &mut gates,
         )?;
+        if crossed.get() && mode != StepMode::LeftLimit {
+            return Ok(None);
+        }
         let point = Circuit::real(solution);
+        if mode == StepMode::Probe {
+            return Ok(Some(point));
+        }
         // Discontinuous topology changes invalidate derivative history.
         // Retry with Euler before committing any charge or flux.
         let changed = self.switches != point.switches;
-        if changed && self.has_dispersion() {
-            return Err(Error::InvalidValue(
-                "switch transition needs localization on a dispersive line".into(),
-            ));
-        }
         if changed && (trap || gear.is_some_and(|s| s.order() > 1)) {
-            return self.advance(time, overrides, Integration::BackwardEuler);
+            return self.advance(time, overrides, Integration::BackwardEuler, mode);
         }
         let memory = self.storage(&point)?;
         self.record_lines(time, &point, false)?;
@@ -1027,7 +1063,7 @@ impl<'a> Transient<'_, 'a> {
         self.uninitialized = false;
         self.time = time;
         self.restart = changed;
-        Ok(point)
+        Ok(Some(point))
     }
     fn record_lines(
         &mut self,

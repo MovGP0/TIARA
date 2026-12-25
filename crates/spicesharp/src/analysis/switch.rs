@@ -35,6 +35,12 @@ impl<'a> Circuit<'a> {
         if accepted.0.is_empty() {
             return self.iterate_fixed(drive, accepted);
         }
+        if let Some(crossing) = drive.crossing {
+            let (x, mut stamps) = self.iterate_fixed(drive, accepted)?;
+            crossing.set(!self.changes(&x, accepted, accepted)?.is_empty());
+            stamps.switches.clone_from(accepted);
+            return Ok((x, stamps));
+        }
         let bias = Drive::default();
         let evaluation = if drive.ac { &bias } else { drive };
         let mut last = "";

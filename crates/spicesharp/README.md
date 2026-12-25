@@ -271,9 +271,15 @@ retries, independent returns and rejection of stale or unrelated results.
 
 [Propagation tests](tests/dispersion.rs) compare both voltages with the
 analytical two-port transform, check the first and reflected wavefronts
-and verify stored charge and flux. A jump requires solvable linear storage
-constraints. The solver rejects unresolved switch transitions, nonlinear
-edge solves and unrepresentable delays. If multiple launch times map to
+and verify stored charge and flux. On finite-speed dispersive lines, both
+waveform schedulers bisect detected switch crossings with the old topology
+and settle the new topology at the same time. Choose a step short enough
+to separate successive crossings of each control. A manual `step` refuses
+an unresolved crossing. Use `settle_lines` at known jumps. The
+[switch tests](tests/dispersive_switch.rs) check both reflected fronts,
+signed sensing current, hysteresis, charge continuity and rollback.
+The solver rejects switches at diffusive edges, unsupported nonlinear
+storage, singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
 limit. It retains all intervals for the convolution. The adaptive scheduler
 takes a single step between adjacent floating-point timestamps because no

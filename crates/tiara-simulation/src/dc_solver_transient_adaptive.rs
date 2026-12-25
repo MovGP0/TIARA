@@ -77,6 +77,18 @@ pub(super) fn run(
     grid: &TransientOutput,
     max_step: f64,
 ) -> Result<Table, Error> {
+    run_counted(circuit, initial_state, rule, grid, max_step).map(|(table, _)| table)
+}
+
+// Return the existing integration budget counter alongside the output so
+// tests can measure discarded work without timing or global state.
+fn run_counted(
+    circuit: &Circuit,
+    initial_state: TransientInitialState,
+    rule: TransientRule,
+    grid: &TransientOutput,
+    max_step: f64,
+) -> Result<(Table, u32), Error> {
     let (mut history, initial) = transient_start(circuit, initial_state, rule)?;
     let mut output = Table {
         columns: transient_columns(circuit),
@@ -101,7 +113,7 @@ pub(super) fn run(
             if reports.remaining.is_some_and(|times| !times.is_empty()) {
                 return Err(Error::DoesNotSettle);
             }
-            return Ok(output);
+            return Ok((output, steps));
         }
         // Avoid a final half-step a few ulps wide after adding step limits.
         // Its companion conductance would amplify roundoff into a current.
@@ -295,3 +307,7 @@ fn trial_error(
     }
     guard.max(error)
 }
+
+#[cfg(test)]
+#[path = "dc_solver_transient_adaptive_tests.rs"]
+mod tests;

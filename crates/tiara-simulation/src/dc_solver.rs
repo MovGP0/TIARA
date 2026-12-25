@@ -47,7 +47,7 @@ mod bound;
 mod coupling;
 #[path = "dc_solver_line.rs"]
 mod line;
-pub(crate) use line::BoundLine;
+pub(crate) use line::{BoundLine, LineModel};
 #[path = "dc_solver_jfet.rs"]
 mod jfet;
 pub(crate) use jfet::BoundJfet;
@@ -1756,6 +1756,11 @@ fn integrate(
         history.gear.record_interval(elapsed);
     }
     history.has_step = true;
+    // At a continuous corner an imposed line current or voltage can
+    // change slope abruptly. Keep its value but discard the old slope.
+    if history.waves.restart_derivatives() {
+        history.restart();
+    }
     Ok(table)
 }
 

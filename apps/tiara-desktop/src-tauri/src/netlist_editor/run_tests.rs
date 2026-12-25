@@ -1955,6 +1955,41 @@ Rl b ref 50
 }
 
 #[test]
+fn editor_transient_solves_lumped_line_paths_with_independent_returns() {
+    let source = r"Two paths with a 1 us time constant
+Vin in 0 1
+Vref ref 0 3
+Oseries in 0 vrl ref series
+Rload vrl ref 40
+Rfeed in tap 10
+Yshunt tap 0 vgc 0 shunt LEN=2
+Rout vgc 0 50
+.model series LTRA(R=5 L=25u LEN=2)
+.model shunt TXL(G=2.5m C=62.5n LENGTH=1)
+.tran 10n 4u 0 1n UIC
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let task = transient(&mut state, &info, None);
+    let result = state.finish_run(task).unwrap().unwrap();
+    let report = result.compilation.as_ref().unwrap();
+    let Some(Transfer::TransientResults { columns, rows }) = &report.transfer else {
+        panic!("{}", report.message)
+    };
+    assert_eq!(rows.len(), 401);
+    for (column, reference) in [("V(vrl)", 3.), ("V(vgc)", 0.)] {
+        let index = columns.iter().position(|v| v == column).unwrap();
+        for row in rows {
+            let expected = (-0.8_f64).mul_add((-row[0] / 1e-6).exp_m1(), reference);
+            assert!(
+                (row[index] - expected).abs() < 2e-4,
+                "{row:?} vs {expected}"
+            );
+        }
+    }
+}
+
+#[test]
 fn line_draft_runs_differential_ports_and_selects_conflicting_delay() {
     let source = r"Quarter wave
 Vin in 0 DC 1 AC 1 PWL(0 1 1n 2 6n 2)

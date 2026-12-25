@@ -109,7 +109,7 @@ pub struct Element {
     pub nodes: Vec<Name>,
     pub model: Option<Name>,
     switch: Option<Box<crate::dc_solver::BoundSwitch>>,
-    line: Option<Box<line::Binding>>,
+    line: Option<Box<line::BoundLine>>,
     bipolar: Option<Box<bipolar::Device>>,
     mosfet: Option<Box<mosfet::Instance>>,
     diode: diode::Instance,

@@ -1,47 +1,161 @@
-//! Ideal and distortionless two-port lines share the accepted transient timeline.
+//! Exact local line states and delayed waves share the accepted transient timeline.
 //! A trial carries its own wave queues, so a failed iteration cannot send an echo.
-use super::{Circuit, Error, Part, bound::Mode};
-use spicesharp::{Element, LineHistory, Point, TransmissionLine};
+use super::{
+    Circuit, Error, Part, StoredEnergy, TransientHistory, TransientRule, VoltageForest, bound::Mode,
+};
+use spicesharp::{Element, LineHistory, LumpedLine, Point, TransmissionLine};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct BoundLine {
-    pub name: String,
-    pub nodes: [String; 4],
-    pub impedance: f64,
-    pub delay: f64,
-    // Preserve the distributed device for the bias solve and every wave
-    // arrival. The scheduler only needs its delay and wave impedance.
-    pub distributed: Option<spicesharp::Rlgc>,
+    name: String,
+    nodes: [String; 4],
+    model: LineModel,
+    far_label: String,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum LineModel {
+    Ideal { impedance: f64, delay: f64 },
+    Distributed(spicesharp::Rlgc),
+}
+
 impl BoundLine {
+    pub(crate) fn new(name: String, nodes: [String; 4], model: LineModel) -> Self {
+        // The extra constraint at a source jump has an internal name.
+        let far_label = format!("{name}#far");
+        Self {
+            name,
+            nodes,
+            model,
+            far_label,
+        }
+    }
     pub(super) const fn pins(&self) -> &[String] {
         &self.nodes
     }
-    fn model(&self) -> TransmissionLine<'_> {
-        TransmissionLine {
-            far: [&self.nodes[2], &self.nodes[3]],
-            impedance: self.impedance,
-            delay: self.delay,
+    fn wave(&self) -> Option<TransmissionLine<'_>> {
+        let far = [&*self.nodes[2], &*self.nodes[3]];
+        match self.model {
+            LineModel::Ideal { impedance, delay } => Some(TransmissionLine {
+                far,
+                impedance,
+                delay,
+            }),
+            LineModel::Distributed(model) => model.distortionless(far).map(|p| p.0),
         }
     }
+    fn lumped(&self) -> Option<LumpedLine> {
+        match self.model {
+            LineModel::Ideal { .. } => None,
+            LineModel::Distributed(model) => model.lumped(),
+        }
+    }
+    pub(crate) fn supports_transient(&self) -> bool {
+        self.lumped().is_some() || self.wave().is_some()
+    }
     pub(crate) fn device(&self) -> (&str, &str, &str, Element<'_>) {
-        (
-            &self.name,
-            &self.nodes[0],
-            &self.nodes[1],
-            self.distributed.map_or_else(
-                || Element::Line(self.model()),
-                |model| Element::DistributedLine([&self.nodes[2], &self.nodes[3]], model),
-            ),
-        )
+        let far = [&*self.nodes[2], &*self.nodes[3]];
+        let element = match self.model {
+            LineModel::Ideal { impedance, delay } => Element::Line(TransmissionLine {
+                far,
+                impedance,
+                delay,
+            }),
+            LineModel::Distributed(model) => Element::DistributedLine(far, model),
+        };
+        (&self.name, &self.nodes[0], &self.nodes[1], element)
     }
 }
 
 impl Circuit {
-    pub(super) fn line_limit(&self, limit: Option<f64>) -> Option<f64> {
+    // Allocate one slot per line after the four charge slots of each BJT.
+    const fn line_base(&self) -> usize {
+        self.parts.len() + 2 * self.jfets.len() + 5 * self.mosfets.len() + 4 * self.bipolars.len()
+    }
+    pub(super) fn line_storage(&self, key: usize) -> Option<LumpedLine> {
+        self.lines.get(key.checked_sub(self.line_base())?)?.lumped()
+    }
+    pub(super) fn load_lines<'a>(
+        &'a self,
+        history: &TransientHistory,
+        mode: Mode,
+        forest: &mut VoltageForest<'a>,
+        devices: &mut Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
+        offsets: &mut Vec<(&'a str, f64)>,
+    ) -> Result<(), Error> {
+        for (i, line) in self.lines.iter().enumerate() {
+            let key = self.line_base() + i;
+            let name = line.name.as_str();
+            let local = line.lumped();
+            match mode {
+                Mode::Step(step) => {
+                    if let Some(scale) = local.and_then(LumpedLine::factor) {
+                        // Both laws use scale * dx/dt, where x is the port
+                        // current for series L and the voltage for shunt C.
+                        let (_, carried) = step.capacitor(scale, step.held(history, key));
+                        offsets.push((name, -carried));
+                    }
+                }
+                Mode::Edge => {
+                    let [a, b, c, d] = line.nodes.each_ref().map(String::as_str);
+                    let held = history.at(key).value;
+                    match local {
+                        Some(LumpedLine::Series { .. }) => {
+                            devices.push((name, a, b, Element::Current(held)));
+                            devices.push((&line.far_label, c, d, Element::Current(-held)));
+                            continue;
+                        }
+                        Some(LumpedLine::Shunt { .. }) => {
+                            for (label, p, n) in [(name, a, b), (line.far_label.as_str(), c, d)] {
+                                if forest.add(p, n, held, name)? {
+                                    devices.push((label, p, n, Element::Voltage(held)));
+                                }
+                            }
+                            continue;
+                        }
+                        _ => {}
+                    }
+                }
+                Mode::Bias => {}
+            }
+            devices.push(line.device());
+        }
+        Ok(())
+    }
+
+    pub(super) fn remember_lines(
+        &self,
+        history: &mut TransientHistory,
+        mode: Mode,
+        point: &Point<'_, f64>,
+    ) -> Result<(), Error> {
+        if matches!(mode, Mode::Edge) {
+            return Ok(());
+        }
+        for (i, line) in self.lines.iter().enumerate() {
+            let Some(local) = line.lumped() else { continue };
+            let Some((value, conjugate)) =
+                local.state(point, &line.name, line.nodes.each_ref().map(String::as_str))?
+            else {
+                continue;
+            };
+            let key = self.line_base() + i;
+            if matches!(history.rule, TransientRule::Gear(_)) && matches!(mode, Mode::Step(_)) {
+                history.gear.record_value(key, history.at(key).value);
+            }
+            history.held.insert(key, StoredEnergy { value, conjugate });
+        }
+        Ok(())
+    }
+
+    fn wave_lines(&self) -> impl Iterator<Item = (&BoundLine, TransmissionLine<'_>)> {
         self.lines
             .iter()
-            .map(|line| line.delay)
+            .filter_map(|line| Some((line, line.wave()?)))
+    }
+    pub(super) fn line_limit(&self, limit: Option<f64>) -> Option<f64> {
+        self.wave_lines()
+            .map(|(_, wave)| wave.delay)
             .chain(limit)
             .reduce(f64::min)
     }
@@ -61,6 +175,7 @@ impl Circuit {
 pub(super) struct Waves {
     time: f64,
     corner: bool,
+    local_storage: bool,
     queues: Vec<LineHistory>,
 }
 
@@ -70,11 +185,15 @@ fn coincident(a: f64, b: f64) -> bool {
 impl Waves {
     pub(super) fn new(circuit: &Circuit) -> Result<Self, Error> {
         let queues = circuit
+            .wave_lines()
+            .map(|(_, wave)| LineHistory::new(wave.delay, [0.; 2]))
+            .collect::<Result<_, _>>()?;
+        let local_storage = circuit
             .lines
             .iter()
-            .map(|l| LineHistory::new(l.delay, [0.; 2]))
-            .collect::<Result<_, _>>()?;
+            .any(|line| line.lumped().and_then(LumpedLine::factor).is_some());
         Ok(Self {
+            local_storage,
             queues,
             ..Self::default()
         })
@@ -97,7 +216,7 @@ impl Waves {
         Ok(())
     }
     pub(super) fn prepare(&mut self, circuit: &Circuit, at: f64, next: f64) {
-        if self.queues.is_empty() {
+        if self.queues.is_empty() && !self.local_storage {
             return;
         }
         self.time = next;
@@ -110,6 +229,9 @@ impl Waves {
                 .iter()
                 .any(|q| q.next_event(at).is_some_and(|(t, _)| coincident(t, next)));
     }
+    pub(super) const fn restart_derivatives(&self) -> bool {
+        self.local_storage && self.corner
+    }
     pub(super) fn bind<'a>(
         &self,
         circuit: &Circuit,
@@ -120,10 +242,9 @@ impl Waves {
             return Ok(model);
         }
         let inputs = circuit
-            .lines
-            .iter()
+            .wave_lines()
             .zip(&self.queues)
-            .map(|(line, q)| {
+            .map(|((line, _), q)| {
                 let waves = q.incoming(self.time, matches!(mode, Mode::Edge))?;
                 Ok((line.name.as_str(), waves))
             })
@@ -136,11 +257,10 @@ impl Waves {
         point: &Point<'_, f64>,
         mode: Mode,
     ) -> Result<(), Error> {
-        for (line, q) in circuit.lines.iter().zip(&mut self.queues) {
-            let waves =
-                point.outgoing_waves(&line.name, [&line.nodes[0], &line.nodes[1]], line.model())?;
+        for ((line, wave), q) in circuit.wave_lines().zip(&mut self.queues) {
+            let waves = point.outgoing_waves(&line.name, [&line.nodes[0], &line.nodes[1]], wave)?;
             if matches!(mode, Mode::Bias) {
-                *q = LineHistory::new(line.delay, waves)?;
+                *q = LineHistory::new(wave.delay, waves)?;
             }
             q.record(self.time, waves, self.corner || self.time == 0.)?;
         }
@@ -162,13 +282,14 @@ mod tests {
             "R2 b 0 150".into(),
         ])
         .unwrap_or_else(|e| panic!("{e:?}"));
-        c.lines.push(BoundLine {
-            name: "T1".into(),
-            nodes: ["a", "0", "b", "0"].map(String::from),
-            impedance: 50.,
-            delay: 1e-9,
-            distributed: None,
-        });
+        c.lines.push(BoundLine::new(
+            "T1".into(),
+            ["a", "0", "b", "0"].map(String::from),
+            LineModel::Ideal {
+                impedance: 50.,
+                delay: 1e-9,
+            },
+        ));
         for step in [0.3e-9, 1e-9, 10e-9] {
             let (mut h, _) = transient_start(
                 &c,

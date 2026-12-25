@@ -104,18 +104,8 @@ pub(super) fn solve(
         q.load(q.parameters.model, &mut devices);
     }
     circuit.load_switches(parts, &labels, &mut devices)?;
-    devices.extend(circuit.lines.iter().map(super::BoundLine::device));
-    let mut model = spicesharp::Circuit::new(devices)?
-        .with_pivoting(circuit.pivoting)
-        .with_tolerances(circuit.tolerances)?;
-    let limit = match mode {
-        Mode::Bias => circuit.iterations.bias,
-        Mode::Step(_) | Mode::Edge => circuit.iterations.step,
-    };
-    if let Some(limit) = limit {
-        model = model.with_iteration_limit(limit);
-    }
-    let model = circuit.bind_windings(model, mode)?;
+    circuit.load_lines(history, mode, &mut forest, &mut devices, &mut offsets)?;
+    let model = prepare_model(circuit, devices, mode)?;
     let model = history.waves.bind(circuit, model, mode)?;
     let point = circuit.evaluate_bound(model, history, mode, &mut forest, &offsets, &steps)?;
     for ((index, fet), (_, previous)) in circuit.mos_devices().zip(steps) {
@@ -140,6 +130,7 @@ pub(super) fn solve(
     for (i, fet) in circuit.jfets.iter().enumerate() {
         fet.remember(circuit.parts.len() + 2 * i, history, mode, &point)?;
     }
+    circuit.remember_lines(history, mode, &point)?;
     history.waves.accept(circuit, &point, mode)?;
     measurements(circuit, parts, &labels, &point)
 }
@@ -200,4 +191,22 @@ fn load_fets<'a>(
         steps.push(fet.load(index, history, mode, forest, devices)?);
     }
     Ok(steps)
+}
+
+fn prepare_model<'a>(
+    circuit: &Circuit,
+    devices: Vec<(&'a str, &'a str, &'a str, Element<'a>)>,
+    mode: Mode,
+) -> Result<spicesharp::Circuit<'a>, Error> {
+    let mut model = spicesharp::Circuit::new(devices)?
+        .with_pivoting(circuit.pivoting)
+        .with_tolerances(circuit.tolerances)?;
+    let limit = match mode {
+        Mode::Bias => circuit.iterations.bias,
+        Mode::Step(_) | Mode::Edge => circuit.iterations.step,
+    };
+    if let Some(limit) = limit {
+        model = model.with_iteration_limit(limit);
+    }
+    circuit.bind_windings(model, mode)
 }

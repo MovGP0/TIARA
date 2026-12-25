@@ -1,6 +1,7 @@
 //! Map SPICE electrical length to propagation time at the editor boundary.
 use super::{Diagnostic, Element, Model, Name, Parameter, Record, Symbols, Token, number, problem};
-use crate::dc_solver::BoundLine;
+pub(super) use crate::dc_solver::BoundLine;
+use crate::dc_solver::LineModel;
 use spicesharp::Rlgc;
 use tiara_format_spice::line::{self, Timing};
 use tiara_format_spice::lossy_line::{self, Card};
@@ -51,20 +52,18 @@ impl Symbols {
                 td
             }
         };
-        let line = BoundLine {
-            name: reference.text.clone(),
-            nodes: std::array::from_fn(|i| words[1 + i].clone()),
-            impedance,
-            delay,
-            distributed: None,
-        };
+        let line = BoundLine::new(
+            reference.text.clone(),
+            std::array::from_fn(|i| words[1 + i].clone()),
+            LineModel::Ideal { impedance, delay },
+        );
         Ok((
             Element {
                 reference,
                 nodes,
                 model: None,
                 switch: None,
-                line: Some(Box::new(Binding::Ideal(line))),
+                line: Some(Box::new(line)),
                 bipolar: None,
                 mosfet: None,
                 diode: super::diode::Instance::default(),
@@ -77,51 +76,18 @@ impl Symbols {
     }
 }
 
-#[derive(Debug)]
-pub(super) enum Binding {
-    Ideal(BoundLine),
-    Distributed {
-        name: String,
-        nodes: [String; 4],
-        model: Rlgc,
-    },
-}
-
-impl Binding {
-    pub(super) fn device(&self) -> (&str, &str, &str, spicesharp::Element<'_>) {
-        match self {
-            Self::Ideal(line) => line.device(),
-            Self::Distributed { name, nodes, model } => (
-                name,
-                &nodes[0],
-                &nodes[1],
-                spicesharp::Element::DistributedLine([&nodes[2], &nodes[3]], *model),
-            ),
+impl BoundLine {
+    pub(super) fn transient(&self, reference: &Name) -> Result<Self, Diagnostic> {
+        if !self.supports_transient() {
+            return Err(Diagnostic {
+                bytes: reference.bytes.clone(),
+                message: format!(
+                    "{} needs a static RG, series RL, shunt GC or distortionless line (positive L and C with R/L = G/C) for transient analysis. DC and AC are available.",
+                    reference.text
+                ),
+            });
         }
-    }
-
-    pub(super) fn transient(&self, reference: &Name) -> Result<BoundLine, Diagnostic> {
-        match self {
-            Self::Ideal(line) => Ok(line.clone()),
-            Self::Distributed { name, nodes, model } => {
-                let Some((wave, _)) = model.distortionless([&nodes[2], &nodes[3]]) else {
-                    return Err(Diagnostic {
-                        bytes: reference.bytes.clone(),
-                        message: format!(
-                            "{} needs positive L and C with R/L = G/C for transient analysis. DC and AC are available.",
-                            reference.text
-                        ),
-                    });
-                };
-                Ok(BoundLine {
-                    name: name.clone(),
-                    nodes: nodes.clone(),
-                    impedance: wave.impedance,
-                    delay: wave.delay,
-                    distributed: Some(*model),
-                })
-            }
-        }
+        Ok(self.clone())
     }
 }
 
@@ -201,11 +167,11 @@ impl Symbols {
             }
             words.push(format!("LEN={:e}", model.length));
         }
-        let line = Binding::Distributed {
-            name: reference.text.clone(),
-            nodes: std::array::from_fn(|i| words[1 + i].clone()),
-            model,
-        };
+        let line = BoundLine::new(
+            reference.text.clone(),
+            std::array::from_fn(|i| words[1 + i].clone()),
+            LineModel::Distributed(model),
+        );
         Ok((
             Element {
                 reference,

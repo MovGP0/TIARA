@@ -303,6 +303,13 @@ fn trial_error(
                 // to avoid overflowing either Q or the difference of two Qs.
                 Some(Part::Capacitor { farads, .. }) => floor = charge / farads,
                 Some(Part::Inductor { .. }) => {}
+                None if let Some(line) = circuit.line_storage(part) => {
+                    // Local line states use the same volts and amperes
+                    // as discrete reactive components.
+                    if let spicesharp::LumpedLine::Shunt { capacitance, .. } = line {
+                        floor = charge / capacitance;
+                    }
+                }
                 // Diodes use their card index. JFET, MOS and bipolar slots
                 // follow the ordinary cards and already contain coulombs.
                 _ => {

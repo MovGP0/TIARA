@@ -435,3 +435,36 @@ fn diode_parallel_to_base_shares_the_step_unless_isolated_by_resistance() {
         }
     }
 }
+
+#[test]
+fn mixed_storage_retries_reach_the_stop_after_a_falling_collector_step() {
+    // Halving a rounded time difference five times used to leave a
+    // 2.3e-24 s step at the stop, causing a spurious Newton failure.
+    for (family, sign, pins) in [("NPN", 1., "b 0"), ("PNP", -1., "0 b")] {
+        let deck = format!(
+            "Mixed storage\nVb in 0 {}\nRb in b 100\nVc c 0 DC {start} PULSE({start} {sign} 1n 0 0 10n 20n)\nQ2 c b 0 m2\nD1 {pins} clip\nCx 0 b 100f\nQ1 c b 0 m1\n.model clip D(IS=1e-16 CJO=250f TT=1n)\n.model m1 {family}(IS=1e-16 TF=1n XTF=5 VTF=1)\n.model m2 {family}(IS=1e-16 TF=1n)\n.tran .5n 1.1n 0 .1n\n.end",
+            0.5 * sign,
+            start = 2. * sign
+        );
+        let t = run(&deck);
+        let edge = t
+            .rows
+            .iter()
+            .position(|row| (row[0] - 1e-9).abs() < 1e-22)
+            .unwrap();
+        let v = t.column("V(b)").unwrap();
+        let (before, after, end) = (sign * v[0], sign * v[edge], sign * v.last().unwrap());
+        assert!(after < end && end < before && before < 0.5);
+        // TT and IS match the second transistor, so the diode adds
+        // another copy of its diffusion charge plus the integral of
+        // CJO/sqrt(1-V) below the knee.
+        let charge = |b: f64, c| {
+            500e-15_f64.mul_add(
+                1. - (1. - b).sqrt(),
+                node_charge(b, c, &[5., 0., 0.], 100e-15),
+            )
+        };
+        close(charge(before, 2.), charge(after, 1.), 1e-25);
+        close(t.rows.last().unwrap()[0], 1.1e-9, 1e-24);
+    }
+}

@@ -204,6 +204,13 @@ pub(super) fn run_counted(
             continue;
         }
 
+        // Halve the intended interval on retries. Subtracting rounded
+        // endpoints here would bake a time error into every later step
+        // and can leave a spurious, ill-conditioned sliver at the stop.
+        // When clipped, halve only the span up to the actual boundary.
+        let unclipped = next.to_bits() == proposed.to_bits();
+        let retry = 0.5 * if unclipped { intended } else { elapsed };
+
         // Estimate local error by comparing one step against two half steps
         // from the same history. Only accepted half steps advance the state.
         let result = trial(
@@ -231,7 +238,7 @@ pub(super) fn run_counted(
                     return Err(why);
                 }
                 rejected = Some(why);
-                trial_interval = elapsed * 0.5;
+                trial_interval = retry;
                 continue;
             }
             other => other?,
@@ -239,7 +246,7 @@ pub(super) fn run_counted(
         rejected = None;
         if error > 1.0 {
             hold_growth = growth_delay(grid, rule);
-            trial_interval = elapsed * 0.5;
+            trial_interval = retry;
             continue;
         }
         emit(&mut output, &first, middle, &mut reports)?;
@@ -252,11 +259,7 @@ pub(super) fn run_counted(
             omitted,
         )?;
         history = fine_history;
-        rounding = if next.to_bits() == proposed.to_bits() {
-            elapsed - increment
-        } else {
-            0.
-        };
+        rounding = if unclipped { elapsed - increment } else { 0. };
         at = next;
         trial_interval = if hold_growth == 0 && error < 0.25 {
             (2.0 * trial_interval).min(max_step)

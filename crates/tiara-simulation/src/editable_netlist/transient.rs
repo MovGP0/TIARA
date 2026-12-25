@@ -54,6 +54,11 @@ impl Program {
         let mut table =
             dc_solver::edited_transient(&self.netlist, &request, bindings).map_err(|why| {
                 let mut diagnostic = problem(why.to_string());
+                if matches!(why, dc_solver::Error::Pivot(_))
+                    && let Some(key) = &self.analyses.pivot_key
+                {
+                    diagnostic.bytes.clone_from(key);
+                }
                 if let dc_solver::Error::Newton { device, .. } = why
                     && let Some(part) = self.elements.iter().find(|e| e.reference.text == device)
                 {
@@ -149,6 +154,7 @@ impl Program {
         }
         Ok(dc_solver::EditedModels {
             tolerances: self.tolerances(),
+            pivoting: self.pivoting()?,
             iterations: self.analyses.numerical.iterations,
             diodes,
             jfets,

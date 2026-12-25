@@ -105,7 +105,9 @@ pub(super) fn solve(
     }
     circuit.load_switches(parts, &labels, &mut devices)?;
     devices.extend(circuit.lines.iter().map(super::BoundLine::device));
-    let mut model = spicesharp::Circuit::new(devices)?.with_tolerances(circuit.tolerances)?;
+    let mut model = spicesharp::Circuit::new(devices)?
+        .with_pivoting(circuit.pivoting)
+        .with_tolerances(circuit.tolerances)?;
     let limit = match mode {
         Mode::Bias => circuit.iterations.bias,
         Mode::Step(_) | Mode::Edge => circuit.iterations.step,

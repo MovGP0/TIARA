@@ -76,14 +76,14 @@ impl<'a> Islands<'a> {
 
     // One temporary voltage reference per island chooses coordinates.
     // Balance was checked above, so none can supply current.
-    fn relative(&self, parts: &[Part]) -> Result<Table, Error> {
+    fn relative(&self, parts: &[Part], pivoting: spicesharp::Pivoting) -> Result<Table, Error> {
         let mut anchored = parts.to_vec();
         anchored.extend(self.root.iter().skip(1).map(|name| Part::Voltage {
             from: (*name).into(),
             to: GROUND.into(),
             volts: 0.,
         }));
-        let mut table = crate::linear::bias(&anchored, false).ok_or(Error::DoesNotSettle)??;
+        let mut table = crate::linear::configured_bias(&anchored, false, pivoting)?;
         let keep = table.columns.len() - (self.root.len() - 1);
         table.columns.truncate(keep);
         table.rows[0].truncate(keep);
@@ -153,7 +153,7 @@ impl<'a> Islands<'a> {
                 basis[i] = 0.;
             }
         }
-        let answer = eliminate(matrix, size)?;
+        let answer = eliminate(matrix, size, circuit.pivoting)?;
         if answer.iter().any(|v| !v.is_finite()) {
             return Err(Error::DoesNotSettle);
         }
@@ -220,7 +220,7 @@ pub(super) fn resolve(circuit: &Circuit, parts: &[Part], at: f64) -> Result<Opti
         Part::Current { amps, .. } => Some((p, *amps)),
         _ => None,
     }))?;
-    let mut table = islands.relative(parts)?;
+    let mut table = islands.relative(parts, circuit.pivoting)?;
     let offsets = islands.offsets(circuit, &table, at)?;
     for (column, value) in table.columns.iter().zip(&mut table.rows[0]) {
         if let Some(node) = column.strip_prefix("V(").and_then(|n| n.strip_suffix(')')) {

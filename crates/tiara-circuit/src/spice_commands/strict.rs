@@ -32,6 +32,8 @@ pub struct Location {
 pub struct Analyses {
     pub temperatures: Temperatures,
     pub numerical: NumericalOptions,
+    /// Original PIVTOL key for an absolute pivot rejection at run time.
+    pub pivot_key: Option<Range<usize>>,
     pub operating_point: bool,
     /// Optional SPICE sweep on the noise card, independent of the TINA .AC sweep.
     pub noise_sweep: Option<ac::Arguments>,
@@ -71,6 +73,10 @@ pub struct NumericalOptions {
     pub absolute_voltage: Option<f64>,
     /// RELTOL as a fraction of the comparison scale.
     pub relative: Option<f64>,
+    /// PIVREL, minimum fraction of the active column maximum.
+    pub pivot_relative: Option<f64>,
+    /// PIVTOL in the units of the original matrix coefficient.
+    pub pivot_absolute: Option<f64>,
     pub iterations: IterationLimits,
 }
 
@@ -135,6 +141,8 @@ impl Analyses {
                 "ABSTOL" => &mut self.numerical.absolute_current,
                 "VNTOL" => &mut self.numerical.absolute_voltage,
                 "RELTOL" => &mut self.numerical.relative,
+                "PIVREL" => &mut self.numerical.pivot_relative,
+                "PIVTOL" => &mut self.numerical.pivot_absolute,
                 _ => {
                     return Err(Diagnostic::at(
                         name,
@@ -154,6 +162,10 @@ impl Analyses {
                 "TEMP" | "TNOM" if number <= -273.15 => Some("must be above absolute zero"),
                 "GMIN" if number < 0. => Some("must be nonnegative (S)"),
                 "ABSTOL" if number <= 0. => Some("must be positive (A)"),
+                "PIVREL" if number <= 0. || number > 1. => {
+                    Some("must be greater than zero and at most one")
+                }
+                "PIVTOL" if number <= 0. => Some("must be positive"),
                 "VNTOL" if number <= 0. => Some("must be positive (V)"),
                 "RELTOL" if number <= 0. || number >= 1. => {
                     Some("must be greater than zero and less than one")
@@ -164,6 +176,9 @@ impl Analyses {
                 return Err(Diagnostic::at(&value, format!(".OPTIONS {key} {reason}.")));
             }
             *slot = Some(number);
+            if key == "PIVTOL" {
+                self.pivot_key = Some(name.bytes.clone());
+            }
         }
         Ok(())
     }

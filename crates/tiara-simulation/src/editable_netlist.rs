@@ -52,6 +52,12 @@ pub struct Program {
 }
 
 impl Program {
+    fn pivoting(&self) -> Result<spicesharp::Pivoting, Diagnostic> {
+        let options = self.analyses.numerical;
+        spicesharp::Pivoting::new(options.pivot_relative, options.pivot_absolute)
+            .map_err(|why| self.solve_error(&why))
+    }
+
     const fn tolerances(&self) -> spicesharp::Tolerances {
         let options = self.analyses.numerical;
         spicesharp::Tolerances {

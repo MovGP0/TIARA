@@ -148,6 +148,7 @@ impl Program {
                 .iter()
                 .find(|e| e.reference.text == *name)
                 .map(|e| e.reference.bytes.clone()),
+            Error::Pivot(_) => self.analyses.pivot_key.clone(),
             Error::Singular(name) => self
                 .elements
                 .iter()
@@ -310,7 +311,9 @@ impl Program {
             let [from, to] = dc_solver::ends_of(part);
             devices.push((label, from, to, element));
         }
+        let pivoting = self.pivoting()?;
         let mut circuit = Circuit::new(devices)
+            .map(|c| c.with_pivoting(pivoting))
             .and_then(|c| c.with_tolerances(self.tolerances()))
             .and_then(|c| c.with_couplings(&self.couplings))
             .map_err(|e| self.solve_error(&e))?;

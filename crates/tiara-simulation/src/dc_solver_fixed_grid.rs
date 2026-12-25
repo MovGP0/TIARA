@@ -66,7 +66,10 @@ impl Grid<'_> {
             _ if !circuit.clamps.is_empty() || circuit.has_models() => None,
             TransientRule::Trapezoidal if !self.history.ramp_caps.is_empty() => None,
             TransientRule::Gear(_) => None,
-            _ => Linear::new(&circuit.parts, &names, false)?,
+            _ => Linear::new(&circuit.parts, &names, false)?.map(|model| Linear {
+                circuit: model.circuit.with_pivoting(circuit.pivoting),
+                ..model
+            }),
         };
         let mut backend = linear
             .as_ref()

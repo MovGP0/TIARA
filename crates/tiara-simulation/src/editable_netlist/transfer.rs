@@ -281,7 +281,10 @@ impl Program {
                 let point = circuit
                     .op_at(changes.iter().copied(), accepted.as_ref())
                     .map_err(|why| {
-                        if matches!(why, spicesharp::Error::NoConvergence(_)) {
+                        if matches!(
+                            why,
+                            spicesharp::Error::NoConvergence(_) | spicesharp::Error::Pivot(_)
+                        ) {
                             // Use the original deck, even when a model sweep rebuilt its cards.
                             failure = Some(self.solve_error(&why).bytes);
                         }

@@ -5,7 +5,10 @@ use tiara_format_spice::coupling;
 
 impl Program {
     pub(super) fn requires_binding(&self) -> bool {
-        !self.couplings.is_empty()
+        let options = self.analyses.numerical;
+        options.pivot_relative.is_some()
+            || options.pivot_absolute.is_some()
+            || !self.couplings.is_empty()
             || self
                 .elements
                 .iter()

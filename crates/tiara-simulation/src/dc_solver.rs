@@ -194,6 +194,8 @@ pub enum Error {
     NoGround,
     /// A transient resistor (possibly a storage companion) has a nonpositive resistance.
     StepResistance,
+    /// An explicit PIVTOL rejected a nonzero pivot.
+    Pivot(String),
     /// A named nonlinear device exhausted the iterations for this phase.
     Newton { device: String, phase: NewtonPhase },
     /// The circuit does not settle anywhere - two sources fighting, or a
@@ -209,6 +211,7 @@ impl std::fmt::Display for Error {
             Self::Unreadable(line) => write!(f, "this cannot be read: {line}"),
             Self::PwlDomain(what) | Self::ConflictingPresets(what) => f.write_str(what),
             Self::NoGround => write!(f, "the circuit has no ground"),
+            Self::Pivot(detail) => f.write_str(detail),
             Self::StepResistance => write!(f, "transient resistance must be positive"),
             Self::Newton { device, phase } => {
                 let context = match phase {
@@ -339,9 +342,10 @@ pub(crate) fn read_devices(lines: &[String]) -> Result<Vec<Part>, Error> {
     Ok(read_cards(lines)?.parts)
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 struct Circuit {
     tolerances: spicesharp::Tolerances,
+    pivoting: spicesharp::Pivoting,
     iterations: IterationLimits,
     diode_models: BTreeMap<usize, (String, spicesharp::DiodeModel)>,
     jfets: Vec<BoundJfet>,
@@ -488,21 +492,12 @@ fn read_cards(lines: &[String]) -> Result<Circuit, Error> {
         });
     }
     Ok(Circuit {
-        tolerances: spicesharp::Tolerances::default(),
-        iterations: IterationLimits::default(),
-        diode_models: BTreeMap::new(),
-        jfets: Vec::new(),
-        mosfets: Vec::new(),
-        bipolars: Vec::new(),
-        switches: Vec::new(),
-        lines: Vec::new(),
-        couplings: spicesharp::Couplings::default(),
-        clamps: Vec::new(),
         parts,
         drives,
         saved_storage,
         voltage_presets,
         nodesets,
+        ..Circuit::default()
     })
 }
 
@@ -1043,7 +1038,7 @@ fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
         matrix[row][size] = voltage;
     }
 
-    let answer = eliminate(matrix, size)?;
+    let answer = eliminate(matrix, size, spicesharp::Pivoting::default())?;
 
     let mut columns = Vec::with_capacity(size);
     let mut row = Vec::with_capacity(size);
@@ -1069,20 +1064,22 @@ fn solve_once(parts: &[Part], measure_inductors: bool) -> Result<Table, Error> {
 }
 
 /// Solves the matrix by elimination with partial pivoting.
-fn eliminate(mut matrix: Vec<Vec<f64>>, size: usize) -> Result<Vec<f64>, Error> {
+fn eliminate(
+    mut matrix: Vec<Vec<f64>>,
+    size: usize,
+    pivoting: spicesharp::Pivoting,
+) -> Result<Vec<f64>, Error> {
     for column in 0..size {
-        // The biggest remaining entry in this column is the pivot, which is
-        // what keeps the arithmetic honest when values differ by orders.
-        let mut biggest = column;
-        for row in column + 1..size {
-            if matrix[row][column].abs() > matrix[biggest][column].abs() {
-                biggest = row;
-            }
-        }
+        let biggest = column
+            + pivoting.select(
+                &format!("equation {}", column + 1),
+                size - column,
+                |i, j| matrix[column + i][column + j].abs(),
+            )?;
         matrix.swap(column, biggest);
 
         let pivot = matrix[column][column];
-        if pivot.abs() < 1e-14 {
+        if pivoting == spicesharp::Pivoting::default() && pivot.abs() < 1e-14 {
             return Err(Error::DoesNotSettle);
         }
         for row in column + 1..size {
@@ -1292,6 +1289,7 @@ pub fn transient_with_ceiling(
 
 pub(crate) struct EditedModels {
     pub tolerances: spicesharp::Tolerances,
+    pub pivoting: spicesharp::Pivoting,
     pub iterations: IterationLimits,
     pub diodes: BTreeMap<usize, (String, spicesharp::DiodeModel)>,
     pub jfets: Vec<BoundJfet>,
@@ -1333,6 +1331,7 @@ pub(crate) fn edited_transient(
     .map_err(Error::Beyond)?;
     let EditedModels {
         tolerances,
+        pivoting,
         iterations,
         diodes: models,
         jfets,
@@ -1344,6 +1343,7 @@ pub(crate) fn edited_transient(
     } = bindings;
     let mut circuit = Circuit::read(netlist)?;
     circuit.tolerances = tolerances;
+    circuit.pivoting = pivoting;
     circuit.iterations = iterations;
     circuit.couplings = couplings;
     circuit.lines = lines;
@@ -1798,7 +1798,10 @@ fn integrate(
     let table = if circuit.has_models() {
         bound::solve(circuit, &devices, history, bound::Mode::Step(integration)).map_err(|why| {
             match why {
-                Error::DoesNotSettle | Error::Newton { .. } | Error::StepResistance => why,
+                Error::DoesNotSettle
+                | Error::Newton { .. }
+                | Error::StepResistance
+                | Error::Pivot(_) => why,
                 _ => Error::Unreadable(format!("At {next:e} s: {why}")),
             }
         })?

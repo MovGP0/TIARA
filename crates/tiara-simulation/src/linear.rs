@@ -42,6 +42,7 @@ pub fn element(part: &Part, bias: bool) -> Option<Element<'_>> {
 impl From<spicesharp::Error> for Error {
     fn from(error: spicesharp::Error) -> Self {
         match error {
+            spicesharp::Error::Pivot(_) => Self::Pivot(error.to_string()),
             spicesharp::Error::MissingGround => Self::NoGround,
             spicesharp::Error::TooLarge(_) => Self::Beyond(error.to_string()),
             spicesharp::Error::Singular(_) | spicesharp::Error::NonFinite => Self::DoesNotSettle,
@@ -90,23 +91,34 @@ impl<'a> Linear<'a> {
 }
 
 pub fn bias(parts: &[Part], measure_coils: bool) -> Option<Result<Table, Error>> {
-    bias_model(parts, true, measure_coils)
+    bias_model(parts, true, measure_coils, spicesharp::Pivoting::default())
 }
 
 pub fn bias_with_ideal_coils(parts: &[Part], measure_coils: bool) -> Option<Result<Table, Error>> {
-    bias_model(parts, false, measure_coils)
+    bias_model(parts, false, measure_coils, spicesharp::Pivoting::default())
+}
+
+pub fn configured_bias(
+    parts: &[Part],
+    measure_coils: bool,
+    pivoting: spicesharp::Pivoting,
+) -> Result<Table, Error> {
+    bias_model(parts, true, measure_coils, pivoting)
+        .ok_or_else(|| Error::Beyond("Pivot options for this device".into()))?
 }
 
 fn bias_model(
     parts: &[Part],
     regularize_coils: bool,
     measure_coils: bool,
+    pivoting: spicesharp::Pivoting,
 ) -> Option<Result<Table, Error>> {
     let names = labels(parts);
-    let model = match Linear::new(parts, &names, regularize_coils) {
+    let mut model = match Linear::new(parts, &names, regularize_coils) {
         Ok(model) => model?,
         Err(why) => return Some(Err(why)),
     };
+    model.circuit = model.circuit.with_pivoting(pivoting);
     let point = model.circuit.op().map_err(Error::from);
     Some(point.and_then(|point| {
         let mut columns: Vec<_> = model

@@ -212,6 +212,9 @@ pub(super) fn transient(
     at: f64,
 ) -> Result<Table, Error> {
     if circuit.clamps.is_empty() {
+        if circuit.pivoting != spicesharp::Pivoting::default() {
+            return crate::linear::configured_bias(&parts, false, circuit.pivoting);
+        }
         return super::solve(&parts);
     }
     continue_from(circuit, parts, segments, false).map_err(|why| match why {
@@ -226,6 +229,9 @@ pub(super) fn initial(
     segments: &mut Vec<usize>,
 ) -> Result<Table, Error> {
     if circuit.clamps.is_empty() {
+        if circuit.pivoting != spicesharp::Pivoting::default() {
+            return crate::linear::configured_bias(parts, true, circuit.pivoting);
+        }
         return super::solve_with_nodesets(parts, &circuit.nodesets, true);
     }
     continue_from(circuit, parts.to_vec(), segments, true)

@@ -228,7 +228,7 @@ fn invalid_lines_and_missing_physics_are_explicit() -> Result<(), Error> {
         },
         50.,
     )?;
-    assert!(matches!(circuit.noise("V","b","0"),Err(Error::UnsupportedNoise(name,_)) if name=="O"));
+    assert!(circuit.noise("V", "b", "0")?.at(1e6)?.output_density > 0.);
     assert!(
         matches!(circuit.transient(Integration::Trapezoidal),Err(Error::InvalidValue(name)) if name.contains('O'))
     );

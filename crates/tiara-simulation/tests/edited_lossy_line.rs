@@ -69,7 +69,7 @@ fn txl_length_override_is_local_and_survives_recompilation() {
 }
 
 #[test]
-fn mixed_lines_keep_both_ports_and_locate_unsupported_analyses() {
+fn mixed_lines_keep_both_ports_and_only_dissipative_lines_emit_noise() {
     let text = "Mixed\nV1 in 0 DC 10 AC 1\nR1 in a 50\nT1 a 0 mid 0 Z0=50 TD=1n\nO1 mid 0 b 0 cable\nR2 b 0 30\n.model cable LTRA(R=1 G=.01 L=1u C=1p LEN=10)\n.tran 1n 4n\n.noise V(b) V1 LIN 2 1 10\n.end";
     let p = compile(text).unwrap();
     let nodes = p.dc_nodal_voltages().unwrap();
@@ -81,14 +81,21 @@ fn mixed_lines_keep_both_ports_and_locate_unsupported_analyses() {
     for (node, want) in [("a", input), ("mid", input), ("b", output)] {
         near(nodes.iter().find(|r| r.node == node).unwrap().volts, want);
     }
-    for e in [
-        compile(text).unwrap().transient(None).unwrap_err(),
-        compile(text).unwrap().noise().unwrap_err(),
-    ] {
-        assert_eq!(&text[e.bytes], "O1", "{}", e.message);
-    }
+    let e = compile(text).unwrap().transient(None).unwrap_err();
+    assert_eq!(&text[e.bytes], "O1", "{}", e.message);
     let lossless = text.replace("R=1 G=.01 ", "");
-    compile(&lossless).unwrap().noise().unwrap();
+    for (deck, emits) in [(text, true), (lossless.as_str(), false)] {
+        let run = compile(deck).unwrap().noise().unwrap();
+        assert!(!run.columns.iter().any(|name| name.starts_with("T1 ")));
+        let col = run
+            .columns
+            .iter()
+            .position(|name| name == "O1 thermal [V/√Hz]");
+        assert_eq!(col.is_some(), emits);
+        if let Some(i) = col {
+            assert!(run.rows.iter().all(|row| row[i].is_some_and(|d| d > 0.)));
+        }
+    }
 }
 
 #[test]

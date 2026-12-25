@@ -105,15 +105,6 @@ impl<'a> Circuit<'a> {
                 .ok_or_else(|| Error::Unknown(key.into()))
         };
         let output = [node(positive)?, node(negative)?];
-        if let Some(line) = self.devices.iter().find(|d| {
-            matches!(d.element,
-            Element::DistributedLine(_, model) if model.resistance > 0. || model.conductance > 0.)
-        }) {
-            return Err(Error::UnsupportedNoise(
-                line.name.into(),
-                "distributed line losses",
-            ));
-        }
         let biased = self.devices.iter().any(|d| {
             matches!(
                 d.element,
@@ -183,8 +174,9 @@ impl<'a> Circuit<'a> {
     }
 }
 impl<'a> NoiseAnalysis<'_, 'a> {
-    /// Set the ambient Johnson noise temperature in kelvin for resistors and
-    /// conducting switch paths. Explicit resistor temperatures take precedence.
+    /// Set the ambient Johnson noise temperature in kelvin for resistors,
+    /// conducting switch paths and distributed lines. Explicit resistor
+    /// temperatures take precedence.
     /// The caller supplies resistances and semiconductor models at their working
     /// temperatures when building the circuit.
     ///
@@ -281,6 +273,12 @@ impl<'a> NoiseAnalysis<'_, 'a> {
                 // A zero-ohm short has no physical noise source. For a branch
                 // equation use series voltage noise and its adjoint coefficient.
                 Element::Resistor(0.) => 0.,
+                Element::DistributedLine(_, model)
+                    if model.resistance > 0. || model.conductance > 0. =>
+                {
+                    let i = c.branches[d.name];
+                    self.ambient_amplitude * model.thermal_gain(omega, [z[i], z[i + 1]])?
+                }
                 Element::Resistor(r) if c.branches.contains_key(d.name) => {
                     z[c.branches[d.name]].norm() * self.resistor_noise(d.name) * r.sqrt()
                 }

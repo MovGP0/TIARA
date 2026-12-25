@@ -65,7 +65,7 @@ When the two runtimes disagree, investigate the device equations first.
 | Transient | [Time-domain tests](tests/transient.rs) check exponential decay, LC energy, initial conditions, variable intervals and retries after a failed step. | Backward Euler, trapezoidal and [variable-step Gear 1–6](#transient-stepping). Gear tracks scalar storage, the intrinsic JFET gate junctions, all four bipolar charge branches and the five Level 1 MOSFET charge branches. |
 | Coupled inductors | [Winding tests](tests/coupling.rs) check reciprocity, reflected power, initial flux, ramp response and passive magnetic energy. | Linear inductors with signed coupling and ideal limits. No saturation or hysteretic cores. |
 | Lossless transmission lines | [Port tests](tests/line.rs) check both currents, phase, power conservation, open and short terminations, prehistory and interpolation. | Positive constant impedance and one-way delay. No frequency-dependent loss or dispersion. |
-| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. Noise requires zero R and G. Transients require positive L and C with R/L = G/C. |
+| Distributed RLGC lines | [Circuit tests](tests/rlgc.rs) check both port currents, loss, delay, transfer matrices, resonance and cascading. | DC and AC for passive uniform lines. [Thermal noise](tests/rlgc_noise.rs) includes both ports. Transients require positive L and C with R/L = G/C. |
 | Source waveforms | [Waveform tests](tests/waveforms.rs) check pulse transitions, damped sine, piecewise-linear interpolation and invalid parameters. The live comparison includes AM and SFFM. | Manual sampling or automatic subdivision at source corners, with optional adaptive error control. |
 
 Other upstream families outside this implementation include higher MOS levels,
@@ -211,7 +211,16 @@ Here sinhc(θ) = sinh(θ)/θ with limit 1 at zero. The solver uses sums
 and differences of the two ports for weak attenuation, including the
 pure series and shunt limits. Above one neper it uses attenuated traveling
 waves to avoid growing exponentials and preserve weak transmission.
-Noise analysis reports the line by name if R or G is nonzero.
+For noise analysis the line has a uniform ambient temperature T. Each
+lossy line reports one output contribution in V/√Hz. The two ports are
+correlated. For branch equations `A V + B I = e`, the one-sided source
+covariance is `−2 k T (A B† + B A†)`, where † denotes conjugate transpose.
+The solver projects this covariance through the two adjoint branch
+coefficients. In the weak-loss case it integrates the squared even and
+odd field profiles to retain small losses in reactive lines. In the
+traveling-wave case it includes the cross term from the complex wave
+impedance. An ideal line or a distributed line with zero R and G
+contributes no thermal noise.
 
 When L and C are positive and R/L = G/C, `Rlgc::distortionless` returns
 a constant wave impedance √(L/C), delay ℓ√(LC) and amplitude ratio

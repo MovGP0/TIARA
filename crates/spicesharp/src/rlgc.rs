@@ -65,8 +65,7 @@ impl Rlgc {
         line.valid().then(|| (line, (-loss).exp()))
     }
 
-    // Each row multiplies [V1, I1, V2, I2] and has zero right-hand side.
-    pub(crate) fn rows(self, omega: f64) -> Result<[[C; 4]; 2], Error> {
+    fn basis(self, omega: f64) -> Result<Basis, Error> {
         let z = C::new(
             self.resistance * self.length,
             self.inductance * self.length * omega,
@@ -82,21 +81,31 @@ impl Rlgc {
         if !theta.is_finite() {
             return Err(Error::NonFinite);
         }
-        let rows = if theta.re > 1. {
+        Ok(if theta.re > 1. {
             // Modal equations lose cross-coupling to cancellation on a long
             // line. Keep even very small transmissions explicitly instead.
-            let impedance = z.fdiv(theta);
-            let wave = (-theta).exp();
-            [
+            Basis::Waves {
+                impedance: z.fdiv(theta),
+                wave: (-theta).exp(),
+            }
+        } else {
+            Basis::Modes { z, y, theta }
+        })
+    }
+
+    // Each row multiplies [V1, I1, V2, I2] and has zero right-hand side.
+    pub(crate) fn rows(self, omega: f64) -> Result<[[C; 4]; 2], Error> {
+        let rows = match self.basis(omega)? {
+            Basis::Waves { impedance, wave } => [
                 [C::ONE, -impedance, -wave, -wave * impedance],
                 [-wave, -wave * impedance, C::ONE, -impedance],
-            ]
-        } else {
-            // Sum and difference of the two telegrapher equations.
-            // At theta=0 these give I1+I2=Y V and V1-V2=Z I for a
-            // pure shunt or series impedance, with no division by Z or Y.
-            let (c, k) = modal(theta);
-            [[-k * y, c, -k * y, c], [c, -k * z, -c, k * z]]
+            ],
+            Basis::Modes { z, y, theta } => {
+                // At theta=0 these give I1+I2=Y V and V1-V2=Z I for a
+                // pure shunt or series impedance without dividing by Z or Y.
+                let (c, k) = modal(theta);
+                [[-k * y, c, -k * y, c], [c, -k * z, -c, k * z]]
+            }
         };
         if rows.iter().flatten().all(|v| v.is_finite()) {
             Ok(rows)
@@ -105,6 +114,14 @@ impl Rlgc {
         }
     }
 }
+
+// The two noise sensitivities refer to the same branch equations as the stamp.
+enum Basis {
+    Waves { impedance: C, wave: C },
+    Modes { z: C, y: C, theta: C },
+}
+
+mod noise;
 
 // Passive square root of z*y. Computing the magnitude from separate
 // square roots avoids overflow of the product. Compute attenuation

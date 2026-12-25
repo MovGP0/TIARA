@@ -26790,7 +26790,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -26799,7 +26799,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -11.43 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -26945,7 +26945,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.08 -7.62) (xy 5.08 -15.24)
+					(xy 5.08 -7.62) (xy 5.08 -12.7)
 				)
 				(stroke
 					(width 0)
@@ -26957,7 +26957,7 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -6.35) (xy 7.62 -15.24)
+					(xy 7.62 -6.35) (xy 7.62 -10.16)
 				)
 				(stroke
 					(width 0)
@@ -26968,48 +26968,43 @@
 				)
 			)
 			(text "+Vs"
-				(at 2.286 0 900)
+				(at 1.92 1.36 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.73 0.73)
 					)
-					(justify left bottom)
-				)
-			)
-			(text "VREF1"
-				(at 2.54 -15.748 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
 				)
 			)
 			(text "-Vs"
-				(at 4.826 1.27 900)
+				(at 4.46 -0.85 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.73 0.73)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "VREF1"
+				(at 1.92 -12.7 900)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
 				)
 			)
 			(text "VREF2"
-				(at 5.08 -14.478 900)
+				(at 4.46 -10.65 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.73 0.73)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "RG"
-				(at 7.62 -10.414 900)
+				(at 7 -8.4 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.73 0.73)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin input line
@@ -27066,7 +27061,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 2.54 -20.32 90)
 				(length 5.08)
 				(name "VREF1"
@@ -27102,7 +27097,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 5.08 -17.78 90)
 				(length 5.08)
 				(name "VREF2"
@@ -27120,7 +27115,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "RG"
@@ -27168,7 +27163,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -27177,7 +27172,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -11.43 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -27323,7 +27318,7 @@
 			)
 			(polyline
 				(pts
-					(xy 5.08 -7.62) (xy 5.08 -15.24)
+					(xy 5.08 -7.62) (xy 5.08 -12.7)
 				)
 				(stroke
 					(width 0)
@@ -27335,7 +27330,7 @@
 			)
 			(polyline
 				(pts
-					(xy 7.62 -6.35) (xy 7.62 -15.24)
+					(xy 7.62 -6.35) (xy 7.62 -10.16)
 				)
 				(stroke
 					(width 0)
@@ -27346,48 +27341,43 @@
 				)
 			)
 			(text "+Vs"
-				(at 2.286 0 900)
+				(at 1.92 1.36 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.73 0.73)
 					)
-					(justify left bottom)
-				)
-			)
-			(text "VREF1"
-				(at 2.54 -15.748 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
 				)
 			)
 			(text "-Vs"
-				(at 4.826 1.27 900)
+				(at 4.46 -0.85 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.73 0.73)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "VREF1"
+				(at 1.92 -12.7 900)
+				(effects
+					(font
+						(size 0.73 0.73)
+					)
 				)
 			)
 			(text "VREF2"
-				(at 5.08 -14.478 900)
+				(at 4.46 -10.65 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.73 0.73)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "RG"
-				(at 7.62 -10.414 900)
+				(at 7 -8.4 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.73 0.73)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin input line
@@ -27444,7 +27434,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 2.54 -20.32 90)
 				(length 5.08)
 				(name "VREF1"
@@ -27480,7 +27470,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 5.08 -17.78 90)
 				(length 5.08)
 				(name "VREF2"
@@ -27498,7 +27488,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 7.62 -15.24 90)
 				(length 5.08)
 				(name "RG"
@@ -27756,7 +27746,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 13.97 -3.81 0)
+			(at 16.51 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -27765,7 +27755,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 13.97 -10.16 0)
+			(at 16.51 -16.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -27791,7 +27781,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "JFET Input Instrumentation Amplifier with Rail-to-Rail Output"
+		(property "Description" "16 V Rail-to-Rail, Zero-Drift, Precision Instrumentation Amplifier"
 			(at 0 0 0)
 			(effects
 				(font
@@ -27897,40 +27887,56 @@
 					(type none)
 				)
 			)
-			(text "+Vs"
-				(at 7.62 -2.54 900)
+			(polyline
+				(pts
+					(xy 5.08 -12.7) (xy 5.08 -15.24)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VREF1"
+				(at 4.4 -15.34 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.68 0.68)
 					)
-					(justify left bottom)
+				)
+			)
+			(text "VREF2"
+				(at 12 -11.48 900)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "+Vs"
+				(at 6.91 -1.7 900)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
 				)
 			)
 			(text "-Vs"
-				(at 7.62 -12.7 900)
+				(at 6.91 -13.7 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "RG"
-				(at 8.89 -2.54 900)
+				(at 9.43 -1.7 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify left)
-				)
-			)
-			(text "REF"
-				(at 12.7 -10.16 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -27943,7 +27949,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27979,7 +27985,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27997,7 +28003,7 @@
 						)
 					)
 				)
-				(number "2"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28005,7 +28011,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 10.16 5.08 270)
 				(length 5.08)
 				(name "RG"
@@ -28023,10 +28029,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 12.7 -17.78 90)
 				(length 5.08)
-				(name "REF"
+				(name "VREF2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28059,6 +28065,24 @@
 					)
 				)
 			)
+			(pin input line
+				(at 5.08 -20.32 90)
+				(length 5.08)
+				(name "VREF1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
@@ -28071,7 +28095,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 13.97 -3.81 0)
+			(at 16.51 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -28080,7 +28104,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 13.97 -10.16 0)
+			(at 16.51 -16.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -28106,7 +28130,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "JFET Input Instrumentation Amplifier with Rail-to-Rail Output"
+		(property "Description" "16 V Rail-to-Rail, Zero-Drift, Precision Instrumentation Amplifier"
 			(at 0 0 0)
 			(effects
 				(font
@@ -28212,40 +28236,56 @@
 					(type none)
 				)
 			)
-			(text "+Vs"
-				(at 7.62 -2.54 900)
+			(polyline
+				(pts
+					(xy 5.08 -12.7) (xy 5.08 -15.24)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "VREF1"
+				(at 4.4 -15.34 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.68 0.68)
 					)
-					(justify left bottom)
+				)
+			)
+			(text "VREF2"
+				(at 12 -11.48 900)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "+Vs"
+				(at 6.91 -1.7 900)
+				(effects
+					(font
+						(size 0.78 0.78)
+					)
 				)
 			)
 			(text "-Vs"
-				(at 7.62 -12.7 900)
+				(at 6.91 -13.7 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "RG"
-				(at 8.89 -0.508 900)
+				(at 9.43 -1.7 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.78 0.78)
 					)
-					(justify right)
-				)
-			)
-			(text "REF"
-				(at 12.7 -10.16 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -28276,7 +28316,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28294,7 +28334,7 @@
 						)
 					)
 				)
-				(number "1"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28312,7 +28352,7 @@
 						)
 					)
 				)
-				(number "2"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28320,7 +28360,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin input line
 				(at 10.16 5.08 270)
 				(length 5.08)
 				(name "RG"
@@ -28338,10 +28378,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at 12.7 -17.78 90)
 				(length 5.08)
-				(name "REF"
+				(name "VREF2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -28367,6 +28407,24 @@
 					)
 				)
 				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 5.08 -20.32 90)
+				(length 5.08)
+				(name "VREF1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -89276,7 +89334,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 13.97 -2.54 0)
+			(at 16.51 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -89285,7 +89343,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 13.97 -13.97 0)
+			(at 16.51 -16.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -89633,48 +89691,43 @@
 				)
 			)
 			(text "VDD1"
-				(at 2.54 0 900)
+				(at 1.83 0.64 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND1"
-				(at 2.54 -15.24 900)
+				(at 1.83 -16.6 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
-			(text "SHDN"
-				(at 5.08 -13.97 900)
+			(text "SHTDN"
+				(at 4.37 -15.12 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.7 0.7)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "VDD2"
-				(at 10.16 -3.81 900)
+				(at 9.45 -2.57 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND2"
-				(at 10.16 -11.43 900)
+				(at 9.45 -12.72 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(pin input line
@@ -89833,7 +89886,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 13.97 -2.54 0)
+			(at 16.51 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -89842,7 +89895,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 13.97 -13.97 0)
+			(at 16.51 -16.51 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -89893,42 +89946,6 @@
 			(polyline
 				(pts
 					(xy 0 0) (xy 5.08 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -2.54) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 -12.7) (xy 2.54 -12.7)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.778 -13.462) (xy 1.778 -11.938)
 				)
 				(stroke
 					(width 0)
@@ -90214,45 +90231,57 @@
 				)
 			)
 			(text "VDD1"
-				(at 2.54 0 900)
+				(at 1.83 0.64 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND1"
-				(at 2.54 -15.24 900)
+				(at 1.83 -16.6 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "VDD2"
-				(at 10.16 -3.81 900)
+				(at 9.45 -2.57 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.78 0.78)
 					)
-					(justify left bottom)
 				)
 			)
 			(text "GND2"
-				(at 10.16 -11.43 900)
+				(at 9.45 -12.72 900)
 				(effects
 					(font
-						(size 1.0668 1.0668)
+						(size 0.78 0.78)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "SHTDN"
+				(at 2.3 -3.25 0)
+				(effects
+					(font
+						(size 0.68 0.68)
+					)
+				)
+			)
+			(text "IN"
+				(at 1.3 -12.42 0)
+				(effects
+					(font
+						(size 0.84 0.84)
+					)
 				)
 			)
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "INN"
+				(name "SHTDN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90270,7 +90299,7 @@
 			(pin input line
 				(at -5.08 -12.7 0)
 				(length 5.08)
-				(name "INP"
+				(name "IN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -90408,7 +90437,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 10.16 1.27 0)
+			(at 8.89 4.06 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -90416,7 +90445,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -16.51 0)
+			(at 8.89 1.52 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -90441,7 +90470,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "3.5 - 15GHz AMF Series Amplifier"
+		(property "Description" "0.5 to 8 GHz RF amplifier with heat sink, case mounting pads only"
 			(at 0 0 0)
 			(effects
 				(font
@@ -90905,7 +90934,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 5.08 -22.86 90)
 				(length 0.508)
 				(name "CASE"
@@ -90923,7 +90952,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 7.62 -22.86 90)
 				(length 0.508)
 				(name "CASE"
@@ -90941,7 +90970,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 10.16 -22.86 90)
 				(length 0.508)
 				(name "CASE"
@@ -90959,7 +90988,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 12.7 -22.86 90)
 				(length 0.508)
 				(name "CASE"
@@ -157815,11 +157844,11 @@
 					(justify left)
 				)
 			)
-			(text "+RIN SENS"
+			(text "+RIN SENSE"
 				(at 0.762 -11.43 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.94 0.94)
 					)
 					(justify left)
 				)
@@ -157842,20 +157871,20 @@
 					(justify left)
 				)
 			)
-			(text "-RIN SENS"
+			(text "-RIN SENSE"
 				(at 0.762 -21.59 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.94 0.94)
 					)
 					(justify left)
 				)
 			)
-			(text "+RFB SENS"
+			(text "+RFB SENSE"
 				(at 0.762 -26.67 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.94 0.94)
 					)
 					(justify left)
 				)
@@ -157878,11 +157907,11 @@
 					(justify left)
 				)
 			)
-			(text "-RFB SENS"
+			(text "-RFB SENSE"
 				(at 0.762 -36.83 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.94 0.94)
 					)
 					(justify left)
 				)
@@ -158220,7 +158249,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at 40.64 -10.16 180)
 				(length 5.08)
 				(name "VCMO"
@@ -158310,7 +158339,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 40.64 -43.18 180)
 				(length 5.08)
 				(name "NC"
@@ -158339,6 +158368,63 @@
 					)
 				)
 				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -158959,7 +159045,7 @@
 				(at 1.27 -11.684 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.94 0.94)
 					)
 					(justify left)
 				)
@@ -158986,7 +159072,7 @@
 				(at 1.27 -19.304 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.94 0.94)
 					)
 					(justify left)
 				)
@@ -159013,7 +159099,7 @@
 				(at 1.27 -34.544 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.94 0.94)
 					)
 					(justify left)
 				)
@@ -159040,7 +159126,7 @@
 				(at 1.27 -42.164 0)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.94 0.94)
 					)
 					(justify left)
 				)
@@ -159382,7 +159468,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin no_connect line
 				(at 40.64 -7.62 180)
 				(length 5.08)
 				(name "NC"
@@ -159418,7 +159504,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at 40.64 -17.78 180)
 				(length 5.08)
 				(name "VCMO"
@@ -159472,16 +159558,69 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at 12.7 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(embedded_fonts no)
 	)
 	(symbol "ISL28617_a [alt]"
-		(pin_numbers
-			(hide yes)
-		)
 		(pin_names
 			(offset 1.27)
-			(hide yes)
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -159527,6 +159666,1137 @@
 					(size 1.27 1.27)
 				)
 				(hide yes)
+			)
+		)
+		(symbol "ISL28617_a [alt]_1_0"
+			(polyline
+				(pts
+					(xy 12.7 -8.89) (xy 12.7 -24.13)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -10.16) (xy 0 -10.16)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -12.7) (xy 0 -12.7)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -15.24) (xy 0 -15.24)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -17.78) (xy 0 -17.78)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -20.32) (xy 0 -20.32)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -22.86) (xy 0 -22.86)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -24.13) (xy 22.86 -16.51)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -31.75) (xy 12.7 -46.99)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -33.02) (xy 0 -33.02)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -35.56) (xy 0 -35.56)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -38.1) (xy 0 -38.1)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -40.64) (xy 0 -40.64)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -43.18) (xy 0 -43.18)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -45.72) (xy 0 -45.72)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 12.7 -46.99) (xy 22.86 -39.37)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.78 -20.32) (xy 17.78 -35.56)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 17.78 -27.94) (xy 22.86 -27.94)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 17.78 -27.94)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.32 -14.478) (xy 20.32 -11.43)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.32 -18.542) (xy 20.32 -21.59)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.32 -37.338) (xy 20.32 -34.29)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 20.32 -41.402) (xy 20.32 -44.45)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 21.59 -11.176)
+				(end 19.05 -11.684)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 21.59 -21.336)
+				(end 19.05 -21.844)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 21.59 -34.036)
+				(end 19.05 -34.544)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(rectangle
+				(start 21.59 -44.196)
+				(end 19.05 -44.704)
+				(stroke
+					(width -0.0001)
+					(type solid)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 22.86 -16.51) (xy 12.7 -8.89)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 22.86 -17.78) (xy 23.622 -17.78)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 22.86 -27.94) (xy 22.86 -17.78)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 22.86 -39.37) (xy 12.7 -31.75)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.13 -16.51) (xy 22.86 -16.51)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.13 -16.51) (xy 24.13 -25.4)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.13 -30.48) (xy 24.13 -39.37)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.13 -39.37) (xy 22.86 -39.37)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 24.638 -17.78) (xy 35.56 -17.78)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 -22.86) (xy 25.4 -33.02)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 -25.4) (xy 24.13 -25.4)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 -30.48) (xy 24.13 -30.48)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 25.4 -33.02) (xy 33.02 -27.94)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 30.226 -30.48)
+				(radius 0.508)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 30.48 -25.4) (xy 29.972 -25.908)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 33.02 -27.94) (xy 25.4 -22.86)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 35.56 0)
+				(end 0 -48.26)
+				(stroke
+					(width 0.0254)
+					(type solid)
+					(color 128 0 0 1)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy 35.56 -25.4) (xy 30.48 -25.4)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 35.56 -30.48) (xy 30.734 -30.48)
+				)
+				(stroke
+					(width 0)
+					(type solid)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "IN-"
+				(at 1.27 -9.144 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+					(justify left)
+				)
+			)
+			(text "-RIN SENSE"
+				(at 1.27 -11.684 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+					(justify left)
+				)
+			)
+			(text "-RIN"
+				(at 1.27 -14.224 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+					(justify left)
+				)
+			)
+			(text "+RIN"
+				(at 1.27 -16.764 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+					(justify left)
+				)
+			)
+			(text "+RIN SENSE"
+				(at 1.27 -19.304 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+					(justify left)
+				)
+			)
+			(text "IN+"
+				(at 1.27 -21.844 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+					(justify left)
+				)
+			)
+			(text "-VFB"
+				(at 1.27 -31.75 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+					(justify left)
+				)
+			)
+			(text "-RFB SENSE"
+				(at 1.27 -34.544 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+					(justify left)
+				)
+			)
+			(text "-RFB"
+				(at 1.27 -37.084 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+					(justify left)
+				)
+			)
+			(text "+RFB"
+				(at 1.27 -39.624 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+					(justify left)
+				)
+			)
+			(text "+RFB SENSE"
+				(at 1.27 -42.164 0)
+				(effects
+					(font
+						(size 0.94 0.94)
+					)
+					(justify left)
+				)
+			)
+			(text "+VFB"
+				(at 1.27 -44.45 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+					(justify left)
+				)
+			)
+			(text "VCC"
+				(at 20.32 -10.414 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "VEE"
+				(at 20.32 -22.606 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "VCC"
+				(at 20.32 -33.274 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "VEE"
+				(at 20.32 -45.466 0)
+				(effects
+					(font
+						(size 0.9144 0.9144)
+					)
+				)
+			)
+			(text "VCMO"
+				(at 30.48 -16.51 0)
+				(effects
+					(font
+						(size 1.2192 1.2192)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -2.54 0)
+				(length 5.08)
+				(name "VCO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -5.08 0)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -10.16 0)
+				(length 5.08)
+				(name "IN-"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "23"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -12.7 0)
+				(length 5.08)
+				(name "-RIN_SENSE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -15.24 0)
+				(length 5.08)
+				(name "-RIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -17.78 0)
+				(length 5.08)
+				(name "+RIN"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "21"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -20.32 0)
+				(length 5.08)
+				(name "+RIN_SENSE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -22.86 0)
+				(length 5.08)
+				(name "IN+"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "24"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -33.02 0)
+				(length 5.08)
+				(name "-VFB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -35.56 0)
+				(length 5.08)
+				(name "-RFB_SENSE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -38.1 0)
+				(length 5.08)
+				(name "-RFB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -40.64 0)
+				(length 5.08)
+				(name "+RFB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -43.18 0)
+				(length 5.08)
+				(name "+RFB_SENSE"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -5.08 -45.72 0)
+				(length 5.08)
+				(name "+VFB"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 40.64 -2.54 180)
+				(length 5.08)
+				(name "VEE"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 40.64 -5.08 180)
+				(length 5.08)
+				(name "VEO"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 40.64 -7.62 180)
+				(length 5.08)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 40.64 -10.16 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 40.64 -17.78 180)
+				(length 5.08)
+				(name "VCMO"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 40.64 -25.4 180)
+				(length 5.08)
+				(name "+VOUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 40.64 -30.48 180)
+				(length 5.08)
+				(name "-VOUT"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -5.08 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 12.7 -7.62 0)
+				(length 2.54)
+				(hide yes)
+				(name "DNC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "22"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
 			)
 		)
 		(embedded_fonts no)
@@ -311544,7 +312814,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -311553,7 +312823,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -11.43 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -311709,40 +312979,36 @@
 					(type none)
 				)
 			)
-			(text "+V"
-				(at 2.54 0 900)
+			(text "+Vs"
+				(at 1.86 0.45 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.76 0.76)
 					)
-					(justify left bottom)
-				)
-			)
-			(text "V-"
-				(at 2.54 -10.16 900)
-				(effects
-					(font
-						(size 0.9144 0.9144)
-					)
-					(justify right bottom)
 				)
 			)
 			(text "Cc1"
-				(at 5.08 0.508 900)
+				(at 4.4 -0.45 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.76 0.76)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "Cc2"
-				(at 7.62 0.508 900)
+				(at 6.94 -1.2 900)
 				(effects
 					(font
-						(size 0.9144 0.9144)
+						(size 0.76 0.76)
 					)
-					(justify right bottom)
+				)
+			)
+			(text "-Vs"
+				(at 1.86 -10.65 900)
+				(effects
+					(font
+						(size 0.76 0.76)
+					)
 				)
 			)
 			(pin input line
@@ -311883,7 +313149,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 8.89 -1.27 0)
+			(at 11.43 1.27 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -311892,7 +313158,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 8.89 -7.62 0)
+			(at 11.43 -11.43 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -312048,61 +313314,36 @@
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy 7.62 -6.35) (xy 7.62 -10.16)
-				)
-				(stroke
-					(width 0)
-					(type solid)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(text "+V"
-				(at 2.54 1.778 900)
+			(text "+Vs"
+				(at 1.86 0.45 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.76 0.76)
 					)
-					(justify right bottom)
-				)
-			)
-			(text "V-"
-				(at 2.54 -11.684 900)
-				(effects
-					(font
-						(size 1.2192 1.2192)
-					)
-					(justify left bottom)
 				)
 			)
 			(text "Cc1"
-				(at 5.08 1.524 900)
+				(at 4.4 -0.45 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.76 0.76)
 					)
-					(justify right bottom)
 				)
 			)
 			(text "Cc2"
-				(at 7.62 0.254 900)
+				(at 6.94 -1.2 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.76 0.76)
 					)
-					(justify right bottom)
 				)
 			)
-			(text "Ilim"
-				(at 7.62 -10.668 900)
+			(text "-Vs"
+				(at 1.86 -10.65 900)
 				(effects
 					(font
-						(size 1.2192 1.2192)
+						(size 0.76 0.76)
 					)
-					(justify left bottom)
 				)
 			)
 			(pin input line
@@ -312213,24 +313454,6 @@
 					)
 				)
 			)
-			(pin passive line
-				(at 7.62 -15.24 90)
-				(length 5.08)
-				(name "ILIM"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 			(pin output line
 				(at 15.24 -5.08 180)
 				(length 5.08)
@@ -312241,7 +313464,7 @@
 						)
 					)
 				)
-				(number "7"
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -316263,7 +317486,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "0.4 to 6 GHz low-noise RF amplifier, adjustable bias, shared RF output and DC feed"
 			(at 0 0 0)
 			(effects
 				(font
@@ -316405,10 +317628,10 @@
 					(type background)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "Ladj"
+				(name "Iadj"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -316477,7 +317700,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -2.54 180)
 				(length 5.08)
 				(name "NC"
@@ -316495,7 +317718,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -5.08 180)
 				(length 5.08)
 				(name "NC"
@@ -316531,7 +317754,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -17.78 180)
 				(length 5.08)
 				(name "NC"
@@ -316549,7 +317772,7 @@
 					)
 				)
 			)
-			(pin power_in line
+			(pin passive line
 				(at 25.4 -20.32 180)
 				(length 5.08)
 				(name "NC"

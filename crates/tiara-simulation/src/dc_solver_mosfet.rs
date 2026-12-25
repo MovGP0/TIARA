@@ -112,13 +112,7 @@ impl BoundMosfet {
         }
         let previous = Self::previous(index, history, mode);
         if matches!(mode, Mode::Edge) {
-            let pairs = [
-                (gate, source),
-                (gate, drain),
-                (gate, body),
-                (body, source),
-                (body, drain),
-            ];
+            let pairs = self.storage_nodes();
             let held = self.model.storage_voltages(previous.voltage)?;
             for (i, ((p, n), voltage)) in pairs.into_iter().zip(held).enumerate() {
                 if let Some(value) = voltage
@@ -134,6 +128,17 @@ impl BoundMosfet {
             }
         }
         Ok((&self.name, previous))
+    }
+
+    pub(super) fn storage_nodes(&self) -> [(&str, &str); 5] {
+        let [drain, gate, source, body] = &self.internal;
+        [
+            (gate, source),
+            (gate, drain),
+            (gate, body),
+            (body, source),
+            (body, drain),
+        ]
     }
 
     fn charge_conflict(&self) -> Error {

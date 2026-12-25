@@ -318,3 +318,35 @@ fn finite_drain_ramp_integrates_the_signed_meyer_gate_charge() {
         close(charge, -sign * oxide / 3., 0.004 * oxide / 3.);
     }
 }
+
+#[test]
+fn adaptive_meyer_ramp_compares_charge_over_the_whole_trial() {
+    let oxide = 3.9 * 8.854_187_818_8e-12 * (100e-6 * 100e-6) / 10e-9;
+    for (family, sign) in [("NMOS", 1.), ("PMOS", -1.)] {
+        let text = meyer_drain(family, sign, 0., "30n", "0");
+        let table = run(&text);
+        let gate = table.columns.iter().position(|v| v == "I(VG)").unwrap();
+        let charge = table
+            .rows
+            .windows(2)
+            .map(|w| w[1][gate] * (w[1][0] - w[0][0]))
+            .sum::<f64>();
+        close(charge, -sign * oxide / 3., 1e-5 * oxide / 3.);
+        // Reverse the gate source and split its rail into two sources.
+        // The extra 1k load draws steady current only from the lower rail.
+        let split = text.replace(
+            &format!("VG g 0 {}", 2. * sign),
+            &format!("VG mid g {}\nVB mid 0 {sign}\nRmid mid 0 1k", -sign),
+        );
+        let other = run(&split);
+        let upper = other.columns.iter().position(|v| v == "I(VG)").unwrap();
+        let lower = other.columns.iter().position(|v| v == "I(VB)").unwrap();
+        let mut reversed = 0.;
+        for w in other.rows.windows(2) {
+            let row = &w[1];
+            close(row[upper] + row[lower], -sign / 1e3, 1e-12);
+            reversed = row[upper].mul_add(row[0] - w[0][0], reversed);
+        }
+        close(reversed, -charge, 1e-5 * oxide / 3.);
+    }
+}

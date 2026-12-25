@@ -162,6 +162,7 @@ pub(super) fn run_counted(
 ) -> Result<(Table, u32), Error> {
     let (mut history, initial) = transient_start(circuit, initial_state, rule)?;
     let (mut output, mut reports) = initial_output(circuit, &history, &initial, grid, omitted)?;
+    let paths = clamped_storage(circuit, rule, output.columns.len());
     let stop = reports.stop;
     let mut at = 0.0;
     let mut rounding = 0.0;
@@ -205,19 +206,21 @@ pub(super) fn run_counted(
 
         // Estimate local error by comparing one step against two half steps
         // from the same history. Only accepted half steps advance the state.
-        let mut coarse_history = history.clone();
-        let mut fine_history = history.clone();
-        let attempt = (|| {
-            let coarse = transient_step(circuit, &mut coarse_history, at, next, None, &mut steps)?;
-            let first = transient_step(circuit, &mut fine_history, at, middle, None, &mut steps)?;
-            let last = transient_step(circuit, &mut fine_history, middle, next, None, &mut steps)?;
-            Ok((
-                first,
-                transient_row(&output.columns, &coarse, next)?,
-                transient_row(&output.columns, &last, next)?,
-            ))
-        })();
-        let (first, coarse_row, fine_row) = match attempt {
+        let result = trial(
+            circuit,
+            &history,
+            &output.columns,
+            &paths,
+            at,
+            next,
+            &mut steps,
+        );
+        let Trial {
+            first,
+            fine_row,
+            fine_history,
+            error,
+        } = match result {
             // Reducing dt lowers the capacitor companion resistance. If it
             // underflows to zero, report what forced the retry.
             Err(Error::StepResistance) => return Err(rejected.unwrap_or(Error::StepResistance)),
@@ -234,14 +237,6 @@ pub(super) fn run_counted(
             other => other?,
         };
         rejected = None;
-        let error = trial_error(
-            circuit,
-            &coarse_row,
-            &fine_row,
-            &history,
-            &coarse_history,
-            &fine_history,
-        );
         if error > 1.0 {
             hold_growth = growth_delay(grid, rule);
             trial_interval = elapsed * 0.5;
@@ -270,6 +265,58 @@ pub(super) fn run_counted(
             retained_interval(next, proposed, intended, elapsed)
         };
     }
+}
+
+struct Trial {
+    first: Table,
+    fine_row: Vec<f64>,
+    fine_history: TransientHistory,
+    error: f64,
+}
+
+fn trial(
+    circuit: &Circuit,
+    history: &TransientHistory,
+    columns: &[String],
+    paths: &[(usize, usize, f64)],
+    at: f64,
+    next: f64,
+    steps: &mut u32,
+) -> Result<Trial, Error> {
+    let middle = at.midpoint(next);
+    let mut coarse_history = history.clone();
+    let mut fine_history = history.clone();
+    let coarse = transient_step(circuit, &mut coarse_history, at, next, None, steps)?;
+    let first = transient_step(circuit, &mut fine_history, at, middle, None, steps)?;
+    // Save the first half's current directly. Subtracting accumulated
+    // charges can lose low bits on small steps after a long ramp.
+    let currents: Vec<_> = paths
+        .iter()
+        .map(|&(_, key, _)| fine_history.at(key).conjugate)
+        .collect();
+    let last = transient_step(circuit, &mut fine_history, middle, next, None, steps)?;
+    let fine_row = transient_row(columns, &last, next)?;
+    let mut estimate = std::borrow::Cow::from(fine_row.as_slice());
+    let weight = (middle - at) / (next - at);
+    for (&(column, key, sign), initial) in paths.iter().zip(currents) {
+        let difference = fine_history.at(key).conjugate - initial;
+        let value = &mut estimate.to_mut()[column];
+        *value = (sign * weight).mul_add(difference, *value);
+    }
+    let error = trial_error(
+        circuit,
+        &transient_row(columns, &coarse, next)?,
+        &estimate,
+        history,
+        &coarse_history,
+        &fine_history,
+    );
+    Ok(Trial {
+        first,
+        fine_row,
+        fine_history,
+        error,
+    })
 }
 
 // Reusing a rounded difference defeats compensated addition. Keep the
@@ -312,6 +359,62 @@ const fn retryable(error: &Error) -> bool {
                 ..
             }
     )
+}
+
+// A MOS storage branch directly across a path of ideal voltage sources
+// contributes -dQ/dt to each aligned source current. Backward Euler
+// reports an interval average. For step doubling compare the two charge
+// transfers over the SAME interval, preserving other endpoint currents.
+// The correction belongs only to the estimator, never the displayed row.
+fn clamped_storage(
+    circuit: &Circuit,
+    rule: TransientRule,
+    width: usize,
+) -> Vec<(usize, usize, f64)> {
+    use std::collections::BTreeMap;
+    if circuit.mosfets.is_empty() || !matches!(rule, TransientRule::BackwardEuler) {
+        return Vec::new();
+    }
+    let mut sources = BTreeMap::<&str, Vec<(&str, usize, f64)>>::new();
+    let mut column = width;
+    for part in circuit.parts.iter().rev() {
+        if let Part::Voltage { from, to, .. } = part {
+            column -= 1;
+            sources.entry(from).or_default().push((to, column, 1.));
+            sources.entry(to).or_default().push((from, column, -1.));
+        }
+    }
+    let mut paths = Vec::new();
+    for (base, fet) in circuit.mos_devices() {
+        for (i, (start, end)) in fet.storage_nodes().into_iter().enumerate() {
+            if start == end || !sources.contains_key(end) {
+                continue;
+            }
+            let mut parents = BTreeMap::new();
+            let mut pending = vec![start];
+            while let Some(node) = pending.pop() {
+                if node == end {
+                    let mut at = end;
+                    while at != start {
+                        let (prior, col, sign) = parents[at];
+                        paths.push((col, base + i, sign));
+                        at = prior;
+                    }
+                    break;
+                }
+                for &(next, col, sign) in sources.get(node).into_iter().flatten() {
+                    if next != start
+                        && let std::collections::btree_map::Entry::Vacant(slot) =
+                            parents.entry(next)
+                    {
+                        slot.insert((node, col, sign));
+                        pending.push(next);
+                    }
+                }
+            }
+        }
+    }
+    paths
 }
 
 fn normalized_error(coarse: f64, fine: f64, floor: f64) -> f64 {

@@ -8850,7 +8850,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4017b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8861,7 +8861,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Decade Johnson counter with ten decoded outputs, rising-edge clock and active-high clock inhibit"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter Johnson decade"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9152,7 +9174,7 @@
 			(pin output line
 				(at 10.16 -12.7 180)
 				(length 3.81)
-				(name "Co"
+				(name "CO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9170,7 +9192,7 @@
 			(pin input line
 				(at -10.16 7.62 0)
 				(length 3.81)
-				(name "~{CP1}"
+				(name "INH"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9185,10 +9207,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input clock
 				(at -10.16 15.24 0)
 				(length 3.81)
-				(name "CP0"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11155,7 +11177,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4018b.pdf"
 			(at 0 2.54 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11166,7 +11188,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Presettable five-stage divide-by-N counter with complemented outputs and external feedback"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter presettable divider"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11269,7 +11313,7 @@
 			(pin input line
 				(at -12.7 -2.54 0)
 				(length 7.62)
-				(name "P0"
+				(name "P1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11287,7 +11331,7 @@
 			(pin input line
 				(at -12.7 -5.08 0)
 				(length 7.62)
-				(name "P1"
+				(name "P2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11302,10 +11346,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 7.62)
-				(name "~{Q1}"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11320,10 +11364,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -2.54 180)
 				(length 7.62)
-				(name "~{Q0}"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11338,10 +11382,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -7.62 180)
 				(length 7.62)
-				(name "~{Q2}"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11359,7 +11403,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 7.62)
-				(name "P2"
+				(name "P3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11395,7 +11439,7 @@
 			(pin input line
 				(at -12.7 -10.16 0)
 				(length 7.62)
-				(name "P3"
+				(name "P4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11413,7 +11457,7 @@
 			(pin input line
 				(at -12.7 5.08 0)
 				(length 7.62)
-				(name "PL"
+				(name "PE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11428,10 +11472,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -10.16 180)
 				(length 7.62)
-				(name "~{Q3}"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11449,7 +11493,7 @@
 			(pin input line
 				(at -12.7 -12.7 0)
 				(length 7.62)
-				(name "P4"
+				(name "P5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11464,10 +11508,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 -12.7 180)
 				(length 7.62)
-				(name "~{Q4}"
+				(name "Q5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13745,7 +13789,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4020b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13756,7 +13800,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "14-stage binary ripple counter, falling-edge clock, stages 2 and 3 not brought out"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter binary ripple"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13857,7 +13923,7 @@
 			(pin output line
 				(at 10.16 -7.62 180)
 				(length 3.81)
-				(name "Q11"
+				(name "Q12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13875,7 +13941,7 @@
 			(pin output line
 				(at 10.16 -10.16 180)
 				(length 3.81)
-				(name "Q12"
+				(name "Q13"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13893,7 +13959,7 @@
 			(pin output line
 				(at 10.16 -12.7 180)
 				(length 3.81)
-				(name "Q13"
+				(name "Q14"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13911,7 +13977,7 @@
 			(pin output line
 				(at 10.16 7.62 180)
 				(length 3.81)
-				(name "Q5"
+				(name "Q6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13929,7 +13995,7 @@
 			(pin output line
 				(at 10.16 10.16 180)
 				(length 3.81)
-				(name "Q4"
+				(name "Q5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13947,7 +14013,7 @@
 			(pin output line
 				(at 10.16 5.08 180)
 				(length 3.81)
-				(name "Q6"
+				(name "Q7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13965,7 +14031,7 @@
 			(pin output line
 				(at 10.16 12.7 180)
 				(length 3.81)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13983,7 +14049,7 @@
 			(pin output line
 				(at 10.16 15.24 180)
 				(length 3.81)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -13998,10 +14064,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -10.16 10.16 0)
 				(length 3.81)
-				(name "~{CLK}"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14037,7 +14103,7 @@
 			(pin output line
 				(at 10.16 0 180)
 				(length 3.81)
-				(name "Q8"
+				(name "Q9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14055,7 +14121,7 @@
 			(pin output line
 				(at 10.16 2.54 180)
 				(length 3.81)
-				(name "Q7"
+				(name "Q8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14073,7 +14139,7 @@
 			(pin output line
 				(at 10.16 -2.54 180)
 				(length 3.81)
-				(name "Q9"
+				(name "Q10"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14091,7 +14157,7 @@
 			(pin output line
 				(at 10.16 -5.08 180)
 				(length 3.81)
-				(name "Q10"
+				(name "Q11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15076,7 +15142,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4022b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15087,7 +15153,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Octal Johnson counter with eight decoded outputs, rising-edge clock and active-high clock inhibit"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter Johnson octal"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15188,6 +15276,44 @@
 					(effects
 						(font
 							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -15.24 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 0.94 0.94)
 						)
 					)
 				)
@@ -15354,7 +15480,7 @@
 			(pin output line
 				(at 10.16 -10.16 180)
 				(length 3.81)
-				(name "Co"
+				(name "CO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15372,7 +15498,7 @@
 			(pin input line
 				(at -10.16 6.35 0)
 				(length 3.81)
-				(name "~{CP1}"
+				(name "INH"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15387,10 +15513,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input clock
 				(at -10.16 10.16 0)
 				(length 3.81)
-				(name "CP0"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16108,7 +16234,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4024b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16119,7 +16245,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "7-stage binary ripple counter with falling-edge clock and active-high reset"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter binary ripple"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm* TSSOP?14_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16178,12 +16326,69 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 		)
 		(symbol "4024_1_1"
-			(pin input clock
+			(pin input inverted_clock
 				(at -10.16 5.08 0)
 				(length 3.81)
-				(name "~{CLK}"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16219,7 +16424,7 @@
 			(pin output line
 				(at 10.16 -6.35 180)
 				(length 3.81)
-				(name "Q6"
+				(name "Q7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16237,7 +16442,7 @@
 			(pin output line
 				(at 10.16 -3.81 180)
 				(length 3.81)
-				(name "Q5"
+				(name "Q6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16255,7 +16460,7 @@
 			(pin output line
 				(at 10.16 -1.27 180)
 				(length 3.81)
-				(name "Q4"
+				(name "Q5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16273,7 +16478,7 @@
 			(pin output line
 				(at 10.16 1.27 180)
 				(length 3.81)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16291,7 +16496,7 @@
 			(pin output line
 				(at 10.16 3.81 180)
 				(length 3.81)
-				(name "Q2"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16309,7 +16514,7 @@
 			(pin output line
 				(at 10.16 6.35 180)
 				(length 3.81)
-				(name "Q1"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -16327,7 +16532,7 @@
 			(pin output line
 				(at 10.16 8.89 180)
 				(length 3.81)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -18921,7 +19126,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4029b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18932,7 +19137,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Presettable binary or BCD up/down counter, rising-edge clock and active-low carry input and output"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter binary BCD up down"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19038,7 +19265,7 @@
 			(pin input line
 				(at -12.7 -1.27 0)
 				(length 7.62)
-				(name "PL"
+				(name "PE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19056,7 +19283,7 @@
 			(pin output line
 				(at 12.7 -15.24 180)
 				(length 7.62)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19074,7 +19301,7 @@
 			(pin input line
 				(at -12.7 -15.24 0)
 				(length 7.62)
-				(name "P3"
+				(name "P4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19092,7 +19319,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 7.62)
-				(name "P0"
+				(name "P1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19107,10 +19334,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -12.7 2.54 0)
 				(length 7.62)
-				(name "~{CE}"
+				(name "CI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19128,7 +19355,7 @@
 			(pin output line
 				(at 12.7 -7.62 180)
 				(length 7.62)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19143,10 +19370,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 12.7 1.27 180)
 				(length 7.62)
-				(name "~{TC}"
+				(name "CO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19182,7 +19409,7 @@
 			(pin input line
 				(at -12.7 8.89 0)
 				(length 7.62)
-				(name "B/D"
+				(name "B/~{D}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19200,7 +19427,7 @@
 			(pin input line
 				(at -12.7 6.35 0)
 				(length 7.62)
-				(name "U/D"
+				(name "U/~{D}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19218,7 +19445,7 @@
 			(pin output line
 				(at 12.7 -10.16 180)
 				(length 7.62)
-				(name "Q1"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19236,7 +19463,7 @@
 			(pin input line
 				(at -12.7 -10.16 0)
 				(length 7.62)
-				(name "P1"
+				(name "P2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19254,7 +19481,7 @@
 			(pin input line
 				(at -12.7 -12.7 0)
 				(length 7.62)
-				(name "P2"
+				(name "P3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19272,7 +19499,7 @@
 			(pin output line
 				(at 12.7 -12.7 180)
 				(length 7.62)
-				(name "Q2"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -19290,7 +19517,7 @@
 			(pin input clock
 				(at -12.7 -3.81 0)
 				(length 7.62)
-				(name "CK"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22461,7 +22688,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4040b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22472,7 +22699,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "12-stage binary ripple counter with falling-edge clock and active-high reset"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter binary ripple"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22536,7 +22785,7 @@
 			(pin output line
 				(at 10.16 -13.97 180)
 				(length 3.81)
-				(name "Q13"
+				(name "Q12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22554,7 +22803,7 @@
 			(pin output line
 				(at 10.16 1.27 180)
 				(length 3.81)
-				(name "Q7"
+				(name "Q6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22572,7 +22821,7 @@
 			(pin output line
 				(at 10.16 3.81 180)
 				(length 3.81)
-				(name "Q6"
+				(name "Q5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22590,7 +22839,7 @@
 			(pin output line
 				(at 10.16 -1.27 180)
 				(length 3.81)
-				(name "Q8"
+				(name "Q7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22608,7 +22857,7 @@
 			(pin output line
 				(at 10.16 6.35 180)
 				(length 3.81)
-				(name "Q5"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22626,7 +22875,7 @@
 			(pin output line
 				(at 10.16 8.89 180)
 				(length 3.81)
-				(name "Q4"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22644,7 +22893,7 @@
 			(pin output line
 				(at 10.16 11.43 180)
 				(length 3.81)
-				(name "Q3"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22662,7 +22911,7 @@
 			(pin output line
 				(at 10.16 13.97 180)
 				(length 3.81)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22677,7 +22926,7 @@
 					)
 				)
 			)
-			(pin input clock_low
+			(pin input inverted_clock
 				(at -10.16 10.16 0)
 				(length 3.81)
 				(name "CLK"
@@ -22716,7 +22965,7 @@
 			(pin output line
 				(at 10.16 -6.35 180)
 				(length 3.81)
-				(name "Q10"
+				(name "Q9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22734,7 +22983,7 @@
 			(pin output line
 				(at 10.16 -3.81 180)
 				(length 3.81)
-				(name "Q9"
+				(name "Q8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22752,7 +23001,7 @@
 			(pin output line
 				(at 10.16 -8.89 180)
 				(length 3.81)
-				(name "Q11"
+				(name "Q10"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -22770,7 +23019,7 @@
 			(pin output line
 				(at 10.16 -11.43 180)
 				(length 3.81)
-				(name "Q12"
+				(name "Q11"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27109,7 +27358,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.st.com/resource/en/datasheet/m74hc4060.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4060b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27120,7 +27369,7 @@
 				)
 			)
 		)
-		(property "Description" "Binary counter (14-stages) and oscillator"
+		(property "Description" "CMOS 14-stage binary ripple counter and oscillator, clock input on pin 11"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27131,7 +27380,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "binary counter oscillator"
+		(property "ki_keywords" "CMOS counter oscillator binary ripple"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27142,7 +27391,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*7.62* TSSOP*16*4.4x5* SOIC*16*3.9x9.9*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27298,10 +27547,10 @@
 					)
 				)
 			)
-			(pin input clock_low
+			(pin output line
 				(at -15.24 12.7 0)
 				(length 7.62)
-				(name "~{Φ0}"
+				(name "ΦO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27316,10 +27565,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin output inverted
 				(at -15.24 10.16 0)
 				(length 7.62)
-				(name "Φ0"
+				(name "ΦO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27334,10 +27583,10 @@
 					)
 				)
 			)
-			(pin input clock_low
+			(pin input inverted_clock
 				(at -15.24 7.62 0)
 				(length 7.62)
-				(name "~{Φ1}"
+				(name "ΦI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27355,7 +27604,7 @@
 			(pin input line
 				(at -15.24 2.54 0)
 				(length 7.62)
-				(name "CLR"
+				(name "MR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41153,7 +41402,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4510b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41164,7 +41413,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Presettable BCD up/down counter, rising-edge clock and active-low carry input and output"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter BCD up down"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41228,7 +41499,7 @@
 			(pin input line
 				(at -15.24 3.81 0)
 				(length 7.62)
-				(name "A4"
+				(name "P4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41246,7 +41517,7 @@
 			(pin input line
 				(at -15.24 11.43 0)
 				(length 7.62)
-				(name "A1"
+				(name "P1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41261,10 +41532,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin input inverted
 				(at -15.24 -1.27 0)
 				(length 7.62)
-				(name "~{Cin}"
+				(name "CI"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41297,10 +41568,10 @@
 					)
 				)
 			)
-			(pin output line
+			(pin output inverted
 				(at 15.24 -7.62 180)
 				(length 7.62)
-				(name "~{Cout}"
+				(name "CO"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41318,7 +41589,7 @@
 			(pin power_in line
 				(at 0 -15.24 90)
 				(length 2.54)
-				(name "Vss"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41354,7 +41625,7 @@
 			(pin input line
 				(at -15.24 -3.81 0)
 				(length 7.62)
-				(name "U/D"
+				(name "U/~{D}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41390,7 +41661,7 @@
 			(pin input line
 				(at -15.24 8.89 0)
 				(length 7.62)
-				(name "A2"
+				(name "P2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41408,7 +41679,7 @@
 			(pin input line
 				(at -15.24 6.35 0)
 				(length 7.62)
-				(name "A3"
+				(name "P3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -41462,7 +41733,7 @@
 			(pin power_in line
 				(at 0 15.24 270)
 				(length 2.54)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43273,7 +43544,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4518b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43284,7 +43555,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual BCD up counter, counts on clock rising with enable high or enable falling with clock low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter dual BCD"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43368,7 +43661,7 @@
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
-				(name "Vss"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43386,7 +43679,7 @@
 			(pin power_in line
 				(at 0 10.16 270)
 				(length 2.54)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43403,10 +43696,10 @@
 			)
 		)
 		(symbol "4518_1_1"
-			(pin input line
+			(pin input clock
 				(at -15.24 5.08 0)
 				(length 7.62)
-				(name "CP0"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43421,10 +43714,10 @@
 					)
 				)
 			)
-			(pin input inverted
+			(pin input inverted_clock
 				(at -15.24 2.54 0)
 				(length 7.62)
-				(name "CP1"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43442,7 +43735,7 @@
 			(pin output line
 				(at 15.24 5.08 180)
 				(length 7.62)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43460,7 +43753,7 @@
 			(pin output line
 				(at 15.24 2.54 180)
 				(length 7.62)
-				(name "Q1"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43478,7 +43771,7 @@
 			(pin output line
 				(at 15.24 0 180)
 				(length 7.62)
-				(name "Q2"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43496,7 +43789,7 @@
 			(pin output line
 				(at 15.24 -2.54 180)
 				(length 7.62)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43531,10 +43824,10 @@
 			)
 		)
 		(symbol "4518_2_1"
-			(pin input line
+			(pin input clock
 				(at -15.24 5.08 0)
 				(length 7.62)
-				(name "CP0"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43549,10 +43842,10 @@
 					)
 				)
 			)
-			(pin input inverted
+			(pin input inverted_clock
 				(at -15.24 2.54 0)
 				(length 7.62)
-				(name "CP1"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43570,7 +43863,7 @@
 			(pin output line
 				(at 15.24 5.08 180)
 				(length 7.62)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43588,7 +43881,7 @@
 			(pin output line
 				(at 15.24 2.54 180)
 				(length 7.62)
-				(name "Q1"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43606,7 +43899,7 @@
 			(pin output line
 				(at 15.24 0 180)
 				(length 7.62)
-				(name "Q2"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43624,7 +43917,7 @@
 			(pin output line
 				(at 15.24 -2.54 180)
 				(length 7.62)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43697,7 +43990,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4520b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43708,7 +44001,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual 4-bit binary up counter, counts on clock rising with enable high or enable falling with clock low"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS counter dual binary"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43792,7 +44107,7 @@
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
-				(name "Vss"
+				(name "VSS"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43810,7 +44125,7 @@
 			(pin power_in line
 				(at 0 10.16 270)
 				(length 2.54)
-				(name "Vdd"
+				(name "VDD"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43827,10 +44142,10 @@
 			)
 		)
 		(symbol "4520_1_1"
-			(pin input line
+			(pin input clock
 				(at -15.24 5.08 0)
 				(length 7.62)
-				(name "CP0"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43845,10 +44160,10 @@
 					)
 				)
 			)
-			(pin input inverted
+			(pin input inverted_clock
 				(at -15.24 2.54 0)
 				(length 7.62)
-				(name "CP1"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43866,7 +44181,7 @@
 			(pin output line
 				(at 15.24 5.08 180)
 				(length 7.62)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43884,7 +44199,7 @@
 			(pin output line
 				(at 15.24 2.54 180)
 				(length 7.62)
-				(name "Q1"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43902,7 +44217,7 @@
 			(pin output line
 				(at 15.24 0 180)
 				(length 7.62)
-				(name "Q2"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43920,7 +44235,7 @@
 			(pin output line
 				(at 15.24 -2.54 180)
 				(length 7.62)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43955,10 +44270,10 @@
 			)
 		)
 		(symbol "4520_2_1"
-			(pin input line
+			(pin input clock
 				(at -15.24 5.08 0)
 				(length 7.62)
-				(name "CP0"
+				(name "CLK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43973,10 +44288,10 @@
 					)
 				)
 			)
-			(pin input inverted
+			(pin input inverted_clock
 				(at -15.24 2.54 0)
 				(length 7.62)
-				(name "CP1"
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -43994,7 +44309,7 @@
 			(pin output line
 				(at 15.24 5.08 180)
 				(length 7.62)
-				(name "Q0"
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -44012,7 +44327,7 @@
 			(pin output line
 				(at 15.24 2.54 180)
 				(length 7.62)
-				(name "Q1"
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -44030,7 +44345,7 @@
 			(pin output line
 				(at 15.24 0 180)
 				(length 7.62)
-				(name "Q2"
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -44048,7 +44363,7 @@
 			(pin output line
 				(at 15.24 -2.54 180)
 				(length 7.62)
-				(name "Q3"
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)

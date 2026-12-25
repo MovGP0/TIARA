@@ -242,3 +242,89 @@ fn finite_ramp_retains_every_report_and_its_charge_current() {
         1e-10,
     );
 }
+
+#[test]
+fn diode_junction_shares_charge_with_the_open_line_after_a_singular_launch() {
+    // At M=0.5 and VJ=1 the reverse junction gives up
+    // 2*CJO*(sqrt(2-V)-1). At equilibrium this is the cable's 20n*V.
+    // With M=0 the same diode acts like a constant 10 nF capacitor.
+    let trap = TransientIntegration {
+        method: TransientIntegrationMethod::Trapezoidal,
+        order: 2,
+    };
+    for (grading, target) in [(0., 1. / 3.), (0.5, (13_f64.sqrt() - 3.) / 2.)] {
+        let deck = format!(
+            "Charge sharing\nVin in 0 1\nD1 a in held\n.model held D(IS=1e-20 CJO=10n M={grading})\nO1 a 0 b 0 rc\n{RC}\n.end"
+        );
+        for (integration, tolerance) in [(None, 1.5e-3), (Some(trap), 2e-5)] {
+            let settings = TransientSettings {
+                end_display: "4u".into(),
+                starting_point: StartingPoint::ZeroInitialValues,
+                integration,
+                ..Default::default()
+            };
+            let (TransientRun::Results(t), missing) = compile(&deck)
+                .unwrap()
+                .transient_with_omissions(Some(&settings))
+                .unwrap()
+            else {
+                panic!()
+            };
+            assert_eq!(missing, vec![0.]);
+            assert_eq!(t.rows.len(), 1000);
+            for name in ["V(a)", "V(b)"] {
+                near(t.column(name).unwrap()[999], target, tolerance);
+            }
+        }
+    }
+}
+
+#[test]
+fn direct_and_isolated_junctions_have_the_correct_finite_right_limits() {
+    for (kind, model) in [("rc", RC), ("lg", LG)] {
+        for rs in [0., 50.] {
+            let deck = format!(
+                "Shunt\n{STEP}\nO1 a 0 b 0 {kind}\n{model}\nD1 0 a held\n.model held D(IS=1e-20 CJO=10n RS={rs})\nRb b 0 50\n.tran .5n 4n 0 .1n\n.end"
+            );
+            let (t, missing) = detailed(&deck);
+            assert!(missing.is_empty());
+            let k = edge_row(&t);
+            // The RC port holds voltage. LG holds current, so the source
+            // sees the lead resistance in series with the held junction.
+            let expected = if kind == "rc" { 0. } else { rs / (rs + 50.) };
+            near(t.column("V(a)").unwrap()[k], expected, 1e-12);
+            near(t.column("I(Vin)").unwrap()[k], (expected - 1.) / 50., 1e-14);
+            near(t.column("V(b)").unwrap()[k], 0., 1e-12);
+        }
+    }
+}
+
+#[test]
+fn ideal_pulse_with_diode_load_omits_only_the_two_unbounded_rows() {
+    for card in [
+        "D(IS=1e-20)",
+        "D(IS=1e-20 CJO=1n)",
+        "D(IS=1e-20 CJO=1n RS=10)",
+    ] {
+        let deck = format!(
+            "Pulse\nVin a 0 DC 0 PULSE(0 1 .25u 0 0 1u 4u)\nO1 a 0 b 0 rc\n{RC}\nD1 0 b load\n.model load {card}\n.tran .125u 2u 0 10n\n.end"
+        );
+        let (t, missing) = detailed(&deck);
+        assert_eq!(t.rows.len(), 15);
+        assert_eq!(missing.len(), 2);
+        near(missing[0], 0.25e-6, 1e-21);
+        near(missing[1], 1.25e-6, 1e-21);
+        let b = t.column("V(b)").unwrap();
+        assert!(b[8] > 0.75 && b[14] < 0.35, "{card} {b:?}");
+        assert!(b.iter().all(|v| (-1e-10..=1.).contains(v)));
+    }
+}
+
+#[test]
+fn an_ideal_source_cannot_step_a_directly_parallel_junction() {
+    let deck = format!(
+        "Pinned\nVin a 0 PULSE(0 1 1n 0 0 1 2)\nO1 a 0 b 0 rc\n{RC}\nD1 0 a held\n.model held D(IS=1e-20 CJO=1n)\n.tran .5n 4n 0 .1n\n.end"
+    );
+    let e = compile(&deck).unwrap().transient(None).unwrap_err();
+    assert!(e.message.contains("diode junction voltage"), "{e:?}");
+}

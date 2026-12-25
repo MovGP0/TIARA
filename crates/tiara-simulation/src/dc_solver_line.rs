@@ -234,6 +234,10 @@ impl Waves {
                 Diffusion::Absent
             } else if local_storage
                 || circuit
+                    .diode_models
+                    .values()
+                    .any(|(_, model)| model.stores_charge())
+                || circuit
                     .parts
                     .iter()
                     .any(|part| matches!(part, Part::Capacitor { .. } | Part::Inductor { .. }))
@@ -407,11 +411,11 @@ impl Waves {
             .collect::<Result<Vec<_>, spicesharp::Error>>()?;
         Ok(model.with_line_inputs(inputs)?)
     }
-    // Only the linear edge solve may omit an unbounded reading. Other
-    // models need their own stored states and must use the guarded solve.
-    pub(super) fn linear_launch(&self, circuit: &Circuit) -> bool {
+    // Dynamic diodes have already been replaced with their held junction
+    // and lead resistance. Only static diodes still require a Newton solve.
+    // Switches and transistors need separate state handling at a jump.
+    pub(super) const fn can_launch(&self, circuit: &Circuit) -> bool {
         !matches!(self.diffusion, Diffusion::Absent)
-            && circuit.diode_models.is_empty()
             && circuit.bipolars.is_empty()
             && circuit.switches.is_empty()
             && circuit.mosfets.is_empty()

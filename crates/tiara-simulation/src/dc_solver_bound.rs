@@ -15,10 +15,6 @@ pub(super) enum Mode {
     Edge,
 }
 
-fn stores_charge(model: DiodeModel) -> bool {
-    model.capacitance > 0. || model.transit_time > 0.
-}
-
 fn diode_labels(circuit: &Circuit) -> Vec<String> {
     circuit
         .diode_models
@@ -55,7 +51,7 @@ pub(super) fn solve(
             let ((&k, (reference, model)), aux) = models.next().ok_or(Error::DoesNotSettle)?;
             name = reference;
             let model = *model;
-            if stores_charge(model) {
+            if model.stores_charge() {
                 match mode {
                     Mode::Edge
                         if model.resistance == 0.
@@ -115,7 +111,7 @@ pub(super) fn solve(
     circuit.load_switches(parts, &labels, &mut devices)?;
     circuit.load_lines(history, mode, &mut forest, &mut devices, &mut offsets)?;
     let model = prepare_model(circuit, devices, mode)?;
-    if matches!(mode, Mode::Edge) && history.waves.linear_launch(circuit) {
+    if matches!(mode, Mode::Edge) && history.waves.can_launch(circuit) {
         return history.waves.launch(circuit, model)?.map_or_else(
             || Ok(no_reading()),
             |point| measurements(circuit, parts, &labels, &point),

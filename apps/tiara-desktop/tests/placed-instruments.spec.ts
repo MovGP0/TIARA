@@ -108,6 +108,51 @@ test("a full log drops the oldest values and clears independently", () =>
   expect(log.length).toBe(0);
 });
 
+test("a running scope updates the quick voltage panel on its own sample clock", async ({ page }) =>
+{
+  const parts: Part[] = ["Oscilloscope", "Voltmeter"].map((kind, index) => ({
+    id: index + 1, kind, label: index ? "VM1" : "OSC1", value: "", at: { x: 16 + index * 16, y: 13 },
+    rotation: "None", mirrored: false, hidden: false, locked: false,
+    pins: draftSymbols[kind].pins.map(({ name, x, y }) => ({ name, offset: { x, y } })),
+  }));
+  const { calls } = await bench(page, { oscilloscope: settings, voltmeter: { mode: "dc" } }, (action, status) =>
+  {
+    if (action.type === "addScope")
+    {
+      status.ports.push("schematicVoltmeter");
+      status.devices.push({ instance: "1", channels: [{ number: 1, kind: "voltage", frequencyHz: null, units: ["V"] }],
+        scope: { settings: action.settings, mode: "stop", capture: null, stored: null } });
+      return "1";
+    }
+    if (action.type === "add")
+    {
+      status.devices.push({ instance: "2", channels: [{ number: 0, kind: "schematicVoltmeter", frequencyHz: null, units: ["V"] }] });
+      return "2";
+    }
+    if (action.type === "scope" && action.control === "run") { status.devices[0].scope!.mode = "run"; }
+    else if (action.type === "acquire" && action.instance === "1")
+    {
+      const meter = status.devices[1];
+      if (meter)
+      {
+        meter.quick = [{ instance: meter.instance, channel: 0, type: "voltmeter", held: false,
+          reading: { type: "value", volts: 10 / (2 + 1000 / 10e6) } }];
+      }
+    }
+    else { throw new Error("Unexpected action " + action.type); }
+    return null;
+  }, { parts, selected: [1], instrumentTerminals: { 1: [true, true] },
+    quickMeters: [{ id: 2, device: "voltmeter", positive: "IN", reference: "OUT", branch: null, error: null }] });
+  await page.getByRole("button", { name: "Open OSC1 · Oscilloscope" }).click();
+  const scope = page.getByRole("region", { name: "OSC1 · Simulated oscilloscope" });
+  await scope.getByRole("button", { name: "Run", exact: true }).click();
+  await expect.poll(() => calls.some(a => a.type === "acquire")).toBe(true);
+  await page.getByRole("button", { name: "Open meter VM1" }).press("Enter");
+  await expect(page.getByRole("region", { name: "Voltmeter VM1" }).locator("output")).toHaveText("4.99975 V");
+  expect(calls.filter(a => a.type === "start")).toHaveLength(1);
+  expect(calls.some(a => a.type === "acquire" && a.instance === "2")).toBe(false);
+});
+
 test("two placed scopes keep separate logs when their panels close", async ({ page }) =>
 {
   const parts: Part[] = [1, 2].map(id => ({

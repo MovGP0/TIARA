@@ -114,6 +114,9 @@ impl Device {
 
 impl Rack {
     pub(super) fn update_bench(&mut self, frames: &[Frame]) -> Result<(), String> {
+        if frames.len() >= 2 {
+            self.update_meters(frames)?;
+        }
         for meter in self
             .devices
             .values_mut()
@@ -207,6 +210,14 @@ impl Editor {
         if meter.is_held() {
             return Err("Release multimeter Hold before acquiring".into());
         }
+        self.prepare_waveform_meter_window(session)
+    }
+
+    pub(super) fn prepare_waveform_meter_window(
+        &mut self,
+        session: InstrumentSession,
+    ) -> Result<AcquisitionJob, String> {
+        let rack = self.rack(session)?;
         let Engine::Waveform(clock, waveform) = rack.engine.as_ref().ok_or("Pending setup")? else {
             return Err("Select waveform mode for voltage and current".into());
         };

@@ -59,6 +59,7 @@ export interface Device extends Partial<Panels> {
   scope?: Scope;
   generator?: Generator;
   meter?: BenchMeter;
+  quick?: Reading[];
   supply?: Power;
   load?: Power;
   channels: { number: number; kind: Port["type"]; lcr?: LcrPanel; held?: boolean; units: string[]; frequencyHz: number | null }[];

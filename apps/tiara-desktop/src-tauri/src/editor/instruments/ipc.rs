@@ -396,6 +396,8 @@ struct DeviceStatus {
     scope: Option<Box<Panel>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     meter: Option<super::bench::Panel>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    quick: Vec<readings::Reading>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pattern: Option<Box<super::logic::Pattern>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -534,6 +536,7 @@ impl Rack {
                         .scope
                         .as_deref()
                         .map(|scope| Box::new(Panel::from((scope, device.monitor.as_deref())))),
+                    quick: device.quick.iter().map(readings::quick_reading).collect(),
                     meter: device.bench.as_ref().map(super::bench::Bench::panel),
                     pattern: device.pattern.clone(),
                     analyzer: device.analyzer.clone(),
@@ -587,7 +590,14 @@ impl Editor {
                 Some(InstrumentMode::Impedance) => {
                     &["impedance", "schematicImpedance", "schematicLcr"]
                 }
-                Some(InstrumentMode::Dc | InstrumentMode::Transient | InstrumentMode::Waveform) => {
+                Some(InstrumentMode::Waveform) => &[
+                    "voltage",
+                    "current",
+                    "drive",
+                    "schematicVoltmeter",
+                    "schematicAmmeter",
+                ],
+                Some(InstrumentMode::Dc | InstrumentMode::Transient) => {
                     &["voltage", "current", "drive"]
                 }
                 None => &[],

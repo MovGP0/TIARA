@@ -1,5 +1,5 @@
 use super::{
-    ChannelId, DcDrive, Device, Engine, ImpedanceTest, InstrumentId, InstrumentMode, Rack,
+    Binding, ChannelId, DcDrive, Device, Engine, ImpedanceTest, InstrumentId, InstrumentMode, Rack,
 };
 use std::collections::BTreeSet;
 use tiara_circuit::{
@@ -97,12 +97,16 @@ pub struct InstrumentChannel {
 }
 
 impl InstrumentPort {
+    const fn quick(&self) -> bool {
+        matches!(
+            self,
+            Self::SchematicVoltmeter { .. } | Self::SchematicAmmeter { .. }
+        )
+    }
+
     const fn supported(&self, mode: InstrumentMode) -> bool {
         match mode {
-            InstrumentMode::Quick => matches!(
-                self,
-                Self::SchematicVoltmeter { .. } | Self::SchematicAmmeter { .. }
-            ),
+            InstrumentMode::Quick => self.quick(),
             InstrumentMode::Digital { .. } => matches!(self, Self::Logic(_)),
             InstrumentMode::Impedance => matches!(
                 self,
@@ -110,6 +114,7 @@ impl InstrumentPort {
                     | Self::SchematicImpedance { .. }
                     | Self::SchematicLcr { .. }
             ),
+            InstrumentMode::Waveform if self.quick() => true,
             InstrumentMode::Dc | InstrumentMode::Transient | InstrumentMode::Waveform => matches!(
                 self,
                 Self::Voltage(_) | Self::Drive(..) | Self::SeriesMeter(_)
@@ -164,6 +169,7 @@ impl Device {
         rack: &Rack,
         id: InstrumentId,
         channels: &[InstrumentChannel],
+        binding: &Binding,
     ) -> Result<Self, String> {
         let mut device = Self::default();
         let mut seen = BTreeSet::new();
@@ -178,7 +184,7 @@ impl Device {
                 instrument: id,
                 channel: channel.number,
             };
-            if matches!(rack.mode, InstrumentMode::Quick) {
+            if channel.port.quick() {
                 device.attach_meter(rack.context.document(), target, &channel.port)?;
                 continue;
             }
@@ -216,6 +222,16 @@ impl Device {
             } else {
                 device.probes.push(connection);
             }
+        }
+        if !device.quick.is_empty()
+            && (device.quick.len() != channels.len()
+                || !matches!(binding, Binding::Add | Binding::Update(_))
+                || rack
+                    .devices
+                    .get(&id)
+                    .is_some_and(|prior| prior.quick.is_empty()))
+        {
+            return Err("Attach schematic meters as separate devices".into());
         }
         device.check_displays(rack, id)?;
         Ok(device)

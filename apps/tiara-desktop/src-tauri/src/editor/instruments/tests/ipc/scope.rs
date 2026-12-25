@@ -168,6 +168,54 @@ fn ipc_scope_monitor_advances_on_stopped_sweep_without_replacing_capture() -> Re
 }
 
 #[test]
+fn ipc_scope_shares_the_divider_and_clock_with_a_quick_meter() -> Result<(), String> {
+    let (mut workspace, v, _) = super::quick::divider("10", false);
+    let owner = workspace.active_mut().interactive_owner();
+    let client = Client::new(workspace, ComponentLibrary::at(None))?;
+    let start = client.start(&owner, &json!({"type":"waveform"}))?;
+    let channels = json!([{"number":1,"port":{"type":"voltage","leads":[
+        {"type":"pin","value":{"part":v,"name":"+"}},
+        {"type":"pin","value":{"part":v,"name":"-"}}
+    ]}}]);
+    let scope = add(&client, &start, &channels)?;
+    let id = &scope["added"];
+    let meter = client.send(&json!({"type":"add","target":target(&scope),"channels":[
+        {"number":0,"port":{"type":"schematicVoltmeter","meter":v,"settings":{"mode":"dc"}}}
+    ]}))?;
+    let vm = &meter["added"];
+    let parallel = (0.001_f64 + 1.0 / 10e6).recip();
+    let expected = 10.0 * parallel / (1000.0 + parallel);
+    let stopped = acquire(&client, &meter, vm)?;
+    assert_eq!(panel(&stopped)["mode"], "stop");
+    let running = press(&client, &stopped, id, &json!("run"))?;
+    let sample = acquire(&client, &running, id)?;
+    let mean = |s: &Value| number(&panel(s)["capture"]["channels"][0]["measurements"]["meanVolts"]);
+    let reading = |s: &Value| number(&s["status"]["devices"][1]["quick"][0]["reading"]["volts"]);
+    assert!((reading(&stopped)? - expected).abs() < 1e-8);
+    assert!((mean(&sample)? - expected).abs() < 1e-8);
+    assert!((reading(&sample)? - mean(&sample)?).abs() < 1e-8);
+    let hold = client.send(
+        &json!({"type":"hold","target":target(&sample),"instance":vm,"channel":0,"hold":true}),
+    )?;
+    let next = acquire(&client, &hold, id)?;
+    assert_eq!(next["status"]["devices"][1]["quick"][0]["held"], true);
+    assert!((reading(&next)? - expected).abs() < 1e-8);
+    assert!(number(&next["status"]["lastPs"])? > number(&sample["status"]["lastPs"])?);
+    let removed = client.send(&json!({"type":"remove","target":target(&next),"instance":vm}))?;
+    let unloaded = acquire(&client, &removed, id)?;
+    assert!((mean(&unloaded)? - 5.0).abs() < 1e-8);
+    client.edit(|workspace| {
+        workspace.active_mut().edit(crate::editor::Edit::Place {
+            kind: "R".into(),
+            at: Point::new(60, 40),
+        })?;
+        Ok(())
+    })?;
+    assert!(acquire(&client, &unloaded, id).is_err());
+    Ok(())
+}
+
+#[test]
 fn ipc_scope_loaded_divider_counts_active_and_stopped_inputs_exactly_once() -> Result<(), String> {
     let (mut workspace, v, _) = super::quick::divider("10", false);
     let owner = workspace.active_mut().interactive_owner();

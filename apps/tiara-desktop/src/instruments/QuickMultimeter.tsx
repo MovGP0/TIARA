@@ -48,7 +48,7 @@ function Live({ device, port, settings, retry }: {
   device: QuickMeter["device"]; port: Port; settings: MeterSettings; retry: () => void;
 })
 {
-  const { view, hold } = useControlledInstrument({ mode: { type: "quick" }, frames: 1, stepPs: 1,
+  const { view, hold } = useControlledInstrument({ mode: { type: "waveform" }, frames: 1, stepPs: 1,
     channels: [{ number: 0, port }] });
   const [error, report] = useState("");
   const sample = view.state === "live" && view.measurements.find(item => item.channel === 0);

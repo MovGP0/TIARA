@@ -351,10 +351,12 @@ digits. For example, a current of `0.000025 A` appears as **25 µA**.
 resume. Changing mode, editing the circuit or closing the panel releases
 Hold. Switching documents closes the panels.
 
-The built-in transient solver supplies 128 equally spaced samples per
-window. **DC** shows the signed mean. **AC RMS** removes the mean before
-computing RMS. A window spans one cycle of the slowest undamped sine
-source, or 1 ms without one. Pulses and signals that do not complete
+Quick meters and the oscilloscope can run together. During a sweep the
+meters use the scope's sample window, counting the periodic boundary once.
+Stopping the sweep leaves the meters running. With only quick meters active,
+the solver supplies 128 equally spaced samples over one cycle of the slowest
+undamped sine source, or 1 ms without one. **DC** shows the signed mean.
+**AC RMS** removes the mean before computing RMS. Pulses and signals that do not complete
 whole cycles can give different readings between windows. Close or stop
 impedance and LCR panels before measuring voltage or current. Close all
 voltage and current panels to run a passive impedance test.

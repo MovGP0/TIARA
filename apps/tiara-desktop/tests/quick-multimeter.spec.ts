@@ -57,7 +57,7 @@ async function open(page: Page, disconnected = false)
     {
       case "status": break;
       case "start":
-        if (action.owner !== "Source:[]" || action.mode.type !== "quick") { throw new Error("Unexpected session"); }
+        if (action.owner !== "Source:[]" || action.mode.type !== "waveform") { throw new Error("Unexpected session"); }
         session = "Source/" + ++next;
         break;
       case "stop": invalidate(); break;
@@ -77,29 +77,28 @@ async function open(page: Page, disconnected = false)
         device.held = action.hold ? readings.get(device.port.meter) : undefined;
         break;
       }
-      case "measure":
+      case "acquire":
       {
         if (failure) { throw new Error(failure); }
-        const samples = [...devices].flatMap(([instance, { port, held }]) =>
-        {
-          const reading = held ?? readings.get(port.meter);
-          return reading ? [{ instance, channel: 0, type: port.type === "schematicVoltmeter" ? "voltmeter" : "ammeter",
-            held: !!held, reading }] : [];
-        });
         if (delay)
         {
           delay = false;
           await new Promise<void>(resolve => { release = resolve; });
         }
-        return { type: "measurements", target: action.target, readings: samples };
+        break;
       }
       default: throw new Error("Unexpected action " + action.type);
     }
-    if (action.type !== "status") { revision++; }
+    if (action.type !== "status" && action.type !== "acquire") { revision++; }
     return { type: "status", added, status: { owner: "Source:[]", revision: String(revision), session,
-      ready: !!session, mode: session ? { type: "quick" } : null,
+      ready: !!session, mode: session ? { type: "waveform" } : null,
       ports: ["schematicVoltmeter", "schematicAmmeter"], devices: [...devices].map(([instance, { port, held }]) =>
-        ({ instance, channels: [{ number: 0, kind: port.type, held: !!held }] })) } };
+      {
+        const reading = held ?? readings.get(port.meter);
+        const quick = reading ? [{ instance, channel: 0, type: port.type === "schematicVoltmeter" ? "voltmeter" : "ammeter",
+          held: !!held, reading }] : [];
+        return { instance, quick, channels: [{ number: 0, kind: port.type, held: !!held }] };
+      }) } };
   });
   await mockTauri(page, ({ empty, analysis, disconnected }) =>
   {

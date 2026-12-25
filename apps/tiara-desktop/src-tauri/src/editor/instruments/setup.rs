@@ -193,7 +193,7 @@ impl InstrumentSetup {
                 explicit_limit
             },
         };
-        if matches!(self.mode, InstrumentMode::Quick) {
+        if matches!(self.mode, InstrumentMode::Quick | InstrumentMode::Waveform) {
             // A parallel ammeter would short the load even when the user
             // has only opened a voltmeter on this circuit.
             for (_, kind, port) in spice_netlist::schematic_probes(&self.document) {
@@ -201,6 +201,8 @@ impl InstrumentSetup {
                     port?;
                 }
             }
+        }
+        if matches!(self.mode, InstrumentMode::Quick) {
             let step_ps = tiara_simulation::instrument::meter_interval_ps(&deck)?;
             return Acquisition::transient(circuit, deck, None, options)
                 .map(|clock| Engine::Quick(clock, step_ps));

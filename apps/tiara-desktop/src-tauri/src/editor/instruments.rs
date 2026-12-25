@@ -268,7 +268,7 @@ impl Editor {
         {
             return Err("Update the multimeter function and leads together".into());
         }
-        let mut device = Device::resolve(rack, id, channels)?;
+        let mut device = Device::resolve(rack, id, channels, &binding)?;
         match binding {
             #[cfg(feature = "desktop")]
             Binding::AddXy(settings) => device.attach_xy(rack.mode, id, settings)?,

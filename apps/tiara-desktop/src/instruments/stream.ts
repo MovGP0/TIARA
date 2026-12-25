@@ -37,6 +37,11 @@ function connectedPanel(settings: Settings)
   return !settings.paused && !!(settings.channels.length || settings.scope || settings.generator || settings.meter || settings.power || settings.bench);
 }
 
+function quickMeter(settings: Settings)
+{
+  return settings.channels.some(({ port }) => port.type === "schematicVoltmeter" || port.type === "schematicAmmeter");
+}
+
 function sameMode(a: Mode | null, b: Mode): boolean
 {
   return a?.type === b.type && (a.type !== "digital" ||
@@ -385,9 +390,9 @@ export class InstrumentStream
           const { settings } = panel;
           if (!sameMode(this.status.mode, settings.mode))
           {
-            const message = this.status.mode?.type === "impedance" && settings.mode.type === "quick"
+            const message = this.status.mode?.type === "impedance" && quickMeter(settings)
               ? "Close or stop the impedance and LCR panels to measure voltage or current."
-              : this.status.mode?.type === "quick" && settings.mode.type === "impedance"
+              : settings.mode.type === "impedance" && panels.some(([, p]) => quickMeter(p.settings))
                 ? "Close the voltage and current panels before an impedance test."
                 : "Close instruments using another simulation mode on this circuit.";
             panel.publish({ state: "error", message });
@@ -499,6 +504,13 @@ export class InstrumentStream
           panel.generator = { settings: device.generator.settings, enabled: device.generator.enabled };
           panel.publish({ state: "live", device, frames: [], measurements: [], ended: false });
         }
+        const quick = active.filter(({ panel }) => quickMeter(panel.settings));
+        for (const { panel, device } of quick)
+        {
+          panel.publish({ state: "live", device, frames: [], measurements: device.quick ?? [], ended: false });
+        }
+        // Scope captures already update every meter. With the sweep stopped,
+        // let a meter advance the common clock without rearming the scope.
         const scopes = active.filter(({ panel }) => panel.settings.scope);
         for (const { panel, device } of scopes)
         {
@@ -515,7 +527,7 @@ export class InstrumentStream
           const { settings, mode } = device.scope;
           const { connected, triggered } = scopeInputs(settings, device.channels);
           return connected && (triggered || settings.acquisition?.mode === "roll" || (mode === "run" && settings.trigger.auto));
-        }) ?? meter;
+        }) ?? meter ?? quick[0];
       }
       // Receivers and the scope share one circuit clock. Alternate requests
       // so a continuously running display cannot starve the other panels.

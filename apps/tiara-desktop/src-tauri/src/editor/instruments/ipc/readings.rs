@@ -53,6 +53,21 @@ pub struct Timed {
     readings: Vec<Reading>,
 }
 
+pub(super) fn quick_reading(meter: &Meter) -> Reading {
+    let held = meter.held();
+    let value = match meter {
+        Meter::Voltage(v) => Value::Voltmeter {
+            held,
+            reading: v.reading(),
+        },
+        Meter::Current(a) => Value::Ammeter {
+            held,
+            reading: a.reading(),
+        },
+    };
+    reading((meter.target(), value))
+}
+
 #[derive(Serialize)]
 pub struct Reading {
     instance: String,
@@ -163,6 +178,14 @@ impl ReadJob {
         }
         if matches!(rack.mode, InstrumentMode::Digital { .. }) {
             return Ok(Self::Logic(target, Box::new(rack.prepare_analyzer(id)?)));
+        }
+        if matches!(rack.mode, InstrumentMode::Waveform)
+            && rack.devices.get(&id).is_some_and(|d| !d.quick.is_empty())
+        {
+            return Ok(Self::Waveform(
+                target,
+                editor.prepare_waveform_meter_window(session)?,
+            ));
         }
         if let Some(bench) = rack
             .devices
@@ -297,20 +320,7 @@ impl Completed {
                         .devices
                         .values()
                         .flat_map(|device| &device.quick)
-                        .map(|meter| {
-                            let held = meter.held();
-                            let value = match meter {
-                                Meter::Voltage(v) => Value::Voltmeter {
-                                    held,
-                                    reading: v.reading(),
-                                },
-                                Meter::Current(a) => Value::Ammeter {
-                                    held,
-                                    reading: a.reading(),
-                                },
-                            };
-                            reading((meter.target(), value))
-                        })
+                        .map(quick_reading)
                         .collect();
                     return Ok(Accepted::Quick(target, readings));
                 }

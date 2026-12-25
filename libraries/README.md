@@ -238,6 +238,18 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad IEEE ripple counters
+
+On 2026-12-25 TIARA updated six symbols in `74xx_IEEE`. Both styles retain the existing connection positions. The IEC drawing separates the two clocks and gives each divider its own ratio. Use the falling edge for both sections. Connect QA to CKB when cascading the sections for the full count.
+
+**Check existing boards using 74xx_IEEE 74LS290.** The old drawing assigned both ground and QD to pad 8 and used pad 16 for VCC. Connect GND to 7, QD to 8 and VCC to 14. Check the footprint and nets before updating an existing placement.
+
+| Devices | Package and clock checks |
+| --- | --- |
+| [74293 and 74LS290](https://www.ti.com/lit/ds/symlink/sn74ls293.pdf#page=1) | CKA and CKB use 10 and 11. Both parts have NC pads 2 and 6. Pads 1 and 3 set the 74LS290 to nine when both are high and are unused on the 74293. |
+| [7490, 7492 and 7493](https://www.ti.com/lit/ds/symlink/sn74ls90.pdf#page=1) | The TI A-series pin diagrams show clocks on 14 and 1, VCC on 5 and GND on 10. CKB divides by five, six and eight respectively. The 7492 uses 6 and 7 for reset. |
+| [74LS390](https://www.ti.com/lit/ds/symlink/sn74ls390.pdf#page=1) | Independent decade counters use clocks 1 and 4 or 15 and 12. Active-high clears are 2 and 14. Both units share supply pins 8 and 16. |
+
 ### KiCad IEEE logic gates and AND-OR-invert devices
 
 On 2026-12-25 we checked 46 gate entries in 4xxx_IEEE, 74xx_IEEE and 74xx. KiCad 10.0.9 exported 320 drawings for 160 units. All 1,668 visible pin ends touch their symbol outlines. Each package has exactly one definition for every pad from 1 through 14 in each style. The 89 package filters matched 273 symbol and footprint pairs by pad number. Confirm package dimensions for the selected order code.

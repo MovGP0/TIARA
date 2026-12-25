@@ -41,7 +41,8 @@ pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
             assert_eq!(pin("11").shape, "inverted_clock");
         }
         "74HC4024" => assert_eq!(pin("1").shape, "inverted_clock"),
-        "74LS90" | "74LS92" | "74LS93" | "74LS290" | "74LS293" | "74LS390" | "74LS393"
+        "7490" | "7492" | "7493" | "74293" | "74LS90" | "74LS92" | "74LS93" | "74LS290"
+        | "74LS293" | "74LS390" | "74LS393"
             if unit <= 2 =>
         {
             check_ripple(body, name, unit);
@@ -103,13 +104,25 @@ fn check_ripple(body: &Drawing, name: &str, unit: u16) {
             .unwrap_or_else(|| panic!("{name} unit {unit} pin {n}"))
     };
     let (a, b, qa) = match (name, unit) {
-        ("74LS290" | "74LS293", _) => ("10", "11", "9"),
+        ("74293" | "74LS290" | "74LS293", _) => ("10", "11", "9"),
         ("74LS390", 1) => ("1", "4", "3"),
         ("74LS390", _) => ("15", "12", "13"),
         ("74LS393", 1) => ("1", "", "3"),
         ("74LS393", _) => ("13", "", "11"),
         _ => ("14", "1", "12"),
     };
+    if matches!(name, "74293" | "74LS290" | "74LS293") {
+        for (pad, signal, role) in [
+            ("7", "GND", "power_in"),
+            ("8", "QD", "output"),
+            ("14", "VCC", "power_in"),
+        ] {
+            assert_eq!(pin(pad).name, signal);
+            assert_eq!(pin(pad).electrical, role);
+            assert_eq!(body.pins.iter().filter(|p| p.number == pad).count(), 1);
+        }
+        assert!(body.terminal("16").is_none());
+    }
     assert_eq!(pin(a).name, "CKA");
     assert_eq!(pin(a).shape, "inverted_clock");
     assert_eq!(pin(qa).name, "QA");
@@ -121,8 +134,8 @@ fn check_ripple(body: &Drawing, name: &str, unit: u16) {
     assert_eq!(pin(b).shape, "inverted_clock");
     if body.style_name == "IEC 60617" {
         let divisor = match name {
-            "74LS92" => "DIV6",
-            "74LS93" | "74LS293" => "DIV8",
+            "7492" | "74LS92" => "DIV6",
+            "7493" | "74293" | "74LS93" | "74LS293" => "DIV8",
             _ => "DIV5",
         };
         assert!(label_at(body, "DIV2", a) && label_at(body, divisor, b));

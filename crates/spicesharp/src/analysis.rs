@@ -546,7 +546,7 @@ impl<'a> Circuit<'a> {
                 Element::Diode(_) | Capacitor(_) if drive.extra_branches.contains_key(name) => {
                     x[drive.extra_branches[name]]
                 }
-                Element::Diode(_) => stamps.diodes[name].current(x[p] - x[n]),
+                Element::Diode(_) => stamps.diodes[name].solved_current(&x, x[p] - x[n]),
                 Element::Switch(sw) => (x[p] - x[n]) / sw.model.resistance(stamps.switches.0[name]),
                 Resistor(r) => self
                     .resistor_branch(drive, name)

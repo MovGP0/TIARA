@@ -30,6 +30,16 @@ impl Stamps<'_> {
             matrix.source(row, drive.history(name));
         } else {
             let d = &self.diodes[name];
+            if let Some(row) = d.row {
+                // Invert the intrinsic tangent about its bias point. This
+                // keeps the terminal current in KCL instead of recovering
+                // it by subtracting two large companion currents.
+                let r = d.conductance.recip();
+                matrix.branch(p, n, row);
+                matrix.add(row, row, (-(r + model.resistance)).into());
+                matrix.source(row, (-r).mul_add(d.bias_current, d.junction).into());
+                return;
+            }
             matrix.transconductance(p, n, p, n, d.admittance);
             matrix.source(p, -d.offset);
             matrix.source(n, d.offset);
@@ -43,6 +53,8 @@ pub(super) struct Stamp {
     junction: f64,
     conductance: f64,
     intercept: f64,
+    bias_current: f64,
+    row: Option<usize>,
 }
 
 impl Stamp {
@@ -50,11 +62,11 @@ impl Stamp {
         let state = model.junction(v)?;
         let intrinsic = drive.s * state.capacitance + state.conductance;
         let series = intrinsic * model.resistance + C::ONE;
+        let bias_current = drive.s.re.mul_add(state.charge, drive.history(name).re) + state.current;
         let intercept = if drive.ac {
             0.
         } else {
-            let current = drive.s.re.mul_add(state.charge, state.current) + drive.history(name).re;
-            (-intrinsic.re).mul_add(v, current)
+            (-intrinsic.re).mul_add(v, bias_current)
         };
         let admittance = intrinsic.fdiv(series);
         let offset = C::from(intercept).fdiv(series);
@@ -67,6 +79,8 @@ impl Stamp {
             junction: v,
             conductance: intrinsic.re,
             intercept,
+            bias_current,
+            row: None,
         })
     }
 
@@ -74,16 +88,25 @@ impl Stamp {
         self.admittance * terminal + self.offset
     }
 
+    pub(super) fn solved_current(&self, x: &[C], terminal: C) -> C {
+        self.row
+            .map_or_else(|| self.current(terminal), |row| x[row])
+    }
+
     fn update(
         &self,
         model: &DiodeModel,
-        terminal: f64,
+        (terminal, estimated): (f64, f64),
         drive: &Drive<'_>,
         name: &str,
         tolerances: &crate::Tolerances,
     ) -> Result<(f64, bool), Error> {
         let rs = model.resistance;
-        let raw = (-rs).mul_add(self.intercept, terminal) / rs.mul_add(self.conductance, 1.);
+        let raw = if self.row.is_some() {
+            (-rs).mul_add(estimated, terminal)
+        } else {
+            (-rs).mul_add(self.intercept, terminal) / rs.mul_add(self.conductance, 1.)
+        };
         if !raw.is_finite() {
             return Err(Error::NonFinite);
         }
@@ -93,8 +116,18 @@ impl Stamp {
             return Ok((next, false));
         }
         let j = model.junction(next)?;
-        let actual = drive.s.re.mul_add(j.charge, j.current) + drive.history(name).re;
-        let estimated = self.current(terminal.into()).re;
+        if self.row.is_some() && model.knee().is_none_or(|k| self.junction.min(next) > -k) {
+            // Above avalanche both transport slope and depletion
+            // capacitance are monotone. The difference between the
+            // nonlinear current and its tangent is bounded by the step
+            // times the change in slope. The large history term cancels.
+            let slope = drive.s.re.mul_add(j.capacitance, j.conductance);
+            let error = (slope - self.conductance) * (next - self.junction);
+            if tolerances.current_ok(0., error) {
+                return Ok((next, true));
+            }
+        }
+        let actual = drive.s.re.mul_add(j.charge, drive.history(name).re) + j.current;
         Ok((next, tolerances.current_ok(actual, estimated)))
     }
 }
@@ -197,7 +230,8 @@ impl<'a> Circuit<'a> {
                 *v = (-model.resistance).mul_add(current.re, terminal.re);
             }
         }
-        let constraints = Constraints::new(self, drive, &transistors, &fets, &mos)?;
+        let mut constraints = Constraints::new(self, drive, &transistors, &fets, &mos)?;
+        let base_rows = constraints.labels.len();
         let mut last = "";
         for _ in 0..self.iteration_limit {
             let mut stamps = Stamps::default();
@@ -212,11 +246,7 @@ impl<'a> Circuit<'a> {
                     .bipolar
                     .insert(name, super::bipolar::Stamp::new(ctx, v)?);
             }
-            for ((d, model), &v) in junctions.iter().zip(&bias) {
-                stamps
-                    .diodes
-                    .insert(d.name, Stamp::new(model, v, drive, d.name)?);
-            }
+            constraints.load_junctions(drive, &junctions, &bias, base_rows, &mut stamps)?;
             let x = self.constrained_solution(drive, switches, &constraints, &stamps)?;
             if drive.ac || linear {
                 return Ok((x, stamps));
@@ -250,9 +280,11 @@ impl<'a> Circuit<'a> {
                 }
             }
             for ((d, model), v) in junctions.iter().zip(&mut bias) {
-                let terminal = x[d.p].re - x[d.n].re;
+                let terminal = x[d.p] - x[d.n];
+                let stamp = &stamps.diodes[d.name];
+                let estimated = stamp.solved_current(&x, terminal);
                 let (next, done) =
-                    stamps.diodes[d.name].update(model, terminal, drive, d.name, tol)?;
+                    stamp.update(model, (terminal.re, estimated.re), drive, d.name, tol)?;
                 *v = next;
                 if !done {
                     failed = Some(d.name);
@@ -399,6 +431,29 @@ impl<'s, 'a> Constraints<'s, 'a> {
                 terminal: Terminal::Jfet(junction),
             });
             self.labels.to_mut().push(fet.name);
+        }
+        Ok(())
+    }
+
+    fn load_junctions<'c: 'a>(
+        &mut self,
+        drive: &Drive<'_>,
+        junctions: &[(&crate::Device<'c>, &DiodeModel)],
+        bias: &[f64],
+        base_rows: usize,
+        stamps: &mut Stamps<'c>,
+    ) -> Result<(), Error> {
+        if self.labels.len() > base_rows {
+            self.labels.to_mut().truncate(base_rows);
+        }
+        for ((d, model), &v) in junctions.iter().zip(bias) {
+            let mut stamp = Stamp::new(model, v, drive, d.name)?;
+            // Use the impedance form for stiff storage companions.
+            if drive.s.re > 0. && model.stores_charge() && stamp.conductance > 1. {
+                stamp.row = Some(self.labels.len());
+                self.labels.to_mut().push(d.name);
+            }
+            stamps.diodes.insert(d.name, stamp);
         }
         Ok(())
     }

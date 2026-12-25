@@ -7,6 +7,7 @@ mod decoders;
 mod flip_flops;
 mod gate_pinouts;
 mod gates;
+mod legacy_memory;
 mod line_drivers;
 mod memory;
 mod multiplexers;
@@ -43,9 +44,9 @@ const REVIEWED_LIBRARIES: &[(&str, usize)] = &[
     ("Memory_NVRAM", 32),
     ("Memory_ROM", 2),
     ("Memory_UniqueID", 2),
-    ("Memory_EEPROM", 70),
-    ("Memory_Flash", 42),
-    ("Memory_RAM", 56),
+    ("Memory_EEPROM", 100),
+    ("Memory_Flash", 64),
+    ("Memory_RAM", 64),
     ("Interface_CurrentLoop", 3),
     ("Timer_RTC", 49),
     ("4xxx_IEEE", 99),
@@ -156,6 +157,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     clock_distribution::check(body, lib, name);
     programmable::check(body, lib, name);
     memory::check(body, lib, name);
+    legacy_memory::check(body, lib, name);
     serial_memory::check(body, lib, name);
     parallel_memory::check(body, lib, name);
     timekeeping::check(body, lib, name);
@@ -653,7 +655,10 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "74LS280" => (&["3"], 1, 1..=last),
         "74LS686" | "74LS687" => (&["7", "19"], 1, 1..=last),
         "74LS147" => (&["15"], 1, 1..=last),
-        _ if lib.starts_with("Memory_") => (parallel_memory::unused_pads(name), 1, 1..=last),
+        _ if lib.starts_with("Memory_") => {
+            legacy_memory::check_package(component, name, last);
+            (parallel_memory::unused_pads(name), 1, 1..=last)
+        }
         _ => return,
     };
     for style in styles {

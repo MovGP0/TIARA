@@ -238,6 +238,20 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad serial flash, EEPROM and legacy RAM
+
+The 60 entries in this review have **Standard** and **IEC 60617** drawings. Both keep every existing visible wire endpoint. For a family name with a variable density, *n* depends on the full ordering code. The capacity of an SD NAND part is nominal. Formatting and reserved blocks can reduce user space.
+
+| Device | What to check before wiring |
+| --- | --- |
+| [93AA46, 93LC46 and 93C46](https://ww1.microchip.com/downloads/en/DeviceDoc/20001749K.pdf#page=2) | A uses eight-bit words, B uses sixteen and C selects the word size with ORG. The DIP and SOIC drawings here require NC on pin 7. Check the [86 series](https://ww1.microchip.com/downloads/en/devicedoc/21797d.pdf#page=11) for a program-enable input on 7 before substituting a larger device. |
+| [25LC512](https://ww1.microchip.com/downloads/en/DeviceDoc/25LC512-512-Kbit-SPI-Bus-Serial-EEPROM-20002065D.pdf#page=24) and [25CSM04](https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/ProductDocuments/DataSheets/25CSM04-4-Mbit-SPI-Serial-EEPROM-With-128-Bit-Serial-Number-and-Enhanced-Write-Protection-20005817C.pdf#page=43) | Both MF packages are 6 × 5 mm. The first uses a 2.40 × 4.10 mm center land. The second has a 3.40 × 4.00 mm nominal exposed pad. Check pad 9 separately from VSS. |
+| [AT45DB161](https://media.digikey.com/pdf/Data%20Sheets/Atmel%20PDFs/AT45DB161.pdf#page=1) and [AT45DB161B](https://ww1.microchip.com/downloads/en/devicedoc/doc2224.pdf#page=31) | Leave PLCC pins 16 and 17 disconnected. The RC package needs a 28-lead SOIC with an 8.59 to 8.79 mm body. These three RC entries have no default footprint. The 161D can use 512 or 528 bytes per page. |
+| [EPCQ-A](https://community.altera.com/t5/s/jgyke29768/attachments/jgyke29768/boards-and-dev-kits/4230/2/EPCQ-A.pdf#page=7) | The eight-pin quad interface uses pins 3 and 7 for DATA2 and DATA3. In single-bit mode the manufacturer shows both connected to VCC. |
+| [TMS4C1050N](https://bitsavers.org/components/ti/_dataBooks/1989_TI_MOS_Memory_Data_Book.pdf#page=249) | This field memory is a 256k × 4 FIFO. W and R are active high. SWCK and SRCK advance the write and read pointers independently. |
+| [MK4116 and MK4164](https://bitsavers.org/components/mostek/_dataBooks/1980_Mostek_Memory_Data_Book_and_Designers_Guide.pdf#page=24) | Pin 1 supplies VBB on the MK4116 and controls refresh on the MK4164. Check pins 8 and 9 before changing devices. |
+| [NEC µPD42832C](https://bitsavers.org/components/nec/_dataBooks/1986_NEC_Memory_Data_Book.pdf#page=242) and [Toshiba TC51832P](https://bitsavers.org/components/toshiba/_dataBook/1990_Toshiba_Static_RAM.pdf#page=28) | Both use pseudo-static memory with refresh on pin 22. NEC numbers its data lanes 0 through 7 and Toshiba numbers them 1 through 8. |
+
 ### KiCad EEPROM, parallel flash and asynchronous SRAM
 
 This review covers 35 EEPROM, 12 parallel flash and 44 SRAM symbols. **Standard** remains the default. The **IEC 60617** alternative shows the address count and word width following IEC 60617-12 section 50. The flash and RAM drawings use examples 12-51-04A and 12-51-05 as references. Arrows mark data lines that both receive and drive signals. Both drawings keep the existing wire endpoints.

@@ -20,11 +20,19 @@ pub(super) fn check_capacity(body: &Drawing, name: &str, description: &str) {
         assert!(labels.contains(&"64 bit"), "{name}");
         return;
     }
+    // Generic part families have variable depth. DataFlash reserves extra
+    // bytes in each page unless the binary page size has been selected.
+    if let Some(expected) = special_organization(name) {
+        let actual: Vec<_> = labels.into_iter().filter(|s| s.contains(" × ")).collect();
+        assert_eq!(actual, expected, "{name}");
+        return;
+    }
     let density = description
         .split_once([' ', '-'])
         .and_then(|(count, unit)| {
             let scale = match unit.split_whitespace().next()? {
                 "Mbit" => 1 << 20,
+                "Gbit" => 1 << 30,
                 "Kbit" => 1 << 10,
                 "bit" => 1,
                 _ => return None,
@@ -54,10 +62,36 @@ pub(super) fn check_capacity(body: &Drawing, name: &str, description: &str) {
         "XC18V01SO20" | "XCF08P" => &[1, 8],
         "AM29PDL128G" => &[16, 32],
         "AS6C1616" => &[16],
+        "MK4116N" | "MK4164N" | "HM50256P" | "TMM41256AP" | "EPC2Lx20" => &[1],
+        "uPD41264C" | "TMS4C1050N" => &[4],
         _ if name == "28F400" || name.starts_with("AM29F400") => &[8, 16],
         _ => &[8],
     };
     assert_eq!(widths, expected, "{name}");
+}
+
+fn special_organization(name: &str) -> Option<&'static [&'static str]> {
+    match name {
+        "AT45DB161D-SU" => Some(&["4k × 528 B", "4k × 512 B"]),
+        _ if name.starts_with("AT45DB161") => Some(&["4k × 528 B"]),
+        _ if name.starts_with("93") && name.ends_with("xxC") => Some(&["2n × 8", "n × 16"]),
+        _ if name.starts_with("93") && name.contains("xxB") => Some(&["n × 16"]),
+        _ if [
+            "93",
+            "25LCxxx",
+            "AT25xxx",
+            "BR25",
+            "CAT250xxx",
+            "GD25Qxxx",
+            "MT25QUxxxxxx",
+        ]
+        .iter()
+        .any(|prefix| name.starts_with(prefix)) =>
+        {
+            Some(&["n × 8"])
+        }
+        _ => None,
+    }
 }
 
 pub(super) fn check(body: &Drawing, lib: &str, name: &str) {

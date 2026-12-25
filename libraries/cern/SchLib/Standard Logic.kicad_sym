@@ -168982,7 +168982,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -168991,7 +168991,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -169017,7 +169017,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "TinyLogic® HS Inverter (Open Drain Output)"
+		(property "Description" "TinyLogic® UHS Inverter"
 			(at 0 0 0)
 			(effects
 				(font
@@ -169058,6 +169058,25 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -169121,7 +169140,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -169150,7 +169169,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -169159,7 +169178,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -169226,6 +169245,25 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -169782,7 +169820,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -169791,7 +169829,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -169858,6 +169896,25 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -169950,7 +170007,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -169959,7 +170016,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -170033,6 +170090,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "NC7S17_1_0"
 			(polyline
@@ -170089,7 +170165,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -170387,7 +170463,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -170396,7 +170472,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -170470,6 +170546,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "NC7S34_1_0"
 			(polyline
@@ -170526,7 +170621,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -170809,7 +170904,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -170818,7 +170913,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -171593,7 +171688,7 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -2.54 0)
 				(length 5.08)
 				(name "A"
@@ -171629,7 +171724,7 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "B"
@@ -171696,7 +171791,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -171705,7 +171800,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -171938,7 +172033,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -171947,7 +172042,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -172077,7 +172172,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -172151,7 +172246,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -172468,7 +172563,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "IC"
-			(at 5.08 -1.27 0)
+			(at 8.89 0 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -172477,7 +172572,7 @@
 			)
 		)
 		(property "Value" "${DEVICE}"
-			(at 5.08 -7.62 0)
+			(at 8.89 -10.16 0)
 			(effects
 				(font
 					(size 1.524 1.524)
@@ -172702,7 +172797,7 @@
 			(pin input inverted
 				(at 2.54 2.54 270)
 				(length 5.08)
-				(name "O/E"
+				(name "~{OE}"
 					(effects
 						(font
 							(size 0 0)

@@ -1,8 +1,8 @@
 //! A numerical conductance can carry terminal current but cannot store charge.
 use spicesharp::{
-    BipolarDynamics, BipolarModel, Circuit, Complex64, DiodeModel,
-    Element::{Bipolar, Voltage},
-    Error, Polarity,
+    BipolarDynamics, BipolarModel, Channel, Circuit, Complex64, DiodeModel,
+    Element::{Bipolar, Jfet, Mos1, Voltage},
+    Error, JfetModel, Mos1Model, Polarity,
 };
 
 const IS: f64 = 1e-18;
@@ -137,6 +137,123 @@ fn varying_shunt_only_adds_linear_terminal_currents_under_high_injection() -> Re
         relative(loaded[i] - dc[i], g * drop);
         relative(signal[i].re - ac[i].re, g * slope);
         assert!((signal[i].im - ac[i].im).abs() < 1e-16);
+    }
+    Ok(())
+}
+
+#[test]
+fn shunts_are_nonnegative_and_do_not_create_diode_diffusion_charge() -> Result<(), Error> {
+    for junction_shunt in [-G, f64::NAN, f64::INFINITY] {
+        assert!(
+            !DiodeModel {
+                junction_shunt,
+                ..DiodeModel::default()
+            }
+            .valid()
+        );
+        assert!(
+            !JfetModel {
+                junction_shunt,
+                ..JfetModel::default()
+            }
+            .valid()
+        );
+        assert!(
+            !Mos1Model {
+                junction_shunt,
+                ..Mos1Model::default()
+            }
+            .valid()
+        );
+    }
+    for junction_shunt in [0., G, 1e-4] {
+        let d = DiodeModel {
+            junction_shunt,
+            transit_time: TAU,
+            saturation_current: IS,
+            ..DiodeModel::default()
+        };
+        for v in [-1., 0., 0.3] {
+            let state = d.junction(v)?;
+            let h = 1e-6;
+            let slope = (d.junction(v + h)?.current - d.junction(v - h)?.current) / (2. * h);
+            relative(
+                state.conductance,
+                (IS / VT).mul_add((v / VT).exp(), junction_shunt),
+            );
+            // At deep reverse bias the derivative of transport alone is below
+            // the resolution of a current difference.
+            if v >= 0. || junction_shunt > 0. {
+                relative(slope, state.conductance);
+            }
+            relative(state.capacitance, TAU * IS / VT * (v / VT).exp());
+            if v == 0. {
+                assert_eq!((state.current, state.charge), (0., 0.));
+            } else {
+                relative(state.charge, TAU * IS * (v / VT).exp_m1());
+                relative(
+                    state.current,
+                    junction_shunt.mul_add(v, IS * (v / VT).exp_m1()),
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn gate_and_body_shunts_connect_to_both_ends_without_changing_channel_or_charge()
+-> Result<(), Error> {
+    // Drive both junctions through their common terminal. Varying the shunt
+    // must not change any AC imaginary component at the same operating point.
+    let g = 1e-4;
+    for (channel, sign) in [(Channel::N, 1.), (Channel::P, -1.)] {
+        for (vd, vx) in [(0.4, -0.2), (0., 0.), (-0.05, 0.12)] {
+            let run = |junction_shunt| -> Result<_, Error> {
+                let jfet = JfetModel {
+                    channel,
+                    junction_shunt,
+                    cgs: 2e-12,
+                    cgd: 1e-12,
+                    ..JfetModel::default()
+                };
+                let mos = Mos1Model {
+                    channel,
+                    junction_shunt,
+                    geometry: spicesharp::Mos1Geometry {
+                        multiplier: 4.,
+                        ..spicesharp::Mos1Geometry::default()
+                    },
+                    ..Mos1Model::default()
+                };
+                let circuit = Circuit::new([
+                    ("VD", "d", "0", Voltage(sign * vd)),
+                    ("VX", "x", "0", Voltage(sign * vx)),
+                    ("VG", "g", "0", Voltage(sign)),
+                    ("J", "d", "0", Jfet("x", jfet)),
+                    ("M", "d", "0", Mos1("g", "x", mos)),
+                ])?;
+                let dc = circuit.op()?;
+                let ac = circuit.ac(1e6, &[("VX", Complex64::ONE)])?;
+                let [d, _, s, b] = dc.mos1_currents("M")?;
+                let [ad, ag, asrc, ab] = ac.mos1_currents("M")?;
+                assert_eq!(ag, Complex64::ZERO);
+                Ok([
+                    (dc.jfet_currents("J")?, ac.jfet_currents("J")?),
+                    ([d, b, s], [ad, ab, asrc]),
+                ])
+            };
+            for ((before, ac), (after, loaded)) in run(0.)?.into_iter().zip(run(g)?) {
+                for (i, (drop, slope)) in [(vd - vx, -1.), (2_f64.mul_add(vx, -vd), 2.), (-vx, -1.)]
+                    .into_iter()
+                    .enumerate()
+                {
+                    assert!(((sign * g).mul_add(-drop, after[i] - before[i])).abs() < 1e-16);
+                    relative(loaded[i].re - ac[i].re, g * slope);
+                    assert!((loaded[i].im - ac[i].im).abs() < 1e-16);
+                }
+            }
+        }
     }
     Ok(())
 }

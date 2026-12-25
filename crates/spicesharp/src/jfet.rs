@@ -16,6 +16,9 @@ pub struct JfetModel {
     pub channel: Channel,
     /// Absolute temperature at which the parameters apply, in kelvin.
     pub kelvin: f64,
+    /// Parallel numerical conductance per intrinsic gate junction in siemens.
+    /// Defaults to 1 pS. Set to zero for a shunt-free device measurement.
+    pub junction_shunt: f64,
     /// Gate emission coefficient (N).
     pub emission: f64,
     /// Threshold voltage (VTO).
@@ -49,6 +52,7 @@ impl Default for JfetModel {
         Self {
             channel: Channel::N,
             kelvin: 300.15,
+            junction_shunt: GMIN,
             emission: 1.,
             vto: -2.,
             beta: 1e-4,
@@ -92,6 +96,7 @@ impl JfetModel {
             && self.fc > 0.
             && self.fc <= 0.95
             && [
+                self.junction_shunt,
                 self.b,
                 self.beta,
                 self.flicker_coefficient,
@@ -174,8 +179,10 @@ impl JfetModel {
     pub(crate) fn junction(&self, v: f64) -> Result<(f64, f64), Error> {
         let scale = self.gate_voltage_scale();
         let exponent = v / scale;
-        let current = self.saturation_current.mul_add(exponent.exp_m1(), GMIN * v);
-        let g = (self.saturation_current / scale).mul_add(exponent.exp(), GMIN);
+        let current = self
+            .saturation_current
+            .mul_add(exponent.exp_m1(), self.junction_shunt * v);
+        let g = (self.saturation_current / scale).mul_add(exponent.exp(), self.junction_shunt);
         if !current.is_finite() || !g.is_finite() {
             return Err(Error::NonFinite);
         }

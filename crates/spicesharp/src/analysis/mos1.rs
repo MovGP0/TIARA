@@ -171,6 +171,7 @@ impl Bias<'_, '_> {
                     v[i],
                     saturation[4 - i],
                     crate::thermal::voltage(self.model.kelvin),
+                    self.model.junction_shunt,
                 )
             } else {
                 (0., 0.)

@@ -3,12 +3,16 @@ use crate::Error;
 mod temperature;
 pub use temperature::DiodeTemperature;
 
+/// Default numerical conductance in siemens across each intrinsic junction.
 pub const GMIN: f64 = 1e-12;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DiodeModel {
     /// Temperature at which these parameters apply, in kelvin.
     pub kelvin: f64,
+    /// Parallel numerical conductance per intrinsic diode junction in siemens.
+    /// Defaults to 1 pS. Set to zero for a shunt-free device measurement.
+    pub junction_shunt: f64,
     /// IS, amperes.
     pub saturation_current: f64,
     /// N, dimensionless.
@@ -37,6 +41,7 @@ impl Default for DiodeModel {
     fn default() -> Self {
         Self {
             kelvin: 300.15,
+            junction_shunt: GMIN,
             saturation_current: 1e-14,
             emission: 1.,
             resistance: 0.,
@@ -80,6 +85,7 @@ impl DiodeModel {
         .into_iter()
         .all(positive)
             && [
+                self.junction_shunt,
                 self.resistance,
                 self.capacitance,
                 self.transit_time,
@@ -153,7 +159,10 @@ impl DiodeModel {
             return Err(Error::InvalidValue("diode model".into()));
         }
         let (transport, slope) = self.transport(v);
-        let (current, conductance) = (GMIN.mul_add(v, transport), slope + GMIN);
+        let (current, conductance) = (
+            self.junction_shunt.mul_add(v, transport),
+            slope + self.junction_shunt,
+        );
         let (q, c) = self.depletion(v);
         // The parallel Newton shunt conducts but stores no carriers.
         let charge = self.transit_time.mul_add(transport, q);

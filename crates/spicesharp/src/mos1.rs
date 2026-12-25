@@ -49,6 +49,9 @@ pub enum Mos1Flicker {
 pub struct Mos1Model {
     /// Absolute temperature at which the parameters apply, in kelvin.
     pub kelvin: f64,
+    /// Parallel numerical conductance per intrinsic body junction in siemens.
+    /// Defaults to 1 pS. Set to zero for a shunt-free device measurement.
+    pub junction_shunt: f64,
     pub channel: Channel,
     pub geometry: Mos1Geometry,
     pub vto: f64,
@@ -81,6 +84,7 @@ impl Default for Mos1Model {
     fn default() -> Self {
         Self {
             kelvin: 300.15,
+            junction_shunt: GMIN,
             channel: Channel::N,
             geometry: Mos1Geometry::default(),
             vto: 0.,
@@ -134,6 +138,7 @@ impl Mos1Model {
             .into_iter()
             .all(|v| v > 0. && v.is_finite())
             && [
+                self.junction_shunt,
                 self.gamma,
                 self.lambda,
                 self.ld,
@@ -253,12 +258,12 @@ impl Mos1Model {
     }
 }
 
-pub fn junction(v: f64, saturation: f64, vt: f64) -> (f64, f64) {
+pub fn junction(v: f64, saturation: f64, vt: f64, shunt: f64) -> (f64, f64) {
     // exp_m1 remains well behaved under deep reverse bias. Evaluating
     // both branches together avoids an artificial jump at -3 VT.
     let exponent = v / vt;
     (
-        saturation.mul_add(exponent.exp_m1(), GMIN * v),
-        saturation.mul_add(exponent.exp() / vt, GMIN),
+        saturation.mul_add(exponent.exp_m1(), shunt * v),
+        saturation.mul_add(exponent.exp() / vt, shunt),
     )
 }

@@ -45,7 +45,7 @@ pub use bipolar::{
     BipolarDynamics, BipolarModel, BipolarParameters, BipolarSubstrate, BipolarTemperature,
     Polarity,
 };
-pub use diode::{DiodeModel, DiodeTemperature, Junction};
+pub use diode::{DiodeModel, DiodeTemperature, GMIN as DEFAULT_JUNCTION_SHUNT, Junction};
 /// Maximum simultaneous equations, excluding the reference node.
 pub const MAX_DENSE_UNKNOWNS: usize = 2048;
 

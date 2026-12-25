@@ -99,6 +99,7 @@ impl Model {
             }
         };
         let mut model = Mos1Model {
+            kelvin: self.default_nominal_kelvin,
             channel,
             ..Default::default()
         };

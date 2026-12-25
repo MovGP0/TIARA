@@ -5,6 +5,7 @@ use super::{Analyses, BTreeMap, Diagnostic, Program, Target, bind_cards, source}
 #[derive(Debug, Default)]
 pub(super) struct Axes {
     text: Option<String>,
+    temperatures: super::Temperatures,
     slots: BTreeMap<String, usize>,
 }
 
@@ -100,6 +101,7 @@ impl Axes {
         }
         if !axes.slots.is_empty() {
             axes.text = Some(text.to_owned());
+            axes.temperatures = program.analyses.temperatures;
         }
         Ok(axes)
     }
@@ -130,6 +132,14 @@ impl Axes {
                 *input = None;
             }
         }
-        bind_cards(cards, Analyses::default(), &overrides).map_err(|why| why.message)
+        bind_cards(
+            cards,
+            Analyses {
+                temperatures: self.temperatures,
+                ..Analyses::default()
+            },
+            &overrides,
+        )
+        .map_err(|why| why.message)
     }
 }

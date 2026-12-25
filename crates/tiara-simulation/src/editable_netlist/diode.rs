@@ -83,6 +83,7 @@ impl Model {
         }
         let mut law = DiodeTemperature::default();
         let model = &mut law.nominal;
+        model.kelvin = self.default_nominal_kelvin;
         let mut requires_bv = None;
         for param in &self.parameters {
             let value = param.value;
@@ -232,7 +233,7 @@ impl Program {
         parts: &'a [Part],
         bias: bool,
     ) -> Result<Circuit<'a>, Diagnostic> {
-        self.bound_circuit_at(parts, bias, 27.)
+        self.bound_circuit_at(parts, bias, self.analyses.temperatures.ambient())
     }
 
     pub(super) fn bound_circuit_at<'a>(

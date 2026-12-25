@@ -164,6 +164,9 @@ impl Program {
         let mut analysis = circuit
             .noise(&source, positive, negative)
             .map_err(|e| self.solve_error(&e))?;
+        analysis
+            .set_ambient_temperature(self.analyses.temperatures.ambient() + 273.15)
+            .map_err(|e| self.solve_error(&e))?;
         for (resistor, kelvin) in &self.resistor_temperatures {
             analysis
                 .set_resistor_temperature(resistor, *kelvin)

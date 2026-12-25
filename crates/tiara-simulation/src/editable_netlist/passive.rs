@@ -11,9 +11,6 @@ pub(super) struct Winding {
     pub multiplier: f64,
 }
 
-// Value-only cards and models without TNOM use the same fixed reference.
-const REFERENCE: f64 = 27.;
-
 fn scalar(option: Option<&passive::Assignment<'_>>, default: f64) -> Result<f64, Diagnostic> {
     option.map_or(Ok(default), |a| number(&a.value))
 }
@@ -59,9 +56,9 @@ impl Passive {
     pub(super) fn dc_value(
         &self,
         value: Option<f64>,
-        ambient: Option<f64>,
+        ambient: f64,
     ) -> Result<Option<f64>, &'static str> {
-        let celsius = self.temperature(ambient.unwrap_or(REFERENCE));
+        let celsius = self.temperature(ambient);
         if !celsius.is_finite() || celsius <= -273.15 {
             return Err("temperature must be above absolute zero");
         }
@@ -82,6 +79,7 @@ impl Passive {
 }
 
 fn at_temperature(
+    temperatures: super::Temperatures,
     kind: u8,
     nominal: f64,
     model: &Parameters,
@@ -116,12 +114,12 @@ fn at_temperature(
         multiplier: 1.,
         temp,
         rise,
-        tnom: model.tnom.unwrap_or(REFERENCE),
+        tnom: model.tnom.unwrap_or_else(|| temperatures.nominal()),
         tc1,
         tc2,
         tce,
     };
-    let celsius = params.temperature(REFERENCE);
+    let celsius = params.temperature(temperatures.ambient());
     let kelvin = celsius + 273.15;
     if !kelvin.is_finite() || kelvin <= 0. {
         let field = options.temp.as_ref().or(options.dtemp.as_ref());
@@ -181,7 +179,8 @@ impl Symbols {
             ));
         }
         let options = card.options;
-        let (mut params, value, kelvin) = at_temperature(kind, value, model, &options, &args[0])?;
+        let (mut params, value, kelvin) =
+            at_temperature(self.temperatures, kind, value, model, &options, &args[0])?;
         if kind == b'R' && (options.temp.is_some() || options.dtemp.is_some()) {
             self.resistor_temperatures
                 .insert(head.text.to_owned(), kelvin);

@@ -99,6 +99,7 @@ impl Program {
             .collect();
         let models = self.local_models()?;
         let mut basic = 0;
+        let ambient = self.analyses.temperatures.ambient();
         for (index, e) in self.elements.iter().enumerate() {
             let ordinal = basic;
             if !e.reference.text.starts_with(super::DIRECT) {
@@ -111,25 +112,28 @@ impl Program {
                 switches.push(switch.as_ref().clone());
             } else if let Some(q) = &self.elements[index].bipolar {
                 let mut bound = q.nominal.clone();
-                bound.parameters = q.at(&e.reference, 27.)?;
+                bound.parameters = q.at(&e.reference, ambient)?;
                 bipolars.push(bound);
             } else if let Some(instance) = &self.elements[index].mosfet {
                 mosfets.push(
                     dc_solver::BoundMosfet::new(
                         &self.netlist.lines[index],
-                        instance.at(&e.reference, 27.)?,
+                        instance.at(&e.reference, ambient)?,
                         instance.initial,
                     )
                     .map_err(|why| problem(why.to_string()))?,
                 );
             } else if let Some(j) = &e.jfet {
                 jfets.push(
-                    dc_solver::BoundJfet::new(&self.netlist.lines[index], j.at(&e.reference, 27.)?)
-                        .map_err(|why| problem(why.to_string()))?,
+                    dc_solver::BoundJfet::new(
+                        &self.netlist.lines[index],
+                        j.at(&e.reference, ambient)?,
+                    )
+                    .map_err(|why| problem(why.to_string()))?,
                 );
             } else {
                 // Model indices follow the remaining two-terminal cards.
-                diodes.insert(ordinal, e.diode_at(model, 27.)?);
+                diodes.insert(ordinal, e.diode_at(model, ambient)?);
             }
         }
         Ok(dc_solver::EditedModels {

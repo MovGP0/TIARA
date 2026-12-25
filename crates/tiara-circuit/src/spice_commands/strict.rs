@@ -29,11 +29,69 @@ pub struct Location {
 
 #[derive(Debug, Default)]
 pub struct Analyses {
+    pub temperatures: Temperatures,
     pub operating_point: bool,
     /// Optional SPICE sweep on the noise card, independent of the TINA .AC sweep.
     pub noise_sweep: Option<ac::Arguments>,
     pub requests: Directives,
     pub locations: Vec<Location>,
+}
+
+/// Independent SPICE defaults, in degrees Celsius. A sweep changes the
+/// ambient value only. A model may specify its own reference temperature.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Temperatures {
+    ambient: Option<f64>,
+    nominal: Option<f64>,
+}
+
+impl Temperatures {
+    #[must_use]
+    pub fn ambient(self) -> f64 {
+        self.ambient.unwrap_or(27.)
+    }
+
+    #[must_use]
+    pub fn nominal(self) -> f64 {
+        self.nominal.unwrap_or(27.)
+    }
+
+    fn read(&mut self, record: &Record<'_>) -> Result<(), Diagnostic> {
+        let entries = tiara_format_spice::options::parse(record).map_err(|why| Diagnostic {
+            bytes: why.bytes,
+            message: format!(".OPTIONS: {}", why.message),
+        })?;
+        for entry in entries {
+            let name = &entry.name;
+            let key = name.text.to_ascii_uppercase();
+            let slot = match key.as_str() {
+                "TEMP" => &mut self.ambient,
+                "TNOM" => &mut self.nominal,
+                _ => {
+                    return Err(Diagnostic::at(
+                        name,
+                        format!("Unsupported .OPTIONS setting {key}."),
+                    ));
+                }
+            };
+            if slot.is_some() {
+                return Err(Diagnostic::at(name, format!("Duplicate .OPTIONS {key}.")));
+            }
+            let value = entry.value.ok_or_else(|| {
+                Diagnostic::at(name, format!(".OPTIONS {key} needs a temperature in °C."))
+            })?;
+            let celsius = super::parse_number(value.text)
+                .map_err(|e| Diagnostic::at(&value, format!(".OPTIONS {key}: {e}")))?;
+            if celsius <= -273.15 {
+                return Err(Diagnostic::at(
+                    &value,
+                    format!(".OPTIONS {key} must be above absolute zero."),
+                ));
+            }
+            *slot = Some(celsius);
+        }
+        Ok(())
+    }
 }
 
 fn invalid_argument<'a>(name: &str, record: &'a Record<'_>) -> Option<&'a Token<'a>> {
@@ -156,6 +214,10 @@ pub fn parse(source: &Source<'_>) -> Result<Analyses, Diagnostic> {
             && let Some(extra) = record.fields.first()
         {
             return Err(Diagnostic::at(extra, format!("{name} takes no arguments.")));
+        }
+        if name == ".OPTIONS" {
+            result.temperatures.read(record)?;
+            continue;
         }
         if name == ".END" {
             ended = true;

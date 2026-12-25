@@ -31,7 +31,7 @@ pub use crate::spice_commands::strict::Diagnostic;
 use crate::spice_commands::{
     dc::Target,
     identifier, parse_number,
-    strict::{self, Analyses},
+    strict::{self, Analyses, Temperatures},
 };
 use crate::spice_netlist::{Analysis, Netlist};
 pub use model::{Model, Parameter};
@@ -112,6 +112,7 @@ fn problem(e: Problem) -> Diagnostic {
 
 #[derive(Default)]
 struct Symbols {
+    temperatures: Temperatures,
     passive_values: BTreeMap<String, passive::Passive>,
     resistor_temperatures: BTreeMap<String, f64>,
     windings: Vec<passive::Winding>,
@@ -217,7 +218,10 @@ fn bind_cards(
     analyses: Analyses,
     changes: &[(usize, f64)],
 ) -> Result<Program, Diagnostic> {
-    let mut symbols = Symbols::default();
+    let mut symbols = Symbols {
+        temperatures: analyses.temperatures,
+        ..Symbols::default()
+    };
     let mut models = Vec::new();
     for card in &source.records {
         if card.head.text.starts_with(['v', 'V']) {
@@ -228,7 +232,7 @@ fn bind_cards(
             );
         }
         if card.head.text.eq_ignore_ascii_case(".MODEL") {
-            let model = Model::read_case(card, changes)?;
+            let model = Model::read_case(card, changes, analyses.temperatures)?;
             if symbols
                 .models
                 .insert(model.name.text.to_ascii_uppercase(), models.len())

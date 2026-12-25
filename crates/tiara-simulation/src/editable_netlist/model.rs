@@ -1,4 +1,4 @@
-use super::{Diagnostic, Name, number, problem};
+use super::{Diagnostic, Name, Temperatures, number, problem};
 use std::ops::Range;
 use tiara_format_spice::{model, source::Record};
 
@@ -11,6 +11,7 @@ pub struct Parameter {
 
 #[derive(Debug)]
 pub struct Model {
+    pub(super) default_nominal_kelvin: f64,
     pub name: Name,
     pub family: Name,
     pub parameters: Vec<Parameter>,
@@ -27,12 +28,13 @@ pub(super) fn canonical_fet(key: &str) -> String {
 
 impl Model {
     pub(super) fn read(record: &Record<'_>) -> Result<Self, Diagnostic> {
-        Self::read_case(record, &[])
+        Self::read_case(record, &[], Temperatures::default())
     }
 
     pub(super) fn read_case(
         record: &Record<'_>,
         changes: &[(usize, f64)],
+        temperatures: Temperatures,
     ) -> Result<Self, Diagnostic> {
         let declaration = model::parse(record).map_err(problem)?;
         let name = Name::read(&declaration.name)?;
@@ -99,6 +101,7 @@ impl Model {
             });
         }
         let model = Self {
+            default_nominal_kelvin: temperatures.nominal() + 273.15,
             name,
             family: Name::read(&declaration.family)?,
             parameters,

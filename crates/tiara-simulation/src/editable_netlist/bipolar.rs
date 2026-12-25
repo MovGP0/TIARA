@@ -39,6 +39,7 @@ impl Symbols {
 impl Model {
     pub(super) fn bipolar(&self) -> Result<Instance, Diagnostic> {
         let mut instance = Instance::default();
+        instance.model.kelvin = self.default_nominal_kelvin;
         if self.family.text.eq_ignore_ascii_case("PNP") {
             instance.model.polarity = Polarity::Pnp;
         }

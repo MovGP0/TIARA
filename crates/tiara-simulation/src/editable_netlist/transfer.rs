@@ -40,7 +40,7 @@ impl Program {
         &'s self,
         inputs: [Option<(&'s str, f64)>; 2],
         changes: &mut Vec<DcOverride<'s>>,
-    ) -> Result<Option<f64>, String> {
+    ) -> Result<f64, String> {
         changes.clear();
         let inputs = inputs.into_iter().flatten();
         let ambient = inputs
@@ -49,6 +49,8 @@ impl Program {
         if ambient.is_some_and(|t| !t.is_finite() || t <= -273.15) {
             return Err("Ambient temperature must be above absolute zero.".into());
         }
+        let sweeping = ambient.is_some();
+        let ambient = ambient.unwrap_or_else(|| self.analyses.temperatures.ambient());
         let mut override_r = None;
         for (name, value) in inputs {
             if name == SWEPT {
@@ -65,7 +67,7 @@ impl Program {
                 changes.push(DcOverride::Source(name, value));
             }
         }
-        if ambient.is_some() {
+        if sweeping {
             for (name, device) in &self.passive_values {
                 if Some(name.as_str()) != override_r
                     && let Some(ohms) = device
@@ -247,7 +249,7 @@ impl Program {
         // Never send a bound model through the generic device path.
         let thermal = self.sweeps_junction_temperature(grid);
         let circuit = if cards.is_none() && !thermal {
-            self.sweep_circuit(&parts, 27.)?
+            self.sweep_circuit(&parts, self.analyses.temperatures.ambient())?
         } else {
             None
         };
@@ -269,7 +271,6 @@ impl Program {
                     let ambient = self.changes(inputs, &mut changes)?;
                     (self, &parts, &changes, ambient)
                 };
-                let ambient = ambient.unwrap_or(27.);
                 let circuit = if cards.is_some() || thermal {
                     bound = program
                         .sweep_circuit(parts, ambient)

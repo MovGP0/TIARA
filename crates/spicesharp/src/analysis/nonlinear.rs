@@ -151,7 +151,10 @@ impl<'a> Circuit<'a> {
         let junctions = self.diode_devices(drive);
         let mut bias = vec![0.; junctions.len()];
         let transistors = self.bipolar_devices(drive);
-        let mut biases = vec![[0.; 4]; transistors.len()];
+        let mut biases = transistors
+            .iter()
+            .map(|(_, _, ctx)| ctx.initial_bias())
+            .collect::<Vec<_>>();
         let mut mos = super::mos1::devices(self);
         let mut fets = super::jfet::devices(self);
         let linear =
@@ -177,7 +180,6 @@ impl<'a> Circuit<'a> {
         let constraints = Constraints::new(&self.labels, &drive.extra_branches, &transistors);
         let mut last = "";
         for _ in 0..self.iteration_limit {
-            let mut matrix = constraints.matrix()?;
             let mut stamps = Stamps::default();
             for m in &mos {
                 stamps.mos1.insert(m.name, m.stamp(drive)?);
@@ -195,6 +197,7 @@ impl<'a> Circuit<'a> {
                     .diodes
                     .insert(d.name, Stamp::new(model, v, drive, d.name)?);
             }
+            let mut matrix = constraints.matrix(&stamps)?;
             for d in &self.devices {
                 self.stamp(&mut matrix, d, drive, &stamps, switches)?;
             }
@@ -240,6 +243,7 @@ impl<'a> Circuit<'a> {
                 }
             }
             let Some(name) = failed else {
+                constraints.currents(&x, &mut stamps)?;
                 return Ok((x, stamps));
             };
             last = name;
@@ -248,9 +252,18 @@ impl<'a> Circuit<'a> {
     }
 }
 
+struct Hold {
+    p: usize,
+    n: usize,
+    collector: usize,
+    row: usize,
+    junction: usize,
+    voltage: f64,
+}
+
 struct Constraints<'s, 'a> {
     labels: std::borrow::Cow<'s, [&'a str]>,
-    holds: Vec<(usize, usize, usize, f64)>,
+    holds: Vec<Hold>,
 }
 
 impl<'s, 'a> Constraints<'s, 'a> {
@@ -268,12 +281,23 @@ impl<'s, 'a> Constraints<'s, 'a> {
         }
         let mut holds = Vec::new();
         for &(name, [c, b, e, ext, sub], ctx) in transistors {
-            for ((p, n), value) in [(b, e), (b, c), (ext, c), (sub, c)]
+            for (junction, ((p, n), value)) in [(b, e), (b, c), (ext, c), (sub, c)]
                 .into_iter()
                 .zip(ctx.history.hold)
+                .enumerate()
             {
-                if let Some(v) = value {
-                    holds.push((p, n, labels.len(), v));
+                if let Some(voltage) = value {
+                    if p == n && voltage == 0. {
+                        continue;
+                    }
+                    holds.push(Hold {
+                        p,
+                        n,
+                        collector: c,
+                        row: labels.len(),
+                        junction,
+                        voltage,
+                    });
                     labels.to_mut().push(name);
                 }
             }
@@ -281,14 +305,35 @@ impl<'s, 'a> Constraints<'s, 'a> {
 
         Self { labels, holds }
     }
-    fn matrix(&self) -> Result<Matrix, Error> {
+    fn matrix(&self, stamps: &Stamps<'_>) -> Result<Matrix, Error> {
         let mut matrix = Matrix::new(self.labels.len())?;
-        for &(p, n, row, v) in &self.holds {
-            matrix.branch(p, n, row);
-            matrix.source(row, v.into());
+        for h in &self.holds {
+            matrix.branch(h.p, h.n, h.row);
+            if h.junction == 0
+                && let Some((gain, rhs)) = stamps.bipolar[self.labels[h.row]].forward_constraint()
+            {
+                matrix.add(h.row, h.p, gain.into());
+                matrix.add(h.row, h.collector, (-gain).into());
+                matrix.source(h.row, rhs.into());
+            } else {
+                matrix.source(h.row, h.voltage.into());
+            }
         }
-
         Ok(matrix)
+    }
+
+    // Only the converged branch currents belong to the terminal readings.
+    // These signed MNA currents already include the physical polarity.
+    fn currents(&self, x: &[C], stamps: &mut Stamps<'_>) -> Result<(), Error> {
+        for h in &self.holds {
+            let name = self.labels[h.row];
+            let stamp = stamps
+                .bipolar
+                .get_mut(name)
+                .ok_or_else(|| Error::Unknown(name.into()))?;
+            stamp.held_currents[h.junction] = x[h.row];
+        }
+        Ok(())
     }
 }
 

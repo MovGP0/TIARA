@@ -93,6 +93,20 @@ pub struct Binding {
 }
 
 impl Binding {
+    pub fn active(&self) -> [bool; 4] {
+        let d = self.junctions.unwrap_or_default();
+        [
+            d.cje > 0. || d.tf > 0.,
+            d.cjc * d.xcjc > 0. || d.tr > 0.,
+            d.cjc * (1. - d.xcjc) > 0.,
+            self.substrate.is_some_and(|(_, p)| p.cjs > 0.),
+        ]
+    }
+
+    pub const fn forward_storage(&self) -> bool {
+        matches!(self.junctions, Some(d) if d.tf > 0.)
+    }
+
     pub fn delay(&self) -> f64 {
         self.junctions.as_ref().map_or(0., BipolarDynamics::delay)
     }

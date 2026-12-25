@@ -308,17 +308,41 @@ impl<'a> Circuit<'a> {
         &self,
         holds: &[(&str, BipolarState, [bool; 4])],
     ) -> Result<TrialPoint<'a>, Error> {
+        self.bipolar_constraints(holds, false)
+    }
+
+    /// Preserve selected independent charge branches at a caller-managed edge.
+    /// The mask follows the order of [`BipolarState::voltages`]. Forward transit
+    /// charge can require a change in BE voltage when BC is unconstrained.
+    /// Use the returned point for readings and retain the accepted integration
+    /// history until a positive time step succeeds.
+    ///
+    /// # Errors
+    /// Rejects unknown devices, duplicate holds and failed constrained solves.
+    pub fn bipolar_charge_edge(
+        &self,
+        holds: &[(&str, BipolarState, [bool; 4])],
+    ) -> Result<TrialPoint<'a>, Error> {
+        self.bipolar_constraints(holds, true)
+    }
+
+    fn bipolar_constraints(
+        &self,
+        holds: &[(&str, BipolarState, [bool; 4])],
+        conserve: bool,
+    ) -> Result<TrialPoint<'a>, Error> {
         let mut drive = Drive::default();
         for &(name, state, mask) in holds {
             let params = self
                 .dynamics
                 .get(name)
                 .ok_or_else(|| Error::Unknown(name.into()))?;
-            if drive
-                .bipolar
-                .insert(name, state.edge(params.delay(), mask))
-                .is_some()
-            {
+            let history = if conserve {
+                state.charge_edge(params, mask)
+            } else {
+                state.edge(params.delay(), mask)
+            };
+            if drive.bipolar.insert(name, history).is_some() {
                 return Err(Error::Duplicate(name.into()));
             }
         }
@@ -822,7 +846,8 @@ impl<'a> Transient<'_, 'a> {
     /// Include all active source overrides after the change. Linear storage
     /// keeps its accepted charge or flux. Delayed waves retain both limits.
     /// On finite-speed lines, dynamic diodes retain their intrinsic voltage
-    /// and switches settle from their accepted hysteresis state.
+    /// and switches settle from their accepted hysteresis state. Bipolar
+    /// junctions retain charge and the delayed forward current is frozen.
     ///
     /// # Errors
     /// Rejects invalid overrides, unsupported nonlinear devices and singular
@@ -838,12 +863,12 @@ impl<'a> Transient<'_, 'a> {
         values: &[(&str, f64)],
         allow_jump: bool,
     ) -> Result<Point<'a, f64>, Error> {
-        if let Some(device) = self.circuit.devices.iter().find(|d| {
-            matches!(
-                d.element,
-                Element::Bipolar(..) | Element::Mos1(..) | Element::Jfet(..)
-            )
-        }) {
+        if let Some(device) = self
+            .circuit
+            .devices
+            .iter()
+            .find(|d| matches!(d.element, Element::Mos1(..) | Element::Jfet(..)))
+        {
             return Err(Error::InvalidValue(format!(
                 "{} needs nonlinear storage at a line edge",
                 device.name
@@ -854,9 +879,11 @@ impl<'a> Transient<'_, 'a> {
                 .circuit
                 .devices
                 .iter()
-                .any(|d| matches!(d.element, Element::Diode(_)))
+                .any(|d| matches!(d.element, Element::Diode(_) | Element::Bipolar(..)))
         {
-            return Err(Error::InvalidValue("diode at a diffusive line edge".into()));
+            return Err(Error::InvalidValue(
+                "diode or bipolar transistor at a diffusive line edge".into(),
+            ));
         }
         if !self.diffusive.is_empty() && !self.switches.0.is_empty() {
             return Err(Error::InvalidValue(
@@ -878,6 +905,7 @@ impl<'a> Transient<'_, 'a> {
         }
         let drive = Drive {
             hold_storage: true,
+            bipolar: self.bipolar_edge(),
             switches: Some(&self.switches),
             diffusion: self
                 .diffusive
@@ -946,6 +974,27 @@ impl<'a> Transient<'_, 'a> {
                     prior.derivative = self.gear.mos1_changes.mos1_carry(name, step, slope);
                 }
                 (name, prior)
+            })
+            .collect()
+    }
+
+    fn bipolar_edge(&self) -> BTreeMap<&'a str, bipolar::History> {
+        self.circuit
+            .devices
+            .iter()
+            .filter_map(|device| {
+                let Element::Bipolar(_, model) = device.element else {
+                    return None;
+                };
+                let name = device.name;
+                let params = self.circuit.dynamics.get(name)?;
+                let state = self.bipolar.get(name).copied().unwrap_or_default();
+                let mut mask = params.active();
+                // The two fractions of CJC share a single branch without RB.
+                if mask[1] && model.base_resistance == 0. {
+                    mask[2] = false;
+                }
+                Some((name, state.charge_edge(params, mask)))
             })
             .collect()
     }

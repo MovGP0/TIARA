@@ -17,6 +17,8 @@ pub struct State {
 #[derive(Clone, Copy, Debug)]
 pub(super) struct History {
     pub(super) hold: [Option<f64>; 4],
+    // Normalized charge and the previous signed BC voltage for Newton startup.
+    pub(super) forward_hold: Option<(f64, f64)>,
     pub(super) offset: [f64; 4],
     scale: f64,
     phase: f64,
@@ -28,6 +30,7 @@ impl Default for History {
     fn default() -> Self {
         Self {
             hold: [None; 4],
+            forward_hold: None,
             offset: [0.; 4],
             scale: 1.,
             phase: 0.,
@@ -58,6 +61,16 @@ impl State {
         if delay > 0. {
             h.scale = 0.;
             h.phase = self.delayed;
+        }
+        h
+    }
+
+    pub(super) fn charge_edge(self, params: &Binding, mask: [bool; 4]) -> History {
+        let mut h = self.edge(params.delay(), mask);
+        // Only forward transit charge can depend on a second voltage.
+        // Reverse bias, or independently held BC, leaves a simple BE hold.
+        if mask[0] && !mask[1] && params.forward_storage() && self.charge[0] > 0. {
+            h.forward_hold = Some((self.charge[0], self.voltage[1]));
         }
         h
     }
@@ -99,6 +112,14 @@ pub(super) struct Context<'a> {
 }
 
 impl Context<'_> {
+    pub fn initial_bias(self) -> [f64; 4] {
+        let mut v = self.history.hold;
+        if let Some((_, bc)) = self.history.forward_hold {
+            v[1] = Some(bc);
+        }
+        v.map(|value| self.model.sign() * value.unwrap_or_default())
+    }
+
     /// Polarity-normalized intrinsic BE and BC, external BC and substrate-C.
     pub fn bias(self, [c, b, e, ext, sub]: [usize; 5], dc: &[C]) -> [f64; 4] {
         [(b, e), (b, c), (ext, c), (sub, c)].map(|(i, j)| self.model.sign() * (dc[i] - dc[j]).re)
@@ -112,7 +133,17 @@ struct Row {
     offset: C,
 }
 
+// The linearized constraint is Vbe + coupling * Vbc = rhs. Dividing
+// by dQ/dVbe gives a voltage row regardless of the charge scale.
+struct ForwardHold {
+    coupling: f64,
+    rhs: f64,
+    correction: f64,
+}
+
 pub(super) struct Stamp {
+    pub held_currents: [C; 4],
+    forward_hold: Option<ForwardHold>,
     rows: [Row; 2],
     series: [f64; 3],
     spreading: [f64; 2],
@@ -139,8 +170,22 @@ impl Stamp {
         });
         let mut extra = [[C::ZERO; 2]; 2];
         let mut state = State::default();
+        let mut forward_hold = None;
         if let Some(params) = dynamics {
             let q = params.storage(&point, bias)?;
+            if let Some((target, _)) = h.forward_hold {
+                let coupling = q.cross / q.cap[0];
+                let correction = (target - q.charge[0]) / q.cap[0];
+                let rhs = sign * coupling.mul_add(bias[1], bias[0] + correction);
+                if q.cap[0] <= 0. || !rhs.is_finite() {
+                    return Err(Error::NonFinite);
+                }
+                forward_hold = Some(ForwardHold {
+                    coupling,
+                    rhs,
+                    correction,
+                });
+            }
             let delayed = h.scale.mul_add(point.forward, h.phase);
             state = State {
                 voltage: bias.map(|v| sign * v),
@@ -186,6 +231,8 @@ impl Stamp {
             };
         }
         Ok(Self {
+            held_currents: [C::ZERO; 4],
+            forward_hold,
             rows,
             bias,
             extra,
@@ -201,6 +248,10 @@ impl Stamp {
                 model.emitter_resistance,
             ],
         })
+    }
+
+    pub fn forward_constraint(&self) -> Option<(f64, f64)> {
+        self.forward_hold.as_ref().map(|h| (h.coupling, h.rhs))
     }
 
     pub fn load(&self, matrix: &mut Matrix, external: [usize; 4], internal: [usize; 3]) {
@@ -231,12 +282,13 @@ impl Stamp {
     pub fn currents(&self, [be, bc, bx, sc]: [C; 4]) -> [C; 4] {
         let [ic, ib] = self.rows.map(|row| be * row.be + bc * row.bc + row.offset);
         let [[gbx, ibx], [gsc, isc]] = self.extra;
-        let external = gbx * bx + ibx;
-        let substrate = gsc * sc + isc;
+        let [emitter_hold, collector_hold, external_hold, substrate_hold] = self.held_currents;
+        let external = gbx * bx + ibx + external_hold;
+        let substrate = gsc * sc + isc + substrate_hold;
         [
-            ic - external - substrate,
-            ib + external,
-            -(ic + ib),
+            ic - collector_hold - external - substrate,
+            ib + emitter_hold + collector_hold + external,
+            -(ic + ib + emitter_hold),
             substrate,
         ]
     }
@@ -274,6 +326,9 @@ impl Stamp {
         }
         if done {
             let actual = Self::new(ctx, next)?;
+            if let Some(h) = &actual.forward_hold {
+                done &= tolerances.voltage_ok(0., h.correction);
+            }
             done &= (self.series[1] - actual.series[1]).abs() <= 1e-10 * actual.series[1];
             for (row, estimate) in actual.currents(v).into_iter().zip(self.currents(v)) {
                 done &= tolerances.current_ok(row.re, estimate.re);

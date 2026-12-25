@@ -204,7 +204,7 @@ fn reversed_diode_with_parallel_load_returns_the_signed_reflection() -> Result<(
 }
 
 #[test]
-fn diffusive_diode_and_transistor_edges_remain_explicit_errors() -> Result<(), Error> {
+fn diffusive_diode_and_bipolar_edges_remain_explicit_errors() -> Result<(), Error> {
     let rc = Rlgc {
         inductance: 0.,
         ..LINE
@@ -212,9 +212,9 @@ fn diffusive_diode_and_transistor_edges_remain_explicit_errors() -> Result<(), E
     for (line, load, reason) in [
         (rc, Diode(DiodeModel::default()), "diffusive"),
         (
-            LINE,
+            rc,
             spicesharp::Element::Bipolar("0", spicesharp::BipolarModel::default()),
-            "Q1",
+            "diffusive",
         ),
     ] {
         let c = Circuit::new([

@@ -283,8 +283,12 @@ time retains its intrinsic junction voltage. Its series resistor can still
 develop a voltage step. A diode without storage follows its static curve.
 The [diode tests](tests/dispersive_diode.rs) check both orientations, the
 reflected wave and charge balance on the following Euler step.
-The solver rejects transistor edge constraints, switches or diodes at
-diffusive edges, singular constraints and unrepresentable delays. If multiple launch times map to
+The [bipolar tests](tests/dispersive_bipolar.rs) check terminal currents
+against independent resistor readings, including current through held
+junctions. At a front the solver conserves charge and preserves the
+accepted delayed transport current. The solver rejects JFET and MOS1
+edge constraints, switches, diodes or bipolar devices at diffusive edges,
+singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right
 limit. It retains all intervals for the convolution. The adaptive scheduler
 takes a single step between adjacent floating-point timestamps because no
@@ -506,6 +510,11 @@ with the actual elapsed time for excess phase and the integration slope for
 charge. Keep its returned states only after accepting the step. At a source
 jump, `bipolar_bias` can hold independent BE, BC, external base-to-collector
 and substrate-to-collector voltages behind series resistances.
+Use `bipolar_charge_edge` to hold the corresponding charges. With a
+bias-dependent forward transit time, the BE voltage can change as the
+collector moves. Both calls include the current through each selected
+constraint in the terminal readings. Keep the pre-edge history for the
+next interval.
 
 ### Bipolar temperature
 

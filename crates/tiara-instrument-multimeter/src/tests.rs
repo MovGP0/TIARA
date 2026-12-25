@@ -84,12 +84,14 @@ fn ac_rejects_dc_bias_on_voltage_and_series_current() -> Result<(), String> {
         port(1, leads("a", "0"))?,
         Settings {
             mode: Mode::AcVolts,
+            ideal: false,
         },
     )?;
     let mut amp = Meter::new(
         port(2, Port::Branch("Vsense".into()))?,
         Settings {
             mode: Mode::AcAmperes,
+            ideal: false,
         },
     )?;
     assert_eq!(
@@ -116,6 +118,7 @@ fn ac_rejects_dc_bias_on_voltage_and_series_current() -> Result<(), String> {
     amp.set_hold(true);
     amp.configure(Settings {
         mode: Mode::DcAmperes,
+        ideal: false,
     })?;
     assert!(!amp.is_held());
     assert!(amp.update(&frames).is_err());
@@ -134,6 +137,7 @@ fn ac_rejects_dc_bias_on_voltage_and_series_current() -> Result<(), String> {
 fn resistance_uses_only_valid_isolated_dc_tests() -> Result<(), String> {
     let settings = Settings {
         mode: Mode::Resistance,
+        ideal: false,
     };
     let mut meter = Meter::new(port(1, leads("a", "0"))?, settings)?;
     let mut open = Meter::new(port(2, leads("isolated", "0"))?, settings)?;
@@ -172,7 +176,8 @@ fn open_inputs_and_wrong_bindings_are_distinct_from_zero() -> Result<(), String>
     assert!(
         meter
             .configure(Settings {
-                mode: Mode::DcAmperes
+                mode: Mode::DcAmperes,
+                ideal: false,
             })
             .is_err()
     );
@@ -181,7 +186,8 @@ fn open_inputs_and_wrong_bindings_are_distinct_from_zero() -> Result<(), String>
         Meter::new(
             port(2, Port::Branch("V1".into()))?,
             Settings {
-                mode: Mode::Resistance
+                mode: Mode::Resistance,
+                ideal: false,
             }
         )
         .is_err()

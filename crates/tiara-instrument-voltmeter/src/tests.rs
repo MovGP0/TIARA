@@ -7,7 +7,10 @@ use tiara_simulation::instrument::{
 };
 
 const CIRCUIT: CircuitId = CircuitId(7);
-const AC: Settings = Settings { mode: Mode::AcRms };
+const AC: Settings = Settings {
+    mode: Mode::AcRms,
+    ideal: false,
+};
 
 fn channel(instance: u64) -> ChannelId {
     ChannelId {

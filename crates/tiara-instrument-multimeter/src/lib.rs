@@ -30,6 +30,9 @@ pub enum Mode {
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     pub mode: Mode,
+    /// Remove the input shunt for DC and AC voltage measurements only.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ideal: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -168,7 +171,7 @@ impl Meter {
     /// Include in the acquisition drives for a loaded voltage measurement.
     #[must_use]
     pub fn input_load(&self) -> Option<DcDrive> {
-        if self.disconnected() {
+        if self.settings.ideal || self.disconnected() {
             return None;
         }
         let ohms = match self.settings.mode {

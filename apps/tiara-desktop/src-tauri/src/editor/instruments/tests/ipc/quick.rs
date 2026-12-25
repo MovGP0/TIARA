@@ -132,6 +132,42 @@ fn ipc_quick_differential_load_and_series_polarity() -> Result<(), String> {
 }
 
 #[test]
+fn ipc_ideal_voltmeter_probes_two_live_nodes_without_loading_the_branch() -> Result<(), String> {
+    for (mode, source, expected) in [
+        ("dc", "10", 5.0),
+        ("acRms", "SIN(4 3 1k)", 1.5 / std::f64::consts::SQRT_2),
+    ] {
+        let (mut workspace, v, a) = divider(source, false);
+        let owner = workspace.active_mut().interactive_owner();
+        let client = Client::new(workspace, ComponentLibrary::at(None))?;
+        let start = client.start(&owner, &json!({"type":"quick"}))?;
+        let amp = add(&client, &start, &channel("schematicAmmeter", a, mode))?;
+        let mut probe = channel("schematicVoltmeter", v, mode);
+        let loaded = add(&client, &amp, &probe)?;
+        let original = measure(&client, &loaded)?;
+        let change = |status: &Value, port: &Value| {
+            client.send(&json!({"type":"update","target":target(status),
+                "instance":loaded["added"],"channels":[port]}))
+        };
+        probe["port"]["settings"]["ideal"] = json!(true);
+        let ideal = change(&loaded, &probe)?;
+        let pair = measure(&client, &ideal)?;
+        close_to(&pair[0]["reading"]["amperes"], expected / 1000.)?;
+        close_to(&pair[1]["reading"]["volts"], expected)?;
+        assert_ne!(original[1]["reading"], pair[1]["reading"]);
+        probe["port"]["settings"]["ideal"] = json!(false);
+        let restored = measure(&client, &change(&ideal, &probe)?)?;
+        close_to(
+            &restored[1]["reading"]["volts"],
+            original[1]["reading"]["volts"]
+                .as_f64()
+                .ok_or("Missing loaded voltage")?,
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
 fn ipc_quick_dc_offset_and_ac_rms_on_the_same_clock() -> Result<(), String> {
     for hz in ["50", "1k"] {
         let (mut workspace, v, a) = divider(&format!("SIN(4 3 {hz})"), false);

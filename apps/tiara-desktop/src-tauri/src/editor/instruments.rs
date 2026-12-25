@@ -493,6 +493,9 @@ impl Rack {
             }
             for meter in &device.quick {
                 match meter {
+                    quick::Meter::Voltage(v) if v.settings().ideal => {
+                        probes.push(v.connection().clone());
+                    }
                     quick::Meter::Voltage(v) => {
                         drives.push(v.input_load().ok_or("Disconnected voltmeter")?);
                     }

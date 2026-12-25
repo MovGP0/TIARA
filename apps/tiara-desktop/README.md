@@ -269,6 +269,14 @@ labels use TSM version 33. Native TSC sheets do not support this feature.
 
 ### Quick voltage and current readings
 
+Follow the [editor tutorial](https://github.com/MovGP0/TIARA/wiki/Voltage-divider)
+to wire a DC source, an ammeter in series and a voltmeter across a resistor.
+Each voltmeter and bench multimeter has its own **Input model** for voltage.
+**Realistic** defaults to 10 MΩ on DC. On AC the voltmeter uses 5 MΩ and
+the bench multimeter uses 1 MΩ. **Ideal** measures the difference between
+two connected nodes without drawing current. The ammeter already has zero
+series resistance.
+
 See the [voltmeter](https://github.com/MovGP0/TIARA/wiki/Voltmeter),
 [ammeter](https://github.com/MovGP0/TIARA/wiki/Ammeter) and
 [bench multimeter](https://github.com/MovGP0/TIARA/wiki/Bench-multimeter)

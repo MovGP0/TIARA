@@ -8,6 +8,7 @@ import { InstrumentPanel } from "./controls/InstrumentPanel";
 import { Indicator, PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import type { MultimeterSettings } from "./preferenceTypes";
+import { VoltageInput } from "./VoltageInput";
 import type { Channel } from "./types";
 import "./multimeter.css";
 
@@ -53,6 +54,11 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
   const [held, hold] = useState(false);
   const [retry, refresh] = useState(0);
   const { mode } = settings;
+  function change(next: MultimeterSettings)
+  {
+    configure(next);
+    prefs.save(() => next);
+  }
   const current = mode === "dcAmperes" || mode === "acAmperes";
   const meters = sheet.quickMeters?.filter(m => m.device === "ammeter") ?? [];
   const meter = meters.find(m => String(m.id) === branch);
@@ -68,8 +74,7 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
         <PanelKey key={next} pressed={mode === next} disabled={held} onPress={() =>
         {
           if (mode === next) { return; }
-          configure({ mode: next });
-          prefs.save(() => ({ mode: next }));
+          change({ ...settings, mode: next });
         }}>{modes[next]}</PanelKey>)}
     </div>
     <fieldset disabled={held} className="dmm-leads">
@@ -80,8 +85,11 @@ function Panel({ sheet, prefs, add }: { sheet: Snapshot; prefs: Preferences; add
       <InstrumentLeads nodes={nodes} probes={probes} selected={0} label="HI" reference="LO" change={connect} />}
     </fieldset>
     <div className="dmm-footer">
-      <small>{current ? meter?.error || (meter ? "Series current" : "Choose a schematic ammeter.") :
-        mode === "resistance" ? "Use an unpowered passive circuit." : mode === "dcVolts" ? "10 MΩ input" : "1 MΩ input"}</small>
+      {current || mode === "resistance"
+        ? <small>{current ? meter?.error || (meter ? "Series current" : "Choose a schematic ammeter.") :
+          "Use an unpowered passive circuit."}</small>
+        : <VoltageInput ideal={!!settings.ideal} megohms={mode === "dcVolts" ? 10 : 1}
+          disabled={held} change={ideal => change({ ...settings, ideal })} />}
       {add && <PanelKey onPress={add}>+ Meter</PanelKey>}
       <PanelKey onPress={() => { hold(false); pause(!paused); }}>{paused ? "Run" : "Stop"}</PanelKey>
     </div>

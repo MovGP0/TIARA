@@ -150,6 +150,24 @@ async function open(page: Page, disconnected = false)
   };
 }
 
+test("the voltage input model persists across function changes without changing the ammeter", async ({ page }) =>
+{
+  const { volts, amps, select, devices, launch } = await open(page);
+  const model = volts.getByRole("combobox", { name: "Input model" });
+  await expect(model).toHaveValue("realistic");
+  await model.selectOption("ideal");
+  await volts.getByRole("button", { name: "AC", exact: true }).click();
+  await expect.poll(() => [...devices.values()][0]?.port.settings).toEqual({ mode: "acRms", ideal: true });
+  await volts.getByRole("button", { name: "Close meter VM1" }).click();
+  await launch.click();
+  await expect(model).toHaveValue("ideal");
+  await model.selectOption("realistic");
+  await expect(model.locator("option:checked")).toContainText("5 MΩ");
+  await select(2);
+  await expect(amps).toBeVisible();
+  await expect(amps.getByLabel("Input model")).toHaveCount(0);
+});
+
 test("keyboard controls show polarity and restore the mode without Hold", async ({ page }, info) =>
 {
   const { volts, readings, devices, launch } = await open(page);

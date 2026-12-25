@@ -30,6 +30,25 @@ fn near(reading: &Value, unit: &str, expected: f64) -> Result<(), String> {
 }
 
 #[test]
+fn ipc_ideal_bench_input_observes_only_the_other_meters_load() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    workspace.new_document(true);
+    let mut terminal = voltage(output(workspace.active_mut())?);
+    terminal["number"] = json!(1);
+    let (client, initial) = start(workspace, "waveform")?;
+    let ideal = client.send(&json!({"type":"addMeter","target":target(&initial),
+        "settings":{"mode":"dcVolts","ideal":true},"channels":[terminal]}))?;
+    let first = acquire(&client, &ideal, &ideal["added"])?;
+    near(reading(&first, 0), "V", 5.)?;
+    let loaded = add(&client, &first, &json!([terminal]), "dcVolts")?;
+    let pair = acquire(&client, &loaded, &ideal["added"])?;
+    let parallel = (0.001_f64 + 1. / 10e6).recip();
+    let expected = 10. * parallel / (1000. + parallel);
+    near(reading(&pair, 0), "V", expected)?;
+    near(reading(&pair, 1), "V", expected)
+}
+
+#[test]
 fn ipc_multimeter_shares_voltage_loading_and_holds_independently() -> Result<(), String> {
     let mut workspace = Workspace::default();
     workspace.new_document(true);

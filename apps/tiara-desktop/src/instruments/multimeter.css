@@ -22,7 +22,7 @@
 .dmm-leads label + label::before { border-color: #c1ccd6; }
 .dmm-bench .vi-panel select { font: 13px "Segoe UI", sans-serif; margin-top: 4px; }
 .dmm-footer { display: flex; gap: 8px; align-items: center; }
-.dmm-footer small { margin-right: auto; flex: 1; }
+.dmm-footer :is(small, label) { margin-right: auto; flex: 1; min-width: 0; }
 @media (max-width: 840px) {
   .dmm-bench { flex-direction: column; align-items: stretch; }
 }

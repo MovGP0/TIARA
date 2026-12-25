@@ -1,5 +1,5 @@
 //! A bench meter attaches to a pair of leads or an existing series branch.
-//! Voltage inputs load the shared transient network. Resistance measurements
+//! Realistic voltage inputs load the shared network. Resistance measurements
 //! run separately through the passive-network interference check.
 use super::{
     AcquisitionJob, ChannelId, Connection, DcDrive, Device, Editor, Engine, Frame,
@@ -38,10 +38,10 @@ impl Bench {
 
     pub(super) fn append(&self, probes: &mut Vec<Connection>, drives: &mut Vec<DcDrive>) {
         if let Some(meter) = &self.meter {
-            if self.settings.mode.unit() == Unit::Amperes {
-                probes.push(meter.connection().clone());
-            } else if let Some(load) = meter.input_load() {
+            if let Some(load) = meter.input_load() {
                 drives.push(load);
+            } else if self.settings.mode.unit() != Unit::Ohms {
+                probes.push(meter.connection().clone());
             }
         }
     }

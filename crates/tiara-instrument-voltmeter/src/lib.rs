@@ -1,8 +1,8 @@
 //! A quick differential meter. V is the positive terminal and COM the reference.
 //!
-//! For live measurements pass [`Meter::input_load`] to the acquisition's
-//! drive list and send the completed batch to [`Meter::update`]. For ideal
-//! probing pass [`Meter::connection`] in the probe list instead. A new circuit
+//! For loaded measurements pass [`Meter::input_load`] to the acquisition's
+//! drive list. For ideal probing pass [`Meter::connection`] in the probe list.
+//! Send the completed batch to [`Meter::update`]. A new circuit
 //! or lead assignment needs a fresh meter with the saved [`Settings`].
 //!
 //! Virtual autorange reports any finite voltage at full solver precision.
@@ -37,11 +37,14 @@ impl Mode {
     }
 }
 
-/// Only the selected function persists. All finite results use automatic SI scaling.
+/// The function and input model persist independently of live measurements.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(from = "SavedSettings")]
 pub struct Settings {
     pub mode: Mode,
+    /// An ideal differential probe draws no current in either voltage mode.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ideal: bool,
 }
 
 // Accept the original settings format without restoring hardware limits.
@@ -49,6 +52,8 @@ pub struct Settings {
 #[serde(deny_unknown_fields)]
 struct SavedSettings {
     mode: Mode,
+    #[serde(default)]
+    ideal: bool,
     #[serde(rename = "range")]
     _legacy: Option<LegacyRange>,
 }
@@ -64,7 +69,10 @@ enum LegacyRange {
 
 impl From<SavedSettings> for Settings {
     fn from(saved: SavedSettings) -> Self {
-        Self { mode: saved.mode }
+        Self {
+            mode: saved.mode,
+            ideal: saved.ideal,
+        }
     }
 }
 
@@ -114,7 +122,7 @@ impl Meter {
     /// The solver inserts this resistance across V and COM for this acquisition only.
     #[must_use]
     pub fn input_load(&self) -> Option<DcDrive> {
-        if self.latest == Reading::Open {
+        if self.settings.ideal || self.latest == Reading::Open {
             return None;
         }
         Some(DcDrive {

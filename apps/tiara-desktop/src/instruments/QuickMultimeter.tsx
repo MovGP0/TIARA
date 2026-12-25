@@ -4,6 +4,7 @@ import { Indicator, PanelKey } from "./controls/PanelControls";
 import { readingText } from "./controls/units";
 import { useControlledInstrument } from "./InstrumentProvider";
 import { useInstrumentPreferences } from "./useInstrumentPreferences";
+import { VoltageInput } from "./VoltageInput";
 import type { MeterSettings } from "./preferenceTypes";
 import type { Port, QuickMeter } from "./types";
 
@@ -32,14 +33,18 @@ function Meter({ device, slot, id }: { device: QuickMeter["device"]; slot: numbe
     return <><Indicator state="error" detail={prefs.message} /><PanelKey onPress={prefs.reload}>Reload</PanelKey></>;
   }
   const { settings, save } = prefs;
-  const port: Port = { type: device === "voltmeter" ? "schematicVoltmeter" : "schematicAmmeter",
-    meter: id, settings: { mode: settings.mode } };
+  const port: Port = device === "voltmeter"
+    ? { type: "schematicVoltmeter", meter: id, settings }
+    : { type: "schematicAmmeter", meter: id, settings: { mode: settings.mode } };
   return <>
     <Live key={attempt} device={device} port={port} settings={settings} retry={() => retry(attempt + 1)} />
     <div className="quick-keys">
       {(["dc", "acRms"] as const).map(mode => <PanelKey key={mode} pressed={settings.mode === mode}
-        onPress={() => save(() => ({ mode }))}>{mode === "dc" ? "DC" : "AC"}</PanelKey>)}
+        onPress={() => save(previous => ({ ...previous, mode }))}>{mode === "dc" ? "DC" : "AC"}</PanelKey>)}
     </div>
+    {port.type === "schematicVoltmeter" &&
+      <VoltageInput ideal={!!port.settings.ideal} megohms={settings.mode === "dc" ? 10 : 5}
+        change={ideal => save(previous => ({ ...previous, ideal }))} />}
     {prefs.state === "saving" && <small>Saving settings…</small>}
   </>;
 }

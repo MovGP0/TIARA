@@ -11,6 +11,11 @@ npm ci --prefix apps/tiara-desktop --ignore-scripts
 cargo run
 ```
 
+Start with the [schematic editor](https://github.com/MovGP0/TIARA/wiki/Main-editor).
+[Build and measure a voltage divider](https://github.com/MovGP0/TIARA/wiki/Voltage-divider)
+or [download the wired circuit](https://raw.githubusercontent.com/wiki/MovGP0/TIARA/tutorials/voltage-divider/Voltage-divider.tsm)
+to compare ideal and realistic voltmeter inputs.
+
 See the [simulation guide](crates/spicesharp/README.md) for supported analyses.
 The [virtual instrument guides](https://github.com/MovGP0/TIARA/wiki/Virtual-instruments)
 cover all 17 devices, from taking a voltage reading to

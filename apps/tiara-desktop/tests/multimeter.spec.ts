@@ -164,6 +164,22 @@ test("independent leads, automatic SI prefixes and Hold on two bench meters", as
   await expect(reading()).toHaveText("1.2 kV");
 });
 
+test("bench voltage loading is independent per meter and only offered in voltage modes", async ({ page }) =>
+{
+  const { calls, panel, button, connect } = await open(page);
+  await connect();
+  const first = panel(1).getByRole("combobox", { name: "Input model" });
+  await first.selectOption("ideal");
+  await button("ACV").click();
+  await expect.poll(() => calls.some(a => a.type === "meter" && a.settings.mode === "acVolts" && a.settings.ideal)).toBe(true);
+  await button("+ Meter").click();
+  await expect(panel(2).getByLabel("Input model")).toHaveValue("realistic");
+  await button("DCI").click();
+  await expect(first).toHaveCount(0);
+  await button("DCV").click();
+  await expect(first).toHaveValue("ideal");
+});
+
 test("series current, AC and resistance bindings, restored mode and owner change", async ({ page }) =>
 {
   const { calls, panel, button, connect, reading, launch } = await open(page);

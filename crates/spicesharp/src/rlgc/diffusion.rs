@@ -536,19 +536,23 @@ impl Line {
         let Some(edge) = self.current_jump().or(self.previous_jump) else {
             return max_step;
         };
-        let age = (now - edge) / self.model.time;
+        // A fixed panel cap over the whole diffusion time eventually
+        // gives identical startup steps even as the caller halves its
+        // ceiling. Scale the window with the ceiling on finer grids.
+        // At most 48 sqrt(1024) = 1536 uncut panels fit in this window.
+        let span = self.model.time.min(1024. * max_step);
+        let age = (now - edge) / span;
         if age >= 1. {
             return max_step;
         }
-        // Refine as the requested ceiling falls. Bound the work per
-        // edge and avoid excessively stiff first-step companions.
-        let count = (48. * (self.model.time / max_step).sqrt())
-            .clamp(128., 896.)
-            .ceil();
+        let count = (48. * (span / max_step).sqrt()).max(128.).ceil();
         // Advance from the actual accepted time. A report, rejected
         // trial or another line may have shortened the previous panel.
         let x = age.powf(2. / 9.);
-        let width = ((x + count.recip()).powf(4.5) - age) * self.model.time;
+        // Limit companion stiffness on the very first panels without
+        // preventing later panels from refining. Also respect the clock
+        // resolution when the jump occurs long after time zero.
+        let width = ((x + count.recip()).powf(4.5) - age).max(256. * f64::EPSILON) * span;
         max_step.min(width.max(now.next_up() - now))
     }
 

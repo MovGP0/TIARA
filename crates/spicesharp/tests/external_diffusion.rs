@@ -362,3 +362,28 @@ fn rejects_stale_bias_incompatible_bindings_and_switch_holds() -> Result<(), Err
     assert!(model()?.with_dispersive_inputs(&h, TAU / 2.).is_err());
     Ok(())
 }
+
+#[test]
+fn short_runs_scale_the_startup_window_with_the_step_ceiling() -> Result<(), Error> {
+    let mut history = build(0., 0., RC, false)?
+        .dispersive_history(None)?
+        .ok_or(Error::NonFinite)?;
+    history.launch(build(1., 0., RC, false)?, &[])?;
+    let dt = TAU / 1e9;
+    let first = history.startup_limit(dt);
+    assert!(first > 0. && first < dt);
+    assert_eq!(
+        history.startup_limit(dt / 2.).to_bits(),
+        (first / 2.).to_bits()
+    );
+    // At a nonzero age, halving the ceiling must still refine the mesh.
+    let point = step(&history, build(1., 0., RC, false)?, dt)?;
+    history.accept(&point, false)?;
+    let next = history.startup_limit(dt);
+    assert!(first < next && next < dt);
+    assert!(history.startup_limit(dt / 2.) < next);
+    let point = step(&history, build(1., 0., RC, false)?, 1024. * dt)?;
+    history.accept(&point, false)?;
+    assert_eq!(history.startup_limit(dt).to_bits(), dt.to_bits());
+    Ok(())
+}

@@ -428,12 +428,18 @@ fn main() -> Result<(), Error> {
 
 With a capacitor, inductor or junction integrating the singular response,
 use `startup_limit(max_step)` before `boundary`. Recompute the limit
-from each accepted time, including after a shortened step. For one
-diffusion time after a jump, the suggested grid advances in equal
-increments of (elapsed time / diffusion time)^(2/9), subject to the
-step ceiling. This resolves the inverse square root at startup while
-keeping the caller's integration rule. The grid uses at most 896
-increments before clipping at report times or other boundaries.
+from each accepted time, including after a shortened step. The startup
+window spans the shorter of one diffusion time and 1,024 maximum steps.
+Within it, the grid advances in equal increments of (elapsed time /
+window duration)^(2/9), subject to the step ceiling and a lower bound
+on the suggested width to limit the initial companion conductance.
+The window shrinks with the step ceiling on fine grids. This keeps
+refining the inverse-square-root response without changing the caller's
+integration rule. There are at most 1,536 increments before clipping
+at report times, the step ceiling or other boundaries. The [fine-grid
+tests](tests/diffusion_edges.rs) check charge and flux against spatial
+integrals of the cable modes and instantaneous readings against their
+time derivatives.
 For constant-impedance sections, bind their incoming waves too and record the outgoing pairs
 returned by `launch` in the corresponding queues. Clones can explore
 different trials. An accepted point or launch makes all earlier trials

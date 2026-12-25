@@ -41,6 +41,26 @@ fn sharing_modes(r: f64) -> Vec<(f64, f64, f64)> {
         .collect()
 }
 
+fn sharing_pair(ratio: f64) -> Result<(Circuit<'static>, Circuit<'static>), Error> {
+    let capacitive = Circuit::new([
+        ("U", "in", "0", Voltage(1.)),
+        ("C0", "in", "a", Capacitor(ratio)),
+        ("cab", "a", "0", DistributedLine(["b", "0"], rc(1., 1., 1.))),
+    ])?;
+    let dual = Rlgc {
+        inductance: 1.,
+        conductance: 1.,
+        length: 1.,
+        ..Rlgc::default()
+    };
+    let inductive = Circuit::new([
+        ("I", "0", "a", Current(1.)),
+        ("L0", "a", "0", Inductor(ratio)),
+        ("cab", "a", "0", DistributedLine(["0", "0"], dual)),
+    ])?;
+    Ok((capacitive, inductive))
+}
+
 #[test]
 fn series_charge_and_parallel_flux_give_dual_step_responses() -> Result<(), Error> {
     // A series capacitor initially passes the entire step, then
@@ -49,22 +69,7 @@ fn series_charge_and_parallel_flux_give_dual_step_responses() -> Result<(), Erro
         let modes = sharing_modes(ratio);
         let mut previous = [f64::INFINITY; 2];
         for n in [32, 64, 128, 256] {
-            let capacitive = Circuit::new([
-                ("U", "in", "0", Voltage(1.)),
-                ("C0", "in", "a", Capacitor(ratio)),
-                ("cab", "a", "0", DistributedLine(["b", "0"], rc(1., 1., 1.))),
-            ])?;
-            let dual = Rlgc {
-                inductance: 1.,
-                conductance: 1.,
-                length: 1.,
-                ..Rlgc::default()
-            };
-            let inductive = Circuit::new([
-                ("I", "0", "a", Current(1.)),
-                ("L0", "a", "0", Inductor(ratio)),
-                ("cab", "a", "0", DistributedLine(["0", "0"], dual)),
-            ])?;
+            let (capacitive, inductive) = sharing_pair(ratio)?;
             let mut v = capacitive.transient_with_ic(Integration::Trapezoidal, &[])?;
             let mut i = inductive.transient_with_ic(Integration::Trapezoidal, &[])?;
             v.launch_lines(&[])?;
@@ -384,6 +389,79 @@ fn adaptive_step_shares_charge_flux_and_energy_after_retries() -> Result<(), Err
         assert!((output - 1. / 3.).abs() < accuracy.relative);
         assert!((work - output).abs() < accuracy.relative);
         assert!(0.5_f64.mul_add(work, -stored).abs() < accuracy.relative);
+    }
+    Ok(())
+}
+
+// The capacitor charge equals the integral of the RC voltage in space.
+// The inductor flux equals the integral of the dual LG current. The far
+// field alone need not represent either quantity before equilibrium.
+fn fine_grid(method: Integration, rate: u32) -> Result<[f64; 4], Error> {
+    const RATIO: f64 = 0.5;
+    let (rc_line, lg_line) = sharing_pair(RATIO)?;
+    let modes = sharing_modes(RATIO);
+    let mut volts = rc_line.transient_with_ic(method, &[])?;
+    let mut amps = lg_line.transient_with_ic(method, &[])?;
+    volts.launch_lines(&[])?;
+    amps.launch_lines(&[])?;
+    let mut peak = [0_f64; 4];
+    // Both resolutions report the same instants. Clip steps at a
+    // nonuniform sequence of times independently of the internal mesh.
+    for j in 1..=2048 {
+        let index = f64::from(j);
+        let at = if j == 2048 {
+            4.
+        } else {
+            0.25_f64.mul_add(index.sin(), index) / 512.
+        };
+        let ceiling = f64::from(rate).recip();
+        let voltage = volts.advance_waveforms(at, ceiling, &[])?;
+        let current = amps.advance_waveforms(at, ceiling, &[])?;
+        let [near, far] = current.line_currents("cab")?;
+        let charge = RATIO * (1. - voltage.voltage("a")?);
+        let flux = RATIO * current.current("L0")?;
+        let input = voltage.line_currents("cab")?[0];
+        assert!((near - voltage.voltage("a")?).abs() < 1e-10);
+        assert!((far + voltage.voltage("b")?).abs() < 1e-10);
+        assert!((charge - flux).abs() < 1e-10);
+        assert!((input - current.voltage("a")?).abs() < 1e-8);
+        let dc = RATIO / (1. + RATIO);
+        let mut reference = [dc, dc, dc, 0.];
+        for &(pole, driven, remote) in &modes {
+            let decay = (-pole * at).exp();
+            reference[0] = driven.mul_add(decay, reference[0]);
+            reference[1] = remote.mul_add(decay, reference[1]);
+            // Integrate cos(k(1-x)) from x=0 to x=1, then differentiate
+            // the stored quantity in time to get the endpoint current.
+            let k = pole.sqrt();
+            let stored = remote * (k.sin() / k) * decay;
+            reference[2] += stored;
+            reference[3] = pole.mul_add(-stored, reference[3]);
+        }
+        for (error, (measured, expected)) in peak
+            .iter_mut()
+            .zip([near, -far, flux, input].into_iter().zip(reference))
+        {
+            *error = error.max((measured - expected).abs());
+        }
+    }
+    Ok(peak)
+}
+
+#[test]
+fn fine_steps_refine_charge_flux_and_instantaneous_response() -> Result<(), Error> {
+    for (method, bounds) in [
+        (Integration::Trapezoidal, [7e-6, 6e-6, 3.5e-6, 2e-4]),
+        (Integration::BackwardEuler, [9e-4, 7e-4, 4.5e-4, 8e-3]),
+    ] {
+        let coarse = fine_grid(method, 512)?;
+        let fine = fine_grid(method, 1024)?;
+        for ((new, old), limit) in fine.into_iter().zip(coarse).zip(bounds) {
+            assert!(
+                new < old && new < limit,
+                "{method:?} coarse={coarse:?} fine={fine:?}"
+            );
+        }
     }
     Ok(())
 }

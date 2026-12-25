@@ -7,7 +7,7 @@ use tiara_parts::drawing::{Drawing, Geometry};
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    for (lib, minimum) in [("74xx", 26), ("74xGxx", 66), ("4xxx", 18)] {
+    for (lib, minimum) in [("74xx", 41), ("74xGxx", 90), ("4xxx", 22)] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
@@ -33,6 +33,20 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
             for unit in 1..=units {
                 let mut original = None;
                 for style in 1..=last {
+                    if item.name.contains("1G")
+                        && matches!(gate_suffix(&item.name), "06" | "07" | "14" | "17")
+                    {
+                        assert!(
+                            component.pins.iter().any(|pin| {
+                                (pin.style == 0 || pin.style == style)
+                                    && pin.number == "1"
+                                    && pin.hidden
+                                    && pin.electrical == "no_connect"
+                            }),
+                            "{} pad 1",
+                            item.name
+                        );
+                    }
                     let entry = placement(&item, unit, style)?;
                     let mut editor = crate::Editor::default();
                     let state = editor.place_model(&entry, Point::new(40, 40))?;
@@ -47,6 +61,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     let body = library_symbol::embedded(part).ok_or("missing drawing")?;
                     assert_eq!(body.style, style);
                     assert_eq!(body.style_name, names[usize::from(style - 1)]);
+                    verify_channel(body, &item.name, unit);
                     let endpoints: std::collections::BTreeMap<_, _> = part
                         .pin_places()
                         .into_iter()
@@ -102,7 +117,11 @@ fn verify_iec(body: &Drawing, name: &str) {
         }
         assert!(mark.is_none());
     } else {
-        assert!(matches!(mark, Some("1" | "&" | "≥1" | "=1")));
+        if matches!(name, "4016" | "4066") {
+            assert_eq!(mark, Some("X1"));
+        } else {
+            assert!(matches!(mark, Some("1" | "&" | "≥1" | "=1")));
+        }
         if matches!(name, "7400" | "4001" | "4077") {
             assert_eq!(
                 mark,
@@ -132,5 +151,200 @@ fn verify_iec(body: &Drawing, name: &str) {
             _ => false,
         };
         assert!(connected, "{name} pin {}", pin.number);
+    }
+}
+
+fn verify_channel(body: &Drawing, name: &str, unit: u16) {
+    // Each group lists inputs first, then the output. Preserve KiCad's gate order,
+    // including the second unit of the triple gates (physical channel 3).
+    let gates: &[&[&str]] = match name {
+        "4016" | "4066" => {
+            verify_switch(body, unit);
+            return;
+        }
+        "74LS01" => &[
+            &["2", "3", "1"],
+            &["5", "6", "4"],
+            &["8", "9", "10"],
+            &["11", "12", "13"],
+        ],
+        "74LS03" | "74LS09" | "74LS132" => &[
+            &["1", "2", "3"],
+            &["4", "5", "6"],
+            &["9", "10", "8"],
+            &["12", "13", "11"],
+        ],
+        "HEF4093B" => &[
+            &["1", "2", "3"],
+            &["5", "6", "4"],
+            &["8", "9", "10"],
+            &["12", "13", "11"],
+        ],
+        "74LS12" => &[
+            &["1", "2", "13", "12"],
+            &["3", "4", "5", "6"],
+            &["9", "10", "11", "8"],
+        ],
+        "40106" | "74HC14" | "74LV14" | "74LS14" | "74LS05" | "74LS06" | "74LS06N" | "74LCX07"
+        | "74LS07" | "SN74LS07" | "SN74LS07N" => &[
+            &["1", "2"],
+            &["3", "4"],
+            &["5", "6"],
+            &["9", "8"],
+            &["11", "10"],
+            &["13", "12"],
+        ],
+        _ if name.contains("1G") && matches!(gate_suffix(name), "06" | "07" | "14" | "17") => {
+            &[&["2", "4"]]
+        }
+        _ if name.contains("2G") && matches!(gate_suffix(name), "06" | "07") => {
+            &[&["1", "6"], &["3", "4"]]
+        }
+        _ if name.contains("3G") && matches!(gate_suffix(name), "06" | "07" | "14" | "17") => {
+            &[&["1", "7"], &["6", "2"], &["3", "5"]]
+        }
+        _ => return,
+    };
+    let (ground, supply) = match gates.len() {
+        1 => ("3", "5"),
+        2 => ("2", "5"),
+        3 if name != "74LS12" => ("4", "8"),
+        _ => ("7", "14"),
+    };
+    if gates.len() == 1 || usize::from(unit) > gates.len() {
+        verify_rails(body, name, ground, supply);
+        if gates.len() != 1 {
+            return;
+        }
+    }
+    verify_gate(body, name, unit, gates[usize::from(unit) - 1]);
+}
+
+fn verify_gate(body: &Drawing, name: &str, unit: u16, pads: &[&str]) {
+    let (output, inputs) = pads
+        .split_last()
+        .unwrap_or_else(|| panic!("{name} has no output"));
+    let de_morgan = body.style_name == "De Morgan";
+    for pad in inputs {
+        let p = body
+            .terminal(pad)
+            .unwrap_or_else(|| panic!("{name} input {pad}"));
+        assert_eq!(p.electrical, "input");
+        assert_eq!(p.shape == "inverted", de_morgan);
+    }
+    let p = body
+        .terminal(output)
+        .unwrap_or_else(|| panic!("{name} output {output}"));
+    let open = matches!(
+        name,
+        "74LS01"
+            | "74LS03"
+            | "74LS05"
+            | "74LS06"
+            | "74LS06N"
+            | "74LCX07"
+            | "74LS07"
+            | "SN74LS07"
+            | "SN74LS07N"
+            | "74LS09"
+            | "74LS12"
+    ) || matches!(gate_suffix(name), "06" | "07");
+    assert_eq!(
+        p.electrical,
+        if open { "open_collector" } else { "output" },
+        "{name} unit {unit}"
+    );
+    let positive = matches!(
+        name,
+        "74LS09" | "74LCX07" | "74LS07" | "SN74LS07" | "SN74LS07N"
+    ) || matches!(gate_suffix(name), "07" | "17");
+    assert_eq!(
+        p.shape == "inverted",
+        positive == de_morgan,
+        "{name} unit {unit}"
+    );
+    if body.style_name == "IEC 60617" {
+        verify_qualifier(body, open, if inputs.len() == 1 { "1" } else { "&" });
+    }
+}
+
+fn gate_suffix(name: &str) -> &str {
+    name.split_once('G')
+        .and_then(|(_, part)| part.get(..2))
+        .unwrap_or_default()
+}
+
+fn verify_rails(body: &Drawing, name: &str, ground: &str, supply: &str) {
+    let (low, high) = if matches!(name, "4016" | "4066" | "HEF4093B" | "40106") {
+        ("VSS", "VDD")
+    } else {
+        ("GND", "VCC")
+    };
+    for (number, expected) in [(ground, low), (supply, high)] {
+        let p = body
+            .terminal(number)
+            .unwrap_or_else(|| panic!("{name} supply {number}"));
+        assert_eq!(p.name, expected, "{name}");
+        assert_eq!(p.electrical, "power_in");
+    }
+}
+
+fn verify_switch(body: &Drawing, unit: u16) {
+    let groups = [
+        ["1", "2", "13"],
+        ["4", "3", "5"],
+        ["8", "9", "6"],
+        ["11", "10", "12"],
+    ];
+    if unit == 5 {
+        verify_rails(body, "4016", "7", "14");
+        return;
+    }
+    let [a, b, en] = groups[usize::from(unit) - 1];
+    assert_eq!(body.pins.len(), 3);
+    for (number, role) in [(a, "passive"), (b, "passive"), (en, "input")] {
+        assert!(
+            body.terminal(number)
+                .is_some_and(|p| p.electrical == role && p.shape == "line")
+        );
+    }
+    if body.style_name == "IEC 60617" {
+        let labels: Vec<_> = body
+            .artwork
+            .graphics
+            .iter()
+            .filter_map(|g| match &g.geometry {
+                Geometry::Text { label } => Some(label.value.as_str()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(labels, ["X1", "1", "1"]);
+    }
+}
+
+fn verify_qualifier(body: &Drawing, open: bool, mark: &str) {
+    let mut strokes = Vec::new();
+    for g in &body.artwork.graphics {
+        match &g.geometry {
+            Geometry::Text { label } => assert_eq!(label.value, mark),
+            Geometry::Polyline { points } => strokes.push(points),
+            _ => {}
+        }
+    }
+    assert_eq!(strokes.len(), 2);
+    if open {
+        // Closed diamond and the underline that denotes a sinking output.
+        assert_eq!(strokes[0].len(), 5);
+        assert_eq!(strokes[0][0], strokes[0][4]);
+        assert_eq!(strokes[1].len(), 2);
+        for point in strokes[1] {
+            assert_eq!(point[1], strokes[0][2][1]);
+        }
+    } else {
+        // Schmitt hysteresis, with the low input on the left.
+        assert_eq!(strokes[0].len(), 4);
+        assert_eq!(strokes[1].len(), 3);
+        assert!(strokes[0][0][1] < strokes[0][3][1]);
+        assert_eq!(strokes[1][2], strokes[0][2]);
     }
 }

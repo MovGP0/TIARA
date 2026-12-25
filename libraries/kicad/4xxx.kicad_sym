@@ -5121,6 +5121,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "40106"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -5130,23 +5131,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 1.27 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "40106"
-			(at 0 -1.27 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -5214,7 +5217,7 @@
 				)
 			)
 		)
-		(symbol "40106_1_0"
+		(symbol "40106_1_1"
 			(polyline
 				(pts
 					(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
@@ -5229,10 +5232,13 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.54 -0.86)
+					(xy -0.84 -0.86)
+					(xy -0.84 0.86)
+					(xy -0.06 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5241,10 +5247,12 @@
 			)
 			(polyline
 				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+					(xy -1.76 -0.86)
+					(xy -1.76 0.86)
+					(xy -0.84 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5288,7 +5296,93 @@
 				)
 			)
 		)
-		(symbol "40106_2_0"
+		(symbol "40106_1_2"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "40106_2_1"
 			(polyline
 				(pts
 					(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
@@ -5303,10 +5397,13 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.54 -0.86)
+					(xy -0.84 -0.86)
+					(xy -0.84 0.86)
+					(xy -0.06 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5315,10 +5412,12 @@
 			)
 			(polyline
 				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+					(xy -1.76 -0.86)
+					(xy -1.76 0.86)
+					(xy -0.84 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5362,7 +5461,93 @@
 				)
 			)
 		)
-		(symbol "40106_3_0"
+		(symbol "40106_2_2"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "40106_3_1"
 			(polyline
 				(pts
 					(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
@@ -5377,10 +5562,13 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.54 -0.86)
+					(xy -0.84 -0.86)
+					(xy -0.84 0.86)
+					(xy -0.06 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5389,10 +5577,12 @@
 			)
 			(polyline
 				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+					(xy -1.76 -0.86)
+					(xy -1.76 0.86)
+					(xy -0.84 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5436,7 +5626,93 @@
 				)
 			)
 		)
-		(symbol "40106_4_0"
+		(symbol "40106_3_2"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "40106_4_1"
 			(polyline
 				(pts
 					(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
@@ -5451,10 +5727,13 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.54 -0.86)
+					(xy -0.84 -0.86)
+					(xy -0.84 0.86)
+					(xy -0.06 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5463,10 +5742,12 @@
 			)
 			(polyline
 				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+					(xy -1.76 -0.86)
+					(xy -1.76 0.86)
+					(xy -0.84 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5510,7 +5791,93 @@
 				)
 			)
 		)
-		(symbol "40106_5_0"
+		(symbol "40106_4_2"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "40106_5_1"
 			(polyline
 				(pts
 					(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
@@ -5525,10 +5892,13 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.54 -0.86)
+					(xy -0.84 -0.86)
+					(xy -0.84 0.86)
+					(xy -0.06 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5537,10 +5907,12 @@
 			)
 			(polyline
 				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+					(xy -1.76 -0.86)
+					(xy -1.76 0.86)
+					(xy -0.84 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5584,7 +5956,93 @@
 				)
 			)
 		)
-		(symbol "40106_6_0"
+		(symbol "40106_5_2"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "40106_6_1"
 			(polyline
 				(pts
 					(xy -3.81 3.81) (xy -3.81 -3.81) (xy 3.81 0) (xy -3.81 3.81)
@@ -5599,10 +6057,13 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.54 -0.86)
+					(xy -0.84 -0.86)
+					(xy -0.84 0.86)
+					(xy -0.06 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5611,10 +6072,98 @@
 			)
 			(polyline
 				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+					(xy -1.76 -0.86)
+					(xy -1.76 0.86)
+					(xy -0.84 0.86)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 0 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "40106_6_2"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
+				)
+				(stroke
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -5659,6 +6208,17 @@
 			)
 		)
 		(symbol "40106_7_0"
+			(rectangle
+				(start -5.08 7.62)
+				(end 5.08 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
@@ -5693,19 +6253,6 @@
 							(size 1.27 1.27)
 						)
 					)
-				)
-			)
-		)
-		(symbol "40106_7_1"
-			(rectangle
-				(start -5.08 7.62)
-				(end 5.08 -7.62)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
 				)
 			)
 		)
@@ -8323,6 +8870,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "4016"
+		(body_styles "Standard" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -8332,23 +8880,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -7.62 8.89 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4016"
-			(at -7.62 -8.89 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -8416,7 +8966,7 @@
 				)
 			)
 		)
-		(symbol "4016_1_0"
+		(symbol "4016_1_1"
 			(polyline
 				(pts
 					(xy -2.54 2.54) (xy 2.54 0) (xy -2.54 -2.54) (xy -2.54 2.54)
@@ -8508,7 +9058,156 @@
 				)
 			)
 		)
-		(symbol "4016_2_0"
+		(symbol "4016_1_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "X1"
+				(at 0 2.1 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.43 0)
+					(xy -3.35 0.61)
+					(xy -2.27 0)
+					(xy -3.35 -0.61)
+					(xy -4.43 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.43 0)
+					(xy -2.27 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.27 0)
+					(xy 3.35 0.61)
+					(xy 4.43 0)
+					(xy 3.35 -0.61)
+					(xy 2.27 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.27 0)
+					(xy 4.43 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1"
+				(at -1.26 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "1"
+				(at 1.26 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4016_2_1"
 			(polyline
 				(pts
 					(xy -2.54 2.54) (xy 2.54 0) (xy -2.54 -2.54) (xy -2.54 2.54)
@@ -8600,7 +9299,156 @@
 				)
 			)
 		)
-		(symbol "4016_3_0"
+		(symbol "4016_2_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "X1"
+				(at 0 2.1 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.43 0)
+					(xy -3.35 0.61)
+					(xy -2.27 0)
+					(xy -3.35 -0.61)
+					(xy -4.43 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.43 0)
+					(xy -2.27 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.27 0)
+					(xy 3.35 0.61)
+					(xy 4.43 0)
+					(xy 3.35 -0.61)
+					(xy 2.27 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.27 0)
+					(xy 4.43 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1"
+				(at -1.26 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "1"
+				(at 1.26 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4016_3_1"
 			(polyline
 				(pts
 					(xy -2.54 2.54) (xy 2.54 0) (xy -2.54 -2.54) (xy -2.54 2.54)
@@ -8692,7 +9540,156 @@
 				)
 			)
 		)
-		(symbol "4016_4_0"
+		(symbol "4016_3_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "X1"
+				(at 0 2.1 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.43 0)
+					(xy -3.35 0.61)
+					(xy -2.27 0)
+					(xy -3.35 -0.61)
+					(xy -4.43 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.43 0)
+					(xy -2.27 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.27 0)
+					(xy 3.35 0.61)
+					(xy 4.43 0)
+					(xy 3.35 -0.61)
+					(xy 2.27 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.27 0)
+					(xy 4.43 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1"
+				(at -1.26 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "1"
+				(at 1.26 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "4016_4_1"
 			(polyline
 				(pts
 					(xy -2.54 2.54) (xy 2.54 0) (xy -2.54 -2.54) (xy -2.54 2.54)
@@ -8784,7 +9781,167 @@
 				)
 			)
 		)
+		(symbol "4016_4_2"
+			(rectangle
+				(start -5.08 3.81)
+				(end 5.08 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "X1"
+				(at 0 2.1 0)
+				(effects
+					(font
+						(size 1.15 1.15)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.43 0)
+					(xy -3.35 0.61)
+					(xy -2.27 0)
+					(xy -3.35 -0.61)
+					(xy -4.43 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -4.43 0)
+					(xy -2.27 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.27 0)
+					(xy 3.35 0.61)
+					(xy 4.43 0)
+					(xy 3.35 -0.61)
+					(xy 2.27 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.27 0)
+					(xy 4.43 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(text "1"
+				(at -1.26 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "1"
+				(at 1.26 0 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(pin passive line
+				(at 7.62 0 180)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -7.62 0 0)
+				(length 2.54)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 0 7.62 270)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "4016_5_0"
+			(rectangle
+				(start -5.08 7.62)
+				(end 5.08 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
@@ -8819,19 +9976,6 @@
 							(size 1.27 1.27)
 						)
 					)
-				)
-			)
-		)
-		(symbol "4016_5_1"
-			(rectangle
-				(start -5.08 7.62)
-				(end 5.08 -7.62)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
 				)
 			)
 		)
@@ -18701,23 +19845,25 @@
 	(symbol "4066"
 		(extends "4016")
 		(property "Reference" "U"
-			(at -7.62 8.89 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "4066"
-			(at -7.62 -8.89 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -31189,7 +32335,7 @@
 		(embedded_fonts no)
 	)
 	(symbol "HEF4093B"
-		(body_styles demorgan)
+		(body_styles "Standard" "De Morgan" "IEC 60617")
 		(pin_names
 			(offset 1.016)
 		)
@@ -31199,23 +32345,25 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 1.27 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "HEF4093B"
-			(at 0 -1.27 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -31283,56 +32431,6 @@
 				)
 			)
 		)
-		(symbol "HEF4093B_1_0"
-			(polyline
-				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
 		(symbol "HEF4093B_1_1"
 			(arc
 				(start 0 3.81)
@@ -31356,6 +32454,35 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.24 -0.86)
+					(xy 0.46 -0.86)
+					(xy 0.46 0.86)
+					(xy 1.24 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.46 -0.86)
+					(xy -0.46 0.86)
+					(xy 0.46 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -31488,6 +32615,35 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -1.24 -0.86)
+					(xy 0.46 -0.86)
+					(xy 0.46 0.86)
+					(xy 1.24 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.46 -0.86)
+					(xy -0.46 0.86)
+					(xy 0.46 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin input inverted
 				(at -7.62 2.54 0)
 				(length 4.318)
@@ -31543,13 +32699,35 @@
 				)
 			)
 		)
-		(symbol "HEF4093B_2_0"
+		(symbol "HEF4093B_1_3"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -31558,38 +32736,70 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(stroke
-					(width 0)
-					(type default)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -31616,6 +32826,35 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.24 -0.86)
+					(xy 0.46 -0.86)
+					(xy 0.46 0.86)
+					(xy 1.24 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.46 -0.86)
+					(xy -0.46 0.86)
+					(xy 0.46 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output inverted
@@ -31748,6 +32987,35 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -1.24 -0.86)
+					(xy 0.46 -0.86)
+					(xy 0.46 0.86)
+					(xy 1.24 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.46 -0.86)
+					(xy -0.46 0.86)
+					(xy 0.46 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin output line
 				(at 7.62 0 180)
 				(length 3.81)
@@ -31803,13 +33071,35 @@
 				)
 			)
 		)
-		(symbol "HEF4093B_3_0"
+		(symbol "HEF4093B_2_3"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -31818,38 +33108,70 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(stroke
-					(width 0)
-					(type default)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -31876,6 +33198,35 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.24 -0.86)
+					(xy 0.46 -0.86)
+					(xy 0.46 0.86)
+					(xy 1.24 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.46 -0.86)
+					(xy -0.46 0.86)
+					(xy 0.46 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -32008,6 +33359,35 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -1.24 -0.86)
+					(xy 0.46 -0.86)
+					(xy 0.46 0.86)
+					(xy 1.24 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.46 -0.86)
+					(xy -0.46 0.86)
+					(xy 0.46 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin input inverted
 				(at -7.62 2.54 0)
 				(length 4.318)
@@ -32063,13 +33443,35 @@
 				)
 			)
 		)
-		(symbol "HEF4093B_4_0"
+		(symbol "HEF4093B_3_3"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
@@ -32078,38 +33480,70 @@
 			)
 			(polyline
 				(pts
-					(xy -1.27 -1.27) (xy 0.635 -1.27) (xy 0.635 1.27) (xy 1.27 1.27)
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
 				)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
 					(type none)
 				)
 			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
-			(polyline
-				(pts
-					(xy -0.635 -1.27) (xy -0.635 1.27) (xy 0.635 1.27)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(stroke
-					(width 0)
-					(type default)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
-				(fill
-					(type none)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)
@@ -32136,6 +33570,35 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.24 -0.86)
+					(xy 0.46 -0.86)
+					(xy 0.46 0.86)
+					(xy 1.24 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.46 -0.86)
+					(xy -0.46 0.86)
+					(xy 0.46 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output inverted
@@ -32268,6 +33731,35 @@
 					(type background)
 				)
 			)
+			(polyline
+				(pts
+					(xy -1.24 -0.86)
+					(xy 0.46 -0.86)
+					(xy 0.46 0.86)
+					(xy 1.24 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.46 -0.86)
+					(xy -0.46 0.86)
+					(xy 0.46 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin output line
 				(at 7.62 0 180)
 				(length 3.81)
@@ -32323,7 +33815,122 @@
 				)
 			)
 		)
+		(symbol "HEF4093B_4_3"
+			(rectangle
+				(start -3.81 3.81)
+				(end 3.81 -3.81)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at 0 2.08 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.06 -1.09)
+					(xy -1.36 -1.09)
+					(xy -1.36 0.63)
+					(xy -0.58 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.28 -1.09)
+					(xy -2.28 0.63)
+					(xy -1.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -2.54 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "HEF4093B_5_0"
+			(rectangle
+				(start -5.08 7.62)
+				(end 5.08 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
@@ -32358,19 +33965,6 @@
 							(size 1.27 1.27)
 						)
 					)
-				)
-			)
-		)
-		(symbol "HEF4093B_5_1"
-			(rectangle
-				(start -5.08 7.62)
-				(end 5.08 -7.62)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type background)
 				)
 			)
 		)

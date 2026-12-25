@@ -487,7 +487,7 @@
 	(symbol "74AHC1G14"
 		(extends "74LVC1G14")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -498,7 +498,7 @@
 			)
 		)
 		(property "Value" "74AHC1G14"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1563,7 +1563,7 @@
 	(symbol "74AHCT1G14"
 		(extends "74LVC1G14")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1574,7 +1574,7 @@
 			)
 		)
 		(property "Value" "74AHCT1G14"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2212,23 +2212,25 @@
 	(symbol "74AUC1G06"
 		(extends "74LVC1G06")
 		(property "Reference" "U"
-			(at -2.54 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC1G06"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2291,23 +2293,25 @@
 	(symbol "74AUC1G07"
 		(extends "74LVC1G07")
 		(property "Reference" "U"
-			(at -2.54 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC1G07"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -2609,7 +2613,7 @@
 	(symbol "74AUC1G14"
 		(extends "74LVC1G14")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2620,7 +2624,7 @@
 			)
 		)
 		(property "Value" "74AUC1G14"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2691,7 +2695,7 @@
 	(symbol "74AUC1G17"
 		(extends "74LVC1G17")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2702,7 +2706,7 @@
 			)
 		)
 		(property "Value" "74AUC1G17"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3978,23 +3982,25 @@
 	(symbol "74AUC2G06"
 		(extends "74LVC2G06")
 		(property "Reference" "U"
-			(at -2.54 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC2G06"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4057,23 +4063,25 @@
 	(symbol "74AUC2G07"
 		(extends "74LVC2G07")
 		(property "Reference" "U"
-			(at -2.54 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUC2G07"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -5416,23 +5424,25 @@
 	(symbol "74AUP1G06"
 		(extends "74LVC1G06")
 		(property "Reference" "U"
-			(at -2.54 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUP1G06"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -5495,23 +5505,25 @@
 	(symbol "74AUP1G07"
 		(extends "74LVC1G07")
 		(property "Reference" "U"
-			(at -2.54 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74AUP1G07"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -5813,7 +5825,7 @@
 	(symbol "74AUP1G14"
 		(extends "74LVC1G14")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5824,7 +5836,7 @@
 			)
 		)
 		(property "Value" "74AUP1G14"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5895,7 +5907,7 @@
 	(symbol "74AUP1G17"
 		(extends "74LVC1G17")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5906,7 +5918,7 @@
 			)
 		)
 		(property "Value" "74AUP1G17"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8618,29 +8630,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC1G06"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 7.62 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC1G06"
-			(at 2.54 -7.62 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -8829,32 +8844,176 @@
 				)
 			)
 		)
+		(symbol "74LVC1G06_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin no_connect line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 10.16 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "74LVC1G07"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 7.62 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC1G07"
-			(at 3.81 -7.62 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -8951,6 +9110,147 @@
 			)
 		)
 		(symbol "74LVC1G07_1_1"
+			(pin no_connect line
+				(at -2.54 -10.16 90)
+				(length 6.35)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0.762 0.762)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 10.16 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC1G07_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin no_connect line
 				(at -2.54 -10.16 90)
 				(length 6.35)
@@ -11288,13 +11588,14 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC1G14"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11305,7 +11606,7 @@
 			)
 		)
 		(property "Value" "74LVC1G14"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11502,16 +11803,158 @@
 				)
 			)
 		)
+		(symbol "74LVC1G14_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.84 -1.09)
+					(xy -1.14 -1.09)
+					(xy -1.14 0.63)
+					(xy -0.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.06 -1.09)
+					(xy -2.06 0.63)
+					(xy -1.14 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin no_connect line
+				(at -7.62 5.08 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 10.16 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(embedded_fonts no)
 	)
 	(symbol "74LVC1G17"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11522,7 +11965,7 @@
 			)
 		)
 		(property "Value" "74LVC1G17"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -11603,20 +12046,131 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 -1.27) (xy -2.54 -1.27) (xy -2.54 1.27) (xy -1.27 1.27)
+					(xy -3.24 -0.86)
+					(xy -1.54 -0.86)
+					(xy -1.54 0.86)
+					(xy -0.76 0.86)
 				)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type background)
+					(type none)
 				)
 			)
 			(polyline
 				(pts
-					(xy -2.54 -1.27) (xy -1.27 -1.27) (xy -1.27 1.27) (xy 0 1.27)
+					(xy -2.46 -0.86)
+					(xy -2.46 0.86)
+					(xy -1.54 0.86)
 				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "74LVC1G17_1_1"
+			(pin no_connect line
+				(at -7.62 5.08 180)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -12.7 0 0)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 -10.16 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 10.16 0 180)
+				(length 5.08)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at -5.08 10.16 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC1G17_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -11625,8 +12179,43 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC1G17_1_1"
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.84 -1.09)
+					(xy -1.14 -1.09)
+					(xy -1.14 0.63)
+					(xy -0.36 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.06 -1.09)
+					(xy -2.06 0.63)
+					(xy -1.14 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
 			(pin no_connect line
 				(at -7.62 5.08 180)
 				(length 5.08)
@@ -19617,29 +20206,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC2G06"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 2.54 7.62 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC2G06"
-			(at 2.54 -7.62 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -19771,6 +20363,92 @@
 				)
 			)
 		)
+		(symbol "74LVC2G06_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "74LVC2G06_2_1"
 			(polyline
 				(pts
@@ -19845,6 +20523,92 @@
 				)
 			)
 		)
+		(symbol "74LVC2G06_2_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "74LVC2G06_3_0"
 			(rectangle
 				(start -5.08 -5.08)
@@ -19857,8 +20621,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC2G06_3_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 5.08)
@@ -19899,29 +20661,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC2G07"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 0 7.62 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC2G07"
-			(at 2.54 -7.62 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -20053,6 +20818,92 @@
 				)
 			)
 		)
+		(symbol "74LVC2G07_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "74LVC2G07_2_1"
 			(polyline
 				(pts
@@ -20127,6 +20978,92 @@
 				)
 			)
 		)
+		(symbol "74LVC2G07_2_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "74LVC2G07_3_0"
 			(rectangle
 				(start -5.08 -5.08)
@@ -20139,8 +21076,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC2G07_3_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 5.08)
@@ -26694,29 +27629,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC3G06"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -2.54 7.62 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC3G06"
-			(at 2.54 -7.62 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -26848,6 +27786,92 @@
 				)
 			)
 		)
+		(symbol "74LVC3G06_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "74LVC3G06_2_1"
 			(polyline
 				(pts
@@ -26883,6 +27907,92 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC3G06_2_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin open_collector inverted
@@ -26996,6 +28106,92 @@
 				)
 			)
 		)
+		(symbol "74LVC3G06_3_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "74LVC3G06_4_0"
 			(rectangle
 				(start -5.08 -5.08)
@@ -27008,8 +28204,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC3G06_4_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 5.08)
@@ -27050,29 +28244,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC3G07"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -2.54 7.62 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC3G07"
-			(at 1.27 -7.62 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -27204,6 +28401,92 @@
 				)
 			)
 		)
+		(symbol "74LVC3G07_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "74LVC3G07_2_1"
 			(polyline
 				(pts
@@ -27239,6 +28522,92 @@
 				)
 				(fill
 					(type background)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC3G07_2_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin open_collector line
@@ -27352,6 +28721,92 @@
 				)
 			)
 		)
+		(symbol "74LVC3G07_3_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.4 0.87)
+					(xy 4.27 0)
+					(xy 3.4 -0.87)
+					(xy 2.53 0)
+					(xy 3.4 0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.53 -0.87)
+					(xy 4.27 -0.87)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
 		(symbol "74LVC3G07_4_0"
 			(rectangle
 				(start -5.08 -5.08)
@@ -27364,8 +28819,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC3G07_4_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 5.08)
@@ -27406,29 +28859,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC3G14"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -2.54 7.62 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC3G14"
-			(at 2.54 -7.62 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -27501,8 +28957,74 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 -1.27) (xy -2.54 -1.27) (xy -2.54 1.27) (xy 0 1.27)
+					(xy -3.24 -0.86)
+					(xy -1.54 -0.86)
+					(xy -1.54 0.86)
+					(xy -0.76 0.86)
 				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.46 -0.86)
+					(xy -2.46 0.86)
+					(xy -1.54 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC3G14_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -27511,16 +29033,41 @@
 					(type background)
 				)
 			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -2.54 -1.27) (xy -1.27 -1.27) (xy -1.27 1.27)
+					(xy -6.87 -1.09)
+					(xy -5.17 -1.09)
+					(xy -5.17 0.63)
+					(xy -4.39 0.63)
 				)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type background)
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.09 -1.09)
+					(xy -6.09 0.63)
+					(xy -5.17 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -27575,8 +29122,74 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 -1.27) (xy -2.54 -1.27) (xy -2.54 1.27) (xy 0 1.27)
+					(xy -3.24 -0.86)
+					(xy -1.54 -0.86)
+					(xy -1.54 0.86)
+					(xy -0.76 0.86)
 				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.46 -0.86)
+					(xy -2.46 0.86)
+					(xy -1.54 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC3G14_2_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -27585,16 +29198,41 @@
 					(type background)
 				)
 			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -2.54 -1.27) (xy -1.27 -1.27) (xy -1.27 1.27)
+					(xy -6.87 -1.09)
+					(xy -5.17 -1.09)
+					(xy -5.17 0.63)
+					(xy -4.39 0.63)
 				)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type background)
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.09 -1.09)
+					(xy -6.09 0.63)
+					(xy -5.17 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output inverted
@@ -27649,8 +29287,74 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 -1.27) (xy -2.54 -1.27) (xy -2.54 1.27) (xy 0 1.27)
+					(xy -3.24 -0.86)
+					(xy -1.54 -0.86)
+					(xy -1.54 0.86)
+					(xy -0.76 0.86)
 				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.46 -0.86)
+					(xy -2.46 0.86)
+					(xy -1.54 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output inverted
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC3G14_3_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -27659,16 +29363,41 @@
 					(type background)
 				)
 			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -2.54 -1.27) (xy -1.27 -1.27) (xy -1.27 1.27)
+					(xy -6.87 -1.09)
+					(xy -5.17 -1.09)
+					(xy -5.17 0.63)
+					(xy -4.39 0.63)
 				)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type background)
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.09 -1.09)
+					(xy -6.09 0.63)
+					(xy -5.17 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -27720,8 +29449,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC3G14_4_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 5.08)
@@ -27762,29 +29489,32 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LVC3G17"
+		(body_styles "Standard" "IEC 60617")
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -2.54 7.62 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "74LVC3G17"
-			(at 2.54 -7.62 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -27857,8 +29587,74 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 1.27) (xy -2.54 1.27) (xy -2.54 -1.27) (xy 0 -1.27)
+					(xy -3.24 -0.86)
+					(xy -1.54 -0.86)
+					(xy -1.54 0.86)
+					(xy -0.76 0.86)
 				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.46 -0.86)
+					(xy -2.46 0.86)
+					(xy -1.54 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC3G17_1_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -27867,16 +29663,41 @@
 					(type background)
 				)
 			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -2.54 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
+					(xy -6.87 -1.09)
+					(xy -5.17 -1.09)
+					(xy -5.17 0.63)
+					(xy -4.39 0.63)
 				)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type background)
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.09 -1.09)
+					(xy -6.09 0.63)
+					(xy -5.17 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -27931,8 +29752,74 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 1.27) (xy -2.54 1.27) (xy -2.54 -1.27) (xy 0 -1.27)
+					(xy -3.24 -0.86)
+					(xy -1.54 -0.86)
+					(xy -1.54 0.86)
+					(xy -0.76 0.86)
 				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.46 -0.86)
+					(xy -2.46 0.86)
+					(xy -1.54 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC3G17_2_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -27941,16 +29828,41 @@
 					(type background)
 				)
 			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -2.54 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
+					(xy -6.87 -1.09)
+					(xy -5.17 -1.09)
+					(xy -5.17 0.63)
+					(xy -4.39 0.63)
 				)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type background)
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.09 -1.09)
+					(xy -6.09 0.63)
+					(xy -5.17 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin output line
@@ -28005,8 +29917,74 @@
 			)
 			(polyline
 				(pts
-					(xy -3.81 1.27) (xy -2.54 1.27) (xy -2.54 -1.27) (xy 0 -1.27)
+					(xy -3.24 -0.86)
+					(xy -1.54 -0.86)
+					(xy -1.54 0.86)
+					(xy -0.76 0.86)
 				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.46 -0.86)
+					(xy -2.46 0.86)
+					(xy -1.54 0.86)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin input line
+				(at -15.24 0 0)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 12.7 0 180)
+				(length 7.62)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LVC3G17_3_2"
+			(rectangle
+				(start -7.62 5.08)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -28015,16 +29993,41 @@
 					(type background)
 				)
 			)
+			(text "1"
+				(at -1.27 2.4 0)
+				(effects
+					(font
+						(size 1.55 1.55)
+					)
+				)
+			)
 			(polyline
 				(pts
-					(xy -2.54 1.27) (xy -1.27 1.27) (xy -1.27 -1.27)
+					(xy -6.87 -1.09)
+					(xy -5.17 -1.09)
+					(xy -5.17 0.63)
+					(xy -4.39 0.63)
 				)
 				(stroke
 					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type background)
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -6.09 -1.09)
+					(xy -6.09 0.63)
+					(xy -5.17 0.63)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
 				)
 			)
 			(pin input line
@@ -28076,8 +30079,6 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "74LVC3G17_4_1"
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 5.08)
@@ -30068,7 +32069,7 @@
 	(symbol "SN74LVC1G14DBV"
 		(extends "74LVC1G14")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30079,7 +32080,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G14DBV"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30152,7 +32153,7 @@
 	(symbol "SN74LVC1G14DRL"
 		(extends "74LVC1G14")
 		(property "Reference" "U"
-			(at 0 3.81 0)
+			(at 3.81 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30163,7 +32164,7 @@
 			)
 		)
 		(property "Value" "SN74LVC1G14DRL"
-			(at 0 -3.81 0)
+			(at 3.81 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

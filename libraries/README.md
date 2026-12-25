@@ -238,6 +238,24 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad switches, Schmitt triggers and open outputs
+
+On 2026-12-25 TIARA added IEC 60617 drawings to 22 base symbols and 21 derived entries across [4xxx](kicad/4xxx.kicad_sym), [74xx](kicad/74xx.kicad_sym) and [74xGxx](kicad/74xGxx.kicad_sym). The standard drawing remains first. HEF4093B, 74LS01, 74LS03, 74LS09, 74LS12 and 74LS132 retain De Morgan as the second drawing. The IEC drawing follows the existing choices.
+
+KiCad 10.0.9 exported 349 drawings for 160 units. The [desktop regression](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/kicad_logic.rs) checks the selected gate, supply labels, electrical types, polarity and wire locations across styles after a TSM save and reload. The gate order stays unchanged. For example, unit B of the [triple buffer](https://www.ti.com/lit/ds/symlink/sn74lvc3g17.pdf#page=3) uses physical channel 3, from pad 6 to pad 2.
+
+| Family | Checks and corrections |
+| --- | --- |
+| [4016](https://www.ti.com/lit/ds/symlink/cd4016b.pdf) and [4066](https://www.ti.com/lit/ds/symlink/cd4066b.pdf) | The four active-high controls are 13, 5, 6 and 12. Both signal terminals are passive. The IEC switch drawing uses X1 and two bilateral contacts. |
+| [40106](https://assets.nexperia.com/documents/data-sheet/HEF40106B.pdf), [HEF4093B](https://assets.nexperia.com/documents/data-sheet/HEF4093B.pdf#page=2) and [74LS132](https://www.ti.com/lit/ds/symlink/sn74ls132.pdf) | The inverter and NAND gates carry the hysteresis qualifier. HEF4093B uses VSS and VDD on pads 7 and 14. The NAND drawings now carry a single hysteresis mark in each style. |
+| [74LV14](https://assets.nexperia.com/documents/data-sheet/74LV14.pdf#page=3), [74HC14](https://www.ti.com/lit/ds/symlink/sn74hc14.pdf) and [74LS14](https://www.ti.com/lit/ds/symlink/sn74ls14.pdf) | The 74LV14 standard drawing now shows hysteresis. Its positive rail reads VCC. The CMOS and TTL parts share a pin pattern, but their thresholds differ. |
+| [74LS01](https://www.ti.com/lit/ds/symlink/sn5401.pdf#page=1), [74LS03](https://www.ti.com/lit/ds/symlink/sn74ls03.pdf), [74LS09](https://www.ti.com/lit/ds/symlink/sn74ls09.pdf) and [74LS12](https://www.renesas.com/en/document/dst/hd74ls12-datasheet#page=3) | All use open collectors. The 74LS09 De Morgan drawing now retains this type on 3, 6, 8 and 11. The first 74LS12 gate uses inputs 1, 2 and 13 with output 12. |
+| [74LS05](https://www.ti.com/lit/ds/symlink/sn74ls05.pdf), [74LS06](https://www.ti.com/lit/ds/symlink/sn74ls06.pdf), [74LS07](https://www.ti.com/lit/ds/symlink/sn74ls07.pdf) and [74LCX07](https://www.st.com/resource/en/datasheet/74lcx07.pdf) | The 05 and 06 invert. The 07 preserves polarity. KiCad uses `open_collector` for both TTL open collectors and CMOS open drains. The underlined diamond denotes a sinking output. The SN74LS07N filter now selects DIP packages. |
+| [74LVC1G06](https://www.ti.com/lit/ds/symlink/sn74lvc1g06.pdf#page=3) and [74LVC1G07](https://www.ti.com/lit/ds/symlink/sn74lvc1g07.pdf#page=3) | In the five-pin mapping, pad 1 is NC. The 06 lacked this pad and the 07 exposed it as a free terminal. The [AUC](https://www.ti.com/lit/ds/symlink/sn74auc1g07.pdf) and [AUP](https://www.ti.com/lit/ds/symlink/sn74aup1g06.pdf) entries inherit the correction. Review any existing connections to 1 before replacing these symbols. |
+| [74AHC1G14](https://www.ti.com/lit/ds/symlink/sn74ahc1g14.pdf) and [74AHCT1G14](https://www.ti.com/lit/ds/symlink/sn74ahct1g14.pdf) | Each entry links to its own data sheet. AHCT has TTL-compatible inputs. |
+
+The miniature logic drawings cover five-pin singles, six-pin duals and eight-pin triples with numbered pads. Check the actual pin map before selecting a package. A different pad count or a ball grid can require another symbol.
+
 ### KiCad 74xx and 74xGxx logic
 
 On 2026-12-23 TIARA added **IEC 60617** to 35 base symbols and 57 derivatives in [74xx](kicad/74xx.kicad_sym) and [74xGxx](kicad/74xGxx.kicad_sym). All 92 keep **Standard** as the default. On 18 designs, including 7400, **De Morgan** remains the second choice and **IEC 60617** is third. The other 74 designs offer IEC as the second choice. The separate IEEE library is unchanged.

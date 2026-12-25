@@ -4554,7 +4554,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4013b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4565,7 +4565,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Dual rising-edge D flip-flop with independent active-high asynchronous set and reset and complementary outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS DFF"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?14_W7.62mm* SOIC?14_3.9x8.7mm*P1.27mm* TSSOP?14_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4810,7 +4832,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at 15.24 -2.54 180)
 				(length 7.62)
 				(name "~{Q}"
@@ -4828,7 +4850,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at 15.24 2.54 180)
 				(length 7.62)
 				(name "Q"
@@ -7601,7 +7623,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd40174b.pdf"
 			(at 0 -1.27 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7612,7 +7634,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Six rising-edge D flip-flops with common asynchronous active-low clear"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS DFF"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7782,7 +7826,7 @@
 			(pin output line
 				(at 12.7 2.54 180)
 				(length 7.62)
-				(name ""
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7800,7 +7844,7 @@
 			(pin input line
 				(at -12.7 2.54 0)
 				(length 7.62)
-				(name ""
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7818,7 +7862,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 7.62)
-				(name ""
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7836,7 +7880,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 7.62)
-				(name ""
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7854,7 +7898,7 @@
 			(pin input line
 				(at -12.7 -2.54 0)
 				(length 7.62)
-				(name ""
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7872,7 +7916,7 @@
 			(pin output line
 				(at 12.7 -2.54 180)
 				(length 7.62)
-				(name ""
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7890,7 +7934,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 7.62)
-				(name ""
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7908,7 +7952,7 @@
 			(pin input line
 				(at -12.7 -5.08 0)
 				(length 7.62)
-				(name ""
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7926,7 +7970,7 @@
 			(pin output line
 				(at 12.7 -7.62 180)
 				(length 7.62)
-				(name ""
+				(name "Q5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7944,7 +7988,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 7.62)
-				(name ""
+				(name "D5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7962,7 +8006,7 @@
 			(pin input line
 				(at -12.7 -10.16 0)
 				(length 7.62)
-				(name ""
+				(name "D6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -7980,7 +8024,7 @@
 			(pin output line
 				(at 12.7 -10.16 180)
 				(length 7.62)
-				(name ""
+				(name "Q6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8035,7 +8079,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd40175b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8046,7 +8090,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Four rising-edge D flip-flops with complementary outputs and common asynchronous active-low clear"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS DFF"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8138,7 +8204,7 @@
 			(pin output line
 				(at 12.7 5.08 180)
 				(length 7.62)
-				(name ""
+				(name "Q1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8153,10 +8219,10 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin output line
 				(at 12.7 2.54 180)
 				(length 7.62)
-				(name ""
+				(name "~{Q1}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8174,7 +8240,7 @@
 			(pin input line
 				(at -12.7 5.08 0)
 				(length 7.62)
-				(name ""
+				(name "D1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8192,7 +8258,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 7.62)
-				(name ""
+				(name "D2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8207,10 +8273,10 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin output line
 				(at 12.7 -2.54 180)
 				(length 7.62)
-				(name ""
+				(name "~{Q2}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8228,7 +8294,7 @@
 			(pin output line
 				(at 12.7 0 180)
 				(length 7.62)
-				(name ""
+				(name "Q2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8282,7 +8348,7 @@
 			(pin output line
 				(at 12.7 -5.08 180)
 				(length 7.62)
-				(name ""
+				(name "Q3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8297,10 +8363,10 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin output line
 				(at 12.7 -7.62 180)
 				(length 7.62)
-				(name ""
+				(name "~{Q3}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8318,7 +8384,7 @@
 			(pin input line
 				(at -12.7 -5.08 0)
 				(length 7.62)
-				(name ""
+				(name "D3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8336,7 +8402,7 @@
 			(pin input line
 				(at -12.7 -10.16 0)
 				(length 7.62)
-				(name ""
+				(name "D4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8351,10 +8417,10 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin output line
 				(at 12.7 -12.7 180)
 				(length 7.62)
-				(name ""
+				(name "~{Q4}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8372,7 +8438,7 @@
 			(pin output line
 				(at 12.7 -10.16 180)
 				(length 7.62)
-				(name ""
+				(name "Q4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11436,7 +11502,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd4021b.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11447,7 +11513,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-stage shift register with asynchronous active-high parallel load, rising-edge shift and three serial taps"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "CMOS SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11795,7 +11883,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at -10.16 7.62 0)
 				(length 3.81)
 				(name "PL"
@@ -11813,7 +11901,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input clock
 				(at -10.16 5.08 0)
 				(length 3.81)
 				(name "CP"
@@ -11831,7 +11919,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin input line
 				(at -10.16 1.27 0)
 				(length 3.81)
 				(name "DS"

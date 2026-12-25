@@ -11406,7 +11406,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls164.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11417,7 +11417,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit serial-in parallel-out shift register with AND-gated inputs and asynchronous active-low clear"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11665,7 +11687,7 @@
 			(pin power_in line
 				(at 0 -48.26 90)
 				(length 5.08)
-				(name "VSS"
+				(name "GND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11791,7 +11813,7 @@
 			(pin power_in line
 				(at 0 22.86 270)
 				(length 5.08)
-				(name "VDD"
+				(name "VCC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -11849,7 +11871,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls165a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11860,7 +11882,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit parallel-in serial-out shift register with asynchronous active-low load and complementary outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12065,7 +12109,7 @@
 			(pin input line
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "SH"
+				(name "~{PL}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -12188,7 +12232,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 20.32 -40.64 180)
 				(length 7.62)
 				(name "QH"
@@ -12375,7 +12419,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls166a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12386,7 +12430,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit parallel-in serial-out shift register with synchronous active-low load and asynchronous active-low clear"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12786,7 +12852,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin output line
 				(at 20.32 -40.64 180)
 				(length 7.62)
 				(name "QH"
@@ -12825,7 +12891,7 @@
 			(pin input line
 				(at -20.32 22.86 0)
 				(length 7.62)
-				(name "SH"
+				(name "~{PL}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -24932,7 +24998,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn54ls91.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24943,7 +25009,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit shift register, AND-gated serial inputs, complementary outputs, SN7491A pinout"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25042,6 +25130,139 @@
 			)
 		)
 		(symbol "7491_1_1"
+			(pin no_connect line
+				(at -5.08 12.7 270)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 12.7 270)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 12.7 270)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 5.08 12.7 270)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -2.54 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at 2.54 -12.7 90)
+				(length 5.08)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.08 1.08)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 0.94 0.94)
+						)
+					)
+				)
+			)
 			(pin input clock
 				(at -12.7 -2.54 0)
 				(length 6.35)
@@ -25848,7 +26069,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://sm0vpo.com/_pdf/SN/SN_7495a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -25859,7 +26080,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit shift register, separate falling-edge clocks for serial shift and parallel load, SN7495A pinout"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26108,10 +26351,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -22.86 7.62 0)
 				(length 7.62)
-				(name "~{CK2}"
+				(name "CK2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -26126,10 +26369,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -22.86 15.24 0)
 				(length 7.62)
-				(name "~{CK1}"
+				(name "CK1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35095,7 +35338,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls194a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35106,7 +35349,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit universal shift register with synchronous parallel load and asynchronous active-low clear"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35142,10 +35407,10 @@
 					(type background)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at -20.32 -25.4 0)
 				(length 7.62)
-				(name "Lser"
+				(name "SL"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35216,7 +35481,7 @@
 			(pin power_in line
 				(at 0 30.48 270)
 				(length 5.08)
-				(name "VDD"
+				(name "VCC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35254,7 +35519,7 @@
 			(pin input line
 				(at -20.32 0 0)
 				(length 7.62)
-				(name "Rser"
+				(name "SR"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35344,7 +35609,7 @@
 			(pin input line
 				(at -20.32 17.78 0)
 				(length 7.62)
-				(name "SO"
+				(name "S0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35510,7 +35775,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn54ls195a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35521,7 +35786,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit shift register with J and inverted K inputs, synchronous active-low parallel load and complementary last-stage outputs"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?16_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -35590,10 +35877,10 @@
 					(type background)
 				)
 			)
-			(pin power_in line
+			(pin input line
 				(at -20.32 -27.94 0)
 				(length 7.62)
-				(name "Lser"
+				(name "P3"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35631,7 +35918,7 @@
 			(pin power_in line
 				(at 0 30.48 270)
 				(length 5.08)
-				(name "VDD"
+				(name "VCC"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35705,7 +35992,7 @@
 			(pin input line
 				(at -20.32 -10.16 0)
 				(length 7.62)
-				(name "P1"
+				(name "P0"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35723,7 +36010,7 @@
 			(pin input line
 				(at -20.32 -15.24 0)
 				(length 7.62)
-				(name "P2"
+				(name "P1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35741,7 +36028,7 @@
 			(pin input line
 				(at -20.32 -20.32 0)
 				(length 7.62)
-				(name "P3"
+				(name "P2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35759,7 +36046,7 @@
 			(pin input line
 				(at -20.32 15.24 0)
 				(length 7.62)
-				(name "SH"
+				(name "~{PL}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -35792,7 +36079,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin output line
 				(at 20.32 -30.48 180)
 				(length 7.62)
 				(name "~{Q3}"
@@ -41806,7 +42093,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.pulsar-cad.com/datasheets/44/03/00000000344.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -41817,7 +42104,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "4-bit shift register with falling-edge clock, synchronous parallel load and active-high three-state output enable"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?14_W7.62mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42076,10 +42385,10 @@
 					)
 				)
 			)
-			(pin input clock
+			(pin input inverted_clock
 				(at -20.32 7.62 0)
 				(length 7.62)
-				(name "~{CK}"
+				(name "CK"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -42094,7 +42403,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 20.32 -20.32 180)
 				(length 7.62)
 				(name "Q3"
@@ -42112,7 +42421,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 20.32 -15.24 180)
 				(length 7.62)
 				(name "Q2"
@@ -42130,7 +42439,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 20.32 -10.16 180)
 				(length 7.62)
 				(name "Q1"
@@ -42148,7 +42457,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 7.62)
 				(name "Q0"
@@ -42622,7 +42931,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls299.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42633,7 +42942,29 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit universal shift/storage register with bidirectional ports and asynchronous active-low clear"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42872,7 +43203,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -20.32 -45.72 0)
 				(length 7.62)
 				(name "IO6"
@@ -42890,7 +43221,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -20.32 -35.56 0)
 				(length 7.62)
 				(name "IO4"
@@ -42908,7 +43239,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -20.32 -25.4 0)
 				(length 7.62)
 				(name "IO2"
@@ -42926,7 +43257,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -20.32 -15.24 0)
 				(length 7.62)
 				(name "IO0"
@@ -43016,7 +43347,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -20.32 -20.32 0)
 				(length 7.62)
 				(name "IO1"
@@ -43034,7 +43365,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -20.32 -30.48 0)
 				(length 7.62)
 				(name "IO3"
@@ -43052,7 +43383,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -20.32 -40.64 0)
 				(length 7.62)
 				(name "IO5"
@@ -43070,7 +43401,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin bidirectional line
 				(at -20.32 -50.8 0)
 				(length 7.62)
 				(name "IO7"
@@ -43146,9 +43477,16 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LS323"
-		(extends "74LS299")
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at 7.62 6.35 0)
+			(at 15.24 12.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43158,7 +43496,7 @@
 			)
 		)
 		(property "Value" "74LS323"
-			(at 5.08 -30.48 0)
+			(at 10.16 -60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -43178,7 +43516,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn54ls323.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43189,7 +43527,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "8-bit universal shift/storage register with bidirectional ports and synchronous active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -43197,6 +43535,527 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "TTL SR shift register"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "DIP?20_W7.62mm*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "74LS323_0_0"
+			(polyline
+				(pts
+					(xy 1.524 -11.176) (xy -1.524 -11.176) (xy 0 -14.224) (xy 1.524 -11.176) (xy 1.524 -11.176)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "&"
+				(at -9.144 15.748 0)
+				(effects
+					(font
+						(size 1.524 1.524)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -63.5 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 33.02 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "20"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS323_0_1"
+			(polyline
+				(pts
+					(xy -12.7 20.32) (xy -5.08 20.32) (xy -5.08 10.16) (xy -12.7 10.16) (xy -12.7 10.16)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -12.7 -7.62)
+				(end 12.7 -17.78)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -12.7 -17.78)
+				(end 12.7 -22.86)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -12.7 -22.86)
+				(end 12.7 -27.94)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -12.7 -27.94)
+				(end 12.7 -33.02)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -12.7 -33.02)
+				(end 12.7 -38.1)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -12.7 -38.1)
+				(end 12.7 -43.18)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -12.7 -43.18)
+				(end 12.7 -48.26)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(rectangle
+				(start -12.7 -48.26)
+				(end 12.7 -58.42)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -10.16 -7.62) (xy -10.16 -5.08) (xy -12.7 -5.08) (xy -12.7 27.94) (xy 12.7 27.94) (xy 12.7 -5.08)
+					(xy 10.16 -5.08) (xy 10.16 -7.62) (xy 10.16 -7.62)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "74LS323_1_1"
+			(pin input line
+				(at -20.32 7.62 0)
+				(length 7.62)
+				(name "S0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 17.78 0)
+				(length 7.62)
+				(name "~{G1}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 12.7 0)
+				(length 7.62)
+				(name "~{G2}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -45.72 0)
+				(length 7.62)
+				(name "IO6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -35.56 0)
+				(length 7.62)
+				(name "IO4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -25.4 0)
+				(length 7.62)
+				(name "IO2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -15.24 0)
+				(length 7.62)
+				(name "IO0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -12.7 180)
+				(length 7.62)
+				(name "Q0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 22.86 0)
+				(length 7.62)
+				(name "~{SCLR}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 -10.16 0)
+				(length 7.62)
+				(name "Ds0"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input clock
+				(at -20.32 -2.54 0)
+				(length 7.62)
+				(name "CK"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -20.32 0)
+				(length 7.62)
+				(name "IO1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -30.48 0)
+				(length 7.62)
+				(name "IO3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -40.64 0)
+				(length 7.62)
+				(name "IO5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "15"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -20.32 -50.8 0)
+				(length 7.62)
+				(name "IO7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "16"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 20.32 -53.34 180)
+				(length 7.62)
+				(name "Q7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "17"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 -55.88 0)
+				(length 7.62)
+				(name "Ds7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "18"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -20.32 2.54 0)
+				(length 7.62)
+				(name "S1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "19"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
 				)
 			)
 		)

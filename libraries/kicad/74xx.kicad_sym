@@ -1626,7 +1626,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74AHC_AHCT273.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahc273.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1637,7 +1637,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit D Flip-Flop, reset"
+		(property "Description" "Octal rising-edge D flip-flop with asynchronous active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1659,7 +1659,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SO?20* SOIC?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1705,7 +1705,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74AHC373.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahc373.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1716,7 +1716,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Latch, 3-state outputs"
+		(property "Description" "Octal transparent D latch with active-high latch enable and active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1727,7 +1727,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AHCMOS REG DFF DFF8 LATCH"
+		(property "ki_keywords" "AHCMOS LATCH 3State"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1738,7 +1738,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20* SSOP?20* TSSOP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1784,7 +1784,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74AHC_AHCT374.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahc374.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1795,7 +1795,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Register, 3-state outputs"
+		(property "Description" "Octal rising-edge D flip-flop with active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1817,7 +1817,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2424,7 +2424,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74AHC_AHCT273.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct273.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2435,7 +2435,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit D Flip-Flop, reset"
+		(property "Description" "Octal rising-edge D flip-flop with asynchronous active-low clear, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2457,7 +2457,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SO?20* SOIC?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2514,7 +2514,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Latch, 3-state outputs"
+		(property "Description" "Octal transparent D latch with active-high latch enable and active-low three-state output enable, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2525,7 +2525,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "AHCTMOS REG DFF DFF8 LATCH"
+		(property "ki_keywords" "AHCTMOS LATCH 3State"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2536,7 +2536,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20* SSOP?20* TSSOP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2582,7 +2582,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74AHC_AHCT374.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ahct374.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2593,7 +2593,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Register, 3-state outputs"
+		(property "Description" "Octal rising-edge D flip-flop with active-low three-state output enable, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2615,7 +2615,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14053,7 +14053,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit D-type Register, 3 state out"
+		(property "Description" "4-bit rising-edge D register, paired active-low data and output enables, active-high clear and three-state outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14064,7 +14064,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL REG REG4 3State DFF"
+		(property "ki_keywords" "HCMOS REG REG4 3State DFF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14075,7 +14075,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62* SOIC*3.9*9.9mm*P1.27mm* TSSOP*4.4*5mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm* TSSOP?16_4.4x5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16951,7 +16951,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT273.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74hc273.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16962,7 +16962,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit D Flip-Flop, reset"
+		(property "Description" "Octal rising-edge D flip-flop with asynchronous active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16984,7 +16984,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SO?20* SOIC?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17030,7 +17030,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd54hc373.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74hc373.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17041,7 +17041,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Latch, 3-state outputs"
+		(property "Description" "Octal transparent D latch with active-high latch enable and active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17052,7 +17052,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "HCMOS REG DFF DFF8 LATCH"
+		(property "ki_keywords" "HCMOS LATCH 3State"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17063,7 +17063,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20* SSOP?20* TSSOP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17109,7 +17109,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hct374.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74hc374.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17120,7 +17120,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Register, 3-state outputs"
+		(property "Description" "Octal rising-edge D flip-flop with active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17142,7 +17142,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24014,7 +24014,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit D-type Register, 3 state out"
+		(property "Description" "4-bit rising-edge D register, paired active-low data and output enables, active-high clear and three-state outputs, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24025,7 +24025,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL REG REG4 3State DFF"
+		(property "ki_keywords" "HCTMOS REG REG4 3State DFF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24036,7 +24036,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP*W7.62* SOIC*3.9*9.9mm*P1.27mm* TSSOP*4.4*5mm*P0.65mm*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24481,7 +24481,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT273.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74hct273.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24492,7 +24492,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit D Flip-Flop, reset"
+		(property "Description" "Octal rising-edge D flip-flop with asynchronous active-low clear, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24514,7 +24514,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SO?20* SOIC?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24571,7 +24571,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Latch, 3-state outputs"
+		(property "Description" "Octal transparent D latch with active-high latch enable and active-low three-state output enable, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24582,7 +24582,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "HCTMOS REG DFF DFF8 LATCH"
+		(property "ki_keywords" "HCTMOS LATCH 3State"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24593,7 +24593,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20* SSOP?20* TSSOP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24639,7 +24639,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hct374.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74hct374.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24650,7 +24650,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Register, 3-state outputs"
+		(property "Description" "Octal rising-edge D flip-flop with active-low three-state output enable, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24672,7 +24672,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24878,7 +24878,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74HCT574"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74hct574.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24889,7 +24889,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Register, 3-state outputs"
+		(property "Description" "Flow-through octal rising-edge D flip-flop with active-low three-state output enable, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24900,7 +24900,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL REG DFF DFF8 3State"
+		(property "ki_keywords" "HCTMOS REG DFF DFF8 3State"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -24911,7 +24911,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* TSSOP?20_4.4x6.5mm*P0.65mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67707,7 +67707,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS173"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls173a.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67718,7 +67718,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit D-type Register, 3 state out"
+		(property "Description" "4-bit rising-edge D register, paired active-low data and output enables, active-high clear and three-state outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -67750,7 +67750,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68106,7 +68106,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS174"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls174.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68117,7 +68117,7 @@
 				)
 			)
 		)
-		(property "Description" "Hex D-type Flip-Flop, reset"
+		(property "Description" "Six rising-edge D flip-flops with common asynchronous active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68149,7 +68149,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68505,7 +68505,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS175"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls175.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68516,7 +68516,7 @@
 				)
 			)
 		)
-		(property "Description" "4-bit D Flip-Flop, reset"
+		(property "Description" "Four rising-edge D flip-flops with complementary outputs and common asynchronous active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68548,7 +68548,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?16*"
+		(property "ki_fp_filters" "DIP?16_W7.62mm* SOIC?16_3.9x9.9mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89811,7 +89811,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS273"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls273.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89822,7 +89822,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit D Flip-Flop, reset"
+		(property "Description" "Octal rising-edge D flip-flop with asynchronous active-low clear"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89844,7 +89844,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SO?20* SOIC?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103002,7 +103002,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS373"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls373.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103013,7 +103013,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Latch, 3-state outputs"
+		(property "Description" "Octal transparent D latch with active-high latch enable and active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103024,7 +103024,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL REG DFF DFF8 LATCH"
+		(property "ki_keywords" "TTL LATCH 3State"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103035,7 +103035,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20* SSOP?20* TSSOP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103460,7 +103460,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS374"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls374.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103471,7 +103471,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Register, 3-state outputs"
+		(property "Description" "Octal rising-edge D flip-flop with active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103493,7 +103493,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20* SOIC?20* SO?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm* SSOP?20_5.3x7.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116682,7 +116682,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/74HC_HCT573.pdf"
+		(property "Datasheet" "https://www.futurlec.com/Datasheet/74ls/74LS573.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116693,7 +116693,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Latch 3-state outputs"
+		(property "Description" "Flow-through octal transparent D latch with active-high latch enable and active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116714,7 +116714,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL DFF DFF8 LATCH 3State"
+		(property "ki_keywords" "TTL LATCH 3State"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116725,7 +116725,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116920,7 +116920,7 @@
 			(pin input line
 				(at -12.7 -10.16 0)
 				(length 5.08)
-				(name "Load"
+				(name "LE"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -117153,7 +117153,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS574"
+		(property "Datasheet" "https://www.sycelectronica.com.ar/semiconductores/74LS574.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117164,7 +117164,7 @@
 				)
 			)
 		)
-		(property "Description" "8-bit Register, 3-state outputs"
+		(property "Description" "Flow-through octal rising-edge D flip-flop with active-low three-state output enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -117196,7 +117196,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?20*"
+		(property "ki_fp_filters" "DIP?20_W7.62mm* SOIC?20W_7.5x12.8mm*P1.27mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

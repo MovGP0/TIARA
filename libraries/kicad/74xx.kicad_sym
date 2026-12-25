@@ -6470,7 +6470,7 @@
 				)
 			)
 		)
-		(property "Description" "10-bit FET bus switch"
+		(property "Description" "10-bit FET bus switch, active-low enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6481,7 +6481,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "bus"
+		(property "ki_keywords" "FET bus switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6492,7 +6492,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?24*"
+		(property "ki_fp_filters" "SOIC*7.5x15.4mm*P1.27mm* QSOP*3.9x8.7mm*P0.635mm* TSSOP*4.4x7.8mm*P0.65mm* TSSOP*4.4x5mm*P0.4mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6786,7 +6786,7 @@
 				)
 			)
 		)
-		(property "Description" "10-bit FET Bus switch"
+		(property "Description" "10-bit FET bus switch, active-low enable, level shifting"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6797,7 +6797,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "bus"
+		(property "ki_keywords" "FET bus switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6808,7 +6808,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?24*"
+		(property "ki_fp_filters" "SOIC*7.5x15.4mm*P1.27mm* QSOP*3.9x8.7mm*P0.635mm* TSSOP*4.4x7.8mm*P0.65mm* TSSOP*4.4x5mm*P0.4mm* SSOP*5.3x8.2mm*P0.65mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7993,7 +7993,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74cbtlv3257.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74cbtlv3257.pdf"
 			(at -1.27 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8004,7 +8004,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad 1:2 FET Multiplexer/Demultiplexer, Low-Voltage"
+		(property "Description" "Quad 2-channel FET multiplexer/demultiplexer, active-low enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8143,7 +8143,7 @@
 			(pin passive line
 				(at 7.62 2.54 180)
 				(length 2.54)
-				(name ""
+				(name "1B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8161,7 +8161,7 @@
 			(pin passive line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "1B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8179,7 +8179,7 @@
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name ""
+				(name "1A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8291,7 +8291,7 @@
 			(pin passive line
 				(at 7.62 2.54 180)
 				(length 2.54)
-				(name ""
+				(name "2B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8309,7 +8309,7 @@
 			(pin passive line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "2B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8327,7 +8327,7 @@
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name ""
+				(name "2A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8439,7 +8439,7 @@
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name ""
+				(name "3A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8457,7 +8457,7 @@
 			(pin passive line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "3B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8475,7 +8475,7 @@
 			(pin passive line
 				(at 7.62 2.54 180)
 				(length 2.54)
-				(name ""
+				(name "3B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8587,7 +8587,7 @@
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
-				(name ""
+				(name "4A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8605,7 +8605,7 @@
 			(pin passive line
 				(at 7.62 -2.54 180)
 				(length 2.54)
-				(name ""
+				(name "4B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8623,7 +8623,7 @@
 			(pin passive line
 				(at 7.62 2.54 180)
 				(length 2.54)
-				(name ""
+				(name "4B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -8763,7 +8763,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74cbtlv3861"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74cbtlv3861.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8774,7 +8774,7 @@
 				)
 			)
 		)
-		(property "Description" "Low-voltage 10-bit FET bus switch"
+		(property "Description" "10-bit FET bus switch, active-low enable, low voltage"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8785,7 +8785,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "bus"
+		(property "ki_keywords" "FET bus switch"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8796,7 +8796,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?24*"
+		(property "ki_fp_filters" "SOIC*7.5x15.4mm*P1.27mm* QSOP*3.9x8.7mm*P0.635mm* TSSOP*4.4x7.8mm*P0.65mm* TSSOP*4.4x5mm*P0.4mm*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14618,7 +14618,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc4051.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc4051.pdf"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19712,7 +19712,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hct4051.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hct4051.pdf"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19723,7 +19723,7 @@
 				)
 			)
 		)
-		(property "Description" "8-channel analog multiplexer/demultiplexer, DIP-16/SOIC-16/TSSOP-16"
+		(property "Description" "8-channel analog multiplexer/demultiplexer, TTL-compatible inputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47236,7 +47236,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS15"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hd74ls11hd74ls15-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47247,7 +47247,7 @@
 				)
 			)
 		)
-		(property "Description" "Triple 3-input AND"
+		(property "Description" "Triple 3-input AND gate, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47268,7 +47268,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "TTL And3"
+		(property "ki_keywords" "TTL AND3 OpenColl"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49940,7 +49940,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS157"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls157.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -49951,7 +49951,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad 2 to 1 line Multiplexer"
+		(property "Description" "Quad 2-to-1 multiplexer, common select and active-low strobe"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50339,7 +50339,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS158"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls158.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50350,7 +50350,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad 2 to 1 multiplexer"
+		(property "Description" "Quad 2-to-1 multiplexer, inverted outputs and active-low strobe"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50541,7 +50541,7 @@
 			(pin output inverted
 				(at 12.7 -7.62 180)
 				(length 5.08)
-				(name "Zd"
+				(name "Zc"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50559,7 +50559,7 @@
 			(pin input line
 				(at -12.7 -10.16 0)
 				(length 5.08)
-				(name "I1d"
+				(name "I1c"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50577,7 +50577,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name "I0d"
+				(name "I0c"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50595,7 +50595,7 @@
 			(pin output inverted
 				(at 12.7 0 180)
 				(length 5.08)
-				(name "Zc"
+				(name "Zd"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50613,7 +50613,7 @@
 			(pin input line
 				(at -12.7 -2.54 0)
 				(length 5.08)
-				(name "I1c"
+				(name "I1d"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -50631,7 +50631,7 @@
 			(pin input line
 				(at -12.7 0 0)
 				(length 5.08)
-				(name "I0c"
+				(name "I0d"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -57488,7 +57488,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS20"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls20.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -57531,7 +57531,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?12*"
+		(property "ki_fp_filters" "DIP?14*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58107,6 +58107,44 @@
 			)
 		)
 		(symbol "74LS20_3_0"
+			(pin no_connect line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 -12.7 90)
 				(length 5.08)
@@ -59094,7 +59132,15 @@
 		(embedded_fonts no)
 	)
 	(symbol "74LS22"
-		(extends "74LS20")
+		(body_styles demorgan)
+		(pin_names
+			(offset 1.016)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
 			(at 0 1.27 0)
 			(show_name no)
@@ -59126,7 +59172,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS22"
+		(property "Datasheet" "https://unicornelectronics.com/ftp/Data%20Sheets/7422.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59137,11 +59183,21 @@
 				)
 			)
 		)
-		(property "Description" "Dual 4-input NAND Open Collector"
+		(property "Description" "Dual 4-input NAND gate, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_locked" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -59159,7 +59215,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?12*"
+		(property "ki_fp_filters" "DIP?14*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -59167,6 +59223,659 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "74LS22_1_1"
+			(arc
+				(start -0.635 4.445)
+				(mid 3.7907 0)
+				(end -0.635 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 4.445) (xy -3.81 4.445) (xy -3.81 -4.445) (xy -0.635 -4.445)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin input line
+				(at -7.62 3.81 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 1.27 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -1.27 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -3.81 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS22_1_2"
+			(arc
+				(start -3.81 4.445)
+				(mid -2.5908 0)
+				(end -3.81 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 4.445) (xy -0.635 4.445)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -4.445) (xy -0.635 -4.445)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start -0.6096 4.445)
+				(mid 2.2198 2.8385)
+				(end 3.81 0)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start 3.81 0)
+				(mid 2.224 -2.8428)
+				(end -0.6096 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 4.445) (xy -3.81 4.445) (xy -3.81 4.445) (xy -3.6322 4.0894) (xy -3.0988 2.921) (xy -2.7686 1.6764)
+					(xy -2.6162 0.4318) (xy -2.6416 -0.8636) (xy -2.8702 -2.1082) (xy -3.2512 -3.3274) (xy -3.81 -4.445)
+					(xy -3.81 -4.445) (xy -0.635 -4.445)
+				)
+				(stroke
+					(width -25.4)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin input inverted
+				(at -7.62 3.81 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 1.27 0)
+				(length 4.826)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 -1.27 0)
+				(length 4.826)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 -3.81 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS22_2_1"
+			(arc
+				(start -0.635 4.445)
+				(mid 3.7907 0)
+				(end -0.635 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 4.445) (xy -3.81 4.445) (xy -3.81 -4.445) (xy -0.635 -4.445)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin open_collector inverted
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 3.81 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 1.27 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -1.27 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -7.62 -3.81 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS22_2_2"
+			(arc
+				(start -3.81 4.445)
+				(mid -2.5908 0)
+				(end -3.81 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 4.445) (xy -0.635 4.445)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -3.81 -4.445) (xy -0.635 -4.445)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start -0.6096 4.445)
+				(mid 2.2198 2.8385)
+				(end 3.81 0)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(arc
+				(start 3.81 0)
+				(mid 2.224 -2.8428)
+				(end -0.6096 -4.445)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.635 4.445) (xy -3.81 4.445) (xy -3.81 4.445) (xy -3.6322 4.0894) (xy -3.0988 2.921) (xy -2.7686 1.6764)
+					(xy -2.6162 0.4318) (xy -2.6416 -0.8636) (xy -2.8702 -2.1082) (xy -3.2512 -3.3274) (xy -3.81 -4.445)
+					(xy -3.81 -4.445) (xy -0.635 -4.445)
+				)
+				(stroke
+					(width -25.4)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(pin open_collector line
+				(at 7.62 0 180)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "8"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 3.81 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "9"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 1.27 0)
+				(length 4.826)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "10"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 -1.27 0)
+				(length 4.826)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "12"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input inverted
+				(at -7.62 -3.81 0)
+				(length 3.81)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "13"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS22_3_0"
+			(pin no_connect line
+				(at -7.62 2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -7.62 -2.54 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "11"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -12.7 90)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "7"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 12.7 270)
+				(length 5.08)
+				(name "VCC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "14"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(symbol "74LS22_3_1"
+			(rectangle
+				(start -5.08 7.62)
+				(end 5.08 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
 				)
 			)
 		)
@@ -76981,7 +77690,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS33"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74ls33.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -76992,7 +77701,7 @@
 				)
 			)
 		)
-		(property "Description" "Quad 2-input NOR, Open collector"
+		(property "Description" "Quad 2-input NOR buffer, open-collector outputs"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87174,7 +87883,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/gpn/sn74LS40"
+		(property "Datasheet" "https://www.renesas.com/en/document/dst/hd74ls40-datasheet"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87185,7 +87894,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual 4-input NAND"
+		(property "Description" "Dual 4-input NAND buffer"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -87207,7 +87916,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "DIP?12*"
+		(property "ki_fp_filters" "DIP?14*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102175,7 +102884,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc4067.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc4067.pdf"
 			(at -8.89 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102708,7 +103417,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/cd74hc4067.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/cd74hc4067.pdf"
 			(at -8.89 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)

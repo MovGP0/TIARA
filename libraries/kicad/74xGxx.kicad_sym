@@ -3139,7 +3139,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74auc1g66.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc1g66.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3150,7 +3150,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Bilateral Analog Switch, SOT-23-5/SC-70-5"
+		(property "Description" "Single bilateral analog switch, active-high enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4755,7 +4755,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc2g53.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4766,7 +4766,7 @@
 				)
 			)
 		)
-		(property "Description" "1 to 2 Analog Switch Mux/Demux, Low-Voltage CMOS"
+		(property "Description" "2-channel analog multiplexer/demultiplexer, active-high inhibit"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4788,7 +4788,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "SSOP?8* VSSOP?8*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4834,7 +4834,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74auc2g66.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4845,7 +4845,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Analog Switch"
+		(property "Description" "Dual bilateral analog switch, active-high enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4867,7 +4867,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "SSOP?8* VSSOP?8*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7003,7 +7003,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74cb3t1g125.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7014,7 +7014,7 @@
 				)
 			)
 		)
-		(property "Description" "Single FET Bus Switch"
+		(property "Description" "Single bilateral FET bus switch, active-low enable, level shifting"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7086,7 +7086,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74cbt1g125.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7097,7 +7097,7 @@
 				)
 			)
 		)
-		(property "Description" "Single FET Bus Switch"
+		(property "Description" "Single bilateral FET bus switch, active-low enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7162,7 +7162,7 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 5.08 0)
 				(length 5.08)
 				(name "A"
@@ -7198,7 +7198,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin passive line
 				(at 12.7 5.08 180)
 				(length 5.08)
 				(name "B"
@@ -7274,7 +7274,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74cbt1g384.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7285,7 +7285,7 @@
 				)
 			)
 		)
-		(property "Description" "Single FET Bus Switch"
+		(property "Description" "Single bilateral FET bus switch, active-low enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7332,7 +7332,7 @@
 			)
 		)
 		(symbol "74CBT1G384_1_1"
-			(pin input line
+			(pin passive line
 				(at -12.7 5.08 0)
 				(length 5.08)
 				(name "A"
@@ -7350,7 +7350,7 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin passive line
 				(at 12.7 5.08 180)
 				(length 5.08)
 				(name "B"
@@ -7458,7 +7458,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74cbtd1g125.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7469,7 +7469,7 @@
 				)
 			)
 		)
-		(property "Description" "Single FET Bus Switch"
+		(property "Description" "Single bilateral FET bus switch, active-low enable, level shifting"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7537,7 +7537,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74cbtd1g384.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7548,7 +7548,7 @@
 				)
 			)
 		)
-		(property "Description" "Single FET Bus Switch"
+		(property "Description" "Single bilateral FET bus switch, active-low enable, level shifting"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7616,7 +7616,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74cbtlv1g125.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7627,7 +7627,7 @@
 				)
 			)
 		)
-		(property "Description" "Single FET Bus Switch"
+		(property "Description" "Single bilateral FET bus switch, active-low enable, low voltage"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9725,7 +9725,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g0832.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9736,7 +9736,7 @@
 				)
 			)
 		)
-		(property "Description" "Single AND-OR Gate, Low-Voltage CMOS"
+		(property "Description" "AND-OR gate, Y = (A AND B) OR C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9758,7 +9758,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SG-*"
+		(property "ki_fp_filters" "SOT*6* SC*6*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9931,7 +9931,7 @@
 			(pin input line
 				(at -17.78 5.08 0)
 				(length 7.62)
-				(name ""
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9967,7 +9967,7 @@
 			(pin input line
 				(at -17.78 0 0)
 				(length 7.62)
-				(name ""
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -9985,7 +9985,7 @@
 			(pin output line
 				(at 20.32 0 180)
 				(length 7.62)
-				(name ""
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -10021,7 +10021,7 @@
 			(pin input line
 				(at -17.78 -5.08 0)
 				(length 7.62)
-				(name ""
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14284,7 +14284,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g3157.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14295,7 +14295,7 @@
 				)
 			)
 		)
-		(property "Description" "SPDT Analog Switch, Low-Voltage CMOS"
+		(property "Description" "SPDT analog switch, low selects B1, high selects B2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14530,10 +14530,10 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 10.16 5.08 180)
 				(length 5.08)
-				(name ""
+				(name "B2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14548,10 +14548,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 10.16 -5.08 180)
 				(length 5.08)
-				(name ""
+				(name "B1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14566,10 +14566,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -10.16 0 0)
 				(length 5.08)
-				(name ""
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -14587,7 +14587,7 @@
 			(pin input line
 				(at -10.16 -10.16 0)
 				(length 5.08)
-				(name ""
+				(name "S"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15066,7 +15066,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g3208.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15077,7 +15077,7 @@
 				)
 			)
 		)
-		(property "Description" "Single OR-AND Gate, Low-Voltage CMOS"
+		(property "Description" "OR-AND gate, Y = (A OR B) AND C"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15099,7 +15099,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT* SG-*"
+		(property "ki_fp_filters" "SOT*6* SC*6*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15260,7 +15260,7 @@
 			(pin input line
 				(at -17.78 5.08 0)
 				(length 7.62)
-				(name ""
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15296,7 +15296,7 @@
 			(pin input line
 				(at -17.78 0 0)
 				(length 7.62)
-				(name ""
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15314,7 +15314,7 @@
 			(pin output line
 				(at 20.32 0 180)
 				(length 7.62)
-				(name ""
+				(name "Y"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -15350,7 +15350,7 @@
 			(pin input line
 				(at -17.78 -5.08 0)
 				(length 7.62)
-				(name ""
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17754,7 +17754,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/ds/symlink/sn74lvc1g66.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc1g66.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17765,7 +17765,7 @@
 				)
 			)
 		)
-		(property "Description" "Single Bilateral Analog Switch, SOT-23-5/SC-70-5"
+		(property "Description" "Single bilateral analog switch, active-high enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17880,10 +17880,10 @@
 					(type none)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -12.7 0 0)
 				(length 5.08)
-				(name ""
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17898,10 +17898,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 10.16 0 180)
 				(length 6.35)
-				(name ""
+				(name "B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -17919,7 +17919,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name ""
+				(name "C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -23715,7 +23715,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc2g157.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23726,7 +23726,7 @@
 				)
 			)
 		)
-		(property "Description" "Single 2 to 1 Multiplexer, Low-Voltage CMOS"
+		(property "Description" "2-to-1 multiplexer, complementary outputs and active-low strobe"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23748,7 +23748,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "SSOP?8* VSSOP?8*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26831,7 +26831,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc2g53.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26842,7 +26842,7 @@
 				)
 			)
 		)
-		(property "Description" "1 to 2 Analog Switch Mux/Demux, Low-Voltage CMOS"
+		(property "Description" "2-channel analog multiplexer/demultiplexer, active-high inhibit"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -26874,7 +26874,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "SSOP?8* VSSOP?8*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27156,10 +27156,10 @@
 					(type background)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -10.16 0 0)
 				(length 6.35)
-				(name ""
+				(name "COM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27177,7 +27177,7 @@
 			(pin input line
 				(at 7.62 -5.08 180)
 				(length 5.08)
-				(name ""
+				(name "INH"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27195,7 +27195,7 @@
 			(pin input line
 				(at -10.16 -5.08 0)
 				(length 6.35)
-				(name ""
+				(name "A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27210,10 +27210,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 7.62 -2.54 180)
 				(length 5.08)
-				(name ""
+				(name "Y2"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27228,10 +27228,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 7.62 2.54 180)
 				(length 5.08)
-				(name ""
+				(name "Y1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27354,7 +27354,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/sn74lvc2g66.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27365,7 +27365,7 @@
 				)
 			)
 		)
-		(property "Description" "Dual Analog Switch"
+		(property "Description" "Dual bilateral analog switch, active-high enable"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27397,7 +27397,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SSOP* VSSOP*"
+		(property "ki_fp_filters" "SSOP?8* VSSOP?8*"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27527,10 +27527,10 @@
 					(type background)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 0 0)
 				(length 5.08)
-				(name ""
+				(name "1A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27545,10 +27545,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin passive line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name ""
+				(name "1B"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27566,7 +27566,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name ""
+				(name "1C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27704,7 +27704,7 @@
 			(pin input line
 				(at -12.7 -7.62 0)
 				(length 5.08)
-				(name ""
+				(name "2C"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27719,10 +27719,10 @@
 					)
 				)
 			)
-			(pin input line
+			(pin passive line
 				(at -12.7 0 0)
 				(length 5.08)
-				(name ""
+				(name "2A"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -27737,10 +27737,10 @@
 					)
 				)
 			)
-			(pin tri_state line
+			(pin passive line
 				(at 12.7 0 180)
 				(length 5.08)
-				(name ""
+				(name "2B"
 					(effects
 						(font
 							(size 1.27 1.27)

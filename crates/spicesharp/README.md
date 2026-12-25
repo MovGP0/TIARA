@@ -292,6 +292,16 @@ RD and RS. With the internal drain and source shorted, both junctions
 share one constraint and divide the displacement current in proportion
 to CGS and CGD. The [JFET tests](tests/dispersive_jfet.rs) check both
 channel polarities, terminal currents, reflections and charge after restart.
+
+At a fixed nonzero drain bias the two differential capacitances generally
+have a different ratio from CGS and CGD. If the second junction completes
+a voltage loop, the solver checks the stored voltages and uses the time
+derivative of that loop's voltage equation to determine its current.
+For example, Igs/Cgs − Igd/Cgd = dVds/dt for the displacement currents.
+The [rail tests](tests/jfet_rails.rs) check the actual supply current too.
+Use `settle_waveforms` at a corner to include outgoing rail slopes.
+`settle_lines` treats the supplied numbers as constant after the jump.
+
 The solver rejects MOS1 edge constraints, switches and nonlinear devices
 at diffusive edges, singular constraints and unrepresentable delays. If multiple launch times map to
 the same arrival, the solver uses the earliest left limit and latest right

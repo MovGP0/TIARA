@@ -215,14 +215,35 @@ impl<'a> Transient<'_, 'a> {
             }
         }
         if self.needs_edge(changed) {
-            let now = self.time();
-            let right = sources
-                .iter()
-                .map(|(name, w)| Ok((*name, w.approaching(now)? + w.jump(now)?)))
-                .collect::<Result<Vec<_>, Error>>()?;
-            self.launch_lines(&right)?;
+            self.record_waveforms(sources, true)?;
         }
         Ok(())
+    }
+
+    /// Return the instantaneous right limit without advancing time. Include
+    /// every driven source. A prescribed rail contributes its outgoing slope
+    /// when a loop fixes the voltage across capacitive gate junctions.
+    ///
+    /// # Errors
+    /// Reports waveform evaluation errors and failures from [`Self::settle_lines`].
+    pub fn settle_waveforms(
+        &mut self,
+        sources: &[(&str, &Waveform)],
+    ) -> Result<Point<'a, f64>, Error> {
+        self.record_waveforms(sources, false)
+    }
+
+    fn record_waveforms(
+        &mut self,
+        sources: &[(&str, &Waveform)],
+        launch: bool,
+    ) -> Result<Point<'a, f64>, Error> {
+        let now = self.time();
+        let right = sources
+            .iter()
+            .map(|(name, w)| Ok((*name, w.approaching(now)? + w.jump(now)?)))
+            .collect::<Result<Vec<_>, Error>>()?;
+        self.settle_edge(&right, launch, sources)
     }
 
     fn sample_left(
@@ -271,7 +292,7 @@ impl<'a> Transient<'_, 'a> {
                 // together with any simultaneous source changes.
                 return Ok(left);
             }
-            let right = self.settle_lines(&drives)?;
+            let right = self.settle_edge(&drives, false, sources)?;
             if left.switches == right.switches {
                 return Err(Error::NoConvergence("line switch crossing".into()));
             }

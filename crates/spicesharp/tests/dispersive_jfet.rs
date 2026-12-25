@@ -162,7 +162,7 @@ fn incompatible_gate_hold_rolls_back() -> Result<(), Error> {
     let mut clean = run.clone();
     assert!(matches!(
         run.launch_lines(&[("V", -0.5)]),
-        Err(Error::Singular(_))
+        Err(Error::InvalidValue(name)) if name.contains('J')
     ));
     for at in [0.5 * T, T, 1.5 * T] {
         let (x, y) = (run.step(at, &[])?, clean.step(at, &[])?);

@@ -1,0 +1,170 @@
+//! Voltage constraints at a zero-time edge. If a junction closes an
+//! existing path, differentiate that path's KVL equation to determine
+//! the displacement current instead of stamping a dependent voltage row.
+use super::{BTreeMap, C, Device, Drive, Element, Error, Matrix, jfet};
+
+pub(super) struct Edge<'a> {
+    pub history: &'a BTreeMap<&'a str, jfet::State>,
+    pub waves: &'a [(&'a str, &'a crate::Waveform)],
+    pub time: f64,
+}
+
+#[derive(Clone, Copy)]
+enum Slope<'a> {
+    Source(&'a str),
+    Capacitor { row: usize, cap: f64 },
+}
+
+#[derive(Clone, Copy)]
+struct Link<'a> {
+    next: usize,
+    sign: f64,
+    voltage: f64,
+    slope: Slope<'a>,
+}
+
+pub(super) struct Rails<'a> {
+    links: Vec<Vec<Link<'a>>>,
+}
+
+pub(super) struct CurrentRule {
+    terms: Vec<(usize, f64)>,
+    rhs: f64,
+}
+
+impl CurrentRule {
+    pub fn load(&self, matrix: &mut Matrix, p: usize, n: usize, row: usize) {
+        matrix.add(p, row, C::ONE);
+        matrix.add(n, row, -C::ONE);
+        for &(col, value) in &self.terms {
+            matrix.add(row, col, value.into());
+        }
+        matrix.source(row, self.rhs.into());
+    }
+}
+
+impl<'a> Rails<'a> {
+    pub fn new(size: usize, devices: &[Device<'a>], drive: &Drive<'_>) -> Self {
+        let mut rails = Self {
+            links: vec![Vec::new(); size],
+        };
+        for d in devices {
+            let (voltage, slope) = match d.element {
+                Element::Voltage(v) => (drive.source(d.name, v).re, Slope::Source(d.name)),
+                Element::Inductor(0.) => (0., Slope::Source(d.name)),
+                Element::Capacitor(cap) if cap > 0. => (
+                    drive.history(d.name).re / cap,
+                    Slope::Capacitor {
+                        row: drive.extra_branches[d.name],
+                        cap,
+                    },
+                ),
+                _ => continue,
+            };
+            rails.connect(d.p, d.n, voltage, slope);
+        }
+        rails
+    }
+
+    fn connect(&mut self, p: usize, n: usize, voltage: f64, slope: Slope<'a>) {
+        self.links[p].push(Link {
+            next: n,
+            sign: 1.,
+            voltage,
+            slope,
+        });
+        self.links[n].push(Link {
+            next: p,
+            sign: -1.,
+            voltage: -voltage,
+            slope,
+        });
+    }
+
+    // Walk from n to p so the backtrace carries the orientation of Vp - Vn.
+    fn path(&self, p: usize, n: usize) -> Option<Vec<Link<'a>>> {
+        let mut previous = vec![None; self.links.len()];
+        let mut stack = vec![n];
+        while let Some(node) = stack.pop() {
+            if node == p {
+                let mut path = Vec::new();
+                let mut at = p;
+                while at != n {
+                    let step: Link<'a> = previous[at]?;
+                    path.push(step);
+                    at = step.next;
+                }
+                return Some(path);
+            }
+            for link in &self.links[node] {
+                if link.next != n && previous[link.next].is_none() {
+                    previous[link.next] = Some(Link {
+                        next: node,
+                        sign: -link.sign,
+                        voltage: -link.voltage,
+                        slope: link.slope,
+                    });
+                    stack.push(link.next);
+                }
+            }
+        }
+        None
+    }
+
+    pub fn hold(
+        &mut self,
+        edge: &Edge<'_>,
+        name: &str,
+        nodes: [usize; 2],
+        voltage: f64,
+        row: usize,
+        cap: f64,
+    ) -> Result<Option<CurrentRule>, Error> {
+        if cap <= 0. || !cap.is_finite() {
+            return Err(Error::NonFinite);
+        }
+        let [p, n] = nodes;
+        let Some(path) = self.path(p, n) else {
+            self.connect(p, n, voltage, Slope::Capacitor { row, cap });
+            return Ok(None);
+        };
+        let mut difference = voltage;
+        let mut scale = voltage.abs();
+        let mut imposed = 0.;
+        let mut smallest = cap;
+        let mut terms = vec![(row, cap)];
+        for link in path {
+            difference -= link.voltage;
+            scale = scale.max(link.voltage.abs());
+            match link.slope {
+                Slope::Source(source) => {
+                    if let Some((_, wave)) = edge.waves.iter().find(|(key, _)| *key == source) {
+                        imposed = link.sign.mul_add(wave.right_slope(edge.time)?, imposed);
+                    }
+                }
+                Slope::Capacitor { row, cap } => {
+                    smallest = smallest.min(cap);
+                    terms.push((row, -link.sign * cap));
+                }
+            }
+        }
+        if !difference.is_finite() || difference.abs() > 64. * f64::EPSILON * scale {
+            return Err(Error::InvalidValue(format!(
+                "{name}: inconsistent JFET junction voltages"
+            )));
+        }
+        // I/C = dV/dt. Scale by the smallest differential capacitance so
+        // coefficients remain bounded even for subnormal capacitances.
+        for (_, denominator) in &mut terms {
+            *denominator = smallest / *denominator;
+            if *denominator == 0. {
+                return Err(Error::NonFinite);
+            }
+        }
+        let rhs = smallest * imposed;
+        if !rhs.is_finite() {
+            return Err(Error::NonFinite);
+        }
+        Ok(Some(CurrentRule { terms, rhs }))
+    }
+}

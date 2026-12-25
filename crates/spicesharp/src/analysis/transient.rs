@@ -833,13 +833,7 @@ impl<'a> Transient<'_, 'a> {
     /// Rejects inconsistent storage, unresolved clamps and singularities
     /// that can drive controlled sources. No line is advanced on error.
     pub fn launch_lines(&mut self, values: &[(&str, f64)]) -> Result<(), Error> {
-        let allow_jump = self.circuit.devices.iter().all(|d| {
-            !matches!(
-                d.element,
-                Element::Vccs(..) | Element::Vcvs(..) | Element::Cccs(..) | Element::Ccvs(..)
-            )
-        });
-        self.settle_edge(values, allow_jump).map(|_| ())
+        self.settle_edge(values, true, &[]).map(|_| ())
     }
 
     /// Record the right limit at the current time without advancing time.
@@ -849,6 +843,8 @@ impl<'a> Transient<'_, 'a> {
     /// and switches settle from their accepted hysteresis state. Bipolar
     /// junctions retain charge and the delayed forward current is frozen.
     /// Each capacitive JFET junction retains its intrinsic voltage.
+    /// Source values are steps with a flat right side. For time-dependent
+    /// rails, use [`Self::settle_waveforms`] to include the outgoing slopes.
     ///
     /// # Errors
     /// Rejects invalid overrides, unsupported nonlinear devices and singular
@@ -856,14 +852,22 @@ impl<'a> Transient<'_, 'a> {
     /// unbounded instantaneous response, use [`Self::launch_lines`].
     /// An error leaves accepted history intact.
     pub fn settle_lines(&mut self, values: &[(&str, f64)]) -> Result<Point<'a, f64>, Error> {
-        self.settle_edge(values, false)
+        self.settle_edge(values, false, &[])
     }
 
-    fn settle_edge(
+    pub(crate) fn settle_edge(
         &mut self,
         values: &[(&str, f64)],
-        allow_jump: bool,
+        launch: bool,
+        waves: &[(&str, &crate::Waveform)],
     ) -> Result<Point<'a, f64>, Error> {
+        let allow_jump = launch
+            && self.circuit.devices.iter().all(|d| {
+                !matches!(
+                    d.element,
+                    Element::Vccs(..) | Element::Vcvs(..) | Element::Cccs(..) | Element::Ccvs(..)
+                )
+            });
         if let Some(device) = self
             .circuit
             .devices
@@ -908,7 +912,11 @@ impl<'a> Transient<'_, 'a> {
         let drive = Drive {
             hold_storage: true,
             bipolar: self.bipolar_edge(),
-            jfet_edge: Some(&self.jfet),
+            jfet_edge: Some(super::rail::Edge {
+                history: &self.jfet,
+                waves,
+                time: self.time,
+            }),
             switches: Some(&self.switches),
             diffusion: self
                 .diffusive

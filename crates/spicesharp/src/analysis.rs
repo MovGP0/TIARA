@@ -9,6 +9,7 @@ mod line;
 mod mos1;
 pub mod noise;
 mod nonlinear;
+mod rail;
 mod switch;
 pub mod transient;
 
@@ -41,7 +42,7 @@ struct Drive<'a> {
     bipolar: BTreeMap<&'a str, bipolar::History>,
     mos1: BTreeMap<&'a str, mos1::State>,
     jfet: BTreeMap<&'a str, [f64; 2]>,
-    jfet_edge: Option<&'a BTreeMap<&'a str, jfet::State>>,
+    jfet_edge: Option<rail::Edge<'a>>,
     history: BTreeMap<&'a str, C>,
     sources: BTreeMap<&'a str, C>,
     resistances: BTreeMap<&'a str, f64>,

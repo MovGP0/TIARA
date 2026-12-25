@@ -96773,6 +96773,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "741G04_1_0"
 			(polyline
@@ -96829,7 +96848,7 @@
 					)
 				)
 			)
-			(pin open_collector inverted
+			(pin output inverted
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -96893,7 +96912,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Single Inverter with Open\r\nDrain Output"
+		(property "Description" "Single Inverter with Open-Drain Output"
 			(at 0 0 0)
 			(effects
 				(font
@@ -96934,6 +96953,25 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -97109,6 +97147,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "741G06_1_0"
 			(polyline
@@ -97270,6 +97327,25 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98359,7 +98435,7 @@
 			(pin input line
 				(at 2.54 2.54 270)
 				(length 5.08)
-				(name "~{G}"
+				(name "G"
 					(effects
 						(font
 							(size 0 0)
@@ -98666,7 +98742,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Dual 2-to-4 line decoder"
+		(property "Description" "Single 2-to-4 Line Decoder with Active-Low Outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -98746,7 +98822,7 @@
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "Y0"
+				(name "~{Y0}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98764,7 +98840,7 @@
 			(pin output line
 				(at 20.32 -5.08 180)
 				(length 5.08)
-				(name "Y1"
+				(name "~{Y1}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98782,7 +98858,7 @@
 			(pin output line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "Y2"
+				(name "~{Y2}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98800,7 +98876,7 @@
 			(pin output line
 				(at 20.32 -10.16 180)
 				(length 5.08)
-				(name "Y3"
+				(name "~{Y3}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -98921,6 +98997,25 @@
 					)
 				)
 				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -99096,6 +99191,25 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "741G17_1_0"
 			(polyline
@@ -99152,7 +99266,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -99438,6 +99552,44 @@
 					)
 				)
 			)
+			(pin no_connect line
+				(at -5.08 -15.24 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -17.78 0)
+				(length 2.54)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
 		)
 		(symbol "741G17_a_1_0"
 			(polyline
@@ -99494,7 +99646,7 @@
 					)
 				)
 			)
-			(pin open_collector line
+			(pin output line
 				(at 12.7 -5.08 180)
 				(length 5.08)
 				(name "OUT"
@@ -99805,7 +99957,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "1Y"
@@ -99823,7 +99975,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 20.32 -7.62 180)
 				(length 5.08)
 				(name "2Y"
@@ -99903,7 +100055,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "4-to-16 Line Decoder/Demultiplexer"
+		(property "Description" "1-of-2 Decoder/Demultiplexer with Active-Low Outputs"
 			(at 0 0 0)
 			(effects
 				(font
@@ -99982,7 +100134,7 @@
 			(pin output line
 				(at 20.32 -2.54 180)
 				(length 5.08)
-				(name "Y0"
+				(name "~{Y0}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -100000,7 +100152,7 @@
 			(pin output line
 				(at 20.32 -5.08 180)
 				(length 5.08)
-				(name "Y1"
+				(name "~{Y1}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -100079,7 +100231,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Single Inverting Buffer with 3-State Output"
 			(at 0 0 0)
 			(effects
 				(font
@@ -100165,7 +100317,7 @@
 			(pin input inverted
 				(at 2.54 2.54 270)
 				(length 5.08)
-				(name "O~{E}"
+				(name "~{OE}"
 					(effects
 						(font
 							(size 0 0)
@@ -101313,7 +101465,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Single D-Type Latch withe 3-State Output"
+		(property "Description" "Single D-Type Latch with 3-State Output"
 			(at 0 0 0)
 			(effects
 				(font
@@ -101338,7 +101490,7 @@
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "~{OE}_"
+				(name "~{OE}"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -101407,7 +101559,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Q"
@@ -101635,7 +101787,7 @@
 					)
 				)
 			)
-			(pin output inverted
+			(pin open_collector inverted
 				(at 15.24 -3.81 180)
 				(length 5.08)
 				(name "Y"
@@ -102088,7 +102240,7 @@
 			(pin input line
 				(at -5.08 -2.54 0)
 				(length 5.08)
-				(name "~{D1}"
+				(name "C"
 					(effects
 						(font
 							(size 0 0)
@@ -102103,10 +102255,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at -5.08 -7.62 0)
 				(length 5.08)
-				(name "D0"
+				(name "A"
 					(effects
 						(font
 							(size 0 0)
@@ -102139,10 +102291,10 @@
 					)
 				)
 			)
-			(pin bidirectional line
+			(pin passive line
 				(at 20.32 -7.62 180)
 				(length 5.08)
-				(name "~{D0}"
+				(name "B"
 					(effects
 						(font
 							(size 0 0)
@@ -102360,7 +102512,7 @@
 			(pin input line
 				(at 7.62 5.08 270)
 				(length 5.08)
-				(name "~{S}D"
+				(name "~{SD}"
 					(effects
 						(font
 							(size 0 0)
@@ -103525,7 +103677,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Ultra-Configurable Multi-Function Gate With 3-State Outputs"
+		(property "Description" "Ultra-Configurable Multi-Function Gate With 3-State Output"
 			(at 0 0 0)
 			(effects
 				(font
@@ -103655,7 +103807,7 @@
 					)
 				)
 			)
-			(pin output line
+			(pin tri_state line
 				(at 20.32 -2.54 180)
 				(length 5.08)
 				(name "Y"

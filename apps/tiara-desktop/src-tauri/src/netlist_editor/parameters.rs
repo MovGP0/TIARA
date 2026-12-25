@@ -25,7 +25,10 @@ const NETLIST_SETTINGS: [Setting; ANALYSIS_PARAMETER_COUNT] = {
             D::Tnom => "TNOM · Nominal model temperature [°C]",
             D::Abstol => "ABSTOL · Absolute current tolerance [A]",
             D::Vntol => "VNTOL · Absolute voltage tolerance [V]",
-            D::Reltol => "RELTOL · Relative tolerance [fraction]",
+            D::Reltol => {
+                settings[slot].bounds[1] = 1_f64.next_down();
+                "RELTOL · Relative tolerance [fraction]"
+            }
             D::Pivrel => "PIVREL · Relative pivot tolerance",
             D::Pivtol => "PIVTOL · Absolute pivot tolerance",
             D::Itl1 => "ITL1 · DC iteration limit",

@@ -617,7 +617,7 @@ test("Set Parameters edits the active draft, allows validation retry and leaves 
     await page.getByLabel("Netlist Editor menu", { exact: true }).getByRole("menuitem", { name: "Analysis", exact: true }).click();
     await page.locator('[data-command-id="MISetParameters"]').click();
     await expect(dialog.locator(".dialog-field")).toHaveCount(45);
-    await expect(dialog).toContainText("Simulation supports TEMP, TNOM and GMIN on .OPTIONS.");
+    await expect(dialog).toContainText("Simulation supports TEMP, TNOM, GMIN, ABSTOL, VNTOL and RELTOL on .OPTIONS.");
   };
   await open();
   const field = dialog.getByLabel(".TRAN · Maximum time step [s]");

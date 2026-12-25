@@ -256,3 +256,33 @@ fn editor_gmin_changes_intrinsic_leakage_and_undo_restores_the_original_bias() {
     let run = solve(&mut state, &undone);
     assert!((volts(&state.finish_run(run).unwrap().unwrap()) - original).abs() < 1e-11);
 }
+
+#[test]
+fn editor_validates_relative_tolerance_and_applies_voltage_limit_to_the_next_solve() {
+    let source = "Diode bias\nI1 0 out 1u\nR1 out 0 1k\nD1 out 0 pn\n.model pn D(IS=1u)\n.options GMIN=0 ABSTOL=2n\n.op\n.end\n";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let initial = solve(&mut state, &info);
+    let first = state.finish_run(initial).unwrap().unwrap();
+    let thermal = 1.380_649e-23 * 300.15 / 1.602_176_634e-19;
+    let residual = |v: f64| 1e-6_f64.mul_add((v / thermal).exp_m1(), v / 1000.) - 1e-6;
+    assert!(residual(volts(&first)).abs() < 1e-15);
+    let late = solve(&mut state, &first);
+    let opened = begin(&mut state, &first).unwrap().unwrap();
+    let mut reply = submission(&opened);
+    reply["action"]["values"][4] = json!("1");
+    assert!(finish(&mut state, reply).unwrap_err().contains("RELTOL"));
+    assert_eq!(state.document.editor.text, source);
+    let mut retry = submission(&opened);
+    retry["action"]["values"][3] = json!("1m");
+    let edited = finish(&mut state, retry).unwrap().unwrap();
+    assert!(edited.text.contains("VNTOL="));
+    assert!(edited.compilation.is_none() && state.finish_run(late).is_err());
+    let run = solve(&mut state, &edited);
+    let current = state.finish_run(run).unwrap().unwrap();
+    // With both limits relaxed the linear tangent at zero meets both tests.
+    let tangent = 1e-6 / (1e-3 + 1e-6 / thermal);
+    assert!((volts(&current) - tangent).abs() < 1e-15);
+    assert!(residual(volts(&current)).abs() < 2e-9);
+    assert!((volts(&current) - volts(&first)).abs() > 1e-7);
+}

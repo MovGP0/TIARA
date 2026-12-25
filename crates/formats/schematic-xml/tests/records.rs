@@ -1,19 +1,28 @@
 use std::io;
-use std::path::Path;
 use tiara_format_ports::{Export, Import};
 use tiara_format_schematic_xml::{Item, Point, Xml};
 
 #[test]
 fn localized_examples_preserve_cdata_and_inline_svg() -> io::Result<()> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../TIARA2/TIARA/examples/Design Tool/Oscillators");
-    for name in ["Hartley Oscillator 1.hu.xml", "COLPITTS Oscillator.hu.xml"] {
-        let bytes = std::fs::read(dir.join(name))?;
+    for svg in [
+        "",
+        r#"<svg xmlns="http://www.w3.org/2000/svg"><text>Pin A</text></svg>"#,
+    ] {
+        let bytes = format!(
+            r#"<schematic language="fr"><circuit>
+<text id="a"><![CDATA[Entrée A]]>{svg}</text>
+<text id="b"><![CDATA[Sortie B]]></text>
+</circuit></schematic>"#
+        )
+        .into_bytes();
         let source = Xml.import(&bytes)?;
+        assert_eq!(source.language(), Some("fr"));
         let notes = source.texts().collect::<Vec<_>>();
         assert_eq!(notes.len(), 2);
         assert!(notes.iter().all(|t| t.position.is_none() && t.id.is_some()));
-        assert_eq!(notes[0].has_svg, name.starts_with("Hartley"));
+        assert_eq!(notes[0].has_svg, !svg.is_empty());
+        assert_eq!(notes[0].content, "Entrée A");
+        assert_eq!(notes[1].content, "Sortie B");
         assert!(!notes[0].content.contains("<svg"));
         let mut output = Vec::new();
         Xml.export(&source, &mut output)?;

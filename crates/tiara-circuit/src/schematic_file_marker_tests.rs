@@ -49,10 +49,10 @@ fn legacy_marker_labels_preserve_placement_and_reject_missing_caption_blocks() -
 
 #[test]
 fn native_marker_fixtures_preserve_both_points_and_original_bytes() -> TestResult {
-    let examples = Path::new(env!("TIARA_EXAMPLES")).join("Interpreter");
+    let examples = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog");
     for (name, points) in [
-        ("EULER.TSC", [(23, 20, 23, 25), (28, 20, 28, 25)]),
-        ("TIMEDIAG.TSC", [(23, 30, 28, 30), (18, 20, 23, 20)]),
+        ("step.tsc", [(23, 20, 23, 25), (28, 20, 28, 25)]),
+        ("legacy.tsc", [(23, 30, 28, 30), (18, 20, 23, 20)]),
     ] {
         let bytes = std::fs::read(examples.join(name))?;
         let document = decode(&bytes)?;

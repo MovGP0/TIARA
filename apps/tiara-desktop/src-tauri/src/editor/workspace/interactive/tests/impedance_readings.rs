@@ -6,7 +6,10 @@ use tiara_circuit::schematic_document::WireKind;
 
 fn native() -> Result<Workspace, String> {
     let mut workspace = Workspace::default();
-    workspace.open(&Path::new(env!("TIARA_EXAMPLES")).join("IMPPLOT.TSC"))?;
+    workspace.active_mut().symbols = crate::editor::measurement_symbols::symbols();
+    workspace
+        .active_mut()
+        .open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("measurements/series.tsc"))?;
     workspace.select_interactive_mode(Mode::Ac);
     Ok(workspace)
 }
@@ -32,21 +35,29 @@ fn reactance(status: &InteractiveStatus, meter: &str, hz: f64, expected: f64) {
 }
 
 #[test]
+fn missing_meter_terminals_report_an_error_without_a_reading() -> Result<(), String> {
+    let mut workspace = Workspace::default();
+    let editor = workspace.active_mut();
+    editor.symbols = tiara_circuit::symbol_library::SymbolLibrary::at(None);
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("measurements/series.tsc"))?;
+    workspace.select_interactive_mode(Mode::Ac);
+    let status = start(&mut workspace);
+    assert!(!status.running);
+    assert!(status.notice.is_some());
+    assert!(status.impedances.is_empty());
+    Ok(())
+}
+
+#[test]
 fn interactive_native_meter_keeps_sweep_and_nodal_results_separate() -> Result<(), String> {
     let mut workspace = native()?;
     let first = start(&mut workspace);
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        assert!(!first.running);
-        assert!(first.notice.is_some());
-        assert!(first.impedances.is_empty());
-        return Ok(());
-    }
     let omega = TAU * 1000.0;
     reactance(
         &first,
         "ZM1",
         1000.0,
-        omega.mul_add(0.0082, -(1.0 / (omega * 1e-8))),
+        omega.mul_add(0.006, -(1.0 / (omega * 22e-9))),
     );
     assert!(first.page.is_none() && first.analysis.pages.is_empty());
     let session = first.session.unwrap();
@@ -68,7 +79,7 @@ fn interactive_native_meter_keeps_sweep_and_nodal_results_separate() -> Result<(
         &current,
         "ZM1",
         120.0,
-        omega.mul_add(0.0082, -(1.0 / (omega * 1e-8))),
+        omega.mul_add(0.006, -(1.0 / (omega * 22e-9))),
     );
     assert_eq!(current.session.as_deref(), Some(session.as_str()));
     change_value(&mut workspace, "ZM1", "0");
@@ -81,9 +92,6 @@ fn interactive_native_meter_keeps_sweep_and_nodal_results_separate() -> Result<(
 
 #[test]
 fn interactive_native_open_short_and_overlapping_ports_are_distinct() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut workspace = native()?;
     let sheet = &mut workspace.active_mut().sheet;
     let wire = sheet
@@ -137,11 +145,8 @@ fn interactive_native_open_short_and_overlapping_ports_are_distinct() -> Result<
 
 #[test]
 fn interactive_native_inductor_and_capacitor_refresh_independently() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut workspace = native()?;
-    // Separate the two branches of IMPPLOT and copy the native meter across C.
+    // Separate the series elements and copy the native meter across C.
     let editor = workspace.active_mut();
     let sheet = &mut editor.sheet;
     let wires = sheet
@@ -193,7 +198,7 @@ fn interactive_native_inductor_and_capacitor_refresh_independently() -> Result<(
     }
     let first = start(&mut workspace);
     reactance(&first, "ZM1", 50.0, TAU * 50.0 * 0.003);
-    reactance(&first, "ZC", 120.0, -1.0 / (TAU * 120.0 * 1e-8));
+    reactance(&first, "ZC", 120.0, -1.0 / (TAU * 120.0 * 22e-9));
     let session = first.session.unwrap();
     let editor = workspace.active_mut();
     editor.edit(Edit::Select {
@@ -204,7 +209,7 @@ fn interactive_native_inductor_and_capacitor_refresh_independently() -> Result<(
     let job = tick(&mut workspace, &session);
     let changed = workspace.finish_interactive(job.execute())?;
     reactance(&changed, "ZM1", 200_000.0, TAU * 200_000.0 * 0.003);
-    reactance(&changed, "ZC", 120.0, -1.0 / (TAU * 120.0 * 1e-8));
+    reactance(&changed, "ZC", 120.0, -1.0 / (TAU * 120.0 * 22e-9));
     workspace.active_mut().sheet.set_value(coil, "0.006");
     let job = tick(&mut workspace, &session);
     let changed = workspace.finish_interactive(job.execute())?;
@@ -221,7 +226,7 @@ fn interactive_native_inductor_and_capacitor_refresh_independently() -> Result<(
     assert_eq!(same_name.impedances.len(), 2, "{:?}", same_name.notice);
     for (part, expected) in [
         (id, TAU * 200_000.0 * 0.006),
-        (meter, -1.0 / (TAU * 120.0 * 1e-8)),
+        (meter, -1.0 / (TAU * 120.0 * 22e-9)),
     ] {
         let value = same_name.impedances.iter().find(|r| r.id == part).unwrap();
         assert_eq!(value.meter, "ZM1");

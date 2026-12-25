@@ -1,0 +1,78 @@
+#VRML V2.0 utf8
+Shape {
+ appearance DEF finish Appearance { material Material { diffuseColor 0.25 0.75 0.5 } }
+ geometry IndexedFaceSet {
+  solid FALSE
+  coord DEF points Coordinate { point [
+   -4 -3 0,
+   3 -3 0,
+   4 -2 0,
+   4 2 0,
+   3 3 0,
+   -4 3 0,
+   -4 -3 3,
+   3 -3 3,
+   4 -2 3,
+   4 2 3,
+   3 3 3,
+   -4 3 3
+  ] }
+  coordIndex [5 4 3 2 1 0 -1]
+ }
+}
+Shape {
+ appearance USE finish
+ geometry IndexedFaceSet {
+  solid FALSE
+  coord USE points
+  coordIndex [6 7 8 9 10 11 -1]
+ }
+}
+Shape {
+ appearance USE finish
+ geometry IndexedFaceSet {
+  solid FALSE
+  coord USE points
+  coordIndex [0 1 7 6 -1]
+ }
+}
+Shape {
+ appearance USE finish
+ geometry IndexedFaceSet {
+  solid FALSE
+  coord USE points
+  coordIndex [1 2 8 7 -1]
+ }
+}
+Shape {
+ appearance USE finish
+ geometry IndexedFaceSet {
+  solid FALSE
+  coord USE points
+  coordIndex [2 3 9 8 -1]
+ }
+}
+Shape {
+ appearance USE finish
+ geometry IndexedFaceSet {
+  solid FALSE
+  coord USE points
+  coordIndex [3 4 10 9 -1]
+ }
+}
+Shape {
+ appearance USE finish
+ geometry IndexedFaceSet {
+  solid FALSE
+  coord USE points
+  coordIndex [4 5 11 10 -1]
+ }
+}
+Shape {
+ appearance USE finish
+ geometry IndexedFaceSet {
+  solid FALSE
+  coord USE points
+  coordIndex [5 0 6 11 -1]
+ }
+}

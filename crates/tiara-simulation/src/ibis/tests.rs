@@ -104,8 +104,8 @@ fn multiple_roots_and_flat_intervals_are_ambiguous() -> io::Result<()> {
 #[test]
 fn repository_receivers_solve_within_the_measured_domain() -> io::Result<()> {
     let mut count = 0;
-    for name in ["sn74ls240", "ads1259", "c6748_zce"] {
-        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+    for name in ["buffer", "monitor", "matrix"] {
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
             .join("IBIS")
             .join(format!("{name}.ibs"));
         let lib = DeviceLibrary::read(&std::fs::read(path)?)?;
@@ -137,7 +137,7 @@ fn repository_receivers_solve_within_the_measured_domain() -> io::Result<()> {
             }
         }
     }
-    assert_eq!(count, 222);
+    assert_eq!(count, (32 + 13 + 32) * 3);
     Ok(())
 }
 
@@ -221,7 +221,7 @@ fn check_receiver_deck(rx: &Receiver<'_>, library: &str) -> io::Result<()> {
     let interfaces = Subcircuits.import(&bytes)?;
     assert_eq!(interfaces.len(), 1);
     let pins = &interfaces[0].terminals;
-    if library == "sn74ls240" {
+    if library == "buffer" {
         assert_eq!(pins, &["SIG", "LO"]);
     } else {
         assert_eq!(pins, &["SIG", "LO", "HI"]);

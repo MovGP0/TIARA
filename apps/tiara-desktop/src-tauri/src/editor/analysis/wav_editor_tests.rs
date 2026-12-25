@@ -23,9 +23,6 @@ fn draft(path: String, channel: &str, embed: bool) -> GeneratorSignal {
 #[test]
 fn native_wav_editor_authors_a_link_then_embeds_and_reopens_without_the_file() -> Result<(), String>
 {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let directory = super::super::super::editor_tests::test_file("wav-editor")
         .map_err(|why| why.to_string())?;
     let circuit = directory.join("editable.tsc");
@@ -33,8 +30,7 @@ fn native_wav_editor_authors_a_link_then_embeds_and_reopens_without_the_file() -
     let malformed = directory.join("bad.wav");
     let exercise = || {
         fs::create_dir_all(&directory).map_err(|why| why.to_string())?;
-        fs::copy(native_example("Python/RC filter p.TSC"), &circuit)
-            .map_err(|why| why.to_string())?;
+        fs::copy(native_example("analog/filter.tsc"), &circuit).map_err(|why| why.to_string())?;
         fs::write(&source, super::wav_tests::owned_wave()).map_err(|why| why.to_string())?;
         fs::write(&malformed, b"wrong format").map_err(|why| why.to_string())?;
         let mut editor = Editor::default();

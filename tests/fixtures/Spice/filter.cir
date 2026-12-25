@@ -1,0 +1,15 @@
+Transient response of cascaded low-pass filters
+.SUBCKT Pole IN OUT OPTIONAL: RETURN=$G_RETURN
+Rseries IN OUT 2k
+Cshunt OUT RETURN 470n
+.ENDS Pole
+.SUBCKT Filter IN OUT
+Xa IN TAP Pole
+Xb TAP OUT Pole
+.ENDS Filter
+Vreturn $G_RETURN 0 0
+Vstep INPUT 0 PULSE(0 1 1u 1u 1u 2m 5m)
+Xfilter INPUT OUTPUT Filter
+.TRAN 5U 4M
+.PROBE V(OUTPUT)
+.END

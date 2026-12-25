@@ -255,8 +255,7 @@ fn page_orientation_and_no_printable_area_use_actual_page_settings() -> Result<(
 /// A native circuit with components and two GIF pictures at sub-grid positions.
 fn picture_editor() -> Result<(Editor, PrintPreviewInfo), String> {
     let mut editor = Editor::default();
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
-        .join("Infineon/Products/ILD4001/SIM_ILD4001_DIMMING comp.TSC");
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("images/checkerboard.tsc");
     let opened = editor.open(&path)?;
     assert!(!opened.pictures.is_empty());
     let info = editor.open_print_preview(page())?;

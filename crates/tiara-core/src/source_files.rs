@@ -143,38 +143,19 @@ mod tests {
     }
 
     #[test]
-    fn available_examples_round_trip() -> Result<()> {
-        let root =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../TIARA2/TIARA/examples");
-        if !root.is_dir() {
-            return Ok(());
-        }
-        let mut counts = std::collections::BTreeMap::new();
-        for entry in walkdir::WalkDir::new(root) {
-            let entry = entry?;
-            let path = entry.path();
-            let Some(ext) = path
-                .extension()
-                .and_then(|s| s.to_str())
-                .map(str::to_ascii_lowercase)
-            else {
-                continue;
-            };
-            let read = || std::fs::read(path);
-            let result = match ext.as_str() {
-                "vhd" | "vhdl" => round_trip(&Vhdl, &read()?),
-                "v" => round_trip(&Verilog, &read()?),
-                "va" => round_trip(&VerilogA, &read()?),
-                "vams" => round_trip(&VerilogAms, &read()?),
-                "ipr" => ipr::Program::parse(&read()?).and_then(|p| p.encode()),
-                "exa" => exa::Examination::parse(&read()?).and_then(|e| e.encode()),
-                _ => continue,
-            }
-            .map_err(|e| Error::other(format!("{}: {e}", path.display())))?;
-            assert_eq!(result, read()?, "{}", path.display());
-            *counts.entry(ext).or_insert(0_u32) += 1;
-        }
-        eprintln!("Verified examples {counts:?}");
+    fn source_adapters_preserve_text_and_line_endings() -> Result<()> {
+        let vhdl = b"entity probe is port(x: in bit); end;\r\n";
+        let digital = b"module invert(input a, output z); assign z = ~a; endmodule\n";
+        let analog =
+            b"module load(p,n); inout p,n; electrical p,n; analog I(p,n) <+ V(p,n)/47; endmodule\n";
+        assert_eq!(round_trip(&Vhdl, vhdl)?, vhdl);
+        assert_eq!(round_trip(&Verilog, digital)?, digital);
+        assert_eq!(round_trip(&VerilogA, analog)?, analog);
+        assert_eq!(round_trip(&VerilogAms, analog)?, analog);
+        let program = b"gain=3\r\nresult=gain*2\r\n";
+        assert_eq!(ipr::Program::parse(program)?.encode()?, program);
+        let exam = b"Voltage check\nprobe.sch\nER 1 1 0 7 7 1 0\n\x1a";
+        assert_eq!(exa::Examination::parse(exam)?.encode()?, exam);
         Ok(())
     }
 }

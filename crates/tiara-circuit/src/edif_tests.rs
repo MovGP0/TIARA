@@ -10,35 +10,20 @@ fn canonical(mut model: Netlist) -> Netlist {
     model
 }
 
+#[path = "../../../tests/fixtures/edif.rs"]
+mod examples;
+
 #[test]
-fn repository_nets_survive_sheet_import_and_export() -> io::Result<()> {
-    let root = std::path::Path::new(env!("TIARA_EXAMPLES")).join("EDIF");
-    let mut count = 0;
-    for dir in std::fs::read_dir(root)? {
-        let dir = dir?.path();
-        if !dir.is_dir() {
-            continue;
-        }
-        for entry in std::fs::read_dir(dir)? {
-            let path = entry?.path();
-            if !path
-                .extension()
-                .is_some_and(|s| s.eq_ignore_ascii_case("edf"))
-            {
-                continue;
-            }
-            let input = Edif.import(&std::fs::read(&path)?)?.netlist()?;
-            let circuit = Mapper
-                .to_model(&input)
-                .map_err(|e| io::Error::other(format!("{}: {e}", path.display())))?;
-            let after = Mapper.to_record(&circuit)?;
-            let mut bytes = Vec::new();
-            Edif.export(&after, &mut bytes)?;
-            assert_eq!(canonical(Edif.import(&bytes)?.netlist()?), canonical(input));
-            count += 1;
-        }
+fn every_ladder_tap_survives_sheet_import_and_export() -> io::Result<()> {
+    for stages in examples::SIZES {
+        let text = examples::ladder(stages).map_err(io::Error::other)?;
+        let input = Edif.import(text.as_bytes())?.netlist()?;
+        let circuit = Mapper.to_model(&input)?;
+        let after = Mapper.to_record(&circuit)?;
+        let mut bytes = Vec::new();
+        Edif.export(&after, &mut bytes)?;
+        assert_eq!(canonical(Edif.import(&bytes)?.netlist()?), canonical(input));
     }
-    assert!(count >= 5);
     Ok(())
 }
 

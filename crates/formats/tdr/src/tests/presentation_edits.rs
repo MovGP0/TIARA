@@ -1,6 +1,5 @@
 use tiara_signals::axis::{AxisRange, AxisScale};
 
-use super::presentation::fixture;
 use super::*;
 use crate::presentation::{AXIS_FONTS_AT, read_axis_caption, read_font};
 
@@ -19,7 +18,7 @@ fn assert_untouched(before: &Archive<'_>, after: &Archive<'_>, edited: &[u32]) {
 
 #[test]
 fn rewrites_one_page_axis_and_curve_without_changing_samples_or_opaque_records() -> TestResult {
-    let bytes = fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr")?;
+    let bytes = diagrams::comparison()?;
     let mut before = decode(&bytes)?;
     before.objects.push(Object {
         kind: ObjectKind::Opaque,
@@ -117,7 +116,7 @@ fn rewrites_one_page_axis_and_curve_without_changing_samples_or_opaque_records()
 
 #[test]
 fn upgrades_only_the_legacy_caption_field_to_utf16() -> TestResult {
-    let bytes = fixture("MEAS/RLC_1_meas_transient_1.tdr")?;
+    let bytes = diagrams::transient()?;
     let mut archive = decode(&bytes)?;
     let object = archive
         .objects
@@ -180,9 +179,7 @@ fn upgrades_only_the_legacy_caption_field_to_utf16() -> TestResult {
 
 #[test]
 fn digital_pen_edit_updates_only_the_selected_pen_word() -> TestResult {
-    let bytes = fixture(
-        "MEAS/Digital/Digital circuits/TC-01030600 Asynchronous Counter_meas_digital_1.tdr",
-    )?;
+    let bytes = diagrams::digital()?;
     let archive = decode(&bytes)?;
     let pages = archive.chart_pages()?;
     let curve = &pages[0].coordinates[0].curves[0];
@@ -214,7 +211,7 @@ fn digital_pen_edit_updates_only_the_selected_pen_word() -> TestResult {
 
 #[test]
 fn rejects_unknown_invalid_or_duplicate_edits_and_preserves_noop_archives() -> TestResult {
-    let bytes = fixture("MEAS/RLC_1_meas_transient_1.tdr")?;
+    let bytes = diagrams::transient()?;
     let archive = decode(&bytes)?;
     let pages = archive.chart_pages()?;
     let page = &pages[0];
@@ -293,7 +290,7 @@ fn rejects_unknown_invalid_or_duplicate_edits_and_preserves_noop_archives() -> T
 
 #[test]
 fn visibility_round_trip_keeps_every_non_page_record_and_other_pages() -> TestResult {
-    let bytes = fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr")?;
+    let bytes = diagrams::comparison()?;
     let before = decode(&bytes)?;
     let pages = before.chart_pages()?;
     let page = &pages[0];

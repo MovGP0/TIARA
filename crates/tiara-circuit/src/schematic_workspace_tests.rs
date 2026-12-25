@@ -10,7 +10,7 @@ fn a_path(name: &str) -> PathBuf {
 }
 
 fn copy_native_example(path: &std::path::Path) {
-    let source = std::path::Path::new(env!("TIARA_EXAMPLES")).join("4011 Oscillator.TSC");
+    let source = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/zero.tsc");
     std::fs::copy(source, path).unwrap();
 }
 

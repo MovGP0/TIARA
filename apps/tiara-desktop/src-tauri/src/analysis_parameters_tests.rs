@@ -116,12 +116,12 @@ fn ordinary_edits_preserve_reserved_slots_and_confirmed_defaults_reset_them() {
 #[test]
 fn the_editor_reads_native_parameters_and_rejects_sessions_after_loading_another_circuit() {
     let example = |name| {
-        std::path::Path::new(env!("TIARA_EXAMPLES"))
+        std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
             .to_path_buf()
             .join(name)
     };
     let mut editor = crate::Editor::default();
-    editor.open(&example("MEAS/RLC_1.TSC")).unwrap();
+    editor.open(&example("analog/rlc.tsc")).unwrap();
     let native = editor.open_analysis_parameters().unwrap();
     assert_eq!(native.rows.len(), 45);
     assert_eq!(
@@ -130,7 +130,7 @@ fn the_editor_reads_native_parameters_and_rejects_sessions_after_loading_another
             .to_bits(),
         (100.0_f64 * 1e-9).to_bits()
     );
-    editor.open(&example("Interpreter/TIMEDIAG.TSC")).unwrap();
+    editor.open(&example("analog/legacy.tsc")).unwrap();
     assert!(
         editor
             .change_analysis_parameters(&native.session, AnalysisParameterAction::Cancel)

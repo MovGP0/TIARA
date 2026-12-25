@@ -209,7 +209,7 @@ mod tests {
     }
 
     fn clipboard_image() -> Result<EmbeddedPicture, Box<dyn std::error::Error>> {
-        let path = Path::new(env!("TIARA_EXAMPLES")).join("ACTFILT.TSC");
+        let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("images/rectangle.tsc");
         let document = schematic_file::read(&path)?;
         let image = document
             .pictures()

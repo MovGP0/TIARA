@@ -1,6 +1,11 @@
 use super::{loose_pins, net_at, nets, unjoined, wire_nets};
 use crate::schematic_document::{Pin, Point, Rotation, Sheet, WireKind};
 
+mod fixture {
+    use crate as tiara_circuit;
+    include!(concat!(env!("TIARA_TEST_FIXTURES"), "/digital/symbols.rs"));
+}
+
 fn jumper(sheet: &mut Sheet, at: Point, label: &str) -> crate::schematic_document::Id {
     let identity = crate::component_registry::Identity {
         id: "id_component_jumper".into(),
@@ -109,11 +114,8 @@ fn scalar_jumpers_merge_transitively_and_follow_rename_hide_and_undo() {
 
 #[test]
 fn native_jumpers_connect_gate_contacts_without_admitting_unverified_pins() {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return;
-    };
-    let mut symbols = crate::symbol_library::SymbolLibrary::at(Some(home.into()));
-    let file = std::path::Path::new(env!("TIARA_EXAMPLES")).join("MEAS/TC-0500.TSC");
+    let mut symbols = fixture::symbols();
+    let file = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/feedback.tsc");
     let doc = crate::schematic_file::read_with_symbols(&file, &mut symbols).unwrap();
     let jumpers = doc.parts().iter().filter(|p| doc.is_jumper(p)).count();
     assert_eq!(jumpers, 18);
@@ -145,7 +147,7 @@ fn native_jumpers_connect_gate_contacts_without_admitting_unverified_pins() {
         crate::spice_netlist::node_at(sheet.document(), remote).unwrap()
     );
     assert_ne!(marker.signal, marker.reference);
-    // Eight pairs collapse 26 physical nets. H and ~A~ occur only once.
+    // Each of eight pairs bridges two physical nets. Two labels are unique.
     let mut unlinked = Sheet::holding(sheet.document().clone());
     for part in sheet
         .document()

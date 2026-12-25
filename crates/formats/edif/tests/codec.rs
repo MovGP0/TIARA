@@ -8,39 +8,30 @@ fn cycle(model: &Netlist) -> io::Result<()> {
     assert_eq!(&Edif.import(&bytes)?.netlist()?, model);
     Ok(())
 }
+#[path = "../../../../tests/fixtures/edif.rs"]
+mod examples;
+
 #[test]
-fn repository_files() -> io::Result<()> {
-    for (name, instances, nets, pins) in [
-        ("tps40210/TPS40210", 25, 16, 61),
-        ("tps54229/tps54229", 13, 9, 30),
-        ("tps54240/tps54240", 17, 12, 40),
-        ("tps62140/TPS62140", 10, 7, 32),
-        ("tps62240/tps62240", 9, 6, 21),
-    ] {
-        let bytes = std::fs::read(
-            std::path::Path::new(env!("TIARA_EXAMPLES")).join(format!("EDIF/{name}.edf")),
-        )?;
-        let doc = Edif.import(&bytes)?;
+fn ladder_pages_resolve_library_references_and_renamed_ports() -> io::Result<()> {
+    for stages in examples::SIZES {
+        let text = examples::ladder(stages).map_err(io::Error::other)?;
+        let doc = Edif.import(text.as_bytes())?;
         let mut original = Vec::new();
         Edif.export(&doc, &mut original)?;
-        assert_eq!(original, bytes);
-        let model = doc
-            .netlist()
-            .map_err(|e| io::Error::other(format!("{name}: {e}")))?;
-        assert_eq!(model.instances.len(), instances);
-        assert_eq!(model.nets.len(), nets);
+        assert_eq!(original, text.as_bytes());
+        let model = doc.netlist()?;
+        assert_eq!(model.instances.len(), 2 * stages + 1);
+        assert_eq!(model.nets.len(), stages + 4);
         assert_eq!(
             model.nets.iter().map(|n| n.joined.len()).sum::<usize>(),
-            pins
+            4 * stages + 8
         );
-        if instances == 25 {
-            assert_eq!(model.instances[0].value, "1uF");
-            assert_eq!(model.nets[0].name, "3");
-            let pin = &model.nets[0].joined[2];
-            assert_eq!(pin.instance.as_deref(), Some("U1"));
-            assert_eq!(pin.port, "COMP");
-            assert_eq!(model.nets[14].joined[0].port, "DIS/EN");
-        }
+        assert_eq!(model.instances[1].value, "47nF");
+        assert_eq!(model.nets[stages].name, stages.to_string());
+        let pin = &model.nets[stages].joined[2];
+        assert_eq!(pin.instance.as_deref(), Some("U1"));
+        assert_eq!(pin.port, "Input");
+        assert_eq!(model.nets[stages + 2].joined[0].port, "EN/OE");
         cycle(&model)?;
     }
     Ok(())

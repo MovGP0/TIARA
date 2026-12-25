@@ -41,7 +41,7 @@ fn definitions(value: &str) -> GlobalParameters {
 }
 
 fn native_sheet() -> Sheet {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     Sheet::holding(schematic_file::read(&path).unwrap())
 }
 
@@ -173,7 +173,7 @@ fn native_write_refuses_before_truncating_a_destination_or_marking_the_sheet_sav
 
 #[test]
 fn a_native_macro_body_cannot_lose_parameter_metadata_through_the_outer_encoder() {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("HIERDEMO.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/macro.tsc");
     let mut sheet = Sheet::holding(schematic_file::read(&path).unwrap());
     let host = sheet
         .document()

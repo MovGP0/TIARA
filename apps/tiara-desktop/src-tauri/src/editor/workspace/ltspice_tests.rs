@@ -371,7 +371,7 @@ fn import_from_macro_scope_opens_a_top_level_sheet_without_changing_that_scope()
 fn a_source_removed_after_prepare_fails_without_changing_an_existing_native_document() {
     let folder = Folder::new();
     let source = folder.source(SOURCE);
-    let native = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let native = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let mut workspace = Workspace::default();
     workspace.open(&native).unwrap();
     let before = snapshot(&workspace);

@@ -2,13 +2,9 @@ use tiara_signals::axis::{AxisRange, AxisScale};
 
 use super::*;
 
-pub(super) fn fixture(path: &str) -> io::Result<Vec<u8>> {
-    fs::read(Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(path))
-}
-
 #[test]
 fn restores_transient_axis_labels_extents_and_curve_source() -> TestResult {
-    let bytes = fixture("MEAS/RLC_1_meas_transient_1.tdr")?;
+    let bytes = diagrams::transient()?;
     let archive = decode(&bytes)?;
     let pages = archive.chart_pages()?;
     let [page] = pages.as_slice() else {
@@ -24,10 +20,7 @@ fn restores_transient_axis_labels_extents_and_curve_source() -> TestResult {
     assert_eq!(time.caption, ArchiveText::Unicode("Time (".into()));
     assert_eq!(time.unit_suffix, b"s)");
     assert_eq!(time.scale, AxisScale::Linear);
-    assert_eq!(
-        time.current_range,
-        AxisRange::new(0.0, 0.002_000_000_000_000_000_5)
-    );
+    assert_eq!(time.current_range, AxisRange::new(0.0, 1.0));
     assert_eq!(time.saved_range, time.current_range);
     assert_eq!(voltage.caption, ArchiveText::Unicode("Voltage (".into()));
     assert_eq!(voltage.unit_suffix, b"V)");
@@ -44,7 +37,7 @@ fn restores_transient_axis_labels_extents_and_curve_source() -> TestResult {
             provider_id: 1,
             signal_id: 7,
             channel: 0,
-            name: ArchiveText::Unicode("A".into()),
+            name: ArchiveText::Unicode("Ramp".into()),
             kind: CurveSourceKind::Analog,
         }
     );
@@ -61,7 +54,7 @@ fn restores_transient_axis_labels_extents_and_curve_source() -> TestResult {
 
 #[test]
 fn restores_bode_views_with_separate_saved_coordinate_systems() -> TestResult {
-    let bytes = fixture("MEAS/RLC_1_meas_ac_5.tdr")?;
+    let bytes = diagrams::sweep(&[CurveView::Amplitude, CurveView::Phase])?;
     let archive = decode(&bytes)?;
     let pages = archive.chart_pages()?;
     let [page] = pages.as_slice() else {
@@ -71,17 +64,14 @@ fn restores_bode_views_with_separate_saved_coordinate_systems() -> TestResult {
     let [gain, phase] = page.coordinates.as_slice() else {
         panic!("expected gain and phase groups")
     };
-    assert_eq!([gain.id, phase.id], [3, 9]);
+    assert_eq!([gain.id, phase.id], [3, 8]);
     assert_eq!(
         gain.axes[0].caption,
         ArchiveText::Unicode("Frequency (".into())
     );
     assert_eq!(gain.axes[0].unit_suffix, b"Hz)");
     assert_eq!(gain.axes[0].scale, AxisScale::Logarithmic);
-    assert_eq!(
-        gain.axes[0].current_range,
-        AxisRange::new(999.999_999_999_999_8, 100_000.000_000_000_01)
-    );
+    assert_eq!(gain.axes[0].current_range, AxisRange::new(100., 6100.));
     assert!(gain.axes[1].decibels);
     assert_eq!(gain.axes[1].scale, AxisScale::Linear);
     assert_eq!(gain.axes[1].unit_suffix, b"dB)");
@@ -98,14 +88,14 @@ fn restores_bode_views_with_separate_saved_coordinate_systems() -> TestResult {
 
 #[test]
 fn preserves_multiple_page_order_and_provider_membership() -> TestResult {
-    let bytes = fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr")?;
+    let bytes = diagrams::comparison()?;
     let archive = decode(&bytes)?;
     let pages = archive.chart_pages()?;
     let [scope, transient] = pages.as_slice() else {
         panic!("expected scope and transient pages")
     };
-    assert_eq!(scope.title, b"Oscilloscope - LabXplorer");
-    assert_eq!(transient.title, b"TR - Analysis");
+    assert_eq!(scope.title, b"Capture");
+    assert_eq!(transient.title, b"Comparison");
     let bindings = |page: &ChartPage<'_>| {
         page.coordinates[0]
             .curves
@@ -113,37 +103,35 @@ fn preserves_multiple_page_order_and_provider_membership() -> TestResult {
             .map(|curve| (curve.id, curve.source.provider_id, curve.source.channel))
             .collect::<Vec<_>>()
     };
-    assert_eq!(bindings(scope), [(8, 1, 0), (10, 1, 1)]);
+    assert_eq!(bindings(scope), [(8, 1, 0), (9, 1, 1)]);
     assert_eq!(
         bindings(transient),
-        [(17, 2, 1), (19, 2, 0), (21, 3, 0), (23, 3, 1)]
+        [(15, 2, 1), (16, 2, 0), (17, 3, 0), (18, 3, 1)]
     );
     Ok(())
 }
 
 #[test]
 fn restores_digital_lane_names_and_independent_provider_bindings() -> TestResult {
-    let bytes = fixture(
-        "MEAS/Digital/Digital circuits/TC-01030600 Asynchronous Counter_meas_digital_1.tdr",
-    )?;
+    let bytes = diagrams::digital()?;
     let archive = decode(&bytes)?;
     let pages = archive.chart_pages()?;
     let [first, second] = pages.as_slice() else {
         panic!("expected two digital pages")
     };
-    assert_eq!(first.title, b"DTR result10");
-    assert_eq!(second.title, b"DTR result13");
+    assert_eq!(first.title, b"Stimulus");
+    assert_eq!(second.title, b"Response");
     let group = &first.coordinates[0];
     assert_eq!(group.curves.len(), 7);
     let curve = &group.curves[0];
-    assert_eq!(curve.source.name, ArchiveText::Unicode("QF1:1".into()));
+    assert_eq!(curve.source.name, ArchiveText::Unicode("Pin 1".into()));
     assert_eq!(curve.source.kind, CurveSourceKind::ScalarDigital);
     assert_eq!((curve.source.provider_id, curve.source.channel), (1, 1));
     assert_eq!(curve.view, CurveView::Digital);
     assert_eq!(curve.member_selector, Some(b"".as_slice()));
     let lane = &group.axes[1];
     assert_eq!(lane.id, curve.y_axis);
-    assert_eq!(lane.caption, ArchiveText::Unicode("QF1".into()));
+    assert_eq!(lane.caption, ArchiveText::Unicode("Logic".into()));
     assert_eq!(lane.current_range, AxisRange::new(0.0, 1.0));
     let group = &second.coordinates[0];
     assert_eq!(group.curves.len(), 16);
@@ -159,9 +147,7 @@ fn restores_digital_lane_names_and_independent_provider_bindings() -> TestResult
 
 #[test]
 fn binds_digital_curve_to_named_bus_signal() -> TestResult {
-    let mut bytes = fixture(
-        "MEAS/Digital/Digital circuits/TC-01030600 Asynchronous Counter_meas_digital_1.tdr",
-    )?;
+    let mut bytes = diagrams::digital()?;
     let mut container = Container::open(Cursor::new(&bytes))?;
     let curve = container
         .find(DIGITAL_CURVE)?
@@ -197,7 +183,7 @@ fn binds_digital_curve_to_named_bus_signal() -> TestResult {
 
 #[test]
 fn reports_invalid_curve_provider_signal_and_axis_references() -> TestResult {
-    let bytes = fixture("MEAS/RLC_1_meas_transient_1.tdr")?;
+    let bytes = diagrams::transient()?;
     let mut container = Container::open(Cursor::new(&bytes))?;
     let record = container
         .find(ANALOG_CURVE)?

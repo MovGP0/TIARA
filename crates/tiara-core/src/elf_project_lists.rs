@@ -4,7 +4,7 @@ use std::fmt;
 
 pub const PROJECT_REGISTRY_VALUE: &str = "DAVE_TEST_PRJ";
 pub const WORKSPACE_REGISTRY_VALUE: &str = "DAVE_TEST_REPO";
-pub const LIBRARY_EVALUATION: &str = "Vec and String from std provide the exact temporary ordered-list, exact duplicate search, comma split/join, and quote removal needed here. Registry access stays behind RegistryListStore because the core crate has no Windows dependency and the recovered application key is host-owned. iced supplies the separate modal UI adapter.";
+pub const LIBRARY_EVALUATION: &str = "Vec and String from std provide the exact temporary ordered-list, exact duplicate search, comma split/join, and quote removal needed here. Registry access stays behind RegistryListStore because the core crate has no Windows dependency and the recovered application key is host-owned.";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum ManagerMode {

@@ -1,6 +1,6 @@
 //! Digital Signal Generator control coordination.
 //!
-//! These types keep recovered UI orchestration independent from iced widgets,
+//! These types keep recovered UI orchestration independent from widgets,
 //! graph implementations, native generators, and waveform containers. The
 //! standard library supplies enums, slices, `Result`, and ordered callbacks;
 //! existing adapters retain ownership of specialized numeric and graph work.
@@ -838,7 +838,7 @@ pub fn refresh_channels_after_edit(
 }
 
 /// Maps a typed display action to the shared direction enum. This adapter is
-/// used by iced controls and adds no range or graph behavior.
+/// used by UI controls and adds no range or graph behavior.
 #[must_use]
 pub const fn display_action(direction: DisplayScroll) -> DisplayScroll {
     direction

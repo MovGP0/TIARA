@@ -1,0 +1,11 @@
+* An unused buffer and a differential stage with implicit supply pins
+.subckt Buffer in out
+Eout out 0 in 0 1
+.ends
+.SUBCKT Differential P N OUT REF
++ OPTIONAL: VDD=$G_PLUS VSS=$G_MINUS
++ PARAMS: gain=4
+Eout OUT REF P N {gain}
+Rbias VDD VSS 10k
+.ENDS Differential
+.end

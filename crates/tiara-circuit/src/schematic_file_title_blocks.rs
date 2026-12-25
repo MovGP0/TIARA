@@ -157,10 +157,9 @@ mod tests {
     }
 
     #[test]
-    fn original_native_title_block_keeps_template_and_field_order()
+    fn native_title_block_keeps_template_and_unsorted_field_order()
     -> Result<(), Box<dyn std::error::Error>> {
-        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
-            .join("IBIS/Impedance matching of TMS320C6748.TSC");
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("images/titles.tsc");
         let bytes = std::fs::read(path)?;
         let container = decode_container(&bytes)?;
         let source = container
@@ -170,11 +169,14 @@ mod tests {
             .ok_or("missing title block")?;
         let block = project(source).ok_or("unsupported title record")?;
         assert_eq!(&encode(&block)?, source);
-        assert!(
-            block
-                .fields
-                .iter()
-                .any(|(i, v)| *i == 0 && v.contains("TMS320C6748"))
+        assert_eq!(
+            block.fields,
+            [
+                (0, "Probe Δ".into()),
+                (2, "3".into()),
+                (1, "A4".into()),
+                (3, "A".into())
+            ]
         );
         let mut sheet = Sheet::holding(decode(&bytes)?);
         assert_eq!(sheet.document().title_blocks()[0].data, block);
@@ -183,7 +185,12 @@ mod tests {
         let id = sheet.document().title_blocks()[0].id;
         assert_eq!(sheet.set_title_block(Some(id), changed.clone()), Some(id));
         let (updated, _) = checked::encode(sheet.document())?;
-        assert_eq!(decode(&updated)?.title_blocks()[0].data, changed);
+        let updated = decode(&updated)?;
+        assert_eq!(updated.title_blocks()[0].data, changed);
+        assert_eq!(
+            updated.title_blocks()[1..],
+            sheet.document().title_blocks()[1..]
+        );
         Ok(())
     }
 }

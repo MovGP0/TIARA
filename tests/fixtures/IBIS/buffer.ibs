@@ -1,0 +1,108 @@
+[IBIS Ver] 4.0
+[File Name] buffer.ibs
+[File Rev] 1.0
+| Synthetic test device
+[Component] Mux_A
+[Manufacturer] TIARA tests
+[Package]
+R_pkg 0.1 0.08 0.12
+L_pkg 3n 2n 4n
+C_pkg 1p 0.5p 1.5p
+[Pin] signal_name model_name R_pin L_pin C_pin
+1 EN0 Gate 75m 3.5n 1.5p
+2 D0 Sense
+3 Q0 Drive
+4 EN1 Gate 75m 3.5n 1.5p
+5 D1 Sense
+6 Q1 Drive
+7 EN2 Gate 75m 3.5n 1.5p
+8 D2 Sense
+9 Q2 Drive
+10 EN3 Gate 75m 3.5n 1.5p
+11 D3 Sense
+12 Q3 Drive
+13 EN4 Gate 75m 3.5n 1.5p
+14 D4 Sense
+15 Q4 Drive
+16 EN5 Gate 75m 3.5n 1.5p
+17 D5 Sense
+18 Q5 Drive
+19 EN6 Gate 75m 3.5n 1.5p
+20 D6 Sense
+21 Q6 Drive
+22 EN7 Gate 75m 3.5n 1.5p
+23 D7 Sense
+24 Q7 Drive
+25 VCC POWER
+26 VSS GND
+27 spare NC
+[Component] Mux_B
+[Manufacturer] TIARA tests
+[Package]
+R_pkg 0.1 0.08 0.12
+L_pkg 3n 2n 4n
+C_pkg 1p 0.5p 1.5p
+[Pin] signal_name model_name R_pin L_pin C_pin
+1 EN0 Gate 125m 2.5n 2p
+2 D0 Sense
+3 Q0 Drive
+4 EN1 Gate 125m 2.5n 2p
+5 D1 Sense
+6 Q1 Drive
+7 EN2 Gate 125m 2.5n 2p
+8 D2 Sense
+9 Q2 Drive
+10 EN3 Gate 125m 2.5n 2p
+11 D3 Sense
+12 Q3 Drive
+13 EN4 Gate 125m 2.5n 2p
+14 D4 Sense
+15 Q4 Drive
+16 EN5 Gate 125m 2.5n 2p
+17 D5 Sense
+18 Q5 Drive
+19 EN6 Gate 125m 2.5n 2p
+20 D6 Sense
+21 Q6 Drive
+22 EN7 Gate 125m 2.5n 2p
+23 D7 Sense
+24 Q7 Drive
+25 VCC POWER
+26 VSS GND
+27 spare NC
+[Model] Gate
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 3p 2p 4p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[Model] Sense
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 2p 1p 3p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[Model] Drive
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/2n 1.8/3n 2.2/1n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[End]

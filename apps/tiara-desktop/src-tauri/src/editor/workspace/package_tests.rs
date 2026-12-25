@@ -37,7 +37,7 @@ fn switching_catalogue_refreshes_labels_and_print_without_editing() -> TestResul
     let mut workspace = Workspace::default();
     let editor = workspace.active_mut();
     editor.symbols = resistor_symbols();
-    let original = editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC"))?;
+    let original = editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc"))?;
     let symbol = original
         .symbols
         .iter()
@@ -87,15 +87,58 @@ fn switching_catalogue_refreshes_labels_and_print_without_editing() -> TestResul
     Ok(())
 }
 
+// Small independent catalogues exercise the same file lookup and package
+// mapper as a user-supplied library, including the EDS catalogue switch.
+fn catalogue_snapshot(
+    workspace: &mut Workspace,
+    library: &str,
+) -> Result<Snapshot, Box<dyn std::error::Error>> {
+    const DUAL_D: &str = "(3/1@CLR 1/1@D 2/1@CLK 6/1@PRE 5/1@Q 4/1@NQ 8@GND 4/2@NQ 5/2@Q 6/2@PRE 2/2@CLK 1/2@D 3/2@CLR 7@VCC)";
+    let catalogue = if library == "EDS" {
+        format!("[DigitalICs]\n74HC74=DIL14 {DUAL_D};\n")
+    } else {
+        format!(
+            "[DigitalICs]\n\
+            SN74LS74=DIP14 {DUAL_D};\n\
+            QuadNand=DIP14 (1/1@A 2/1@B 3/1@Y 1/2@A 2/2@B 3/2@Y 4@GND 3/3@Y 1/3@A 2/3@B 3/4@Y 1/4@A 2/4@B 5@VCC);\n\
+            UA741=DIP8 (0@NC 2@Minus 1@Plus 5@Low 0@NC 3@Out 4@High 0@NC);\n\
+            [Mixed]\nVolts=PAIR (1@+ 2@-);\nCurrent=PAIR (1@1 2@2);\n"
+        )
+    };
+    let home = std::env::temp_dir().join(format!(
+        "tiara-pads-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let folder = home.join(format!("{library}.PCB"));
+    fs::create_dir_all(&folder)?;
+    let path = folder.join("TINA.PDB");
+    fs::write(&path, catalogue)?;
+    workspace.set_packages(Libraries::at(library, Some(&home), &home));
+    let snapshot = workspace.snapshot();
+    fs::remove_file(path)?;
+    fs::remove_dir(folder)?;
+    fs::remove_dir(home)?;
+    Ok(snapshot)
+}
+
+fn with_packages(
+    workspace: &mut Workspace,
+    name: &str,
+    library: &str,
+) -> Result<Snapshot, Box<dyn std::error::Error>> {
+    let path = Path::new(env!("TIARA_TEST_FIXTURES"))
+        .join("digital")
+        .join(format!("{name}.tsc"));
+    *workspace.active_mut() = crate::editor::digital::tests::fixture_editor();
+    workspace.active_mut().open(&path)?;
+    catalogue_snapshot(workspace, library)
+}
+
 #[test]
-fn installed_digital_gate_permutations_preserve_logical_pin_order() -> TestResult {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+fn digital_gate_permutations_preserve_logical_pin_order() -> TestResult {
     let mut workspace = Workspace::default();
-    workspace.configure_pcb_library("TINA");
-    let snapshot =
-        workspace.open(&Path::new(env!("TIARA_EXAMPLES")).join("PCB/Digital lock/Digilock.TSC"))?;
+    let snapshot = with_packages(&mut workspace, "permutations", "TINA")?;
     let mut gates = Vec::new();
     let mut selected = Vec::new();
     for symbol in snapshot.symbols.iter().filter(|s| s.class == Some(0x05ee)) {
@@ -168,7 +211,7 @@ fn export_scope_and_reopen_nested_draft_use_the_current_catalogue() -> TestResul
     let mut workspace = Workspace::default();
     let editor = workspace.active_mut();
     editor.symbols = resistor_symbols();
-    let original = editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC"))?;
+    let original = editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc"))?;
     let part = original
         .parts
         .iter()
@@ -240,23 +283,14 @@ fn package_pins(snapshot: &Snapshot, class: u16) -> impl Iterator<Item = &[Vec<S
 }
 
 #[test]
-fn installed_probe_symbols_match_polarity_on_rotated_and_renamed_parts() -> TestResult {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+fn probe_symbols_match_polarity_on_rotated_and_renamed_parts() -> TestResult {
     let mut workspace = Workspace::default();
-    workspace.configure_pcb_library("TINA");
-    let base = Path::new(env!("TIARA_EXAMPLES"));
     for (name, tag, count) in [
-        ("Action Links.TSC", VOLTAGE_TAP_TAG, 1),
-        ("1st Steps/power_12V_sync_buck.tsc", CURRENT_ARROW_TAG, 3),
-        (
-            "Controlled sources/TPS61041 behavioral model.TSC",
-            CURRENT_ARROW_TAG,
-            1,
-        ),
+        ("opamp-pads", VOLTAGE_TAP_TAG, 1),
+        ("current-3", CURRENT_ARROW_TAG, 3),
+        ("current-1", CURRENT_ARROW_TAG, 1),
     ] {
-        let snapshot = workspace.open(&base.join(name))?;
+        let snapshot = with_packages(&mut workspace, name, "TINA")?;
         let labels: Vec<_> = package_pins(&snapshot, tag).collect();
         assert_eq!(labels.len(), count, "{name}");
         for pads in labels {
@@ -267,14 +301,9 @@ fn installed_probe_symbols_match_polarity_on_rotated_and_renamed_parts() -> Test
 }
 
 #[test]
-fn installed_shift_register_has_six_ordered_signal_pads_per_flip_flop() -> TestResult {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+fn shift_register_has_six_ordered_signal_pads_per_flip_flop() -> TestResult {
     let mut workspace = Workspace::default();
-    workspace.configure_pcb_library("TINA");
-    let base = Path::new(env!("TIARA_EXAMPLES"));
-    let snapshot = workspace.open(&base.join("SHFT4.TSC"))?;
+    let snapshot = with_packages(&mut workspace, "shift-macro", "TINA")?;
     let first = snapshot
         .symbols
         .iter()
@@ -304,8 +333,7 @@ fn installed_shift_register_has_six_ordered_signal_pads_per_flip_flop() -> TestR
             run.is_err_and(|why| why.contains("unconnected pin D") && why.contains(&part.label))
         );
     }
-    let snapshot = workspace
-        .open(&base.join("MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC"))?;
+    let snapshot = with_packages(&mut workspace, "shift", "TINA")?;
     let symbols: Vec<_> = snapshot
         .symbols
         .iter()
@@ -321,20 +349,11 @@ fn installed_shift_register_has_six_ordered_signal_pads_per_flip_flop() -> TestR
 }
 
 #[test]
-fn installed_eds_library_resolves_both_halves_of_a_shared_dil_package() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    if !Path::new(&home).join("EDS.PCB/TINA.PDB").is_file() {
-        return Ok(());
-    }
+fn eds_library_resolves_both_halves_of_a_shared_dil_package() -> TestResult {
     let mut workspace = Workspace::default();
-    let base = Path::new(env!("TIARA_EXAMPLES"));
-    workspace.configure_pcb_library("TINA");
-    let before = workspace.open(&base.join("Communication/PSK demodulator.tsc"))?;
+    let before = with_packages(&mut workspace, "hc-register", "TINA")?;
     assert!(package_pins(&before, D_FLIP_FLOP_TAG).all(<[Vec<String>]>::is_empty));
-    workspace.configure_pcb_library("EDS");
-    let snapshot = workspace.snapshot();
+    let snapshot = catalogue_snapshot(&mut workspace, "EDS")?;
     let mut units = Vec::new();
     for symbol in snapshot
         .symbols
@@ -431,22 +450,13 @@ fn current_arrow_polarity_requires_one_unambiguous_complete_pair() -> TestResult
 }
 
 #[test]
-fn installed_probe_body_pose_and_op_amp_terminals_land_on_wires() -> TestResult {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let base = Path::new(env!("TIARA_EXAMPLES"));
+fn probe_body_pose_and_op_amp_terminals_land_on_wires() -> TestResult {
     let mut workspace = Workspace::default();
-    workspace.configure_pcb_library("TINA");
     for (name, label, pins) in [
-        (
-            "Noise analysis/Relaxation Oscillator Noise.TSC",
-            "Id1",
-            [("1", 16, 26), ("2", 16, 31)],
-        ),
-        ("DIFFAMP.TSC", "Vout", [("+", 51, 19), ("-", 56, 19)]),
+        ("current-1", "Id1", [("1", 16, 26), ("2", 16, 31)]),
+        ("opamp-pads", "Vout", [("+", 51, 19), ("-", 56, 19)]),
     ] {
-        let snapshot = workspace.open(&base.join(name))?;
+        let snapshot = with_packages(&mut workspace, name, "TINA")?;
         let probe = snapshot
             .parts
             .iter()
@@ -460,8 +470,8 @@ fn installed_probe_body_pose_and_op_amp_terminals_land_on_wires() -> TestResult 
             assert!(snapshot.wires.iter().any(|w| w.from == at || w.to == at));
         }
     }
-    for name in ["Action Links.TSC", "ACTFILT.TSC"] {
-        let snapshot = workspace.open(&base.join(name))?;
+    for name in ["opamp-pads", "opamp"] {
+        let snapshot = with_packages(&mut workspace, name, "TINA")?;
         let op = snapshot
             .parts
             .iter()
@@ -480,7 +490,7 @@ fn installed_probe_body_pose_and_op_amp_terminals_land_on_wires() -> TestResult 
         for (_, at) in op.pin_places() {
             assert!(snapshot.wires.iter().any(|w| w.from == at || w.to == at));
         }
-        if name == "Action Links.TSC" {
+        if name == "opamp-pads" {
             let pads = package_pins(&snapshot, OP_AMP_TAG)
                 .next()
                 .ok_or("missing UA741")?;

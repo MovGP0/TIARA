@@ -16,7 +16,7 @@ fn draft(text: impl Into<String>, repeat: bool) -> GeneratorSignal {
 #[test]
 fn native_pwl_editor_previews_exact_knots_and_cancel_does_not_apply() -> Result<(), String> {
     let mut editor = Editor::default();
-    let opened = editor.open(&native_example("Python/RC filter p.TSC"))?;
+    let opened = editor.open(&native_example("analog/filter.tsc"))?;
     let id = opened
         .parts
         .iter()
@@ -44,9 +44,6 @@ fn native_pwl_editor_previews_exact_knots_and_cancel_does_not_apply() -> Result<
 
 #[test]
 fn native_pwl_editor_previews_files_applies_atomically_and_round_trips() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let directory = super::super::super::editor_tests::test_file("pwl-editor")
         .map_err(|why| why.to_string())?;
     let original = directory.join("editable.tsc");
@@ -56,8 +53,7 @@ fn native_pwl_editor_previews_files_applies_atomically_and_round_trips() -> Resu
     let circuit = directory.join("reopened.tsc");
     let exercise = || {
         fs::create_dir_all(&directory).map_err(|why| why.to_string())?;
-        fs::copy(native_example("Python/RC filter p.TSC"), &original)
-            .map_err(|why| why.to_string())?;
+        fs::copy(native_example("analog/filter.tsc"), &original).map_err(|why| why.to_string())?;
         fs::write(&cells, "0 0\n2m 1\n4m 0\n").map_err(|why| why.to_string())?;
         fs::write(
             &source_file,

@@ -22,8 +22,8 @@ fn export(circuit: Document) -> Result<Vec<u8>, crate::Error> {
 
 #[test]
 fn nested_half_adders_preserve_gate_models_and_pulse_rows() -> TestResult {
-    for name in ["HALF_ADD.TSC", "1st Steps/HALF_ADD.TSC"] {
-        let circuit = schematic_file::read(&Path::new(env!("TIARA_EXAMPLES")).join(name))?;
+    for name in ["digital/adder.tsc", "digital/adder-wide.tsc"] {
+        let circuit = schematic_file::read(&Path::new(env!("TIARA_TEST_FIXTURES")).join(name))?;
         let expected = digital::devices(&circuit)?;
         assert_eq!(expected.len(), 6);
         let mut outer = Sheet::default();
@@ -137,8 +137,7 @@ fn unavailable_and_rounded_devices_never_become_ideal_gates() -> TestResult {
 
 #[test]
 fn shift_register_models_survive_nested_drafts_without_upgrading_legacy_guesses() -> TestResult {
-    let source = Path::new(env!("TIARA_EXAMPLES"))
-        .join("MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/shift.tsc");
     let circuit = schematic_file::read(&source)?;
     let expected = digital::devices(&circuit)?;
     let mut outer = Sheet::default();
@@ -203,11 +202,8 @@ fn legacy_upgrade_cannot_hide_a_gate_assigned_to_a_flip_flop() -> TestResult {
 
 #[test]
 fn jk_identity_is_separate_from_d_storage_and_older_omissions() -> TestResult {
-    let examples = Path::new(env!("TIARA_EXAMPLES")).join("MEAS/Digital/Digital circuits");
-    for (name, old_version, count) in [
-        ("TC-01030500 Flip-Flops.TSC", 16, 2),
-        ("TC-01030700 Synchronous Counter.TSC", 15, 4),
-    ] {
+    let examples = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital");
+    for (name, old_version, count) in [("flip-flops.tsc", 16, 2), ("synchronous.tsc", 15, 4)] {
         let doc = schematic_file::read(&examples.join(name))?;
         let bindings = |document: &Document| {
             document
@@ -301,8 +297,7 @@ fn ls_nand_uses_the_new_reader_and_cannot_downgrade_to_standard_ttl() -> TestRes
 
 #[test]
 fn latch_requires_version_18_and_a_matching_model_in_nested_sheets() -> TestResult {
-    let path = Path::new(env!("TIARA_EXAMPLES"))
-        .join("MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/flip-flops.tsc");
     let mut sheet = Sheet::default();
     let id = sheet.place("Macro", Point::new(0, 0));
     assert!(sheet.set_macro_body(id, schematic_file::read(&path)?));
@@ -352,7 +347,7 @@ fn one_terminal_sources_require_matching_classes_and_version_19() -> TestResult 
     use tiara_circuit::schematic_file::digital::{
         DIGITAL_HIGH, LOGIC_INDICATOR, SINGLE_CLOCK, SINGLE_PULSE,
     };
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/counter.tsc");
     let doc = schematic_file::read(&path)?;
     let devices = tiara_circuit::schematic_file::digital::devices(&doc)?;
     let bytes = export(doc)?;
@@ -444,7 +439,7 @@ fn version_20_gate_numbers_cannot_change_classes_or_be_backdated() -> TestResult
 
 #[test]
 fn native_hc_gates_keep_their_identity_but_old_unavailable_gates_stay_unknown() -> TestResult {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("HALFAVCC.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder-hc.tsc");
     let doc = schematic_file::read(&path)?;
     let devices = digital::devices(&doc)?;
     assert_eq!(devices.len(), 7);
@@ -520,7 +515,7 @@ fn native_hc_gates_keep_their_identity_but_old_unavailable_gates_stay_unknown() 
 
 #[test]
 fn tsm_22_preserves_only_verified_references_on_single_pin_sources() -> TestResult {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/counter.tsc");
     let mut record: Value = serde_json::from_slice(&export(schematic_file::read(&path)?)?)?;
     assert_eq!(record["version"], 19);
     for kind in ["clock", "pulse"] {
@@ -562,9 +557,9 @@ fn tsm_22_preserves_only_verified_references_on_single_pin_sources() -> TestResu
 
 #[test]
 fn tsm_23_retains_coincident_rows_and_rejects_backdating_or_repetition() -> TestResult {
-    for name in ["ad7400.TSC", "ad7401.TSC"] {
-        let path = Path::new(env!("TIARA_EXAMPLES"))
-            .join("AD DA Converters/Sigma Delta")
+    for name in ["coincident-42.tsc", "coincident-44.tsc"] {
+        let path = Path::new(env!("TIARA_TEST_FIXTURES"))
+            .join("digital")
             .join(name);
         let source = export(schematic_file::read(&path)?)?;
         let mut record: Value = serde_json::from_slice(&source)?;
@@ -592,7 +587,7 @@ fn tsm_23_retains_coincident_rows_and_rejects_backdating_or_repetition() -> Test
 
 #[test]
 fn tsm_24_preserves_both_alternate_indicator_options_and_symbol_class() -> TestResult {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/Half_Adder.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/indicators.tsc");
     // Keep this fixture limited to the classes available in TSM 24.
     let doc = schematic_file::read(&path)?;
     let mut sheet = Sheet::holding(doc.clone());
@@ -649,8 +644,10 @@ fn tsm_24_preserves_both_alternate_indicator_options_and_symbol_class() -> TestR
 
 #[test]
 fn tsm_25_preserves_switch_state_and_voltages_and_never_guesses_old_states() -> TestResult {
-    for (name, high) in [("Gates.TSC", true), ("Half_Adder.TSC", false)] {
-        let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA").join(name);
+    for (name, high) in [("gates.tsc", true), ("indicators.tsc", false)] {
+        let path = Path::new(env!("TIARA_TEST_FIXTURES"))
+            .join("digital")
+            .join(name);
         let bytes = export(schematic_file::read(&path)?)?;
         let mut record: Value = serde_json::from_slice(&bytes)?;
         assert_eq!(record["version"], 25);

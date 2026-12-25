@@ -14,7 +14,7 @@ fn run(editor: &mut Editor, request: AnalysisRequest) -> Result<AnalysisRun, Str
 }
 
 fn native_example(relative: &str) -> std::path::PathBuf {
-    std::path::Path::new(env!("TIARA_EXAMPLES"))
+    std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
         .to_path_buf()
         .join(relative)
 }
@@ -480,11 +480,11 @@ fn installed_impedance_meter_measures_the_draft_divider_without_loading_it() -> 
 #[test]
 fn native_impedance_meter_uses_the_nodal_frequency_and_recognizes_both_record_classes()
 -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let mut editor = Editor::default();
-    editor.open(&native_example("IMPPLOT.TSC"))?;
+    let mut editor = Editor {
+        symbols: crate::editor::measurement_symbols::symbols(),
+        ..Editor::default()
+    };
+    editor.open(&native_example("measurements/series.tsc"))?;
     assert!(
         spice_netlist::checked_impedance_ports(editor.sheet.document())?
             .iter()
@@ -509,7 +509,7 @@ fn native_impedance_meter_uses_the_nodal_frequency_and_recognizes_both_record_cl
     )?;
     let reading = meter_json(&editor, &meter_point(&editor, ac.id, "ImpedanceMeter")?)?;
     let angular = std::f64::consts::TAU * 1000.0;
-    let reactance = angular.mul_add(8.2e-3, -(1.0 / (angular * 1e-8)));
+    let reactance = angular.mul_add(6e-3, -(1.0 / (angular * 22e-9)));
     assert!((reading_value(&reading, "frequency")? - 1000.0).abs() < 1e-8);
     assert!((reading_value(&reading["impedance"], "imaginary")? - reactance).abs() < 1e-7);
     assert!(
@@ -529,7 +529,7 @@ fn native_impedance_meter_uses_the_nodal_frequency_and_recognizes_both_record_cl
     );
     assert!(editor.sheet.project_document().same_contents(&before));
 
-    let native = editor.open(&native_example("IMPNPN.TSC"))?;
+    let native = editor.open(&native_example("measurements/ac.tsc"))?;
     let document = editor.sheet.document();
     let meter = native
         .parts
@@ -542,9 +542,8 @@ fn native_impedance_meter_uses_the_nodal_frequency_and_recognizes_both_record_cl
         spice_netlist::meter_at(document, meter.id),
         Some(Ok(spice_netlist::MeterBinding::Impedance(port))) if !port.supports_dc
     ));
-    // The sample saves Parameter stepping. Inspect the deck diagnostics
-    // separately so that mode does not mask component recognition.
-    let deck = spice_netlist::of(document, "Input impedance of a transistor");
+    // The coupled inductor should be the only unsupported class.
+    let deck = spice_netlist::of(document, "Input impedance of a coupled inductor");
     assert!(
         deck.wanting
             .iter()
@@ -708,14 +707,21 @@ fn draft_nodal_ammeter_keeps_series_current_polarity_and_names_missing_samples()
     Ok(())
 }
 
-#[test]
-fn native_nodal_meters_read_voltage_current_and_complex_power() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+mod meter_fixture {
+    include!(concat!(env!("TIARA_TEST_FIXTURES"), "/meters/symbols.rs"));
+}
 
-    let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("RC.TSC"))?;
+fn meter_editor() -> Editor {
+    Editor {
+        symbols: meter_fixture::symbols(),
+        ..Editor::default()
+    }
+}
+
+#[test]
+fn native_nodal_meter_reads_floating_voltage() -> Result<(), String> {
+    let mut editor = meter_editor();
+    let snapshot = editor.open(&native_example("analog/rc.tsc"))?;
     let meter = snapshot
         .parts
         .iter()
@@ -745,21 +751,27 @@ fn native_nodal_meters_read_voltage_current_and_complex_power() -> Result<(), St
         (reading_value(&reading, "phase")? - (90.0 - omega_tau.atan().to_degrees())).abs() < 1e-7
     );
 
-    editor.open(&native_example("IDIVIDE.TSC"))?;
+    Ok(())
+}
+
+#[test]
+fn native_nodal_meters_read_current_and_complex_power() -> Result<(), String> {
+    let mut editor = meter_editor();
+    editor.open(&native_example("meters/divider.tsc"))?;
     let dc = run(&mut editor, AnalysisRequest::OperatingPoint)?;
     let reading = meter_json(&editor, &meter_point(&editor, dc.id, "Ammeter")?)?;
     let branch = 0.03 * 10_000.0 / (10_000.0 + 20_000.0);
     assert_eq!(reading["unit"], "A");
     assert!((reading_value(&reading, "value")? - branch).abs() < 1e-10);
 
-    editor.open(&native_example("POWER.TSC"))?;
+    editor.open(&native_example("meters/dc-power.tsc"))?;
     let dc = run(&mut editor, AnalysisRequest::OperatingPoint)?;
     let reading = meter_json(&editor, &meter_point(&editor, dc.id, "PowerMeter")?)?;
     assert_eq!(reading["unit"], "W");
     let watts = 2.0_f64.powi(2) * 2000.0;
     assert!((reading_value(&reading, "value")? - watts).abs() < 1e-8);
 
-    let power = editor.open(&native_example("ACPOWER.TSC"))?;
+    let power = editor.open(&native_example("meters/ac-power.tsc"))?;
     // The sample senses the inductor alone. Move the positive sense lead to
     // the generator so the expected power includes both series elements.
     let sense = Point::new(47, 20);
@@ -939,11 +951,8 @@ fn draft_ac_nodal_probe_reads_a_complex_rc_voltage_and_zero_ground() -> Result<(
 
 #[test]
 fn newly_placed_native_grounds_reference_the_divider_after_save_and_reopen() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    let opened = editor.open(&native_example("Python/nodal-solver-res-series.TSC"))?;
+    let opened = editor.open(&native_example("analog/divider.tsc"))?;
     let grounds: Vec<_> = opened
         .parts
         .iter()
@@ -998,11 +1007,8 @@ fn newly_placed_native_grounds_reference_the_divider_after_save_and_reopen() -> 
 
 #[test]
 fn newly_placed_native_stock_resistor_solves_before_save_and_after_reopen() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    editor.open(&native_example("Python/nodal-solver-res-series.TSC"))?;
+    editor.open(&native_example("analog/divider.tsc"))?;
     let placed = editor.edit(Edit::Place {
         kind: "R".into(),
         at: Point::new(22, 6),
@@ -1049,7 +1055,7 @@ fn newly_placed_native_stock_resistor_solves_before_save_and_after_reopen() -> R
 #[test]
 fn native_dc_operating_point_publishes_and_repeats_the_current_divider() -> Result<(), String> {
     let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("Python/nodal-solver-res-series.TSC"))?;
+    let snapshot = editor.open(&native_example("analog/divider.tsc"))?;
     assert!(!editor.analysis_status().can_repeat);
     let source = snapshot
         .parts
@@ -1110,11 +1116,8 @@ fn native_dc_operating_point_publishes_and_repeats_the_current_divider() -> Resu
 fn native_dc_resolves_global_parameter_edits_after_save_and_reopen() -> Result<(), String> {
     use super::super::{editor_tests::test_file, global_parameters::GlobalParameterAction};
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    let opened = editor.open(&native_example("Python/nodal-solver-res-series.TSC"))?;
+    let opened = editor.open(&native_example("analog/divider.tsc"))?;
     let top = opened
         .parts
         .iter()
@@ -1205,11 +1208,8 @@ fn native_dc_resolves_global_parameter_edits_after_save_and_reopen() -> Result<(
 
 #[test]
 fn native_dc_operating_point_uses_the_edited_generator_bias() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("Interpreter/EULER.TSC"))?;
+    let snapshot = editor.open(&native_example("analog/step.tsc"))?;
     let generator = snapshot
         .parts
         .iter()
@@ -1239,7 +1239,7 @@ fn native_transient_setup_is_scoped_to_the_current_open_circuit() -> Result<(), 
     use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
 
     let mut editor = Editor::default();
-    editor.open(&native_example("Interpreter/EULER.TSC"))?;
+    editor.open(&native_example("analog/step.tsc"))?;
     let status = editor.analysis_status();
     let Some(NativeSetupStatus::Ready { mut settings }) = status.native_transient else {
         return Err("The EULER circuit should supply its transient setup.".into());
@@ -1289,7 +1289,7 @@ fn native_transient_setup_is_scoped_to_the_current_open_circuit() -> Result<(), 
     assert!(!editor.analysis_status().can_repeat);
     assert!(!editor.sheet.document().is_modified());
 
-    editor.open(&native_example("Interpreter/TIMEDIAG.TSC"))?;
+    editor.open(&native_example("analog/legacy.tsc"))?;
     let Some(NativeSetupStatus::Ready { settings }) = editor.analysis_status().native_transient
     else {
         return Err("The TIMEDIAG circuit should supply its saved times.".into());
@@ -1329,11 +1329,8 @@ fn check_euler_step(result: &AnalysisRun, output: &str, bias: f64, initial_volta
 
 #[test]
 fn native_triangle_wave_runs_all_three_ramps_with_dc_bias() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    editor.open(&native_example("Hysteresis Gate.tsc"))?;
+    editor.open(&native_example("analog/triangle.tsc"))?;
     let document = editor.sheet.document();
     // Isolate the original triangle source from the digital gate.
     let gate = document
@@ -1378,12 +1375,9 @@ fn native_triangle_wave_runs_all_three_ramps_with_dc_bias() -> Result<(), String
 }
 
 #[test]
-fn native_cosine_wave_runs_the_shipped_rc_example_at_its_saved_frequency() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+fn native_cosine_wave_runs_the_rc_filter_at_its_saved_frequency() -> Result<(), String> {
     let mut editor = Editor::default();
-    editor.open(&native_example("RC.TSC"))?;
+    editor.open(&native_example("analog/rc.tsc"))?;
     let settings = TransientSettings {
         start_display: "0".into(),
         end_display: "45m".into(),
@@ -1411,198 +1405,130 @@ fn native_cosine_wave_runs_the_shipped_rc_example_at_its_saved_frequency() -> Re
 #[test]
 fn native_initial_condition_1_forces_startup_voltage_and_releases_the_node() -> Result<(), String> {
     use StartingPoint::{CalculateOperatingPoint, UseInitialConditions, ZeroInitialValues};
-    use std::io::Cursor;
-    use tiara_circuit::obss::Container;
-
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let path = super::super::editor_tests::test_file("native-single-node-initial-condition.tsc")
-        .map_err(|why| why.to_string())?;
-    let exercise = || {
-        let (mut bytes, mut payload) = native_test_payload(&native_example("RC.TSC"))?;
-        replace_native_test_component(&mut payload, 0x0211, "WIENBOSC.TSC", 0x020f)?;
-        let capacitor = Container::open(Cursor::new(&payload))
-            .and_then(|mut container| container.find(0x020b))
-            .map_err(|why| why.to_string())?
-            .ok_or("Missing RC capacitor")?;
-        let capacitor_at = usize::try_from(capacitor.data_at).map_err(|why| why.to_string())?;
-        let (_, donor) = native_test_payload(&native_example(
-            "Texas Instruments/SMPS/UCC28C42/UCC28C42_STEADY.TSC",
-        ))?;
-        let marker = Container::open(Cursor::new(&donor))
-            .and_then(|mut container| container.find(0x0252))
-            .map_err(|why| why.to_string())?
-            .ok_or("Missing Initial Condition 1 in the donor circuit")?;
-        assert_eq!((marker.sub, marker.size), (0x39, 106));
-        let marker_at = usize::try_from(marker.data_at).map_err(|why| why.to_string())?;
-        let mut record = donor[marker_at - 8..marker_at + marker.size as usize].to_vec();
-        let data = &mut record[8..];
-        // The marker's positive pin is at its anchor, coincident with the RC output.
-        data[..8].copy_from_slice(&payload[capacitor_at..capacitor_at + 8]);
-        assert_eq!(&data[98..106], &2.5_f64.to_le_bytes());
-        payload.splice(capacitor_at - 8..capacitor_at - 8, record);
-        bytes.extend_from_slice(&payload[11..]);
-        std::fs::write(&path, bytes).map_err(|why| why.to_string())?;
-
-        let mut editor = Editor::default();
-        editor.open(&path)?;
-        let document = editor.sheet.document();
-        let marker = document
-            .parts()
-            .iter()
-            .find(|part| part.kind == "InitialCondition1")
-            .ok_or("Missing loaded startup marker")?;
-        assert_eq!(document.native_component_class(marker.id), Some(0x0252));
-        assert_eq!(marker.joins(), [Point::new(31, 20)]);
-        for (starting_point, initial) in [
-            (CalculateOperatingPoint, 2.5_f64),
-            (UseInitialConditions, 2.5),
-            (ZeroInitialValues, 0.0),
-        ] {
-            let request = AnalysisRequest::Transient {
-                settings: TransientSettings {
-                    end_display: "500u".into(),
-                    starting_point,
-                    draw_excitation: false,
-                    ..TransientSettings::default()
-                },
-            };
-            let result = run(&mut editor, request.clone())?;
-            assert_eq!(result.engine, "Built-in solver");
-            let check = |result: &AnalysisRun, tolerance| -> Result<(), String> {
-                let (output, _) = energy_storage_columns(result)?;
-                assert!((result.table.rows[0][output] - initial).abs() < 1e-9);
-                for row in &result.table.rows {
-                    let expected = (initial - 15.0).mul_add((-row[0] / 1e-3).exp(), 15.0);
-                    assert!(
-                        (row[output] - expected).abs() < tolerance,
-                        "{starting_point:?}: {row:?}"
-                    );
-                }
-                Ok(())
-            };
-            check(&result, 0.003)?;
-            if std::env::var_os("TIARA_SPICE").is_some() {
-                let mut prepared = editor.prepare_analysis(request)?;
+    let mut editor = Editor {
+        symbols: crate::editor::measurement_symbols::symbols(),
+        ..Editor::default()
+    };
+    editor.open(&native_example("measurements/initial.tsc"))?;
+    let document = editor.sheet.document();
+    let marker = document
+        .parts()
+        .iter()
+        .find(|part| part.kind == "InitialCondition1")
+        .ok_or("Missing loaded startup marker")?;
+    assert_eq!(document.native_component_class(marker.id), Some(0x0252));
+    assert_eq!(marker.joins(), [Point::new(21, 8)]);
+    for (starting_point, initial) in [
+        (CalculateOperatingPoint, 1.25_f64),
+        (UseInitialConditions, 1.25),
+        (ZeroInitialValues, 0.0),
+    ] {
+        let request = AnalysisRequest::Transient {
+            settings: TransientSettings {
+                end_display: "500u".into(),
+                starting_point,
+                draw_excitation: false,
+                ..TransientSettings::default()
+            },
+        };
+        let result = run(&mut editor, request.clone())?;
+        assert_eq!(result.engine, "Built-in solver");
+        let check = |result: &AnalysisRun, tolerance| -> Result<(), String> {
+            let (output, _) = energy_storage_columns(result)?;
+            assert!((result.table.rows[0][output] - initial).abs() < 1e-9);
+            for row in &result.table.rows {
+                let expected = (initial - 9.0).mul_add((-row[0] / 1e-3).exp(), 9.0);
+                assert!(
+                    (row[output] - expected).abs() < tolerance,
+                    "{starting_point:?}: {row:?}"
+                );
+            }
+            Ok(())
+        };
+        check(&result, 0.003)?;
+        if std::env::var_os("TIARA_SPICE").is_some() {
+            let mut prepared = editor.prepare_analysis(request)?;
+            prepared
+                .netlist
+                .lines
+                .push("Bprobe probestart 0 V=0".into());
+            let result = prepared.execute()?;
+            assert_eq!(result.engine, "External simulator");
+            let result = editor.finish_analysis(&prepared, result)?;
+            check(&result, 0.02)?;
+            if starting_point == UseInitialConditions {
+                let previous = serde_json::to_value(editor.analysis_status().result).unwrap();
                 prepared
                     .netlist
                     .lines
-                    .push("Bprobe probestart 0 V=0".into());
-                let result = prepared.execute()?;
-                assert_eq!(result.engine, "External simulator");
-                let result = editor.finish_analysis(&prepared, result)?;
-                check(&result, 0.02)?;
-                if starting_point == UseInitialConditions {
-                    let previous = serde_json::to_value(editor.analysis_status().result).unwrap();
-                    prepared
-                        .netlist
-                        .lines
-                        .push(".TIARA_INITIAL ConflictingPreset 2 0 3.5".into());
-                    let refusal = prepared.execute().unwrap_err();
-                    assert!(refusal.contains("ConflictingPreset"), "{refusal}");
-                    assert_eq!(
-                        serde_json::to_value(editor.analysis_status().result).unwrap(),
-                        previous
-                    );
-                }
+                    .push(".TIARA_INITIAL ConflictingPreset 2 0 3.5".into());
+                let refusal = prepared.execute().unwrap_err();
+                assert!(refusal.contains("ConflictingPreset"), "{refusal}");
+                assert_eq!(
+                    serde_json::to_value(editor.analysis_status().result).unwrap(),
+                    previous
+                );
             }
         }
-        Ok(())
-    };
-    let result = exercise();
-    let _ = std::fs::remove_file(path);
-    result
+    }
+    Ok(())
 }
 
 #[test]
 fn native_nodeset1_guides_bias_without_forcing_the_dc_or_transient_output() -> Result<(), String> {
     use StartingPoint::{CalculateOperatingPoint, UseInitialConditions, ZeroInitialValues};
-    use std::io::Cursor;
-    use tiara_circuit::obss::Container;
-
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let path = super::super::editor_tests::test_file("native-nodeset-one.tsc")
-        .map_err(|why| why.to_string())?;
-    let exercise = || {
-        let (mut bytes, mut payload) = native_test_payload(&native_example("RC.TSC"))?;
-        replace_native_test_component(&mut payload, 0x0211, "WIENBOSC.TSC", 0x020f)?;
-        let capacitor = Container::open(Cursor::new(&payload))
-            .and_then(|mut file| file.find(0x020b))
-            .map_err(|why| why.to_string())?
-            .ok_or("Missing RC capacitor")?;
-        let at = usize::try_from(capacitor.data_at).map_err(|why| why.to_string())?;
-        let (_, donor) = native_test_payload(&native_example(
-            "Texas Instruments/Control Loop/PI Temp Control_Input.TSC",
-        ))?;
-        let nodeset = Container::open(Cursor::new(&donor))
-            .and_then(|mut file| file.find(0x0254))
-            .map_err(|why| why.to_string())?
-            .ok_or("Missing native Nodeset1")?;
-        assert_eq!((nodeset.sub, nodeset.size), (0x36, 106));
-        let offset = usize::try_from(nodeset.data_at).map_err(|why| why.to_string())?;
-        let mut record = donor[offset - 8..offset + nodeset.size as usize].to_vec();
-        record[8..16].copy_from_slice(&payload[at..at + 8]);
-        assert_eq!(&record[106..114], &2.5_f64.to_le_bytes());
-        payload.splice(at - 8..at - 8, record);
-        bytes.extend_from_slice(&payload[11..]);
-        std::fs::write(&path, bytes).map_err(|why| why.to_string())?;
-
-        let mut editor = Editor::default();
-        editor.open(&path)?;
-        let document = editor.sheet.document();
-        let hint = document
-            .parts()
-            .iter()
-            .find(|part| part.kind == "Nodeset1")
-            .ok_or("Missing loaded Nodeset1")?;
-        assert_eq!(document.native_component_class(hint.id), Some(0x0254));
-        assert_eq!(hint.joins(), [Point::new(31, 20)]);
-        let hint_card = ".TIARA_NODESET NS1 2 0 2.5e0";
-        let mut point = editor.prepare_analysis(AnalysisRequest::OperatingPoint)?;
-        assert!(
-            point.netlist.lines.iter().any(|line| line == hint_card),
-            "{:?}",
-            point.netlist.lines
-        );
-        let released = point.execute()?;
-        let (output, _) = energy_storage_columns(&released)?;
-        assert!((released.table.rows[0][output] - 15.0).abs() < 1e-8);
-        if std::env::var_os("TIARA_SPICE").is_some() {
-            point.netlist.lines.push("Bprobe probenodeset 0 V=0".into());
-            let external = point.execute()?;
-            assert_eq!(external.engine, "External simulator");
-            let (output, _) = energy_storage_columns(&external)?;
-            assert!((external.table.rows[0][output] - 15.0).abs() < 1e-8);
-        }
-        for (starting_point, initial) in [
-            (CalculateOperatingPoint, 15.0),
-            (UseInitialConditions, 0.0),
-            (ZeroInitialValues, 0.0),
-        ] {
-            let transient = editor.prepare_analysis(AnalysisRequest::Transient {
-                settings: TransientSettings {
-                    end_display: "500u".into(),
-                    starting_point,
-                    draw_excitation: false,
-                    ..TransientSettings::default()
-                },
-            })?;
-            assert_eq!(
-                transient.netlist.lines.iter().any(|line| line == hint_card),
-                starting_point == CalculateOperatingPoint
-            );
-            let result = transient.execute()?;
-            let (output, _) = energy_storage_columns(&result)?;
-            assert!((result.table.rows[0][output] - initial).abs() < 1e-8);
-        }
-        Ok(())
+    let mut editor = Editor {
+        symbols: crate::editor::measurement_symbols::symbols(),
+        ..Editor::default()
     };
-    let result = exercise();
-    let _ = std::fs::remove_file(path);
-    result
+    editor.open(&native_example("measurements/hint.tsc"))?;
+    let document = editor.sheet.document();
+    let hint = document
+        .parts()
+        .iter()
+        .find(|part| part.kind == "Nodeset1")
+        .ok_or("Missing loaded Nodeset1")?;
+    assert_eq!(document.native_component_class(hint.id), Some(0x0254));
+    assert_eq!(hint.joins(), [Point::new(21, 8)]);
+    let hint_card = ".TIARA_NODESET NS1 2 0 1.25e0";
+    let mut point = editor.prepare_analysis(AnalysisRequest::OperatingPoint)?;
+    assert!(
+        point.netlist.lines.iter().any(|line| line == hint_card),
+        "{:?}",
+        point.netlist.lines
+    );
+    let released = point.execute()?;
+    let (output, _) = energy_storage_columns(&released)?;
+    assert!((released.table.rows[0][output] - 9.0).abs() < 1e-8);
+    if std::env::var_os("TIARA_SPICE").is_some() {
+        point.netlist.lines.push("Bprobe probenodeset 0 V=0".into());
+        let external = point.execute()?;
+        assert_eq!(external.engine, "External simulator");
+        let (output, _) = energy_storage_columns(&external)?;
+        assert!((external.table.rows[0][output] - 9.0).abs() < 1e-8);
+    }
+    for (starting_point, initial) in [
+        (CalculateOperatingPoint, 9.0),
+        (UseInitialConditions, 0.0),
+        (ZeroInitialValues, 0.0),
+    ] {
+        let transient = editor.prepare_analysis(AnalysisRequest::Transient {
+            settings: TransientSettings {
+                end_display: "500u".into(),
+                starting_point,
+                draw_excitation: false,
+                ..TransientSettings::default()
+            },
+        })?;
+        assert_eq!(
+            transient.netlist.lines.iter().any(|line| line == hint_card),
+            starting_point == CalculateOperatingPoint
+        );
+        let result = transient.execute()?;
+        let (output, _) = energy_storage_columns(&result)?;
+        assert!((result.table.rows[0][output] - initial).abs() < 1e-8);
+    }
+    Ok(())
 }
 
 #[test]
@@ -1628,7 +1554,7 @@ fn placed_native_nodeset_reopens_with_edited_voltage_and_guides_the_working_poin
         assert_eq!(listed.native_kind, Some("Nodeset1"));
         let entry = library.component(&listed.key)?;
         let mut editor = Editor::default();
-        let opened = editor.open(&native_example("Python/nodal-solver-res-series.TSC"))?;
+        let opened = editor.open(&native_example("analog/divider.tsc"))?;
         let preview = editor.preview_component(&entry)?;
         assert_eq!(preview.part.kind, "Nodeset1");
         assert!(preview.symbol.available);
@@ -1715,103 +1641,90 @@ fn placed_native_nodeset_reopens_with_edited_voltage_and_guides_the_working_poin
 fn native_charged_capacitor_and_energy_storing_inductor_start_in_all_modes() -> Result<(), String> {
     use StartingPoint::{CalculateOperatingPoint, UseInitialConditions, ZeroInitialValues};
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let path = super::super::editor_tests::test_file("native-energy-storage-startup.tsc")
-        .map_err(|why| why.to_string())?;
-    let exercise = || {
-        for (donor, tag, label, time_constant, saved_voltage, operating_voltage, zero_voltage) in [
-            (
-                "Communication/FM Demodulator.tsc",
-                0x0226,
-                "C1",
-                1e-3,
-                6.0_f64,
-                15.0,
-                0.0,
-            ),
-            (
-                "Quartz Oscillator1.tsc",
-                0x0227,
-                "L2",
-                0.52e-3,
-                -85.0,
-                0.0,
-                15.0,
-            ),
+    for (fixture, tag, label, time_constant, saved_voltage, operating_voltage, zero_voltage) in [
+        (
+            "measurements/charged.tsc",
+            0x0226,
+            "C1",
+            1e-3,
+            6.0_f64,
+            15.0,
+            0.0,
+        ),
+        (
+            "measurements/magnetized.tsc",
+            0x0227,
+            "L2",
+            0.52e-3,
+            -85.0,
+            0.0,
+            15.0,
+        ),
+    ] {
+        let mut editor = Editor {
+            symbols: crate::editor::measurement_symbols::symbols(),
+            ..Editor::default()
+        };
+        editor.open(&native_example(fixture))?;
+        let document = editor.sheet.document();
+        let part = document
+            .parts()
+            .iter()
+            .find(|part| part.label == label)
+            .ok_or("Missing native energy storage component")?;
+        assert_eq!(document.native_component_class(part.id), Some(tag));
+        assert_eq!(part.joins(), [Point::new(31, 20), Point::new(31, 25)]);
+        let transient = |starting_point| AnalysisRequest::Transient {
+            settings: TransientSettings {
+                end_display: "500u".into(),
+                starting_point,
+                draw_excitation: false,
+                ..TransientSettings::default()
+            },
+        };
+        for (starting_point, initial) in [
+            (UseInitialConditions, saved_voltage),
+            (CalculateOperatingPoint, operating_voltage),
+            (ZeroInitialValues, zero_voltage),
         ] {
-            let (mut bytes, mut payload) = native_test_payload(&native_example("RC.TSC"))?;
-            replace_native_test_component(&mut payload, 0x0211, "WIENBOSC.TSC", 0x020f)?;
-            replace_native_test_component(&mut payload, 0x020b, donor, tag)?;
-            bytes.extend_from_slice(&payload[11..]);
-            std::fs::write(&path, bytes).map_err(|why| why.to_string())?;
-
-            let mut editor = Editor::default();
-            editor.open(&path)?;
-            let document = editor.sheet.document();
-            let part = document
-                .parts()
-                .iter()
-                .find(|part| part.label == label)
-                .ok_or("Missing native energy storage component")?;
-            assert_eq!(document.native_component_class(part.id), Some(tag));
-            assert_eq!(part.joins(), [Point::new(31, 20), Point::new(31, 25)]);
-            let transient = |starting_point| AnalysisRequest::Transient {
-                settings: TransientSettings {
-                    end_display: "500u".into(),
-                    starting_point,
-                    draw_excitation: false,
-                    ..TransientSettings::default()
-                },
-            };
-            for (starting_point, initial) in [
-                (UseInitialConditions, saved_voltage),
-                (CalculateOperatingPoint, operating_voltage),
-                (ZeroInitialValues, zero_voltage),
-            ] {
-                let result = run(&mut editor, transient(starting_point))?;
-                assert_eq!(result.engine, "Built-in solver");
-                let (voltage, current) = energy_storage_columns(&result)?;
-                let steady_voltage = if tag == 0x0226 { 15.0 } else { 0.0 };
-                for (index, row) in result.table.rows.iter().enumerate() {
-                    // The native fixture has a 15 V source and 1 kΩ resistor.
-                    let expected = (initial - steady_voltage)
-                        .mul_add((-row[0] / time_constant).exp(), steady_voltage);
-                    let expected_source_current = (expected - 15.0) / 1000.0;
-                    let tolerance = if index == 0 { 1e-8 } else { 0.1 };
-                    assert!(
-                        (row[voltage] - expected).abs() < tolerance,
-                        "{label} {starting_point:?}: {row:?}"
-                    );
-                    assert!((row[current] - expected_source_current).abs() < tolerance / 1000.0);
-                }
-            }
-            if std::env::var_os("TIARA_SPICE").is_some() {
-                let mut prepared = editor.prepare_analysis(transient(UseInitialConditions))?;
-                prepared
-                    .netlist
-                    .lines
-                    .push("Bprobe probesaved 0 V=0".into());
-                let result = prepared.execute()?;
-                assert_eq!(result.engine, "External simulator");
-                let (voltage, _) = energy_storage_columns(&result)?;
-                let current = result
-                    .table
-                    .columns
-                    .iter()
-                    .position(|name| name == &format!("I({label})"))
-                    .ok_or("Missing external storage current")?;
-                let first = &result.table.rows[0];
-                assert!((first[voltage] - saved_voltage).abs() < 1e-8);
-                assert!((first[current] - (15.0 - saved_voltage) / 1000.0).abs() < 1e-10);
+            let result = run(&mut editor, transient(starting_point))?;
+            assert_eq!(result.engine, "Built-in solver");
+            let (voltage, current) = energy_storage_columns(&result)?;
+            let steady_voltage = if tag == 0x0226 { 15.0 } else { 0.0 };
+            for (index, row) in result.table.rows.iter().enumerate() {
+                // The native fixture has a 15 V source and 1 kΩ resistor.
+                let expected = (initial - steady_voltage)
+                    .mul_add((-row[0] / time_constant).exp(), steady_voltage);
+                let expected_source_current = (expected - 15.0) / 1000.0;
+                let tolerance = if index == 0 { 1e-8 } else { 0.1 };
+                assert!(
+                    (row[voltage] - expected).abs() < tolerance,
+                    "{label} {starting_point:?}: {row:?}"
+                );
+                assert!((row[current] - expected_source_current).abs() < tolerance / 1000.0);
             }
         }
-        Ok(())
-    };
-    let result = exercise();
-    let _ = std::fs::remove_file(path);
-    result
+        if std::env::var_os("TIARA_SPICE").is_some() {
+            let mut prepared = editor.prepare_analysis(transient(UseInitialConditions))?;
+            prepared
+                .netlist
+                .lines
+                .push("Bprobe probesaved 0 V=0".into());
+            let result = prepared.execute()?;
+            assert_eq!(result.engine, "External simulator");
+            let (voltage, _) = energy_storage_columns(&result)?;
+            let current = result
+                .table
+                .columns
+                .iter()
+                .position(|name| name == &format!("I({label})"))
+                .ok_or("Missing external storage current")?;
+            let first = &result.table.rows[0];
+            assert!((first[voltage] - saved_voltage).abs() < 1e-8);
+            assert!((first[current] - (15.0 - saved_voltage) / 1000.0).abs() < 1e-10);
+        }
+    }
+    Ok(())
 }
 
 fn energy_storage_columns(run: &AnalysisRun) -> Result<(usize, usize), String> {
@@ -1861,7 +1774,8 @@ fn placed_native_energy_storage_reopens_and_simulates_edited_presets() -> Result
                 0.0,
             ),
         ] {
-            let fixture = empty_energy_storage_fixture()?;
+            let fixture = std::fs::read(native_example("measurements/socket.tsc"))
+                .map_err(|why| why.to_string())?;
             std::fs::write(&path, &fixture).map_err(|why| why.to_string())?;
             let mut editor = Editor::default();
             editor.open(&path)?;
@@ -1930,15 +1844,12 @@ fn legacy_native_storage_reopens_and_simulates_edited_presets() -> Result<(), St
     use std::io::Cursor;
     use tiara_circuit::{obss::Container, schematic_file::StorageStartup};
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let path = super::super::editor_tests::test_file("native-legacy-storage.tsc")
         .map_err(|why| why.to_string())?;
     let exercise = || {
-        for (donor, kind, tag, nominal, value, initial, steady) in [
+        for (fixture, kind, tag, nominal, value, initial, steady) in [
             (
-                "PCB/FPGA/FPGA origin.TSC",
+                "measurements/legacy-c.tsc",
                 "C",
                 0x020b,
                 "0.000001",
@@ -1947,7 +1858,7 @@ fn legacy_native_storage_reopens_and_simulates_edited_presets() -> Result<(), St
                 15.0,
             ),
             (
-                "PCB/Components/Inductors.TSC",
+                "measurements/legacy-l.tsc",
                 "L",
                 0x020c,
                 "1",
@@ -1956,12 +1867,7 @@ fn legacy_native_storage_reopens_and_simulates_edited_presets() -> Result<(), St
                 0.0,
             ),
         ] {
-            let (mut bytes, mut payload) = native_test_payload(&native_example("RC.TSC"))?;
-            replace_native_test_component(&mut payload, 0x0211, "WIENBOSC.TSC", 0x020f)?;
-            replace_native_test_component(&mut payload, 0x020b, donor, tag)?;
-            bytes.extend_from_slice(&payload[11..]);
-            std::fs::write(&path, bytes).map_err(|why| why.to_string())?;
-
+            std::fs::copy(native_example(fixture), &path).map_err(|why| why.to_string())?;
             let mut editor = Editor::default();
             editor.open(&path)?;
             let id = native_component_id(&editor, tag)?;
@@ -2078,168 +1984,81 @@ fn verify_placed_storage_transient(
     Ok(())
 }
 
-fn empty_energy_storage_fixture() -> Result<Vec<u8>, String> {
-    use std::io::Cursor;
-    use tiara_circuit::obss::Container;
-
-    let (mut bytes, mut payload) = native_test_payload(&native_example("RC.TSC"))?;
-    replace_native_test_component(&mut payload, 0x0211, "WIENBOSC.TSC", 0x020f)?;
-    let capacitor = Container::open(Cursor::new(&payload))
-        .and_then(|mut container| container.find(0x020b))
-        .map_err(|why| why.to_string())?
-        .ok_or("Missing fixture capacitor")?;
-    let at = usize::try_from(capacitor.data_at).map_err(|why| why.to_string())?;
-    payload.drain(at - 8..at + capacitor.size as usize);
-    bytes.extend_from_slice(&payload[11..]);
-    Ok(bytes)
-}
-
-fn replace_native_test_component(
-    target: &mut Vec<u8>,
-    old_tag: u16,
-    donor_file: &str,
-    new_tag: u16,
-) -> Result<(), String> {
-    use std::io::Cursor;
-    use tiara_circuit::obss::Container;
-
-    let find = |bytes: &[u8], tag| {
-        Container::open(Cursor::new(bytes))
-            .and_then(|mut container| container.find(tag))
-            .map_err(|why| why.to_string())?
-            .ok_or_else(|| format!("Missing fixture component 0x{tag:04x}"))
-    };
-    let (_, donor) = native_test_payload(&native_example(donor_file))?;
-    let source = find(&donor, new_tag)?;
-    let destination = find(target, old_tag)?;
-    assert!(matches!(source.sub, 0x39 | 0x42));
-    assert_eq!(destination.sub, 0x42);
-    let start = usize::try_from(source.data_at).map_err(|why| why.to_string())?;
-    let at = usize::try_from(destination.data_at).map_err(|why| why.to_string())?;
-    let mut record = donor[start - 8..start + source.size as usize].to_vec();
-    let data = &mut record[8..];
-    // Keep the circuit's pin positions and the donor's label, properties and class.
-    let pose_from = at + 10 + usize::from(target[at + 9]);
-    let pose_to = 10 + usize::from(data[9]);
-    data[..9].copy_from_slice(&target[at..at + 9]);
-    data[pose_to..pose_to + 2].copy_from_slice(&target[pose_from..pose_from + 2]);
-    target.splice(at - 8..at + destination.size as usize, record);
-    Ok(())
-}
-
 #[test]
 fn native_saved_capacitor_voltage_reaches_transient_repeat_and_both_fourier_workflows()
 -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
+    let voltage = -0.75_f64;
+    let mut editor = Editor::default();
+    editor.open(&native_example("measurements/decay.tsc"))?;
+    let document = editor.sheet.document();
+    let capacitor = document
+        .parts()
+        .iter()
+        .find(|part| part.kind == "C")
+        .ok_or("Missing C")?;
+    let nodes = capacitor
+        .joins()
+        .into_iter()
+        .map(|point| spice_netlist::node_at(document, point))
+        .collect::<Option<Vec<_>>>()
+        .ok_or("Missing RC terminal")?;
+    let (output, expected) = match nodes.as_slice() {
+        [first, second] if second == "0" => (format!("V({first})"), voltage),
+        [first, second] if first == "0" => (format!("V({second})"), -voltage),
+        _ => return Err("The fixture capacitor must connect to ground".into()),
+    };
+    let transient = |starting_point| AnalysisRequest::Transient {
+        settings: TransientSettings {
+            end_display: "1m".into(),
+            starting_point,
+            draw_excitation: false,
+            ..TransientSettings::default()
+        },
+    };
+    let zero = run(&mut editor, transient(StartingPoint::ZeroInitialValues))?;
+    let saved = run(&mut editor, transient(StartingPoint::UseInitialConditions))?;
+    assert_eq!(saved.engine, "Built-in solver");
+    let column = saved
+        .table
+        .columns
+        .iter()
+        .position(|name| name == &output)
+        .ok_or("Missing sampled output")?;
+    assert!((saved.table.rows[0][column] - expected).abs() < 1e-10);
+    for (charged, empty) in saved.table.rows.iter().zip(&zero.table.rows) {
+        let difference = expected * (-charged[0] / 1e-3).exp();
+        assert!((charged[column] - empty[column] - difference).abs() < 2e-4);
     }
-    let path = super::super::editor_tests::test_file("saved-capacitor-startup.tsc")
-        .map_err(|why| why.to_string())?;
-    let exercise = || {
-        let voltage = -0.75_f64;
-        let bytes = rc_with_saved_voltage(voltage)?;
-        std::fs::write(&path, bytes).map_err(|why| why.to_string())?;
+    assert_eq!(
+        run(&mut editor, AnalysisRequest::Repeat)?.table.rows,
+        saved.table.rows
+    );
 
-        let mut editor = Editor::default();
-        editor.open(&path)?;
-        let document = editor.sheet.document();
-        let capacitor = document
-            .parts()
-            .iter()
-            .find(|part| part.kind == "C")
-            .ok_or("Missing C")?;
-        let nodes = capacitor
-            .joins()
-            .into_iter()
-            .map(|point| spice_netlist::node_at(document, point))
-            .collect::<Option<Vec<_>>>()
-            .ok_or("Missing RC terminal")?;
-        let (output, expected) = match nodes.as_slice() {
-            [first, second] if second == "0" => (format!("V({first})"), voltage),
-            [first, second] if first == "0" => (format!("V({second})"), -voltage),
-            _ => return Err("The fixture capacitor must connect to ground".into()),
-        };
-        let transient = |starting_point| AnalysisRequest::Transient {
-            settings: TransientSettings {
-                end_display: "1m".into(),
-                starting_point,
-                draw_excitation: false,
-                ..TransientSettings::default()
-            },
-        };
-        let zero = run(&mut editor, transient(StartingPoint::ZeroInitialValues))?;
-        let saved = run(&mut editor, transient(StartingPoint::UseInitialConditions))?;
-        assert_eq!(saved.engine, "Built-in solver");
-        let column = saved
+    if std::env::var_os("TIARA_SPICE").is_some() {
+        let mut prepared =
+            editor.prepare_analysis(transient(StartingPoint::UseInitialConditions))?;
+        prepared
+            .netlist
+            .lines
+            .push("Bprobe probesaved 0 V=0".into());
+        let external = prepared.execute()?;
+        assert_eq!(external.engine, "External simulator");
+        let column = external
             .table
             .columns
             .iter()
             .position(|name| name == &output)
-            .ok_or("Missing sampled output")?;
-        assert!((saved.table.rows[0][column] - expected).abs() < 1e-10);
-        for (charged, empty) in saved.table.rows.iter().zip(&zero.table.rows) {
-            let difference = expected * (-charged[0] / 1e-3).exp();
-            assert!((charged[column] - empty[column] - difference).abs() < 2e-4);
-        }
+            .ok_or("Missing the external RC output")?;
+        let actual = external.table.rows[0][column];
+        assert!((actual - expected).abs() < 1e-9, "{actual}");
         assert_eq!(
-            run(&mut editor, AnalysisRequest::Repeat)?.table.rows,
-            saved.table.rows
+            editor.finish_analysis(&prepared, external)?.engine,
+            "External simulator"
         );
+    }
 
-        if std::env::var_os("TIARA_SPICE").is_some() {
-            let mut prepared =
-                editor.prepare_analysis(transient(StartingPoint::UseInitialConditions))?;
-            prepared
-                .netlist
-                .lines
-                .push("Bprobe probesaved 0 V=0".into());
-            let external = prepared.execute()?;
-            assert_eq!(external.engine, "External simulator");
-            let column = external
-                .table
-                .columns
-                .iter()
-                .position(|name| name == &output)
-                .ok_or("Missing the external RC output")?;
-            let actual = external.table.rows[0][column];
-            assert!((actual - expected).abs() < 1e-9, "{actual}");
-            assert_eq!(
-                editor.finish_analysis(&prepared, external)?.engine,
-                "External simulator"
-            );
-        }
-
-        let mean = expected * (1.0 - (-1.0_f64).exp());
-        check_saved_rc_fourier(&mut editor, &output, mean)
-    };
-    let result = exercise();
-    let _ = std::fs::remove_file(path);
-    result
-}
-
-fn rc_with_saved_voltage(voltage: f64) -> Result<Vec<u8>, String> {
-    use std::io::Cursor;
-    use tiara_circuit::obss::Container;
-
-    let (mut bytes, mut payload) = native_test_payload(&native_example("RC.TSC"))?;
-    let record = Container::open(Cursor::new(&payload))
-        .and_then(|mut container| container.find(0x020b))
-        .map_err(|why| why.to_string())?
-        .ok_or("Missing RC capacitor record")?;
-    let at = usize::try_from(record.data_at).map_err(|why| why.to_string())?;
-    let mut properties = 1e6_f64.to_le_bytes().to_vec();
-    properties.extend([1, 0]); // Infinite RPar option and the next property's state.
-    properties.extend(0.0_f64.to_le_bytes());
-    properties.push(0); // Explicit initial voltage.
-    let initial_at = at
-        + payload[at..at + record.size as usize]
-            .windows(properties.len())
-            .position(|window| window == properties)
-            .ok_or("Missing legacy capacitor startup property")?
-        + 10;
-    payload[initial_at..initial_at + 8].copy_from_slice(&voltage.to_le_bytes());
-    bytes.extend_from_slice(&payload[11..]);
-    Ok(bytes)
+    let mean = expected * (1.0 - (-1.0_f64).exp());
+    check_saved_rc_fourier(&mut editor, &output, mean)
 }
 
 fn check_saved_rc_fourier(editor: &mut Editor, output: &str, mean: f64) -> Result<(), String> {
@@ -2313,12 +2132,9 @@ fn check_saved_rc_fourier(editor: &mut Editor, output: &str, mean: f64) -> Resul
 }
 
 #[test]
-fn native_square_wave_runs_the_shipped_fourier_example_and_repeats() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+fn native_square_wave_runs_a_square_pulse_and_repeats() -> Result<(), String> {
     let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("FOUREX2.TSC"))?;
+    let snapshot = editor.open(&native_example("analog/square.tsc"))?;
     let id = snapshot
         .parts
         .iter()
@@ -2366,7 +2182,7 @@ fn native_square_wave_runs_the_shipped_fourier_example_and_repeats() -> Result<(
 #[test]
 fn native_sinusoid_runs_through_tauri_with_the_saved_phase() -> Result<(), String> {
     let mut editor = Editor::default();
-    editor.open(&native_example("Python/RC filter p.TSC"))?;
+    editor.open(&native_example("analog/filter.tsc"))?;
     let result = generator_transient(&mut editor, "10m")?;
     assert_eq!(result.engine, "Built-in solver");
     let column = generator_excitation_column(&result)?;
@@ -2389,7 +2205,7 @@ fn native_generator_preview_samples_all_seven_modes_without_applying_properties(
     use tiara_circuit::schematic_file::{GeneratorSignal, GeneratorSignalKind::*};
 
     let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("Python/RC filter p.TSC"))?;
+    let snapshot = editor.open(&native_example("analog/filter.tsc"))?;
     let id = snapshot
         .parts
         .iter()
@@ -2467,8 +2283,8 @@ fn native_current_generator_preview_uses_amperes_on_a_legacy_card() -> Result<()
     use crate::Edit;
     use tiara_circuit::schematic_file::{GeneratorSignal, GeneratorSignalKind};
 
-    let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("IDIVIDE.TSC"))?;
+    let mut editor = meter_editor();
+    let snapshot = editor.open(&native_example("meters/divider.tsc"))?;
     let id = snapshot
         .parts
         .iter()
@@ -2502,14 +2318,11 @@ fn native_generator_properties_accept_atomically_and_run_the_reopened_signal() -
     use tiara_circuit::global_parameters::{GlobalParameterRow, GlobalParameters};
     use tiara_circuit::schematic_file::{GeneratorSignal, GeneratorSignalKind};
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let path = super::super::editor_tests::test_file("generator-edit.tsc")
         .map_err(|why| why.to_string())?;
     let exercise = || {
         let mut editor = Editor::default();
-        let snapshot = editor.open(&native_example("Python/RC filter p.TSC"))?;
+        let snapshot = editor.open(&native_example("analog/filter.tsc"))?;
         let id = snapshot
             .parts
             .iter()
@@ -2596,9 +2409,6 @@ fn native_generator_expressions_follow_the_schematic_across_analyses_and_reopen(
     use super::super::{NodalProbeTarget, NodalVoltageReading};
     use tiara_circuit::global_parameters::{GlobalParameterRow, GlobalParameters};
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let path = super::super::editor_tests::test_file("generator-expression.tsc")
         .map_err(|why| why.to_string())?;
     let exercise = || {
@@ -2692,9 +2502,6 @@ fn native_generator_expressions_follow_the_schematic_across_analyses_and_reopen(
 fn native_generator_pulse_uses_the_bound_amplitude_and_width() -> Result<(), String> {
     use tiara_circuit::global_parameters::{GlobalParameterRow, GlobalParameters};
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let path = super::super::editor_tests::test_file("generator-pulse-expression.tsc")
         .map_err(|why| why.to_string())?;
     let exercise = || {
@@ -2762,14 +2569,9 @@ fn generator_excitation_column(result: &AnalysisRun) -> Result<usize, String> {
 }
 
 #[test]
-fn native_pwl_generator_solves_the_shipped_triangle_with_edited_dc_bias() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+fn native_pwl_generator_solves_a_triangle_with_edited_dc_bias() -> Result<(), String> {
     let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example(
-        "User Excitations/Triangle Signal Generator with PWL.TSC",
-    ))?;
+    let snapshot = editor.open(&native_example("analog/ramp.tsc"))?;
     let part = snapshot
         .parts
         .iter()
@@ -2813,9 +2615,6 @@ fn native_pwl_generator_solves_the_shipped_triangle_with_edited_dc_bias() -> Res
 
 #[test]
 fn native_pwl_generator_repeats_a_shifted_owned_signal_and_names_bad_rows() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let path = super::super::editor_tests::test_file("generator-pwl-repeat.tsc")
         .map_err(|why| why.to_string())?;
     let exercise = || {
@@ -2893,9 +2692,7 @@ fn replace_triangle_signal(signal: Vec<u8>) -> Result<Vec<u8>, String> {
     use std::io::Cursor;
     use tiara_circuit::obss::Container;
 
-    let (mut bytes, mut inner) = native_test_payload(&native_example(
-        "User Excitations/Triangle Signal Generator with PWL.TSC",
-    ))?;
+    let (mut bytes, mut inner) = native_test_payload(&native_example("analog/ramp.tsc"))?;
     let record = Container::open(Cursor::new(&inner))
         .and_then(|mut container| container.find(0x0211))
         .map_err(|why| why.to_string())?
@@ -2945,13 +2742,8 @@ mod pwl_editor_tests;
 
 #[test]
 fn native_general_waveform_runs_and_repeats_after_the_initial_shift() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    editor.open(&native_example(
-        "HDL/Verilog-A/Language Examples/transition.TSC",
-    ))?;
+    editor.open(&native_example("analog/general.tsc"))?;
     // Isolate the original generator from the Verilog-A macro and keep R1 as its load.
     let document = editor.sheet.document();
     let macro_id = document
@@ -3013,11 +2805,8 @@ fn native_general_waveform_runs_and_repeats_after_the_initial_shift() -> Result<
 
 #[test]
 fn native_pulse_circuit_runs_and_repeats_with_its_edited_dc_bias() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("Interpreter/LOGLIN.TSC"))?;
+    let snapshot = editor.open(&native_example("analog/pulse-load.tsc"))?;
     let generator = snapshot
         .parts
         .iter()
@@ -3057,11 +2846,8 @@ fn native_pulse_circuit_runs_and_repeats_with_its_edited_dc_bias() -> Result<(),
 #[test]
 fn native_euler_transient_publishes_and_repeats_the_response_of_the_current_revision()
 -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("Interpreter/EULER.TSC"))?;
+    let snapshot = editor.open(&native_example("analog/step.tsc"))?;
     let generator = snapshot
         .parts
         .iter()
@@ -3150,7 +2936,7 @@ fn native_euler_transient_publishes_and_repeats_the_response_of_the_current_revi
     check_euler_step(&displayed, "Load:1", 2.0, 0.0);
     assert_eq!(editor.native_transient_settings()?, override_settings);
 
-    editor.open(&native_example("Interpreter/TIMEDIAG.TSC"))?;
+    editor.open(&native_example("analog/legacy.tsc"))?;
     let settings = editor.native_transient_settings()?;
     assert_eq!(settings.end_display, "2m");
     assert!(!editor.analysis_status().can_repeat);
@@ -3162,10 +2948,7 @@ fn accepted_native_transient_setup_is_undoable_and_restored_after_save() -> Resu
     use super::super::editor_tests::test_file;
     use tiara_circuit::schematic_file::{TransientIntegration, TransientIntegrationMethod};
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let source = native_example("Interpreter/EULER.TSC");
+    let source = native_example("analog/step.tsc");
     let target = test_file("transient-setup.tsc").map_err(|error| error.to_string())?;
     let mut editor = Editor::default();
     editor.open(&source)?;
@@ -3223,10 +3006,7 @@ fn native_saved_timestep_caps_transient_repeat_and_fourier_sourcing() -> Result<
     use tiara_circuit::obss::Container;
     use tiara_circuit::spice_netlist::TransientInitialState;
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let source = native_example("Interpreter/EULER.TSC");
+    let source = native_example("analog/step.tsc");
     let path = super::super::editor_tests::test_file("maximum-timestep.tsc")
         .map_err(|why| why.to_string())?;
     let exercise = || {
@@ -3345,10 +3125,7 @@ fn accept_grid_maximum_timestep(editor: &mut Editor, maximum: &str) -> Result<()
 fn accepted_native_grid_timestep_owns_repeat_and_survives_tsc_reopen() -> Result<(), String> {
     use tiara_circuit::spice_netlist::TransientInitialState;
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let source = native_example("Interpreter/EULER.TSC");
+    let source = native_example("analog/step.tsc");
     let target = super::super::editor_tests::test_file("edited-timestep.tsc")
         .map_err(|why| why.to_string())?;
     let exercise = || {
@@ -3462,7 +3239,7 @@ fn accepted_draft_grid_timestep_drives_the_rc_transient_and_survives_tsm_reopen(
 fn native_dc_preflight_names_unsupported_components_without_recording_a_repeat()
 -> Result<(), String> {
     let mut editor = Editor::default();
-    editor.open(&native_example("Coupled Inductor Equivalent Circuits.TSC"))?;
+    editor.open(&native_example("analog/unsupported.tsc"))?;
     let error = editor
         .prepare_analysis(AnalysisRequest::OperatingPoint)
         .unwrap_err();
@@ -3475,7 +3252,7 @@ fn native_dc_preflight_names_unsupported_components_without_recording_a_repeat()
 #[test]
 fn saved_parameter_steps_solve_and_repeat_the_native_rlc_operating_points() -> Result<(), String> {
     let mut editor = Editor::default();
-    editor.open(&native_example("1st Steps/RLC_1.TSC"))?;
+    editor.open(&native_example("analog/rlc.tsc"))?;
     let prepared = editor.prepare_analysis(AnalysisRequest::OperatingPoint)?;
     let pages = prepared.execute_pages()?;
     assert_eq!(pages.len(), 3);
@@ -3496,7 +3273,7 @@ fn saved_parameter_steps_use_the_native_rlc_drive_for_ac_and_transient() -> Resu
     use tiara_circuit::schematic_file::{GeneratorSignal, GeneratorSignalKind};
 
     let mut editor = Editor::default();
-    editor.open(&native_example("1st Steps/RLC_1.TSC"))?;
+    editor.open(&native_example("analog/rlc.tsc"))?;
     let source = editor.sheet.part_called("Source").ok_or("Missing source")?;
     let signal = GeneratorSignal {
         kind: GeneratorSignalKind::Sine,
@@ -4153,11 +3930,8 @@ fn page_rename_uses_the_active_page_at_commit_and_clear_preserves_repeat() -> Re
 #[test]
 fn native_ac_transfer_uses_generator_input_and_matches_the_manual_rlc_response()
 -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    let source = native_example("1st Steps/RLC_1.TSC");
+    let source = native_example("analog/rlc.tsc");
     editor.open(&source)?;
     let settings = AcTransferSettings {
         start_frequency: "10k".into(),
@@ -4250,7 +4024,7 @@ fn native_ac_transfer_uses_generator_input_and_matches_the_manual_rlc_response()
 #[test]
 fn saved_parameter_steps_keep_output_identity_across_indexed_ac_cases() -> Result<(), String> {
     let mut editor = Editor::default();
-    editor.open(&native_example("RLC_1.TSC"))?;
+    editor.open(&native_example("analog/rlc.tsc"))?;
     let settings = editor.native_ac_transfer_settings()?;
     let mut prepared = editor.prepare_analysis(AnalysisRequest::AcTransfer { settings })?;
     let original = prepared.execute()?;
@@ -4276,7 +4050,7 @@ fn saved_parameter_steps_keep_output_identity_across_indexed_ac_cases() -> Resul
 
 #[test]
 fn saved_parameter_steps_plot_original_rlc_cases_and_repeat() -> Result<(), String> {
-    for path in ["1st Steps/RLC_1.TSC", "RLC_1.TSC"] {
+    for path in ["analog/rlc.tsc", "analog/rlc-compressed.tsc"] {
         check_saved_rlc_case_repeat(path)?;
     }
     Ok(())
@@ -4327,14 +4101,8 @@ fn check_saved_rlc_case_repeat(path: &str) -> Result<(), String> {
 
 #[test]
 fn saved_parameter_steps_present_parallel_cases_in_separate_pages() -> Result<(), String> {
-    check_saved_parallel_cases(
-        "Parameter Stepping/RLC_1 Combinational Stepping with Separate Cases in Diagrams.TSC",
-        true,
-    )?;
-    check_saved_parallel_cases(
-        "Parameter Stepping/RLC_1 Parallel Parameter Stepping.TSC",
-        false,
-    )
+    check_saved_parallel_cases("analog/separate.tsc", true)?;
+    check_saved_parallel_cases("analog/parallel.tsc", false)
 }
 
 fn check_saved_parallel_cases(path: &str, separate: bool) -> Result<(), String> {
@@ -4366,9 +4134,7 @@ fn check_saved_parallel_cases(path: &str, separate: bool) -> Result<(), String> 
 #[test]
 fn saved_parameter_steps_combine_cartesian_cases_with_saved_list_values() -> Result<(), String> {
     let mut editor = Editor::default();
-    editor.open(&native_example(
-        "Parameter Stepping/RLC_1 Combinational Paremeter Stepping.TSC",
-    ))?;
+    editor.open(&native_example("analog/combined.tsc"))?;
     let settings = editor.native_ac_transfer_settings()?;
     let prepared = editor.prepare_analysis(AnalysisRequest::AcTransfer { settings })?;
     let pages = prepared.execute_pages()?;
@@ -4483,7 +4249,7 @@ fn rc_with_generator_expressions(
     use std::io::Cursor;
     use tiara_circuit::obss::Container;
 
-    let (mut bytes, mut inner) = native_test_payload(&native_example("Python/RC filter p.TSC"))?;
+    let (mut bytes, mut inner) = native_test_payload(&native_example("analog/filter.tsc"))?;
     let record = Container::open(Cursor::new(&inner))
         .and_then(|mut container| container.find(0x0211))
         .map_err(|error| error.to_string())?
@@ -4526,11 +4292,8 @@ fn rc_with_generator_expressions(
 #[test]
 fn native_ac_nodal_uses_a_single_frequency_and_keeps_dc_and_repeat_separate() -> Result<(), String>
 {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    editor.open(&native_example("RC.TSC"))?;
+    editor.open(&native_example("analog/rc.tsc"))?;
     assert_eq!(
         editor.analysis_status().ac_nodal_frequency.as_deref(),
         Some("50")
@@ -4548,7 +4311,7 @@ fn native_ac_nodal_uses_a_single_frequency_and_keeps_dc_and_repeat_separate() ->
             .parse()
             .map_err(|why: std::num::ParseFloatError| why.to_string())
     };
-    let omega_tau = std::f64::consts::TAU * 200.0 * passive("R")? * passive("C")?;
+    let omega_tau = std::f64::consts::TAU * 200.0 * passive("R1")? * passive("C1")?;
     let ac = run(
         &mut editor,
         AnalysisRequest::AcNodal {
@@ -4609,11 +4372,8 @@ fn native_ac_nodal_uses_a_single_frequency_and_keeps_dc_and_repeat_separate() ->
 fn native_ac_nodal_probe_reports_output_phase_relative_to_the_generator() -> Result<(), String> {
     use super::super::{NodalProbeTarget, NodalVoltageReading};
 
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut editor = Editor::default();
-    editor.open(&native_example("Python/RC filter p.TSC"))?;
+    editor.open(&native_example("analog/filter.tsc"))?;
     let (output, omega_tau) = rc_output(&editor, 200.0)?;
     let mut previous_angle: Option<f64> = None;
     for basis in [AcBaseFunction::Cosine, AcBaseFunction::Sine] {
@@ -4724,11 +4484,8 @@ fn ac_nodal_frequency_rejects_mismatched_results_before_accepting_setup() -> Res
 
 #[test]
 fn ac_phasor_power_uses_the_measured_complex_rms_product() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let mut editor = Editor::default();
-    editor.open(&native_example("ACPOWER.TSC"))?;
+    let mut editor = meter_editor();
+    editor.open(&native_example("meters/ac-power.tsc"))?;
     let result = run(&mut editor, AnalysisRequest::AcPhasor)?;
     let diagram = result
         .phasor_diagram
@@ -4755,11 +4512,8 @@ fn ac_phasor_power_uses_the_measured_complex_rms_product() -> Result<(), String>
 
 #[test]
 fn ac_phasor_rc_example_reconstructs_the_voltage_triangle_in_both_bases() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let mut editor = Editor::default();
-    let snapshot = editor.open(&native_example("PHASOR.TSC"))?;
+    let mut editor = meter_editor();
+    let snapshot = editor.open(&native_example("meters/phasors.tsc"))?;
     let part_value = |kind| {
         snapshot
             .parts

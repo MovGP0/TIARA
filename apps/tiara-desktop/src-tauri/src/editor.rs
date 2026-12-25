@@ -17,6 +17,9 @@ use tiara_simulation::analysis_request::AnalysisSettings;
 
 static NEXT_DOCUMENT: AtomicU64 = AtomicU64::new(1);
 
+#[cfg(test)]
+#[path = "../../../../tests/fixtures/measurements/symbols.rs"]
+mod measurement_symbols;
 mod symbols;
 pub use symbols::PartSymbol;
 mod analysis;

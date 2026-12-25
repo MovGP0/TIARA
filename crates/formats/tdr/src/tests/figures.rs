@@ -174,8 +174,7 @@ fn edit_keeps_extensions_order_and_exact_geometry_bytes() -> TestResult {
 
 #[test]
 fn adds_and_removes_curve_bound_drawings_without_rewriting_source_data() -> TestResult {
-    let input =
-        super::presentation::fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr")?;
+    let input = diagrams::comparison()?;
     let archive = decode(&input)?;
     let pages = archive.chart_pages()?;
     let page = pages[1].id;
@@ -264,10 +263,27 @@ fn unknown_figure_revisions_remain_opaque_and_null_owners_survive() -> TestResul
 }
 
 #[test]
-#[ignore = "Set TIARA_TDR_FIGURES to a native example with a circle, three-point line, distinct pens and a curve attachment"]
-fn native_figure_fixture() -> TestResult {
-    let path = std::env::var_os("TIARA_TDR_FIGURES").ok_or("Missing TIARA_TDR_FIGURES")?;
-    let input = fs::read(path)?;
+fn replacing_native_figures_preserves_their_original_records() -> TestResult {
+    let bytes = diagrams::transient()?;
+    let mut chart = decode(&bytes)?;
+    let page = &chart.chart_pages()?[0];
+    let curve = page.coordinates[0].curves[0].id;
+    let mut polyline = line();
+    polyline[94..98].copy_from_slice(&page.id.to_le_bytes());
+    let mut ring = circle();
+    ring[48..52].copy_from_slice(&page.id.to_le_bytes());
+    ring[52..56].copy_from_slice(&curve.to_le_bytes());
+    for (tag, payload) in [(LINE, &polyline), (CIRCLE, &ring)] {
+        chart.objects.push(Object {
+            kind: ObjectKind::Figure,
+            records: vec![Record {
+                tag,
+                revision: 0x10,
+                payload,
+            }],
+        });
+    }
+    let input = encode(&chart)?;
     let archive = decode(&input)?;
     let figures = archive.chart_figures()?;
     let line = figures

@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn impedance_frequency_edits_are_independent_and_survive_reopening() -> Result<(), String> {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("IMPPLOT.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("measurements/series.tsc");
     let mut editor = Editor::default();
     let opened = editor.open(&source)?;
     let original = opened
@@ -287,7 +287,7 @@ fn native_properties_refusal_is_atomic_and_corrected_values_reopen() -> Result<(
 fn native_properties_edit_a_startup_preset_on_a_lossy_capacitor() -> Result<(), String> {
     use tiara_circuit::schematic_file::StorageStartup;
 
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/TPS40200_TRANS_BUCK.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/secondary.tsc");
     let mut editor = Editor::default();
     let opened = editor.open(&source)?;
     let capacitor = opened

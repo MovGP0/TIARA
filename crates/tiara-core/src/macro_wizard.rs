@@ -2,8 +2,7 @@
 //!
 //! The page walk, the page layouts, the enabled states of the source and shape
 //! controls, the rename page's grid and the subcircuit node list follow the
-//! recovered `fMacroWiz` handlers. Nothing here depends on a toolkit, so the
-//! Iced window and the Tauri workbench drive the same rules.
+//! recovered `fMacroWiz` handlers. The Tauri workbench uses these rules.
 
 /// The wizard pages the recovered page-change handler lays out.
 ///

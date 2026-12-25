@@ -8,19 +8,18 @@ activation are outside the port scope. [DesignSoft documentation](https://www.ti
 
 `TIARA-diz.7.11` and `TIARA-diz.7.14` identify the original draft and migration
 work in historical notes.
-See the [implementation status and gaps](https://github.com/MovGP0/TIARA2/blob/main/TIARA/docs/implementation-status.md) for a dated comparison.
 
-This is a working UI draft. The existing Iced application is still available.
+The Tauri workbench is the desktop application.
 The draft uses React and Tauri 2. Circuit edits, undo, formats, connectivity,
 and analysis use `tiara-core`. There is no second circuit model or
 solver in JavaScript.
 
 ## Start
 
-Keep the TIARA2 checkout beside TIARA. Cargo uses the patched Iced renderer
-in `../TIARA2/TIARA/vendor`. Paths beginning with `examples/` in this guide
-refer to `../TIARA2/TIARA/examples/` from the application repository root.
-Run `git -C ../TIARA2 lfs pull` there to fetch circuit files and graph data.
+Start with this checkout and run `git lfs pull` at its root.
+The named TINA examples in the walkthroughs refer to optional files from
+a user's installation. The public tests use original inputs in
+[`tests/fixtures`](../../tests/fixtures/) and run without those examples.
 
 On Windows, install the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/):
 the Rust MSVC toolchain, C++ build tools, and WebView2. Use Node 22.12 or later.
@@ -58,9 +57,7 @@ or **Esc** to return to the circuit. Coordinates are in millimetres.
 Choose one layer beside **Export Gerber…**, review the conversion and save
 a separate `.gbr`. The output contains plotted geometry with arcs approximated
 by straight segments. It omits comments, layer functions and film polarity.
-Keep the original drill files for machining. See the
-[format guide](https://github.com/MovGP0/TIARA2/blob/main/TIARA/docs/format-adapters.md)
-for supported commands, file limits and export capabilities.
+Keep the original drill files for machining.
 
 ### Showing component units and tolerances
 
@@ -357,11 +354,6 @@ packages and includes `SHA256SUMS.txt`. To deploy, select **GitHub Actions**
 under **Settings → Pages**, run **Desktop packages** on main and select
 **Publish all six verified packages to GitHub Pages from main**. A packaging
 push to main also deploys if its last commit mentions `[publish preview]`.
-
-Cargo resolves the Iced workspace patch even when packaging only Tauri.
-On the isolated packaging runners, the checksum-pinned public renderer
-supplies the matching manifest. CI fails if the desktop dependency tree
-includes the renderer. Local workspace builds and tests still use TIARA2.
 
 The [wordmark](src/brand/tiara.svg) and [app icon](src/brand/icon.svg) are
 editable SVGs. The wordmark defines one via and places it at trace junctions.
@@ -886,10 +878,8 @@ and the complete axis property dialogs remain open work.
 Native rotation and mirroring are applied once by the frontend. Hit,
 selection, and fit bounds include complete projected geometry and saved pins.
 A TSM layout that differs from the own symbol keeps its pins and a marked
-placeholder. The Iced symbol, grid, zoom, and menu repairs have separate commits.
-The own five-part palette uses `glyph/symbols/draft.json` for its body paths,
-bounds, and pin layout. The frontend, Rust adapter, and Iced print producer
-read this shared TIARA definition.
+placeholder. The frontend and Rust adapter share the body paths, bounds
+and pin layout defined in `glyph/symbols/draft.json`.
 
 Native edits are checked by encoding and decoding the complete candidate
 before acceptance. The core writer repeats this check before writing files.
@@ -962,17 +952,9 @@ complete component workflows, and `.7.14.4` tracks remaining editor controls.
 
 ## Reference inventory
 
-`src/reference/main-ui.json` is generated from the `crates/tiara-ui/src` tree on TIARA main.
-Its reference is the Git tree hash of those sources. It contains 329 menu entries,
+`src/reference/main-ui.json` records the former interface at the Git tree hash in the inventory. It contains 329 menu entries,
 58 window kinds, 15 component groups and 295 production UI source paths with
 Git object hashes. It contains no installed component data.
 
-From the repository root, verify the inventory with:
-
-```powershell
-python ../TIARA2/TIARA/analysis/Export-TauriUiReference.py --check
-```
-
-Use `--reference <commit>` to select an explicit baseline. The exporter rejects
-unrecognized source syntax. Open migration issues remain the source of work
-status; an inventory entry or a disabled menu item is not a completed feature.
+The inventory is a historical snapshot. A menu entry may represent a
+command whose implementation is still pending.

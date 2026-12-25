@@ -36,7 +36,7 @@ fn rejects_partial_records_and_line_injection() -> std::io::Result<()> {
 }
 
 #[test]
-fn dotted_version_and_repository_examples_round_trip() -> std::io::Result<()> {
+fn dotted_version_and_schematic_lines_round_trip() -> std::io::Result<()> {
     let source = b"Version 4.1\r\nSHEET 1 880 680\r\n";
     let file = decode(source)?;
     assert_eq!(
@@ -48,20 +48,12 @@ fn dotted_version_and_repository_examples_round_trip() -> std::io::Result<()> {
     );
     assert_eq!(encode(&file)?, source);
     assert!(decode(b"Version 4.1.0").is_err());
-    let folder = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Import/LTSpice");
-    let mut count = 0;
-    for entry in std::fs::read_dir(folder)? {
-        let path = entry?.path();
-        if path
-            .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("asc"))
-        {
-            let bytes = std::fs::read(&path)?;
-            let encoded = encode(&decode(&bytes)?)?;
-            assert!(encoded == bytes, "Changed {}", path.display());
-            count += 1;
-        }
+    for name in ["divider.asc", "decay.asc"] {
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
+            .join("Spice")
+            .join(name);
+        let bytes = std::fs::read(path)?;
+        assert_eq!(encode(&decode(&bytes)?)?, bytes);
     }
-    assert!(count > 0);
     Ok(())
 }

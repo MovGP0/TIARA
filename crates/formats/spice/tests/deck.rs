@@ -2,9 +2,10 @@ use std::io;
 use tiara_format_spice::{Analysis, Card, Scale, Startup, decode, encode};
 
 #[test]
-fn repository_circuit_retains_subcircuits_probe_and_trailing_whitespace() -> io::Result<()> {
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Spice/global_node.cir");
-    let bytes = std::fs::read(path)?;
+fn filter_retains_subcircuits_probe_and_trailing_whitespace() -> io::Result<()> {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("Spice/filter.cir");
+    let mut bytes = std::fs::read(path)?;
+    bytes.extend_from_slice(b" \t\r\n");
     let file = decode(&bytes)?;
     assert_eq!(encode(&file)?, bytes);
     assert_eq!(
@@ -113,7 +114,7 @@ fn bad_boundaries_are_rejected_on_input_and_after_mutation() -> io::Result<()> {
 
 #[test]
 fn every_spice_example_keeps_original_cards_and_terminators() -> io::Result<()> {
-    let dir = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Spice");
+    let dir = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("Spice");
     let mut count = 0;
     for entry in std::fs::read_dir(dir)? {
         let path = entry?.path();
@@ -128,6 +129,6 @@ fn every_spice_example_keeps_original_cards_and_terminators() -> io::Result<()> 
             count += 1;
         }
     }
-    assert!(count > 0);
+    assert!(count >= 3);
     Ok(())
 }

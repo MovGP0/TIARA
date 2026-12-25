@@ -1,0 +1,5 @@
+* Two diode models with different emission coefficients
+.model Detector D(Is=10n N=1.1)
+.MODEL Limiter D(IS=2p
++ RS=0.25 N=1.8) ; series resistance
+.end

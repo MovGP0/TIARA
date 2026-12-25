@@ -10,18 +10,22 @@ use crate::schematic_file::{
 };
 
 fn example(name: &str) -> io::Result<Vec<u8>> {
-    std::fs::read(Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(name))
+    std::fs::read(
+        Path::new(env!("TIARA_TEST_FIXTURES"))
+            .to_path_buf()
+            .join(name),
+    )
 }
 
 #[test]
 fn native_text_reads_file_annotations_with_font_and_native_anchor()
 -> Result<(), Box<dyn std::error::Error>> {
-    let circuit = decode(&example("VDIVIDE.TSC")?)?;
-    let title = circuit.notes().first().ok_or("Missing VDIVIDE title")?;
-    assert_eq!(title.text, "Voltage Division");
+    let circuit = decode(&example("notes/labels.tsc")?)?;
+    let title = circuit.notes().first().ok_or("Missing Unicode title")?;
+    assert_eq!(title.text, "Test bench Δ");
     assert_eq!(title.text_format, TextFormat::Plain);
     assert_eq!(title.at, Point::new(23, 3));
-    let native = title.native_text.as_ref().ok_or("Missing VDIVIDE font")?;
+    let native = title.native_text.as_ref().ok_or("Missing Unicode font")?;
     assert_eq!(native.sub_grid, [3, 0]);
     assert_eq!(native.font_family, "Arial");
     assert_eq!(
@@ -30,14 +34,16 @@ fn native_text_reads_file_annotations_with_font_and_native_anchor()
     );
     assert_eq!(native.background, None);
     assert_eq!(native.line_attributes, [0]);
-    assert!(circuit.notes().iter().any(|note| {
-        note.text.starts_with("DC result:") && note.text_format == TextFormat::Tina
-    }));
+    assert!(
+        circuit.notes().iter().any(|note| {
+            note.text.starts_with("Ratio = ") && note.text_format == TextFormat::Tina
+        })
+    );
 
-    let legacy = decode(&example("OHMSLAW.TSC")?)?;
-    let title = legacy.notes().first().ok_or("Missing OHMSLAW title")?;
-    assert_eq!(title.text, "Ohm's Law");
-    let native = title.native_text.as_ref().ok_or("Missing OHMSLAW font")?;
+    let legacy = decode(&example("notes/legacy.tsc")?)?;
+    let title = legacy.notes().first().ok_or("Missing legacy title")?;
+    assert_eq!(title.text, "Probe's gain");
+    let native = title.native_text.as_ref().ok_or("Missing legacy font")?;
     assert_eq!(
         (
             native.font_family.as_str(),
@@ -53,7 +59,7 @@ fn native_text_reads_file_annotations_with_font_and_native_anchor()
 fn native_text_records_survive_unrelated_writes_and_opaque_versions_keep_order()
 -> Result<(), Box<dyn std::error::Error>> {
     let kept = record(texts::TAG, 0x103, b"future text body");
-    let container = decode_container(&example("VDIVIDE.TSC")?)?;
+    let container = decode_container(&example("notes/labels.tsc")?)?;
     let title = container
         .records
         .iter()
@@ -83,7 +89,7 @@ fn native_text_records_survive_unrelated_writes_and_opaque_versions_keep_order()
 #[test]
 fn native_text_clipboard_translates_outer_anchor_and_retains_the_exact_body()
 -> Result<(), Box<dyn std::error::Error>> {
-    let mut source = Sheet::holding(decode(&example("VDIVIDE.TSC")?)?);
+    let mut source = Sheet::holding(decode(&example("notes/labels.tsc")?)?);
     let title = source.document().notes().first().ok_or("Missing title")?;
     let id = title.id;
     source.select(id, false);
@@ -121,7 +127,7 @@ fn native_text_clipboard_translates_outer_anchor_and_retains_the_exact_body()
     );
     let reopened = decode(&saved)?;
     assert_eq!(reopened.notes()[0].at, Point::new(-1, 4));
-    assert_eq!(reopened.notes()[0].text, "Voltage Division");
+    assert_eq!(reopened.notes()[0].text, "Test bench Δ");
     target.paste_selection_with_labels(Point::new(0, 0), PasteLabels::Preserve)?;
     let repeated = decode_container(&checked::encode(target.document())?.0)?.records;
     assert_eq!(repeated[0], placed[0]);
@@ -183,21 +189,21 @@ fn native_text_creation_distinguishes_literal_commands_from_equations_and_keeps_
 #[test]
 fn native_text_edit_preserves_legacy_style_when_unicode_requires_a_newer_text_revision()
 -> Result<(), Box<dyn std::error::Error>> {
-    let mut sheet = Sheet::holding(decode(&example("OHMSLAW.TSC")?)?);
+    let mut sheet = Sheet::holding(decode(&example("notes/legacy.tsc")?)?);
     let original = sheet
         .document()
         .notes()
         .first()
         .ok_or("Missing legacy title")?
         .clone();
-    sheet.replace_text(original.id, "Ohm’s Law".into(), TextFormat::Plain)?;
+    sheet.replace_text(original.id, "Probe’s gain".into(), TextFormat::Plain)?;
     let short = decode_container(&checked::encode(sheet.document())?.0)?.records;
     let short = short
         .iter()
         .find(|record| record.tag == texts::TAG)
         .ok_or("Missing updated short record")?;
     assert!(matches!(read_i16(&short.data, 4), Some(0x30 | 0x40)));
-    sheet.replace_text(original.id, "Ω Law 🧪".into(), TextFormat::Plain)?;
+    sheet.replace_text(original.id, "Gain Ω 🧪".into(), TextFormat::Plain)?;
     let saved = checked::encode(sheet.document())?.0;
     let container = decode_container(&saved)?;
     let changed = container
@@ -211,6 +217,6 @@ fn native_text_edit_preserves_legacy_style_when_unicode_requires_a_newer_text_re
     let note = reopen.notes().first().ok_or("Missing changed title")?;
     assert_eq!(note.native_text, original.native_text);
     assert_eq!(note.at, original.at);
-    assert_eq!(note.text, "Ω Law 🧪");
+    assert_eq!(note.text, "Gain Ω 🧪");
     Ok(())
 }

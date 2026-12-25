@@ -1,15 +1,14 @@
-use std::{io, path::Path};
+use std::io;
 use tiara_format_intel_hex::{Document, IntelHex, Record, decode, encode};
 use tiara_format_ports::{Export, Import};
 
 #[test]
-fn pic_examples_keep_order_and_spelling() -> io::Result<()> {
-    for name in [
-        "Microcontrollers/Pic/rb0 int.hex",
-        "PCB/PIC Calculator/calc.hex",
-        "PCB/PIC Calculator/calc_sim.hex",
+fn sparse_images_keep_physical_order_and_original_hex_case() -> io::Result<()> {
+    for text in [
+        ":0400100001020304E2\n:02000000ff00ff\n:00000001ff",
+        ":020000040002F8\r\n:02008000aa557F\r\n:00000001FF\r\n",
+        ":020000021000EC\n:01002000aa35\n:01001000bb34\n:00000001FF\n",
     ] {
-        let text = std::fs::read_to_string(Path::new(env!("TIARA_EXAMPLES")).join(name))?;
         let lines = IntelHex.import(text.as_bytes())?;
         assert!(lines.iter().map(String::as_str).eq(text.lines()));
         let mut output = Vec::new();

@@ -1,0 +1,4 @@
+* Complementary test devices
+.Model HighSide PNP (BF=70)
+.model LowSide NPN (BF=110 IS=1f VAF=80)
+.end

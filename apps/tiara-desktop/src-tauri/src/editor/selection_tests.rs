@@ -2,12 +2,9 @@ use super::*;
 
 #[test]
 fn jumper_selection_follows_the_clock_across_the_sheet_without_editing() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let mut editor = Editor::default();
-    let before =
-        editor.open(&std::path::Path::new(env!("TIARA_EXAMPLES")).join("MEAS/TC-0500.TSC"))?;
+    let mut editor = super::digital::tests::fixture_editor();
+    let before = editor
+        .open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/feedback.tsc"))?;
     let wire_at = |x, y| {
         before
             .wires
@@ -131,7 +128,7 @@ fn group_selection_is_atomic_covers_all_items_and_does_not_change_history() -> R
 
 #[test]
 fn group_selection_in_a_native_circuit_keeps_the_saved_bytes() -> Result<(), String> {
-    let input = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let input = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let source = std::fs::read(&input).map_err(|error| error.to_string())?;
     let mut editor = Editor::default();
     let opened = editor.open(&input)?;

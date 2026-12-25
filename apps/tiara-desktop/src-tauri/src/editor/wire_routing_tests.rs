@@ -92,7 +92,7 @@ fn disabled_routing_raw_edits_axis_aligned_wires_and_noop_endpoints_keep_their_m
 
 #[test]
 fn native_routing_round_trips_and_a_refused_second_leg_accepts_neither_leg() -> Result<(), String> {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let path = test_file("auto-wire-native.tsc").map_err(|error| error.to_string())?;
     let mut editor = Editor::default();
     let initial = editor.open(&source)?;

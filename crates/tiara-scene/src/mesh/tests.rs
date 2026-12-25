@@ -73,10 +73,10 @@ fn refuses_partial_or_excessive_geometry() {
 }
 
 #[test]
-fn usb_enclosures_preserve_materials_and_all_indexed_triangles() -> io::Result<()> {
-    for (side, shapes, triangles) in [("top", 120, 1368), ("bottom", 125, 1550)] {
-        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
-            .join(format!("PCB/USB dongle/enclosure12704_{side}.WRL"));
+fn mechanical_parts_preserve_materials_and_all_indexed_triangles() -> io::Result<()> {
+    for (part, shapes, triangles) in [("washer", 4, 16 * 4 * 2), ("key", 8, 2 * 4 + 6 * 2)] {
+        let path =
+            std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join(format!("PCB/{part}.wrl"));
         let src = std::fs::read_to_string(path)?;
         let scene = Parser::new(&src, "")
             .parse()
@@ -92,12 +92,46 @@ fn usb_enclosures_preserve_materials_and_all_indexed_triangles() -> io::Result<(
         );
         for s in &mesh.surfaces {
             assert!(!s.solid);
-            assert!((s.material.diffuse[0] - 0.479).abs() < 1e-6);
+            assert_eq!(s.material.diffuse, [0.25, 0.75, 0.5]);
+            check_winding(s);
             assert!(
                 s.normals
                     .iter()
                     .all(|n| (DVec3::from_array(*n).length() - 1.).abs() < 1e-8)
             );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn an_array_of_indexed_washers_preserves_each_instance() -> io::Result<()> {
+    use std::fmt::Write as _;
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("PCB/washer.wrl");
+    let source = std::fs::read_to_string(path)?;
+    let mut body = format!("DEF washer Group {{ children [\n{source}\n] }}\n");
+    for slot in 1..32 {
+        writeln!(
+            body,
+            "Transform {{ translation {} 0 0 children [ USE washer ] }}",
+            12 * slot
+        )
+        .map_err(io::Error::other)?;
+    }
+    let mesh = map(&body, MeshMapper::Metres)?;
+    assert_eq!(mesh.surfaces.len(), 32 * 4);
+    for (slot, washer) in (0..32).zip(mesh.surfaces.as_chunks::<4>().0) {
+        let center = 12_000.0 * f64::from(slot);
+        for surface in washer {
+            assert_eq!(surface.triangles.len(), 16 * 2);
+            assert_eq!(surface.material.diffuse, [0.25, 0.75, 0.5]);
+            assert!(
+                surface
+                    .positions
+                    .iter()
+                    .all(|p| (p[0] - center).abs() <= 5000.)
+            );
+            check_winding(surface);
         }
     }
     Ok(())

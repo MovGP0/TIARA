@@ -326,7 +326,7 @@ mod tests {
     fn generator_port_round_trips_the_examples_and_makes_repeat_explicit() -> io::Result<()> {
         for name in ["Triangle.pwl", "TriangleRel.pwl"] {
             let bytes = std::fs::read(
-                Path::new(env!("TIARA_EXAMPLES"))
+                Path::new(env!("TIARA_TEST_FIXTURES"))
                     .join("User Excitations")
                     .join(name),
             )?;
@@ -346,11 +346,11 @@ mod tests {
     #[test]
     fn absolute_and_relative_example_rows_have_the_same_knots() {
         let absolute = include_str!(concat!(
-            env!("TIARA_EXAMPLES"),
+            env!("TIARA_TEST_FIXTURES"),
             "/User Excitations/Triangle.pwl"
         ));
         let relative = include_str!(concat!(
-            env!("TIARA_EXAMPLES"),
+            env!("TIARA_TEST_FIXTURES"),
             "/User Excitations/TriangleRel.pwl"
         ));
         let expected = PwlProgram::parse(absolute, 0, None)
@@ -372,7 +372,7 @@ mod tests {
 
     #[test]
     fn file_reads_the_original_absolute_and_relative_row_formats() {
-        let directory = Path::new(env!("TIARA_EXAMPLES")).join("User Excitations");
+        let directory = Path::new(env!("TIARA_TEST_FIXTURES")).join("User Excitations");
         let absolute = PwlProgram::parse("FILE Triangle.pwl", 0, Some(&directory))
             .unwrap()
             .knots(0.004)

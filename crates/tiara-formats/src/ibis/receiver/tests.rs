@@ -127,8 +127,8 @@ fn malformed_or_unmapped_electrical_data_cannot_disappear() {
 
 #[test]
 fn all_repository_input_choices_have_usable_tables() -> io::Result<()> {
-    for (name, expected) in [("sn74ls240", 90), ("ads1259", 36), ("c6748_zce", 96)] {
-        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+    for (name, expected) in [("buffer", 32 * 3), ("monitor", 13 * 3), ("matrix", 32 * 3)] {
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
             .join("IBIS")
             .join(format!("{name}.ibs"));
         let lib = DeviceLibrary::read(&std::fs::read(path)?)?;
@@ -152,15 +152,15 @@ fn all_repository_input_choices_have_usable_tables() -> io::Result<()> {
                     for corner in [Typical, Minimum, Maximum] {
                         let rx = lib.receiver(&component.name, &pin.name, choice, corner)?;
                         assert!(!rx.ground().is_empty());
-                        assert_eq!(rx.power().is_empty(), name == "sn74ls240");
+                        assert_eq!(rx.power().is_empty(), name == "buffer");
                         assert!(rx.die_capacitance > 0.0);
-                        if name == "ads1259"
+                        if name == "monitor"
                             && pin.name == "3"
-                            && model.name == "DIN_3"
+                            && model.name == "LowRange"
                             && corner == Minimum
                         {
-                            assert!((rx.die_capacitance - 4.637_101e-12).abs() < 1e-24);
-                            assert!((rx.power_reference - 2.7).abs() < 1e-14);
+                            assert!((rx.die_capacitance - 3.25e-12).abs() < 1e-24);
+                            assert!((rx.power_reference - 2.25).abs() < 1e-14);
                         }
                         count += 1;
                     }

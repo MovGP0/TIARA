@@ -624,8 +624,8 @@ fn repository_device_libraries_map_and_reopen_with_their_original_metadata() -> 
 {
     use tiara_format_ports::{Export, Import};
     let mut counts = [0; 3];
-    for name in ["sn74ls240.ibs", "ads1259.ibs", "c6748_zce.ibs"] {
-        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+    for name in ["buffer.ibs", "monitor.ibs", "matrix.ibs"] {
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
             .join("IBIS")
             .join(name);
         let source = std::fs::read(path)?;
@@ -638,17 +638,14 @@ fn repository_device_libraries_map_and_reopen_with_their_original_metadata() -> 
         let mut bytes = Vec::new();
         writer.export(&library, &mut bytes)?;
         assert!(bytes == source, "{name}");
-        if name == "sn74ls240.ibs" {
+        if name == "buffer.ibs" {
             let pin = &library.components[0].pins[0];
-            assert_eq!(pin.signal, "1G_NOT");
+            assert_eq!(pin.signal, "EN0");
             let rlc = pin.parasitics;
-            assert!(rlc.resistance.is_some_and(|r| (r - 0.042).abs() < 1e-14));
-            assert!(rlc.inductance.is_some_and(|l| (l - 6.336e-9).abs() < 1e-20));
-            assert!(
-                rlc.capacitance
-                    .is_some_and(|c| (c - 0.865e-12).abs() < 1e-23)
-            );
-            assert_eq!(library.models[0].input_low, "0.8");
+            assert!(rlc.resistance.is_some_and(|r| (r - 0.075).abs() < 1e-14));
+            assert!(rlc.inductance.is_some_and(|l| (l - 3.5e-9).abs() < 1e-20));
+            assert!(rlc.capacitance.is_some_and(|c| (c - 1.5e-12).abs() < 1e-23));
+            assert_eq!(library.models[0].input_low, "0.6");
             assert!(!library.models[2].falling_ramp.is_empty());
         }
         let model = library
@@ -672,7 +669,7 @@ fn repository_device_libraries_map_and_reopen_with_their_original_metadata() -> 
             1
         );
     }
-    assert_eq!(counts, [5, 32, 10]);
+    assert_eq!(counts, [5, 31, 9]);
     Ok(())
 }
 

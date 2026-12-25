@@ -390,17 +390,16 @@ fn native_check_is_available_but_apply_does_not_change_native_content() {
 }
 
 #[test]
-fn native_global_parameter_editor_preserves_the_saved_op_amp_assignments() -> Result<(), String> {
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
-        .join("Global parameters/Invert Gain OpAmp Circuit Global Parameters.TSC");
+fn native_global_parameter_editor_preserves_the_loaded_divider_assignments() -> Result<(), String> {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("notes/parameters.tsc");
     let mut editor = Editor::default();
     editor.open(&path)?;
     let initial = editor.open_global_parameters();
     assert!(initial.can_apply);
     assert!(!initial.can_place);
     assert_eq!(initial.rows.len(), 12);
-    assert_eq!(initial.rows[9].name, "Rf");
-    assert_eq!(initial.rows[9].value, "-Gain*Rg*(1+1/A)/(1+Gain/A)");
+    assert_eq!(initial.rows[9].name, "Output");
+    assert_eq!(initial.rows[9].value, "Supply*Parallel/(Series+Parallel)");
     let checked = editor.change_global_parameters(
         &initial.session,
         GlobalParameterAction::Check {
@@ -409,14 +408,15 @@ fn native_global_parameter_editor_preserves_the_saved_op_amp_assignments() -> Re
     )?;
     assert!(!checked.closed && !checked.changed);
     assert_eq!(checked.results.len(), 12);
-    let rf: f64 = checked.results[9]
+    let output: f64 = checked.results[9]
         .value
         .parse()
         .map_err(|error: std::num::ParseFloatError| error.to_string())?;
-    let expected_rf = 10.0 * 1000.0 * (1.0 + 1.0 / 100_000.0) / (1.0 - 10.0 / 100_000.0);
-    assert!((rf - expected_rf).abs() < 1e-8);
+    // The 4k load in parallel with 4k gives 2k, in series with 3k.
+    let expected = 12. * 2. / (3. + 2.);
+    assert!((output - expected).abs() < 1e-8);
     let mut rows = initial.rows;
-    rows[9].value = "12k+Rg".into();
+    rows[9].value = "Supply/2".into();
     let reply = editor
         .change_global_parameters(&initial.session, GlobalParameterAction::Accept { rows })?;
     assert!(reply.closed && reply.changed);
@@ -424,7 +424,7 @@ fn native_global_parameter_editor_preserves_the_saved_op_amp_assignments() -> Re
     assert!(!editor.edit(Edit::Undo {})?.modified);
     assert_eq!(
         editor.sheet.document().global_parameters().rows[9].value,
-        "-Gain*Rg*(1+1/A)/(1+Gain/A)"
+        "Supply*Parallel/(Series+Parallel)"
     );
     assert!(editor.edit(Edit::Redo {})?.modified);
 
@@ -438,8 +438,8 @@ fn native_global_parameter_editor_preserves_the_saved_op_amp_assignments() -> Re
     assert!(!reopened_result?.modified);
     let reopened = reopened.open_global_parameters();
     assert_eq!(reopened.rows.len(), 12);
-    assert_eq!(reopened.rows[9].value, "12k+Rg");
-    assert_eq!(reopened.rows[10].name, "VoutDC");
+    assert_eq!(reopened.rows[9].value, "Supply/2");
+    assert_eq!(reopened.rows[10].name, "ErrorV");
     Ok(())
 }
 

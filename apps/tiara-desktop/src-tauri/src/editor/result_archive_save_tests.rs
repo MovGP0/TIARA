@@ -1,5 +1,6 @@
 use std::fs;
 
+use super::result_archive_tests::{diagrams, write_archive};
 use super::*;
 use crate::editor::output_path_tests::TestFile;
 use crate::result_axis::AxisScale as PresentationScale;
@@ -88,13 +89,11 @@ fn digital_timing_rejects_bad_end_times_before_publication() {
 
 #[test]
 fn digital_timing_half_adder_publishes_exact_independent_lanes() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
+    let library = crate::ComponentLibrary::at(None);
     let mut workspace = Workspace::default();
     let editor = workspace.active_mut();
-    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC"))?;
+    *editor = crate::editor::digital::tests::fixture_editor();
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc"))?;
     let (owner, pages) = editor
         .prepare_digital_timing(&library, "1m", false)?
         .execute()?;
@@ -1057,12 +1056,6 @@ fn computed_save_refuses_stale_samples_and_preserves_a_replaced_file() -> TestRe
     Ok(())
 }
 
-fn fixture(relative: &str) -> PathBuf {
-    Path::new(env!("TIARA_EXAMPLES"))
-        .to_path_buf()
-        .join(relative)
-}
-
 fn open(workspace: &mut Workspace, path: &Path) -> Result<AnalysisStatus, String> {
     let editor = workspace.active_mut();
     let (prepared, pages) = editor.prepare_result_archive().read(path.into())?;
@@ -1135,9 +1128,7 @@ fn stage_axis_and_pen(workspace: &mut Workspace, run: &AnalysisRun) -> TestResul
 fn save_as_and_save_keep_all_archive_pages_and_source_samples() -> TestResult {
     let input = TestFile::new("tdr");
     let output = TestFile::new("tdr");
-    let original = fs::read(fixture(
-        "MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr",
-    ))?;
+    let original = diagrams::comparison()?;
     fs::write(&input.0, &original)?;
     let mut workspace = Workspace::default();
     let loaded = open(&mut workspace, &input.0)?;
@@ -1238,7 +1229,7 @@ fn save_as_and_save_keep_all_archive_pages_and_source_samples() -> TestResult {
 fn cancellation_stale_requests_and_write_failures_leave_the_draft_available() -> TestResult {
     let input = TestFile::new("tdr");
     let output = TestFile::new("tdr");
-    let original = fs::read(fixture("MEAS/RLC_1_meas_transient_1.tdr"))?;
+    let original = diagrams::transient()?;
     fs::write(&input.0, &original)?;
     let mut workspace = Workspace::default();
     let page = open(&mut workspace, &input.0)?
@@ -1282,10 +1273,10 @@ fn cancellation_stale_requests_and_write_failures_leave_the_draft_available() ->
 
 #[test]
 fn stages_changes_from_separate_projections_on_the_same_native_axis() -> TestResult {
-    let input = fixture("IBIS/Impedance matching of TMS320C6748.tdr");
+    let input = write_archive(&diagrams::annotated()?)?;
     let output = TestFile::new("tdr");
     let mut workspace = Workspace::default();
-    let status = open(&mut workspace, &input)?;
+    let status = open(&mut workspace, &input.0)?;
     let editor = workspace.active_mut();
     let mut shared = None;
     for tab in &status.pages {
@@ -1351,9 +1342,8 @@ fn saves_digital_pens_and_refuses_an_alias_of_an_open_circuit() -> TestResult {
     workspace.active_mut().save(&circuit.0)?;
     let alias = circuit.alias("tdr");
     let circuit_bytes = fs::read(&circuit.0)?;
-    let input =
-        fixture("MEAS/Analog Digital/Digital Circuits/TC-01040100 Full adder_meas_digital_1.tdr");
-    let loaded = open(&mut workspace, &input)?
+    let input = write_archive(&diagrams::digital()?)?;
+    let loaded = open(&mut workspace, &input.0)?
         .result
         .ok_or("Missing digital result")?;
     let archived = loaded.archive.as_ref().ok_or("Missing digital archive")?;
@@ -1422,9 +1412,7 @@ fn text_edits_invalidate_old_save_and_belong_to_the_shared_archive() -> TestResu
     use ArchiveTextAction::{Delete, Edit, Insert, Move};
     let input = TestFile::new("tdr");
     let output = TestFile::new("tdr");
-    let original = fs::read(fixture(
-        "MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr",
-    ))?;
+    let original = diagrams::comparison()?;
     fs::write(&input.0, &original)?;
     let mut workspace = Workspace::default();
     let loaded = open(&mut workspace, &input.0)?;
@@ -1504,19 +1492,21 @@ fn text_edits_invalidate_old_save_and_belong_to_the_shared_archive() -> TestResu
 #[test]
 fn linked_text_keeps_its_anchor_and_only_the_owning_plot_can_edit_it() -> TestResult {
     let mut workspace = Workspace::default();
-    let input = fixture("IBIS/Impedance matching of TMS320C6748.tdr");
-    let run = open(&mut workspace, &input)?.result.ok_or("Missing page")?;
+    let input = write_archive(&diagrams::annotated()?)?;
+    let run = open(&mut workspace, &input.0)?
+        .result
+        .ok_or("Missing page")?;
     let plot = run
         .archive
         .as_ref()
         .ok_or("Missing archive")?
         .plots
         .iter()
-        .position(|p| p.saved_text.iter().any(|label| label.id == 24))
+        .position(|p| p.saved_text.iter().any(|label| label.id == 20))
         .ok_or("Missing linked label")?;
     let editor = workspace.active_mut();
     let action = ArchiveTextAction::Edit {
-        id: 24,
+        id: 20,
         draft: free_label("Load Ω").draft,
     };
     assert!(
@@ -1529,18 +1519,18 @@ fn linked_text_keeps_its_anchor_and_only_the_owning_plot_can_edit_it() -> TestRe
         &run.id,
         plot,
         &ArchiveTextAction::Move {
-            id: 24,
+            id: 20,
             position: [1.5, -4.],
         },
     )?;
     let destination = TestFile::new("tdr");
     let save = editor.prepare_result_archive_save(&run.id)?;
     workspace.finish_result_archive_save(&save, &destination.0)?;
-    let before = fs::read(input)?;
+    let before = fs::read(&input.0)?;
     let after = fs::read(&destination.0)?;
     let old = tdr::decode(&before)?.chart_text()?;
     let new = tdr::decode(&after)?.chart_text()?;
-    assert_eq!(new[0].curve, Some(18));
+    assert_eq!(new[0].curve, Some(16));
     assert_eq!(
         new[0].point_to.map(f64::to_bits),
         old[0].point_to.map(f64::to_bits)
@@ -1605,23 +1595,25 @@ fn check_row_pointer(workspace: &mut Workspace, page: &str, id: u32) -> TestResu
 #[test]
 fn inserted_anchor_can_be_reassigned_without_editing_neighbours() -> TestResult {
     let mut workspace = Workspace::default();
-    let input = fixture("IBIS/Impedance matching of TMS320C6748.tdr");
-    let run = open(&mut workspace, &input)?.result.ok_or("Missing page")?;
+    let input = write_archive(&diagrams::annotated()?)?;
+    let run = open(&mut workspace, &input.0)?
+        .result
+        .ok_or("Missing page")?;
     let plots = &run.archive.as_ref().ok_or("Missing archive")?.plots;
     let (index, plot) = plots
         .iter()
         .enumerate()
-        .find(|(_, p)| p.saved_text.iter().any(|label| label.id == 24))
+        .find(|(_, p)| p.saved_text.iter().any(|label| label.id == 20))
         .ok_or("Missing label")?;
     let from = plot
         .curves
         .iter()
-        .position(|curve| curve.native_curve == 18)
+        .position(|curve| curve.native_curve == 16)
         .ok_or("Missing first curve")?;
     let to = plot
         .curves
         .iter()
-        .position(|curve| curve.native_curve == 14)
+        .position(|curve| curve.native_curve == 12)
         .ok_or("Missing second curve")?;
     let editor = workspace.active_mut();
     let id = editor.stage_result_archive_text(
@@ -1648,18 +1640,21 @@ fn inserted_anchor_can_be_reassigned_without_editing_neighbours() -> TestResult 
     let output = fs::read(&file.0)?;
     let labels = tdr::decode(&output)?.chart_text()?;
     assert_eq!(labels[2].id, id);
-    assert_eq!(labels[2].curve, Some(14));
+    assert_eq!(labels[2].curve, Some(12));
     assert_eq!(
         labels[2].point_to.map(f64::to_bits),
         [1f64, 4.].map(f64::to_bits)
     );
-    assert_eq!(&labels[..2], tdr::decode(&fs::read(input)?)?.chart_text()?);
+    assert_eq!(
+        &labels[..2],
+        tdr::decode(&fs::read(&input.0)?)?.chart_text()?
+    );
     Ok(())
 }
 
 #[test]
 fn figure_projection_resolves_native_curve_ids_and_survives_save_as() -> TestResult {
-    let base = fs::read(fixture("IBIS/Impedance matching of TMS320C6748.tdr"))?;
+    let base = diagrams::annotated()?;
     let archive = tdr::decode(&base)?;
     let page = archive
         .chart_pages()?
@@ -1668,9 +1663,9 @@ fn figure_projection_resolves_native_curve_ids_and_survives_save_as() -> TestRes
             p.coordinates
                 .iter()
                 .flat_map(|g| &g.curves)
-                .any(|c| c.id == 18)
+                .any(|c| c.id == 16)
         })
-        .ok_or("Missing IBIS curve")?
+        .ok_or("Missing load curve")?
         .id;
     let pen = ChartPen {
         color: 0x0012_3456,
@@ -1683,7 +1678,7 @@ fn figure_projection_resolves_native_curve_ids_and_survives_save_as() -> TestRes
             pixels: [[5, 6], [7, 8]],
         },
         pen,
-        curve: Some(18),
+        curve: Some(16),
     };
     let line = tdr::ChartDrawing {
         geometry: tdr::ChartGeometry::Line {
@@ -1723,7 +1718,7 @@ fn figure_projection_resolves_native_curve_ids_and_survives_save_as() -> TestRes
         .find(|(_, f)| f.anchor.is_some())
         .ok_or("Missing linked figure")?;
     let index = figure.anchor.ok_or("Missing attachment")?;
-    assert_eq!(plot.curves[index].native_curve, 18);
+    assert_eq!(plot.curves[index].native_curve, 16);
     assert_eq!(figure.object_index, archive.objects.len() + 1);
     let json = serde_json::to_value(figure)?;
     assert_eq!(json["kind"], "circle");
@@ -1748,9 +1743,9 @@ fn line_action(anchor: Option<usize>) -> Result<crate::ArchiveFigureAction, serd
 #[test]
 fn figure_edits_rebind_after_text_deletion_and_refuse_stale_revisions() -> TestResult {
     use crate::ArchiveFigureAction::{Delete, Move, Pen};
-    let fixture = fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr");
+    let fixture = write_archive(&diagrams::comparison()?)?;
     let mut workspace = Workspace::default();
-    let loaded = open(&mut workspace, &fixture)?;
+    let loaded = open(&mut workspace, &fixture.0)?;
     let first = &loaded.pages[0].id;
     let second = &loaded.pages[1].id;
     let editor = workspace.active_mut();
@@ -1827,7 +1822,7 @@ fn figure_edits_rebind_after_text_deletion_and_refuse_stale_revisions() -> TestR
     );
     assert_eq!(
         native.chart_pages()?,
-        tdr::decode(&fs::read(&fixture)?)?.chart_pages()?
+        tdr::decode(&fs::read(&fixture.0)?)?.chart_pages()?
     );
     Ok(())
 }

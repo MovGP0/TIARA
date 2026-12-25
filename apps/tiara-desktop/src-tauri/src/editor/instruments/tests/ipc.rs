@@ -117,13 +117,11 @@ fn ipc_waveform_keeps_capacitor_charge_between_reads() -> Result<(), String> {
 }
 
 #[test]
-fn ipc_installed_half_adder_samples_both_sides_of_input_transitions() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+fn ipc_half_adder_samples_both_sides_of_input_transitions() -> Result<(), String> {
     let mut workspace = Workspace::default();
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC");
-    let owner = workspace.open(&path)?.interactive_owner;
+    *workspace.active_mut() = crate::editor::digital::tests::fixture_editor();
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc");
+    let owner = workspace.active_mut().open(&path)?.interactive_owner;
     // Input_A is the displayed lane. PSG1 drives it from pin 2.
     let input = workspace
         .active_mut()
@@ -249,11 +247,9 @@ fn ipc_digital_trace_rejects_unknown_channels_and_invalid_batches() -> Result<()
 
 #[test]
 fn ipc_schematic_meter_follows_native_lc_and_applies_temporary_frequency() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("IMPPLOT.TSC");
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("measurements/series.tsc");
     let mut workspace = Workspace::default();
+    workspace.active_mut().symbols = crate::editor::measurement_symbols::symbols();
     let snapshot = workspace.active_mut().open(&path)?;
     let info = serde_json::to_value(&snapshot).map_err(|why| why.to_string())?;
     let meter = &info["impedanceMeters"][0];
@@ -276,7 +272,7 @@ fn ipc_schematic_meter_follows_native_lc_and_applies_temporary_frequency() -> Re
         assert_eq!(sample["instance"], instance);
         assert_eq!(sample["channel"], 7);
         let omega = std::f64::consts::TAU * hz;
-        let expected = omega.mul_add(8.2e-3, -1.0 / (omega * 1e-8));
+        let expected = omega.mul_add(6e-3, -1.0 / (omega * 22e-9));
         let x = sample["impedance"]["imaginary"]
             .as_f64()
             .ok_or("Missing reactance")?;
@@ -293,7 +289,7 @@ fn ipc_schematic_meter_follows_native_lc_and_applies_temporary_frequency() -> Re
     let readings = client.send(&json!({"type":"measure","target":target(&both)}))?;
     let panel = &readings["readings"][1]["panel"];
     let omega = std::f64::consts::TAU * 100_000.0;
-    let expected = 8.2e-3 - 1.0 / (omega * omega * 1e-8);
+    let expected = 6e-3 - 1.0 / (omega * omega * 22e-9);
     let inductance = panel["display"]["primary"]["value"]
         .as_f64()
         .ok_or("Missing inductance")?;

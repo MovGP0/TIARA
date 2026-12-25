@@ -191,13 +191,9 @@ fn digital_supply_holds_high_and_rejects_ground_and_driver_conflicts() {
     use tiara_circuit::{
         schematic_document::{Point, Sheet, WireKind},
         schematic_file,
-        symbol_library::SymbolLibrary,
     };
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return;
-    };
-    let mut symbols = SymbolLibrary::at(Some(home.into()));
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("HALFAVCC.TSC");
+    let mut symbols = super::fixture::symbols();
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder-hc.tsc");
     let doc = schematic_file::read_with_symbols(&path, &mut symbols).unwrap();
     let supply = doc
         .parts()

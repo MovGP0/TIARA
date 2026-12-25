@@ -5,8 +5,8 @@ use tiara_core::diagram_persistence::tdr;
 type Traces = BTreeMap<String, Vec<Transition>>;
 
 fn example(name: &str) -> PathBuf {
-    Path::new(env!("TIARA_EXAMPLES"))
-        .join("MEAS/Digital/Digital circuits")
+    Path::new(env!("TIARA_TEST_FIXTURES"))
+        .join("digital")
         .join(name)
 }
 
@@ -61,8 +61,51 @@ fn delayed(
     Ok(traces)
 }
 
-fn compare_capture(traces: &Traces, file: &str, names: &[&str]) {
-    let bytes = std::fs::read(example(file)).unwrap();
+// Construct a TDR reference from a truth table, independently of the solver.
+// Only store transitions, including each channel's value at t = 0.
+fn capture<const N: usize>(
+    names: &[&str; N],
+    rows: u32,
+    step_ms: u32,
+    truth: impl Fn(u32) -> [bool; N],
+) -> Vec<u8> {
+    use tdr::{DigitalState, DigitalTransition, NewDigitalChannel, NewDigitalSamples};
+    let mut traces = vec![Vec::<DigitalTransition>::new(); N];
+    for row in 0..rows {
+        for (events, high) in traces.iter_mut().zip(truth(row)) {
+            let state = if high {
+                DigitalState::High
+            } else {
+                DigitalState::Low
+            };
+            if events.last().is_none_or(|event| event.state != state) {
+                events.push(DigitalTransition {
+                    time: f64::from(row * step_ms) / 1000.0,
+                    state,
+                });
+            }
+        }
+    }
+    let channels = names
+        .iter()
+        .zip(&traces)
+        .enumerate()
+        .map(|(i, (&name, events))| NewDigitalChannel {
+            name,
+            signal_id: u16::try_from(i + 1).unwrap(),
+            samples: NewDigitalSamples::Scalar(events),
+        })
+        .collect::<Vec<_>>();
+    let provider = tdr::new_digital_provider(1, &channels).unwrap();
+    tdr::encode_charts(&[provider.as_object()], &[]).unwrap()
+}
+
+fn compare_capture<const N: usize>(
+    traces: &Traces,
+    names: &[&str; N],
+    truth: impl Fn(u32) -> [bool; N],
+) {
+    let bytes = capture(names, 16, 50, truth);
     let archive = tdr::decode(&bytes).unwrap();
     let provider = archive
         .objects
@@ -92,22 +135,44 @@ fn compare_capture(traces: &Traces, file: &str, names: &[&str]) {
             })
             .take_while(|edge| edge.at_ps <= 790_000_000_000)
             .collect::<Vec<_>>();
-        assert_eq!(traces[name], expected, "{file} {name}");
+        assert_eq!(traces[name], expected, "{name}");
     }
 }
 
+fn adder_row(word: u32) -> [bool; 14] {
+    let a0 = word & 1;
+    let b0 = word >> 1 & 1;
+    let carry = 1 - (word >> 2 & 1);
+    let a1 = word >> 3;
+    let b1 = u32::from(!(5..11).contains(&word));
+    let low = a0 + b0 + carry;
+    let high = a1 + b1 + (low >> 1);
+    [
+        a0 != b0,
+        a0 + b0 == 2,
+        a1 + b1 == 2,
+        low & 1 == 1,
+        low >= 2,
+        high & 1 == 1,
+        high >= 2,
+        a1 != b1,
+        a0 == 1,
+        b0 == 1,
+        carry == 1,
+        a1 == 1,
+        b1 == 1,
+        word >= 9,
+    ]
+}
+
 #[test]
-fn digital_xor_matches_recorded_logic_and_adder_and_delays_both_edges() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&example("TC-01030000 Logic Gates.TSC"))?;
+fn digital_xor_matches_logic_and_adder_and_delays_both_edges() -> Result<(), String> {
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&example("logic.tsc"))?;
     let ideal = diagram(&mut editor, &library, "790m", true)?;
     compare_capture(
         &ideal,
-        "TC-01030000 Logic Gates_meas_digital_1.tdr",
         &[
             "AND",
             "NAND",
@@ -122,6 +187,23 @@ fn digital_xor_matches_recorded_logic_and_adder_and_delays_both_edges() -> Resul
             "C",
             "D",
         ],
+        |word| {
+            let [a, b, c, d] = [1, 2, 4, 8].map(|mask| word & mask != 0);
+            [
+                a && b,
+                !(a && b),
+                a || b,
+                !(a || b),
+                !a,
+                a ^ b,
+                a == b,
+                !(a && b || c && d),
+                a,
+                b,
+                c,
+                d,
+            ]
+        },
     );
     let real = delayed(&mut editor, &library, "790m", 0.79)?;
     // A and B exchange levels simultaneously at 100 ms. There is no XOR glitch.
@@ -140,20 +222,20 @@ fn digital_xor_matches_recorded_logic_and_adder_and_delays_both_edges() -> Resul
         }
     );
 
-    editor.open(&example("TC-01030200 2-bit Full adder.TSC"))?;
+    editor.open(&example("full-adder.tsc"))?;
     let ideal = diagram(&mut editor, &library, "790m", true)?;
     compare_capture(
         &ideal,
-        "TC-01030200 Full adder_meas_digital_1.tdr",
         &[
             "Sum_H0", "Carry_H0", "Carry_H1", "Sum_F0", "Carry_F0", "Sum_F1", "Carry_F1", "Sum_H1",
             "A0", "B0", "C0", "A1", "B1", "ADD/SUB",
         ],
+        adder_row,
     );
     let real = delayed(&mut editor, &library, "790m", 0.79)?;
-    assert_eq!(real["Sum_F0"][1].at_ps, 200_000_000_000 + 30_000 + 22_000);
+    assert_eq!(real["Sum_F0"][1].at_ps, 50_000_000_000 + 30_000 + 22_000);
 
-    editor.open(&example("TC-01030100 2-bit Binary comparator.TSC"))?;
+    editor.open(&example("comparator.tsc"))?;
     let ideal = diagram(&mut editor, &library, "790m", true)?;
     for word in 0..16_u64 {
         let a = word & 1 | (word >> 1 & 2);
@@ -173,12 +255,9 @@ fn digital_xor_matches_recorded_logic_and_adder_and_delays_both_edges() -> Resul
 
 #[test]
 fn digital_nand4_selects_multiplexer_inputs_and_replays_the_capture() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&example("TC-01030300 Multiplexer.TSC"))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&example("mux.tsc"))?;
     let ideal = diagram(&mut editor, &library, "890m", true)?;
     let tick = 100_000_000_000;
     for interval in 0..=8 {
@@ -212,8 +291,7 @@ fn digital_nand4_selects_multiplexer_inputs_and_replays_the_capture() -> Result<
         }
     );
 
-    // The separate measurement uses four constant high inputs, unlike
-    // the saved PSG program. Replay that stimulus in memory only.
+    // Replay the address sequence with all four data inputs held high.
     for i in 0..4 {
         let suffix = format!(",C{i}");
         let part = editor
@@ -228,22 +306,24 @@ fn digital_nand4_selects_multiplexer_inputs_and_replays_the_capture() -> Result<
             .set_pulse_properties(part.id, part.label.clone(), vec![(0.0, High)])?;
     }
     let replay = diagram(&mut editor, &library, "790m", true)?;
-    compare_capture(
-        &replay,
-        "TC-01030300 Multiplexer_meas_digital_1.tdr",
-        &["Y0", "Y1", "Y2", "Y3", "Y"],
-    );
+    compare_capture(&replay, &["Y0", "Y1", "Y2", "Y3", "Y"], |row| {
+        let address = row / 2;
+        [
+            address != 0,
+            address != 1,
+            address != 2,
+            address != 3,
+            address < 4,
+        ]
+    });
     Ok(())
 }
 
 #[test]
 fn digital_4082_uses_the_counter_clock_and_fixed_digital_delay() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&example("TC-01030700 Synchronous Counter.TSC"))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&example("synchronous.tsc"))?;
     // Isolate the rotated native 4082 and 100 Hz clock from the JK stages.
     let doc = editor.sheet.document();
     let remove = doc
@@ -321,10 +401,13 @@ fn check_count(traces: &Traces, tick: u64, count: u64) {
 }
 
 fn compare_counter_capture(traces: &Traces) {
-    let bytes = std::fs::read(example(
-        "TC-01030700 Synchronous Counter_meas_digital_1.tdr",
-    ))
-    .unwrap();
+    let names = [
+        "QF1", "QF2", "QF3", "QF4", "RCO", "TF2", "TF3", "TF4", "idle",
+    ];
+    let bytes = capture(&names, 20, 10, |count| {
+        let [a, b, c, d] = [1, 2, 4, 8].map(|mask| count & mask != 0);
+        [a, b, c, d, a && b && c && d, a, a && b, a && b && c, false]
+    });
     let archive = tdr::decode(&bytes).unwrap();
     let provider = archive
         .objects
@@ -339,10 +422,9 @@ fn compare_counter_capture(traces: &Traces) {
             )
         })
         .unwrap();
-    // The archived input channels do not reproduce the saved clock and
-    // clear indices. Compare only the settled output sequence before ENP
-    // changes. The capture quantizes some edges 0.2 ms before the tick.
-    let clock = provider.digital_transitions(15).unwrap();
+    // The reference contains an idle channel and the settled values
+    // halfway through each clock cycle, before ENP changes.
+    let clock = provider.digital_transitions(8).unwrap();
     assert_eq!(clock.len(), 1);
     assert_eq!(clock[0].state, tdr::DigitalState::Low);
     assert!(high_at(traces, "CLK", 6 * MS));
@@ -370,12 +452,9 @@ fn compare_counter_capture(traces: &Traces) {
 
 #[test]
 fn synchronous_counter_samples_together_and_inhibits_after_the_enable_gate() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&example("TC-01030700 Synchronous Counter.TSC"))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&example("synchronous.tsc"))?;
     let traces = delayed(&mut editor, &library, "335m", 0.335)?;
     let ideal = diagram(&mut editor, &library, "295m", true)?;
     assert!(!high_at(&traces, "CLR", 4 * MS));
@@ -434,16 +513,9 @@ fn synchronous_counter_samples_together_and_inhibits_after_the_enable_gate() -> 
 #[test]
 fn native_ripple_counters_count_with_cascaded_delays_and_asynchronous_preset() -> Result<(), String>
 {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(Path::new(&home)));
-    for (file, modulus) in [
-        ("TC-01030600 Asynchronous binary counter.TSC", 16),
-        ("TC-01030600 Asynchronous counter.TSC", 16),
-        ("TC-01030600 Asynchronous decade counter.TSC", 10),
-    ] {
-        let mut editor = Editor::default();
+    let library = ComponentLibrary::at(None);
+    for (file, modulus) in [("ripple.tsc", 16), ("binary.tsc", 16), ("decade.tsc", 10)] {
+        let mut editor = fixture_editor();
         editor.open(&example(file))?;
         let traces = delayed(&mut editor, &library, "1950m", 1.95)?;
         // Clear passes through a NAND and is still active at the
@@ -471,12 +543,9 @@ fn native_ripple_counters_count_with_cascaded_delays_and_asynchronous_preset() -
 
 #[test]
 fn mixed_storage_measures_every_latch_and_flip_flop_output() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&example("TC-01030500 Flip-Flops.TSC"))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&example("flip-flops.tsc"))?;
     let timed = delayed(&mut editor, &library, "1350m", 1.35)?;
     let ideal = diagram(&mut editor, &library, "1350m", true)?;
     for (traces, ns) in [(&timed, 1_000), (&ideal, 0)] {
@@ -548,12 +617,9 @@ fn mixed_storage_measures_every_latch_and_flip_flop_output() -> Result<(), Strin
 
 #[test]
 fn fpga_ripple_counter_divides_the_one_pin_clock_and_wraps() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC"))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/counter.tsc"))?;
     let timed = delayed(&mut editor, &library, "16", 16.0)?;
     let ideal = diagram(&mut editor, &library, "16", true)?;
     for (traces, ns) in [(&timed, 1_000), (&ideal, 0)] {

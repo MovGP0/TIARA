@@ -14,7 +14,7 @@ pub const fn is_meter(tag: u16) -> bool {
 }
 
 pub(super) fn frequency(tag: u16, version: u16, body: &[u8]) -> Option<(usize, NominalValue<'_>)> {
-    // Limit writes to layouts verified in IMPPLOT, IMPNPN and Parallel p.
+    // Limit writes to the verified record revisions and option sizes.
     // In particular, never treat an arbitrary printable suffix as a value.
     let trailer = match (tag, version) {
         (OHMMETER_TAG | IMPEDANCE_TAG, 0x42) => 4,
@@ -35,7 +35,12 @@ mod tests {
     use std::path::Path;
 
     fn example(name: &str) -> Vec<u8> {
-        std::fs::read(Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(name)).unwrap()
+        std::fs::read(
+            Path::new(env!("TIARA_TEST_FIXTURES"))
+                .join("measurements")
+                .join(name),
+        )
+        .unwrap()
     }
 
     fn meter(bytes: &[u8]) -> NativeRecord {
@@ -55,18 +60,12 @@ mod tests {
     #[test]
     fn native_meter_edits_update_the_stored_number_and_preserve_the_options() {
         for (file, offset, original, edit, hz) in [
-            ("IMPNPN.TSC", 97, "1000", "50", 50_f64),
-            ("IMPPLOT.TSC", 97, "1000", "200000", 200_000.0),
-            ("PTC1.TSC", 97, "1000", "120", 120.0),
-            ("Optoelectronics/photoresistor1.tsc", 97, "1000", "50", 50.0),
-            (
-                "Symbolic Analysis/Rbe bipolar.tsc",
-                97,
-                "1000",
-                "100",
-                100.0,
-            ),
-            ("Python/Parallel p.TSC", 106, "1k", "200k", 200_000.0),
+            ("ac.tsc", 69, "400", "50", 50_f64),
+            ("ac.tsc", 69, "400", "0.5", 0.5),
+            ("series.tsc", 69, "1000", "200000", 200_000.0),
+            ("series.tsc", 69, "1000", "120", 120.0),
+            ("series.tsc", 69, "1000", "100", 100.0),
+            ("expression.tsc", 70, "2k", "200k", 200_000.0),
         ] {
             let bytes = example(file);
             let record = meter(&bytes);
@@ -110,7 +109,7 @@ mod tests {
 
     #[test]
     fn invalid_meter_edits_never_fall_back_to_appending_text() {
-        for file in ["IMPPLOT.TSC", "IMPNPN.TSC", "Python/Parallel p.TSC"] {
+        for file in ["series.tsc", "ac.tsc", "expression.tsc"] {
             let bytes = example(file);
             let record = meter(&bytes);
             let doc = decode(&bytes).unwrap();

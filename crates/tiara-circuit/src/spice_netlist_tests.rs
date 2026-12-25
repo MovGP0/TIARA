@@ -259,9 +259,9 @@ fn analysis_marker_can_touch_the_middle_of_a_diagonal_wire() -> Result<(), Strin
 }
 
 #[test]
-fn native_analysis_markers_use_the_nodes_of_the_shipped_circuit()
+fn native_analysis_markers_use_the_nodes_of_the_legacy_circuit()
 -> Result<(), Box<dyn std::error::Error>> {
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Interpreter/TIMEDIAG.TSC");
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/legacy.tsc");
     let document = crate::schematic_file::read(&path)?;
     let inputs = analysis_marker_nodes(&document, NoteKind::Input)?;
     let outputs = analysis_marker_nodes(&document, NoteKind::Output)?;
@@ -284,13 +284,9 @@ fn native_analysis_markers_use_the_nodes_of_the_shipped_circuit()
 }
 
 #[test]
-fn installed_native_passive_cards_follow_shipped_terminal_order() {
-    let Some(installation) = std::env::var_os("TIARA_TINA_HOME").map(std::path::PathBuf::from)
-    else {
-        return;
-    };
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
-    let mut symbols = crate::symbol_library::SymbolLibrary::at(Some(installation));
+fn native_passive_cards_follow_saved_terminal_order() {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
+    let mut symbols = crate::symbol_library::SymbolLibrary::at(None);
     let document = crate::schematic_file::read_with_symbols(&path, &mut symbols).unwrap();
     let deck = of(&document, "Native RLC");
     let expected = [
@@ -381,13 +377,9 @@ fn native_transient_ceiling_defaults_can_be_overridden_by_an_explicit_request() 
 }
 
 #[test]
-fn installed_euler_markers_bind_to_native_pin_only_nodes() {
-    let Some(installation) = std::env::var_os("TIARA_TINA_HOME").map(std::path::PathBuf::from)
-    else {
-        return;
-    };
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Interpreter/EULER.TSC");
-    let mut symbols = crate::symbol_library::SymbolLibrary::at(Some(installation));
+fn rl_markers_bind_to_native_pin_only_nodes() {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/step.tsc");
+    let mut symbols = crate::symbol_library::SymbolLibrary::at(None);
     let document = crate::schematic_file::read_with_symbols(&path, &mut symbols).unwrap();
     let deck = of(&document, "Euler");
     for (kind, point, part_name) in [
@@ -458,8 +450,8 @@ fn only_verified_native_terminals_create_wire_free_contacts() {
 
 #[test]
 fn native_passives_require_verified_terminals_even_with_series_loss() {
-    let examples = std::path::Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
-    let document = crate::schematic_file::read(&examples.join("1st Steps/RLC_1.TSC")).unwrap();
+    let examples = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).to_path_buf();
+    let document = crate::schematic_file::read(&examples.join("analog/rlc.tsc")).unwrap();
     let deck = of(&document, "Without installed terminals");
     assert!(
         deck.wanting
@@ -468,10 +460,7 @@ fn native_passives_require_verified_terminals_even_with_series_loss() {
     );
     assert!(deck.lines.is_empty());
 
-    let document = crate::schematic_file::read(
-        &examples.join("RF/Circulator/Circulator with Lossy LC Filter.TSC"),
-    )
-    .unwrap();
+    let document = crate::schematic_file::read(&examples.join("analog/secondary.tsc")).unwrap();
     let deck = of(&document, "Lossy LC filter");
     assert!(
         deck.wanting
@@ -886,7 +875,7 @@ fn installed_action_links_tap_resolves_the_output_and_ground()
         return Ok(());
     };
     let mut library = crate::symbol_library::SymbolLibrary::at(Some(home.into()));
-    let file = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Action Links.TSC");
+    let file = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/tap.tsc");
     let doc = crate::schematic_file::read_with_symbols(&file, &mut library)?;
     let outputs = super::voltage_outputs(&doc)?;
     assert_eq!(outputs.len(), 1);
@@ -920,7 +909,7 @@ fn file_port_maps_only_top_level_requests_and_preserves_units() -> std::io::Resu
     let mut bytes = Vec::new();
     Spice.export(&model, &mut bytes)?;
     assert_eq!(Spice.import(&bytes)?, model);
-    let source = std::path::Path::new(env!("TIARA_EXAMPLES")).join("Spice/global_node.cir");
+    let source = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("Spice/filter.cir");
     let repository = Spice.import(&std::fs::read(source)?)?;
     assert_eq!(
         repository
@@ -928,7 +917,7 @@ fn file_port_maps_only_top_level_requests_and_preserves_units() -> std::io::Resu
             .as_ref()
             .map(Analysis::directive)
             .as_deref(),
-        Some(".TRAN 3U 3M")
+        Some(".TRAN 5U 4M")
     );
     bytes.clear();
     Spice.export(&repository, &mut bytes)?;

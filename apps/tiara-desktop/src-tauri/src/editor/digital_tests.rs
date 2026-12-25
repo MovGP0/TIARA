@@ -117,9 +117,20 @@ fn snapshot(editor: &Editor) -> serde_json::Value {
     serde_json::json!({ "document": editor.snapshot(), "analysis": editor.analysis_status() })
 }
 
+mod fixture {
+    include!(concat!(env!("TIARA_TEST_FIXTURES"), "/digital/symbols.rs"));
+}
+
+pub(in crate::editor) fn fixture_editor() -> Editor {
+    Editor {
+        symbols: fixture::symbols(),
+        ..Editor::default()
+    }
+}
+
 fn pulse_editor() -> Result<(Editor, u32), String> {
-    let mut editor = Editor::default();
-    editor.open(&std::path::Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC"))?;
+    let mut editor = fixture_editor();
+    editor.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc"))?;
     let id = editor
         .sheet
         .part_called("PSG0")
@@ -331,11 +342,11 @@ fn digital_pulse_file_export_verifies_paths_and_preserves_circuits() -> Result<(
 #[test]
 fn coincident_converter_rows_survive_properties_psg_and_native_save() -> Result<(), String> {
     use super::super::output_path_tests::TestFile;
-    for name in ["ad7400.TSC", "ad7401.TSC"] {
-        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
-            .join("AD DA Converters/Sigma Delta")
+    for name in ["coincident-42.tsc", "coincident-44.tsc"] {
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
+            .join("digital")
             .join(name);
-        let mut editor = Editor::default();
+        let mut editor = fixture_editor();
         editor.open(&path)?;
         let id = editor
             .sheet
@@ -377,7 +388,7 @@ fn coincident_converter_rows_survive_properties_psg_and_native_save() -> Result<
         )?;
         let saved = TestFile::new("tsc");
         editor.save(&saved.0)?;
-        let mut reopened = Editor::default();
+        let mut reopened = fixture_editor();
         reopened.open(&saved.0)?;
         let id = reopened
             .sheet
@@ -473,7 +484,7 @@ fn digital_pulse_properties_round_trip_without_an_installed_library() -> Result<
     assert_eq!(editor.edit(Edit::Redo {})?.parts, updated.parts);
     let file = super::super::output_path_tests::TestFile::new("tsc");
     editor.save(&file.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     let saved = reopened.open(&file.0)?;
     assert_eq!(saved.parts, updated.parts);
     let new_id = reopened
@@ -508,7 +519,7 @@ fn digital_pulse_repeat_persists_and_can_be_disabled_without_editing_rows() -> R
     editor.apply_pulse_properties(&pending.session, "Drive".into(), "", &sequence)?;
     let output = super::super::output_path_tests::TestFile::new("tsc");
     editor.save(&output.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&output.0)?;
     let id = reopened.sheet.part_called("Drive").unwrap().number();
     reopened.edit(Edit::Select { id: Some(id) })?;
@@ -539,15 +550,15 @@ fn digital_pulse_repeat_persists_and_can_be_disabled_without_editing_rows() -> R
 
 #[test]
 fn digital_signed_repeat_plays_once_until_a_positive_row_is_chosen() -> Result<(), String> {
-    let mut source = Editor::default();
-    source.open(&std::path::Path::new(env!("TIARA_EXAMPLES")).join("MEAS/TC-0500.TSC"))?;
+    let mut source = fixture_editor();
+    source.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/feedback.tsc"))?;
     let id = source
         .sheet
         .document()
         .parts()
         .iter()
         .find(|part| part.native_pulse().is_some_and(|rows| rows.len() == 17))
-        .ok_or("Missing TC-0500 source")?
+        .ok_or("Missing one-shot source")?
         .id
         .number();
     source.edit(Edit::Select { id: Some(id) })?;
@@ -559,14 +570,11 @@ fn digital_signed_repeat_plays_once_until_a_positive_row_is_chosen() -> Result<(
     let bytes = source.prepare_psg_file(&pending.session, &draft.rows)?;
     let input = super::super::output_path_tests::TestFile::new("psg");
     std::fs::write(&input.0, bytes).unwrap();
-    // Isolate this source from unrelated TC-0500 hardware in the half adder.
+    // Isolate this source from the feedback loop in the half adder.
     let (mut editor, id) = pulse_editor()?;
     let session = editor.component_properties(id)?.session;
     draft.rows = editor.load_psg_file(&session, &input.0)?.rows;
     editor.apply_pulse_properties(&session, "Drive".into(), "", &draft)?;
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let once = timing::analyze(editor.sheet.document(), &|_| None, 3.0, true)?;
     let net = once
         .lanes
@@ -588,10 +596,7 @@ fn digital_signed_repeat_plays_once_until_a_positive_row_is_chosen() -> Result<(
 
 #[test]
 fn digital_pulse_repeat_runs_across_pages_and_stops_at_manual_input() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(std::path::Path::new(&home)));
+    let library = ComponentLibrary::at(None);
     let (mut editor, id) = pulse_editor()?;
     let pending = editor.component_properties(id)?;
     let mut draft = pulses();
@@ -689,7 +694,8 @@ fn digital_four_states_round_trip_from_psg_through_tsc_and_tdr() -> Result<(), S
     let circuit = TestFile::new("tsc");
     editor.save(&circuit.0)?;
     let mut workspace = crate::Workspace::default();
-    workspace.open(&circuit.0)?;
+    *workspace.active_mut() = fixture_editor();
+    workspace.active_mut().open(&circuit.0)?;
     let reopened = workspace.active_mut();
     let id = reopened.sheet.part_called("DriveB").unwrap().number();
     reopened.edit(Edit::Select { id: Some(id) })?;
@@ -698,10 +704,7 @@ fn digital_four_states_round_trip_from_psg_through_tsc_and_tdr() -> Result<(), S
     let exported = reopened.prepare_psg_file(&saved.session, &rows)?;
     std::fs::write(&input.0, exported).unwrap();
     assert_eq!(reopened.load_psg_file(&saved.session, &input.0)?.rows, rows);
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(std::path::Path::new(&home)));
+    let library = ComponentLibrary::at(None);
     let owner = reopened.interactive_owner();
     let page = reopened.digital_step_page(&library, &owner, &Waveforms::new(), 0)?;
     let node = page
@@ -743,7 +746,7 @@ fn digital_four_states_round_trip_from_psg_through_tsc_and_tdr() -> Result<(), S
     let output = TestFile::new("tdr");
     let pending = reopened.prepare_result_archive_save(&run.id)?;
     workspace.finish_result_archive_save(&pending, &output.0)?;
-    let mut results = Editor::default();
+    let mut results = fixture_editor();
     let (archive, pages) = results.prepare_result_archive().read(output.0.clone())?;
     let shown = results
         .finish_result_archive(&archive, pages)?
@@ -766,10 +769,7 @@ fn digital_four_states_round_trip_from_psg_through_tsc_and_tdr() -> Result<(), S
 
 #[test]
 fn digital_pulse_properties_drive_the_unsaved_and_reopened_half_adder() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(std::path::Path::new(&home)));
+    let library = ComponentLibrary::at(None);
     let (mut editor, id) = pulse_editor()?;
     let session = editor.component_properties(id)?.session;
     editor.apply_pulse_properties(&session, "InputB".into(), "", &pulses())?;
@@ -801,20 +801,17 @@ fn digital_pulse_properties_drive_the_unsaved_and_reopened_half_adder() -> Resul
     check(&editor)?;
     let output = super::super::output_path_tests::TestFile::new("tsc");
     editor.save(&output.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&output.0)?;
     check(&reopened)
 }
 
 #[test]
 fn digital_demultiplexer_steps_and_diagram_agree_on_ttl_paths() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(std::path::Path::new(&home)));
-    let mut editor = Editor::default();
-    let examples = std::path::Path::new(env!("TIARA_EXAMPLES")).join("MEAS");
-    editor.open(&examples.join("Digital/Digital circuits/TC-01030300 Demultiplexer.TSC"))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    let examples = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital");
+    editor.open(&examples.join("demux.tsc"))?;
     let owner = editor.interactive_owner();
     let nodes = editor.digital_steps(&library, &owner, &Waveforms::new())?;
     let enable = nodes.iter().find(|node| node.name == "~G~").unwrap();
@@ -907,13 +904,10 @@ fn digital_demultiplexer_steps_and_diagram_agree_on_ttl_paths() -> Result<(), St
 }
 
 #[test]
-fn digital_jumpers_in_tc0500_keep_uninitialized_latches_unknown() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(std::path::Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&std::path::Path::new(env!("TIARA_EXAMPLES")).join("MEAS/TC-0500.TSC"))?;
+fn digital_jumpers_in_feedback_loops_keep_uninitialized_latches_unknown() -> Result<(), String> {
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/feedback.tsc"))?;
     let owner = editor.interactive_owner();
     let first = editor.digital_step_page(&library, &owner, &Waveforms::new(), 0)?;
     let next = first.next_ps.ok_or("Missing feedback continuation")?;
@@ -959,15 +953,9 @@ fn digital_jumpers_in_tc0500_keep_uninitialized_latches_unknown() -> Result<(), 
 
 #[test]
 fn digital_rs_latch_preserves_state_and_resolves_native_set_and_reset() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(std::path::Path::new(&home)));
-    let mut editor = Editor::default();
-    editor
-        .open(&std::path::Path::new(env!("TIARA_EXAMPLES")).join(
-            "MEAS/Digital/Digital circuits/TC-01030400 Flip-flop elements, RS flip-flop.TSC",
-        ))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/rs.tsc"))?;
     let stepped = editor.digital_steps(&library, &editor.interactive_owner(), &Waveforms::new())?;
     for ideal in [true, false] {
         let (prepared, pages) = editor
@@ -1066,12 +1054,9 @@ fn isolate_clock_inverter(editor: &mut Editor) {
 
 #[test]
 fn digital_clock_pages_and_diagram_follow_the_native_frequency() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(std::path::Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&std::path::Path::new(env!("TIARA_EXAMPLES")).join("MEAS/TC-0500.TSC"))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/feedback.tsc"))?;
     isolate_clock_inverter(&mut editor);
     let owner = editor.interactive_owner();
     let first = editor.digital_step_page(&library, &owner, &Waveforms::new(), 0)?;
@@ -1149,12 +1134,9 @@ fn digital_clock_pages_and_diagram_follow_the_native_frequency() -> Result<(), S
 
 #[test]
 fn digital_steps_replay_accepted_inputs_through_real_gate_delays() -> Result<(), String> {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = ComponentLibrary::at(Some(std::path::Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&std::path::Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC"))?;
+    let library = ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc"))?;
     let before = snapshot(&editor);
     let owner = editor.interactive_owner();
     let mut changes = Waveforms::new();

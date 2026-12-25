@@ -669,7 +669,7 @@ mod tests {
         use super::super::super::editor_tests::test_file;
         use std::path::Path;
 
-        let source = Path::new(env!("TIARA_EXAMPLES")).join("VDIVIDE.TSC");
+        let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("notes/labels.tsc");
         let destination = test_file("clipboard-native-text-destination.tsc")?;
         schematic_file::write(&destination, &mut Sheet::default())?;
         let mut workspace = Workspace::default();
@@ -704,7 +704,7 @@ mod tests {
         let saved = schematic_file::read(&destination)?;
         std::fs::remove_file(destination)?;
         let title = saved.notes().first().ok_or("Missing reopened title")?;
-        assert_eq!((title.text.as_str(), title.at), ("Voltage Division", at));
+        assert_eq!((title.text.as_str(), title.at), ("Test bench Δ", at));
         assert_eq!(title.native_text.as_ref(), Some(native));
         Ok(())
     }

@@ -1,6 +1,6 @@
 //! Export the native half adder through the editor, then exercise the reopened
 //! devices with and without propagation delays (TIARA-2jcv.6).
-use super::Editor;
+use super::{Editor, digital::tests::fixture_editor};
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -40,7 +40,7 @@ const HC: AdderDelays = AdderDelays {
 const END_SECONDS: f64 = 1e-3;
 
 fn half_adder() -> PathBuf {
-    Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC")
+    Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc")
 }
 
 /// A per-process `.tsm` path under the system temporary folder that is
@@ -220,16 +220,13 @@ fn half_adder_devices_survive_without_an_installed_library() -> TestResult {
 }
 
 #[test]
-fn installed_half_adder_preserves_ideal_and_delayed_truth_tables() -> TestResult {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let mut editor = Editor::default();
+fn half_adder_preserves_ideal_and_delayed_truth_tables() -> TestResult {
+    let mut editor = fixture_editor();
     editor.open(&half_adder())?;
     let original = editor.sheet.project_document();
     let file = TempMacro::new("timing");
     export(&mut editor, &file.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&file.0)?;
     for ideal in [true, false] {
         let expected = checked_traces(&original, TTL, ideal)?;
@@ -306,20 +303,14 @@ fn check_register(
 }
 
 #[test]
-fn installed_shift_register_preserves_clocked_stages_and_distinct_model_delays() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(
-        &Path::new(env!("TIARA_EXAMPLES"))
-            .join("MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC"),
-    )?;
+fn shift_register_preserves_clocked_stages_and_distinct_model_delays() -> TestResult {
+    let library = crate::ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/shift.tsc"))?;
     let file = TempMacro::new("register");
     export(&mut editor, &file.0)?;
     check_register(&mut editor, &library, 25_000, 30_000)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&file.0)?;
     check_register(&mut reopened, &library, 25_000, 30_000)?;
 
@@ -330,7 +321,7 @@ fn installed_shift_register_preserves_clocked_stages_and_distinct_model_delays()
     for (number, rise, fall) in [("SN7474", 25_000, 40_000), ("SN74HC74", 30_000, 30_000)] {
         let variant = TempMacro::new(number);
         std::fs::write(&variant.0, draft.replace("SN74LS74", number))?;
-        let mut alternate = Editor::default();
+        let mut alternate = fixture_editor();
         alternate.open(&variant.0)?;
         check_register(&mut alternate, &library, rise, fall)?;
     }
@@ -338,19 +329,13 @@ fn installed_shift_register_preserves_clocked_stages_and_distinct_model_delays()
 }
 
 #[test]
-fn installed_jk_counter_draft_replays_manual_inhibit_and_clear() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(
-        &Path::new(env!("TIARA_EXAMPLES"))
-            .join("MEAS/Digital/Digital circuits/TC-01030700 Synchronous Counter.TSC"),
-    )?;
+fn jk_counter_draft_replays_manual_inhibit_and_clear() -> TestResult {
+    let library = crate::ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/synchronous.tsc"))?;
     let file = TempMacro::new("jk-counter");
     export(&mut editor, &file.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&file.0)?;
     let original = timing::analyze(editor.sheet.document(), &|_| None, 0.335, false)?;
     let restored = timing::analyze(reopened.sheet.document(), &|_| None, 0.335, false)?;
@@ -415,18 +400,12 @@ fn installed_jk_counter_draft_replays_manual_inhibit_and_clear() -> TestResult {
 
 #[test]
 fn reopened_74100_distinguishes_manual_data_and_enable_events_during_step_replay() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
-    let mut original = Editor::default();
-    original.open(
-        &Path::new(env!("TIARA_EXAMPLES"))
-            .join("MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC"),
-    )?;
+    let library = crate::ComponentLibrary::at(None);
+    let mut original = fixture_editor();
+    original.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/flip-flops.tsc"))?;
     let file = TempMacro::new("mixed-storage");
     export(&mut original, &file.0)?;
-    let mut editor = Editor::default();
+    let mut editor = fixture_editor();
     editor.open(&file.0)?;
     let owner = editor.interactive_owner();
     let nodes = editor.digital_steps(&library, &owner, &timing::Waveforms::new())?;
@@ -470,15 +449,12 @@ fn reopened_74100_distinguishes_manual_data_and_enable_events_during_step_replay
 
 #[test]
 fn fpga_counter_draft_accepts_reset_edits_without_changing_the_clock_or_fixed_high() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC"))?;
+    let library = crate::ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/counter.tsc"))?;
     let file = TempMacro::new("fpga-counter");
     export(&mut editor, &file.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&file.0)?;
     let owner = reopened.interactive_owner();
     let nodes = reopened.digital_steps(&library, &owner, &timing::Waveforms::new())?;
@@ -520,17 +496,14 @@ fn fpga_counter_draft_accepts_reset_edits_without_changing_the_clock_or_fixed_hi
 }
 
 #[test]
-fn installed_hc_half_adder_preserves_timing_and_step_inputs_with_a_vcc_supply() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("HALFAVCC.TSC"))?;
+fn hc_half_adder_preserves_timing_and_step_inputs_with_a_vcc_supply() -> TestResult {
+    let library = crate::ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder-hc.tsc"))?;
     let original = editor.sheet.project_document();
     let file = TempMacro::new("hc-adder");
     export(&mut editor, &file.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&file.0)?;
     for ideal in [true, false] {
         let expected = checked_traces(&original, HC, ideal)?;
@@ -573,11 +546,8 @@ fn installed_hc_half_adder_preserves_timing_and_step_inputs_with_a_vcc_supply() 
 }
 
 #[test]
-fn installed_mixed_ls_and_hc_gate_draft_keeps_each_propagation_delay() -> TestResult {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let mut editor = Editor::default();
+fn mixed_ls_and_hc_gate_draft_keeps_each_propagation_delay() -> TestResult {
+    let mut editor = fixture_editor();
     editor.open(&half_adder())?;
     let file = TempMacro::new("ls-hc-adder");
     export(&mut editor, &file.0)?;
@@ -609,7 +579,7 @@ fn installed_mixed_ls_and_hc_gate_draft_keeps_each_propagation_delay() -> TestRe
     };
     let saved = TempMacro::new("ls-hc-reopened");
     export(&mut editor, &saved.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&saved.0)?;
     for ideal in [true, false] {
         let expected = checked_traces(editor.sheet.document(), mixed, ideal)?;
@@ -621,7 +591,7 @@ fn installed_mixed_ls_and_hc_gate_draft_keeps_each_propagation_delay() -> TestRe
     Ok(())
 }
 
-// SHFT4 drives all four positive-edge LS74s through one LS04 inverter.
+// The inverted-clock register drives all four positive-edge LS74s through one LS04 inverter.
 // Their sampling edges therefore follow each falling edge of CLK.
 const MS: u64 = 1_000_000_000;
 
@@ -691,17 +661,14 @@ fn check_inverted_shift(doc: &Document, ideal: bool) -> TestResult {
 }
 
 #[test]
-fn shft4_replays_the_inverted_clock_clear_and_preset_after_export() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("SHFT4.TSC"))?;
+fn shift_register_replays_the_inverted_clock_clear_and_preset_after_export() -> TestResult {
+    let library = crate::ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/shift-macro.tsc"))?;
     let original = editor.sheet.project_document();
-    let file = TempMacro::new("shft4");
+    let file = TempMacro::new("inverted-shift");
     export(&mut editor, &file.0)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&file.0)?;
     for ideal in [true, false] {
         check_inverted_shift(&original, ideal)?;
@@ -744,12 +711,9 @@ fn shft4_replays_the_inverted_clock_clear_and_preset_after_export() -> TestResul
 
 #[test]
 fn one_pin_reference_names_leave_counter_timing_and_input_roles_intact() -> TestResult {
-    let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let library = crate::ComponentLibrary::at(Some(Path::new(&home)));
-    let mut editor = Editor::default();
-    editor.open(&Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC"))?;
+    let library = crate::ComponentLibrary::at(None);
+    let mut editor = fixture_editor();
+    editor.open(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/counter.tsc"))?;
     let file = TempMacro::new("counter-references");
     export(&mut editor, &file.0)?;
     let mut record: serde_json::Value = serde_json::from_slice(&std::fs::read(&file.0)?)?;
@@ -766,7 +730,7 @@ fn one_pin_reference_names_leave_counter_timing_and_input_roles_intact() -> Test
     }
     record["version"] = 22.into();
     std::fs::write(&file.0, serde_json::to_vec(&record)?)?;
-    let mut reopened = Editor::default();
+    let mut reopened = fixture_editor();
     reopened.open(&file.0)?;
     let traces = |editor: &Editor| -> Result<BTreeMap<_, _>, String> {
         Ok(editor

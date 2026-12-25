@@ -1,10 +1,9 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const { test } = require("node:test");
+const { checkMenu } = require("./menu-contract.cjs");
 const { NetlistEditorController } = require("../src/netlist-editor/controller.ts");
 const { netlistMenus } = require("../src/netlist-editor/menus.ts");
-const { netlistMenuReference, netlistMenuReferenceCommit } = require("../src/netlist-editor/menuReference.ts");
+const { netlistMenuReference } = require("../src/netlist-editor/menuReference.ts");
 
 function nodes(entries)
 {
@@ -41,25 +40,18 @@ const active = {
   MIPrint: ["print", "print-dialog"],
 };
 
-test("the exported menu retains every source node, parent order, caption and recovered handler", () =>
+test("Netlist menus render ordered groups with distinct commands and matching caption accelerators", () =>
 {
-  const evidence = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../../TIARA2/TIARA/DecompiledSources/Tina16/resources/dfm/ui-evidence.json"), "utf8").replace(/^\uFEFF/, ""));
-  const source = evidence.forms.find((form) => form.resource === "NetlistEditor").components
-    .filter((entry) => entry.path.startsWith("NetlistEditor.MainMenu."));
   const exported = nodes(netlistMenuReference);
-  assert.equal(netlistMenuReferenceCommit, "01967d792c3bf765bf2deedbc8127e691ac5f2eb");
-  assert.equal(exported.length, 62); assert.equal(source.length, exported.length);
-  assert.deepEqual(exported.map((entry) => entry.id), source.map((entry) => entry.name));
-  assert.equal(new Set(exported.map((entry) => entry.id)).size, exported.length);
-  for (const item of exported)
-  {
-    const original = source.find((entry) => entry.name === item.id);
-    assert.equal(item.caption, original.properties.Caption);
-    const click = original.events.find((event) => event.name === "OnClick");
-    assert.equal(item.handler, click?.handler); assert.equal(item.address, click?.codeAddress);
-    assert.deepEqual((item.children ?? []).map((child) => child.id), source.filter((entry) => entry.parentPath === original.path).map((entry) => entry.name));
-  }
-  assert.equal(exported.filter((entry) => entry.handler).length, 45);
+  const rendered = nodes(netlistMenus(setup().bindings));
+  assert.equal(exported.length, 62);
+  const group = (id) => rendered.find((item) => item.id === id).items.map((item) => item.id);
+  assert.deepEqual(group("MFile"), ["MINew", "MIOpen", "MISave", "MISaveAs", "MFN1", "MIPrint", "MIPrinterSetup", "MFN2", "MIExit"]);
+  assert.deepEqual(group("MEdit"), ["MIUndo", "MEN1", "MICut", "MICopy", "MIPaste", "MIDelete", "MISelectAll", "MEN2", "MIFind", "MIReplace", "MISearchAgain"]);
+  assert.deepEqual(group("MAnalysis"), ["MIERC", "MICompile", "MIMode", "MISetParameters", "MAN1", "MIDCAnalysis", "MIACAnalysis",
+    "MITransient", "MISteadyStateSolver", "MIFourier", "MIDigitalTransient", "MISymbolic", "MINoiseAnalysis", "MAN2", "MIOption", "MIShowWarnings"]);
+  assert.deepEqual(group("MHelp"), ["MINetlistEditor"]);
+  checkMenu(exported, rendered, 45);
 });
 
 test("the styled menu contains all four roots, nine separators and complete nested analysis families", () =>

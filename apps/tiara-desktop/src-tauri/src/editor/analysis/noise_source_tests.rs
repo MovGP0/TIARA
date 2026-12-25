@@ -6,14 +6,11 @@ use super::{Editor, generator_excitation_column, generator_transient, native_exa
 #[test]
 fn native_white_noise_preserves_the_unfiltered_signal_through_edit_preview_and_reopen()
 -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let circuit = super::super::super::editor_tests::test_file("noise-generator.tsc")
         .map_err(|why| why.to_string())?;
     let exercise = || {
         let mut editor = Editor::default();
-        let snapshot = editor.open(&native_example("Python/RC filter p.TSC"))?;
+        let snapshot = editor.open(&native_example("analog/filter.tsc"))?;
         let id = snapshot
             .parts
             .iter()

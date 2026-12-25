@@ -282,7 +282,7 @@ fn legacy_owned_capacitor_rewrites_its_record_when_only_startup_changes() {
 
 #[test]
 fn actual_native_caption_renames_preserve_the_entire_suffix_and_component_state() {
-    let input = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let input = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let source = std::fs::read(input).unwrap();
     let original = decode_container(&source).unwrap();
     let installation = std::env::var_os("TIARA_TINA_HOME").map(PathBuf::from);

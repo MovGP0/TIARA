@@ -1,6 +1,5 @@
 use tiara_signals::axis::{AxisRange, AxisScale};
 
-use super::presentation::fixture;
 use super::*;
 
 const FREQUENCY: NewChartAxis<'_> = NewChartAxis {
@@ -81,7 +80,7 @@ fn provider(archive: Archive<'_>, id: u32) -> io::Result<Object<'_>> {
 
 #[test]
 fn layout_edits_preserve_native_curve_order_opaque_records_and_other_pages() -> TestResult {
-    let ac = fixture("MEAS/RLC_1_meas_ac_5.tdr")?;
+    let ac = diagrams::sweep(&[CurveView::Amplitude, CurveView::Phase])?;
     let archive = decode(&ac)?;
     let original = archive.chart_pages()?;
     let source = &original[0].coordinates[0].curves[0].source;
@@ -161,10 +160,8 @@ fn layout_edits_preserve_native_curve_order_opaque_records_and_other_pages() -> 
 
 #[test]
 fn creates_bound_analog_and_digital_charts_in_one_archive() -> TestResult {
-    let ac = fixture("MEAS/RLC_1_meas_ac_5.tdr")?;
-    let digital = fixture(
-        "MEAS/Digital/Digital circuits/TC-01030600 Asynchronous Counter_meas_digital_1.tdr",
-    )?;
+    let ac = diagrams::sweep(&[CurveView::Amplitude, CurveView::Phase])?;
+    let digital = diagrams::digital()?;
     let ac_archive = decode(&ac)?;
     let digital_archive = decode(&digital)?;
     let ac_pages = ac_archive.chart_pages()?;

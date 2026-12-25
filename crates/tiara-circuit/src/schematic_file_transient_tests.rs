@@ -4,11 +4,11 @@ use crate::schematic_file::{
     encode_container, prepare_transient_setup, transient_setup,
 };
 
-const EULER: &str = "Interpreter/EULER.TSC";
+const EULER: &str = "analog/step.tsc";
 
 fn example(relative: &str) -> Vec<u8> {
     std::fs::read(
-        Path::new(env!("TIARA_EXAMPLES"))
+        Path::new(env!("TIARA_TEST_FIXTURES"))
             .to_path_buf()
             .join(relative),
     )
@@ -40,9 +40,9 @@ fn native_transient_setup_reads_original_windows_methods_and_initial_states() {
                 order: 2,
             }),
         ),
-        ("Interpreter/TIMEDIAG.TSC", OperatingPoint, true, 2e-3, None),
+        ("analog/legacy.tsc", OperatingPoint, true, 2e-3, None),
         (
-            "4011 Oscillator.TSC",
+            "analog/zero.tsc",
             Zero,
             true,
             2e-3,
@@ -52,7 +52,7 @@ fn native_transient_setup_reads_original_windows_methods_and_initial_states() {
             }),
         ),
         (
-            "Quartz Oscillator with 1 Inverter.TSC",
+            "analog/saved.tsc",
             SavedConditions,
             true,
             10e-6,
@@ -62,7 +62,7 @@ fn native_transient_setup_reads_original_windows_methods_and_initial_states() {
             }),
         ),
         (
-            "FOUREX1.TSC",
+            "analog/pulse.tsc",
             Zero,
             false,
             1e-8,
@@ -72,7 +72,7 @@ fn native_transient_setup_reads_original_windows_methods_and_initial_states() {
             }),
         ),
         (
-            "Design Tool/Oscillators/Hartley Oscillator 1.TSC",
+            "analog/trap.tsc",
             OperatingPoint,
             false,
             500e-6,
@@ -82,7 +82,7 @@ fn native_transient_setup_reads_original_windows_methods_and_initial_states() {
             }),
         ),
         (
-            "Texas Instruments/TI Test Circuits/BUF602.TSC",
+            "analog/gear.tsc",
             OperatingPoint,
             true,
             50e-6,

@@ -300,9 +300,9 @@ mod tests {
         let draft = editor.start_ibis(ctx, Loaded::read(path)?)?;
         Ok(Selection {
             token: draft.token,
-            component: "ADS1259".into(),
+            component: "Monitor".into(),
             pin: "3".into(),
-            model: "DIN_3".into(),
+            model: "LowRange".into(),
             corner: Process::Minimum,
         })
     }
@@ -313,13 +313,13 @@ mod tests {
         let dir = std::env::temp_dir();
         let file = dir.join(format!("tiara-load-{}.ibs", std::process::id()));
         let dest = file.with_extension("tsm");
-        let source = Path::new(env!("TIARA_EXAMPLES")).join("IBIS/ads1259.ibs");
+        let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("IBIS/monitor.ibs");
         fs::copy(source, &file)?;
         let mut editor = Editor::default();
         let spec = start(&mut editor, &file)?;
         let detail = editor.inspect_ibis(&spec)?;
-        assert_eq!(detail.power, Some(2.7));
-        assert!((detail.die_capacitance - 4.637_101e-12).abs() < 1e-24);
+        assert_eq!(detail.power, Some(2.25));
+        assert!((detail.die_capacitance - 3.25e-12).abs() < 1e-24);
         let preview = editor.stage_ibis(&spec)?;
         assert_eq!(preview.part.pins.len(), 3);
         assert!(editor.sheet.document().parts().is_empty());
@@ -336,7 +336,7 @@ mod tests {
             .clone();
         let interface = body.macro_interface().ok_or("missing interface")?;
         assert_eq!(interface.terminals, ["SIG", "LO", "HI"]);
-        assert!(interface.name.contains("DIN_3_Minimum"));
+        assert!(interface.name.contains("LowRange_Minimum"));
         assert!(
             matches!(&interface.source,Source::Spice{embedded:Some(text),..} if text.contains("Bpwr") && text.contains("Bgnd"))
         );
@@ -356,7 +356,7 @@ mod tests {
         use tiara_circuit::schematic_document::{Pin, WireKind};
         let file = std::env::temp_dir().join(format!("tiara-pair-{}.ibs", std::process::id()));
         let dest = file.with_extension("tsm");
-        let fixture = Path::new(env!("TIARA_EXAMPLES")).join("Import/IBIS/receiver.ibs");
+        let fixture = Path::new(env!("TIARA_TEST_FIXTURES")).join("IBIS/clamps.ibs");
         fs::copy(fixture, &file)?;
         let mut editor = Editor::default();
         let ground = Point::new(-40, 0);
@@ -371,9 +371,9 @@ mod tests {
             let draft = editor.start_ibis(ctx, Loaded::read(&file)?)?;
             let spec = Selection {
                 token: draft.token,
-                component: "Demo".into(),
+                component: "Pair".into(),
                 pin: number.into(),
-                model: "RX".into(),
+                model: "Load".into(),
                 corner: Process::Typical,
             };
             editor.stage_ibis(&spec)?;
@@ -617,7 +617,7 @@ mod tests {
     -> Result<(), Box<dyn std::error::Error>> {
         let file =
             std::env::temp_dir().join(format!("tiara-ibis-stale-{}.ibs", std::process::id()));
-        let source = Path::new(env!("TIARA_EXAMPLES")).join("IBIS/ads1259.ibs");
+        let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("IBIS/monitor.ibs");
         fs::copy(source, &file)?;
         let mut editor = Editor::default();
         let first = start(&mut editor, &file)?;
@@ -625,10 +625,10 @@ mod tests {
         assert!(editor.stage_ibis(&first).is_err());
         editor.discard_wizard(&first.token);
         assert!(Editor::default().inspect_ibis(&spec).is_err());
-        spec.model = "DIN_PD_3".into();
+        spec.model = "ResetIn".into();
         assert!(editor.stage_ibis(&spec).is_err());
-        spec.model = "DIN_5".into();
-        assert_eq!(editor.inspect_ibis(&spec)?.power, Some(4.75));
+        spec.model = "HighRange".into();
+        assert_eq!(editor.inspect_ibis(&spec)?.power, Some(3.75));
         editor.discard_wizard(&spec.token);
         assert!(editor.stage_ibis(&spec).is_err());
         let spec = start(&mut editor, &file)?;

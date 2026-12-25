@@ -14,9 +14,6 @@ fn excitation_column(result: &AnalysisRun) -> Result<usize, String> {
 #[test]
 fn native_pwl_file_uses_the_circuit_directory_and_preserves_the_reference_on_save()
 -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let project = super::super::super::editor_tests::test_file("pwl-file-relative")
         .map_err(|why| why.to_string())?;
     let folder = project.join("input samples");
@@ -28,7 +25,7 @@ fn native_pwl_file_uses_the_circuit_directory_and_preserves_the_reference_on_sav
         fs::create_dir_all(&folder).map_err(|why| why.to_string())?;
         let example = native_example("User Excitations/TriangleRel.pwl");
         let data = fs::read(example).map_err(|why| why.to_string())?;
-        let mut file = b"\xef\xbb\xbf* Shipped relative triangle values\r\n".to_vec();
+        let mut file = b"\xef\xbb\xbf* Relative triangle values\r\n".to_vec();
         file.extend(data);
         fs::write(&waveform, file).map_err(|why| why.to_string())?;
         let rows = ["TIME_SCALE_FACTOR=0.5", "VALUE_SCALE_FACTOR=2", directive];
@@ -93,9 +90,6 @@ fn native_pwl_file_uses_the_circuit_directory_and_preserves_the_reference_on_sav
 #[test]
 fn native_pwl_absolute_file_inherits_repeat_and_reports_bad_rows_and_missing_files()
 -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let circuit = super::super::super::editor_tests::test_file("pwl-file-repeat.tsc")
         .map_err(|why| why.to_string())?;
     let reference = circuit.with_extension("pwl");

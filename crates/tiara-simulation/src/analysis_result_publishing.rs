@@ -1,8 +1,7 @@
 //! Analysis-result construction and publication.
 //!
 //! The Rust standard library is selected for filtering, numbering, and state
-//! ownership. The existing `iced` dependency remains the UI adapter in
-//! `tiara-ui`. The maintained `plotters` crate was evaluated and rejected:
+//! ownership. The maintained `plotters` crate was evaluated and rejected:
 //! these recovered functions publish prepared series and choose a view, but do
 //! not render chart pixels.
 

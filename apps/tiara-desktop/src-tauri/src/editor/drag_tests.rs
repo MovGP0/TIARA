@@ -132,7 +132,7 @@ fn stale_locked_and_overflowing_drag_requests_leave_document_and_history_unchang
 #[test]
 fn native_drag_uses_checked_write_and_round_trips_actual_component_positions() -> Result<(), String>
 {
-    let input = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let input = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let mut editor = Editor::default();
     let before = editor.open(&input)?;
     let part = before

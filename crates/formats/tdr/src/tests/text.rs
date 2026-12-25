@@ -1,20 +1,18 @@
-use super::{presentation::fixture, *};
-
-const IBIS: &str = "IBIS/Impedance matching of TMS320C6748.tdr";
+use super::*;
 
 #[test]
 fn restores_labels_and_curve_references_without_touching_records() -> TestResult {
-    let bytes = fixture(IBIS)?;
+    let bytes = diagrams::annotated()?;
     let archive = decode(&bytes)?;
     let labels = archive.chart_text()?;
     let [first, second] = labels.as_slice() else {
         panic!("expected two labels")
     };
-    assert_eq!((first.id, first.page, first.curve), (24, Some(3), Some(18)));
-    assert_eq!(first.lines[0].text, "R = 100 Ohm");
-    assert_eq!(first.absolute, [162, 281]);
-    assert!((first.position[1] - 2. / 3.).abs() < 1e-12);
-    assert!((first.point_to[1] - 82. / 33.).abs() < 1e-12);
+    assert_eq!((first.id, first.page, first.curve), (20, Some(3), Some(16)));
+    assert_eq!(first.lines[0].text, "Load B");
+    assert_eq!(first.absolute, [0, 0]);
+    assert!((first.position[1] - 0.75).abs() < 1e-12);
+    assert!((first.point_to[1] - 1.25).abs() < 1e-12);
     assert_eq!(first.font.family, b"Arial");
     assert_eq!(first.font.color, 0x8000);
     assert_eq!(first.font.size_points, 12);
@@ -23,8 +21,8 @@ fn restores_labels_and_curve_references_without_touching_records() -> TestResult
         (first.border, first.background_mode, first.background_color),
         (1, 1, 0x00ff_ffff)
     );
-    assert_eq!((second.page, second.curve), (Some(3), Some(14)));
-    assert_eq!(second.lines[0].text, "R = 0 Ohm");
+    assert_eq!((second.page, second.curve), (Some(3), Some(12)));
+    assert_eq!(second.lines[0].text, "Load A");
     assert!(second.extension.is_empty());
     assert_eq!(encode(&archive)?, bytes);
     Ok(())
@@ -32,7 +30,7 @@ fn restores_labels_and_curve_references_without_touching_records() -> TestResult
 
 #[test]
 fn multiple_lines_keep_their_own_metadata_and_page_coordinates() -> TestResult {
-    let bytes = fixture("MEAS/Characteristic/BJT PNP IC(VBE,VCE) Transfer Characteristics.tdr")?;
+    let bytes = diagrams::characteristic()?;
     let archive = decode(&bytes)?;
     let labels = archive.chart_text()?;
     let item = labels
@@ -40,21 +38,21 @@ fn multiple_lines_keep_their_own_metadata_and_page_coordinates() -> TestResult {
         .find(|t| t.lines.len() == 4)
         .ok_or("Missing multiline text")?;
     assert_eq!(item.curve, None);
-    assert_eq!(item.page, Some(19));
-    assert_eq!(item.lines[1].text, "VBE= -350..-650mV");
-    assert_eq!(item.lines[3].text, "VCEstep= -2V");
-    assert!((item.position[0] - 286. / 548.).abs() < 1e-12);
+    assert_eq!(item.page, Some(3));
+    assert_eq!(item.lines[1].text, "Step = 0.5 V");
+    assert_eq!(item.lines[3].text, "Offset = -0.25 V");
+    assert!((item.position[0] - 0.25).abs() < 1e-12);
     Ok(())
 }
 
 #[test]
 fn malformed_fields_do_not_borrow_following_records_or_resolve_axes_as_curves() -> TestResult {
-    let bytes = fixture(IBIS)?;
+    let bytes = diagrams::annotated()?;
     let original = decode(&bytes)?;
     let idx = original
         .objects
         .iter()
-        .position(|o| o.kind == ObjectKind::Text { id: 24 })
+        .position(|o| o.kind == ObjectKind::Text { id: 20 })
         .ok_or("No label")?;
     let payload = original.objects[idx].records[0].payload;
     for end in 0..payload.len() {
@@ -88,13 +86,13 @@ fn malformed_fields_do_not_borrow_following_records_or_resolve_axes_as_curves() 
 
 #[test]
 fn moving_linked_text_only_changes_its_data_coordinates() -> TestResult {
-    let bytes = fixture(IBIS)?;
+    let bytes = diagrams::annotated()?;
     let archive = decode(&bytes)?;
     let (saved, ids) = encode_text(
         &archive,
         3,
         &[TextEdit::Update {
-            id: 24,
+            id: 20,
             patch: TextPatch {
                 position: Some([-2., 17.]),
                 ..Default::default()
@@ -105,7 +103,7 @@ fn moving_linked_text_only_changes_its_data_coordinates() -> TestResult {
     let payload = archive
         .objects
         .iter()
-        .find(|obj| obj.kind == ObjectKind::Text { id: 24 })
+        .find(|obj| obj.kind == ObjectKind::Text { id: 20 })
         .ok_or("Missing text")?
         .records[0]
         .payload;
@@ -122,15 +120,15 @@ fn moving_linked_text_only_changes_its_data_coordinates() -> TestResult {
 
 #[test]
 fn changing_lines_retains_metadata_extensions_and_other_labels() -> TestResult {
-    let bytes = fixture(IBIS)?;
+    let bytes = diagrams::annotated()?;
     let mut archive = decode(&bytes)?;
     let label = archive
         .objects
         .iter_mut()
-        .find(|obj| obj.kind == ObjectKind::Text { id: 24 })
+        .find(|obj| obj.kind == ObjectKind::Text { id: 20 })
         .ok_or("Missing text")?;
     let mut payload = label.records[0].payload.to_vec();
-    let data = 70 + 2 * "R = 100 Ohm".len();
+    let data = 70 + 2 * "Load B".len();
     payload[data..data + 4].copy_from_slice(&123_456u32.to_le_bytes());
     payload.extend([99, 98, 97]);
     label.records[0].payload = &payload;
@@ -138,7 +136,7 @@ fn changing_lines_retains_metadata_extensions_and_other_labels() -> TestResult {
         &archive,
         3,
         &[TextEdit::Update {
-            id: 24,
+            id: 20,
             patch: TextPatch {
                 body: Some("R = 1 Ω\n\n😀"),
                 ..Default::default()
@@ -152,14 +150,14 @@ fn changing_lines_retains_metadata_extensions_and_other_labels() -> TestResult {
     assert_eq!(labels[0].lines[0].text, "R = 1 Ω");
     assert_eq!(labels[0].lines[1].text, "");
     assert_eq!(labels[0].lines[2].text, "😀");
-    assert_eq!(labels[0].curve, Some(18));
+    assert_eq!(labels[0].curve, Some(16));
     assert_eq!(labels[1], archive.chart_text()?[1]);
     Ok(())
 }
 
 #[test]
 fn insert_and_remove_restore_original_bytes_and_reject_bad_edits() -> TestResult {
-    let bytes = fixture(IBIS)?;
+    let bytes = diagrams::annotated()?;
     let archive = decode(&bytes)?;
     let new = |body, position| {
         TextEdit::Insert(NewChartText {
@@ -203,7 +201,7 @@ fn insert_and_remove_restore_original_bytes_and_reject_bad_edits() -> TestResult
     );
     assert!(encode_text(&reopened, 3, &[remove(), remove()]).is_err());
     assert!(encode_text(&archive, 3, &[remove()]).is_err());
-    assert!(encode_text(&archive, 18, &[TextEdit::Delete { id: 24 }]).is_err());
+    assert!(encode_text(&archive, 16, &[TextEdit::Delete { id: 20 }]).is_err());
     assert!(encode_text(&archive, 3, &[new("abc\0", [0., 0.])]).is_err());
     assert!(encode_text(&archive, 3, &[new("abc", [f64::NAN, 0.])]).is_err());
     Ok(())
@@ -211,11 +209,11 @@ fn insert_and_remove_restore_original_bytes_and_reject_bad_edits() -> TestResult
 
 #[test]
 fn anchor_without_pointer_and_retarget_use_curve_ids_and_data_units() -> TestResult {
-    let source = fixture(IBIS)?;
+    let source = diagrams::annotated()?;
     let archive = decode(&source)?;
     let label = TextEdit::Insert(NewChartText {
         anchor: Some(TextAnchor {
-            curve: 18,
+            curve: 16,
             point_to: None,
         }),
         body: "Peak",
@@ -227,7 +225,7 @@ fn anchor_without_pointer_and_retarget_use_curve_ids_and_data_units() -> TestRes
     let (added, ids) = encode_text(&archive, 3, &[label])?;
     let draft = decode(&added)?;
     let labels = draft.chart_text()?;
-    assert_eq!(labels[2].curve, Some(18));
+    assert_eq!(labels[2].curve, Some(16));
     assert_eq!(
         labels[2].position.map(f64::to_bits),
         [-2f64, 15.].map(f64::to_bits)
@@ -248,17 +246,17 @@ fn anchor_without_pointer_and_retarget_use_curve_ids_and_data_units() -> TestRes
         },
     };
     for bad in [
-        point(14, None, [1., 1.]),
+        point(12, None, [1., 1.]),
         point(3, Some([0., 0.]), [1., 2.]),
         point(65535, Some([0., 0.]), [1., 1.]),
-        point(18, None, [1e30, 0.]),
-        point(18, None, [0., f64::NAN]),
+        point(16, None, [1e30, 0.]),
+        point(16, None, [0., f64::NAN]),
     ] {
         assert!(encode_text(&draft, 3, &[bad]).is_err());
     }
-    let (saved, _) = encode_text(&draft, 3, &[point(14, Some([3., 4.]), [1., 2.])])?;
+    let (saved, _) = encode_text(&draft, 3, &[point(12, Some([3., 4.]), [1., 2.])])?;
     let updated = decode(&saved)?.chart_text()?;
-    assert_eq!(updated[2].curve, Some(14));
+    assert_eq!(updated[2].curve, Some(12));
     assert_eq!(
         updated[2].point_to.map(f64::to_bits),
         [1f64, 2.].map(f64::to_bits)

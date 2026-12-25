@@ -333,7 +333,7 @@ fn repeat_operating_point_tabs_and_file_loads_keep_their_document_lifecycle() ->
         AnalysisSettings::default()
     );
     assert!(!editor.analysis_status().can_repeat);
-    let native = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let native = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     editor.open(&native)?;
     let status = editor.analysis_status();
     assert!(status.settings.is_none());

@@ -3,8 +3,8 @@ use tiara_format_ibis::{Record, decode, encode, number};
 
 #[test]
 fn repository_sources_round_trip_without_reformatting() -> io::Result<()> {
-    for name in ["sn74ls240.ibs", "ads1259.ibs", "c6748_zce.ibs"] {
-        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+    for name in ["buffer.ibs", "monitor.ibs", "matrix.ibs"] {
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
             .join("IBIS")
             .join(name);
         let source = std::fs::read(path)?;

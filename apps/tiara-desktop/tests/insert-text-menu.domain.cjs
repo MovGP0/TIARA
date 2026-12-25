@@ -1,8 +1,7 @@
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
 const { test } = require("node:test");
-const { textMenuReference, textMenuReferenceCommit } = require("../src/insert-text/menuReference.ts");
+const { checkMenu } = require("./menu-contract.cjs");
+const { textMenuReference } = require("../src/insert-text/menuReference.ts");
 const { textToolsMenu, isTextSelectAll } = require("../src/insert-text/menu.ts");
 const { TextEntryActions } = require("../src/insert-text/actions.ts");
 
@@ -19,24 +18,12 @@ function entry()
   return { actions, events };
 }
 
-test("Text tools retains every recovered popup identity, caption, parent, separator and handler", () =>
+test("Text tools renders each caption, accelerator and group with a distinct command identity", () =>
 {
-  const evidence = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../../TIARA2/TIARA/DecompiledSources/Tina16/resources/dfm/ui-evidence.json"), "utf8").replace(/^\uFEFF/, ""));
-  const source = evidence.forms.find((form) => form.resource === "CSysTextDlg").components
-    .filter((item) => item.path.startsWith("CSysTextDlg.TTPopupMnu."));
   const exported = nodes(textMenuReference);
-  assert.equal(textMenuReferenceCommit, "01967d792c3bf765bf2deedbc8127e691ac5f2eb");
+  const rendered = nodes(textToolsMenu({ available: () => true, selectAll: () => {} }).items);
   assert.equal(exported.length, 20);
-  assert.deepEqual(exported.map((item) => item.id), source.map((item) => item.name));
-  for (const item of exported)
-  {
-    const original = source.find((candidate) => candidate.name === item.id);
-    const click = original.events.find((event) => event.name === "OnClick");
-    assert.equal(item.caption, original.properties.Caption);
-    assert.equal(item.handler, click?.handler);
-    assert.equal(item.address, click?.codeAddress);
-    assert.deepEqual((item.children ?? []).map((child) => child.id), source.filter((child) => child.parentPath === original.path).map((child) => child.name));
-  }
+  checkMenu(exported, rendered, 15);
   assert.equal(exported.filter((item) => item.separator).length, 3);
   assert.equal(exported.filter((item) => item.handler).length, 15);
   assert.deepEqual(exported.filter((item) => item.shortcut).map((item) => [item.id, item.shortcut]),

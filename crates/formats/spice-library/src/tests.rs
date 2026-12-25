@@ -174,47 +174,29 @@ fn ambiguous_optional_nodes_do_not_produce_wizard_choices() {
 }
 
 #[test]
-fn repository_optional_power_examples() -> std::io::Result<()> {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../TIARA2/TIARA/examples/Spice");
-    for (file, name, count) in [
-        ("global_node.cir", "MACRO1", 1),
-        ("TSPICE.LIB", "DIGIFPWR", 2),
+fn optional_power_nodes_survive_inside_circuits_and_libraries() -> std::io::Result<()> {
+    let dir = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("Spice");
+    for (file, name, pins, supplies) in [
+        ("filter.cir", "Pole", &["IN", "OUT"][..], &["$G_RETURN"][..]),
+        (
+            "stages.lib",
+            "Differential",
+            &["P", "N", "OUT", "REF"][..],
+            &["$G_PLUS", "$G_MINUS"][..],
+        ),
     ] {
-        let source = std::fs::read(dir.join(file))?;
-        // TSPICE.LIB has a mismatched .ENDS in a later, unrelated model.
-        // Exercise the whole selected declaration without relaxing scope checks.
-        let text = String::from_utf8_lossy(&source);
-        let mut lines = text.lines().skip_while(|line| {
-            let mut words = line.split_whitespace();
-            !words
-                .next()
-                .is_some_and(|s| s.eq_ignore_ascii_case(".subckt"))
-                || !words.next().is_some_and(|s| s.eq_ignore_ascii_case(name))
-        });
-        let mut selected = String::new();
-        for line in &mut lines {
-            selected.push_str(line);
-            selected.push('\n');
-            if line
-                .split_whitespace()
-                .next()
-                .is_some_and(|s| s.eq_ignore_ascii_case(".ends"))
-            {
-                break;
-            }
-        }
-        let records = super::decode(selected.as_bytes())?;
+        let records = super::decode(&std::fs::read(dir.join(file))?)?;
+        assert_eq!(records.len(), 2);
         let item = records
             .iter()
-            .find(|r| r.name.eq_ignore_ascii_case(name))
+            .find(|r| r.name == name)
             .ok_or_else(|| std::io::Error::other("Missing optional power example"))?;
-        assert_eq!(item.nodes, ["AGND"]);
-        assert_eq!(item.optional.len(), count);
+        assert_eq!(item.nodes, pins);
         assert!(
             item.optional
                 .iter()
-                .all(|p| p.default_node.starts_with("$G_"))
+                .map(|p| p.default_node.as_str())
+                .eq(supplies.iter().copied())
         );
     }
     Ok(())

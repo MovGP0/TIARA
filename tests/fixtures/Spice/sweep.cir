@@ -1,0 +1,6 @@
+DC current in a load
+Vdrive A 0 1
+Rlim A B 680
+Rload B 0 3.3k
+.DC Vdrive 0 5 0.1
+.END

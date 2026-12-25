@@ -215,9 +215,6 @@ pub(super) fn owned_wave() -> Vec<u8> {
 
 #[test]
 fn native_wav_generator_repeats_embedded_right_channel_with_bias() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let path = super::super::super::editor_tests::test_file("generator-wav-embedded.tsc")
         .map_err(|error| error.to_string())?;
     let exercise = || {
@@ -273,9 +270,6 @@ fn native_wav_generator_repeats_embedded_right_channel_with_bias() -> Result<(),
 #[test]
 fn native_wav_generator_resolves_absolute_file_and_names_a_missing_relative_file()
 -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let circuit = super::super::super::editor_tests::test_file("generator-wav-linked.tsc")
         .map_err(|error| error.to_string())?;
     let audio = circuit.with_extension("wav");

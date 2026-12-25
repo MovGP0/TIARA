@@ -38,7 +38,7 @@ fn models(bindings: &[(u16, DigitalBinding)]) -> usize {
 
 #[test]
 fn pasted_half_adder_keeps_digital_models_through_undo_and_tsm() -> TestResult {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc");
     let reopened = round_trip(schematic_file::read(&path)?)?;
     let expected = digital::devices(&reopened)?;
     let original = bindings(&reopened);
@@ -95,7 +95,7 @@ fn pasted_half_adder_keeps_digital_models_through_undo_and_tsm() -> TestResult {
 
 #[test]
 fn nested_macro_body_keeps_timing_when_pasted_into_a_new_instance() -> TestResult {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc");
     let body = round_trip(schematic_file::read(&path)?)?;
     let expected = bindings(&body);
     let mut source = Sheet::default();
@@ -119,13 +119,13 @@ fn nested_macro_body_keeps_timing_when_pasted_into_a_new_instance() -> TestResul
 
 #[test]
 fn draft_models_cannot_supply_a_native_record_for_a_tsc_save() -> TestResult {
-    let examples = Path::new(env!("TIARA_EXAMPLES"));
+    let examples = Path::new(env!("TIARA_TEST_FIXTURES"));
     let mut source = Sheet::holding(round_trip(schematic_file::read(
-        &examples.join("HALF_ADD.TSC"),
+        &examples.join("digital/adder.tsc"),
     )?)?);
     source.select_all();
     source.capture_selection()?;
-    let mut target = Sheet::holding(schematic_file::read(&examples.join("1st Steps/RLC_1.TSC"))?);
+    let mut target = Sheet::holding(schematic_file::read(&examples.join("analog/rlc.tsc"))?);
     target.set_clipboard(source.clipboard().clone());
     target.paste_selection_checked(SHIFT)?;
     assert!(!target.document().has_digital_models());
@@ -145,7 +145,7 @@ fn draft_models_cannot_supply_a_native_record_for_a_tsc_save() -> TestResult {
 
 #[test]
 fn named_pulse_keeps_its_reference_through_draft_paste_and_row_edits() -> TestResult {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("Communication/FM Demodulator.tsc");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/named-gnd-44.tsc");
     let doc = round_trip(schematic_file::read(&path)?)?;
     let body = doc
         .parts()

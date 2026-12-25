@@ -128,25 +128,20 @@ fn title_block_round_trip_reopens_for_editing_and_tracks_history() -> TestResult
 
 #[test]
 fn existing_title_block_templates_project_without_an_installation() -> TestResult {
-    let root = std::path::Path::new(env!("TIARA_EXAMPLES"));
-    for name in [
-        "IBIS/Impedance matching of TMS320C6748.TSC",
-        "PCB/Christmas tree with XMC/Christmas tree with XMC.TSC",
-        "PCB/Differential pair/High-speed USB signal connection.TSC",
-        "PCB/Bus routing/Ethernet cable tester transmitter.TSC",
-        "PCB/Bus routing/Ethernet cable tester receiver.TSC",
-        "PCB/Copy Macro/stereo microphone preamplifier.TSC",
-        "MEAS/Characteristic/BJT PNP IC(VCE,IB) Output Characteristics.TSC",
-        "MEAS/Digital/FPGA circuits/TC-01030900 Pseudo Random Generator.TSC",
-        "MEAS/Digital/FPGA circuits/TC-01030900 8-bit Pseudo Random Generator.TSC",
-    ] {
-        let document = schematic_file::read(&root.join(name))?;
-        let blocks = project(&document);
-        let block = blocks
-            .first()
-            .ok_or_else(|| format!("Missing title block in {name}"))?;
-        assert!(block.error.is_none(), "{name}: {:?}", block.error);
-        assert!(block.values.iter().any(|value| !value.is_empty()), "{name}");
+    use tiara_circuit::title_block::FieldKind;
+    let input = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("images/titles.tsc");
+    let document = schematic_file::read(&input)?;
+    let blocks = project(&document);
+    // Each TBT version (1.0, 1.1 and 1.2) has three field variants.
+    assert_eq!(blocks.len(), 9);
+    for (index, block) in blocks.iter().enumerate() {
+        assert!(block.error.is_none(), "block {index}: {:?}", block.error);
+        assert_eq!(block.values, ["Probe Δ", "A4", "3", "A"]);
+        assert_eq!(usize::from(block.alignment), index % 5);
+        assert_eq!(
+            block.layout.fields[2].kind,
+            [FieldKind::Revision, FieldKind::Page, FieldKind::Pages][index % 3]
+        );
     }
     Ok(())
 }
@@ -155,9 +150,8 @@ fn existing_title_block_templates_project_without_an_installation() -> TestResul
 fn existing_oversized_values_survive_an_unrelated_change() -> TestResult {
     let mut editor = Editor::default();
     let page = PageSetup::default();
-    let root = std::path::Path::new(env!("TIARA_EXAMPLES"));
-    let snapshot =
-        editor.open(&root.join("Texas Instruments/SMPS/TPS40057/TPS40057_STARTUP.tsc"))?;
+    let root = std::path::Path::new(env!("TIARA_TEST_FIXTURES"));
+    let snapshot = editor.open(&root.join("images/oversized.tsc"))?;
     let owner = editor.interactive_owner();
     let block = &snapshot.title_blocks[0];
     let source = editor.title_source(&owner, Some(block.id), page)?;
@@ -168,8 +162,7 @@ fn existing_oversized_values_survive_an_unrelated_change() -> TestResult {
     let result = editor.commit_title(&owner, &draft.token, page, &values, 0)?;
     assert_eq!(result.title_blocks[0].values, values);
 
-    let invalid = editor
-        .open(&root.join("Infineon/Products/ICL8002/Average/ICL8002G_B3_Avg_Startup_Tran.TSC"))?;
+    let invalid = editor.open(&root.join("images/embedded-nul.tsc"))?;
     let block = &invalid.title_blocks[0];
     assert!(block.error.as_ref().is_some_and(|e| e.contains("NUL")));
     let source = editor.title_source(&editor.interactive_owner(), Some(block.id), page)?;

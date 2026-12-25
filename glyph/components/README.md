@@ -18,21 +18,11 @@ icons so they remain visible in light, dark, and custom themes.
 Open [index.html](index.html) to search the complete set and inspect each icon
 at its 29-pixel toolbar size on light and dark backgrounds.
 
-## Edit and build
+## Editing
 
-Edit the geometry and explicit ID assignments in
-[`../TIARA2/TIARA/analysis/Generate-ComponentGlyphs.py`](../../../TIARA2/TIARA/analysis/Generate-ComponentGlyphs.py).
-Run it from the repository root to rebuild the SVG files, manifest, and preview:
-
-```text
-python ../TIARA2/TIARA/analysis/Generate-ComponentGlyphs.py
-python ../TIARA2/TIARA/analysis/Generate-ComponentGlyphs.py --check
-```
-
-The generator reads no installed data. The installed strip was used only as a
-visual reference for component types; its pixels and contours are not inputs
-to the generator. Manufacturer boards use neutral board symbols, not logos.
-Related devices share geometry when they have the same circuit symbol.
+Edit the SVG files directly. Keep the 32-unit view box, transparent background,
+license metadata and stroke style. Check the preview on both backgrounds.
+When adding an icon, update its entry in the manifest and preview.
 
 `manifest.json` maps each registry ID to its filename and design family. Normal
 registry IDs are unchanged. Other characters use uppercase UTF-8 percent
@@ -41,11 +31,7 @@ spaces. This keeps each icon in one file on Windows.
 
 ## Use and package
 
-Keep this folder at `glyph/components` in the working directory, or copy it to
-`glyph/components` beside the application. Set `TIARA_GLYPHS` to the parent
-`glyph` folder to use another location. Restart after an edit. Valid SVG files
-override packaged SVG defaults individually. Missing or invalid files keep the
-packaged SVG; unknown components show a text label. Bitmaps are never used.
-
-Only this original `components` folder is needed for these icons. Do not
-package the recovered images in the parent `glyph` folder with it.
+The Tauri [component browser](../../apps/tiara-desktop/src/ComponentBrowser.tsx)
+imports the SVGs by registry ID at build time. Keep this folder in place and
+run `npm run build` from `apps/tiara-desktop` to rebuild packaged assets.
+Check the icons on both supported backgrounds after editing.

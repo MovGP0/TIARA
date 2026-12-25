@@ -27,12 +27,11 @@ fn shared_dependencies_are_emitted_once_in_source_order() -> io::Result<()> {
 
 #[test]
 fn repository_examples_select_one_model_from_each_library() -> io::Result<()> {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../TIARA2/TIARA/examples/Spice");
+    let dir = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("Spice");
     for (file, name) in [
-        ("diodes.lib", "BA582_X"),
-        ("transist.lib", "BC237BP_X"),
-        ("spicetst.lib", "xMAX4200"),
+        ("junctions.lib", "Limiter"),
+        ("switches.lib", "LowSide"),
+        ("stages.lib", "Differential"),
     ] {
         let bytes = std::fs::read(dir.join(file))?;
         let source = String::from_utf8_lossy(&bytes);

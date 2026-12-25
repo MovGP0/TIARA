@@ -229,13 +229,9 @@ fn ac_transfer_divides_differential_phasors_and_refuses_a_zero_input() {
 }
 
 #[test]
-fn installed_native_rlc_passives_produce_the_documented_transfer_function() {
-    let Some(installation) = std::env::var_os("TIARA_TINA_HOME").map(std::path::PathBuf::from)
-    else {
-        return;
-    };
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
-    let mut symbols = tiara_circuit::symbol_library::SymbolLibrary::at(Some(installation));
+fn native_rlc_passives_produce_the_documented_transfer_function() {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
+    let mut symbols = tiara_circuit::symbol_library::SymbolLibrary::at(None);
     let document = tiara_circuit::schematic_file::read_with_symbols(&path, &mut symbols).unwrap();
     let input = tiara_circuit::spice_netlist::node_at(
         &document,

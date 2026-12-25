@@ -146,36 +146,43 @@ fn check<T>(
 }
 
 #[test]
-fn native_examples_roundtrip() -> io::Result<()> {
-    let Some(root) = std::env::var_os("TIARA_EXAMPLES") else {
-        return Ok(());
-    };
-    let mut counts = [0; 3];
-    for entry in walkdir::WalkDir::new(root) {
-        let entry = entry?;
-        let path = entry.path();
-        let Some(ext) = path.extension().and_then(|v| v.to_str()) else {
-            continue;
-        };
-        let Some(index) = ["tpc", "3dv", "tfc"]
-            .iter()
-            .position(|v| ext.eq_ignore_ascii_case(v))
-        else {
-            continue;
-        };
-        let bytes = std::fs::read(path)?;
-        match index {
-            0 => check(&Tpc, &bytes),
-            1 => check(&ThreeDv, &bytes),
-            _ => check(&Tfc, &bytes),
-        }
-        .map_err(|e| io::Error::other(format!("{}: {e}", path.display())))?;
-        counts[index] += 1;
+fn independent_native_records_round_trip_byte_for_byte() -> io::Result<()> {
+    // TPC uses a counted name, a text field (15013) and a numeric trailer (20043).
+    let mut board = b"\x04Demo\xa5\x3a\x03PCB\x4b\x4e\x08".to_vec();
+    board.extend(1.25_f64.to_le_bytes());
+    assert_eq!(Tpc.import(&board)?.document_name, b"Demo");
+    check(&Tpc, &board)?;
+
+    // Version 1, one metadata string and an opaque extension section.
+    let view = b"\x01\0\0\0\x01\0\0\0\x04\0\0\0Demo\
+                 \x01\0\0\0\x06\0\0\0[Test]\x03\0\0\0XYZ";
+    assert_eq!(
+        ThreeDv.import(view)?.sections[0].content,
+        Content::Raw(b"XYZ".to_vec())
+    );
+    check(&ThreeDv, view)?;
+
+    // A v104 terminal has no additional interrupt data after its labels.
+    let mut chart = Vec::new();
+    for word in [104_u32, 1, 1] {
+        chart.extend(word.to_le_bytes());
     }
-    eprintln!("TPC, 3DV, TFC example counts {counts:?}");
-    assert!(counts.into_iter().all(|n| n > 0));
-    Ok(())
+    chart.push(8);
+    for word in [0_u32, 5, 6, 8, 9, 8] {
+        chart.extend(word.to_le_bytes());
+    }
+    chart.extend([0; 5 + 4 + 3 + 8 + 1]); // flags, id, attributes, links, marker
+    chart.extend(b"\x04\0\0\0Init\0\0\0\0");
+    assert!(matches!(
+        Tfc.import(&chart)?.nodes[0].data,
+        NodeData::Block {
+            operation: Operation::Terminal(None),
+            ..
+        }
+    ));
+    check(&Tfc, &chart)
 }
+
 #[test]
 fn wizard_uses_outline_extents_and_preserves_project_data() -> io::Result<()> {
     use tiara_core::pcb_component_wizard::{

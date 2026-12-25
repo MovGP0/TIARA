@@ -219,7 +219,7 @@ mod tests {
 
     fn example(name: &str) -> Vec<u8> {
         std::fs::read(
-            std::path::Path::new(env!("TIARA_EXAMPLES"))
+            std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
                 .to_path_buf()
                 .join(name),
         )
@@ -227,11 +227,11 @@ mod tests {
     }
 
     #[test]
-    fn reads_distinct_sweeps_from_shipped_native_circuits() {
+    fn reads_distinct_sweeps_from_fixture_circuits() {
         for (name, points, start, stop) in [
-            ("1st Steps/RLC_1.TSC", 40, 10_000.0, 1_000_000.0),
-            ("RC.TSC", 20, 1.0, 10_000.0),
-            ("Action Links.TSC", 20, 100.0, 1_000_000.0),
+            ("analog/rlc.tsc", 40, 10_000.0, 1_000_000.0),
+            ("analog/rc.tsc", 20, 1.0, 10_000.0),
+            ("analog/tap.tsc", 20, 100.0, 1_000_000.0),
         ] {
             let source = example(name);
             let document = decode(&source).unwrap();
@@ -251,7 +251,7 @@ mod tests {
 
     #[test]
     fn replaces_only_the_four_owned_fields_in_the_saved_record() {
-        let source = example("RC.TSC");
+        let source = example("analog/rc.tsc");
         let document = decode(&source).unwrap();
         let expected = AcTransferSetup {
             start: 17.0,
@@ -292,7 +292,7 @@ mod tests {
 
     #[test]
     fn upgrades_legacy_spacing_and_preserves_its_saved_neighbor_fields() {
-        let source = example("Interpreter/TIMEDIAG.TSC");
+        let source = example("analog/legacy.tsc");
         let original = decode_container(&source).unwrap();
         let legacy = original.records.iter().find(|r| r.tag == TAG).unwrap();
         assert_eq!(legacy.version, 0x12);
@@ -312,7 +312,7 @@ mod tests {
 
     #[test]
     fn supports_absence_and_refuses_ambiguous_or_malformed_saved_sweeps() {
-        let mut container = decode_container(&example("RC.TSC")).unwrap();
+        let mut container = decode_container(&example("analog/rc.tsc")).unwrap();
         let index = container.records.iter().position(|r| r.tag == TAG).unwrap();
         let mut record = container.records.remove(index);
         let native = |container: &super::super::NativeContainer| {

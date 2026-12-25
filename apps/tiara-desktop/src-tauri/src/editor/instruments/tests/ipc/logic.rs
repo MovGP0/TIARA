@@ -51,14 +51,12 @@ fn ipc_analyzer_single_expands_the_window_and_preserves_a_stopped_capture() -> R
 }
 
 #[test]
-fn ipc_analyzer_and_pattern_run_the_installed_half_adder() -> Result<(), String> {
+fn ipc_analyzer_and_pattern_run_the_half_adder() -> Result<(), String> {
     use tiara_simulation::digital_solver::timing;
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
     let mut workspace = Workspace::default();
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC");
-    let owner = workspace.open(&path)?.interactive_owner;
+    *workspace.active_mut() = crate::editor::digital::tests::fixture_editor();
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc");
+    let owner = workspace.active_mut().open(&path)?.interactive_owner;
     let document = workspace.active_mut().sheet.document();
     let original = timing::analyze(document, &|_| None, 1e-6, true)?;
     let nets = tiara_circuit::netlist::nets(document);
@@ -146,13 +144,11 @@ fn ipc_pattern_rejects_non_input_and_unmapped_run() -> Result<(), String> {
 }
 
 #[test]
-fn ipc_pattern_uses_installed_pulse_inputs_and_preserves_four_levels() -> Result<(), String> {
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
+fn ipc_pattern_uses_pulse_inputs_and_preserves_four_levels() -> Result<(), String> {
     let mut workspace = Workspace::default();
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC");
-    let owner = workspace.open(&path)?.interactive_owner;
+    *workspace.active_mut() = crate::editor::digital::tests::fixture_editor();
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc");
+    let owner = workspace.active_mut().open(&path)?.interactive_owner;
     let client = Client::new(workspace, ComponentLibrary::at(None))?;
     let start = client.start(
         &owner,

@@ -9,7 +9,7 @@ fn marker_label_edit_checks_identity_and_round_trips_both_file_formats() -> Resu
         let target = test_file(name).map_err(|why| why.to_string())?;
         let mut editor = Editor::default();
         if has_extension(&target, "tsc") {
-            let source = Path::new(env!("TIARA_EXAMPLES")).join("Interpreter/EULER.TSC");
+            let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/step.tsc");
             let opened = editor.open(&source)?;
             let input = opened
                 .notes
@@ -84,7 +84,7 @@ fn marker_label_edit_checks_identity_and_round_trips_both_file_formats() -> Resu
 
 #[test]
 fn footprint_report_checks_scope_and_persists_one_native_transaction() -> Result<(), String> {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let target = test_file("footprints.tsc").map_err(|why| why.to_string())?;
     let mut editor = Editor::default();
     let opened = editor.open(&source)?;
@@ -142,7 +142,7 @@ fn native_file(name: &str) -> Result<PathBuf, String> {
 
 #[test]
 fn native_input_marker_moves_as_a_pair_and_reopens_through_the_editor() -> Result<(), String> {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("Interpreter/EULER.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/step.tsc");
     let target = test_file("native-input-marker.tsc").map_err(|error| error.to_string())?;
     let mut editor = Editor::default();
     let opened = editor.open(&source)?;
@@ -194,7 +194,7 @@ fn native_input_marker_moves_as_a_pair_and_reopens_through_the_editor() -> Resul
 #[test]
 fn native_marker_commands_save_with_ordered_terminals_and_the_first_available_subtype()
 -> Result<(), String> {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("Interpreter/EULER.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/step.tsc");
     let target = test_file("native-marker-placement.tsc").map_err(|error| error.to_string())?;
     let mut editor = Editor::default();
     let opened = editor.open(&source)?;
@@ -270,7 +270,7 @@ fn a_failed_native_caption_read_keeps_the_current_document_and_history() -> Resu
 #[test]
 fn native_ground_refusals_are_atomic_and_own_tsm_ground_keeps_transform_support()
 -> Result<(), String> {
-    let input = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let input = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let source = std::fs::read(&input).unwrap();
     let mut editor = Editor::default();
     let snapshot = editor.open(&input)?;
@@ -532,12 +532,8 @@ fn topology(editor: &Editor) -> Vec<Vec<(String, String)>> {
 }
 
 #[test]
-fn installed_rlc_edits_reopen_with_the_expected_world_pins_and_connectivity() -> Result<(), String>
-{
-    if std::env::var_os("TIARA_TINA_HOME").is_none() {
-        return Ok(());
-    }
-    let input = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+fn rlc_edits_reopen_with_the_expected_world_pins_and_connectivity() -> Result<(), String> {
+    let input = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let original = std::fs::read(&input).unwrap();
     let path = test_file("native-edited-rlc.tsc").map_err(|error| error.to_string())?;
     let mut editor = Editor::default();
@@ -707,8 +703,8 @@ fn native_value_that_the_reader_cannot_recover_is_refused_atomically() -> Result
 }
 
 #[test]
-fn shipped_native_passive_value_edits_are_atomic_and_reopen_from_tsc() -> Result<(), String> {
-    let input = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+fn fixture_passive_value_edits_are_atomic_and_reopen_from_tsc() -> Result<(), String> {
+    let input = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let output =
         test_file("shipped-native-passive-values.tsc").map_err(|error| error.to_string())?;
     let mut editor = Editor::default();

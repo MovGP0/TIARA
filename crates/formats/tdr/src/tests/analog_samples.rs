@@ -8,10 +8,6 @@ fn assert_point<const N: usize>(actual: [f64; N], expected: [f64; N]) {
     );
 }
 
-fn fixture(path: &str) -> io::Result<Vec<u8>> {
-    fs::read(Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(path))
-}
-
 fn provider<'a, 'b>(archive: &'a Archive<'b>, id: u32) -> io::Result<&'a Object<'b>> {
     archive.objects.iter().find(|object| {
         matches!(object.kind, ObjectKind::Provider { id: candidate, signals: Signals::Analog, .. } if candidate == id)
@@ -20,50 +16,36 @@ fn provider<'a, 'b>(archive: &'a Archive<'b>, id: u32) -> io::Result<&'a Object<
 
 #[test]
 fn decodes_transient_samples_and_shared_axis_channels() -> TestResult {
-    let bytes = fixture("MEAS/RLC_1_meas_transient_1.tdr")?;
+    let bytes = diagrams::transient()?;
     let archive = decode(&bytes)?;
     let trace = provider(&archive, 1)?.analog_trace(0)?;
-    assert_eq!(trace.name, AnalogSignalName::Unicode("A".into()));
+    assert_eq!(trace.name, AnalogSignalName::Unicode("Ramp".into()));
     assert_eq!(trace.signal_id, 7);
     let AnalogSamples::Transient(points) = trace.samples else {
         panic!("transient trace expected");
     };
     assert_eq!(points.len(), 2000);
-    assert_point(points[0], [0.0, -1.004_820_403_119_083_5]);
-    assert_point(points[1000], [0.001, -1.012_788_840_977_009_4]);
+    assert_point(points[0], [0.0, -1.]);
+    assert_point(points[1000], [0.5, 0.]);
 
-    let bytes = fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr")?;
+    let bytes = diagrams::comparison()?;
     let archive = decode(&bytes)?;
-    for (channel, name, first) in [
-        (
-            0,
-            "A_#1",
-            [8.249_999_999_999_999e-7, -0.633_901_847_759_261_7],
-        ),
-        (
-            1,
-            "B_#16",
-            [8.249_999_999_999_999e-7, 0.077_097_027_329_728_01],
-        ),
-    ] {
+    for (channel, name) in [(0, "Ramp"), (1, "Drive")] {
         let trace = provider(&archive, 1)?.analog_trace(channel)?;
         assert_eq!(trace.name, AnalogSignalName::Unicode(name.into()));
         let AnalogSamples::Transient(points) = trace.samples else {
             panic!("scope trace expected");
         };
         assert_eq!(points.len(), 1999);
-        assert_point(points[0], first);
+        assert_point(points[0], [0., -1.]);
     }
     Ok(())
 }
 
 #[test]
 fn reads_identical_ac_samples_for_amplitude_and_phase_views() -> TestResult {
-    for (path, view) in [
-        ("MEAS/RLC_1_meas_ac_1.tdr", 2),
-        ("MEAS/RLC_1_meas_ac_2.tdr", 7),
-    ] {
-        let bytes = fixture(path)?;
+    for (mode, view) in [(CurveView::Amplitude, 2), (CurveView::Phase, 7)] {
+        let bytes = diagrams::sweep(&[mode])?;
         let archive = decode(&bytes)?;
         assert!(archive.objects.iter().any(|object| {
             object.records.first().is_some_and(|record| {
@@ -79,17 +61,17 @@ fn reads_identical_ac_samples_for_amplitude_and_phase_views() -> TestResult {
         assert_eq!(
             samples[0],
             FrequencySample {
-                frequency_hz: 1000.0,
-                magnitude: 1.004_499_406_537_437_5,
-                phase_radians: -0.005_434_973_899_079_987,
+                frequency_hz: 100.,
+                magnitude: 1.,
+                phase_radians: 0.
             }
         );
         assert_eq!(
             samples[30],
             FrequencySample {
-                frequency_hz: 10_000.000_000_000_002,
-                magnitude: 1.420_068_017_217_105_2,
-                phase_radians: -0.252_551_821_203_820_47,
+                frequency_hz: 3100.,
+                magnitude: 1. / 31.,
+                phase_radians: -30. / 64.
             }
         );
     }
@@ -98,36 +80,25 @@ fn reads_identical_ac_samples_for_amplitude_and_phase_views() -> TestResult {
 
 #[test]
 fn decodes_independent_blocks_with_unequal_sample_counts() -> TestResult {
-    let bytes = fixture("IBIS/Impedance matching of TMS320C6748.tdr")?;
+    let bytes = diagrams::annotated()?;
     let archive = decode(&bytes)?;
-    for (id, channel, name, len, last) in [
-        (
-            1,
-            0,
-            "D_out",
-            4652,
-            [3.998_886_621_645_807e-7, 3.299_999_670_000_033_4e-7],
-        ),
-        (
-            2,
-            0,
-            "D_out",
-            1429,
-            [3.998_676_795_058_384_3e-7, 3.299_999_670_000_033_4e-7],
-        ),
-        (1, 3, "VG:1", 10, [4.000_000_000_000_000_3e-7, 0.0]),
-        (2, 3, "VG:1", 10, [4.000_000_000_000_000_3e-7, 0.0]),
+    for (id, channel, name, len) in [
+        (1, 0, "Ramp", 4096_u16),
+        (2, 0, "Ramp", 1024),
+        (1, 3, "Load", 10),
+        (2, 3, "Load", 10),
     ] {
         let trace = provider(&archive, id)?.analog_trace(channel)?;
         assert_eq!(trace.name, AnalogSignalName::Unicode(name.into()));
         let AnalogSamples::Transient(points) = trace.samples else {
-            panic!("IBIS transient trace expected");
+            panic!("transient trace expected");
         };
-        assert_eq!(points.len(), len);
-        assert_point(points[len - 1], last);
+        assert_eq!(points.len(), usize::from(len));
+        let last = f64::from(len - 1) / f64::from(len);
+        assert_point(points[usize::from(len - 1)], [last, last.mul_add(2., -1.)]);
     }
 
-    let bytes = fixture("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr")?;
+    let bytes = diagrams::comparison()?;
     let archive = decode(&bytes)?;
     let provider = provider(&archive, 2)?;
     let AnalogSamples::Transient(output) = provider.analog_trace(0)?.samples else {
@@ -138,51 +109,31 @@ fn decodes_independent_blocks_with_unequal_sample_counts() -> TestResult {
     };
     assert_eq!(output.len(), 20_000);
     assert_eq!(generator.len(), 122);
-    assert_point(
-        generator[61],
-        [0.002_016_666_666_666_660_5, 0.104_528_463_267_615_03],
-    );
+    assert_point(generator[61], [0.5, 0.]);
     Ok(())
 }
 
 #[test]
 fn preserves_dc_and_characteristic_coordinates() -> TestResult {
-    let bytes = fixture("MEAS/Characteristic/NMOS IDS(VDS,VGS) Output Characteristics.tdr")?;
+    let bytes = diagrams::characteristic()?;
     let archive = decode(&bytes)?;
     let trace = provider(&archive, 1)?.analog_trace(10)?;
-    assert_eq!(trace.name, AnalogSignalName::Unicode("ID[11]".into()));
+    assert_eq!(trace.name, AnalogSignalName::Unicode("Ideal".into()));
     let AnalogSamples::DcSweep(points) = trace.samples else {
         panic!("DC sweep expected");
     };
     assert_eq!(points.len(), 40);
-    assert_point(points[0], [0.0, -2.951_489_906_107_48e-13]);
-    assert_point(
-        points[39],
-        [4.999_999_999_999_996_4, 0.033_761_920_655_394_96],
-    );
+    assert_point(points[0], [0., 0.]);
+    assert_point(points[39], [39., 39. / 8.]);
 
     let trace = provider(&archive, 2)?.analog_trace(10)?;
-    assert_eq!(trace.name, AnalogSignalName::Unicode("IDS@VGS=5V".into()));
+    assert_eq!(trace.name, AnalogSignalName::Unicode("Measured".into()));
     let AnalogSamples::Characteristic(points) = trace.samples else {
         panic!("measured characteristic expected");
     };
     assert_eq!(points.len(), 80);
-    assert_point(
-        points[0],
-        [
-            1.000_001_842_069_771,
-            -0.016_708_987_485_793_223,
-            -0.000_117_493_775_621_468_9,
-        ],
-    );
-    assert_point(
-        points[79],
-        [
-            1.000_002_023_974_345,
-            4.784_227_312_424_893_5,
-            0.034_884_878_115_262_835,
-        ],
-    );
+    assert_point(points[0], [0., 0., -0.25]);
+    assert_point(points[79], [39.5 / 32., 39.5, 39.5 / 8. - 0.25]);
     Ok(())
 }
 

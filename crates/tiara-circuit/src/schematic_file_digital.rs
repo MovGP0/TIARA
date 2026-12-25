@@ -758,7 +758,7 @@ mod tests {
     }
 
     fn half_adder() -> Vec<u8> {
-        std::fs::read(Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC")).unwrap()
+        std::fs::read(Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc")).unwrap()
     }
 
     #[test]
@@ -815,8 +815,8 @@ mod tests {
     }
 
     #[test]
-    fn pulse_changes_keep_both_scalar_expressions_in_the_first_steps_example() {
-        let path = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/HALF_ADD.TSC");
+    fn pulse_changes_keep_both_scalar_expressions_in_wide_caption_records() {
+        let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder-wide.tsc");
         let source = std::fs::read(path).unwrap();
         let before = schematic_file::decode_container(&source).unwrap();
         let mut sheet = Sheet::holding(schematic_file::decode(&source).unwrap());
@@ -867,8 +867,7 @@ mod tests {
 
     #[test]
     fn demultiplexer_enable_keeps_its_prefix_and_default_when_edited() {
-        let path = Path::new(env!("TIARA_EXAMPLES"))
-            .join("MEAS/Digital/Digital circuits/TC-01030300 Demultiplexer.TSC");
+        let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/demux.tsc");
         let bytes = std::fs::read(path).unwrap();
         let mut sheet = Sheet::holding(schematic_file::decode(&bytes).unwrap());
         let id = sheet.part_called("#03,~G~").unwrap();
@@ -961,8 +960,8 @@ mod tests {
 
     #[test]
     fn default_time_placeholder_is_preserved_until_a_repeat_needs_an_origin() {
-        for file in ["CNT4ASY.TSC", "Logic IC/7490.TSC"] {
-            let path = Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(file);
+        for file in ["digital/clocks.tsc", "digital/placeholder.tsc"] {
+            let path = Path::new(env!("TIARA_TEST_FIXTURES")).join(file);
             let bytes = std::fs::read(path).unwrap();
             let container = schematic_file::decode_container(&bytes).unwrap();
             let mut found = false;
@@ -1000,8 +999,8 @@ mod tests {
     }
 
     #[test]
-    fn tc_0500_preserves_zero_time_points_and_signed_one_shot_indices() {
-        let path = Path::new(env!("TIARA_EXAMPLES")).join("MEAS/TC-0500.TSC");
+    fn pulse_tables_preserve_zero_time_points_and_signed_one_shot_indices() {
+        let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/feedback.tsc");
         let source = std::fs::read(path).unwrap();
         let document = schematic_file::decode(&source).unwrap();
         let clock = document
@@ -1053,8 +1052,8 @@ mod tests {
 
     #[test]
     fn repeat_index_is_validated_and_saved_independently_of_times_and_levels() {
-        for file in ["HALF_ADD.TSC", "1st Steps/HALF_ADD.TSC"] {
-            let path = Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(file);
+        for file in ["digital/adder.tsc", "digital/adder-wide.tsc"] {
+            let path = Path::new(env!("TIARA_TEST_FIXTURES")).join(file);
             let bytes = std::fs::read(path).unwrap();
             let mut sheet = Sheet::holding(schematic_file::decode(&bytes).unwrap());
             let source = sheet
@@ -1176,16 +1175,12 @@ mod tests {
 
     #[test]
     fn clock_fields_survive_both_scalar_revisions_and_reject_malformed_data() {
-        let examples = Path::new(env!("TIARA_EXAMPLES")).join("MEAS");
+        let examples = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital");
         for (file, frequency_hz, after) in [
-            ("TC-0500.TSC", 53.0, Low),
-            ("TC-0510.TSC", 21.111_11, High),
-            ("TC-0530.TSC", 103.0, Low),
-            (
-                "Digital/Digital circuits/TC-01030400 Flip-flop elements, D flip-flop.TSC",
-                53.0,
-                Low,
-            ),
+            ("feedback.tsc", 53.0, Low),
+            ("after-high.tsc", 21.111_11, High),
+            ("reference.tsc", 103.0, Low),
+            ("placeholder.tsc", 53.0, Low),
         ] {
             let bytes = std::fs::read(examples.join(file)).unwrap();
             let source = schematic_file::decode_container(&bytes).unwrap();
@@ -1236,13 +1231,13 @@ mod tests {
 
     #[test]
     fn native_jk_and_latch_storage_require_exact_class_number_and_family() {
-        let base = Path::new(env!("TIARA_EXAMPLES")).join("MEAS/Digital/Digital circuits");
+        let base = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital");
         for (file, count) in [
-            ("TC-01030500 Flip-Flops.TSC", 2),
-            ("TC-01030600 Asynchronous binary counter.TSC", 4),
-            ("TC-01030600 Asynchronous counter.TSC", 4),
-            ("TC-01030600 Asynchronous decade counter.TSC", 4),
-            ("TC-01030700 Synchronous Counter.TSC", 4),
+            ("flip-flops.tsc", 2),
+            ("ripple.tsc", 4),
+            ("binary.tsc", 4),
+            ("decade.tsc", 4),
+            ("synchronous.tsc", 4),
         ] {
             let bytes = std::fs::read(base.join(file)).unwrap();
             let source = schematic_file::decode_container(&bytes).unwrap();
@@ -1251,7 +1246,7 @@ mod tests {
                 (
                     super::LATCH_TAG,
                     Device::Sn74100,
-                    usize::from(file.starts_with("TC-01030500")),
+                    usize::from(file == "flip-flops.tsc"),
                 ),
             ] {
                 let records = source.records.iter().filter(|r| r.tag == tag);
@@ -1298,7 +1293,7 @@ mod tests {
                 }
             }
         }
-        let bytes = std::fs::read(Path::new(env!("TIARA_EXAMPLES")).join(file)).unwrap();
+        let bytes = std::fs::read(Path::new(env!("TIARA_TEST_FIXTURES")).join(file)).unwrap();
         let source = schematic_file::decode_container(&bytes).unwrap();
         let mut result = Vec::new();
         collect(source.records, include, &mut result);
@@ -1317,33 +1312,10 @@ mod tests {
     fn native_gate_body_edits_only_change_direction_and_mirror_bytes() {
         use crate::schematic_document::Rotation;
         for (file, version, differing) in [
-            ("SHFT4.TSC", 0x42, 1),
-            (
-                "MEAS/Digital/Digital circuits/TC-01030800 Serial or parallel-in shift register.TSC",
-                0x44,
-                12, // Eight AND gates and four OR gates.
-            ),
-            (
-                "Infineon/Applications/Motor control and drives/Brushed DC motor/motor_brushed_IFX9201SG_ind.tsc",
-                0x46,
-                7,
-            ),
-            (
-                "Infineon/Applications/Power supplies/Computing POL/IR38060_digital_12Vin_3.3Vo_1454KHz_6A_singleOut_intLDO_integrated_POL_TR_V3.TSC",
-                0x46,
-                7,
-            ),
-            (
-                "Infineon/Applications/Power supplies/Computing POL/IR3846_digital_12Vin_0.6-5Vo_300-1500KHz_35A_singleOut_intLDO_integrated_POL_TR_V1.TSC",
-                0x46,
-                5,
-            ),
-            (
-                "Infineon/Applications/Power supplies/Computing POL/TDA38812_Analog_12Vin_0.6-5Vo_600KHz-1000kHz_12A_singleOut_intLDO_integrated_POL.TSC",
-                0x46,
-                17,
-            ),
-            ("Design Tool/TLS4120.TSC", 0x47, 5),
+            ("digital/shift-macro.tsc", 0x42, 1),
+            ("digital/rotated.tsc", 0x44, 12),
+            ("digital/nested-46.tsc", 0x46, 12),
+            ("digital/nested-47.tsc", 0x47, 12),
         ] {
             let mut count = 0;
             for record in nested_records(file, super::has_gate_header) {
@@ -1388,15 +1360,8 @@ mod tests {
     fn newer_storage_models_keep_their_nested_class_family_and_active_state() {
         use super::DFlipFlop::{Sn74hc74, Sn7474};
         for (file, version, ttl, hc, latch) in [
-            (
-                "Infineon/Applications/Motor control and drives/Brushed DC motor/motor_brushed_IFX9201SG_ind.tsc",
-                0x46,
-                1,
-                3,
-                1,
-            ),
-            ("Semtech/TS30012-M00QFNR Steady.TSC", 0x47, 0, 9, 0),
-            ("Design Tool/TLS4120.TSC", 0x47, 1, 23, 0),
+            ("digital/nested-46.tsc", 0x46, 1, 4, 1),
+            ("digital/nested-47.tsc", 0x47, 1, 4, 0),
         ] {
             let records = nested_storage(file);
             let mut actual = [0; 3];
@@ -1434,7 +1399,7 @@ mod tests {
 
     #[test]
     fn revision_47_rejects_deactivation_and_truncated_utf16_headers() {
-        let records = nested_storage("Semtech/TS30012-M00QFNR Steady.TSC");
+        let records = nested_storage("digital/nested-47.tsc");
         let record = &records[0];
         let (_, body) = super::component_label(record.version, &record.data).unwrap();
         // The 0x47 extension is immediately before the final common flag.
@@ -1472,26 +1437,14 @@ mod tests {
             D_FLIP_FLOP_TAG,
             DFlipFlop::{Sn74hc74, Sn74ls74, Sn7474},
         };
-        let base = Path::new(env!("TIARA_EXAMPLES"));
+        let base = Path::new(env!("TIARA_TEST_FIXTURES"));
         for (file, model, count) in [
-            ("SHFT4.TSC", Sn74ls74, 4),
-            ("FPGA/counter/Binary_Counter.TSC", Sn7474, 4),
-            ("Communication/PSK demodulator.tsc", Sn74hc74, 4),
-            (
-                "MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC",
-                Sn7474,
-                1,
-            ),
-            (
-                "MEAS/Digital/Digital circuits/TC-01030800 Shift Register.TSC",
-                Sn74ls74,
-                4,
-            ),
-            (
-                "MEAS/Digital/Digital circuits/TC-01030800 Serial or parallel-in shift register.TSC",
-                Sn74ls74,
-                4,
-            ),
+            ("digital/shift-macro.tsc", Sn74ls74, 4),
+            ("digital/counter.tsc", Sn7474, 4),
+            ("digital/hc-register.tsc", Sn74hc74, 4),
+            ("digital/flip-flops.tsc", Sn7474, 1),
+            ("digital/shift.tsc", Sn74ls74, 4),
+            ("digital/rotated.tsc", Sn74ls74, 4),
         ] {
             let bytes = std::fs::read(base.join(file)).unwrap();
             let source = schematic_file::decode_container(&bytes).unwrap();
@@ -1518,16 +1471,8 @@ mod tests {
     fn nested_gate_identity_requires_exact_class_number_and_technology() {
         use std::collections::BTreeMap;
         for (file, version, expected) in [
-            (
-                "Infineon/Applications/Power supplies/Computing POL/IR38060_digital_12Vin_1.0Vo_306KHz_6A_singleOut_intLDO_integrated_POL_AC_V2.TSC",
-                0x46,
-                [6, 5, 66, 49, 2, 14, 3, 2, 32, 1, 2, 4],
-            ),
-            (
-                "Design Tool/TLS4120.TSC",
-                0x47,
-                [12, 2, 47, 40, 2, 14, 2, 3, 18, 4, 0, 0],
-            ),
+            ("digital/nested-46.tsc", 0x46, [1; 12]),
+            ("digital/nested-47.tsc", 0x47, [1; 12]),
         ] {
             let mut numbers = BTreeMap::new();
             for record in nested_records(file, super::has_gate_header) {
@@ -1596,7 +1541,7 @@ mod tests {
                 );
             }
         }
-        let records = nested_records("SHFT4.TSC", super::has_gate_header);
+        let records = nested_records("digital/shift-macro.tsc", super::has_gate_header);
         assert_eq!(records.len(), 1);
         assert_eq!(
             super::decode(&records[0]),
@@ -1606,53 +1551,18 @@ mod tests {
 
     #[test]
     fn native_gate_models_require_the_class_name_and_family_to_agree() {
-        let examples = Path::new(env!("TIARA_EXAMPLES")).join("MEAS");
+        let examples = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital");
         for (file, tag, model, number) in [
-            (
-                "Digital/Digital circuits/TC-01030000 Logic Gates.TSC",
-                super::XOR,
-                GateModel::Sn7486,
-                1,
-            ),
-            (
-                "Digital/Digital circuits/TC-01030100 2-bit Binary comparator.TSC",
-                super::XOR,
-                GateModel::Sn7486,
-                2,
-            ),
-            (
-                "Digital/Digital circuits/TC-01030200 Full adder.TSC",
-                super::XOR,
-                GateModel::Sn7486,
-                4,
-            ),
-            (
-                "Digital/Digital circuits/TC-01030300 Multiplexer.TSC",
-                super::NAND4,
-                GateModel::Sn7420,
-                5,
-            ),
-            (
-                "Digital/Digital circuits/TC-01030700 Synchronous Counter.TSC",
-                super::AND4,
-                GateModel::Cmos4082,
-                1,
-            ),
-            (
-                "Digital/Digital circuits/TC-01030500 Flip-Flops.TSC",
-                super::NAND2,
-                GateModel::Sn74ls00,
-                2,
-            ),
-            ("TC-0500.TSC", super::NAND2, GateModel::Sn7400, 7),
-            ("TC-0500.TSC", super::NAND3, GateModel::Sn7410, 3),
-            ("TC-0530.TSC", super::AND3, GateModel::Sn7411, 2),
-            (
-                "Digital/Digital circuits/TC-01030300 Demultiplexer.TSC",
-                super::NAND3,
-                GateModel::Sn7410,
-                4,
-            ),
+            ("logic.tsc", super::XOR, GateModel::Sn7486, 1),
+            ("comparator.tsc", super::XOR, GateModel::Sn7486, 2),
+            ("full-adder.tsc", super::XOR, GateModel::Sn7486, 4),
+            ("mux.tsc", super::NAND4, GateModel::Sn7420, 5),
+            ("synchronous.tsc", super::AND4, GateModel::Cmos4082, 1),
+            ("flip-flops.tsc", super::NAND2, GateModel::Sn74ls00, 2),
+            ("feedback.tsc", super::NAND2, GateModel::Sn7400, 7),
+            ("feedback.tsc", super::NAND3, GateModel::Sn7410, 3),
+            ("reference.tsc", super::AND3, GateModel::Sn7411, 2),
+            ("demux.tsc", super::NAND3, GateModel::Sn7410, 4),
         ] {
             let bytes = std::fs::read(examples.join(file)).unwrap();
             let source = schematic_file::decode_container(&bytes).unwrap();
@@ -1718,7 +1628,8 @@ mod tests {
     #[test]
     fn native_half_adder_recovers_sources_and_ttl_models_without_symbol_libraries() {
         let document =
-            schematic_file::read(&Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC")).unwrap();
+            schematic_file::read(&Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc"))
+                .unwrap();
         let data = devices(&document).unwrap();
         assert_eq!(data.len(), 6);
         for (model, expected) in [
@@ -1753,8 +1664,8 @@ mod tests {
 
     #[test]
     fn native_four_level_sequences_preserve_raw_codes_and_reject_unknown_states() {
-        for file in ["HALF_ADD.TSC", "1st Steps/HALF_ADD.TSC"] {
-            let path = Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(file);
+        for file in ["digital/adder.tsc", "digital/adder-wide.tsc"] {
+            let path = Path::new(env!("TIARA_TEST_FIXTURES")).join(file);
             let mut container =
                 schematic_file::decode_container(&std::fs::read(path).unwrap()).unwrap();
             let index = container
@@ -1809,8 +1720,7 @@ mod tests {
         for end in 0..table.len() {
             assert!(pulse(0x42, &table[..end]).is_err());
         }
-        // Both flag values occur in revision 0x42, e.g. HALF_ADD and
-        // HDL/VHDL/Fsm/74190 fsm. Only the next byte selects inline mode.
+        // Revision 0x42 accepts both flags. The next byte selects inline mode.
         table[8] = 1;
         assert_eq!(pulse(0x42, &table).unwrap().sequence.rows.len(), 2);
         for (offset, byte) in [(8, 2), (9, 0), (9, 2), (14, 255), (26, 4), (35, 255)] {
@@ -1827,14 +1737,10 @@ mod tests {
     #[test]
     fn supply_voltage_requires_a_positive_literal_and_complete_suffix() {
         for (file, version, volts) in [
-            ("HALFAVCC.TSC", 0x42, 12.0),
-            ("BUS1.TSC", 0x42, 5.0),
-            ("Multimedia/Garage Simulation.TSC", 0x44, 10.0),
-            (
-                "Microcontrollers/TI Tiva/tm4c boost converter.TSC",
-                0x45,
-                3.3,
-            ),
+            ("digital/adder-hc.tsc", 0x42, 12.0),
+            ("digital/rev-42.tsc", 0x42, 5.0),
+            ("digital/rev-44.tsc", 0x44, 10.0),
+            ("digital/rev-45.tsc", 0x45, 3.3),
         ] {
             let records = nested_records(file, |tag, _| tag == super::DIGITAL_SUPPLY);
             assert_eq!(records.len(), 1);
@@ -1861,13 +1767,13 @@ mod tests {
     #[test]
     fn fixed_high_accepts_only_verified_revisions_and_valid_scalars() {
         for (file, version, count) in [
-            ("Texas Instruments/DAC/DAC8831_Settling_Time.TSC", 0x39, 1),
-            ("Logic IC/4510.TSC", 0x41, 1),
-            ("SHFT4.TSC", 0x42, 1),
-            ("Multimedia/Piece Count.tsc", 0x44, 6),
-            ("Multimedia/DISPKEY_com_an.TSC", 0x45, 2),
-            ("FPGA/counter/Binary_Counter.TSC", 0x46, 1),
-            ("Semtech/TS30012-M00QFNR AC.TSC", 0x47, 2),
+            ("digital/rev-39.tsc", 0x39, 1),
+            ("digital/rev-41.tsc", 0x41, 1),
+            ("digital/rev-42.tsc", 0x42, 1),
+            ("digital/rev-44.tsc", 0x44, 1),
+            ("digital/rev-45.tsc", 0x45, 1),
+            ("digital/rev-46.tsc", 0x46, 1),
+            ("digital/rev-47.tsc", 0x47, 1),
         ] {
             let records = nested_records(file, |tag, _| tag == super::DIGITAL_HIGH);
             assert_eq!(records.len(), count, "{file}");
@@ -1912,15 +1818,14 @@ mod tests {
     #[test]
     fn single_pin_stimuli_keep_their_property_envelope_across_row_edits() {
         for (file, version, pulses, clocks, indicators) in [
-            ("Logic IC/4510.TSC", 0x41, 2, 1, 0),
-            ("BUS1.TSC", 0x42, 1, 1, 0),
-            ("ERCDEMO.TSC", 0x42, 0, 1, 1),
-            ("HDL/Verilog/verilog_counter.TSC", 0x43, 1, 1, 0),
-            ("Logic IC/4060.TSC", 0x44, 1, 1, 0),
-            ("Multimedia/Piece Count.tsc", 0x44, 0, 2, 11),
-            ("HDL/SystemC/32bit/sc_counter.TSC", 0x45, 1, 1, 0),
-            ("FPGA/counter/Binary_Counter.TSC", 0x46, 1, 1, 5),
-            ("Semtech/TS30012-M00QFNR AC.TSC", 0x47, 1, 0, 0),
+            ("digital/rev-41.tsc", 0x41, 1, 1, 0),
+            ("digital/rev-42.tsc", 0x42, 1, 1, 1),
+            ("digital/rev-43.tsc", 0x43, 1, 1, 0),
+            ("digital/rev-44.tsc", 0x44, 1, 1, 1),
+            ("digital/rev-45.tsc", 0x45, 1, 1, 0),
+            ("digital/rev-46.tsc", 0x46, 1, 1, 1),
+            ("digital/rev-47.tsc", 0x47, 1, 0, 0),
+            ("digital/counter.tsc", 0x46, 1, 1, 5),
         ] {
             let records = nested_records(file, |tag, _| {
                 matches!(
@@ -1977,20 +1882,10 @@ mod tests {
     #[test]
     fn one_pin_references_are_counted_and_preserved_on_native_pulse_edits() {
         for (file, name, pulses, clocks) in [
-            ("Communication/FM Demodulator.tsc", "GND", 1, 0),
-            ("Design Tool/TLS4120.TSC", "Gnd", 1, 0),
-            (
-                "Infineon/Applications/Power supplies/Computing POL/IR38060_digital_12Vin_1.0Vo_306KHz_6A_singleOut_intLDO_integrated_POL_AC_V2.TSC",
-                "GND",
-                12,
-                1,
-            ),
-            (
-                "Infineon/Applications/Power supplies/Computing POL/IR3823A_EVAL_3823A_12Vin_1.2_600KHz_3A_singleOut_intLDO_integrated_POL_TR_V1.3.TSC",
-                "DGND",
-                7,
-                0,
-            ),
+            ("digital/named-gnd-44.tsc", "GND", 1, 0),
+            ("digital/named-gnd-47.tsc", "Gnd", 1, 0),
+            ("digital/named-gnd-46.tsc", "GND", 1, 1),
+            ("digital/named-dgnd-46.tsc", "DGND", 1, 1),
         ] {
             let records = nested_records(file, |tag, _| {
                 matches!(tag, super::SINGLE_PULSE | super::SINGLE_CLOCK)
@@ -2025,7 +1920,7 @@ mod tests {
 
     #[test]
     fn editing_a_named_pulse_preserves_its_reference_across_undo_and_save() {
-        let path = Path::new(env!("TIARA_EXAMPLES")).join("Communication/FM Demodulator.tsc");
+        let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/named-gnd-44.tsc");
         let bytes = std::fs::read(path).unwrap();
         let mut outer = Sheet::holding(schematic_file::decode(&bytes).unwrap());
         let (host, body) = outer
@@ -2082,12 +1977,12 @@ mod tests {
     #[test]
     fn high_low_switch_state_is_inverted_and_voltage_expressions_must_agree() {
         for (name, version) in [
-            ("Microcontrollers/Flowchart/3f_2221_comparedemo.TSC", 0x41),
-            ("HDL/VHDL/ram.TSC", 0x42),
-            ("Multimedia/Piece Count.tsc", 0x44),
-            ("Microcontrollers/TI Sitara/sitara gpio int.TSC", 0x45),
-            ("FPGA/Half_Adder.TSC", 0x46),
-            ("Microcontrollers/ESP32/esp32c3_digitalread.TSC", 0x47),
+            ("digital/rev-41.tsc", 0x41),
+            ("digital/rev-42.tsc", 0x42),
+            ("digital/rev-44.tsc", 0x44),
+            ("digital/rev-45.tsc", 0x45),
+            ("digital/rev-46.tsc", 0x46),
+            ("digital/rev-47.tsc", 0x47),
         ] {
             let records = nested_records(name, |tag, _| tag == super::HIGH_LOW_SWITCH);
             assert!(!records.is_empty(), "{name}");
@@ -2151,19 +2046,11 @@ mod tests {
     #[test]
     fn alternate_indicator_accepts_verified_revisions_and_options_only() {
         for (name, version, options) in [
-            ("CNT4ASY.TSC", 0x42, vec![false; 3]),
-            ("HDL/VHDL/FlipFlops/vhd_dffpc.TSC", 0x44, vec![true]),
-            (
-                "HDL/SystemC/32bit/Half adder SystemC interactive.TSC",
-                0x45,
-                vec![false; 2],
-            ),
-            ("FPGA/Half_Adder.TSC", 0x46, vec![false, true]),
-            (
-                "Microcontrollers/ESP32/esp32c3_digitalread.TSC",
-                0x47,
-                vec![true],
-            ),
+            ("digital/clocks.tsc", 0x42, vec![false; 3]),
+            ("digital/rev-44.tsc", 0x44, vec![false]),
+            ("digital/rev-45.tsc", 0x45, vec![true]),
+            ("digital/indicators.tsc", 0x46, vec![false, true]),
+            ("digital/rev-47.tsc", 0x47, vec![true]),
         ] {
             let records = nested_records(name, |tag, _| tag == super::LOGIC_INDICATOR_2);
             assert_eq!(records.len(), options.len(), "{name}");
@@ -2188,10 +2075,9 @@ mod tests {
 
     #[test]
     fn unverified_indicator_options_stay_unavailable() {
-        let records = nested_records(
-            "Multimedia/Hex Keypad and 7 Segment Display2 (MEM7DISP).TSC",
-            |tag, _| tag == super::LOGIC_INDICATOR,
-        );
+        let records = nested_records("digital/unsupported.tsc", |tag, _| {
+            tag == super::LOGIC_INDICATOR
+        });
         assert_eq!(records.len(), 4);
         for record in records {
             assert!(super::decode(&record).is_err());
@@ -2200,9 +2086,9 @@ mod tests {
 
     #[test]
     fn coincident_pulse_rows_survive_native_edits_and_undo() {
-        for name in ["ad7400.TSC", "ad7401.TSC"] {
-            let path = Path::new(env!("TIARA_EXAMPLES"))
-                .join("AD DA Converters/Sigma Delta")
+        for name in ["coincident-42.tsc", "coincident-44.tsc"] {
+            let path = Path::new(env!("TIARA_TEST_FIXTURES"))
+                .join("digital")
                 .join(name);
             let bytes = std::fs::read(path).unwrap();
             let mut sheet = Sheet::holding(schematic_file::decode(&bytes).unwrap());
@@ -2247,8 +2133,8 @@ mod tests {
     }
 
     #[test]
-    fn fpga_counter_validates_one_pin_sources_and_preserves_pulse_edits() {
-        let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA/counter/Binary_Counter.TSC");
+    fn counter_validates_one_pin_sources_and_preserves_pulse_edits() {
+        let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/counter.tsc");
         let bytes = std::fs::read(path).unwrap();
         let container = schematic_file::decode_container(&bytes).unwrap();
         let rows = vec![(0.0, Low), (100.0 * 1e-9, High)];

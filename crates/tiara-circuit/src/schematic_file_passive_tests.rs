@@ -5,16 +5,16 @@ use crate::schematic_file::{
 };
 
 fn example(relative: &str) -> Vec<u8> {
-    let path = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).to_path_buf();
     std::fs::read(path.join(relative)).unwrap()
 }
 
 #[test]
-fn shipped_native_passives_show_the_nominal_property() {
+fn fixture_passives_show_the_nominal_property() {
     for (name, expected) in [
-        ("1st Steps/RLC_1.TSC", ["100", "1n", "1m"]),
-        ("RLC_NEW.TSC", ["300", "0.000000001", "0.001"]),
-        ("Interpreter/TIMEDIAG.TSC", ["250", "0.0000005", "0.0625"]),
+        ("analog/rlc.tsc", ["100", "1n", "1m"]),
+        ("analog/numeric.tsc", ["300", "0.000000001", "0.001"]),
+        ("analog/legacy.tsc", ["250", "0.0000005", "0.0625"]),
     ] {
         let document = decode(&example(name)).unwrap();
         for (kind, expected) in ["R", "C", "L"].into_iter().zip(expected) {
@@ -27,10 +27,7 @@ fn shipped_native_passives_show_the_nominal_property() {
         }
     }
 
-    for (name, expected) in [
-        ("Interpreter/EULER.TSC", "1k"),
-        ("Design Tool/Power Amplifiers/OPA2541.tsc", "5.1k"),
-    ] {
+    for (name, expected) in [("analog/step.tsc", "1k"), ("analog/tolerance.tsc", "5.1k")] {
         let document = decode(&example(name)).unwrap();
         let resistor = document
             .parts()
@@ -42,14 +39,14 @@ fn shipped_native_passives_show_the_nominal_property() {
 }
 
 #[test]
-fn shipped_native_energy_storage_records_decode_the_nominal_and_startup_properties() {
+fn fixture_energy_storage_records_decode_the_nominal_and_startup_properties() {
     use crate::global_parameters::Bindings;
     use crate::stock_components::{CHARGED_CAPACITOR_TAG, ENERGY_STORING_INDUCTOR_TAG};
 
     let bindings = Bindings::new(&[]).unwrap();
     for (path, label, kind, tag, nominal, startup) in [
         (
-            "WIENBOSC.TSC",
+            "analog/charged.tsc",
             "C1",
             "ChargedCapacitor",
             CHARGED_CAPACITOR_TAG,
@@ -57,7 +54,7 @@ fn shipped_native_energy_storage_records_decode_the_nominal_and_startup_properti
             Some(1e-6),
         ),
         (
-            "Communication/FM Demodulator.tsc",
+            "analog/energy-c.tsc",
             "C1",
             "ChargedCapacitor",
             CHARGED_CAPACITOR_TAG,
@@ -65,7 +62,7 @@ fn shipped_native_energy_storage_records_decode_the_nominal_and_startup_properti
             Some(6.0),
         ),
         (
-            "Quartz Oscillator1.tsc",
+            "analog/energy-l.tsc",
             "L2",
             "EnergyStoringInductor",
             ENERGY_STORING_INDUCTOR_TAG,
@@ -73,7 +70,7 @@ fn shipped_native_energy_storage_records_decode_the_nominal_and_startup_properti
             Some(0.1),
         ),
         (
-            "Piezoelectric Crystal Model.TSC",
+            "analog/preset.tsc",
             "L1",
             "EnergyStoringInductor",
             ENERGY_STORING_INDUCTOR_TAG,
@@ -81,7 +78,7 @@ fn shipped_native_energy_storage_records_decode_the_nominal_and_startup_properti
             Some(0.1),
         ),
         (
-            "Electronic Projects/Alarm Kit/Alarm Kit.TSC",
+            "analog/disabled.tsc",
             "C1",
             "ChargedCapacitor",
             CHARGED_CAPACITOR_TAG,
@@ -123,7 +120,7 @@ fn native_energy_storage_nominal_edits_preserve_the_startup_property() {
     let bindings = Bindings::new(&[]).unwrap();
     for (path, label, tag, replacement, expected, startup) in [
         (
-            "Communication/FM Demodulator.tsc",
+            "analog/energy-c.tsc",
             "C1",
             CHARGED_CAPACITOR_TAG,
             "0.000002",
@@ -131,7 +128,7 @@ fn native_energy_storage_nominal_edits_preserve_the_startup_property() {
             6.0,
         ),
         (
-            "Quartz Oscillator1.tsc",
+            "analog/energy-l.tsc",
             "L2",
             ENERGY_STORING_INDUCTOR_TAG,
             "0.25",
@@ -180,10 +177,10 @@ fn native_passive_startup_edits_round_trip_without_changing_other_fields() {
 
     let bindings = Bindings::new(&[]).unwrap();
     for (path, tag) in [
-        ("1st Steps/RLC_1.TSC", 0x020b),
-        ("1st Steps/RLC_1.TSC", 0x020c),
-        ("Communication/FM Demodulator.tsc", CHARGED_CAPACITOR_TAG),
-        ("Quartz Oscillator1.tsc", ENERGY_STORING_INDUCTOR_TAG),
+        ("analog/rlc.tsc", 0x020b),
+        ("analog/rlc.tsc", 0x020c),
+        ("analog/energy-c.tsc", CHARGED_CAPACITOR_TAG),
+        ("analog/energy-l.tsc", ENERGY_STORING_INDUCTOR_TAG),
     ] {
         let source = example(path);
         let original = decode_container(&source).unwrap();
@@ -269,27 +266,22 @@ fn native_passive_startup_round_trips_with_secondary_properties() {
 
     // RPar and RSer are simulated; the other secondary properties still refuse.
     for (path, label, tag, unsupported) in [
-        ("1st Steps/TPS40200_TRANS_BUCK.TSC", "C3", 0x020b, None),
+        ("analog/secondary.tsc", "C3", 0x020b, None),
+        ("analog/secondary.tsc", "L1", 0x020c, None),
         (
-            "Design Tool/Startup TPS61000 EVM-156 Design.TSC",
-            "L1",
-            0x020c,
-            None,
-        ),
-        (
-            "Texas Instruments/SMPS/UC28025/UC28025_AVG.tsc",
+            "analog/temperature.tsc",
             "C18",
             0x020b,
             Some("absolute component temperature"),
         ),
         (
-            "Texas Instruments/SMPS/UC28025/UC28025_AVG.tsc",
+            "analog/temperature.tsc",
             "Linj",
             0x020c,
             Some("absolute component temperature"),
         ),
         (
-            "SubCircuits/voltregn.TSC",
+            "analog/fault.tsc",
             "C1",
             0x020b,
             Some("component fault state"),
@@ -412,7 +404,7 @@ fn assert_only_startup_changed(
 
 #[test]
 fn native_passive_edits_update_the_binary_scalar_and_expression() {
-    let source = example("1st Steps/RLC_1.TSC");
+    let source = example("analog/rlc.tsc");
     let original = decode_container(&source).unwrap();
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     let changes = [
@@ -478,7 +470,7 @@ fn native_passive_edits_update_the_binary_scalar_and_expression() {
 
 #[test]
 fn native_numeric_only_records_keep_the_version_and_parameter_tail() {
-    let source = example("RLC_NEW.TSC");
+    let source = example("analog/numeric.tsc");
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     let id = sheet
         .document()
@@ -520,7 +512,7 @@ fn native_property_keeps_original_expression_text_with_its_cached_number() {
     field.extend(b"\x0c\0(1k + Gain)\0\xff");
     let value = properties::NominalValue::read(0x44, &field).unwrap();
     assert_eq!(value.display_text(), "(1k + Gain)");
-    let source = example("1st Steps/RLC_1.TSC");
+    let source = example("analog/rlc.tsc");
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     let resistor = sheet
         .document()
@@ -538,8 +530,8 @@ fn native_property_keeps_original_expression_text_with_its_cached_number() {
 #[test]
 fn legacy_numeric_passive_models_use_the_cached_electrical_value() {
     for (file, values, stores_preset) in [
-        ("RLC_NEW.TSC", [300.0_f64, 1e-9, 1e-3], true),
-        ("Interpreter/TIMEDIAG.TSC", [250.0, 5e-7, 0.0625], false),
+        ("analog/numeric.tsc", [300.0_f64, 1e-9, 1e-3], true),
+        ("analog/legacy.tsc", [250.0, 5e-7, 0.0625], false),
     ] {
         let document = decode(&example(file)).unwrap();
         for (kind, expected) in ["R", "C", "L"].into_iter().zip(values) {
@@ -568,42 +560,12 @@ fn legacy_numeric_passive_models_use_the_cached_electrical_value() {
 #[test]
 fn legacy_numeric_startup_edits_preserve_the_envelope() {
     for (path, label, revision, tag, initial) in [
-        ("PCB/EXPORT/ORCAD2.TSC", "C2", 0x34, 0x020b, 0.0),
-        (
-            "Texas Instruments/SMPS/General/Basic Buck Converter.TSC",
-            "Cf",
-            0x35,
-            0x020b,
-            12.776_827_871_034_863,
-        ),
-        (
-            "Texas Instruments/SMPS/QS Manual Circuits/Input Step Transient TPS61000.TSC",
-            "Cc1",
-            0x36,
-            0x020b,
-            0.426_148_349_819_953_86,
-        ),
-        (
-            "Texas Instruments/SMPS/TPS6100X/TPS61000 EVM-156 Line Transient.TSC",
-            "L1",
-            0x37,
-            0x020c,
-            0.296_363_548_671_227_55,
-        ),
-        (
-            "Texas Instruments/SMPS/TPS40007/TPS40007_START.TSC",
-            "C14",
-            0x39,
-            0x020b,
-            5.0,
-        ),
-        (
-            "Texas Instruments/SMPS/TPS40007/TPS40007_STEADY.TSC",
-            "L1",
-            0x39,
-            0x020c,
-            9.650_888_256_140_922,
-        ),
+        ("analog/legacy-34-c2.tsc", "C2", 0x34, 0x020b, 0.0),
+        ("analog/legacy-35-cf.tsc", "Cf", 0x35, 0x020b, 12.0),
+        ("analog/legacy-36-cc1.tsc", "Cc1", 0x36, 0x020b, 0.42),
+        ("analog/legacy-37-l1.tsc", "L1", 0x37, 0x020c, 0.25),
+        ("analog/legacy-39-c14.tsc", "C14", 0x39, 0x020b, 5.0),
+        ("analog/legacy-39-l1.tsc", "L1", 0x39, 0x020c, 9.5),
     ] {
         check_legacy_startup_envelope(path, label, revision, tag, initial);
     }
@@ -685,7 +647,7 @@ fn check_legacy_startup_envelope(path: &str, label: &str, revision: u16, tag: u1
 
 #[test]
 fn native_nondefault_model_fields_report_the_parameter() {
-    let source = example("1st Steps/RLC_1.TSC");
+    let source = example("analog/rlc.tsc");
     let container = decode_container(&source).unwrap();
     for (tag, offset, field, patch, message) in [
         (
@@ -1022,7 +984,7 @@ fn native_lossy_rc_and_rl_keep_their_names_terminals_and_startup_values() {
 fn native_symmetric_tolerances_are_percentages_and_survive_nominal_edits() {
     // The resistor help gives a 5% default. The difference amplifier's
     // separate +/-1% parameter sweep does not replace that component field.
-    let path = "Texas Instruments/Difference Amps/Diff Amp R Tolerance Analysis.TSC";
+    let path = "analog/tolerance.tsc";
     let mut sheet = Sheet::holding(decode(&example(path)).unwrap());
     let id = sheet
         .document()
@@ -1043,7 +1005,7 @@ fn native_symmetric_tolerances_are_percentages_and_survive_nominal_edits() {
     let (encoded, _) = checked::encode(sheet.document()).unwrap();
     let reopened = decode(&encoded).unwrap();
     assert_eq!(tolerance(&reopened), Some(5.0));
-    for path in ["1st Steps/RLC_1.TSC", "RLC_NEW.TSC"] {
+    for path in ["analog/rlc.tsc", "analog/numeric.tsc"] {
         let doc = decode(&example(path)).unwrap();
         for kind in ["R", "L", "C"] {
             let part = doc.parts().iter().find(|p| p.kind == kind).unwrap();
@@ -1105,7 +1067,7 @@ fn tolerance_annotations_do_not_affect_simulation_or_storage_startup() {
 #[test]
 fn footprint_edit_only_replaces_the_counted_name_and_round_trips_with_other_edits() {
     use crate::{schematic_document::FootprintChange, schematic_file::encode_obss_string};
-    let source = example("1st Steps/RLC_1.TSC");
+    let source = example("analog/rlc.tsc");
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     let row = sheet
         .document()
@@ -1177,7 +1139,7 @@ fn stock_footprint_assignment_preserves_empty_nominal_and_stock_write_checks() {
 
 #[test]
 fn native_package_selection_survives_nominal_edit_and_reopen() {
-    let source = example("1st Steps/RLC_1.TSC");
+    let source = example("analog/rlc.tsc");
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     let part = sheet
         .document()
@@ -1249,25 +1211,19 @@ fn native_package_requires_a_complete_unmodified_footprint_selection() {
 }
 
 #[test]
-fn tlr_shipped_catalogue_properties_keep_component_suffixes() {
+fn tlr_catalogue_properties_keep_component_suffixes() {
     use tiara_format_ports::{ExportMapper, ImportMapper};
     use tiara_formats::tlr::{CatalogLibrary, CatalogMapper};
     for (name, tag, kind, manufacturer, expected) in [
-        ("1st Steps/555_AST.tsc", 0x022e, "NE555", None, [1, 0]),
+        ("analog/catalog.tsc", 0x022e, "Timer", None, [1, 0]),
         (
-            "Design Tool/Startup TPS61000 EVM-156 Design.TSC",
+            "analog/catalog.tsc",
             0x0241,
-            "MBRM120L",
-            Some("ON Semiconductor"),
+            "Diode",
+            Some("Devices"),
             [1, 0],
         ),
-        (
-            "Infineon/ChristmasPresent_2016.TSC",
-            0x022d,
-            "LN1861C",
-            None,
-            [8, 6],
-        ),
+        ("analog/catalog.tsc", 0x022d, "LED", None, [1, 1]),
     ] {
         let file = decode_container(&example(name)).unwrap();
         let mut count = [0; 2];

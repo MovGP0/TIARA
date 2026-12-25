@@ -103,17 +103,17 @@ mod tests {
     #[test]
     fn schematic_links_use_the_live_note_and_preserve_legacy_source() -> Result<(), String> {
         let mut editor = Editor::default();
-        let source = Path::new(env!("TIARA_EXAMPLES")).join("hyperlinks.TSC");
+        let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("notes/links.tsc");
         let snapshot = editor.open(&source)?;
         let owner = editor.interactive_owner();
         let note = snapshot
             .formatted_notes
             .first()
             .ok_or("Missing linked native note")?;
-        let destination = r"http:\\www.tina.com";
+        let destination = r"http:\\example.org";
         assert!(
             matches!(editor.schematic_link(&owner, note.id, destination)?,
-            SchematicLink::Web(url) if url.as_str() == "http://www.tina.com/")
+            SchematicLink::Web(url) if url.as_str() == "http://example.org/")
         );
         assert!(
             editor
@@ -140,7 +140,7 @@ mod tests {
     #[test]
     fn authored_anchor_reopens_with_its_destination_in_native_storage() -> Result<(), String> {
         let mut editor = Editor::default();
-        let source = Path::new(env!("TIARA_EXAMPLES")).join("hyperlinks.TSC");
+        let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("notes/links.tsc");
         editor.open(&source)?;
         let owner = editor.interactive_owner();
         let at = tiara_circuit::schematic_document::Point::new(4, 9);
@@ -193,7 +193,7 @@ mod tests {
     #[test]
     fn native_action_links_resolve_only_the_current_note_and_scope() -> Result<(), String> {
         let mut editor = Editor::default();
-        let source = Path::new(env!("TIARA_EXAMPLES")).join("Action Links.TSC");
+        let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("notes/links.tsc");
         let snapshot = editor.open(&source)?;
         let owner = editor.interactive_owner();
         for (destination, expected) in [

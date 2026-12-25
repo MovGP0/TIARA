@@ -207,7 +207,7 @@ fn a_label_file_uses_latin1_and_owned_save_persists_only_the_reference_change() 
 
 #[test]
 fn native_references_round_trip_without_writing_the_source_and_keep_values_and_pins() {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let original = std::fs::read(&source).unwrap();
     let saved = TestFile::new("tsc");
     let mut editor = Editor::default();
@@ -265,7 +265,7 @@ fn malformed_and_missing_files_are_named_without_schematic_changes() {
 
 #[test]
 fn modern_native_references_keep_their_verified_long_string_support() {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let saved = TestFile::new("tsc");
     let mut editor = Editor::default();
     editor.open(&source).unwrap();
@@ -341,7 +341,7 @@ fn reference_updates_keep_the_source_behavior_for_locked_parts() {
 
 #[test]
 fn a_native_ground_caption_refusal_leaves_the_complete_editor_unchanged() {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let original_bytes = std::fs::read(&source).unwrap();
     let mut editor = Editor::default();
     editor.open(&source).unwrap();

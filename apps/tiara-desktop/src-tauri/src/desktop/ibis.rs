@@ -118,16 +118,16 @@ mod tests {
         assert!(open()?.is_null());
         std::fs::write(&path, "not an IBIS file")?;
         assert!(open().is_err_and(|e| e.contains("IBIS")));
-        let example = std::path::Path::new(env!("TIARA_EXAMPLES")).join("IBIS/sn74ls240.ibs");
+        let example = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("IBIS/buffer.ibs");
         std::fs::copy(example, &path)?;
         let draft = open()?;
         let token = &draft["token"];
         assert_eq!(draft["components"][0]["pins"][0]["number"], "1");
-        let driver = json!({"spec":{"token":token,"component":"ls240_DW","pin":"3","model":"ls240_OUT","corner":"typical"}});
+        let driver = json!({"spec":{"token":token,"component":"Mux_A","pin":"3","model":"Drive","corner":"typical"}});
         for command in ["inspect_ibis_receiver", "stage_ibis_receiver"] {
             assert!(invoke(command, &driver).is_err_and(|e| e.contains("3-state")));
         }
-        let args = json!({"spec":{"token":token,"component":"ls240_DW","pin":"1","model":"ls240_IN_NOE","corner":"typical"}});
+        let args = json!({"spec":{"token":token,"component":"Mux_A","pin":"1","model":"Gate","corner":"typical"}});
         assert!(invoke("inspect_ibis_receiver", &args)?["power"].is_null());
         let preview = invoke("stage_ibis_receiver", &args)?;
         assert_eq!(

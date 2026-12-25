@@ -56,22 +56,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
-      - name: Resolve the desktop workspace without private fixtures
+      - name: Install Rust and check the native target
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           rustc -vV | grep -Fx 'host: ${{ matrix.host }}'
-          # Cargo resolves the workspace Iced patch even for Tauri. Its upstream
-          # manifest matches the patch. Never compile this substitute into TIARA.
-          renderer=../TIARA2/TIARA/vendor/iced_tiny_skia
-          mkdir -p "$renderer"
-          curl -fsSL --retry 3 https://static.crates.io/crates/iced_tiny_skia/iced_tiny_skia-0.13.0.crate -o ../renderer.crate
-          node -e "require('node:assert').equal(require('node:crypto').hash('sha256',require('node:fs').readFileSync('../renderer.crate')), 'c625d368284fcc43b0b36b176f76eff1abebe7959dd58bd8ce6897d641962a50')"
-          tar -xzf ../renderer.crate --strip-components=1 -C "$renderer"
-          cargo tree --locked -p tiara-desktop --features desktop,custom-protocol --prefix none > ../dependencies.txt
-          if grep '^iced_tiny_skia ' ../dependencies.txt; then
-            echo "Desktop now requires the patched Iced renderer." >&2
-            exit 1
-          fi
       - name: Build the native installer
         working-directory: TIARA/apps/tiara-desktop
         run: |

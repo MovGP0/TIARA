@@ -186,7 +186,7 @@ fn native_fallback_preserves_library_precedence_and_catalogue_identity() {
 
 #[test]
 fn canonical_stock_pins_meet_the_independent_native_rlc_wire_endpoints() {
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let document = crate::schematic_file::read(&path).unwrap();
     let mut library = SymbolLibrary::at(installed());
     for (kind, from, to) in [

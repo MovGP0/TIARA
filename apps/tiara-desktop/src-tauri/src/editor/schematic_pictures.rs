@@ -288,12 +288,14 @@ mod tests {
     use super::super::{Edit, editor_tests::test_file};
     use super::*;
 
-    const EMF: &str = "ACTFILT.TSC";
-    const WMF: &str = "Texas Instruments/Noise Sources/TINA Noise Sources revC.TSC";
-    const GIF: &str = "Infineon/Products/ILD4001/SIM_ILD4001_DIMMING comp.TSC";
+    const EMF: &str = "images/rectangle.tsc";
+    const WMF: &str = "images/legacy.tsc";
+    const GIF: &str = "images/checkerboard.tsc";
 
     fn example(name: &str) -> PathBuf {
-        Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(name)
+        Path::new(env!("TIARA_TEST_FIXTURES"))
+            .to_path_buf()
+            .join(name)
     }
 
     #[test]
@@ -301,27 +303,27 @@ mod tests {
     -> Result<(), Box<dyn std::error::Error>> {
         let enhanced = tiara_circuit::schematic_file::read(&example(EMF))?;
         let enhanced = serde_json::to_value(project(&enhanced))?;
-        assert_eq!(enhanced[0]["x"], 63.5);
-        assert_eq!(enhanced[0]["y"], 18.0);
-        assert_eq!(enhanced[0]["width"], 68.25);
-        assert_eq!(enhanced[0]["height"], 42.25);
+        assert_eq!(enhanced[0]["x"], 4.375);
+        assert_eq!(enhanced[0]["y"], 2.625);
+        assert_eq!(enhanced[0]["width"], 20.0);
+        assert_eq!(enhanced[0]["height"], 10.0);
         assert_eq!(enhanced[0]["background"], "#ffffff");
         assert!(enhanced[0]["border"].is_null());
 
         let legacy = tiara_circuit::schematic_file::read(&example(WMF))?;
         let legacy = serde_json::to_value(project(&legacy))?;
-        assert_eq!(legacy[0]["y"], 54.375);
-        assert_eq!(legacy[0]["width"], 114.875);
-        assert_eq!(legacy[0]["height"], 66.625);
+        assert_eq!(legacy[0]["y"], 6.625);
+        assert_eq!(legacy[0]["width"], 13.0);
+        assert_eq!(legacy[0]["height"], 6.75);
         assert_eq!(legacy[0]["border"], "#000000");
         assert_eq!(legacy[0]["inset"], 0.25);
 
         let gif = tiara_circuit::schematic_file::read(&example(GIF))?;
         let gif = serde_json::to_value(project(&gif))?;
         assert_eq!(gif[0]["media"], "gif");
-        assert_eq!(gif[0]["x"], 10.625);
-        assert_eq!(gif[0]["width"], 76.375);
-        assert_eq!(gif[1]["x"], 90.75);
+        assert_eq!(gif[0]["x"], 2.125);
+        assert_eq!(gif[0]["width"], 0.75);
+        assert_eq!(gif[1]["x"], 7.25);
         Ok(())
     }
 
@@ -403,9 +405,8 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    fn windows_renders_bundled_emf_and_wmf_artwork_into_png()
-    -> Result<(), Box<dyn std::error::Error>> {
-        for (name, dimensions) in [(EMF, [1092, 676]), (WMF, [1830, 1058])] {
+    fn windows_renders_emf_and_wmf_rectangles_into_png() -> Result<(), Box<dyn std::error::Error>> {
+        for (name, dimensions) in [(EMF, [320, 160]), (WMF, [200, 100])] {
             let document = tiara_circuit::schematic_file::read(&example(name))?;
             let picture = document.pictures().first().ok_or("Missing metafile")?;
             let png_bytes = preview(picture.image())?;

@@ -139,7 +139,7 @@ fn export_requires_a_scope_and_cannot_replace_the_open_project() -> Result<(), S
 #[test]
 fn native_scope_export_retains_class_pin_and_symbol_identity_and_solver_refusal()
 -> Result<(), String> {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let path = test_file("native-scope-export.tsm").map_err(|error| error.to_string())?;
     let mut editor = Editor::default();
     let opened = editor.open(&source)?;

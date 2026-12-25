@@ -564,7 +564,7 @@ fn a_file_opened_while_the_reader_runs_is_reused_with_its_current_selection() {
 fn a_native_converter_circuit_keeps_its_format_and_lossless_save_metadata() {
     let folder = Folder::new();
     folder.catalogue("native.tsc");
-    let original = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let original = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let source = folder.0.join("Examples/native.tsc");
     std::fs::copy(original, &source).unwrap();
     let before = std::fs::read(&source).unwrap();

@@ -284,11 +284,11 @@ mod tests {
     use crate::schematic_document::Sheet;
     use crate::schematic_file::{checked, decode, decode_container, encode_container};
 
-    const OP_AMP: &str = "Global parameters/Invert Gain OpAmp Circuit Global Parameters.TSC";
+    const PARAMETERS: &str = "notes/parameters.tsc";
 
     fn example(name: &str) -> Vec<u8> {
         std::fs::read(
-            std::path::Path::new(env!("TIARA_EXAMPLES"))
+            std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
                 .to_path_buf()
                 .join(name),
         )
@@ -303,8 +303,8 @@ mod tests {
     }
 
     #[test]
-    fn native_global_parameters_rewrite_only_the_assignment_list_in_the_shipped_op_amp() {
-        let source = example(OP_AMP);
+    fn native_global_parameters_rewrite_only_the_assignment_list_in_a_loaded_divider() {
+        let source = example(PARAMETERS);
         let document = decode(&source).unwrap();
         let mut definitions = document.global_parameters().clone();
         assert_eq!(
@@ -314,12 +314,16 @@ mod tests {
                 .map(|row| row.name.as_str())
                 .collect::<Vec<_>>(),
             [
-                "AdB", "FP", "SR", "VO", "IB", "IO", "A", "Rg", "Gain", "Rf", "VoutDC", "Vref"
+                "Supply", "Upper", "Lower", "Load", "Trim", "Bias", "Series", "Parallel", "Total",
+                "Output", "ErrorV", "Current"
             ]
         );
-        assert_eq!(definitions.rows[9].value, "-Gain*Rg*(1+1/A)/(1+Gain/A)");
+        assert_eq!(
+            definitions.rows[9].value,
+            "Supply*Parallel/(Series+Parallel)"
+        );
         assert_eq!(checked::encode(&document).unwrap().0, source);
-        definitions.rows[9].value = "20k+Rg".into();
+        definitions.rows[9].value = "Bias+1".into();
         let mut sheet = Sheet::holding(document);
         assert!(sheet.set_global_parameters(definitions.clone()));
         let (output, _) = checked::encode(sheet.document()).unwrap();
@@ -343,7 +347,7 @@ mod tests {
 
     #[test]
     fn native_global_parameters_preserve_attachments_and_the_unicode_trailer() {
-        let source = example(OP_AMP);
+        let source = example(PARAMETERS);
         let mut container = decode_container(&source).unwrap();
         let existing = container
             .records
@@ -368,9 +372,9 @@ mod tests {
         let header = descriptor(&output.records);
         let parsed = read(header).unwrap();
         let entries = parsed.entries(header).unwrap();
-        assert_eq!(entries[0].0.name, "FP");
+        assert_eq!(entries[0].0.name, "Upper");
         assert_eq!(entries[0].1, 0);
-        assert_eq!(entries[1].0.name, "AdB");
+        assert_eq!(entries[1].0.name, "Supply");
         assert_eq!(entries[1].0.value, "80");
         assert_eq!(entries[1].1, 0x0102_0304);
         assert_eq!(&header.data[parsed.assignments.unwrap().end..], &trailer);
@@ -378,7 +382,7 @@ mod tests {
 
     #[test]
     fn native_global_parameters_extend_a_legacy_header_in_place() {
-        let source = example("ACPOWER.TSC");
+        let source = example("notes/legacy-header.tsc");
         let original = decode_container(&source).unwrap();
         let legacy = descriptor(&original.records);
         assert_eq!(legacy.version, 0x15);

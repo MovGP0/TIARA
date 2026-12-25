@@ -155,13 +155,39 @@ fn inheritance_uses_only_missing_fields_and_preserves_zero() -> io::Result<()> {
 }
 
 #[test]
+fn a_large_pin_bank_resolves_local_parasitics_through_a_shared_selector() -> io::Result<()> {
+    use std::fmt::Write as _;
+    let mut bank = String::new();
+    for index in 1..=640 {
+        writeln!(bank, "P{index} DATA IO_SEL {index}m 1n 2p").map_err(io::Error::other)?;
+    }
+    let text = TINY.replace(
+        "[Model Selector] IO_SEL",
+        &format!("{bank}[Model Selector] IO_SEL"),
+    );
+    let lib = Ibis.import(text.as_bytes())?;
+    for index in 1..=640 {
+        let pin = format!("P{index}");
+        for choice in ["IN_A", "OUT_A"] {
+            for corner in CORNERS {
+                let found = lib.select_pin("TINY1", &pin, Some(choice), corner)?;
+                assert_eq!(found.pin.name, pin);
+                assert_eq!(found.model.name, choice);
+                assert!((found.parasitics.resistance - f64::from(index) / 1000.).abs() < 1e-14);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn every_repository_pin_resolves_at_all_three_corners_or_is_reserved() -> io::Result<()> {
     for (name, expected, reserved) in [
-        ("sn74ls240", 54, 6),
-        ("ads1259", 26, 4),
-        ("c6748_zce", 1108, 0),
+        ("buffer", 2 * 24, 6),
+        ("monitor", 6 * 2 + 2, 2),
+        ("matrix", 2 * 16 * 3, 4),
     ] {
-        let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+        let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
             .join("IBIS")
             .join(format!("{name}.ibs"));
         let lib = Ibis.import(&std::fs::read(path)?)?;

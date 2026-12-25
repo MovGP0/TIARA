@@ -169,7 +169,7 @@ mod tests {
 
     fn example(name: &str) -> Vec<u8> {
         std::fs::read(
-            std::path::Path::new(env!("TIARA_EXAMPLES"))
+            std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
                 .to_path_buf()
                 .join(name),
         )
@@ -179,10 +179,10 @@ mod tests {
     #[test]
     fn ac_transfer_diagrams_are_read_from_original_configuration_records() {
         for (name, diagrams) in [
-            ("RC.TSC", None),
-            ("VDIVIDE.TSC", Some(vec![AcDiagram::Bode])),
+            ("analog/rc.tsc", None),
+            ("analog/active.tsc", Some(vec![AcDiagram::Bode])),
             (
-                "Design Tool/TLS4120 Analytic Solutions using Python.TSC",
+                "analog/views.tsc",
                 Some(vec![AcDiagram::Amplitude, AcDiagram::Bode]),
             ),
         ] {
@@ -196,7 +196,7 @@ mod tests {
 
     #[test]
     fn ac_transfer_diagram_update_retains_the_other_xml_bytes_and_native_records() {
-        let source = example("VDIVIDE.TSC");
+        let source = example("analog/active.tsc");
         let original = decode_container(&source).unwrap();
         let document = decode(&source).unwrap();
         let mut sheet = Sheet::holding(document);

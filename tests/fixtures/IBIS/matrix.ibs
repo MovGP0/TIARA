@@ -1,0 +1,423 @@
+[IBIS Ver] 4.0
+[File Name] matrix.ibs
+[File Rev] 1.0
+| Synthetic test device
+[Component] Port_East
+[Manufacturer] TIARA tests
+[Package]
+R_pkg 0.1 0.08 0.12
+L_pkg 3n 2n 4n
+C_pkg 1p 0.5p 1.5p
+[Pin] signal_name model_name L_pin C_pin R_pin
+A1 A0 Mode0
+B1 B0 Mode0
+A2 A1 Mode1
+B2 B1 Mode1
+A3 A2 Mode2
+B3 B2 Mode2
+A4 A3 Mode3
+B4 B3 Mode3
+A5 A4 Mode4
+B5 B4 Mode4
+A6 A5 Mode5
+B6 B5 Mode5
+A7 A6 Mode6
+B7 B6 Mode6
+A8 A7 Mode7
+B8 B7 Mode7
+C1 GND GND
+C2 VDD POWER
+[Component] Port_West
+[Manufacturer] TIARA tests
+[Package]
+R_pkg 0.1 0.08 0.12
+L_pkg 3n 2n 4n
+C_pkg 1p 0.5p 1.5p
+[Pin] signal_name model_name L_pin C_pin R_pin
+A1 A0 Mode0
+B1 B0 Mode0
+A2 A1 Mode1
+B2 B1 Mode1
+A3 A2 Mode2
+B3 B2 Mode2
+A4 A3 Mode3
+B4 B3 Mode3
+A5 A4 Mode4
+B5 B4 Mode4
+A6 A5 Mode5
+B6 B5 Mode5
+A7 A6 Mode6
+B7 B6 Mode6
+A8 A7 Mode7
+B8 B7 Mode7
+C1 GND GND
+C2 VDD POWER
+[Model Selector] Mode0
+Rx0 Input
+Tx0 Slow drive
+Fast0 Fast drive
+[Model Selector] Mode1
+Rx1 Input
+Tx1 Slow drive
+Fast1 Fast drive
+[Model Selector] Mode2
+Rx2 Input
+Tx2 Slow drive
+Fast2 Fast drive
+[Model Selector] Mode3
+Rx3 Input
+Tx3 Slow drive
+Fast3 Fast drive
+[Model Selector] Mode4
+Rx4 Input
+Tx4 Slow drive
+Fast4 Fast drive
+[Model Selector] Mode5
+Rx5 Input
+Tx5 Slow drive
+Fast5 Fast drive
+[Model Selector] Mode6
+Rx6 Input
+Tx6 Slow drive
+Fast6 Fast drive
+[Model Selector] Mode7
+Rx7 Input
+Tx7 Slow drive
+Fast7 Fast drive
+[Model] Rx0
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 2p 1p 3p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Tx0
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/4n 1.8/5n 2.2/3n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Fast0
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/2n 1.8/3n 2.2/1n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Rx1
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 3p 2p 4p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Tx1
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/5n 1.8/6n 2.2/4n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Fast1
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/3n 1.8/4n 2.2/2n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Rx2
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Tx2
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/6n 1.8/7n 2.2/5n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Fast2
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/4n 1.8/5n 2.2/3n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Rx3
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 5p 4p 6p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Tx3
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/7n 1.8/8n 2.2/6n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Fast3
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/5n 1.8/6n 2.2/4n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Rx4
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 6p 5p 7p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Tx4
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/8n 1.8/9n 2.2/7n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Fast4
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/6n 1.8/7n 2.2/5n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Rx5
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 7p 6p 8p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Tx5
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/9n 1.8/10n 2.2/8n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Fast5
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/7n 1.8/8n 2.2/6n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Rx6
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 8p 7p 9p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Tx6
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/10n 1.8/11n 2.2/9n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Fast6
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/8n 1.8/9n 2.2/7n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Rx7
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 9p 8p 10p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Tx7
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/11n 1.8/12n 2.2/10n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[Model] Fast7
+Model_type 3-state
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/9n 1.8/10n 2.2/8n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[End]

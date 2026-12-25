@@ -1,23 +1,46 @@
-use std::{io, path::Path};
+use std::{fmt::Write as _, io};
 use tiara_format_ports::{Export, ExportMapper, Import};
 use tiara_format_touchstone::{Touchstone, decode, encode};
 
 #[test]
 fn rf_examples_preserve_networks_and_file_records() -> io::Result<()> {
-    for (ports, name) in [
-        (1, "s_ba597.s1p"),
-        (2, "s_bfp405.s2p"),
-        (4, "Directional_coupler/CP20408A-10/CP20408A-10.S4P"),
-    ] {
+    for ports in [1, 2, 4] {
         let adapter = Touchstone { ports };
-        let input = std::fs::read(Path::new(env!("TIARA_EXAMPLES")).join("RF").join(name))?;
-        let document = decode(&input, ports)?;
+        let mut text = String::from(
+            "! Independent ports with frequency-dependent reflection\n# MHz S RI R 50\n",
+        );
+        for mhz in 1..=16 {
+            write!(text, "{mhz}").map_err(io::Error::other)?;
+            for row in 0..ports {
+                for col in 0..ports {
+                    if row == col {
+                        write!(text, " {mhz}e-2 -0.25").map_err(io::Error::other)?;
+                    } else {
+                        text.push_str(" 0 0");
+                    }
+                }
+                text.push('\n');
+            }
+        }
+        let input = text.as_bytes();
+        let document = decode(input, ports)?;
         let mut bytes = Vec::new();
         encode(&document, &mut bytes)?;
         assert_eq!(decode(&bytes, ports)?, document);
-        let network = adapter.import(&input)?;
+        let network = adapter.import(input)?;
         assert_eq!(network.parameters.len(), ports * ports);
-        assert!(network.parameters[0].len() > 10);
+        for (i, samples) in network.parameters.iter().enumerate() {
+            assert_eq!(samples.len(), 16);
+            let diagonal = i / ports == i % ports;
+            assert_eq!(
+                samples[15].first.to_bits(),
+                if diagonal { 0.16_f64 } else { 0. }.to_bits()
+            );
+            assert_eq!(
+                samples[15].second.to_bits(),
+                if diagonal { -0.25_f64 } else { 0. }.to_bits()
+            );
+        }
         bytes.clear();
         adapter.export(&network, &mut bytes)?;
         assert_eq!(adapter.import(&bytes)?, network);

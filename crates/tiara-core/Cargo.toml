@@ -46,4 +46,3 @@ workspace = true
 [dev-dependencies]
 tiara-format-3dv.workspace = true
 tiara-format-tfc.workspace = true
-walkdir.workspace = true

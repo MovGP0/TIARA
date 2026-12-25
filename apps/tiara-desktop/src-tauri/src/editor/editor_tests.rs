@@ -393,7 +393,7 @@ fn installed_native_library_supplies_imported_part_pins() -> Result<(), String> 
     let Some(_root) = std::env::var_os("TIARA_TINA_HOME").map(PathBuf::from) else {
         return Ok(());
     };
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let mut editor = Editor::default();
     let snapshot = editor.open(&source)?;
     assert!(
@@ -575,7 +575,7 @@ fn installed_native_projection_uses_class_identity_when_all_labels_are_r() -> Re
 
 #[test]
 fn native_projection_without_an_installation_draws_each_rlc_symbol() -> Result<(), String> {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let mut editor = Editor {
         symbols: tiara_circuit::symbol_library::SymbolLibrary::at(None),
         ..Editor::default()

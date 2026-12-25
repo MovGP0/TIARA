@@ -1,0 +1,86 @@
+[IBIS Ver] 4.0
+[File Name] monitor.ibs
+[File Rev] 1.0
+| Synthetic test device
+[Component] Monitor
+[Manufacturer] TIARA tests
+[Package]
+R_pkg 0.1 0.08 0.12
+L_pkg 3n 2n 4n
+C_pkg 1p 0.5p 1.5p
+[Pin] signal_name model_name R_pin L_pin C_pin
+1 IN0 Level
+2 IN1 Level
+3 IN2 Level
+4 IN3 Level
+5 IN4 Level
+6 IN5 Level
+7 OUT Status
+8 VDD POWER
+9 VSS GND
+10 RESET ResetIn
+[Model Selector] Level
+LowRange   low voltage operation
+HighRange  high voltage operation
+[Model] LowRange
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 4p 3.25p 5p
+[Voltage Range] 2.5 2.25 2.75
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] HighRange
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 3p 2p 4p
+[Voltage Range] 4 3.75 4.25
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] ResetIn
+Model_type Input
+Vinl = 0.6
+Vinh = 1.4
+C_comp 3p 2p 4p
+[Voltage Range] 3.3 3 3.6
+[GND Clamp]
+-1 -30m -20m -40m
+-0.25 -1m -0.5m -2m
+0 0 0 0
+6 0 0 0
+[POWER Clamp]
+-1 35m 30m 45m
+-0.25 2m 1m 3m
+0 0 0 0
+6 0 0 0
+[Model] Status
+Model_type Output
+C_comp 4p 3p 5p
+[Voltage Range] 3.3 3 3.6
+[Pulldown]
+0 0 0 0
+3 60m 45m 75m
+[Pullup]
+0 0 0 0
+3 -60m -45m -75m
+[Ramp]
+dV/dt_r 2/2n 1.8/3n 2.2/1n
+dV/dt_f 2/3n 1.8/4n 2.2/2n
+[End]

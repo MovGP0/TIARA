@@ -80,21 +80,26 @@ fn closed(s: &Surface) {
 
 #[test]
 fn trimmed_pcb_solids_have_paired_edges_even_across_face_seams() -> io::Result<()> {
-    let root = Path::new(env!("TIARA_EXAMPLES")).join("PCB");
-    for name in [
-        "USB dongle/enclosure12704_top.STEP",
-        "USB dongle/enclosure12704_bottom.STEP",
-        "3D Models/219-7poles.STP",
-        "3D Models/JEDEC_TO-262_5_LEADS_I2PAK-BL.STEP",
+    let root = Path::new(env!("TIARA_TEST_FIXTURES")).join("PCB");
+    for (name, unit) in [
+        ("washer.step", ".MILLI."),
+        ("washer.step", ".CENTI."),
+        ("key.step", ".MILLI."),
+        ("key.step", ".CENTI."),
     ] {
-        let source = Step.import(&std::fs::read(root.join(name))?)?;
+        let text = std::fs::read_to_string(root.join(name))?;
+        let source = Step.import(text.replace(".MILLI.", unit).as_bytes())?;
         let mesh = MeshMapper
             .to_model(&source)
             .map_err(|why| io::Error::other(format!("{name}: {why}")))?;
         assert_eq!(mesh.surfaces.len(), 1);
         let surface = &mesh.surfaces[0];
         closed(surface);
-        assert!(!surface.colors.is_empty());
+        assert!(surface.colors.contains(&[0.25, 0.75, 0.5, 1.]));
+        let height = surface.positions.iter().map(|p| p[2]).fold(0., f64::max);
+        let scale = if unit == ".CENTI." { 10. } else { 1. };
+        let depth = if name == "washer.step" { 2. } else { 3. };
+        assert!(f64::mul_add(depth, -scale, height).abs() < 1e-8);
         // Compare Euler characteristics. Each additional trim loop subtracts
         // one from the contribution of the source face. Each mesh edge is
         // used twice, so V - E + F reduces to V - F/2.

@@ -5,7 +5,7 @@ use crate::schematic_file::{
     validate_operating_point_settings,
 };
 
-const DIVIDER: &str = "Python/nodal-solver-res-series.TSC";
+const DIVIDER: &str = "analog/divider.tsc";
 
 #[test]
 fn native_analysis_parameters_write_preserves_other_records_and_undoes() {
@@ -49,7 +49,7 @@ fn native_analysis_parameters_write_preserves_other_records_and_undoes() {
 
 fn example(relative: &str) -> Vec<u8> {
     std::fs::read(
-        Path::new(env!("TIARA_EXAMPLES"))
+        Path::new(env!("TIARA_TEST_FIXTURES"))
             .to_path_buf()
             .join(relative),
     )
@@ -58,7 +58,7 @@ fn example(relative: &str) -> Vec<u8> {
 
 #[test]
 fn native_operating_point_settings_accept_single_mode_with_other_analysis_data() {
-    for path in [DIVIDER, "VDIVIDE.TSC", "AMPLI.TSC", "VDR.TSC"] {
+    for path in [DIVIDER, "analog/active.tsc", "analog/settings-22.tsc"] {
         let source = example(path);
         let document = decode(&source).unwrap();
         assert_eq!(
@@ -96,7 +96,7 @@ fn native_operating_point_settings_reject_a_component_omitted_by_import() {
 
 #[test]
 fn native_operating_point_settings_name_unsupported_analysis_modes() {
-    let source = example("1st Steps/RLC_1.TSC");
+    let source = example("analog/rlc.tsc");
     let document = decode(&source).unwrap();
     let error = validate_operating_point_settings(&document).unwrap_err();
     assert!(error.contains("Parameter stepping"), "{error}");
@@ -105,7 +105,7 @@ fn native_operating_point_settings_name_unsupported_analysis_modes() {
 
 #[test]
 fn native_operating_point_settings_follow_the_saved_source_through_a_component_edit() {
-    let source = example("Global parameters/Invert Gain OpAmp Circuit Global Parameters.TSC");
+    let source = example("notes/parameters.tsc");
     let document = decode(&source).unwrap();
     let saved_settings = validate_operating_point_settings(&document);
     let mut sheet = Sheet::holding(document);
@@ -145,7 +145,7 @@ fn native_operating_point_recognizes_design_metadata_without_importing_its_input
         DESIGN_PARAMETERS_TAG, validate_design_parameters,
     };
 
-    let source = example("Global parameters/Invert Gain OpAmp Circuit Global Parameters.TSC");
+    let source = example("notes/parameters.tsc");
     let designer = decode_container(&source)
         .unwrap()
         .records
@@ -167,10 +167,7 @@ fn native_operating_point_recognizes_design_metadata_without_importing_its_input
     assert!(document.global_parameters().rows.is_empty());
     assert_eq!(checked::encode(&document).unwrap().0, encoded);
 
-    for (path, revision) in [
-        ("Design Tool/Oscillators/Wien Bridge Oscillator.tsc", 0x14),
-        ("Design Tool/MIC2207 Buck Regulator Design.TSC", 0x15),
-    ] {
+    for (path, revision) in [("analog/design.tsc", 0x14), ("notes/parameters.tsc", 0x15)] {
         let mut settings = decode_container(&example(path))
             .unwrap()
             .records
@@ -236,24 +233,25 @@ fn native_operating_point_settings_keep_revision_and_content_errors_separate() {
 
 #[test]
 fn native_operating_point_rejects_spice_command_notes_but_accepts_quoted_commands() {
-    let mut container = decode_container(&example(DIVIDER)).unwrap();
+    let mut container = decode_container(&example("notes/links.tsc")).unwrap();
     let text = container
         .records
         .iter_mut()
         .find(|r| r.tag == 0x0106)
         .unwrap();
     assert_eq!(text.version, 0x102);
-    // The original divider's note uses the modern 0x60 format. Its seven
-    // paragraphs are counted at 68 and the plain-text subtype is at 476.
-    assert_eq!(&text.data[68..72], &7_u32.to_le_bytes());
-    assert_eq!(&text.data[476..485], b"\0\x07Symbol\0");
+    // The 0x60 note contains a single UTF-16 paragraph and its style index.
+    assert_eq!(&text.data[68..72], &1_u32.to_le_bytes());
+    let length = u32::from_le_bytes(text.data[72..76].try_into().unwrap());
+    let end = 80 + 2 * usize::try_from(length).unwrap();
+    assert_eq!(&text.data[end..end + 9], b"\0\x07Symbol\0");
     let units: Vec<_> = ".TRAN 1m 10m".encode_utf16().collect();
     let mut paragraph_list = 1_u32.to_le_bytes().to_vec();
     paragraph_list.extend(u32::try_from(units.len()).unwrap().to_le_bytes());
     paragraph_list.extend(units.into_iter().flat_map(u16::to_le_bytes));
     paragraph_list.extend(0_u32.to_le_bytes());
     let subtype_at = 68 + paragraph_list.len();
-    text.data.splice(68..476, paragraph_list);
+    text.data.splice(68..end, paragraph_list);
     let quoted = decode(&encode_container(&container).unwrap()).unwrap();
     assert_eq!(validate_operating_point_settings(&quoted), Ok(()));
 
@@ -284,17 +282,14 @@ fn native_operating_point_rejects_spice_command_notes_but_accepts_quoted_command
 }
 
 #[test]
-fn native_operating_point_settings_read_shipped_analysis_parameter_revisions() {
+fn native_operating_point_settings_read_synthetic_analysis_parameter_revisions() {
     for (name, revision) in [
-        ("Interpreter/TIMEDIAG.TSC", 0x14),
-        ("VCO.TSC", 0x15),
-        ("PCB/EXPORT/ORCAD1.TSC", 0x19),
-        (
-            "Multimedia/Hex Keypad and 7 Segment Display1 (DISPKEY).TSC",
-            0x20,
-        ),
-        ("Logic IC/4510.TSC", 0x22),
-        ("Piezoelectric Crystal Model.TSC", 0x23),
+        ("analog/legacy.tsc", 0x14),
+        ("analog/settings-15.tsc", 0x15),
+        ("analog/settings-19.tsc", 0x19),
+        ("analog/settings-20.tsc", 0x20),
+        ("analog/settings-22.tsc", 0x22),
+        ("analog/preset.tsc", 0x23),
         (DIVIDER, 0x24),
     ] {
         let record = numerical_record(name);
@@ -314,9 +309,9 @@ fn native_operating_point_settings_read_shipped_analysis_parameter_revisions() {
 #[test]
 fn native_operating_point_settings_name_temperature_initial_conditions_and_invalid_values() {
     for (name, option) in [
-        ("BSIM/BSIM_N.TSC", "Temperature of environment (-55 °C)"),
+        ("analog/cold.tsc", "Temperature of environment (-55 °C)"),
         (
-            "GaN Transistors/TI/LMG3410 converter.TSC",
+            "analog/initial.tsc",
             "Operating point with initial conditions",
         ),
     ] {
@@ -330,19 +325,16 @@ fn native_operating_point_settings_name_temperature_initial_conditions_and_inval
         assert!(error.contains(option), "{error}");
     }
     // Both zero and nondefault positive GMIN are immaterial for an RLC deck.
-    assert!(read_settings(&[numerical_record("1st Steps/INA282 Reference Design.TSC")]).is_ok());
+    assert!(read_settings(&[numerical_record("analog/divider.tsc")]).is_ok());
 }
 
 #[test]
-fn installed_native_operating_point_uses_shunt_without_applying_transient_settings() {
+fn native_operating_point_uses_shunt_without_applying_transient_settings() {
     use crate::schematic_document::Point;
     use crate::spice_netlist::{Analysis, native_operating_point, node_at};
     use crate::symbol_library::SymbolLibrary;
 
-    let Some(installation) = std::env::var_os("TIARA_TINA_HOME") else {
-        return;
-    };
-    let mut symbols = SymbolLibrary::at(Some(installation.into()));
+    let mut symbols = SymbolLibrary::at(None);
     let source = example(DIVIDER);
     let document = decode_with_symbols(&source, Some(&mut symbols)).unwrap();
     let base = native_operating_point(&document, "Divider").unwrap();
@@ -385,7 +377,7 @@ fn numerical_record(name: &str) -> NativeRecord {
 
 #[test]
 fn native_transient_maximum_timestep_uses_the_current_parameter_slot() {
-    let older = numerical_record("Interpreter/TIMEDIAG.TSC");
+    let older = numerical_record("analog/legacy.tsc");
     assert_eq!(older.version, 0x14);
     assert_eq!(&older.data[176..184], &2.0_f64.to_le_bytes());
     assert!(

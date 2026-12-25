@@ -10,14 +10,18 @@ use crate::editor::output_path_tests::TestFile;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-fn examples() -> PathBuf {
-    Path::new(env!("TIARA_EXAMPLES")).to_path_buf()
+#[path = "../../../../../tests/fixtures/diagrams.rs"]
+pub(super) mod diagrams;
+
+pub(super) fn write_archive(bytes: &[u8]) -> std::io::Result<TestFile> {
+    let file = TestFile::new("tdr");
+    std::fs::write(&file.0, bytes)?;
+    Ok(file)
 }
 
 #[test]
-fn restores_axis_formatting_from_a_real_transient_archive() -> TestResult {
-    let path = examples().join("MEAS/RLC_1_meas_transient_1.tdr");
-    let runs = prepare_pages(path.clone(), std::fs::read(path)?)?;
+fn restores_axis_formatting_from_a_transient_archive() -> TestResult {
+    let runs = prepare_pages(PathBuf::from("ramp.tdr"), diagrams::transient()?)?;
     let archive = runs[0].archive.as_ref().ok_or("Missing saved plots")?;
     let plot = &archive.plots[0];
     let formatting = &plot.axes.x_formatting;
@@ -26,7 +30,7 @@ fn restores_axis_formatting_from_a_real_transient_archive() -> TestResult {
     assert_eq!(formatting.precision, 2);
     assert_eq!(formatting.divide_by_factor.to_bits(), 1.0_f64.to_bits());
     assert_eq!(formatting.axis_font.family, "Arial");
-    assert_eq!(formatting.axis_font.size_points, 2);
+    assert_eq!(formatting.axis_font.size_points, 12);
     assert!(!formatting.axis_font.italic);
     assert!(formatting.number_font.italic);
     assert_eq!(
@@ -39,21 +43,19 @@ fn restores_axis_formatting_from_a_real_transient_archive() -> TestResult {
     );
     let projected = serde_json::to_value(plot)?;
     assert_eq!(projected["xFormatting"]["numberFormat"], "engineering");
-    assert_eq!(projected["yFormatting"]["numberFont"]["sizePoints"], 2);
+    assert_eq!(projected["yFormatting"]["numberFont"]["sizePoints"], 12);
     Ok(())
 }
 
 #[test]
-fn opens_full_adder_with_held_transition_data_and_original_provenance() -> TestResult {
+fn opens_clock_with_held_transition_data_and_original_provenance() -> TestResult {
     let mut editor = Editor::default();
-    let path = examples()
-        .join("MEAS/Analog Digital/Digital Circuits/TC-01040100 Full adder_meas_digital_1.tdr");
+    let file = write_archive(&diagrams::digital()?)?;
+    let path = file.0.clone();
     let (prepared, pages) = editor.prepare_result_archive().read(path.clone())?;
     let status = editor.finish_result_archive(&prepared, pages)?;
-    let run = status.result.ok_or("Full adder has no active result")?;
-    let archive = run
-        .archive
-        .ok_or("Full adder has no archived result data")?;
+    let run = status.result.ok_or("Clock has no active result")?;
+    let archive = run.archive.ok_or("Clock has no archived result data")?;
     assert_eq!(archive.path.as_deref(), Some(path.as_path()));
     assert_eq!(archive.bytes.as_ref(), std::fs::read(path)?);
     assert!(archive.native_page > 0);
@@ -65,7 +67,7 @@ fn opens_full_adder_with_held_transition_data_and_original_provenance() -> TestR
         .map(|lane| lane.events.as_slice())
         .collect::<Vec<_>>();
     let expected =
-        [(0.0, "0"), (0.2, "1"), (0.4, "0"), (0.6, "1")].map(|(time, value)| DigitalEvent {
+        [(0.0, "0"), (0.25, "1"), (0.5, "0"), (0.75, "1")].map(|(time, value)| DigitalEvent {
             time,
             value: value.into(),
         });
@@ -74,7 +76,7 @@ fn opens_full_adder_with_held_transition_data_and_original_provenance() -> TestR
         events.contains(
             &[DigitalEvent {
                 time: 0.0,
-                value: "0".into()
+                value: "1".into()
             }]
             .as_slice()
         )
@@ -256,8 +258,8 @@ fn bus_page() -> NewChartPage<'static> {
 #[test]
 fn opens_all_pages_together_and_leaves_existing_pages_after_a_refusal() -> TestResult {
     let mut editor = Editor::default();
-    let path = examples()
-        .join("MEAS/Digital/Digital circuits/TC-01030600 Asynchronous Counter_meas_digital_1.tdr");
+    let file = write_archive(&diagrams::digital()?)?;
+    let path = file.0.clone();
     let (prepared, pages) = editor.prepare_result_archive().read(path.clone())?;
     let first = editor.finish_result_archive(&prepared, pages)?;
     assert_eq!(
@@ -266,10 +268,10 @@ fn opens_all_pages_together_and_leaves_existing_pages_after_a_refusal() -> TestR
             .iter()
             .map(|page| page.name.as_str())
             .collect::<Vec<_>>(),
-        ["DTR result10", "DTR result13"]
+        ["Stimulus", "Response"]
     );
     let active = first.result.ok_or("Missing active page")?;
-    assert_eq!(active.title, "DTR result13");
+    assert_eq!(active.title, "Response");
     let mut truncated = std::fs::read(&path)?;
     truncated.pop();
     assert!(prepare_pages(path.clone(), truncated).is_err());
@@ -289,58 +291,35 @@ fn opens_all_pages_together_and_leaves_existing_pages_after_a_refusal() -> TestR
     let changed = editor.change_result_page(ResultPageAction::Activate { id: first_id })?;
     assert_eq!(
         changed.result.ok_or("Missing first page")?.title,
-        "DTR result10"
+        "Stimulus"
     );
     Ok(())
 }
 
 #[test]
-fn projects_every_repository_result_archive_for_tauri() -> TestResult {
-    let mut directories = vec![examples()];
-    let mut archives = 0;
+fn projects_all_native_layouts_and_labels_for_tauri() -> TestResult {
+    let archives = diagrams::corpus()?;
+    assert_eq!(archives.len(), 8 + 4 * 4 * 4 * 2 * 2);
     let mut labels = 0;
-    let mut errors = Vec::new();
-    while let Some(directory) = directories.pop() {
-        for entry in std::fs::read_dir(directory)? {
-            let path = entry?.path();
-            if path.is_dir() {
-                directories.push(path);
-            } else if path
-                .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("tdr"))
-            {
-                let bytes = std::fs::read(&path)?;
-                let expected = tdr::decode(&bytes)?.chart_text()?.len();
-                match prepare_pages(path.clone(), bytes) {
-                    Err(error) => errors.push(format!("{}: {error}", path.display())),
-                    Ok(runs) => {
-                        let count = runs
-                            .iter()
-                            .filter_map(|run| run.archive.as_ref())
-                            .flat_map(|archive| &archive.plots)
-                            .map(|p| p.saved_text.len())
-                            .sum::<usize>();
-                        assert_eq!(count, expected, "{}", path.display());
-                        labels += count;
-                    }
-                }
-                archives += 1;
-            }
-        }
+    for (index, bytes) in archives.into_iter().enumerate() {
+        let expected = tdr::decode(&bytes)?.chart_text()?.len();
+        let runs = prepare_pages(PathBuf::from(format!("chart-{index}.tdr")), bytes)?;
+        let count = runs
+            .iter()
+            .filter_map(|run| run.archive.as_ref())
+            .flat_map(|archive| &archive.plots)
+            .map(|p| p.saved_text.len())
+            .sum::<usize>();
+        assert_eq!(count, expected, "chart {index}");
+        labels += count;
     }
-    assert!(archives >= 261);
-    assert!(labels >= 62);
-    assert!(
-        errors.is_empty(),
-        "{} failures:\n{}",
-        errors.len(),
-        errors.join("\n")
-    );
+    assert_eq!(labels, 2 + 2 + 1 + 256);
     Ok(())
 }
+
 #[test]
 fn tdr_ports_preserve_native_records_and_reject_an_unrelated_page() -> TestResult {
-    let source = std::fs::read(examples().join("MEAS/RLC_1_meas_transient_1.tdr"))?;
+    let source = diagrams::transient()?;
     let runs = Tdr.import(&source)?;
     let mut result = runs[0].archive.clone().ok_or("missing archived page")?;
     let mut saved = Vec::new();
@@ -358,9 +337,7 @@ fn tdr_ports_preserve_native_records_and_reject_an_unrelated_page() -> TestResul
 
 #[test]
 fn restores_native_text_only_on_its_own_page_and_curve() -> TestResult {
-    let source = std::fs::read(
-        examples().join("MEAS/Analog/12 - Breadboard/Oscilloscope - TR Analysis.tdr"),
-    )?;
+    let source = diagrams::comparison()?;
     let runs = Tdr.import(&source)?;
     assert_eq!(runs.len(), 2);
     let first = runs[0].archive.as_ref().ok_or("Missing first page")?;
@@ -373,11 +350,11 @@ fn restores_native_text_only_on_its_own_page_and_curve() -> TestResult {
         .ok_or("Missing saved text")?;
     let json = serde_json::to_value(plot)?;
     let labels = &json["savedText"];
-    assert_eq!(labels[0]["body"], "Analysis");
-    assert_eq!(labels[1]["body"], "Measurement");
+    assert_eq!(labels[0]["body"], "Dense");
+    assert_eq!(labels[1]["body"], "Sparse");
     assert_eq!(labels[0]["dotted"], true);
     let anchor = labels[0]["anchor"].as_u64().ok_or("Missing text anchor")?;
-    assert_eq!(plot.curves[usize::try_from(anchor)?].native_curve, 23);
+    assert_eq!(plot.curves[usize::try_from(anchor)?].native_curve, 16);
     let mut bytes = Vec::new();
     Tdr.export(second, &mut bytes)?;
     assert_eq!(bytes, source);
@@ -386,10 +363,10 @@ fn restores_native_text_only_on_its_own_page_and_curve() -> TestResult {
 
 #[test]
 fn maps_text_style_colorref_and_curve_positions_before_ipc() -> TestResult {
-    let source = std::fs::read(examples().join("IBIS/Impedance matching of TMS320C6748.tdr"))?;
+    let source = diagrams::annotated()?;
     let runs = Tdr.import(&source)?;
     let archive = runs[0].archive.as_ref().ok_or("Missing saved plots")?;
-    // Curves 14 and 18 share axes 5 and 8, distinct from the first plot.
+    // Curves 12 and 16 share axes 5 and 8, distinct from the first plot.
     let plot = archive
         .plots
         .iter()
@@ -407,14 +384,14 @@ fn maps_text_style_colorref_and_curve_positions_before_ipc() -> TestResult {
     let json = serde_json::to_value(plot)?;
     let label = &json["savedText"][0];
     let index = usize::try_from(label["anchor"].as_u64().ok_or("Missing text anchor")?)?;
-    assert_eq!(plot.curves[index].native_curve, 18);
+    assert_eq!(plot.curves[index].native_curve, 16);
     assert_eq!(label["font"]["color"], "#008000");
     assert_eq!(label["font"]["sizePoints"], 12);
-    assert_eq!(label["body"], "R = 100 Ohm");
+    assert_eq!(label["body"], "Load B");
     assert_eq!(label["background"], "#ffffff");
     assert_eq!(label["border"], true);
     assert_eq!(label["curvePosition"], true);
-    assert!((label["position"][1].as_f64().ok_or("Missing Y")? - 2. / 3.).abs() < 1e-12);
-    assert!((label["pointTo"][1].as_f64().ok_or("Missing target")? - 82. / 33.).abs() < 1e-12);
+    assert!((label["position"][1].as_f64().ok_or("Missing Y")? - 0.75).abs() < 1e-12);
+    assert!((label["pointTo"][1].as_f64().ok_or("Missing target")? - 1.25).abs() < 1e-12);
     Ok(())
 }

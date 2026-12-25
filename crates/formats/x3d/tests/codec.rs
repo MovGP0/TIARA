@@ -54,9 +54,9 @@ fn mesh(scene: &Scene) -> (Vec<f32>, Vec<i32>) {
 }
 
 #[test]
-fn enclosure_geometry_survives_xml_translation() -> io::Result<()> {
+fn mechanical_geometry_survives_xml_translation() -> io::Result<()> {
     let mut count = 0;
-    for entry in walkdir::WalkDir::new(env!("TIARA_EXAMPLES")) {
+    for entry in walkdir::WalkDir::new(env!("TIARA_TEST_FIXTURES")) {
         let entry = entry?;
         let path = entry.path();
         if path
@@ -75,7 +75,7 @@ fn enclosure_geometry_survives_xml_translation() -> io::Result<()> {
         assert_eq!(scene.nodes.len(), source.nodes.len());
         count += 1;
     }
-    assert!(count > 0);
+    assert!(count >= 2);
     Ok(())
 }
 #[test]

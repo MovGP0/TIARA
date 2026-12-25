@@ -199,7 +199,7 @@ pub trait ExpressionEvaluator {
 
 /// Builds and evaluates a temporary parameter context without committing it.
 ///
-/// This supplies the evaluation core used by the iced adapter for Ghidra
+/// This supplies the evaluation core for Ghidra
 /// function `0x0143C210`, symbol `FUN_0143c210`.
 ///
 /// # Errors

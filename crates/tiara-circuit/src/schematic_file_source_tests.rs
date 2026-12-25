@@ -8,12 +8,12 @@ use crate::schematic_file::{
 
 use super::{Error, Path, Sheet, decode, decode_container};
 
-const DIVIDER: &str = "Python/nodal-solver-res-series.TSC";
-const POWER: &str = "POWER.TSC";
+const DIVIDER: &str = "analog/divider.tsc";
+const POWER: &str = "analog/current.tsc";
 
 fn example(relative: &str) -> Vec<u8> {
     std::fs::read(
-        Path::new(env!("TIARA_EXAMPLES"))
+        Path::new(env!("TIARA_TEST_FIXTURES"))
             .to_path_buf()
             .join(relative),
     )
@@ -22,7 +22,7 @@ fn example(relative: &str) -> Vec<u8> {
 
 #[test]
 fn v16_noise_fixture_keeps_original_rms_bandwidth_and_smoothing_on_save() {
-    let bytes = example("Noise analysis/Color noise.TSC");
+    let bytes = example("analog/noise.tsc");
     let document = decode(&bytes).unwrap();
     let signals: Vec<_> = document
         .parts()
@@ -37,7 +37,7 @@ fn v16_noise_fixture_keeps_original_rms_bandwidth_and_smoothing_on_save() {
 
 #[test]
 fn v16_oscillator_noise_envelopes_remain_aligned_before_the_extended_setting() {
-    let bytes = example("Noise analysis/Relaxation Oscillator Noise.TSC");
+    let bytes = example("analog/dual-noise.tsc");
     let container = decode_container(&bytes).unwrap();
     let mut generators = 0;
     for record in container
@@ -63,15 +63,10 @@ fn v16_oscillator_noise_envelopes_remain_aligned_before_the_extended_setting() {
 #[test]
 fn native_generator_cards_decode_dc_fields_without_evaluating_the_signal() {
     for (name, label, expected, direction) in [
-        ("Interpreter/EULER.TSC", "U", 0.0, Rotation::Quarter),
-        ("IDIVIDE.TSC", "Ig, ", 0.03, Rotation::Quarter),
-        (
-            "Bipolar Transistor Characteristics Nested.TSC",
-            "IB",
-            100e-6,
-            Rotation::ThreeQuarters,
-        ),
-        ("Interpreter/TIMEDIAG.TSC", "U", 0.0, Rotation::None),
+        ("analog/step.tsc", "U", 0.0, Rotation::Quarter),
+        ("analog/current.tsc", "Ig, ", 0.03, Rotation::Quarter),
+        ("analog/current.tsc", "IB", 100e-6, Rotation::ThreeQuarters),
+        ("analog/legacy.tsc", "U", 0.0, Rotation::None),
     ] {
         let bytes = example(name);
         let document = decode(&bytes).unwrap();
@@ -94,7 +89,7 @@ fn native_generator_cards_decode_dc_fields_without_evaluating_the_signal() {
 
 #[test]
 fn euler_reads_a_native_unit_step_and_keeps_bad_signal_values_separate_from_dc() {
-    let bytes = example("Interpreter/EULER.TSC");
+    let bytes = example("analog/step.tsc");
     let container = decode_container(&bytes).unwrap();
     let record = container
         .records
@@ -130,21 +125,11 @@ fn euler_reads_a_native_unit_step_and_keeps_bad_signal_values_separate_from_dc()
 #[test]
 fn original_native_pulse_records_decode_voltage_and_current_parameters() {
     for (name, label, amplitude, width) in [
-        ("FOUREX1.TSC", "", 1.0, 1e-9),
-        ("RL Integrator.TSC", "Source:1", 1.0, 10e-6),
-        ("Global parameters/RC_LINE.tsc", "Vin", 0.0, 0.0),
-        (
-            "Texas Instruments/Misc/Laser Energy Meter.TSC",
-            "Is",
-            0.01,
-            1e-8,
-        ),
-        (
-            "Texas Instruments/Misc/Laser Energy Meter.TSC",
-            "Vsw2",
-            -4.0,
-            10e-6,
-        ),
+        ("analog/pulse.tsc", "", 1.0, 1e-9),
+        ("analog/pulse-width.tsc", "Source:1", 1.0, 10e-6),
+        ("analog/pulses.tsc", "Vin", 0.0, 0.0),
+        ("analog/pulses.tsc", "Is", 0.01, 1e-8),
+        ("analog/pulses.tsc", "Vsw2", -4.0, 10e-6),
     ] {
         let bytes = example(name);
         let document = decode(&bytes).unwrap();
@@ -173,7 +158,7 @@ fn original_native_pulse_records_decode_voltage_and_current_parameters() {
 
 #[test]
 fn pulse_reports_invalid_saved_parameters_and_keeps_dc_readable() {
-    let bytes = example("RL Integrator.TSC");
+    let bytes = example("analog/pulse-width.tsc");
     let container = decode_container(&bytes).unwrap();
     let record = container
         .records
@@ -226,10 +211,10 @@ fn pulse_reports_invalid_saved_parameters_and_keeps_dc_readable() {
 
 #[test]
 fn smps_tutorial_general_waveforms_keep_their_saved_values_and_dc_bias() {
-    let folder = "Texas Instruments/SMPS/QS Manual Circuits";
+    let folder = "analog";
     for (name, label, dc, a1, intervals, shift) in [
         (
-            "Input Step Transient TPS61000.TSC",
+            "input-step.tsc",
             "VG1",
             1.2,
             -0.4,
@@ -237,7 +222,7 @@ fn smps_tutorial_general_waveforms_keep_their_saved_values_and_dc_bias() {
             0.5e-3,
         ),
         (
-            "Load Step Transient TPS61000.TSC",
+            "load-step.tsc",
             "ILoad",
             5e-3,
             45e-3,
@@ -282,7 +267,7 @@ fn smps_tutorial_general_waveforms_keep_their_saved_values_and_dc_bias() {
 
 #[test]
 fn general_waveform_reports_the_exact_saved_field_and_preserves_dc() {
-    let bytes = example("HDL/Verilog-A/Language Examples/transition.TSC");
+    let bytes = example("analog/general.tsc");
     let container = decode_container(&bytes).unwrap();
     let record = container
         .records
@@ -313,7 +298,7 @@ fn general_waveform_reports_the_exact_saved_field_and_preserves_dc() {
 
 #[test]
 fn native_passive_body_pose_controls_pins_and_preserves_caption_direction() {
-    let bytes = example("Python/RC filter p.TSC");
+    let bytes = example("analog/filter.tsc");
     let imported = decode(&bytes).unwrap();
     let capacitor = imported
         .parts()
@@ -380,10 +365,10 @@ fn tiara_created_passive_keeps_the_legacy_outer_pose() {
 #[test]
 fn native_sinusoid_reads_legacy_and_expression_records_and_names_bad_values() {
     for (name, label, expected, cosine_basis) in [
-        ("ACTFILT.TSC", "U1(IN)", [0.5_f64, 1000.0, -90.0], false),
-        ("Python/RC filter p.TSC", "Vin", [1.0, 200.0, -90.0], false),
-        ("Interpreter/TIMEDIAG.TSC", "U", [5.0, 1000.0, 0.0], true),
-        ("RC.TSC", "VG1", [1.0, 50.0, 0.0], true),
+        ("analog/sine.tsc", "U1(IN)", [0.5_f64, 1000.0, -90.0], false),
+        ("analog/filter.tsc", "Vin", [1.0, 200.0, -90.0], false),
+        ("analog/legacy.tsc", "U", [5.0, 1000.0, 0.0], true),
+        ("analog/rc.tsc", "VG1", [1.0, 50.0, 0.0], true),
     ] {
         let bytes = example(name);
         let document = decode(&bytes).unwrap();
@@ -454,7 +439,7 @@ fn native_sinusoid_reads_legacy_and_expression_records_and_names_bad_values() {
 
 #[test]
 fn native_triangle_reads_amplitude_and_frequency_independently_of_dc_bias() {
-    let bytes = example("Hysteresis Gate.tsc");
+    let bytes = example("analog/triangle.tsc");
     let document = decode(&bytes).unwrap();
     let generator = document
         .parts()
@@ -514,12 +499,8 @@ fn native_triangle_reads_amplitude_and_frequency_independently_of_dc_bias() {
 #[test]
 fn native_square_wave_reads_bipolar_amplitude_frequency_and_edge() {
     for (name, label, expected) in [
-        ("FOUREX2.TSC", "", [0.0_f64, 1.0, 1000.0, 0.0]),
-        (
-            "MEAS/Analog/05 - BJT oscillator/Phase shift network.TSC",
-            "VG",
-            [2.5, 2.5, 10.0, 0.001],
-        ),
+        ("analog/square.tsc", "", [0.0_f64, 1.0, 1000.0, 0.0]),
+        ("analog/square-edge.tsc", "VG", [2.5, 2.5, 10.0, 0.001]),
     ] {
         let bytes = example(name);
         let document = decode(&bytes).unwrap();
@@ -594,24 +575,16 @@ fn native_square_wave_reads_bipolar_amplitude_frequency_and_edge() {
 #[test]
 fn native_generator_signal_envelopes_keep_following_dc_fields_aligned() {
     for (name, label, expected) in [
-        ("FOUREX1.TSC", "", None),
-        ("555_MON.TSC", "Trigger", None),
-        ("ACTFILT.TSC", "U1(IN)", None),
-        ("DIO INV VCC.TSC", "VG1", Some(100.0)),
-        ("Form Factor.TSC", "Triangle", None),
-        ("ACPOWER.TSC", "1V,1kHz", None),
-        ("Periodic waveform.TSC", "Vg", None),
-        (
-            "User Excitations/Triangle Signal Generator with PWL.TSC",
-            "VG1",
-            None,
-        ),
-        (
-            "WAV file examples/Bass Treble Tone Control.TSC",
-            "Vin",
-            None,
-        ),
-        ("Noise Filtering in Diagram Wndow.TSC", "VG2", None),
+        ("analog/pulse.tsc", "", None),
+        ("analog/envelopes.tsc", "Trigger", None),
+        ("analog/sine.tsc", "U1(IN)", None),
+        ("analog/resistive.tsc", "VG1", Some(100.0)),
+        ("analog/envelopes.tsc", "Triangle", None),
+        ("analog/envelopes.tsc", "1V,1kHz", None),
+        ("analog/envelopes.tsc", "Vg", None),
+        ("analog/ramp.tsc", "VG1", None),
+        ("analog/envelopes.tsc", "Vin", None),
+        ("analog/noise.tsc", "VG2", None),
     ] {
         let document = decode(&example(name)).unwrap();
         let part = document
@@ -634,7 +607,7 @@ fn native_generator_signal_envelopes_keep_following_dc_fields_aligned() {
 
 #[test]
 fn native_pwl_generator_reads_scaled_table_without_changing_the_container() {
-    let bytes = example("User Excitations/Real time signal smoothing.TSC");
+    let bytes = example("analog/scaled.tsc");
     let document = decode(&bytes).unwrap();
     let part = document
         .parts()
@@ -654,7 +627,7 @@ fn native_pwl_generator_reads_scaled_table_without_changing_the_container() {
     assert_eq!(points.len(), 3990);
     for (point, expected) in points
         .iter()
-        .zip([(0.0, 0.366), (500e-9, 0.171), (1e-6, 0.244)])
+        .zip([(0.0, 0.0), (500e-9, 0.001), (1e-6, 0.002)])
     {
         assert!((point.0 - expected.0).abs() < 1e-15);
         assert!((point.1 - expected.1).abs() < 1e-12);
@@ -669,7 +642,7 @@ fn native_pwl_generator_reads_scaled_table_without_changing_the_container() {
 
 #[test]
 fn native_generator_invalid_signal_and_fault_are_reported_separately() {
-    let container = decode_container(&example("Interpreter/EULER.TSC")).unwrap();
+    let container = decode_container(&example("analog/step.tsc")).unwrap();
     let record = container
         .records
         .iter()
@@ -677,7 +650,7 @@ fn native_generator_invalid_signal_and_fault_are_reported_separately() {
         .unwrap();
     let (_, after_label) = component_label(record.version, &record.data).unwrap();
     let body = &record.data[after_label..];
-    let signal_at = body.len() - generator_tail(&example("Interpreter/EULER.TSC")).len() + 1;
+    let signal_at = body.len() - generator_tail(&example("analog/step.tsc")).len() + 1;
 
     for (at, value, reason) in [
         (signal_at, 0xff, "waveform code is unsupported"),
@@ -699,7 +672,7 @@ fn native_generator_invalid_signal_and_fault_are_reported_separately() {
 
 #[test]
 fn editing_native_generator_bias_preserves_the_signal_and_resistance_bytes() {
-    let bytes = example("Interpreter/EULER.TSC");
+    let bytes = example("analog/step.tsc");
     let mut sheet = Sheet::holding(decode(&bytes).unwrap());
     let id = sheet
         .document()
@@ -756,9 +729,9 @@ fn native_generator_signal_writes_all_modes_in_legacy_and_modern_cards() {
         (Cosine, &[amplitude, "55", "45"]),
     ];
     for (name, tag, label, modern) in [
-        ("IDIVIDE.TSC", 0x0210, "Ig, ", Some(false)),
-        ("Python/RC filter p.TSC", 0x0211, "Vin", Some(true)),
-        ("DIO INV VCC.TSC", 0x0211, "VG1", None),
+        ("analog/current.tsc", 0x0210, "Ig, ", Some(false)),
+        ("analog/filter.tsc", 0x0211, "Vin", Some(true)),
+        ("analog/resistive.tsc", 0x0211, "VG1", None),
     ] {
         let bytes = example(name);
         let document = decode(&bytes).unwrap();
@@ -812,7 +785,7 @@ fn native_generator_signal_writes_all_modes_in_legacy_and_modern_cards() {
             assert_eq!(part.value, bias, "{name}");
             let records = decode_container(&encoded).unwrap().records;
             assert_signal_record_edit(record, &records[index], amplitude.parse().unwrap());
-            if name == "DIO INV VCC.TSC" {
+            if name == "analog/resistive.tsc" {
                 let Some(Ok(NativeLinearModel::Generator(model))) = &part.native_linear_model
                 else {
                     panic!("expected voltage generator model");
@@ -856,9 +829,9 @@ fn generator_record_signal_range(record: &super::NativeRecord) -> std::ops::Rang
 }
 
 #[test]
-fn shipped_dc_sources_read_their_binary_value_and_body_direction() {
+fn synthetic_dc_sources_read_their_binary_value_and_body_direction() {
     for (name, kind, value, rotation) in [
-        ("Interpreter/LINSYS.TSC", "VS", "5", Rotation::Half),
+        ("analog/current.tsc", "VS", "5", Rotation::Half),
         (DIVIDER, "VS", "10", Rotation::Quarter),
         (POWER, "IS", "2", Rotation::ThreeQuarters),
     ] {
@@ -899,7 +872,7 @@ fn native_dc_source_without_installed_pins_reports_missing_polarity() {
 
 #[test]
 fn native_disabled_sources_and_passives_are_refused_by_component_name() {
-    let bytes = example("VDIVIDE.TSC");
+    let bytes = example("analog/active.tsc");
     let active = decode(&bytes).unwrap();
     assert!(
         active
@@ -1037,55 +1010,19 @@ fn native_internal_resistance_and_fault_are_recognized_from_separate_fields() {
 #[test]
 fn native_probe_and_ic_body_rotation_is_independent_of_the_caption() {
     for (name, tag, label, rotation, mirror) in [
-        (
-            "Noise analysis/Relaxation Oscillator Noise.TSC",
-            0x0223,
-            "Id1",
-            Rotation::Quarter,
-            false,
-        ),
-        (
-            "DIFFAMP.TSC",
-            0x0222,
-            "Vout",
-            Rotation::ThreeQuarters,
-            false,
-        ),
-        (
-            "MEAS/Digital/Digital circuits/TC-01030600 Asynchronous binary counter.TSC",
-            0x05eb,
-            "",
-            Rotation::ThreeQuarters,
-            false,
-        ),
-        (
-            "MEAS/Digital/Digital circuits/TC-01030700 Synchronous Counter.TSC",
-            0x05eb,
-            "",
-            Rotation::Quarter,
-            false,
-        ),
-        (
-            "MEAS/Digital/Digital circuits/TC-01030700 Synchronous Counter.TSC",
-            0x05f7,
-            "F1",
-            Rotation::None,
-            false,
-        ),
-        (
-            "MEAS/Digital/Digital circuits/TC-01030500 Flip-Flops.TSC",
-            0x05f0,
-            "",
-            Rotation::None,
-            false,
-        ),
-        ("SHFT4.TSC", 0x05f8, "D1", Rotation::None, false),
-        ("SHFT4.TSC", 0x2b03, "U1", Rotation::ThreeQuarters, false),
-        ("FPGA/Gates.TSC", 0x2b01, "A", Rotation::None, false),
-        ("FPGA/Half_Adder.TSC", 0x0662, "L1", Rotation::None, false),
-        ("Action Links.TSC", 0x0256, "", Rotation::Half, true),
+        ("current-1", 0x0223, "Id1", Rotation::Quarter, false),
+        ("opamp-pads", 0x0222, "Vout", Rotation::ThreeQuarters, false),
+        ("ripple", 0x05eb, "", Rotation::ThreeQuarters, false),
+        ("synchronous", 0x05eb, "", Rotation::Quarter, false),
+        ("synchronous", 0x05f7, "F1", Rotation::None, false),
+        ("flip-flops", 0x05f0, "", Rotation::None, false),
+        ("shift-macro", 0x05f8, "D1", Rotation::None, false),
+        ("shift-macro", 0x2b03, "U1", Rotation::ThreeQuarters, false),
+        ("gates", 0x2b01, "A", Rotation::None, false),
+        ("indicators", 0x0662, "L1", Rotation::None, false),
+        ("mirrored-opamp", 0x0256, "", Rotation::Half, true),
     ] {
-        let bytes = example(name);
+        let bytes = example(&format!("digital/{name}.tsc"));
         let document = decode(&bytes).unwrap();
         let id = document
             .parts()
@@ -1113,15 +1050,20 @@ fn native_probe_and_ic_body_rotation_is_independent_of_the_caption() {
         assert_ne!(edited.1, mirror);
         let saved = checked::encode(sheet.document()).unwrap().0;
         assert_eq!(pose(&decode(&saved).unwrap()), edited);
-        let captions = |data: &[u8]| {
-            decode_container(data)
-                .unwrap()
-                .records
-                .iter()
-                .filter(|r| r.tag == tag)
-                .map(|r| r.data[8])
-                .collect::<Vec<_>>()
-        };
-        assert_eq!(captions(&bytes), captions(&saved), "{name}");
+        assert_eq!(
+            caption_directions(&bytes, tag),
+            caption_directions(&saved, tag),
+            "{name}"
+        );
     }
+}
+
+fn caption_directions(data: &[u8], tag: u16) -> Vec<u8> {
+    decode_container(data)
+        .unwrap()
+        .records
+        .iter()
+        .filter(|r| r.tag == tag)
+        .map(|r| r.data[8])
+        .collect()
 }

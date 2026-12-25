@@ -1,6 +1,9 @@
+use crate as tdr;
 use std::collections::BTreeSet;
-use std::fs;
-use std::path::Path;
+use tiara_signals::axis::AxisRange;
+
+#[path = "../../../../tests/fixtures/diagrams.rs"]
+mod diagrams;
 
 use super::*;
 
@@ -245,42 +248,39 @@ fn rejects_invalid_digital_timestamps_when_reading_transitions() -> TestResult {
 }
 
 #[test]
-fn decodes_full_adder_and_multiplexer_digital_events() -> TestResult {
-    let examples = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
-    let adder = fs::read(
-        examples
-            .join("MEAS/Analog Digital/Digital Circuits/TC-01040100 Full adder_meas_digital_1.tdr"),
-    )?;
-    let mux = fs::read(
-        examples.join("MEAS/Digital/Digital circuits/TC-01030300 Multiplexer_meas_digital_1.tdr"),
-    )?;
-    let adder = decode(&adder)?;
-    let mux = decode(&mux)?;
+fn decodes_independent_pulse_trains_and_held_digital_events() -> TestResult {
+    let bytes = diagrams::digital()?;
+    let archive = decode(&bytes)?;
     let expected = [
         (
-            &adder,
+            1,
             0,
             &[
                 (0.0, DigitalState::Low),
-                (0.2, DigitalState::High),
-                (0.4, DigitalState::Low),
-                (0.6, DigitalState::High),
+                (0.25, DigitalState::High),
+                (0.5, DigitalState::Low),
+                (0.75, DigitalState::High),
             ][..],
         ),
-        (&adder, 15, &[(0.0, DigitalState::Low)][..]),
+        (1, 15, &[(0.0, DigitalState::High)][..]),
         (
-            &mux,
+            2,
             1,
-            &[
-                (0.0, DigitalState::High),
-                (0.1, DigitalState::Low),
-                (0.2, DigitalState::High),
-                (0.5, DigitalState::Low),
-                (0.6, DigitalState::High),
-            ][..],
+            &(0..80)
+                .map(|i| {
+                    (
+                        f64::from(i) / 80.,
+                        if i % 2 == 0 {
+                            DigitalState::High
+                        } else {
+                            DigitalState::Low
+                        },
+                    )
+                })
+                .collect::<Vec<_>>()[..],
         ),
     ];
-    for (archive, channel, expected) in expected {
+    for (id, channel, expected) in expected {
         let provider = archive
             .objects
             .iter()
@@ -288,13 +288,13 @@ fn decodes_full_adder_and_multiplexer_digital_events() -> TestResult {
                 matches!(
                     object.kind,
                     ObjectKind::Provider {
-                        id: 1,
+                        id: provider_id,
                         signals: Signals::Digital,
                         ..
-                    }
+                    } if provider_id == id
                 )
             })
-            .ok_or_else(|| invalid("Fixture is missing digital provider 1."))?;
+            .ok_or_else(|| invalid("Missing digital provider."))?;
         let actual: Vec<_> = provider
             .digital_transitions(channel)?
             .into_iter()
@@ -514,32 +514,17 @@ struct Corpus {
     linked_labels: usize,
 }
 
-fn inspect_corpus(directory: &Path, corpus: &mut Corpus) -> TestResult {
-    for entry in fs::read_dir(directory)? {
-        let entry = entry?;
-        let path = entry.path();
-        if entry.file_type()?.is_dir() {
-            inspect_corpus(&path, corpus)?;
-            continue;
-        }
-        if !path
-            .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("tdr"))
-        {
-            continue;
-        }
-        let bytes = fs::read(&path)?;
-        let archive = decode(&bytes).map_err(|error| {
-            io::Error::new(error.kind(), format!("{}: {error}", path.display()))
-        })?;
-        assert_eq!(encode(&archive)?, bytes, "{}", path.display());
+fn inspect_corpus(corpus: &mut Corpus) -> TestResult {
+    for (index, bytes) in diagrams::corpus()?.into_iter().enumerate() {
+        let archive = decode(&bytes)?;
+        assert_eq!(encode(&archive)?, bytes, "archive {index}");
         corpus.archives += 1;
         let labels = archive.chart_text()?;
         corpus.labels += labels.len();
         corpus.linked_labels += labels.iter().filter(|label| label.curve.is_some()).count();
-        let charts = archive.chart_pages().map_err(|error| {
-            io::Error::new(error.kind(), format!("{}: {error}", path.display()))
-        })?;
+        let charts = archive
+            .chart_pages()
+            .map_err(|error| io::Error::new(error.kind(), format!("{index}: {error}")))?;
         corpus.curves += charts
             .iter()
             .flat_map(|page| &page.coordinates)
@@ -556,7 +541,7 @@ fn inspect_corpus(directory: &Path, corpus: &mut Corpus) -> TestResult {
                     let extra_records = object.records.len() - 3 - signal_count;
                     match signals {
                         Signals::Digital => {
-                            assert_eq!(extra_records, signal_count, "{}", path.display());
+                            assert_eq!(extra_records, signal_count, "archive {index}");
                             corpus.digital += 1;
                             for channel in 0..signal_count {
                                 let points = match object.records[2 + channel].tag {
@@ -568,10 +553,7 @@ fn inspect_corpus(directory: &Path, corpus: &mut Corpus) -> TestResult {
                                         .map(|events| events.len()),
                                 };
                                 corpus.digital_points += points.map_err(|error| {
-                                    io::Error::new(
-                                        error.kind(),
-                                        format!("{}: {error}", path.display()),
-                                    )
+                                    io::Error::new(error.kind(), format!("{index}: {error}"))
                                 })?;
                             }
                         }
@@ -580,21 +562,33 @@ fn inspect_corpus(directory: &Path, corpus: &mut Corpus) -> TestResult {
                                 assert_eq!(
                                     extra_records,
                                     auxiliary.definitions.len() + 2,
-                                    "{}",
-                                    path.display()
+                                    "archive {index}"
                                 );
+                                assert_eq!(
+                                    auxiliary.definitions[0].name,
+                                    ArchiveText::Legacy(b"Aux")
+                                );
+                                assert_eq!(auxiliary.data, &[10, 20, 30, 40]);
                                 corpus.analog_with_auxiliary += 1;
                             } else {
-                                assert_eq!(extra_records, 0, "{}", path.display());
+                                assert_eq!(extra_records, 0, "archive {index}");
                                 corpus.analog_without_auxiliary += 1;
                             }
                             for channel in 0..signal_count {
-                                object.analog_trace(channel).map_err(|error| {
-                                    io::Error::new(
-                                        error.kind(),
-                                        format!("{}: {error}", path.display()),
-                                    )
-                                })?;
+                                let trace = object.analog_trace(channel)?;
+                                if charts[0].title == b"Interleaved" {
+                                    let AnalogSamples::Transient(points) = trace.samples else {
+                                        panic!("missing interleaved samples");
+                                    };
+                                    let column = f64::from(u16::try_from(channel)?);
+                                    assert_eq!(
+                                        points[0][1].to_bits(),
+                                        (0. - column / 4.).to_bits()
+                                    );
+                                    let [time, value] = points[1];
+                                    assert!(time > 0.);
+                                    assert_eq!(value.to_bits(), (time - column / 4.).to_bits());
+                                }
                                 corpus.analog_channels += 1;
                             }
                         }
@@ -611,13 +605,17 @@ fn inspect_corpus(directory: &Path, corpus: &mut Corpus) -> TestResult {
 }
 
 #[test]
-fn reads_repository_archives_and_supported_revisions() -> TestResult {
+fn round_trips_sample_layouts_and_supported_revisions() -> TestResult {
     let mut corpus = Corpus::default();
-    let examples = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
-    inspect_corpus(&examples, &mut corpus)?;
-    assert!(corpus.archives >= 261);
-    assert!(corpus.labels >= 62);
-    assert!(corpus.linked_labels >= 9);
+    inspect_corpus(&mut corpus)?;
+    // Four revisions × four row counts × two auxiliary layouts × two page
+    // layouts for each of the four widths, plus eight specialized examples.
+    let per_width = 4 * 4 * 2 * 2;
+    let interleaved = per_width * 4;
+    let channels = per_width * (1 + 2 + 4 + 8);
+    assert_eq!(corpus.archives, interleaved + 8);
+    assert_eq!(corpus.labels, interleaved + 5);
+    assert_eq!(corpus.linked_labels, interleaved + 4);
     assert!(
         [0x13, 0x14, 0x15, 0x16]
             .iter()
@@ -628,11 +626,11 @@ fn reads_repository_archives_and_supported_revisions() -> TestResult {
             .iter()
             .all(|revision| corpus.page_revisions.contains(revision))
     );
-    assert!(corpus.digital > 0);
-    assert!(corpus.digital_points >= 1019);
-    assert!(corpus.analog_with_auxiliary > 0);
-    assert!(corpus.analog_without_auxiliary > 0);
-    assert!(corpus.analog_channels >= 378);
-    assert!(corpus.curves >= 671);
+    assert_eq!(corpus.digital, 2);
+    assert_eq!(corpus.digital_points, 2 * (4 + 1) + 14 * (4 + 80));
+    assert_eq!(corpus.analog_with_auxiliary, interleaved / 2);
+    assert_eq!(corpus.analog_without_auxiliary, interleaved / 2 + 11);
+    assert_eq!(corpus.analog_channels, channels + 1 + 6 + 8 + 22 + 3);
+    assert_eq!(corpus.curves, channels + 1 + 6 + 8 + 23 + 2 + 4);
     Ok(())
 }

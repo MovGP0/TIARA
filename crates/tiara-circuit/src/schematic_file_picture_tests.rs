@@ -4,11 +4,15 @@ use crate::schematic_file::{EmbeddedPicture, PictureContent, checked, pictures};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-const LEGACY: &str = "Texas Instruments/Noise Sources/TINA Noise Sources revC.TSC";
-const RASTER: &str = "Infineon/Products/ILD4001/SIM_ILD4001_DIMMING comp.TSC";
+const LEGACY: &str = "images/legacy.tsc";
+const RASTER: &str = "images/checkerboard.tsc";
 
 fn example(name: &str) -> std::io::Result<Vec<u8>> {
-    std::fs::read(Path::new(env!("TIARA_EXAMPLES")).to_path_buf().join(name))
+    std::fs::read(
+        Path::new(env!("TIARA_TEST_FIXTURES"))
+            .to_path_buf()
+            .join(name),
+    )
 }
 
 fn first_picture(document: &Document) -> Result<&crate::schematic_document::Picture, &'static str> {
@@ -18,16 +22,16 @@ fn first_picture(document: &Document) -> Result<&crate::schematic_document::Pict
 #[test]
 fn native_picture_fixtures_keep_subgrid_anchors_and_original_media() -> TestResult {
     for (name, revision, anchor, header, extent, media_size) in [
-        ("ACTFILT.TSC", 0x14, [508, 144], 55, [19281, 11916], 17220),
-        ("555_MON.TSC", 0x16, [547, 140], 87, [11754, 6725], 12588),
         (
-            "Noise Filtering in Diagram Wndow.TSC",
-            0x17,
-            [928, 43],
-            99,
-            [7356, 4352],
-            27424,
+            "images/rectangle.tsc",
+            0x14,
+            [35, 21],
+            55,
+            [4000, 2000],
+            132,
         ),
+        ("images/caption.tsc", 0x16, [11, 29], 64, [2400, 1200], 132),
+        ("images/unicode.tsc", 0x17, [47, 13], 70, [1600, 1000], 132),
     ] {
         let source = example(name)?;
         let document = decode(&source)?;
@@ -57,22 +61,22 @@ fn native_picture_fixtures_keep_subgrid_anchors_and_original_media() -> TestResu
 
     let legacy = decode(&example(LEGACY)?)?;
     let picture = first_picture(&legacy)?;
-    assert_eq!(picture.native_anchor(), [24, 435]);
+    assert_eq!(picture.native_anchor(), [19, 53]);
     let Some(PictureContent::LegacyMetafile { bytes, extent }) = picture.image().content() else {
         return Err("Missing legacy WMF content".into());
     };
-    assert_eq!(bytes.len(), 178_780);
-    assert_eq!(extent, [32000, 20469]);
+    assert_eq!(bytes.len(), 48);
+    assert_eq!(extent, [2540, 1270]);
     assert_eq!(&bytes[..4], &[1, 0, 9, 0]);
 
     let raster = decode(&example(RASTER)?)?;
     let picture = first_picture(&raster)?;
-    assert_eq!(picture.native_anchor(), [85, 649]);
+    assert_eq!(picture.native_anchor(), [17, 49]);
     let Some(PictureContent::Gif(bytes)) = picture.image().content() else {
         return Err("Missing native GIF content".into());
     };
-    assert_eq!(bytes.len(), 4488);
-    assert_eq!(&bytes[..10], b"GIF87a\x5f\x02\x70\x01");
+    assert_eq!(bytes.len(), 37);
+    assert_eq!(&bytes[..10], b"GIF87a\x02\x00\x02\x00");
     assert_eq!(
         picture.image().scale().map(|scale| scale.map(f64::to_bits)),
         Some([1.0_f64.to_bits(); 2])
@@ -82,7 +86,7 @@ fn native_picture_fixtures_keep_subgrid_anchors_and_original_media() -> TestResu
 
 #[test]
 fn edited_picture_properties_round_trip_each_native_media_type() -> TestResult {
-    for name in ["ACTFILT.TSC", LEGACY, RASTER] {
+    for name in ["images/rectangle.tsc", LEGACY, RASTER] {
         let document = decode(&example(name)?)?;
         let original = first_picture(&document)?;
         let image = original.image();
@@ -118,7 +122,7 @@ fn edited_picture_properties_round_trip_each_native_media_type() -> TestResult {
 
 #[test]
 fn bitmap_picture_properties_keep_the_signed_mode_and_reject_resizing() -> TestResult {
-    let document = decode(&example("ACTFILT.TSC")?)?;
+    let document = decode(&example("images/rectangle.tsc")?)?;
     let Some(PictureContent::EnhancedMetafile { bytes, .. }) =
         first_picture(&document)?.image().content()
     else {
@@ -143,7 +147,7 @@ fn bitmap_picture_properties_keep_the_signed_mode_and_reject_resizing() -> TestR
 
 #[test]
 fn rewrites_keep_picture_records_and_allow_placing_an_embedded_copy() -> TestResult {
-    let source = example("ACTFILT.TSC")?;
+    let source = example("images/rectangle.tsc")?;
     let original = decode_container(&source)?;
     let record = original
         .records

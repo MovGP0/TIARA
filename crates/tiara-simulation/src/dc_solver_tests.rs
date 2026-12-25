@@ -494,22 +494,19 @@ fn accepted_transient_samples_resolve_fast_saved_energy_in_a_long_window() {
     }
 }
 
-fn installed_dc_example(relative: &str) -> Option<tiara_circuit::schematic_document::Document> {
-    let installation = std::env::var_os("TIARA_TINA_HOME").map(std::path::PathBuf::from)?;
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES"))
+fn dc_fixture(relative: &str) -> tiara_circuit::schematic_document::Document {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
         .to_path_buf()
         .join(relative);
-    let mut symbols = tiara_circuit::symbol_library::SymbolLibrary::at(Some(installation));
-    Some(tiara_circuit::schematic_file::read_with_symbols(&path, &mut symbols).unwrap())
+    let mut symbols = tiara_circuit::symbol_library::SymbolLibrary::at(None);
+    tiara_circuit::schematic_file::read_with_symbols(&path, &mut symbols).unwrap()
 }
 
 #[test]
-fn installed_native_voltage_source_drives_the_divider_with_correct_polarity() {
+fn native_voltage_source_drives_the_divider_with_correct_polarity() {
     use tiara_circuit::schematic_document::{Point, Sheet};
     use tiara_circuit::spice_netlist::{Sweep, native_operating_point, node_at, of};
-    let Some(document) = installed_dc_example("Python/nodal-solver-res-series.TSC") else {
-        return;
-    };
+    let document = dc_fixture("analog/divider.tsc");
     let source_node = node_at(&document, Point::new(10, 15)).unwrap();
     let output = node_at(&document, Point::new(22, 12)).unwrap();
     assert_eq!(node_at(&document, Point::new(10, 20)).as_deref(), Some("0"));
@@ -557,13 +554,22 @@ fn a_ground_shunt_loads_the_divider_and_draws_the_expected_source_current() {
     assert!((table.column("I(V1)").unwrap()[0] + current).abs() < 1e-10);
 }
 
+mod meter_fixture {
+    include!(concat!(env!("TIARA_TEST_FIXTURES"), "/meters/symbols.rs"));
+}
+
+fn meter_circuit(file: &str) -> tiara_circuit::schematic_document::Document {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
+        .join("meters")
+        .join(file);
+    tiara_circuit::schematic_file::read_with_symbols(&path, &mut meter_fixture::symbols()).unwrap()
+}
+
 #[test]
-fn installed_native_current_source_follows_the_arrow_into_the_shipped_power_load() {
+fn native_current_source_follows_the_arrow_into_the_power_load() {
     use tiara_circuit::schematic_document::{Point, Sheet};
     use tiara_circuit::spice_netlist::{node_at, of};
-    let Some(document) = installed_dc_example("POWER.TSC") else {
-        return;
-    };
+    let document = meter_circuit("dc-power.tsc");
     let output = node_at(&document, Point::new(23, 18)).unwrap();
     assert_eq!(node_at(&document, Point::new(23, 23)).as_deref(), Some("0"));
     let return_node = node_at(&document, Point::new(33, 20)).unwrap();
@@ -601,13 +607,11 @@ fn installed_native_current_source_follows_the_arrow_into_the_shipped_power_load
 }
 
 #[test]
-fn installed_native_generators_stamp_dc_bias_with_their_own_polarity() {
-    use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
+fn native_voltage_generator_stamps_dc_bias_with_its_own_polarity() {
+    use tiara_circuit::schematic_document::{Point, Sheet};
     use tiara_circuit::spice_netlist::{native_operating_point, node_at};
 
-    let Some(euler) = installed_dc_example("Interpreter/EULER.TSC") else {
-        return;
-    };
+    let euler = dc_fixture("analog/step.tsc");
     let mut voltage = Sheet::holding(euler);
     let source = voltage
         .document()
@@ -626,8 +630,14 @@ fn installed_native_generators_stamp_dc_bias_with_their_own_polarity() {
         native_operating_point(voltage.document(), "Euler without transient excitation").unwrap();
     let table = operating_point(&deck).unwrap();
     assert!((table.column(&format!("V({output})")).unwrap()[0] - 3.0).abs() < 1e-8);
+}
 
-    let mut current = Sheet::holding(installed_dc_example("IDIVIDE.TSC").unwrap());
+#[test]
+fn native_current_generator_stamps_dc_bias_with_its_own_polarity() {
+    use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
+    use tiara_circuit::spice_netlist::{native_operating_point, node_at};
+
+    let mut current = Sheet::holding(meter_circuit("divider.tsc"));
     let meter = current
         .document()
         .parts()
@@ -676,13 +686,11 @@ fn biased_rl_transient_initializes_from_the_solved_inductor_current() {
 }
 
 #[test]
-fn installed_euler_unit_step_matches_the_shipped_interpreter_rl_response() {
+fn rl_unit_step_matches_the_analytic_response() {
     use tiara_circuit::schematic_document::{Point, Sheet};
     use tiara_circuit::spice_netlist::{Analysis, native_transient, node_at};
 
-    let Some(euler) = installed_dc_example("Interpreter/EULER.TSC") else {
-        return;
-    };
+    let euler = dc_fixture("analog/step.tsc");
     let mut sheet = Sheet::holding(euler);
     let source = sheet
         .document()
@@ -720,7 +728,7 @@ fn installed_euler_unit_step_matches_the_shipped_interpreter_rl_response() {
         assert!((driven[0] - bias).abs() < 1e-8);
         assert!((observed[0] - bias).abs() < 1e-8);
         // EULER.IPR uses 1-exp(-R/L*t) for the resistor voltage. The
-        // shipped circuit has R=1 kΩ, L=1 mH and a unit source amplitude.
+        // test circuit has R=1 kΩ, L=1 mH and a unit source amplitude.
         let inverse_tau = 1000.0 / 1e-3;
         for (&at, (&drive, &seen)) in time[1..].iter().zip(driven[1..].iter().zip(&observed[1..])) {
             let expected = 1.0 - (-at * inverse_tau).exp();
@@ -1782,9 +1790,7 @@ fn native_cosine_ac_uses_the_saved_phase_and_rms_peak_conversion() {
     use tiara_circuit::spice_netlist::{
         Analysis, Sweep, native_ac, native_operating_point, node_at,
     };
-    let Some(document) = installed_dc_example("RC.TSC") else {
-        return;
-    };
+    let document = dc_fixture("analog/rc.tsc");
     let mut sheet = tiara_circuit::schematic_document::Sheet::holding(document);
     let generator = sheet
         .document()
@@ -1797,7 +1803,7 @@ fn native_cosine_ac_uses_the_saved_phase_and_rms_peak_conversion() {
     let document = sheet.document();
     let source_node = node_at(
         document,
-        tiara_circuit::schematic_document::Point::new(22, 20),
+        tiara_circuit::schematic_document::Point::new(26, 20),
     )
     .unwrap();
     let output_node = node_at(
@@ -1815,7 +1821,7 @@ fn native_cosine_ac_uses_the_saved_phase_and_rms_peak_conversion() {
             .parse::<f64>()
             .unwrap()
     };
-    let omega_rc = std::f64::consts::TAU * 50.0 * passive_value("R") * passive_value("C");
+    let omega_rc = std::f64::consts::TAU * 50.0 * passive_value("R1") * passive_value("C1");
     let dc = native_operating_point(document, "Cosine bias").unwrap();
     assert!((voltage(&operating_point(&dc).unwrap(), &output_node) - 2.0).abs() < 1e-9);
     let request = Analysis::Ac {
@@ -1841,9 +1847,7 @@ fn native_cosine_ac_uses_the_saved_phase_and_rms_peak_conversion() {
 fn native_sinusoid_ac_uses_cosine_phase_and_rms_without_altering_bias() {
     use tiara_circuit::spice_netlist::{Analysis, Sweep, native_ac, native_operating_point};
 
-    let Some(document) = installed_dc_example("Python/RC filter p.TSC") else {
-        return;
-    };
+    let document = dc_fixture("analog/filter.tsc");
     let mut sheet = tiara_circuit::schematic_document::Sheet::holding(document);
     let source = sheet
         .document()
@@ -1882,7 +1886,7 @@ fn native_sinusoid_ac_uses_cosine_phase_and_rms_without_altering_bias() {
         .node;
     let output_rms = result.column(&format!("V({node})")).unwrap()[0];
     let output_phase = result.column(&format!("P({node})")).unwrap()[0];
-    // Vout/Vin = 1/(1 + j*2*pi*f*R*C) for the shipped 159.23 ohm, 1 uF section.
+    // Vout/Vin = 1/(1 + j*2*pi*f*R*C) for the 159.23 ohm, 1 uF section.
     let omega_rc = std::f64::consts::TAU * 200.0 * 159.23 * 1e-6;
     assert!((output_rms - source_rms / 1.0_f64.hypot(omega_rc)).abs() < 1e-9);
     assert!((output_phase - (180.0 - omega_rc.atan().to_degrees())).abs() < 1e-7);

@@ -56,7 +56,7 @@ fn raster_insertion_supports_both_native_encodings_and_all_jpeg_aliases() -> Tes
 #[cfg(windows)]
 #[test]
 fn actual_metafile_records_reopen_as_vectors_regardless_of_bitmap_setting() -> TestResult {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("ACTFILT.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("images/rectangle.tsc");
     let doc = schematic_file::read(&path)?;
     let Some(PictureContent::EnhancedMetafile { bytes, .. }) = doc.pictures()[0].image().content()
     else {

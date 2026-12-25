@@ -348,7 +348,7 @@ impl Selection {
     /// Implements Ghidra function `FUN_01c4a8f0` at `0x01C4A8F0`.
     ///
     /// The existing `tiara-core` engineering parser supplies the optional
-    /// numeric inputs. An empty iced text control disables only its test.
+    /// numeric inputs. An empty text control disables only its test.
     ///
     /// # Errors
     ///
@@ -397,7 +397,7 @@ impl Selection {
 
     /// Implements Ghidra function `FUN_01c4b320` at `0x01C4B320`.
     ///
-    /// This iced event wrapper delegates the complete operation to the shared
+    /// This event wrapper delegates the complete operation to the shared
     /// catalog worker and only converts an error into status text.
     pub fn search_button_click(&mut self) {
         let directory = self.catalog_directory.clone();

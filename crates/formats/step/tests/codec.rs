@@ -61,7 +61,7 @@ fn reject_invalid_syntax_and_broken_links() {
 #[test]
 fn repository_step_models() -> io::Result<()> {
     let mut count = 0;
-    for entry in walkdir::WalkDir::new(env!("TIARA_EXAMPLES")) {
+    for entry in walkdir::WalkDir::new(env!("TIARA_TEST_FIXTURES")) {
         let entry = entry?;
         let path = entry.path();
         if path
@@ -86,7 +86,7 @@ fn repository_step_models() -> io::Result<()> {
             count += 1;
         }
     }
-    assert!(count > 0);
+    assert!(count >= 2);
     eprintln!("Verified {count} STEP models");
     Ok(())
 }

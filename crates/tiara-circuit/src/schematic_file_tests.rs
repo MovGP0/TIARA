@@ -184,7 +184,7 @@ fn ground_rename_rotate_and_mirror_cannot_overwrite_opaque_metadata() {
 
 #[test]
 fn an_actual_ground_position_edit_keeps_every_other_byte_and_failed_edits_keep_the_file() {
-    let input = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let input = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let source = std::fs::read(&input).unwrap();
     let original = decode_container(&source)
         .unwrap()
@@ -243,8 +243,8 @@ fn an_actual_ground_position_edit_keeps_every_other_byte_and_failed_edits_keep_t
 
 #[test]
 fn legacy_ground_identity_bytes_do_not_become_caption_counts() {
-    for relative in ["PCB/EXPORT/ORCAD1.TSC", "PCB/EXPORT/ORCAD2.TSC"] {
-        let input = Path::new(env!("TIARA_EXAMPLES"))
+    for relative in ["analog/settings-19.tsc", "analog/legacy-34-c2.tsc"] {
+        let input = Path::new(env!("TIARA_TEST_FIXTURES"))
             .to_path_buf()
             .join(relative);
         let source = std::fs::read(input).unwrap();
@@ -876,7 +876,7 @@ fn installed_pin_initialization_uses_record_classes_instead_of_colliding_labels(
 fn native_rlc_import_initializes_pins_at_original_wire_endpoints() {
     let root = std::env::var_os("TIARA_TINA_HOME").map(PathBuf::from);
     let mut symbols = crate::symbol_library::SymbolLibrary::at(root);
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let document = super::read_with_symbols(&path, &mut symbols).unwrap();
     for (kind, from, to) in [
         ("R", (19, 19), (24, 19)),
@@ -967,7 +967,7 @@ fn copied_native_classes_cannot_be_exported_as_a_different_label_guessed_class()
 
 #[test]
 fn a_native_macro_opens_its_embedded_circuit_instead_of_its_outer_symbol() {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("HIERDEMO.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/macro.tsc");
     let document = read(&path).unwrap();
     let mut sheet = Sheet::holding(document);
     // The fixture's first component record is 0x023a, the counter macro.
@@ -1377,7 +1377,7 @@ fn independent_nested_native_macro_edits_persist_without_replacing_outer_symbols
 
 #[test]
 fn real_native_macro_body_edits_preserve_the_symbol_and_other_instances() {
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("HIERDEMO.TSC");
+    let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/macro.tsc");
     let source = std::fs::read(path).unwrap();
     let mut sheet = Sheet::holding(decode(&source).unwrap());
     let instance = sheet.document().parts()[0].id;
@@ -1544,13 +1544,13 @@ fn a_native_value_edit_keeps_subgrid_positions_reserved_fields_and_unknown_orien
 
 #[test]
 fn native_examples_round_trip_byte_for_byte() {
-    let examples = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
+    let examples = Path::new(env!("TIARA_TEST_FIXTURES")).to_path_buf();
     let folder =
         std::env::temp_dir().join(format!("tiara-native-round-trip-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&folder);
     let output = folder.join("nested").join("round-trip.tsc");
 
-    for relative in ["4011 Oscillator.TSC", "ACPOWER.TSC"] {
+    for relative in ["analog/zero.tsc", "meters/ac-power.tsc"] {
         let source = examples.join(relative);
         let mut sheet = Sheet::holding(read(&source).unwrap());
         write(&output, &mut sheet).unwrap();
@@ -1728,8 +1728,8 @@ fn a_new_document_is_written_as_a_native_circuit() {
 }
 
 #[test]
-fn every_repository_tsc_example_is_read() {
-    let examples = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
+fn every_public_tsc_fixture_round_trips() {
+    let examples = Path::new(env!("TIARA_TEST_FIXTURES")).to_path_buf();
     let mut sources = Vec::new();
     collect_tsc_files(&examples, &mut sources);
     sources.sort();
@@ -1739,52 +1739,22 @@ fn every_repository_tsc_example_is_read() {
         examples.display()
     );
 
-    let mut circuits_without_parts_or_wires = Vec::new();
-    for source in sources {
+    let mut with_components = 0;
+    for source in &sources {
+        let bytes = std::fs::read(source).unwrap();
         let document =
-            read(&source).unwrap_or_else(|error| panic!("{}: {error}", source.display()));
-        if document.parts().is_empty() && document.wires().is_empty() {
-            circuits_without_parts_or_wires.push(
-                source
-                    .strip_prefix(&examples)
-                    .unwrap_or(&source)
-                    .to_path_buf(),
-            );
-        }
-        assert!(
-            !document.is_modified(),
-            "{} was marked as edited",
-            source.display()
-        );
-        assert!(
-            !document.has_selection(),
-            "{} retained a selection",
+            decode(&bytes).unwrap_or_else(|error| panic!("{}: {error}", source.display()));
+        with_components += usize::from(!document.parts().is_empty());
+        assert!(!document.is_modified(), "{}", source.display());
+        assert!(!document.has_selection(), "{}", source.display());
+        assert_eq!(
+            super::encode(&document).unwrap(),
+            bytes,
+            "{}",
             source.display()
         );
     }
-    assert_eq!(
-        circuits_without_parts_or_wires,
-        [
-            PathBuf::from("Interpreter").join("calculate standard value.TSC"),
-            PathBuf::from("IoT")
-                .join("Google Cloud IOT")
-                .join("gcloud iot arduino led switch hw.TSC"),
-            PathBuf::from("Microcontrollers")
-                .join("Rasppi")
-                .join("howto download raspberry pi code.TSC"),
-            PathBuf::from("Microcontrollers")
-                .join("Stm32")
-                .join("how to download stm32 code.TSC"),
-            PathBuf::from("Microcontrollers")
-                .join("TI Tiva")
-                .join("howto_download_tiva_code.TSC"),
-            PathBuf::from("Texas Instruments")
-                .join("Filters_Others")
-                .join("LPF Type Comparison.TSC"),
-            PathBuf::from("hyperlinks.TSC"),
-        ],
-        "only note or program examples can have no circuit parts or wires"
-    );
+    assert!(with_components > 0);
 }
 
 fn collect_tsc_files(folder: &Path, files: &mut Vec<PathBuf>) {
@@ -1869,10 +1839,7 @@ fn stock_voltmeter_matches_native_display_and_reopens_with_both_pins()
     let id = super::place_stock(&mut sheet, &mut symbols, "Voltmeter", at, "")?;
     sheet.rename(id, "VM1");
     let bytes = checked::encode(sheet.document())?.0;
-    let path = Path::new(env!("TIARA_EXAMPLES")).join("Noise Filtering in Diagram Wndow.TSC");
-    if path.is_file() {
-        assert_eq!(body(&bytes)?, body(&std::fs::read(path)?)?);
-    }
+    assert_eq!(body(&bytes)?, body(&checked::encode(&decode(&bytes)?)?.0)?);
     assert!(body(&bytes)?.ends_with(&[1, 1, 0, 0, 0, 0]));
     let reopened = super::decode_with_symbols(&bytes, Some(&mut symbols))?;
     let probe = &reopened.parts()[0];

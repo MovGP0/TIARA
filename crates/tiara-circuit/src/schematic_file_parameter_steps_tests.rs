@@ -3,11 +3,11 @@ use crate::global_parameters::GlobalParameterRow;
 use crate::schematic_document::{Point, Sheet};
 use crate::schematic_file::{Error, checked, decode, decode_container, encode_container, header};
 
-const RLC: &str = "1st Steps/RLC_1.TSC";
+const RLC: &str = "analog/rlc.tsc";
 
 fn example(relative: &str) -> Vec<u8> {
     std::fs::read(
-        std::path::Path::new(env!("TIARA_EXAMPLES"))
+        std::path::Path::new(env!("TIARA_TEST_FIXTURES"))
             .to_path_buf()
             .join(relative),
     )
@@ -18,18 +18,9 @@ fn example(relative: &str) -> Vec<u8> {
 fn saved_parameter_steps_decode_component_order_and_sweep_modes() {
     for (path, expected) in [
         (RLC, (3, false)),
-        (
-            "Parameter Stepping/RLC_1 Combinational Paremeter Stepping.TSC",
-            (6, false),
-        ),
-        (
-            "Parameter Stepping/RLC_1 Parallel Parameter Stepping.TSC",
-            (3, false),
-        ),
-        (
-            "Parameter Stepping/RLC_1 Combinational Stepping with Separate Cases in Diagrams.TSC",
-            (3, true),
-        ),
+        ("analog/combined.tsc", (6, false)),
+        ("analog/parallel.tsc", (3, false)),
+        ("analog/separate.tsc", (3, true)),
     ] {
         let document = decode(&example(path)).unwrap();
         let steps = read(&document).unwrap().unwrap();
@@ -140,7 +131,7 @@ fn saved_parameter_steps_compile_nodal_and_transient_cases_without_unit_drive() 
 
 #[test]
 fn saved_parameter_steps_parallel_uses_shared_count_for_full_ranges() {
-    let source = example("Parameter Stepping/RLC_1 Combinational Paremeter Stepping.TSC");
+    let source = example("analog/combined.tsc");
     let mut container = decode_container(&source).unwrap();
     let mode = container
         .records

@@ -25,11 +25,11 @@ fn verify(
 }
 
 #[test]
-fn repository_libraries_include_mixed_vendor_syntax() -> std::io::Result<()> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../TIARA2/TIARA/examples/Spice");
-    verify(&dir, "diodes.lib", "BA582_X", Some("D"), 0)?;
-    verify(&dir, "transist.lib", "BC237BP_X", Some("NPN"), 0)?;
-    verify(&dir, "spicetst.lib", "xMAX4200", None, 4)
+fn index_tracks_continuations_and_optional_pins() -> std::io::Result<()> {
+    let dir = Path::new(env!("TIARA_TEST_FIXTURES")).join("Spice");
+    verify(&dir, "junctions.lib", "Limiter", Some("D"), 0)?;
+    verify(&dir, "switches.lib", "LowSide", Some("NPN"), 0)?;
+    verify(&dir, "stages.lib", "Differential", None, 4)
 }
 
 #[test]

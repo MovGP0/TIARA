@@ -166,16 +166,16 @@ fn malformed_unsupported_and_oversized_models_are_diagnosed() -> Result<(), Stri
 }
 
 #[test]
-fn paired_usb_enclosures_have_one_vrml_shape_per_step_face() -> Result<(), String> {
-    let path = std::path::Path::new(env!("TIARA_EXAMPLES")).join("PCB/USB dongle");
-    for side in ["top", "bottom"] {
-        let enclosure = path.join(format!("enclosure12704_{side}"));
-        let step = inspect(&enclosure.with_extension("STEP"))?;
-        let wrl = inspect(&enclosure.with_extension("WRL"))?;
+fn paired_models_have_one_vrml_shape_per_step_face() -> Result<(), String> {
+    let path = std::path::Path::new(env!("TIARA_TEST_FIXTURES")).join("PCB");
+    for part in ["key", "washer"] {
+        let model = path.join(part);
+        let step = inspect(&model.with_extension("step"))?;
+        let wrl = inspect(&model.with_extension("wrl"))?;
         // These two exports have one Shape for every ADVANCED_FACE. Check
         // against the authored declarations as well as against each other.
         let text =
-            std::fs::read_to_string(enclosure.with_extension("WRL")).map_err(|e| e.to_string())?;
+            std::fs::read_to_string(model.with_extension("wrl")).map_err(|e| e.to_string())?;
         let expected = text.matches("Shape {").count();
         assert!(expected > 0);
         assert_eq!(count(&step, "Advanced faces"), Some(expected));

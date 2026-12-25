@@ -1039,7 +1039,7 @@ fn native_macro_scope_and_parameterized_sources_are_refused_without_output() {
     editor.macro_metadata.parameters = "Gain=2".into();
     let info = editor.open_spice_export().unwrap();
     assert!(info.blocked.unwrap().contains("Parameterized macro"));
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     editor.open(&source).unwrap();
     let info = editor.open_spice_export().unwrap();
     assert!(info.blocked.unwrap().contains("Native circuit"));

@@ -57,7 +57,7 @@ fn place(sheet: &mut Sheet) -> Id {
 
 fn native_sheet() -> Sheet {
     Sheet::holding(
-        schematic_file::read(&Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC"))
+        schematic_file::read(&Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc"))
             .unwrap(),
     )
 }
@@ -365,7 +365,8 @@ fn last_spice_lookup_uses_type_instead_of_text_or_selection() {
 #[test]
 fn native_macro_body_command_metadata_is_refused_before_output() {
     let mut sheet = Sheet::holding(
-        schematic_file::read(&Path::new(env!("TIARA_EXAMPLES")).join("HIERDEMO.TSC")).unwrap(),
+        schematic_file::read(&Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/macro.tsc"))
+            .unwrap(),
     );
     let host = sheet
         .document()

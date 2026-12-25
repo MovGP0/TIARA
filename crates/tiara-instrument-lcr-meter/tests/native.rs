@@ -3,18 +3,17 @@ use std::path::Path;
 use tiara_circuit::{
     schematic_file,
     spice_netlist::{self, Analysis, Sweep},
-    symbol_library::SymbolLibrary,
 };
 use tiara_instrument_lcr_meter::{Frequency, Function, Measurement, Meter, Settings, Value};
 use tiara_simulation::instrument::{ChannelId, CircuitId, InstrumentId, Port};
 
+#[path = "../../../tests/fixtures/measurements/symbols.rs"]
+mod measurement_symbols;
+
 #[test]
 fn native_series_lc_changes_identification_above_resonance() -> Result<(), String> {
-    let Some(installation) = std::env::var_os("TIARA_TINA_HOME") else {
-        return Ok(());
-    };
-    let mut symbols = SymbolLibrary::at(Some(installation.into()));
-    let file = Path::new(env!("TIARA_EXAMPLES")).join("IMPPLOT.TSC");
+    let mut symbols = measurement_symbols::symbols();
+    let file = Path::new(env!("TIARA_TEST_FIXTURES")).join("measurements/series.tsc");
     let document =
         schematic_file::read_with_symbols(&file, &mut symbols).map_err(|why| why.to_string())?;
     let original = document.clone();
@@ -53,7 +52,7 @@ fn native_series_lc_changes_identification_above_resonance() -> Result<(), Strin
             })
             .map_err(|why| format!("{why:?}"))?;
         let omega = TAU * frequency.hertz();
-        let reactance = omega.mul_add(0.0082, -1.0 / (omega * 1e-8));
+        let reactance = omega.mul_add(0.006, -1.0 / (omega * 22e-9));
         let Measurement::Ac(params) = meter.measurement(&request, &results)? else {
             return Err("Missing AC result".into());
         };

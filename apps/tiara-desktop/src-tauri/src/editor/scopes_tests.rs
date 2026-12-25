@@ -219,7 +219,7 @@ fn nested_scoped_save_writes_the_full_project_and_retains_its_saved_checkpoint()
 
 #[test]
 fn saving_an_unchanged_native_scope_preserves_every_parent_record() -> Result<(), String> {
-    let source = Path::new(env!("TIARA_EXAMPLES")).join("1st Steps/RLC_1.TSC");
+    let source = Path::new(env!("TIARA_TEST_FIXTURES")).join("analog/rlc.tsc");
     let path = test_file("scoped-native-copy.tsc").map_err(|error| error.to_string())?;
     let original = std::fs::read(&source).map_err(|error| error.to_string())?;
     let mut editor = Editor::default();

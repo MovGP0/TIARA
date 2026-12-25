@@ -646,6 +646,11 @@ fn output_lanes(
 mod gate_tests;
 
 #[cfg(test)]
+mod fixture {
+    include!(concat!(env!("TIARA_TEST_FIXTURES"), "/digital/symbols.rs"));
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::path::Path;
@@ -956,13 +961,12 @@ mod tests {
     fn switch_inputs_drive_gates_and_half_adder_without_editing_saved_state() {
         use super::super::{High, Low};
         use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
-        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-            return;
-        };
-        let mut library = SymbolLibrary::at(Some(home.into()));
+        let mut library = super::fixture::symbols();
         let edge = |at_ps, level| Transition { at_ps, level };
-        for (name, initial) in [("Gates.TSC", High), ("Half_Adder.TSC", Low)] {
-            let path = Path::new(env!("TIARA_EXAMPLES")).join("FPGA").join(name);
+        for (name, initial) in [("gates.tsc", High), ("indicators.tsc", Low)] {
+            let path = Path::new(env!("TIARA_TEST_FIXTURES"))
+                .join("digital")
+                .join(name);
             let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
             let mut sheet = Sheet::holding(doc.clone());
             for part in doc.parts() {
@@ -1055,11 +1059,8 @@ mod tests {
     fn alternate_indicators_probe_both_counter_clocks_in_sheet_order() {
         use super::super::{High, Low};
         use tiara_circuit::schematic_document::{Point, Sheet, WireKind};
-        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-            return;
-        };
-        let mut library = SymbolLibrary::at(Some(home.into()));
-        let path = Path::new(env!("TIARA_EXAMPLES")).join("CNT4ASY.TSC");
+        let mut library = super::fixture::symbols();
+        let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/clocks.tsc");
         let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
         // Keep only the two clock sources, their grounds and the two
         // rotated indicators placed directly on those source terminals.
@@ -1132,12 +1133,9 @@ mod tests {
 
     #[test]
     fn native_clocks_connect_to_the_reference_pin_and_drive_the_signal_pin() {
-        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-            return;
-        };
-        let mut library = SymbolLibrary::at(Some(home.into()));
-        let examples = Path::new(env!("TIARA_EXAMPLES")).join("MEAS");
-        for file in ["TC-0500.TSC", "TC-0530.TSC"] {
+        let mut library = super::fixture::symbols();
+        let examples = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital");
+        for file in ["feedback.tsc", "reference.tsc"] {
             let path = examples.join(file);
             let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
             let clock = doc
@@ -1161,7 +1159,7 @@ mod tests {
             };
             let mut source =
                 Driver::clock(connections.source_net(clock, Some(0x05ff)).unwrap(), model).unwrap();
-            let frequency = if file == "TC-0500.TSC" { 53.0 } else { 103.0 };
+            let frequency = if file == "feedback.tsc" { 53.0 } else { 103.0 };
             assert_eq!(
                 source.next_change(0).unwrap().unwrap().at_ps,
                 picoseconds(0.5 / frequency).unwrap()
@@ -1210,11 +1208,11 @@ mod tests {
     }
 
     #[test]
-    fn converter_sources_hold_high_across_the_coincident_ten_ns_rows() {
+    fn pulse_sources_hold_high_across_the_coincident_ten_ns_rows() {
         use super::super::High;
-        for name in ["ad7400.TSC", "ad7401.TSC"] {
-            let path = Path::new(env!("TIARA_EXAMPLES"))
-                .join("AD DA Converters/Sigma Delta")
+        for name in ["coincident-42.tsc", "coincident-44.tsc"] {
+            let path = Path::new(env!("TIARA_TEST_FIXTURES"))
+                .join("digital")
                 .join(name);
             let doc = schematic_file::read(&path).unwrap();
             let pulse = doc
@@ -1248,13 +1246,10 @@ mod tests {
     }
 
     #[test]
-    fn pattern_capture_drives_the_installed_half_adder_without_editing_it() {
+    fn pattern_capture_drives_the_half_adder_without_editing_it() {
         use super::super::{High, Low, X, Z};
-        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-            return;
-        };
-        let mut library = SymbolLibrary::at(Some(home.into()));
-        let path = Path::new(env!("TIARA_EXAMPLES")).join("HALF_ADD.TSC");
+        let mut library = super::fixture::symbols();
+        let path = Path::new(env!("TIARA_TEST_FIXTURES")).join("digital/adder.tsc");
         let doc = schematic_file::read_with_symbols(&path, &mut library).unwrap();
         let original = analyze(&doc, &|_| None, 1e-6, true).unwrap();
         let [a, b, sum, carry] = original.lanes.as_slice() else {
@@ -1295,13 +1290,10 @@ mod tests {
     }
 
     #[test]
-    fn native_half_adder_probes_match_the_companion_deck() {
-        let Some(home) = std::env::var_os("TIARA_TINA_HOME") else {
-            return;
-        };
-        let mut library = SymbolLibrary::at(Some(home.into()));
-        let examples = Path::new(env!("TIARA_EXAMPLES")).to_path_buf();
-        for path in ["HALF_ADD.TSC", "1st Steps/HALF_ADD.TSC"] {
+    fn native_half_adder_probes_follow_the_ttl_delays() {
+        let mut library = super::fixture::symbols();
+        let examples = Path::new(env!("TIARA_TEST_FIXTURES"));
+        for path in ["digital/adder.tsc", "digital/adder-wide.tsc"] {
             let doc =
                 schematic_file::read_with_symbols(&examples.join(path), &mut library).unwrap();
             check_half_adder(&doc);

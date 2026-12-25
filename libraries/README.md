@@ -238,6 +238,21 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad latches and registers
+
+**Check older 4099 designs before laying out a board.** The previous symbol omitted Q6 (pad 15). The new symbol places Q6 below Q7 so existing Q7 wires stay on pad 1. Saved designs keep their embedded symbols. Check the net at pad 15 after replacing an older symbol.
+
+| Devices | Connection checks |
+| --- | --- |
+| [40104](https://semic.cz/%21old/files/pdf_www/40104B_ST.pdf#page=7) and [74LS395](https://www.arcade-museum.com/tech-center/ttl-and-cmos/motorola/395.pdf#page=2) | The 40104 shifts on a rising edge. Low on 1 disconnects its outputs while clocking continues. The 395 shifts on a falling edge. High on 9 releases pads 12–15 while the cascade output on 11 stays connected. |
+| [4042](https://www.ti.com/lit/ds/symlink/cd4042b.pdf), [4043 and 4044](https://www.ti.com/lit/ds/symlink/cd4043b.pdf), [4508](https://www.ti.com/lit/ds/symlink/cd4508b.pdf#page=4) | The 4042 follows data while CLK equals POL. The 4043 has active-high S and R, Q1 on 2 and NC on 13. The 4044 has active-low S and R, Q1 on 13 and NC on 2. On the 4508, each bank follows its inputs with strobe high. High on its output disable releases that bank. |
+| [4099](https://www.ti.com/lit/ds/symlink/cd4099b.pdf), [74LS256](https://alfter.us/wp-content/uploads/2022/12/74LS256.pdf) and [74LS259](https://www.ti.com/lit/ds/symlink/sn74ls259b.pdf#page=2) | Address bit 0 is the least significant. Low on 4099 pad 4 or LS pad 14 permits a write. The 4099 reset is active high. The LS clear is active low. The 256 selects the same address in two banks. |
+| 4174 and 4175 | These imported names have the pinouts of [CD40174B](https://www.ti.com/lit/ds/symlink/cd40174b.pdf) and [CD40175B](https://www.ti.com/lit/ds/symlink/cd40175b.pdf). Keep the original symbol IDs when updating a design. The existing 40174 and 40175 drawings place terminals differently. |
+| [74LS75 and 77](https://pccomponents.com/datasheets/MOTSN74LS77.PDF), [74LS375](https://www.ti.com/lit/ds/symlink/sn74ls375.pdf) and [74LS279](https://www.ti.com/lit/ds/symlink/sn74ls279a.pdf) | VCC/GND are 5/12 on the 75, 4/11 on the 77 and 16/8 on the 375. The 77 uses a 14-pad package with NC on 7 and 10. The 279 has two active-low set inputs on units A and C. |
+| [74LS170](https://www.arcade-museum.com/tech-center/ttl-and-cmos/motorola/170.pdf) and [74LS670](https://www.ti.com/lit/ds/symlink/sn74ls670.pdf) | The 170 has open collectors and needs pull-ups. The 670 has three-state outputs. Read and write have separate address inputs and active-low enables. |
+| [74173](https://www.ti.com/lit/ds/symlink/sn74ls173a.pdf#page=2) and [74LS377 through 379](https://www.ti.com/lit/ds/symlink/sn74ls378.pdf) | All sample on a rising edge. On the 173, both data enables must be low to load. Either output control high releases the bus independently. The 377–379 use pad 1 to enable loading. |
+| [74LS298](https://www.ti.com/lit/ds/symlink/sn74ls298.pdf), [74LS398 and 399](https://panda-bg.com/resources/prod_225_525-001398-ttl-74ls398-motorola.pdf#page=2) | The 298 captures the selected word on a falling edge. The 398 and 399 capture on a rising edge. Only the 398 exposes complements. All three drive continuously. |
+
 ### KiCad octal line drivers and the 40245
 
 | Devices | Connection checks |

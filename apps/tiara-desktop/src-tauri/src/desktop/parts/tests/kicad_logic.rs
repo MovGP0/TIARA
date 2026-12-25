@@ -6,6 +6,7 @@ mod flip_flops;
 mod gates;
 mod line_drivers;
 mod multiplexers;
+mod registers;
 mod selectors;
 mod shift;
 mod storage;
@@ -23,11 +24,11 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 231),
-        ("74xx_IEEE", 106),
+        ("74xx", 246),
+        ("74xx_IEEE", 113),
         ("74xGxx", 174),
         ("4xxx", 50),
-        ("4xxx_IEEE", 63),
+        ("4xxx_IEEE", 71),
     ] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -133,6 +134,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
         buffers::check(body, name, unit);
         transceivers::check(body, name);
         line_drivers::check(body, lib, name, unit);
+        registers::check(body, name, unit);
     }
     shift::check(body, name, unit);
 }
@@ -219,8 +221,10 @@ fn verify_iec_mark(body: &Drawing, name: &str) {
 }
 
 fn check_mark(name: &str, mark: Option<&str>) {
-    if name == "4019" {
+    if matches!(name, "4019" | "74LS377" | "74LS378" | "74LS379") {
         assert_eq!(mark, Some("G1"));
+    } else if matches!(name, "74LS170" | "74LS670") {
+        assert_eq!(mark, Some("RAM 4x4"));
     } else if matches!(name, "4016" | "4066") {
         assert_eq!(mark, Some("X1"));
     } else if name == "4018" {
@@ -507,6 +511,9 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "74HC4024" => (&["8", "10", "13"], 1, 1..=last),
         "74LS122" => (&["10", "12"], 1, 1..=last),
         "74LS242" | "74LS243" => (&["2", "12"], 1, 1..=last),
+        "4043" => (&["13"], 1, 1..=last),
+        "4044" => (&["2"], 1, 1..=last),
+        "74LS77" => (&["7", "10"], 1, 1..=last),
         "74LS280" => (&["3"], 1, 1..=last),
         "74LS686" | "74LS687" => (&["7", "19"], 1, 1..=last),
         "74LS147" => (&["15"], 1, 1..=last),

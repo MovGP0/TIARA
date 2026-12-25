@@ -51,7 +51,10 @@ pub(super) fn check(body: &Drawing, name: &str, unit: u16) {
                 assert!(label("0X") && label("10") && label("11"));
             }
         }
-        "74LS47" | "74LS48" | "74LS49" => check_display(body, name),
+        "74LS47" | "74LS48" | "74LS49" | "74LS247" | "74LS248" | "74LS249" => {
+            check_display(body, name);
+        }
+        "74LS148" | "74LS348" | "74LS154" | "74LS155" | "74LS156" => check_code_pins(body, name),
         "74LS145" | "74LS42" => {
             for n in ["1", "2", "3", "4", "5", "6", "7", "9", "10", "11"] {
                 assert_eq!(
@@ -107,14 +110,50 @@ fn check_display(body: &Drawing, name: &str) {
             segments += 1;
             assert_eq!(
                 p.electrical,
-                if name == "74LS48" {
+                if matches!(name, "74LS48" | "74LS248") {
                     "output"
                 } else {
                     "open_collector"
                 }
             );
-            assert_eq!(p.shape == "inverted", name == "74LS47");
+            assert_eq!(p.shape == "inverted", matches!(name, "74LS47" | "74LS247"));
         }
     }
     assert_eq!(segments, 7);
+}
+
+fn check_code_pins(body: &Drawing, name: &str) {
+    let pin = |n: &str| body.terminal(n).unwrap_or_else(|| panic!("{name} pin {n}"));
+    match name {
+        "74LS148" => assert_eq!(pin("10").name, "I0"),
+        "74LS348" => {
+            assert_eq!(pin("15").name, "EO");
+            for n in ["6", "7", "9"] {
+                assert_eq!(pin(n).electrical, "tri_state");
+            }
+        }
+        "74LS154" => {
+            for pad in (1..=19).filter(|n| *n != 12) {
+                assert_eq!(pin(&pad.to_string()).shape, "inverted");
+            }
+        }
+        "74LS155" | "74LS156" => {
+            assert_eq!(pin("1").shape, "line");
+            for pad in ["2", "14", "15"] {
+                assert_eq!(pin(pad).shape, "inverted");
+            }
+            for pad in ["4", "5", "6", "7", "9", "10", "11", "12"] {
+                assert_eq!(pin(pad).shape, "inverted");
+                assert_eq!(
+                    pin(pad).electrical,
+                    if name == "74LS156" {
+                        "open_collector"
+                    } else {
+                        "output"
+                    }
+                );
+            }
+        }
+        _ => unreachable!(),
+    }
 }

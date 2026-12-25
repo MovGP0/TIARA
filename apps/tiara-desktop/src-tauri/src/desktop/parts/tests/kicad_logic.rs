@@ -2,6 +2,7 @@ mod decoders;
 mod flip_flops;
 mod selectors;
 mod switches;
+mod timing;
 
 use super::{Asset, Fixture, files, placement};
 use std::path::Path;
@@ -12,7 +13,7 @@ use tiara_parts::drawing::{Drawing, Geometry};
 fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> {
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
-    for (lib, minimum) in [("74xx", 97), ("74xGxx", 160), ("4xxx", 33)] {
+    for (lib, minimum) in [("74xx", 113), ("74xGxx", 164), ("4xxx", 41)] {
         let mut reviewed = 0;
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join(format!("../../../libraries/kicad/{lib}.kicad_sym"));
@@ -29,18 +30,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
             if matches!(item.name.as_str(), "7400" | "4001") {
                 assert_eq!(names, &["Standard", "De Morgan", "IEC 60617"]);
             }
-            if matches!(
-                item.name.as_str(),
-                "74LS13" | "74LS20" | "74LS22" | "74LS40"
-            ) {
-                for number in ["3", "11"] {
-                    assert!(component.pins.iter().any(|pin| pin.number == number
-                        && pin.unit == 3
-                        && pin.style == 0
-                        && pin.hidden
-                        && pin.electrical == "no_connect"));
-                }
-            }
+            check_unused_pads(component, &item.name, last);
             let units = component
                 .pins
                 .iter()
@@ -83,6 +73,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
                     switches::check(body, &item.name, unit);
                     flip_flops::check(body, &item.name, unit);
                     decoders::check(body, &item.name, unit);
+                    timing::check(body, &item.name, unit);
                     let endpoints: std::collections::BTreeMap<_, _> = part
                         .pin_places()
                         .into_iter()
@@ -198,6 +189,13 @@ fn verify_iec_mark(body: &Drawing, name: &str) {
                             | "BIN/7-SEG"
                             | "BCD/7-SEG"
                             | "CTR DIV10"
+                            | "CTR DIV8"
+                            | "CTR DIV1024"
+                            | "CX"
+                            | "RX/CX"
+                            | "G"
+                            | "PRI/BIN"
+                            | "PRI/BCD"
                             | "X/Y"
                             | "DX"
                     )
@@ -415,5 +413,26 @@ fn verify_qualifier(body: &Drawing, open: bool, mark: &str) {
         assert_eq!(strokes[1].len(), 3);
         assert!(strokes[0][0][1] < strokes[0][3][1]);
         assert_eq!(strokes[1][2], strokes[0][2]);
+    }
+}
+
+fn check_unused_pads(component: &tiara_parts::Component, name: &str, last: u16) {
+    let (pads, unit, styles): (&[&str], _, _) = match name {
+        "74LS13" | "74LS20" | "74LS22" | "74LS40" => (&["3", "11"], 3, 0..=0),
+        "74LS122" => (&["10", "12"], 1, 1..=last),
+        "74LS147" => (&["15"], 1, 1..=last),
+        _ => return,
+    };
+    for style in styles {
+        for pad in pads {
+            assert!(
+                component.pins.iter().any(|p| p.number == *pad
+                    && p.unit == unit
+                    && p.style == style
+                    && p.hidden
+                    && p.electrical == "no_connect"),
+                "{name} pad {pad}, style {style}"
+            );
+        }
     }
 }

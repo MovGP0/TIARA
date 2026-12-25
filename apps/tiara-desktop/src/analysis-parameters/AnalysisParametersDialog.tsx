@@ -93,7 +93,7 @@ export function AnalysisParametersDialog({ initial, onClose, onNetlistChange }: 
       ] }]} />
     </fieldset>}>
     {onNetlistChange && <small>These are editor settings. Only the first changed SPICE parameter updates an existing
-      .OPTIONS or .TRAN line. Simulation supports TEMP, TNOM, GMIN, ABSTOL, VNTOL, RELTOL, PIVREL, PIVTOL, ITL1, ITL2 and ITL4 on .OPTIONS.</small>}
+      .OPTIONS or .TRAN line. Simulation supports TEMP, TNOM, GMIN, ABSTOL, VNTOL, RELTOL, PIVREL, PIVTOL, ITL1, ITL2, ITL4, CHGTOL and TRTOL on .OPTIONS.</small>}
     <div className="analysis-parameters-grid">
       {rows.map(({ row, index }) => <label key={row.slot} className="dialog-field">{row.caption}
         <ParameterInput row={row} value={values[index]} onChange={(value) =>

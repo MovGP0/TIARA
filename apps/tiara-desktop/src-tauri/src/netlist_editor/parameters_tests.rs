@@ -126,22 +126,67 @@ fn read_only_and_outdated_sources_are_refused_and_cancel_survives_writer_errors(
     assert!(begin(&mut state, &cancelled).is_ok());
 }
 
+fn transient(state: &mut NetlistEditorState, info: &NetlistEditorInfo) -> run::CompletedRun {
+    let command = NetlistEditorCommand::Transient {
+        text: info.text.clone(),
+        generation: info.generation,
+        settings: None,
+    };
+    state
+        .prepare_analysis_command(&info.session, info.revision, command, None)
+        .unwrap()
+        .solve()
+}
+
+#[test]
+fn transient_error_controls_refine_rc_results_and_undo_restores_the_original_grid() {
+    let source = "RC\nV1 In 0 1\nR1 In Out 1k\nC1 Out 0 1u\n.options GMIN=0\n.tran 250u 5m 0 250u UIC\n.end\n";
+    for (slot, key, value) in [(19_usize, "TRTOL", "1"), (21, "CHGTOL", "1e-18")] {
+        let mut state = NetlistEditorState::default();
+        let info = open(&mut state, source);
+        let old = transient(&mut state, &info);
+        let opened = begin(&mut state, &info).unwrap().unwrap();
+        let mut reply = submission(&opened);
+        reply["action"]["values"][slot] = json!("0");
+        assert!(finish(&mut state, reply.clone()).is_err());
+        reply["action"]["values"][slot] = json!(value);
+        let edited = finish(&mut state, reply).unwrap().unwrap();
+        assert!(edited.text.contains(key), "{}", edited.text);
+        assert!(state.finish_run(old).is_err());
+        let run = transient(&mut state, &edited);
+        let solved = state.finish_run(run).unwrap().unwrap();
+        assert!(charging_error(&solved) < 0.001);
+        let undo = change(&mut state, &solved, NetlistEditorCommand::Undo)
+            .unwrap()
+            .unwrap();
+        assert_eq!(undo.text, source);
+        let run = transient(&mut state, &undo);
+        let original = state.finish_run(run).unwrap().unwrap();
+        assert!(charging_error(&original) > 0.04);
+    }
+}
+
+fn charging_error(info: &NetlistEditorInfo) -> f64 {
+    let report = serde_json::to_value(info).unwrap();
+    let data = &report["compilation"]["transfer"];
+    assert_eq!(data["columns"][2], "V(Out)");
+    let rows = data["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 21);
+    let mut peak = 0_f64;
+    for (i, row) in rows.iter().enumerate() {
+        let time = f64::from(u32::try_from(i).unwrap()) * 250e-6;
+        assert!((row[0].as_f64().unwrap() - time).abs() < 1e-17);
+        let expected = -(-time / 0.001).exp_m1();
+        peak = peak.max((row[2].as_f64().unwrap() - expected).abs());
+    }
+    peak
+}
+
 #[test]
 fn maximum_step_change_invalidates_old_results_and_resolves_rc_charging() {
     let source = "RC charging from zero\nVrail In 0 5\nR1 In Out 1k\nC1 Out 0 10n IC=0\n.tran 1u 20u UIC\n.end\n";
     let mut state = NetlistEditorState::default();
     let info = open(&mut state, source);
-    let transient = |state: &mut NetlistEditorState, info: &NetlistEditorInfo| {
-        let command = NetlistEditorCommand::Transient {
-            text: info.text.clone(),
-            generation: info.generation,
-            settings: None,
-        };
-        state
-            .prepare_analysis_command(&info.session, info.revision, command, None)
-            .unwrap()
-            .solve()
-    };
     let old = transient(&mut state, &info);
     let opened = begin(&mut state, &info).unwrap().unwrap();
     let mut reply = submission(&opened);

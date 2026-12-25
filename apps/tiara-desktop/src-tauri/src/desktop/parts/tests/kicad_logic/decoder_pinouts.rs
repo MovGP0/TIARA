@@ -23,7 +23,7 @@ pub(super) fn check(body: &Drawing, lib: &str, name: &str, unit: u16) {
     }
     match name {
         "40110" | "4514" | "4515" | "4530" => check_cmos(body, name, unit),
-        "4555" | "4556" | "74LS139" => {
+        "4555" | "4556" | "74LS139" | "74LS239" => {
             let (a, b, y) = if unit == 1 {
                 ("2", "3", ["4", "5", "6", "7"])
             } else {
@@ -31,7 +31,7 @@ pub(super) fn check(body: &Drawing, lib: &str, name: &str, unit: u16) {
             };
             assert_eq!(pin(a).name, "A0");
             assert_eq!(pin(b).name, "A1");
-            outputs(&y, "output", name != "4555");
+            outputs(&y, "output", matches!(name, "4556" | "74LS139"));
         }
         "74147" => {
             assert_eq!(pin("10").name, "I9");

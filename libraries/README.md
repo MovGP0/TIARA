@@ -249,7 +249,9 @@ IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking op
 | [4514 and 4515](https://www.ti.com/lit/ds/symlink/cd4514b.pdf), [4555 and 4556](https://www.ti.com/lit/ds/symlink/cd4555b.pdf) | Pin 23 inhibits both 451x decoders when high. The 4514 and 4555 select a high output. The 4515 and 4556 select a low output. |
 | [MM74C923](https://www.sigmaelectronica.net/manuals/74C923.pdf#page=8) | X1–X4 are open-drain scan outputs. The five Y inputs read the rows. A is the least significant output bit. OE controls data A–E independently of DA. |
 
-The Standard and IEC 60617 drawings preserve wire positions across all 39 entries. The metadata review leaves 74LS239 unchanged pending a manufacturer reference for its address inputs.
+**Check the address wires on 74xx_IEEE:74LS239.** The [Semi Processes SP74SC239 diagram and truth table](https://www.datasheetarchive.com/datasheet/SP74SC239N/Semi-Processes?term=sp74sc239&version=1) explicitly identify a pin-compatible device. Pads 2 and 14 have weight 1. Pads 3 and 13 have weight 2. The old labels reversed these pairs. The compatible device uses CMOS, so its electrical ratings do not apply to the LS part.
+
+The Standard and IEC 60617 drawings preserve wire positions across all 40 entries.
 
 ### KiCad latches and registers
 

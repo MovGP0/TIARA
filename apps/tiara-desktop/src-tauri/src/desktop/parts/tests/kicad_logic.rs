@@ -26,7 +26,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
         ("74xx", 247),
-        ("74xx_IEEE", 142),
+        ("74xx_IEEE", 143),
         ("74xGxx", 174),
         ("4xxx", 50),
         ("4xxx_IEEE", 80),

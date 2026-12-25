@@ -3,29 +3,33 @@
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
 	(symbol "DS2401P"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -3.81 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "DS2401P"
-			(at 5.08 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_SO_J-Lead:TSOC-6_3.76x3.94mm_P1.27mm"
@@ -39,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://pdfserv.maximintegrated.com/en/ds/DS2401.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/DS2401.pdf"
 			(at -3.81 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -50,7 +54,7 @@
 				)
 			)
 		)
-		(property "Description" "Silicon Serial Number, TSOC-6"
+		(property "Description" "64-bit 1-Wire silicon serial number, TSOC-6"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72,7 +76,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "TSOC*"
+		(property "ki_fp_filters" "TSOC?6_3.76x3.94mm_P1.27mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83,10 +87,10 @@
 				)
 			)
 		)
-		(symbol "DS2401P_0_1"
+		(symbol "DS2401P_1_1"
 			(rectangle
-				(start 5.08 -7.62)
-				(end -5.08 7.62)
+				(start -4.445 7.62)
+				(end 4.445 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -95,116 +99,320 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "DS2401P_1_1"
+			(text "DQ"
+				(at 2.8401 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
 			(pin power_in line
 				(at 0 -10.16 90)
 				(length 2.54)
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin bidirectional line
 				(at 7.62 0 180)
-				(length 2.54)
+				(length 3.175)
 				(name "DQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at -5.08 5.08 0)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at -5.08 2.54 0)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at -5.08 -2.54 0)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "5"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at -5.08 -5.08 0)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "6"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS2401P_1_2"
+			(rectangle
+				(start -4.445 7.62)
+				(end 4.445 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ROM"
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "64 bit"
+				(at 0 3 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "1-Wire"
+				(at 0 -3.3 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(text "DQ"
+				(at 2.8401 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.7548 0)
+					(xy 1.4452 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.1348 0.48)
+					(xy -0.7548 0)
+					(xy -0.1348 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.8252 0.48)
+					(xy 1.4452 0)
+					(xy 0.8252 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 0 180)
+				(length 3.175)
+				(name "DQ"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 5.08 0)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 2.54 0)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -2.54 0)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "5"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 -5.08 0)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "6"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -213,29 +421,33 @@
 		(embedded_fonts no)
 	)
 	(symbol "DS2401Z"
+		(body_styles "Standard" "IEC 60617")
+		(pin_names (offset 1.52))
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -3.81 8.89 0)
+			(at 7.62 11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "DS2401Z"
-			(at 5.08 8.89 0)
+			(at 7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-223"
@@ -249,7 +461,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "http://pdfserv.maximintegrated.com/en/ds/DS2401.pdf"
+		(property "Datasheet" "https://www.analog.com/media/en/technical-documentation/data-sheets/DS2401.pdf"
 			(at -3.81 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -260,7 +472,7 @@
 				)
 			)
 		)
-		(property "Description" "Silicon Serial Number, SOT-223"
+		(property "Description" "64-bit 1-Wire silicon serial number, KiCad SOT-223 pad 1 data, pads 2 and 4 ground"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -282,7 +494,7 @@
 				)
 			)
 		)
-		(property "ki_fp_filters" "SOT?223*"
+		(property "ki_fp_filters" "SOT?223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -293,10 +505,10 @@
 				)
 			)
 		)
-		(symbol "DS2401Z_0_1"
+		(symbol "DS2401Z_1_1"
 			(rectangle
-				(start 5.08 -7.62)
-				(end -5.08 7.62)
+				(start -4.445 7.62)
+				(end 4.445 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -305,22 +517,28 @@
 					(type background)
 				)
 			)
-		)
-		(symbol "DS2401Z_1_1"
+			(text "DQ"
+				(at 2.8401 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
 			(pin bidirectional line
 				(at 7.62 0 180)
-				(length 2.54)
+				(length 3.175)
 				(name "DQ"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "1"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -331,33 +549,33 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "2"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
 			)
 			(pin no_connect line
 				(at -5.08 0 0)
-				(length 2.54)
+				(length 0.635)
 				(hide yes)
 				(name "NC"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "3"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
 						)
 					)
 				)
@@ -369,14 +587,174 @@
 				(name "GND"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0 0)
 						)
 					)
 				)
 				(number "4"
 					(effects
 						(font
-							(size 1.27 1.27)
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DS2401Z_1_2"
+			(rectangle
+				(start -4.445 7.62)
+				(end 4.445 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+			(text "ROM"
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.1 1.1)
+					)
+				)
+			)
+			(text "64 bit"
+				(at 0 3 0)
+				(effects
+					(font
+						(size 0.9 0.9)
+					)
+				)
+			)
+			(text "1-Wire"
+				(at 0 -3.3 0)
+				(effects
+					(font
+						(size 0.92 0.92)
+					)
+				)
+			)
+			(text "DQ"
+				(at 2.8401 0 0)
+				(effects
+					(font
+						(size 0.93 0.93)
+					)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.7548 0)
+					(xy 1.4452 0)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.1348 0.48)
+					(xy -0.7548 0)
+					(xy -0.1348 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.8252 0.48)
+					(xy 1.4452 0)
+					(xy 0.8252 -0.48)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(pin bidirectional line
+				(at 7.62 0 180)
+				(length 3.175)
+				(name "DQ"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin no_connect line
+				(at -5.08 0 0)
+				(length 0.635)
+				(hide yes)
+				(name "NC"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 0.86 0.86)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -10.16 90)
+				(length 2.54)
+				(hide yes)
+				(name "GND"
+					(effects
+						(font
+							(size 0 0)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 0.86 0.86)
 						)
 					)
 				)

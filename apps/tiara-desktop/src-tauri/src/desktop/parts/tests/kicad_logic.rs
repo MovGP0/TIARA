@@ -17,6 +17,7 @@ mod shift;
 mod storage;
 mod switch_registers;
 mod switches;
+mod timekeeping;
 mod timers_translators;
 mod timing;
 mod transceivers;
@@ -39,6 +40,9 @@ const REVIEWED_LIBRARIES: &[(&str, usize)] = &[
     ("Memory_EPROM", 13),
     ("Memory_NVRAM", 32),
     ("Memory_ROM", 2),
+    ("Memory_UniqueID", 2),
+    ("Interface_CurrentLoop", 3),
+    ("Timer_RTC", 49),
     ("4xxx_IEEE", 99),
 ];
 
@@ -140,6 +144,7 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     clock_distribution::check(body, lib, name);
     programmable::check(body, lib, name);
     memory::check(body, lib, name);
+    timekeeping::check(body, lib, name);
     timers_translators::check(body, lib, name, unit);
     switch_registers::check(body, lib, name, unit);
     verify_channel(body, lib, name, unit);
@@ -282,6 +287,10 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "t"
                         | "PLL"
                         | "PLD"
+                        | "RTC"
+                        | "CTR"
+                        | "U"
+                        | "I"
                         | "ROM"
                         | "RAM"
                         | "PAL"
@@ -565,6 +574,13 @@ fn check_unused_pads(component: &tiara_parts::Component, lib: &str, name: &str, 
         "ICM7209" => (&["7"], 1, 1..=last),
         "NCN4555MN" => (&["4", "6", "12", "16"], 1, 1..=last),
         "FXMA108" => (&["21"], 1, 1..=last),
+        "DS2401P" => (&["3", "4", "5", "6"], 1, 1..=last),
+        "DS2401Z" => (&["3"], 1, 1..=last),
+        "M41T62Q" => (&["6", "7", "8", "12", "13", "15", "16"], 1, 1..=last),
+        "PCF85063ATL" => (&["8", "11"], 1, 1..=last),
+        "PCF8523TK" => (&["9"], 1, 1..=last),
+        "PCF85263ATL" => (&["11"], 1, 1..=last),
+        "PCA2131" => (&["17"], 1, 1..=last),
         "27C010" => (&["30"], 1, 1..=last),
         "FM16W08-SG" | "FM1608B-SG" => (&["1", "26"], 1, 1..=last),
         "FM24CL16B" => (&["1", "2", "3"], 1, 1..=last),

@@ -238,6 +238,18 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad serial identifiers, current loops and real-time clocks
+
+When updating a board, check the package drawing before routing the tab or exposed pad. **The DS2401Z uses a different lead numbering scheme from KiCad's SOT-223 footprint.** From left to right with the tab at the top, both put data on the left, ground in the middle and NC on the right. The tab also connects to ground.
+
+| Devices | Connection checks |
+| --- | --- |
+| [DS2401Z and DS2401P](https://www.analog.com/media/en/technical-documentation/data-sheets/DS2401.pdf#page=1) | KiCad SOT-223 pad 1 is DQ, 2 and 4 are GND. On the TSOC-6 version, pin 1 is GND and pin 2 is DQ. |
+| [XTR115 and XTR116](https://www.ti.com/lit/ds/symlink/xtr115.pdf#page=4) | Connect the loop supply to pin 7. Pin 4 carries the loop output. The reference on 1 is 2.5 V or 4.096 V respectively. |
+| [M41T62Q](https://www.st.com/resource/en/datasheet/m41t62.pdf#page=3) | Connect both ground leads, 3 and 5, and the substrate pad to VSS. |
+| [PCF8523TK](https://www.nxp.com/docs/en/data-sheet/PCF8523.pdf#page=5), [PCF85063ATL](https://www.nxp.com/docs/en/data-sheet/PCF85063A.pdf#page=5) and [PCA2131](https://www.nxp.com/docs/en/data-sheet/PCA2131.pdf#page=5) | Keep the exposed pads electrically isolated. Check existing boards for a ground connection on PCF8523TK pad 9. |
+| [DS3231M](https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231M.pdf#page=7) and [DS3232M](https://www.analog.com/media/en/technical-documentation/data-sheets/DS3232M.pdf#page=8) | The DS3231M 32 kHz output needs a pull-up when used. DS3232M drives it push-pull. Ground pins 5 through 12 on the 16-pin DS3231M. |
+
 ### KiCad EPROM and nonvolatile memory
 
 Select **IEC 60617** to change the drawing without moving the wiring. EPROM data pins show their three-state read function. Check the programming table before connecting a programmer.

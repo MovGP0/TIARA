@@ -2064,6 +2064,52 @@ fn noise_run_binds_draft_serializes_null_and_rejects_late_answers() {
 }
 
 #[test]
+fn noise_run_reports_a_single_correlated_cable_contribution() {
+    let source = r"Matched line noise
+Vin in 0 0
+Rs in a 50
+O1 a 0 b 0 cable
+RL b 0 50
+.model cable LTRA(R=5 L=250n G=2m C=100p LEN=1)
+.options TEMP=27
+.noise V(b) Vin LIN 3 1Meg 101Meg
+.end";
+    let mut state = NetlistEditorState::default();
+    let info = open(&mut state, source);
+    let command = Command::Noise {
+        text: info.text.clone(),
+        generation: info.generation,
+    };
+    let task = state
+        .prepare_analysis_command(&info.session, info.revision, command, None)
+        .unwrap()
+        .solve();
+    let report = state
+        .finish_run(task)
+        .unwrap()
+        .unwrap()
+        .compilation
+        .unwrap();
+    let Some(Transfer::NoiseResults { columns, rows, .. }) = report.transfer else {
+        panic!("{}", report.message)
+    };
+    let index = columns
+        .iter()
+        .position(|name| name == "O1 thermal [V/√Hz]")
+        .unwrap();
+    assert_eq!(columns.len(), 8);
+    assert_eq!(rows.len(), 3);
+    let matched = 1.380_649e-23 * 300.15 * 50_f64;
+    let cable = (-matched * (-0.2_f64).exp_m1()).sqrt();
+    let output = (2. * matched).sqrt();
+    for row in &rows {
+        assert!((row[index].unwrap() / cable - 1.).abs() < 1e-11);
+        assert!((row[1].unwrap() / output - 1.).abs() < 1e-11);
+    }
+    assert!((rows[2][3].unwrap() / (output * 1e4) - 1.).abs() < 1e-11);
+}
+
+#[test]
 fn editor_noise_exposes_intrinsic_and_series_sources_from_local_models() {
     let mut state = NetlistEditorState::default();
     let text = "Local noise\nVdd rail 0 5\nVg g 0 -1\nRload rail out 10k\nJ1 out g 0 amp\n.model amp NJF(RD=70 RS=45)\nD1 0 out rev\n.model rev D(IS=1n KF=1e-16 AF=1)\n.noise V(out) Vg DEC 1 1 100\n.end";

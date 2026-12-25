@@ -36,6 +36,59 @@ fn save(editor: &mut Editor, path: &Path) -> Result<Document, String> {
 }
 
 #[test]
+fn amplifier_tabs_only_join_the_supply_when_internally_bonded() -> Result<(), String> {
+    use tiara_core::electrical_rules::PinElectricalType;
+
+    let f = Fixture::new()?;
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../libraries/cern/SchLib/Operational Amplifiers.kicad_sym");
+    let items = files::load(&path, None)?;
+    for base in [
+        "OPA544",
+        "THS4631DGN",
+        "OPA659IDRB",
+        "Operational Amplifier Type1 + Exposed Pad",
+    ] {
+        let bonded = base == "OPA544";
+        let (supply, tab) = if bonded { ("3", "6") } else { ("4", "9") };
+        for suffix in ["", " [alt]"] {
+            let name = format!("{base}{suffix}");
+            let item = items.iter().find(|i| i.name == name).ok_or(&name)?;
+            for style in [1, 2] {
+                let mut editor = Editor::default();
+                let entry = placement(item, 1, style)?;
+                let state = editor.place_model(&entry, Point::new(40, 40))?;
+                let rail = pad(&state.parts[0], supply)?;
+                let exposed = pad(&state.parts[0], tab)?;
+                assert_ne!(rail.x, exposed.x);
+                for from in [rail, exposed] {
+                    editor.edit(Edit::Wire {
+                        from,
+                        to: Point::new(from.x, from.y + 3),
+                    })?;
+                }
+                let doc = save(&mut editor, &f.0.join("tab.tsm"))?;
+                let net = netlist::net_at(&doc, rail).ok_or("lost negative rail")?;
+                assert_eq!(net.holds(exposed), bonded, "{name} style {style}");
+                let nodes = rules_check::schematic_of(&doc).connectivity_source;
+                assert_eq!(nodes.len(), if bonded { 1 } else { 2 });
+                assert!(nodes.iter().all(|n| n.pins.len() == 1 && n.floating));
+                let passive = nodes
+                    .iter()
+                    .filter(|n| n.pins[0].electrical_type == PinElectricalType::Passive)
+                    .count();
+                assert_eq!(passive, usize::from(base == "THS4631DGN"));
+                assert!(nodes.iter().all(|n| matches!(
+                    n.pins[0].electrical_type,
+                    PinElectricalType::Power | PinElectricalType::Passive
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn slug_shares_only_its_own_anode_even_after_rotation_and_reload() -> Result<(), String> {
     let f = Fixture::new()?;
     let path = f.0.join("bond.tsm");

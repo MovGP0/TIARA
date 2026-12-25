@@ -42,4 +42,9 @@ The 134 terminals retain their original numbers and positions.
 The file now contains 154 symbols with alternatives and 24 previews.
 On 2026-12-23 TIARA added the hidden TIARA_Bonds property to the ASMT-MYB9
 to identify pads 1 and 3 as internally connected. Both drawings are unchanged.
+On 2026-12-25 TIARA added alternate rectangular drawings for 12 entries
+in Operational Amplifiers. Both layouts of TLV2761xDBV have corrected
+descriptions. THS4631DGN pad 9 is passive in both layouts. OPA544 has
+an explicit TIARA_Bonds connection between the tab and negative supply.
+The default artwork and pad coordinates are preserved.
 See ../README.md for the source revision and attribution.

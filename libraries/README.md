@@ -31,6 +31,15 @@ The alternative represents the op amp function. It also applies to the current-f
 
 TIARA also added S01782 alternatives to both input orders of the CERN [TLV271IDBV](https://www.ti.com/lit/ds/symlink/tlv271.pdf) and [TLV2761xDBV](https://www.ti.com/lit/ds/symlink/tlv2761.pdf#page=3). Each original triangle remains the default. The plus sign follows pad 3 in each layout. The five pads are shared by both drawings. The TLV2761 description now identifies the 500 kHz part with a five-pin DBV package. The shutdown pin belongs to the six-pin TLV2760.
 
+On 2026-12-25 TIARA added S01782 alternatives for both input orders of four CERN amplifiers with exposed pads. The default drawings, pad numbers and coordinates are preserved. The reference and value moved right for clearance.
+
+| Part | Thermal connection in both drawings |
+| --- | --- |
+| [THS4631DGN](https://www.ti.com/lit/ds/symlink/ths4631.pdf#page=3) | Pad 9 is electrically isolated. TIARA changed it from a power input to a passive pad so it can connect to a heat-spreading plane. |
+| [OPA659IDRB](https://www.ti.com/lit/ds/symlink/opa659.pdf#page=22) | Wire pad 9 to the most negative supply on the board. It remains a separate power input. |
+| [OPA544](https://www.ti.com/lit/ds/symlink/opa544.pdf#page=1) | The tab is internally connected to V−. CERN numbers it 6. TIARA records the connection to pad 3 with `TIARA_Bonds` and shows it with a dashed line. |
+| Operational Amplifier Type1 + Exposed Pad | The generic pad remains separate. Check the actual package before wiring. |
+
 On 2026-12-25 TIARA added alternatives to ten more KiCad op amps. KiCad 10.0.9 exported 48 drawings across 24 units. The [desktop wiring test](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/amplifier.rs) checks which pads each wire reaches after save and reload.
 
 - The [L272](https://www.st.com/resource/en/datasheet/l272.pdf#page=1) has nine ground pads. The L272D has one. Their channel pinouts differ.
@@ -239,7 +248,7 @@ Two entries have no matching manufacturer row in the pinned CERN catalogue. `LED
 
 The optional hidden KiCad user property `TIARA_Bonds` belongs to TIARA. The ASMT-MYB9 uses `1,3`. Separate independent groups with a semicolon, as in `1,3;4,6`. Use the property only for a documented permanent connection. Other applications may preserve the property without applying its electrical meaning.
 
-Each group needs at least two distinct, visible, fixed passive pads with separate connection points in the same units and styles. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
+Each group needs at least two distinct, visible, fixed pads with separate connection points in the same units and styles. All members must be passive pads or all must be power inputs so electrical checks see a single unambiguous role. A pad can occur in only one group. TIARA keeps every pad number and joins wired scalar nets within that instance. Electrical checks count each group once, report conflicting outputs and flag bus connections. Group membership is independent of pin names, descriptions and graphic lines.
 
 The parts browser and Properties panel show the active groups. TSM 31 saves them with the placed drawing. Earlier placements keep their previous wiring. To adopt a new declaration, place the updated part and reconnect its wires.
 

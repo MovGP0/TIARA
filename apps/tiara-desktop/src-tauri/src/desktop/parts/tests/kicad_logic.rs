@@ -18,7 +18,7 @@ fn kicad_logic_styles_keep_their_terminals_after_reload() -> Result<(), String> 
     let fixture = Fixture::new()?;
     let saved = fixture.0.join("kicad-logic.tsm");
     for (lib, minimum) in [
-        ("74xx", 167),
+        ("74xx", 185),
         ("74xx_IEEE", 40),
         ("74xGxx", 174),
         ("4xxx", 50),
@@ -118,8 +118,10 @@ fn verify_logic(body: &Drawing, lib: &str, name: &str, unit: u16) {
     decoders::check(body, name, unit);
     timing::check(body, name, unit);
     counters::check(body, name, unit);
-    if lib == "4xxx_IEEE" {
-        counters::check_cmos(body, name);
+    match lib {
+        "4xxx_IEEE" => counters::check_cmos(body, name),
+        "74xx" => counters::check_ttl(body, name),
+        _ => {}
     }
     shift::check(body, name, unit);
 }
@@ -241,6 +243,7 @@ fn check_mark(name: &str, mark: Option<&str>) {
                         | "EN"
                         | "CTR4"
                         | "CTR7"
+                        | "CTR8"
                         | "CTR12"
                         | "CTR14"
                         | "DIV2"

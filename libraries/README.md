@@ -238,6 +238,19 @@ On 2026-12-25 TIARA added IEC alternatives to thirteen entries covering sixteen 
 
 IEC 60617-12 references include 12-09-02 for hysteresis, 12-09-05 for sinking open outputs, 12-09-08 for three-state outputs, 12-29-10 for a transmission gate, 12-36-01 for a multiplexer and 12-42-07 for an edge-triggered D element. The [desktop tests](../apps/tiara-desktop/src-tauri/src/desktop/parts/tests/logic.rs) compare wiring after saving and reopening both styles. They also check that the rules engine accepts a driver at the switch and flags two push-pull outputs on one net.
 
+### KiCad 74xx presettable counters and registered outputs
+
+On 2026-12-25 TIARA revised eighteen entries in `74xx`. The IEC style distinguishes decade counters (CTR DIV10) from four-bit binary counters (CTR4). Both styles preserve every original wire endpoint. Footprint filters cover the listed package families with matching pad numbers. Check the suffix on the orderable part before choosing a footprint.
+
+| Devices | Clock, load and output behavior |
+| --- | --- |
+| [74LS160 through 74LS163](https://www.ti.com/lit/ds/symlink/sn74ls161a.pdf#page=1) | TI's LS-A family diagrams show a rising clock on 2 and synchronous parallel load on 9. The 160 and 161 have direct clear (R). The 162 and 163 clear on the clock (SR). The 160 and 162 count to nine. |
+| [74LS168 and 74LS169](https://susta.cz/fel/74/pdf/sn_74168.pdf#page=1) | High on 1 selects up. Enables 7 and 10 and terminal count 15 are active low. The Motorola diagram covers the decade 168 and binary 169. |
+| [74LS190 and 74LS191](https://www.ti.com/lit/ds/symlink/sn74ls191.pdf#page=1) | Low on 5 selects up. Terminal count on 12 and active-low ripple clock on 13 are distinct. The 190 counts in BCD and the 191 in binary. |
+| [74LS192 and 74LS193](https://www.ti.com/lit/ds/symlink/sn74ls193.pdf#page=1), [74HC192, 74HC193 and 74HCT193](https://www.ti.com/lit/ds/symlink/cd74hc192.pdf#page=1) | Clock 5 counts up, clock 4 counts down. Hold the other clock high. The HC and HCT 193 entries now inherit the binary LS193 drawing. The HC192 retains the BCD LS192 drawing. |
+| [74LS196](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=382) and [74LS197](https://bitsavers.trailing-edge.com/components/fairchild/_dataBooks/1978_Fairchild_TTL_Data_Book.pdf#page=386) | Falling edges on 8 clock the divide-by-two section. Feed Q0 on 5 to clock 6 to cascade the divide-by-five or divide-by-eight section. Both devices use 14 pads. |
+| [74HC590](https://assets.nexperia.com/documents/data-sheet/74HC590.pdf#page=4), [74HC590A](https://www.ti.com/lit/ds/symlink/sn74hc590a.pdf#page=1) and [74LS590](https://www.ti.com/lit/ds/symlink/sn74ls590.pdf#page=1) | Rising edges on 11 advance the counter and rising edges on 13 capture its value. Output enable on 14 controls eight three-state outputs. Carry on 9 remains driven. |
+
 ### KiCad IEEE CMOS counters
 
 On 2026-12-25 TIARA revised eleven symbols in `4xxx_IEEE`. Both drawings keep the original wire endpoints. The standard view shows signal names with the package numbering used in TI's CD4000B sheets. For binary stages, the IEC view gives the exponent of the bit weight, starting at 0 for Q1. Decoded outputs instead show the actual count.

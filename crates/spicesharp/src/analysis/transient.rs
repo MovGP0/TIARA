@@ -172,7 +172,16 @@ impl<'a> Circuit<'a> {
         steps: &[(&str, Mos1Step)],
     ) -> Result<Point<'a, f64>, Error> {
         Ok(self
-            .transient_trial(slope.recip(), slope, offsets, steps, &[])?
+            .transient_trial(
+                self.dispersion
+                    .as_ref()
+                    .and_then(|b| b.elapsed)
+                    .unwrap_or_else(|| slope.recip()),
+                slope,
+                offsets,
+                steps,
+                &[],
+            )?
             .point)
     }
 
@@ -190,7 +199,14 @@ impl<'a> Circuit<'a> {
         bipolars: &[(&str, BipolarStep)],
     ) -> Result<TrialPoint<'a>, Error> {
         self.check_line_dynamics()?;
-        if !elapsed.is_finite() || elapsed <= 0. {
+        if !elapsed.is_finite()
+            || elapsed <= 0.
+            || self
+                .dispersion
+                .as_ref()
+                .and_then(|b| b.elapsed)
+                .is_some_and(|dt| dt.to_bits() != elapsed.to_bits())
+        {
             return Err(Error::InvalidValue("elapsed time".into()));
         }
         let mut mos1 = BTreeMap::new();
@@ -354,6 +370,7 @@ impl<'a> Circuit<'a> {
     /// Returns errors from the operating point or an invalid integration
     /// method.
     pub fn transient(&self, method: Integration) -> Result<Transient<'_, 'a>, Error> {
+        self.check_unbound_history()?;
         method.validate()?;
         self.check_line_dynamics()?;
         let mut bipolar = BTreeMap::new();
@@ -445,6 +462,7 @@ impl<'a> Circuit<'a> {
         time: f64,
         values: impl IntoIterator<Item = (&'s str, f64, f64)>,
     ) -> Result<Transient<'_, 'a>, Error> {
+        self.check_unbound_history()?;
         method.validate()?;
         self.check_line_dynamics()?;
         if !time.is_finite() || time < 0.0 {

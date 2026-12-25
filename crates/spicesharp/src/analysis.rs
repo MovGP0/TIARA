@@ -194,6 +194,7 @@ impl<'a> Circuit<'a> {
 
     fn real(solution: Point<'a, C>) -> Point<'a, f64> {
         Point {
+            origin: solution.origin,
             switches: solution.switches,
             lines: solution
                 .lines
@@ -415,6 +416,9 @@ impl<'a> Circuit<'a> {
     }
 
     fn check_topology(&self, drive: &Drive<'_>) -> Result<(), Error> {
+        if let Some(binding) = &self.dispersion {
+            binding.validate(drive.ac, drive.s.re, !drive.dispersion.is_empty())?;
+        }
         if drive.s.re > 0.
             && self.line_inputs.is_empty()
             && drive.waves.is_empty()
@@ -547,6 +551,10 @@ impl<'a> Circuit<'a> {
             currents.insert(name, current);
         }
         Ok(Point {
+            origin: self
+                .dispersion
+                .as_ref()
+                .and_then(|b| b.origin(drive.ac || !drive.dispersion.is_empty(), drive.s.re)),
             switches: stamps.switches,
             lines,
             voltages,

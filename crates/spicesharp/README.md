@@ -260,6 +260,15 @@ Call `settle_lines` with the new source values at a source jump, at a
 `line_jump` or to launch a nonzero initial excitation into an empty line.
 Clone the transient to checkpoint its history.
 
+For a caller-managed grid, initialize `Circuit::dispersive_history`
+from the same circuit's bias or pass `None` for empty lines. Cap each
+trial at `DispersiveHistory::boundary` and bind the rebuilt circuit with
+`with_dispersive_inputs`. Use `transient_trial` for the left limit and
+`accept` only on successful steps. At a jump, bind again at the accepted
+time, hold stored charges and fluxes, and accept the right-limit solution.
+[External scheduling tests](tests/external_dispersion.rs) check attenuation,
+retries, independent returns and rejection of stale or unrelated results.
+
 [Propagation tests](tests/dispersion.rs) compare both voltages with the
 analytical two-port transform, check the first and reflected wavefronts
 and verify stored charge and flux. A jump requires solvable linear storage

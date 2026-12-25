@@ -26,7 +26,11 @@ impl Circuit<'_> {
         let Device { name, p, n, .. } = *device;
         // A scheduled edge solve can have zero slope. Its incoming waves
         // distinguish it from the ordinary zero-frequency bias problem.
-        let (rows, rhs) = if let Some(incident) = drive.dispersion.get(name) {
+        let (rows, rhs) = if let Some(incident) = drive
+            .dispersion
+            .get(name)
+            .or_else(|| self.dispersion.as_ref()?.inputs.get(name))
+        {
             incident.rows()
         } else if drive.hold_storage
             && let Some(lumped) = model.lumped()

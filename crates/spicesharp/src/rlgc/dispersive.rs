@@ -1,4 +1,5 @@
 //! Causal histories for uniform lines with a finite wavefront speed.
+pub mod external;
 mod history;
 mod kernels;
 use crate::{Circuit, Complex64 as C, Element, Error, Point, Rlgc};
@@ -46,6 +47,7 @@ pub struct Line<'a> {
     history: History,
 }
 
+#[derive(Debug)]
 pub struct Incident {
     voltage: f64,
     current: f64,
@@ -97,6 +99,35 @@ impl<'a> Circuit<'a> {
 }
 
 impl Model {
+    fn incident(
+        self,
+        name: &str,
+        history: &History,
+        time: f64,
+        right: bool,
+    ) -> Result<Incident, Error> {
+        let (k, e) = history
+            .trial(time, right)
+            .ok_or_else(|| Error::InvalidValue(format!("{name} distributed line history")))?;
+        let incident = if self.a > self.b {
+            Incident {
+                voltage: k,
+                current: -self.z,
+                rhs: e.map(|x| -x),
+            }
+        } else {
+            Incident {
+                voltage: 1.,
+                current: -self.z * k,
+                rhs: e,
+            }
+        };
+        if !incident.current.is_normal() || !incident.voltage.is_normal() {
+            return Err(Error::NonFinite);
+        }
+        Ok(incident)
+    }
+
     fn values(
         self,
         name: &str,
@@ -128,25 +159,7 @@ impl<'a> Line<'a> {
         self.history.jump(at)
     }
     pub(crate) fn trial(&self, time: f64, right: bool) -> Result<(&'a str, Incident), Error> {
-        let (k, e) = self.history.trial(time, right).ok_or_else(|| {
-            Error::InvalidValue(format!("{} distributed line history", self.name))
-        })?;
-        let incident = if self.model.a > self.model.b {
-            Incident {
-                voltage: k,
-                current: -self.model.z,
-                rhs: e.map(|x| -x),
-            }
-        } else {
-            Incident {
-                voltage: 1.,
-                current: -self.model.z * k,
-                rhs: e,
-            }
-        };
-        if !incident.current.is_normal() || !incident.voltage.is_normal() {
-            return Err(Error::NonFinite);
-        }
+        let incident = self.model.incident(self.name, &self.history, time, right)?;
         Ok((self.name, incident))
     }
     pub(crate) fn outgoing(&self, time: f64, point: &Point<'_, f64>) -> Result<Sample, Error> {

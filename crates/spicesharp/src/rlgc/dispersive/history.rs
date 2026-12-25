@@ -82,6 +82,15 @@ impl History {
             self.samples.push(sample);
         }
     }
+    pub(super) fn hold(&self, time: f64, name: &str) -> Result<Sample, crate::Error> {
+        let last = self.samples.last().ok_or(crate::Error::NonFinite)?;
+        let mut sample = self.prepare(time, self.bias, name)?;
+        sample.left = last.right;
+        sample.right = last.right;
+        sample.corner = true;
+        Ok(sample)
+    }
+
     pub(super) fn mark(&mut self) {
         if let Some(last) = self.samples.last_mut() {
             last.corner = true;

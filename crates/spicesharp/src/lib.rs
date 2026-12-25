@@ -38,6 +38,8 @@ pub use mos1::{Mos1Capacitances, Mos1Flicker, Mos1Geometry, Mos1Model};
 mod line;
 mod rlgc;
 pub use line::{LineHistory, TransmissionLine};
+pub use rlgc::dispersive::external::DispersiveHistory;
+use rlgc::dispersive::external::{Binding, Origin};
 pub use rlgc::{LumpedLine, Rlgc};
 mod coupling;
 pub use coupling::Couplings;
@@ -90,7 +92,7 @@ pub enum Element<'a> {
     Line(TransmissionLine<'a>),
     /// Uniform line with distributed series and shunt parameters. The
     /// far port is [positive, negative]. Supports DC and AC analyses, plus
-    /// transients for distortionless waves and exact lumped limits.
+    /// transients for finite-speed waves and exact lumped limits.
     DistributedLine([&'a str; 2], Rlgc),
     Voltage(f64),
     Current(f64),
@@ -215,6 +217,7 @@ pub struct Circuit<'a> {
     iteration_limit: u32,
     devices: Vec<Device<'a>>,
     line_inputs: BTreeMap<&'a str, [f64; 2]>,
+    dispersion: Option<Binding<'a>>,
     mutual: Vec<coupling::Pair<'a>>,
     initial_switches: SwitchStates,
     nodes: BTreeMap<&'a str, usize>,
@@ -401,6 +404,7 @@ impl<'a> Circuit<'a> {
             tolerances: Tolerances::default(),
             pivoting: Pivoting::default(),
             iteration_limit: 150,
+            dispersion: Binding::new(&devices),
             devices,
             line_inputs: BTreeMap::new(),
             mutual: Vec::new(),
@@ -438,6 +442,7 @@ fn private_nodes<'a, const N: usize>(
 /// A single solution. Current is positive from the positive terminal to the negative.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Point<'a, T> {
+    origin: Option<Origin>,
     switches: SwitchStates,
     voltages: BTreeMap<&'a str, T>,
     currents: BTreeMap<&'a str, T>,

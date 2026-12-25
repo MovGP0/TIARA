@@ -115,7 +115,12 @@ impl<'a> Circuit<'a> {
                     | Element::Mos1(..)
             )
         });
-        if !self.line_inputs.is_empty() {
+        if !self.line_inputs.is_empty()
+            || self
+                .dispersion
+                .as_ref()
+                .is_some_and(|b| !b.inputs.is_empty())
+        {
             return Err(Error::UnsupportedNoise(
                 "transient line inputs".into(),
                 "not a frequency response",

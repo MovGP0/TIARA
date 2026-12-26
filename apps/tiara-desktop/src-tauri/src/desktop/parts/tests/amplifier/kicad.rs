@@ -49,6 +49,7 @@ mod stm32c0;
 mod stm32f2;
 mod stm32l5;
 mod stm32u0;
+mod stm32wb;
 mod stm32wl;
 mod switched_capacitors;
 mod temperature;
@@ -336,6 +337,7 @@ fn library_bonds(name: &str) -> &'static [&'static [&'static str]] {
         .or_else(|| pic32::bonds(name))
         .or_else(|| adi_mcu::bonds(name))
         .or_else(|| nordic::bonds(name))
+        .or_else(|| stm32wb::bonds(name))
         .or_else(|| rp::bonds(name))
         .or_else(|| samd::bonds(name))
         .or_else(|| same::bonds(name))

@@ -1,10 +1,21 @@
 //! Two-port analyzer using the [DNA5000](https://www.rigol.com/intl/products/vector-network-analyzer/DNA5000.html)
 //! trace workflow and TIARA's small-signal AC solver. Both ports have the
-//! same real reference impedance. Calibration is complex response normalization
-//! against a measured reference trace, without a fixture error model.
-
+//! same real reference impedance. Normalize uses a measured trace. OSL and SOLT
+//! estimate the simulated fixture errors separately.
+mod fixture;
+mod grid;
+pub mod limits;
+mod markers;
 mod matrix;
+mod processing;
+pub use processing::{Extension, Math, Processing};
+mod measure;
+use fixture::{Calibration, Waves};
+pub use fixture::{CalibrationStatus, Correction, Standard};
+pub use grid::Segment;
+pub use markers::{Direction, Marker, Search, Slope};
 pub use matrix::NetworkMode;
+pub use measure::Matching;
 use num_complex::Complex64;
 use serde::{Deserialize, Serialize};
 use tiara_circuit::spice_netlist::Netlist;
@@ -30,9 +41,13 @@ pub enum Format {
     Phase,
     Smith,
     Bode,
+    Unwrapped,
+    Delay,
+    Polar,
+    Swr,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Settings {
     pub start_hz: f64,
@@ -43,8 +58,19 @@ pub struct Settings {
     pub parameter: Parameter,
     pub format: Format,
     pub markers_hz: [f64; 2],
+    #[serde(default)]
+    pub segments: Vec<Segment>,
+    #[serde(default = "default_aperture")]
+    pub aperture: u32,
+    #[serde(default)]
+    pub reference_marker: Option<usize>,
+    #[serde(default)]
+    pub fixture: bool,
 }
 
+const fn default_aperture() -> u32 {
+    11
+}
 impl Default for Settings {
     fn default() -> Self {
         Self {
@@ -56,47 +82,11 @@ impl Default for Settings {
             parameter: Parameter::S21,
             format: Format::Magnitude,
             markers_hz: [1e4, 1e5],
+            segments: vec![],
+            aperture: default_aperture(),
+            reference_marker: None,
+            fixture: false,
         }
-    }
-}
-
-impl Settings {
-    /// # Errors
-    /// Invalid sweep limits and nonpositive reference impedances are refused.
-    pub fn validate(&self) -> Result<(), String> {
-        if !(self.start_hz > 0.0
-            && self.start_hz < self.stop_hz
-            && self.stop_hz <= 4.5e9
-            && (2..=1601).contains(&self.points)
-            && (1.0..=1e6).contains(&self.reference_ohms)
-            && self
-                .markers_hz
-                .iter()
-                .all(|hz| hz.is_finite() && *hz >= 0.0))
-        {
-            return Err("Invalid network analyzer sweep, reference impedance or markers".into());
-        }
-        Ok(())
-    }
-
-    fn grid(self) -> Vec<f64> {
-        (0..self.points)
-            .map(|i| {
-                if i == 0 {
-                    return self.start_hz;
-                }
-                if i == self.points - 1 {
-                    return self.stop_hz;
-                }
-                let fraction = f64::from(i) / f64::from(self.points - 1);
-                let interpolate = |a: f64, b: f64| (b - a).mul_add(fraction, a);
-                if self.logarithmic {
-                    interpolate(self.start_hz.ln(), self.stop_hz.ln()).exp()
-                } else {
-                    interpolate(self.start_hz, self.stop_hz)
-                }
-            })
-            .collect()
     }
 }
 
@@ -109,46 +99,17 @@ pub struct Point {
     pub magnitude: f64,
     pub db: Option<f64>,
     pub phase_degrees: Option<f64>,
+    pub band: usize,
+    pub unwrapped_degrees: Option<f64>,
+    pub delay_seconds: Option<f64>,
+    pub aperture_hz: Option<f64>,
+    pub matching: Option<Matching>,
 }
-
-impl Point {
-    fn new(frequency_hz: f64, value: Complex64) -> Result<Self, String> {
-        let magnitude = value.norm();
-        if !magnitude.is_finite() {
-            return Err("Non-finite network response".into());
-        }
-        Ok(Self {
-            frequency_hz,
-            real: value.re,
-            imaginary: value.im,
-            magnitude,
-            db: (magnitude > 0.0).then(|| 20.0 * magnitude.log10()),
-            phase_degrees: (magnitude > 0.0).then(|| value.arg().to_degrees()),
-        })
-    }
-}
-
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Trace {
     pub points: Vec<Point>,
-    pub markers: [Point; 2],
+    pub markers: [Option<Point>; 2],
     pub calibrated: bool,
-}
-
-impl Trace {
-    fn place(&mut self, markers: [f64; 2]) {
-        self.markers = markers.map(|hz| {
-            self.points
-                .iter()
-                .copied()
-                .min_by(|a, b| {
-                    (a.frequency_hz - hz)
-                        .abs()
-                        .total_cmp(&(b.frequency_hz - hz).abs())
-                })
-                .unwrap_or(self.points[0])
-        });
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -157,6 +118,10 @@ pub struct Analyzer {
     settings: Settings,
     trace: Option<Trace>,
     reference: Option<Vec<Complex64>>,
+    markers: [Marker; 2],
+    calibration: Calibration,
+    processing: Processing,
+    limits: limits::Limits,
 }
 
 impl Analyzer {
@@ -176,6 +141,10 @@ impl Analyzer {
             settings: Settings::default(),
             trace: None,
             reference: None,
+            markers: [Marker::Normal; 2],
+            calibration: Calibration::default(),
+            processing: Processing::default(),
+            limits: limits::Limits::default(),
         })
     }
 
@@ -184,8 +153,8 @@ impl Analyzer {
         &self.connections
     }
     #[must_use]
-    pub const fn settings(&self) -> Settings {
-        self.settings
+    pub fn settings(&self) -> Settings {
+        self.settings.clone()
     }
     #[must_use]
     pub const fn trace(&self) -> Option<&Trace> {
@@ -193,7 +162,18 @@ impl Analyzer {
     }
 
     pub fn reset(&mut self) {
+        self.calibration = Calibration::default();
+        self.processing.extensions = [Extension::default(); 2];
+        self.clear_response();
+    }
+
+    fn clear_response(&mut self) {
+        self.markers = [Marker::Normal; 2];
         self.reference = None;
+        self.processing = Processing {
+            extensions: self.processing.extensions,
+            ..Processing::default()
+        };
         self.trace = None;
     }
 
@@ -212,17 +192,36 @@ impl Analyzer {
     /// Rejects invalid settings. Display and marker changes preserve calibration.
     pub fn configure(&mut self, settings: Settings) -> Result<(), String> {
         settings.validate()?;
-        let display = Settings {
-            format: settings.format,
-            markers_hz: settings.markers_hz,
-            ..self.settings
-        };
-        if settings != display {
+        if settings.reference_ohms.to_bits() != self.settings.reference_ohms.to_bits()
+            || settings.fixture != self.settings.fixture
+            || settings.grid()? != self.settings.grid()?
+        {
             self.reset();
-        } else if let Some(trace) = &mut self.trace {
-            trace.place(settings.markers_hz);
+        } else if settings.parameter != self.settings.parameter {
+            self.clear_response();
+            if self
+                .calibration
+                .active
+                .is_some_and(|method| !method.supports(settings.parameter))
+            {
+                self.apply(None)?;
+            }
+        } else {
+            for (i, hz) in settings.markers_hz.iter().enumerate() {
+                if hz.to_bits() != self.settings.markers_hz[i].to_bits() {
+                    self.markers[i] = Marker::Normal;
+                }
+            }
         }
+        self.limits.transition(settings.format);
         self.settings = settings;
+        if let Some(memory) = &mut self.processing.memory {
+            measure::derive(memory, self.settings.aperture as usize);
+        }
+        if let Some(trace) = &mut self.trace {
+            measure::derive(&mut trace.points, self.settings.aperture as usize);
+            trace.place(&self.markers, &mut self.settings.markers_hz);
+        }
         Ok(())
     }
 
@@ -235,6 +234,9 @@ impl Analyzer {
             .trace
             .as_mut()
             .ok_or("Sweep the reference fixture first")?;
+        if self.processing.math != Math::Off {
+            return Err("Turn off trace math before normalizing.".into());
+        }
         if trace.calibrated || trace.points.iter().any(|p| p.magnitude <= f64::EPSILON) {
             return Err(
                 "Reset calibration and measure a nonzero reference at every frequency".into(),
@@ -247,11 +249,10 @@ impl Analyzer {
                 .map(|p| Complex64::new(p.real, p.imaginary))
                 .collect(),
         );
-        for p in &mut trace.points {
-            *p = Point::new(p.frequency_hz, Complex64::ONE)?;
+        if let Err(why) = self.refresh() {
+            self.reference = None;
+            return Err(why);
         }
-        trace.calibrated = true;
-        trace.place(self.settings.markers_hz);
         Ok(())
     }
 
@@ -261,14 +262,12 @@ impl Analyzer {
     /// Rejects powered or unsupported networks, incomplete wiring and singular
     /// solves. On failure the preceding sweep remains available.
     pub fn sweep(&mut self, netlist: &Netlist) -> Result<(), String> {
-        let settings = self.settings;
-        let grid = settings.grid();
+        let settings = &self.settings;
+        let grid::Grid { hz: grid, bands } = settings.grid()?;
         ImpedanceNetwork::for_active_meter(netlist, grid[0]).map_err(|why| why.to_string())?;
-        let (source, receiver) = match settings.parameter {
-            Parameter::S11 => (0, 0),
-            Parameter::S21 | Parameter::Transfer => (0, 1),
-            Parameter::S12 => (1, 0),
-            Parameter::S22 => (1, 1),
+        let source = match settings.parameter {
+            Parameter::S11 | Parameter::S21 | Parameter::Transfer => 0,
+            Parameter::S12 | Parameter::S22 => 1,
         };
         let mut deck = netlist.clone();
         let mut short = [false; 2];
@@ -291,20 +290,25 @@ impl Analyzer {
             }
         }
         let mut points = Vec::with_capacity(grid.len());
-        if short[source] || short[receiver] {
-            if settings.parameter == Parameter::Transfer && short[source] {
+        if short[source] {
+            if settings.parameter == Parameter::Transfer {
                 return Err("Shorted transfer input".into());
             }
-            let value = if source == receiver {
-                -Complex64::ONE
-            } else {
-                Complex64::ZERO
-            };
-            for (i, hz) in grid.into_iter().enumerate() {
-                points.push(self.correct(i, hz, value)?);
+            for (i, &hz) in grid.iter().enumerate() {
+                points.push(self.correct(
+                    i,
+                    hz,
+                    bands[i],
+                    source,
+                    Complex64::ZERO,
+                    Complex64::ZERO,
+                )?);
             }
         } else {
             let table = ac_sweep_at(&deck, &grid).map_err(|why| why.to_string())?;
+            if table.rows.len() != grid.len() {
+                return Err("Incomplete network response.".into());
+            }
             let currents = NodalCurrents::new();
             for (i, row) in table.rows.iter().enumerate() {
                 let point = NodalPoint::new(
@@ -313,39 +317,48 @@ impl Analyzer {
                     std::slice::from_ref(row),
                     &currents,
                 )?;
-                let output = phasor(&point, &self.connections[receiver])?;
-                let value = if settings.parameter == Parameter::Transfer {
-                    let input = phasor(&point, &self.connections[source])?;
-                    if input == Complex64::ZERO {
-                        return Err("Zero transfer input".into());
-                    }
-                    output / input
-                } else if source == receiver {
-                    output - Complex64::ONE
+                let input = phasor(&point, &self.connections[source])?;
+                let output = if short[1 - source] {
+                    Complex64::ZERO
                 } else {
-                    output
+                    phasor(&point, &self.connections[1 - source])?
                 };
-                points.push(self.correct(i, grid[i], value)?);
+                points.push(self.correct(i, grid[i], bands[i], source, input, output)?);
             }
         }
-        let first = *points.first().ok_or("Missing network response")?;
-        let mut trace = Trace {
-            points,
-            markers: [first; 2],
-            calibrated: self.reference.is_some(),
-        };
-        trace.place(settings.markers_hz);
-        self.trace = Some(trace);
+        let old = std::mem::replace(&mut self.processing.raw, points);
+        if let Err(why) = self.refresh() {
+            self.processing.raw = old;
+            return Err(why);
+        }
         Ok(())
     }
 
-    fn correct(&self, index: usize, hz: f64, value: Complex64) -> Result<Point, String> {
-        Point::new(
-            hz,
-            self.reference
-                .as_ref()
-                .map_or(value, |reference| value / reference[index]),
-        )
+    fn correct(
+        &self,
+        index: usize,
+        hz: f64,
+        band: usize,
+        port: usize,
+        input: Complex64,
+        output: Complex64,
+    ) -> Result<Point, String> {
+        let mut waves = Waves {
+            reflection: input - Complex64::ONE,
+            transmission: output,
+        };
+        if self.settings.fixture {
+            waves = self.calibration.read(port, index, hz, waves)?;
+        }
+        let value = match self.settings.parameter {
+            Parameter::Transfer if input == Complex64::ZERO => {
+                return Err("Zero transfer input".into());
+            }
+            Parameter::Transfer => output / input,
+            Parameter::S11 | Parameter::S22 => waves.reflection,
+            Parameter::S21 | Parameter::S12 => waves.transmission,
+        };
+        Point::new(hz, value, band, &self.settings)
     }
 }
 

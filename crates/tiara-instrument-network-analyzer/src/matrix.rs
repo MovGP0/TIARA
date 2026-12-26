@@ -78,7 +78,7 @@ impl Analyzer {
             return Err("Select a valid port pair for this network mode.".into());
         }
         let mut instrument = Self::new(self.connections.clone())?;
-        let mut matrix = vec![[Complex64::ZERO; 4]; self.settings.points as usize];
+        let mut matrix = vec![[Complex64::ZERO; 4]; self.settings.grid()?.hz.len()];
         let mut axis = vec![0.0; matrix.len()];
         for (i, parameter) in [
             Parameter::S11,
@@ -94,7 +94,9 @@ impl Analyzer {
             }
             instrument.configure(super::Settings {
                 parameter,
-                ..self.settings
+                format: super::Format::Magnitude,
+                fixture: false,
+                ..self.settings.clone()
             })?;
             instrument.sweep(netlist)?;
             let trace = instrument.trace().ok_or("Missing network sweep.")?;

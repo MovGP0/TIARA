@@ -159,3 +159,4 @@ fn matrix_modes_follow_a_resistive_pi_pad_and_preserve_the_device() -> Result<()
     assert!(device.network_response(&pad, Transmission, 0).is_err());
     Ok(())
 }
+mod metrology;

@@ -136,6 +136,7 @@ import { canStartInteractive, canStopInteractive, interactiveModeState } from ".
 import type { InteractiveOperation, InteractiveStatus } from "./interactive/types";
 import { boundPanelSize, packageNumbersPreference, panelSizes, readTolerancePreference, readWorkbenchLayout, saveTolerancePreference, saveWorkbenchLayout } from "./workbenchLayout";
 import type { PanelSide, WorkbenchLayout } from "./workbenchLayout";
+import { setTheme, useTheme } from "./workbenchTheme";
 
 interface DocumentView
 {
@@ -244,7 +245,7 @@ export function Workbench()
   const [workspaceRefresh, setWorkspaceRefresh] = useState(0);
   const handledWorkspaceRefresh = useRef(0);
   const [error, setError] = useState("");
-  const [theme, setTheme] = useState("dark");
+  const theme = useTheme();
   const [layout, setLayout] = useState(readWorkbenchLayout);
   const { library, properties, showToolbar, sizes: { left: leftWidth, right: rightWidth, bottom: bottomHeight } } = layout;
   // A new run can reveal the results panel without changing its saved visibility.
@@ -2214,7 +2215,9 @@ export function Workbench()
       { label: library ? "Hide component library" : "Show component library", run: () => changeLayout({ library: !library }) },
       { label: properties ? "Hide properties" : "Show properties", run: () => changeLayout({ properties: !properties }) },
       { label: results ? "Hide results" : "Show results", run: () => changeResultsVisibility(!results) },
-      { label: theme === "dark" ? "Use light theme" : "Use dark theme", run: () => setTheme(theme === "dark" ? "light" : "dark") },
+      { id: "theme-light", label: "Use light theme", checked: theme === "light", run: () => setTheme("light") },
+      { id: "theme-dark", label: "Use dark theme", checked: theme === "dark", run: () => setTheme("dark") },
+      { id: "theme-contrast", label: "Use high contrast theme", checked: theme === "contrast", run: () => setTheme("contrast") },
     ],
     mnAnalysis: [
       { id: "draft-netlist", label: "SPICE netlist", disabled: !tsmEditable, run: () => { void perform(bridge.readNetlist, "Netlist"); } },

@@ -362,6 +362,75 @@ async function viewCommand(dialog: Locator, name: string)
   await dialog.getByRole("menuitem", { name, exact: true }).click();
 }
 
+test("workbench themes persist and keep analysis and schematic ink legible", async ({ page }, info) =>
+{
+  const dialog = await open(page);
+  const workbench = page.locator(".workbench");
+  const theme = dialog.getByRole("combobox", { name: "Theme", exact: true });
+  const trace = dialog.locator("[data-result-curve='0'] .curve-line").first();
+  await expect(trace).toBeVisible();
+  const points = await trace.getAttribute("points");
+  for (const [mode, minimum] of [["dark", 4.5], ["light", 4.5], ["contrast", 7]] as const)
+  {
+    await theme.selectOption(mode);
+    await expect(workbench).toHaveAttribute("data-theme", mode);
+    const ratios = await dialog.evaluate(element =>
+    {
+      function luminance(rgb: string)
+      {
+        const [r, g, b] = rgb.match(/\d+/g)!.map(Number).map(value => value / 255)
+          .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+      const sheet = luminance(getComputedStyle(element.querySelector(".results-window-content")!).backgroundColor);
+      const colors = Array.from(element.querySelectorAll(".curve-line"), line => getComputedStyle(line).stroke);
+      const probe = document.createElement("span");
+      element.append(probe);
+      for (const ink of ["var(--wire)", "var(--symbol)", "var(--text)"])
+      {
+        probe.style.color = ink;
+        colors.push(getComputedStyle(probe).color);
+      }
+      probe.remove();
+      return colors.map(luminance).map(v => (Math.max(sheet, v) + 0.05) / (Math.min(sheet, v) + 0.05));
+    });
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(minimum);
+    await expect(trace).toHaveAttribute("points", points!);
+    if (mode === "contrast") { await dialog.screenshot({path: info.outputPath("contrast.png")}); }
+  }
+  await page.reload();
+  await expect(workbench).toHaveAttribute("data-theme", "contrast");
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(theme).toHaveValue("contrast");
+  await dialog.getByRole("button", { name: "Close Analysis results" }).click();
+  await page.getByRole("menuitem", { name: "View", exact: true }).click();
+  await page.locator('[data-command-id="theme-light"]').click();
+  await expect(workbench).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Open Analysis results", exact: true }).click();
+  await expect(theme).toHaveValue("light");
+});
+
+test("workbench themes survive blocked storage within the session", async ({page}) =>
+{
+  await page.addInitScript(() =>
+  {
+    for (const name of ["getItem", "setItem"] as const)
+    {
+      const prior = Storage.prototype[name];
+      Object.defineProperty(Storage.prototype, name, { value(...args: string[]) {
+        if (args[0] === "tiara.workbench-theme.v1") { throw new Error("storage disabled"); }
+        return Reflect.apply(prior, this, args);
+      } });
+    }
+  });
+  const dialog = await open(page);
+  await dialog.getByRole("combobox", {name: "Theme"}).selectOption("light");
+  await expect(page.locator(".workbench")).toHaveAttribute("data-theme", "light");
+  await dialog.getByRole("button", {name: "Close Analysis results"}).click();
+  await page.getByRole("button", {name: "Toggle theme"}).click();
+  await expect(page.locator(".workbench")).toHaveAttribute("data-theme", "dark");
+});
+
 test("Separate curves splits every diagram and preserves selection, visibility and samples", async function separatePageCurves({ page })
 {
   const dialog = await open(page, "diagrams");

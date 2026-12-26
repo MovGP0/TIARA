@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import * as bridge from "../bridge";
 import { MenuBar } from "../MenuBar";
+import { setTheme, useTheme, type Theme } from "../workbenchTheme";
 import type { Menu } from "../MenuBar";
 import type { AnalysisRun, AnalysisStatus, DiagramView, ResultPageAction, ResultPageInfo } from "../analysis";
 import { FourierSeriesDialog } from "../fourier-series/FourierSeriesDialog";
@@ -37,6 +38,18 @@ import { PostProcessorDialog, evaluationLimit } from "./PostProcessorDialog";
 import { useResultPrint } from "./useResultPrint";
 import "./result-print.css";
 import { playbackSelection, useResultPlayback } from "./useResultPlayback";
+
+function ResultsTheme()
+{
+  const theme = useTheme();
+  return <label className="results-theme">Theme
+    <select value={theme} onChange={event => setTheme(event.target.value as Theme)}>
+      <option value="dark">Dark</option>
+      <option value="light">Light</option>
+      <option value="contrast">High contrast</option>
+    </select>
+  </label>;
+}
 
 export function ResultsWindow({ run, pages, onPageAction, onResult, session, helpAvailable, onHelp, onClose }: { run: AnalysisRun | null; pages: ResultPageInfo[]; onPageAction: (action: ResultPageAction) => Promise<void>; onResult: (status: AnalysisStatus) => void; session: ResultSession; helpAvailable: boolean; onHelp: () => Promise<void>; onClose: () => void })
 {
@@ -592,7 +605,11 @@ export function ResultsWindow({ run, pages, onPageAction, onResult, session, hel
         }
       }
     }}>
-    <header className="results-window-heading"><div><h2 id={titleId}>Analysis results</h2><span>{pageName}{run ? ` · ${run.engine}` : ""}</span></div><button aria-label="Close Analysis results" disabled={pageBusy} onClick={onClose}>×</button></header>
+    <header className="results-window-heading">
+      <div><h2 id={titleId}>Analysis results</h2><span>{pageName}{run ? ` · ${run.engine}` : ""}</span></div>
+      <ResultsTheme />
+      <button aria-label="Close Analysis results" disabled={pageBusy} onClick={onClose}>×</button>
+    </header>
     <MenuBar menus={menus} label="Results menu" />
     <div className="results-window-toolbar" role="toolbar" aria-label="Results tools">{toolbar.map((item) => <button key={item.name} disabled={item.disabled} title={item.reason ?? (item.disabled ? "This results workflow is not available yet." : item.name)} aria-pressed={item.pressed} onClick={item.run}>{item.name}</button>)}</div>
     <div className="result-page-bar"><ResultPageTabs pages={pages} active={run?.id} busy={pageBusy} onActivate={activatePage} />

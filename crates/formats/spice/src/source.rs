@@ -36,11 +36,11 @@ pub struct Problem {
     pub message: &'static str,
 }
 
-fn fields(mut text: &str, mut start: usize) -> impl Iterator<Item = Token<'_>> {
+fn fields(mut text: &str, mut start: usize, digital: bool) -> impl Iterator<Item = Token<'_>> {
     std::iter::from_fn(move || {
         let trimmed = text.trim_ascii_start();
         start += text.len() - trimmed.len();
-        if trimmed.is_empty() || trimmed.starts_with([';', '$']) {
+        if trimmed.is_empty() || trimmed.starts_with(';') {
             return None;
         }
         let len = trimmed
@@ -48,6 +48,9 @@ fn fields(mut text: &str, mut start: usize) -> impl Iterator<Item = Token<'_>> {
             .unwrap_or(trimmed.len());
         let (word, rest) = trimmed.split_at(len);
         text = rest;
+        if word.starts_with('$') && !(digital && word.to_ascii_uppercase().starts_with("$G_")) {
+            return None;
+        }
         let bytes = start..start + len;
         start += len;
         Some(Token { text: word, bytes })
@@ -85,6 +88,19 @@ pub fn parts<'a>(token: &Token<'a>) -> impl Iterator<Item = Token<'a>> {
 /// # Errors
 /// Reject NUL, missing title, empty or orphan continuations and oversized input.
 pub fn scan(source: &str) -> Result<Source<'_>, Problem> {
+    scan_cards(source, false)
+}
+
+/// Read digital cards with `PSpice` global supply names such as `$G_DPWR`.
+/// Other dollar-prefixed words continue to introduce inline comments.
+///
+/// # Errors
+/// Returns the same source diagnostics as [`scan`].
+pub fn scan_digital(source: &str) -> Result<Source<'_>, Problem> {
+    scan_cards(source, true)
+}
+
+fn scan_cards(source: &str, digital: bool) -> Result<Source<'_>, Problem> {
     if source.len() > 8 * 1024 * 1024 {
         return Err(Problem {
             bytes: 0..0,
@@ -121,7 +137,7 @@ pub fn scan(source: &str) -> Result<Source<'_>, Problem> {
         let start = offset + line.len() - trimmed.len();
         let continuation = trimmed.starts_with('+');
         let skip = usize::from(continuation);
-        let mut words = fields(&trimmed[skip..], start + skip);
+        let mut words = fields(&trimmed[skip..], start + skip, digital);
         let record = if continuation {
             let record = records.last_mut().ok_or(Problem {
                 bytes: start..start + 1,
@@ -158,6 +174,16 @@ pub fn scan(source: &str) -> Result<Source<'_>, Problem> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn digital_power_tokens_do_not_change_analog_comment_rules() {
+        let text = "Gate\nU1 INV $G_DPWR $g_dgnd in out delay IO_STD $ ignored";
+        assert_eq!(scan(text).unwrap().records[0].fields.len(), 1);
+        let digital = scan_digital(text).unwrap();
+        let fields = &digital.records[0].fields;
+        assert_eq!(fields.len(), 7);
+        assert_eq!(&text[fields[2].bytes.clone()], "$g_dgnd");
+    }
+
     #[test]
     fn original_byte_ranges_survive_comments_continuations_and_bom() {
         let source = "Divider 😀\r\n* Ω note\nV1 1 0 DC 10\rR1 1 2 1k\nR2 2 0\r\n+ 3k\n.OP\n.END\n";

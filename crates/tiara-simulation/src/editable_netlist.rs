@@ -8,6 +8,7 @@ mod bipolar;
 mod coupling;
 pub use coupling::CouplingCard;
 mod device;
+pub mod digital;
 mod diode;
 mod jfet;
 mod line;

@@ -7,6 +7,7 @@ mod lora;
 mod minicircuits;
 mod modules;
 mod pressure;
+mod proximity;
 mod radio;
 mod rf_ic;
 mod sensors;
@@ -223,6 +224,8 @@ fn connected_pads(name: &str, unit: u16) -> &'static [&'static [&'static str]] {
         ("ADA4940-2", 4) => &[&["9", "10"], &["15", "16"]],
         ("INA327" | "INA821xDRG", 1) => &[&["5", "9"]],
         ("SE150A4", 2) => &[&["141", "142"]],
+        ("LDC1312" | "LDC1612", 1) => &[&["8", "13"]],
+        ("LDC1314" | "LDC1614", 1) => &[&["8", "17"]],
         (_, 1) => esp::bonds(name)
             .or_else(|| pressure::bonds(name))
             .or_else(|| touch::bonds(name))
